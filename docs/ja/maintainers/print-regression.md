@@ -15,11 +15,22 @@ DSL、renderer、sample を変更した後も実務サンプルを印刷可能�
 npm run check:print-regression
 ```
 
+`check:print-regression` は release smoke gate です。すべての同梱 example を
+validate して HTML export したうえで、代表 subset だけを PDF export します。
+print CSS、PDF export、document pagination、table layout、Mermaid の印刷表示、
+cross-example の visual structure に直接影響する変更では full gate を使います。
+
+```sh
+npm run check:print-regression:full
+```
+
 成果物は `.markvspec-regression/` に出力されます。
 
 - `html/`: `examples/**/*.vspec.md` の standalone HTML export。
-- `pdf/`: 互換 Chrome、Edge、Brave、Chromium がある場合の PDF export。
+- `pdf/`: 互換 Chrome、Edge、Brave、Chromium がある場合の smoke scope または
+  full scope の PDF export。
 - `html-files.txt` / `pdf-files.txt`: 生成成果物の一覧。
+- `pdf-scope.txt`: PDF export scope を示す `smoke` または `full`。
 - `print-regression.log`: validate / export の実行ログ。
 
 PDF export はローカルブラウザに依存します。標準では PDF export が使えない場合も
@@ -32,25 +43,20 @@ MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression
 
 ## 対象サンプル
 
-回帰対象は同梱されているすべての MarkVSpec document です。
+HTML validate / export は常に同梱されているすべての MarkVSpec document を対象に
+します。release smoke の PDF scope は、simple screen、responsive state、action、
+real-world table、template composition、project-document screen を代表する次の
+example です。
 
 - `examples/01-basics/hello-screen.vspec.md`
-- `examples/04-real-world-screens/login-basic.vspec.md`
-- `examples/02-states/async-loading.vspec.md`
-- `examples/02-states/scenario-samples.vspec.md`
 - `examples/02-states/responsive-profile.vspec.md`
-- `examples/03-actions/event-triggers.vspec.md`
 - `examples/03-actions/form-submit-flow.vspec.md`
-- `examples/03-actions/single-field-validation.vspec.md`
-- `examples/03-actions/toast-feedback.vspec.md`
-- `examples/03-actions/parallel-initial-load.vspec.md`
-- `examples/04-real-world-screens/notice-detail.vspec.md`
 - `examples/04-real-world-screens/profile-edit-rich.vspec.md`
-- `examples/04-real-world-screens/search-list.vspec.md`
 - `examples/05-reuse/profile-page-with-template.vspec.md`
-- `examples/05-reuse/profile-summary.partial.vspec.md`
-- `examples/05-reuse/template-shell.vspec.md`
-- `examples/06-structured-sections/history-and-errors.vspec.md`
+- `examples/07-project-documents/screens/account-dashboard.vspec.md`
+
+`npm run check:print-regression:full` は同じ HTML check を行い、PDF は
+`examples/**/*.vspec.md` のすべての document を export します。
 
 ## 目視チェックリスト
 

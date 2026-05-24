@@ -10,12 +10,23 @@ repeatable regression flow for the current example set.
 npm run check:print-regression
 ```
 
+`check:print-regression` is the release smoke gate. It validates and exports
+HTML for every bundled example, then exports PDF for a representative subset.
+Use the full gate when a change directly affects print CSS, PDF export,
+document pagination, table layout, Mermaid print rendering, or cross-example
+visual structure:
+
+```sh
+npm run check:print-regression:full
+```
+
 The command writes artifacts to `.markvspec-regression/`:
 
 - `html/`: standalone HTML exports for every `examples/**/*.vspec.md` file.
-- `pdf/`: PDF exports when a compatible Chrome, Edge, Brave, or Chromium browser
-  is available.
+- `pdf/`: smoke-scope or full-scope PDF exports when a compatible Chrome, Edge,
+  Brave, or Chromium browser is available.
 - `html-files.txt` and `pdf-files.txt`: generated artifact manifests.
+- `pdf-scope.txt`: `smoke` or `full`, matching the PDF export scope.
 - `print-regression.log`: validation and export output.
 
 PDF export is browser-dependent. By default, the command keeps the HTML
@@ -28,25 +39,20 @@ MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression
 
 ## Target Examples
 
-The regression set is every bundled MarkVSpec document:
+HTML validation and export always cover every bundled MarkVSpec document. The
+release smoke PDF scope covers representative examples across simple screens,
+responsive states, actions, richer real-world tables, template composition, and
+project-document screens:
 
 - `examples/01-basics/hello-screen.vspec.md`
-- `examples/04-real-world-screens/login-basic.vspec.md`
-- `examples/02-states/async-loading.vspec.md`
-- `examples/02-states/scenario-samples.vspec.md`
 - `examples/02-states/responsive-profile.vspec.md`
-- `examples/03-actions/event-triggers.vspec.md`
 - `examples/03-actions/form-submit-flow.vspec.md`
-- `examples/03-actions/single-field-validation.vspec.md`
-- `examples/03-actions/toast-feedback.vspec.md`
-- `examples/03-actions/parallel-initial-load.vspec.md`
-- `examples/04-real-world-screens/notice-detail.vspec.md`
 - `examples/04-real-world-screens/profile-edit-rich.vspec.md`
-- `examples/04-real-world-screens/search-list.vspec.md`
 - `examples/05-reuse/profile-page-with-template.vspec.md`
-- `examples/05-reuse/profile-summary.partial.vspec.md`
-- `examples/05-reuse/template-shell.vspec.md`
-- `examples/06-structured-sections/history-and-errors.vspec.md`
+- `examples/07-project-documents/screens/account-dashboard.vspec.md`
+
+`npm run check:print-regression:full` uses the same HTML checks and exports PDF
+for every `examples/**/*.vspec.md` document.
 
 ## Visual Checklist
 

@@ -63,9 +63,12 @@ change, in this order:
 7. Examples HTML export: run `npm run build -w @markvspec/cli`, then
    `node packages/cli/dist/index.js export html "examples/**/*.vspec.md" --out .work/release-html`
    and open representative HTML files in a browser.
-8. For print or PDF-affecting changes, run `npm run check:print-regression`.
-   If PDF export is unavailable, record that HTML artifacts were generated and
-   PDF was skipped because no compatible browser was available.
+8. For routine releases, `npm run check:release` includes the smoke print
+   regression: all examples are validated and exported to HTML, while PDF export
+   covers the representative smoke set. For print or PDF-affecting changes, run
+   `npm run check:print-regression:full`. If PDF export is unavailable, record
+   that HTML artifacts were generated and PDF was skipped because no compatible
+   browser was available.
 9. For README, DSL, example, or release metadata changes, also run
    `npm run check:readme-release`.
 10. For browser-runtime showcase changes, run `npm run check:showcase-browser`
@@ -92,6 +95,8 @@ npm run check:generated-docs
 npm run audit:examples
 npm run check:docs-site
 npm run check:print-regression
+# For print/PDF-affecting changes:
+npm run check:print-regression:full
 ```
 
 When using a worktree, record the target commit / branch, commands run, generated
@@ -121,8 +126,10 @@ with `isResolved: false`; the user verifies the result before resolving it.
   passes, or the release notes explain why browser regression was skipped.
 - [ ] `node packages/cli/dist/index.js export html "examples/**/*.vspec.md" --out .work/release-html`
   exports examples HTML, and representative examples have been opened in a browser.
-- [ ] `npm run check:print-regression` passes, or PDF export is explicitly skipped
-  because no compatible browser is available.
+- [ ] `npm run check:print-regression` passes as the release smoke print gate, or
+  PDF export is explicitly skipped because no compatible browser is available.
+- [ ] For print/PDF-affecting changes, `npm run check:print-regression:full`
+  passes, or the release notes explain why full PDF regression was skipped.
 - [ ] `npm run check:readme-release` passes.
 - [ ] `npm run check:release` passes in the release environment.
 - [ ] GitHub Actions used by `release.yml` and `pages.yml` target Node.js 24

@@ -31,6 +31,8 @@
     "check:readme-release": "node scripts/check-readme-release-state.mjs",
     "poc:browser-renderer": "node scripts/browser-renderer-poc.mjs",
     "check:print-regression": "bash scripts/markvspec-print-regression.sh",
+    "check:print-regression:smoke": "MARKVSPEC_PRINT_REGRESSION_SCOPE=smoke bash scripts/markvspec-print-regression.sh",
+    "check:print-regression:full": "MARKVSPEC_PRINT_REGRESSION_SCOPE=full bash scripts/markvspec-print-regression.sh",
     "check:release": "npm run check:generated-docs && npm test && npm run check:core-browser && npm run audit:examples && npm run audit:docs-code && npm run audit:docs-reference-vocabulary && npm run check:docs-links && npm run check:docs-site && npm run check:print-regression && npm run check:readme-release",
     "smoke:vscode-devhost": "bash scripts/markvspec-vscode-devhost-smoke.sh",
     "smoke:vscode-vsix": "bash scripts/markvspec-vscode-vsix-smoke.sh",
