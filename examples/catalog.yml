@@ -43,6 +43,24 @@ examples:
         - loading-error
     next:
       - examples/02-states/responsive-profile.vspec.md
+  - path: examples/02-states/redeem-pass.vspec.md
+    title: Redeem a Pass
+    kind: screen
+    stage: loading-empty-error
+    summary: Show pass details, a barcode, confirmation, and failure in separate states.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Mutually exclusive states
+      - State-specific samples
+    docs:
+      guide:
+        - states
+        - scenarios
+      reference:
+        - sections
+      recipes: []
+    next: []
   - path: examples/02-states/responsive-profile.vspec.md
     title: Responsive Profile
     kind: screen

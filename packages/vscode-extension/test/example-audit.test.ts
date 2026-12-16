@@ -66,6 +66,35 @@ test("audits example preview regressions across shipped examples", () => {
   }
 });
 
+test("pass redemption shows exactly one outcome per preview and exported wireframe", () => {
+  const findings: AuditFinding[] = [];
+  const [document] = loadExampleDocuments([resolve(examplesRoot, "02-states/redeem-pass.vspec.md")], findings);
+  assert.deepEqual(findings, []);
+  assert(document);
+  const outcomes = new Map([
+    ["detail", ["Valid for one museum visit.", "Redeem pass"]],
+    ["barcode", ["PASS-042"]],
+    ["complete", ["Admission confirmed."]],
+    ["failed", ["Pass expired. Visit the ticket desk."]]
+  ]);
+  for (const html of [document.html, document.standaloneHtml]) {
+    const sections = stateSections(html);
+    assert.deepEqual(sections.map(section => section.state).sort(), [...outcomes.keys()].sort());
+    for (const section of sections) {
+      const start = section.html.indexOf('<section class="wireframe-section">');
+      assert(start >= 0, section.state);
+      const end = findMatchingTagClose(section.html, start, "section");
+      assert(end > start, section.state);
+      const wireframe = section.html.slice(start, end);
+      for (const [state, texts] of outcomes) {
+        for (const text of texts) {
+          assert.equal(wireframe.includes(text), state === section.state, `${section.state}: ${text}`);
+        }
+      }
+    }
+  }
+});
+
 function loadExampleDocuments(files: string[], findings: AuditFinding[]): ExampleAuditDocument[] {
   const documents: ExampleAuditDocument[] = [];
   for (const file of files) {
@@ -355,7 +384,7 @@ function isNeedleInsideRenderedTarget(sectionHtml: string, targetId: string, exp
 }
 
 function findMatchingTagClose(html: string, openStart: number, tagName: "div" | "section"): number {
-  const tagPattern = new RegExp(`</?${tagName}\\\\b[^>]*>`, "gu");
+  const tagPattern = new RegExp(`</?${tagName}\\b[^>]*>`, "gu");
   tagPattern.lastIndex = openStart;
   let depth = 0;
   for (let match = tagPattern.exec(html); match; match = tagPattern.exec(html)) {
