@@ -5,6 +5,7 @@ import { performance } from "node:perf_hooks";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import * as vscode from "vscode";
+import { renderStaticDesignDocumentHtml } from "@markvspec/document-renderer";
 import { composeMarkVSpecTemplate, computeMarkVSpecRenderInvalidation, loadMarkVSpecProject, messagesForLocale, parseMarkVSpec, renderDiagnosticMessageForLocale, renderMarkVSpecHtml } from "@markvspec/core";
 import {
   pdfBrowserArgs,
@@ -3188,6 +3189,108 @@ test("keeps action-level availability out of localized action details", () => {
 
   assert.doesNotMatch(actionDetailsSection, /<dt>When<\/dt>|<dt>有効条件<\/dt>|condition-expression/);
   assert.doesNotMatch(actionDetailsSection, /enabled: all:/);
+});
+
+test("keeps element and layout descriptions in state tables for standalone and composed screens", () => {
+  const template = parseMarkVSpec(`---
+id: TPL-DOC
+type: template
+title: Shell
+---
+
+# TPL-DOC Shell
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Shell Shell
+
+- stack
+
+#### Items
+
+- slot: content
+
+## Slots
+
+### content Content
+
+- required
+`);
+  const source = `---
+id: SCR-DETAIL
+type: screen
+title: Detail
+template:
+  id: TPL-DOC
+  src: ./shell.vspec.md
+---
+
+# SCR-DETAIL Detail
+
+## States
+
+- idle*
+- next
+
+## Slot: content
+
+### L-Detail Detail
+
+Layout overview.
+
+- stack
+- description: Position <after> & below
+
+#### Items
+
+- E-Status
+
+Layout note.
+
+## Elements
+
+### E-Status Text
+
+Status overview.
+
+- value: Active
+- description: Fallback <name> & code
+
+Status note.
+`;
+  const standaloneSource = source.replace(/template:[\s\S]*?---/, "---").replace("## Slot: content", "## Layout: desktop");
+  const standalone = parseMarkVSpec(standaloneSource);
+  const composed = composeMarkVSpecTemplate(template, parseMarkVSpec(source));
+
+  for (const result of [standalone, composed]) {
+    assert.deepEqual(result.diagnostics, []);
+    const wireframe = renderMarkVSpecHtml(result, { includeStyles: false });
+    assert.match(wireframe, /Active/);
+    assert.doesNotMatch(wireframe, /Position|Fallback/);
+    const preview = renderDesignDocumentHtml(result, wireframe);
+    const exported = renderStaticDesignDocumentHtml(result);
+    for (const html of [preview, exported]) {
+      const rows = html.match(/<tr\b[\s\S]*?<\/tr>/g) ?? [];
+      const element = rows.find((row) => row.includes("Fallback &lt;name&gt; &amp; code"));
+      const layout = rows.find((row) => row.includes("Position &lt;after&gt; &amp; below"));
+      assert.ok(element?.includes("E-Status") && element.includes("Status overview.") && element.includes("Status note."));
+      assert.ok(layout?.includes("L-Detail") && layout.includes("Layout overview.") && layout.includes("Layout note."));
+      assert.doesNotMatch(html, /Fallback <name>|Position <after>/);
+    }
+    assert.equal(exported.match(/Fallback &lt;name&gt;/g)?.length, 1);
+    assert.equal(exported.match(/Position &lt;after&gt;/g)?.length, 1);
+    assert.match(preview, /mm-repeated-badge/);
+  }
+
+  const empty = parseMarkVSpec(standaloneSource
+    .replace(/- description: .*/g, "- description:")
+    .replace(/^(Layout|Status) (overview|note)\.$/gm, ""));
+  const emptyHtml = renderStaticDesignDocumentHtml(empty);
+  assert.doesNotMatch(emptyHtml, /Element Summary|<th>Overview<\/th>/);
 });
 
 test("uses element overview as summary description after description and purpose", () => {

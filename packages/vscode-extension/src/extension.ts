@@ -2167,6 +2167,7 @@ function stateViewsRenderContext(
 ): StateViewsRenderContext {
   const elementSpec = createElementSpecSummaryRenderer({
     label: (key) => label(result, key),
+    renderEntityOverview: (lines) => renderEntityOverview(markdownResult, lines),
     renderEntityNotes: (notes) => renderEntityNotes(markdownResult, notes),
     renderExpressionTokens,
     renderParamSource: (source) => renderParamSource(result, source),
@@ -2190,6 +2191,7 @@ function stateViewsRenderContext(
       sourceAnchorAttributes: sourceAnchorAttributesForId(result, layout.id)
     }),
     renderIcon: renderPreviewIcon,
+    renderEntityOverview: (lines) => renderEntityOverview(markdownResult, lines),
     renderEntityNotes: (notes) => renderEntityNotes(markdownResult, notes),
     renderElementTypeSummary,
     renderElementActionReferences: (element) => renderElementActionReferences(result, element),
