@@ -55,3 +55,36 @@ test("mixed page.load requires a boundary but server responses remain valid with
     .replace("## Events", "## Entry Points\n\n### POST /search\n\n- params:\n  - q:\n    - type: string\n\n## Events");
   assert(!parseMarkVSpec(parallel).diagnostics.some(d => d.code === "initial.invalid"));
 });
+
+test("display starts the action once but counts only enabled requests", () => {
+  for (const [guard, expected] of [
+    ["when: false", false], ["skip when: true", false], ["when: true", true],
+    ["skip when: false", true], ["when: loading", true], ["when: failed", false],
+    ["when: ${model.検索条件.ページ番号} = 2", true], ["when: Pending review", false]
+  ] as const) {
+    const guarded = parseMarkVSpec(source.replace("#### P1: Process Load\n", "#### P1: Process Load\n\n- " + guard + "\n"));
+    assert.deepEqual(guarded.diagnostics, []);
+    const report = evaluateScreen(guarded, { query: "page=2", branch: "P1.allowed" });
+    assert.equal(report.initialization?.action, "A-Content");
+    assert.deepEqual(report.initialization?.requests, expected ? ["/content"] : [], guard);
+    assert.equal(report.requests?.[0].ready, expected, guard);
+  }
+});
+
+test("request evaluation does not reuse initial aliases or cached results", () => {
+  const text = source.replace("page: ${model.検索条件.ページ番号}", "restore: ${rule.flag}") +
+    "\n## Business Rules\n\n### R-Flag Restore\n\n#### Inputs\n\n- x: ${entry.restoreInput}\n\n#### Results\n\n- flag: boolean\n  - from: ${input.x}\n";
+  for (const phase of ["initial", "display", "confirm"] as const) {
+    const snapshot = { query: "restoreInput=true", branch: "P1.allowed", phase };
+    for (const guarded of [text, text.replace("restore: ${rule.flag}", "restore: true\n      - send when: ${rule.flag}"),
+      text.replace("restore: ${rule.flag}", "restore: true").replace("#### P1: Process Load\n", "#### P1: Process Load\n\n- when: ${rule.flag}\n")]) {
+      const parsed = parseMarkVSpec(guarded);
+      assert.deepEqual(parsed.diagnostics, []);
+      const report = evaluateScreen(parsed, snapshot);
+      if (phase === "initial") assert.deepEqual(report.results?.flag, { status: "known", value: true });
+      assert.equal(report.requests?.[0].ready, false);
+      assert.match(report.requests![0].params[0].reason, /Expired entry.restoreInput/);
+      assert.deepEqual(report.initialization?.requests, []);
+    }
+  }
+});

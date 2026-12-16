@@ -21,9 +21,6 @@ export function evaluateScreen(spec: MarkVSpecParseResult, snapshot: Snapshot = 
   const received = typeof snapshot.query === "string" ? new URLSearchParams(snapshot.query) : snapshot.query;
   const input = spec.entryPoints ? receiveEntry(spec, received, snapshot.point) : undefined;
   if (input?.status === "invalid") return { status: "invalid", errors: input.errors };
-  const run = !input || (input.status === "accepted" && (snapshot.point ?? "GET route") === "GET route")
-    ? initialRun(spec, snapshot.branch) : undefined;
-  const initialization = run?.(snapshot.discarded ? "discard" : "display");
   const model = snapshot.model || input?.model ? { ...snapshot.model } : undefined;
   if (model && input?.model) {
     for (const [name, value] of Object.entries(input.model)) {
@@ -36,10 +33,14 @@ export function evaluateScreen(spec: MarkVSpecParseResult, snapshot: Snapshot = 
   const transfer = snapshot.transferCase ? applyTransfers(spec, snapshot.transferCase, model, snapshot.handoffs) : undefined;
   if (transfer?.status === "invalid") return { status: "invalid", reason: transfer.reason };
   const engine = decisions(spec, { ...snapshot, model: transfer?.model ?? model, entry: input?.entry, phase: snapshot.phase ?? "display" });
+  const projections = requests(spec, engine, snapshot);
+  const run = !input || (input.status === "accepted" && (snapshot.point ?? "GET route") === "GET route")
+    ? initialRun(spec, snapshot.branch, engine, projections) : undefined;
+  const initialization = run?.(snapshot.discarded ? "discard" : "display");
   const validations = Object.fromEntries(spec.validations.flatMap(v => typeof v.properties.when === "string"
     ? [[v.id, engine.condition(v.properties.when)]] : []));
   const visibility = Object.fromEntries(spec.elements.filter(e => e.visibleWhen.length)
     .map(e => [e.id, e.visibleWhen.map(text => engine.condition(text))]));
   const display = displayReferences(spec, { ...snapshot, model: transfer?.model ?? model });
-  return { display, requests: requests(spec, engine, snapshot), transfer, visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
+  return { display, requests: projections, transfer, visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
 }

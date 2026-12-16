@@ -250,6 +250,8 @@ In [Catalog](../../../examples/showcase/catalog.html), page.load starts server w
 
 Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action. In evaluate, `{"query":"","branch":"P1.allowed"}` starts /content once. P1.denied or discarded=true starts none. Unspecified branches remain unknown. The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.
 
+Starting an action does not guarantee dispatch. False `when` or true `skip when` skips a request. An unknown guard blocks it. Only ready requests appear in `initialization.requests`. Even with initial phase selected, request guards and values use a fresh post-display evaluation without entry values or cached initial decisions.
+
 ## Case-specific handoff
 
 Validate [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) together. Within a case, `save: completion = ${model.receipt}` publishes a root under the screen, action, process, case and public name. `restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` copies it to the receiving model. Use consume to remove after reading or discard with just the public path. Operations follow source order. Returning uses draft, rejection uses attempt. Redisplay never resubmits.

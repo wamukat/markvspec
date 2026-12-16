@@ -1,6 +1,11 @@
 import { readScreenData } from "./screen-data.js";
 import type { MarkVSpecParseResult as Spec, MarkVSpecRule } from "./types.js";
 
+export interface RequestEngine {
+  condition(text: string): Decision;
+  value(text: string): Decision;
+}
+
 export interface DecisionContext {
   model?: Record<string, unknown>;
   state?: string;
@@ -163,6 +168,10 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
     return result;
   }
   return {
+    // A request is evaluated after the initial response. Never share its rule cache.
+    forRequest: (state?: string): RequestEngine => decisions(spec, {
+      model: context.model, rule: context.rule, state: state ?? context.state, phase: "display"
+    }),
     resolve,
     value: (text: string) => attempt(() => evaluate(text)),
     condition: (text: string) => attempt(() => requireBoolean(evaluate(text))),

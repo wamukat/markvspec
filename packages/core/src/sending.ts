@@ -1,6 +1,6 @@
-import { decisions, type Decision } from "./decisions.js";
+import { decisions, type Decision, type RequestEngine } from "./decisions.js";
 import type { MarkdownDocument } from "./markdown-document.js";
-import type { MarkVSpecParseResult as Spec } from "./types.js";
+import type { MarkVSpecProcessStep, MarkVSpecParseResult as Spec } from "./types.js";
 
 type Controls = Record<string, Record<string, unknown>>;
 export interface RowContext {
@@ -13,6 +13,8 @@ const repeated = /^([\p{L}\p{N}_-]+)\[\]\.[\p{L}\p{N}_-]+$/u;
 
 function groups(spec: Spec) {
   return spec.actions.flatMap(a => a.processSteps.map(p => ({
+    process: p,
+    actionId: a.id,
     step: a.id + "." + (p.marker ?? p.name),
     fields: p.details.filter(d => d.key.startsWith(prefix)).map(d => {
       const name = d.key.slice(prefix.length);
@@ -46,7 +48,7 @@ export function checkSending(_doc: MarkdownDocument, spec: Spec) {
   }
 }
 
-function operand(text: string, controls: Controls | undefined, engine: ReturnType<typeof decisions>, guard: boolean): Decision {
+function operand(text: string, controls: Controls | undefined, engine: RequestEngine, guard: boolean): Decision {
   const ref = control.exec(text);
   if (!ref) return guard ? engine.condition(text) : engine.value(text);
   const item = controls && Object.hasOwn(controls, ref[1]) ? controls[ref[1]] : undefined;
@@ -57,8 +59,24 @@ function operand(text: string, controls: Controls | undefined, engine: ReturnTyp
   return { status: "known", value };
 }
 
-export function requests(spec: Spec, engine = decisions(spec), context: RowContext = {}) {
-  return groups(spec).map(({ step, fields }) => {
+export function requestGuard(process: MarkVSpecProcessStep, engine: RequestEngine): Decision {
+  let pending: Decision | undefined;
+  for (const [guards, skip] of [[process.when, false], [process.skipWhen, true]] as const) {
+    for (const text of guards) {
+      const result = engine.condition(text);
+      if (result.status === "unknown") pending ??= result;
+      else if (result.value === skip) return { status: "known", value: false };
+    }
+  }
+  return pending ?? { status: "known", value: true };
+}
+
+export function requests(spec: Spec, source = decisions(spec), context: RowContext = {}) {
+  const ordinary = source.forRequest();
+  return groups(spec).map(({ step, fields, process, actionId }) => {
+    const link = spec.initialLinks?.find(l => l.target === actionId);
+    const engine = link ? source.forRequest(link.state) : ordinary;
+    const guard = requestGuard(process, engine);
     const params = fields.flatMap(field => {
       const { list, sendWhen, expression } = field;
       const rows = list ? context.rows?.[list] : [context.elements];
@@ -66,6 +84,8 @@ export function requests(spec: Spec, engine = decisions(spec), context: RowConte
         const name = list && index >= 0 ? field.name.replace("[]", "[" + index + "]") : field.name;
         const base = { ...field, name };
         const blocked = (reason: string) => ({ ...base, status: "blocked", reason });
+        if (guard.status === "unknown") return blocked(guard.reason);
+        if (!guard.value) return { ...base, status: "skipped", reason: "Process guard" };
         if (index < 0) return blocked("Unknown rows: " + list);
         if (sendWhen) {
           const condition = operand(sendWhen, controls, engine, true);
@@ -82,6 +102,6 @@ export function requests(spec: Spec, engine = decisions(spec), context: RowConte
       }
       return Array.isArray(rows) ? rows.map(evaluate) : [evaluate(undefined, -1)];
     });
-    return { step, params, ready: !spec.diagnostics.some(d => d.severity === "error") && params.every(p => p.status !== "blocked") };
+    return { step, params, ready: guard.status === "known" && guard.value === true && !spec.diagnostics.some(d => d.severity === "error") && params.every(p => p.status !== "blocked") };
   });
 }

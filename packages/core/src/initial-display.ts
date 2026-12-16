@@ -1,3 +1,5 @@
+import { decisions } from "./decisions.js";
+import { requestGuard } from "./sending.js";
 import { classifyMarkVSpecProcessStep as kind } from "./action-process-read-model.js";
 import type { MarkdownDocument } from "./markdown-document.js";
 import type { MarkVSpecParseResult as Spec } from "./types.js";
@@ -67,7 +69,8 @@ export function connectInitialDisplay(document: MarkdownDocument, spec: Spec) {
 }
 
 // A closure belongs to a single navigation. Subsequent displays cannot consume it again.
-export function initialRun(spec: Spec, branch?: string) {
+export function initialRun(spec: Spec, branch?: string, source = decisions(spec),
+  projections?: readonly { step: string; ready: boolean }[]) {
   const root = spec.actions.find(a => a.triggeredBy === "page.load");
   const links = spec.initialLinks ?? [];
   const link = links.find(l => l.branch === branch);
@@ -83,7 +86,14 @@ export function initialRun(spec: Spec, branch?: string) {
     }
     if (!target) return { requests: [] };
     pending = false;
-    const requests = target.processSteps.filter(s => kind(s) === "HttpRequest")
+    const engine = source.forRequest(link?.state);
+    const requests = target.processSteps.filter(s => {
+      if (kind(s) !== "HttpRequest") return false;
+      const projection = projections?.find(p => p.step === target.id + "." + (s.marker ?? s.name));
+      if (projection) return projection.ready;
+      const guard = requestGuard(s, engine);
+      return guard.status === "known" && guard.value === true;
+    })
       .map(s => s.details.find(d => d.key === "request.path" || d.key === "request")?.value);
     return { action: target.id, state: link?.state, requests };
   };
