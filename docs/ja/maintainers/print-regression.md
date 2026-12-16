@@ -21,7 +21,7 @@ print CSS、PDF export、document pagination、table layout、Mermaid の印刷�
 cross-example の visual structure に直接影響する変更では full gate を使います。
 
 ```sh
-npm run check:print-regression:full
+MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full
 ```
 
 成果物は `.markvspec-regression/` に出力されます。

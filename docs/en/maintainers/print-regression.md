@@ -17,7 +17,7 @@ document pagination, table layout, Mermaid print rendering, or cross-example
 visual structure:
 
 ```sh
-npm run check:print-regression:full
+MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full
 ```
 
 The command writes artifacts to `.markvspec-regression/`:

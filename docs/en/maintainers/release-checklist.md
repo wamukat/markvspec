@@ -76,8 +76,8 @@ change, in this order:
 
 `npm run check:release` is the aggregate gate for the release environment. This
 repository does not add `npm run verify` at this point because `check:release`
-already groups the automatable release checks, while HTML visual inspection,
-optional PDF skips, and Kanbalone review steps cannot be safely completed by a
+already groups the automatable release checks, while visual inspection of HTML and PDF
+and Kanbalone review steps cannot be safely completed by a
 single npm script.
 
 For large changes, concurrent-agent work, or acceptance-lane review, verify in a

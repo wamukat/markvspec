@@ -80,7 +80,7 @@ example を代表セットとして使う。
 
 `npm run check:release` は release 環境でまとめて実行する gate です。現時点では
 `npm run verify` は追加しません。理由は、既に `check:release` が自動化可能な
-release gate を束ねており、HTML の目視確認、PDF の optional skip、Kanbalone
+release gate を束ねており、HTML・PDF の目視確認や Kanbalone
 レビュー手順は単純な npm script だけでは安全に完了判定できないためです。
 
 大きい変更、複数 agent が同時に触る変更、または acceptance lane の受け入れ確認では、
