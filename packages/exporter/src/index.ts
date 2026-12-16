@@ -5,9 +5,6 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import { pathToFileURL } from "node:url";
 import {
   composeMarkVSpecTemplate,
-  modelValuesForState,
-  renderMarkVSpecHtml,
-  type MarkVSpecRenderOptions,
   evaluateMarkVSpecDiagnostics,
   loadMarkVSpecProject,
   parseMarkVSpec,
@@ -27,7 +24,7 @@ import {
 import type { MarkVSpecDiagnostic, MarkVSpecParseResult, MarkVSpecValidationGateOptions, RendererMessages, ResolvedRendererMessages } from "@markvspec/core";
 import type { MarkVSpecProjectScreen } from "@markvspec/core";
 
-import { loadPartialPreviewsForScreen, partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "./partial-loader.js";
+import { loadPartialPreviewsForScreen } from "./partial-loader.js";
 export * from "./partial-loader.js";
 export { exportMarkVSpecProjectSummary } from "./project-summary.js";
 
@@ -213,8 +210,8 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
           ? `<section class="mm-export-section"><h2>${escapeHtml(screen.result.screen.title ?? screen.result.screen.id ?? screen.index.id ?? resolvedMessages.messages.screen)}</h2>${renderStaticDesignDocumentHtml(screen.result, {
               messages: resolvedMessages.messages,
               documentResult: screen.sourceResult,
-              renderPartial: screen.resolvedPath && screen.sourceResult
-                ? partialRenderer(loadPartials(screen.sourceResult, screen.resolvedPath), resolvedMessages.messages)
+              partials: screen.resolvedPath && screen.sourceResult
+                ? loadPartials(screen.sourceResult, screen.resolvedPath)
                 : undefined
             })}</section>`
           : "")
@@ -253,7 +250,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
     renderStaticDesignDocumentHtml(result, {
       messages: resolvedMessages.messages,
       documentResult,
-      renderPartial: partialRenderer(loaded.partials, resolvedMessages.messages)
+      partials: loaded.partials
     }),
     renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale, sourcePath)
   ].join("\n");
@@ -566,33 +563,6 @@ function plainText(value: string | undefined): string | undefined {
 
 function markdownTableCell(value: string): string {
   return value.replace(/\\/gu, "\\\\").replace(/\|/gu, "\\|").replace(/\r?\n/gu, " ");
-}
-
-function partialRenderer(
-  partials: ReadonlyMap<string, MarkVSpecParseResult>,
-  messages: RendererMessages,
-  stack: string[] = []
-): MarkVSpecRenderOptions["renderPartial"] {
-  return (reference, parentState, viewport) => {
-    const id = reference.id;
-    if (!id || stack.includes(id) || stack.length >= PARTIAL_PREVIEW_MAX_DEPTH) {
-      return undefined;
-    }
-    const partial = partials.get(id);
-    if (!partial) {
-      return undefined;
-    }
-    const state = partialStateForTarget({ stateByScreenState: new Map(Object.entries(reference.states)) }, partial, parentState);
-    const html = renderMarkVSpecHtml(partial, {
-      state,
-      viewport,
-      messages,
-      modelValues: modelValuesForState(partial, state),
-      includeStyles: false,
-      renderPartial: partialRenderer(partials, messages, [...stack, id])
-    });
-    return `<div class="mm-partial-preview" data-mm-partial-id="${escapeHtml(id)}">${html}</div>`;
-  };
 }
 
 function loadPartials(screen: MarkVSpecParseResult, sourcePath: string) {

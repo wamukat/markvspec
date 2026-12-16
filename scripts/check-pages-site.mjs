@@ -559,7 +559,9 @@ function smokeRenderDynamicConfig(config, filePath) {
     ...dependencies.partials.flatMap((partial) => partial.result.diagnostics),
   ];
   const validation = evaluateMarkVSpecDiagnostics(diagnostics);
-  const html = renderBrowserDesignDocumentHtml(renderResult);
+  const html = renderBrowserDesignDocumentHtml(renderResult, {
+    partials: new Map(dependencies.partials.map(({ id, result }) => [id, result]))
+  });
   if (validation.diagnostics.length > 0) {
     failures.push(`${filePath} dynamic smoke should validate without diagnostics (${validation.diagnostics.length} found).`);
   }

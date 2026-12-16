@@ -157,7 +157,9 @@ async function renderDynamicPreview() {
     ...dependencies.partials.flatMap((partial) => partial.result.diagnostics)
   ];
   const validation = evaluateMarkVSpecDiagnostics([...renderResult.diagnostics, ...dependencyDiagnostics]);
-  const html = renderBrowserDesignDocumentHtml(renderResult);
+  const html = renderBrowserDesignDocumentHtml(renderResult, {
+    partials: new Map(dependencies.partials.map(({ id, result }) => [id, result]))
+  });
 
   showDynamicPreview(html);
   await renderDynamicMermaidDiagrams();

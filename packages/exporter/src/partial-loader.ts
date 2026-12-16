@@ -1,7 +1,8 @@
+import { PARTIAL_PREVIEW_MAX_DEPTH } from "@markvspec/document-renderer";
+export { PARTIAL_PREVIEW_MAX_DEPTH, partialStateForTarget } from "@markvspec/document-renderer";
 import { existsSync, readdirSync } from "node:fs";
 import {
   allResolvedLayoutGroups,
-  defaultDisplayState,
   isProjectReferenceAllowed,
   resolveProjectPath,
   type MarkVSpecParseResult
@@ -22,8 +23,6 @@ interface PartialPreviewLoadOptions {
   parseFile: (path: string) => MarkVSpecParseResult | undefined;
   resolveRealPath: (path: string) => string | undefined;
 }
-
-export const PARTIAL_PREVIEW_MAX_DEPTH = 10;
 
 export function enrichPartialReferenceInfo(
   references: Map<string, DocumentReferenceInfo>,
@@ -290,25 +289,4 @@ function validatePartialPreviewStates(
       }
     }
   }
-}
-
-export function partialStateForTarget(
-  target: { stateByScreenState: ReadonlyMap<string, string>; defaultState?: string },
-  partial: MarkVSpecParseResult,
-  screenState: string | undefined
-): string | undefined {
-  const stateNames = new Set(partial.states.map((state) => state.name));
-  if (screenState) {
-    const mapped = target.stateByScreenState.get(screenState);
-    if (mapped && stateNames.has(mapped)) {
-      return mapped;
-    }
-  }
-  const mappedDefault = target.defaultState && stateNames.has(target.defaultState)
-    ? target.defaultState
-    : undefined;
-  return mappedDefault
-    ?? defaultDisplayState(partial)?.name
-    ?? partial.states.find((state) => state.initial)?.name
-    ?? partial.states[0]?.name;
 }

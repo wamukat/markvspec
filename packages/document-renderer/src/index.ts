@@ -1,5 +1,5 @@
-import { effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
-import type { MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
+import { defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
+import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
 import {
   renderStateViewsSection as renderStaticStateViewsSection,
   type StaticStateViewRenderingSupport
@@ -15,7 +15,7 @@ export type MarkVSpecDocumentViewport = "mobile" | "tablet" | "desktop" | string
 const desktopViewports = new Set(["desktop", "lg", "large", "wide"]);
 
 export interface RenderStaticDesignDocumentOptions {
-  renderPartial?: StaticStateViewRenderingSupport["renderPartial"];
+  partials?: ReadonlyMap<string, MarkVSpecParseResult>;
   messages?: RendererMessages;
   documentResult?: MarkVSpecParseResult;
 }
@@ -147,6 +147,56 @@ export function renderDesignDocumentSections(sections: readonly string[]): strin
   </article>`;
 }
 
+export const PARTIAL_PREVIEW_MAX_DEPTH = 10;
+
+export function partialStateForTarget(
+  target: { stateByScreenState: ReadonlyMap<string, string>; defaultState?: string },
+  partial: MarkVSpecParseResult,
+  screenState: string | undefined
+): string | undefined {
+  const stateNames = new Set(partial.states.map((state) => state.name));
+  if (screenState) {
+    const mapped = target.stateByScreenState.get(screenState);
+    if (mapped && stateNames.has(mapped)) {
+      return mapped;
+    }
+  }
+  const mappedDefault = target.defaultState && stateNames.has(target.defaultState)
+    ? target.defaultState
+    : undefined;
+  return mappedDefault
+    ?? defaultDisplayState(partial)?.name
+    ?? partial.states.find((state) => state.initial)?.name
+    ?? partial.states[0]?.name;
+}
+
+function partialRenderer(
+  partials: ReadonlyMap<string, MarkVSpecParseResult>,
+  messages: RendererMessages,
+  stack: string[] = []
+): MarkVSpecRenderOptions["renderPartial"] {
+  return (reference, parentState, viewport) => {
+    const id = reference.id;
+    if (!id || stack.includes(id) || stack.length >= PARTIAL_PREVIEW_MAX_DEPTH) {
+      return undefined;
+    }
+    const partial = partials.get(id);
+    if (!partial) {
+      return undefined;
+    }
+    const state = partialStateForTarget({ stateByScreenState: new Map(Object.entries(reference.states)) }, partial, parentState);
+    const html = renderMarkVSpecHtml(partial, {
+      state,
+      viewport,
+      messages,
+      modelValues: modelValuesForState(partial, state),
+      includeStyles: false,
+      renderPartial: partialRenderer(partials, messages, [...stack, id])
+    });
+    return `<div class="mm-partial-preview" data-mm-partial-id="${escapeHtml(id)}">${html}</div>`;
+  };
+}
+
 interface StaticDocumentSection {
   id: string;
   label: string;
@@ -175,6 +225,7 @@ const staticEntityReferencePresenterSupport = { escapeHtml };
 export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, options: RenderStaticDesignDocumentOptions = {}): string {
   const documentResult = options.documentResult ?? result;
   const messages = options.messages ?? messagesForLocale(documentResult.screen.locale);
+  const renderPartial = options.partials?.size ? partialRenderer(options.partials, messages) : undefined;
   const sections: StaticDocumentSection[] = [
     { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
@@ -182,7 +233,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
-    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial: options.renderPartial }) },
+    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial }) },
     { id: "action-details", label: messages.actionDetails, html: renderStaticActionDetailsSection(documentResult, messages) },
     { id: "form-groups", label: messages.formGroups, html: renderStaticFormGroupsSection(documentResult, messages) },
     { id: "validations", label: messages.validation, html: renderStaticValidationsSection(documentResult, messages) },

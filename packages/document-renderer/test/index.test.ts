@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
-import { messagesForLocale, parseMarkVSpec } from "@markvspec/core";
+import { composeMarkVSpecTemplate, messagesForLocale, parseMarkVSpec } from "@markvspec/core";
 import {
   baseWireframeViewportCss,
   printScrollbarSuppressCss,
@@ -1486,3 +1486,18 @@ function stateViewSection(html: string, title: string): string {
   const next = html.indexOf(`<section class="doc-section state-screen-section"`, start + startMatch[0].length);
   return html.slice(start, next === -1 ? undefined : next);
 }
+
+test("browser previews render the loaded partial in the corresponding host state", () => {
+  const read = (name: string) => parseMarkVSpec(readFileSync(resolve("../../examples/05-reuse", name + ".vspec.md"), "utf8"));
+  const page = composeMarkVSpecTemplate(read("template-shell"), read("profile-page-with-template"));
+  const html = renderBrowserDesignDocumentHtmlFromEntry(page, {
+    partials: new Map([["PRT-PROFILE-SUMMARY", read("profile-summary.partial")]])
+  });
+  const views = html.split('data-state="').slice(1).map(view => view.split("<table")[0]!);
+  assert.equal(views.length, 3);
+  for (const view of views) {
+    assert.match(view, /data-mm-partial-id="PRT-PROFILE-SUMMARY"/);
+    assert.match(view, /Jane Doe/);
+    assert.equal(view.includes("Profile summary could not be loaded."), view.startsWith('fetch-error"'));
+  }
+});

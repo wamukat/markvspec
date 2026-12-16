@@ -28,6 +28,8 @@ export { renderMarkVSpecHtml, renderMarkVSpecHtmlFragment, renderMarkVSpecHtmlFr
 export { resolveMarkVSpecEntityReference } from "./entity-reference.js";
 export {
   buildViewportStateScreenReadModels,
+  defaultDisplayState,
+  modelValuesForState,
   sampleRowsAnchorId,
   scenarioRouteValues,
   stateScreenControlledPanelPlacementsForModel,
