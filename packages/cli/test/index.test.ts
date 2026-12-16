@@ -235,10 +235,13 @@ test("export pdf reports missing browser clearly", async () => {
     const outDir = join(dir, "out");
     writeFileSync(sourcePath, validScreen("SCR-SAMPLE", "Sample"));
     const originalPlatform = Object.getOwnPropertyDescriptor(process, "platform");
+    const savedBrowser = process.env.MARKVSPEC_PDF_BROWSER;
+    delete process.env.MARKVSPEC_PDF_BROWSER;
     Object.defineProperty(process, "platform", { value: "aix" });
     try {
       assert.equal(await main(["export", "pdf", sourcePath, "--out", outDir]), 1);
     } finally {
+      if (savedBrowser !== undefined) process.env.MARKVSPEC_PDF_BROWSER = savedBrowser;
       if (originalPlatform) {
         Object.defineProperty(process, "platform", originalPlatform);
       }

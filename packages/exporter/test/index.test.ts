@@ -966,6 +966,19 @@ test("PDF attempts require successful exit and fresh complete output, even with 
   await assert.rejects(exportPdfFromHtmlWithFallback("test.html", out, []));
 });
 
+test("explicit browser selection does not silently fall back to a desktop installation", () => {
+  const saved = process.env.MARKVSPEC_PDF_BROWSER;
+  try {
+    process.env.MARKVSPEC_PDF_BROWSER = process.execPath;
+    assert.deepEqual(resolvePdfBrowserCommands(process.platform), [{ command: process.execPath, args: [] }]);
+    process.env.MARKVSPEC_PDF_BROWSER = "missing-browser";
+    assert.throws(() => resolvePdfBrowserCommands(process.platform), /Invalid MARKVSPEC_PDF_BROWSER/);
+  } finally {
+    if (saved === undefined) delete process.env.MARKVSPEC_PDF_BROWSER;
+    else process.env.MARKVSPEC_PDF_BROWSER = saved;
+  }
+});
+
 test("exports PDF browser candidates and arguments", () => {
   assert(pdfBrowserCandidates("darwin").some((candidate) => candidate.command.includes("Google Chrome.app")));
   assert(pdfBrowserCandidates("linux").some((candidate) => candidate.command === "google-chrome"));

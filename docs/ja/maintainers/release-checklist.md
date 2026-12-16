@@ -70,7 +70,7 @@ example を代表セットとして使う。
 8. 通常リリースでは、`npm run check:release` に smoke print regression を含める。
    すべての example を validate / HTML export し、PDF export は代表 smoke set に
    絞る。print / PDF に影響する変更では `MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full` を
-   実行する。Chrome 互換ブラウザと Poppler の pdfinfo が必要。PDF を生成・検査できない場合は配布を保留する。
+   実行する。Chrome 互換ブラウザと Poppler の pdfinfo と pdftoppm が必要。PDF を生成・検査できない場合は配布を保留する。
 9. README、DSL、example、release metadata に影響する変更では
    `npm run check:readme-release` も実行する。
 10. browser-runtime showcase に影響する変更では、Chrome/Chromium が使える環境で
@@ -275,3 +275,5 @@ npm run smoke:vscode-devhost
   依存する。レンダリングに失敗しても、設計書には読み取り可能な Mermaid source を
   fallback として残す。
 - formatter、snippets、document symbols、quick fixes は VS Code 拡張に含まれる。
+
+配布検査には `MARKVSPEC_PDF_BROWSER` に Chrome Headless Shell の実行ファイルの絶対パスを設定すると、デスクトップ版 Chrome の終了処理に依存せず検査できる。明示した実行ファイルが使えない場合は検査失敗となる。

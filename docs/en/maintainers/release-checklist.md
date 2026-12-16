@@ -66,7 +66,7 @@ change, in this order:
 8. For routine releases, `npm run check:release` includes the smoke print
    regression: all examples are validated and exported to HTML, while PDF export
    covers the representative smoke set. For print or PDF-affecting changes, run
-   `MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full`. Require a Chrome-compatible browser and Poppler pdfinfo. Hold distribution if PDF generation or verification fails.
+   `MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full`. Require a Chrome-compatible browser and Poppler pdfinfo and pdftoppm. Hold distribution if PDF generation or verification fails.
 9. For README, DSL, example, or release metadata changes, also run
    `npm run check:readme-release`.
 10. For browser-runtime showcase changes, run `npm run check:showcase-browser`
@@ -286,3 +286,5 @@ host crash.
   source as fallback.
 - Formatter, snippets, document symbols, and quick fixes are included in the VS
   Code extension.
+
+Set `MARKVSPEC_PDF_BROWSER` to the absolute path of Chrome Headless Shell for repeatable release checks independent of desktop Chrome shutdown. An unusable explicit browser fails the check.

@@ -308,6 +308,11 @@ export function resolvePdfBrowserCommand(platform: NodeJS.Platform): PdfBrowserC
 }
 
 export function resolvePdfBrowserCommands(platform: NodeJS.Platform): PdfBrowserCommand[] {
+  const explicit = process.env.MARKVSPEC_PDF_BROWSER;
+  if (explicit) {
+    if (!isAbsolute(explicit) || !existsSync(explicit)) throw new Error("Invalid MARKVSPEC_PDF_BROWSER: " + explicit);
+    return [{ command: explicit, args: [] }];
+  }
   return pdfBrowserCandidates(platform).filter((candidate) => isPathCommand(candidate.command) ? existsSync(candidate.command) : true);
 }
 
@@ -723,7 +728,7 @@ async function exportPdfFromHtml(htmlPath: string, pdfPath: string, browser: Pdf
   try {
     const args = [...browser.args, "--no-first-run", "--disable-background-networking",
       "--disable-extensions", "--disable-component-update", "--disable-default-apps",
-      "--disable-sync", "--no-default-browser-check", "--user-data-dir=" + join(dir, "profile"),
+      "--disable-sync", "--no-default-browser-check", "--disable-breakpad", "--disable-crash-reporter", "--user-data-dir=" + join(dir, "profile"),
       ...pdfBrowserArgs(htmlPath, output)];
     await new Promise<void>((ok, fail) => {
       let interrupted = false;
