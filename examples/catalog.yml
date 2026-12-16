@@ -547,6 +547,23 @@ examples:
         - file-format
       recipes: []
     next: []
+  - path: examples/06-structured-sections/screen-data.vspec.md
+    title: Registration
+    kind: screen
+    stage: content-display
+    summary: Typed screen data declared in an action and a shared section.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Screen Data
+      - Action parameters
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next: []
   - path: examples/06-structured-sections/history-and-errors.vspec.md
     title: Account Settings
     kind: screen

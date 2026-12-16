@@ -166,6 +166,14 @@ Action notes sentinel.
 
 Actions section notes sentinel.
 
+## Screen Data
+
+- member: object
+  - source: Profile service
+  - scope: Screen
+  - fields:
+    - name: string
+
 ## View Context
 
 View Context section overview sentinel.

@@ -243,6 +243,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
     { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
+    { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
     { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial }) },
@@ -517,6 +518,24 @@ function renderStaticRuleBody(result: MarkVSpecParseResult, rule: MarkVSpecParse
     ...rule.bullets.map((bullet) => `- ${bullet.text}`)
   ];
   return renderMarkdownLines(lines, result);
+}
+
+export function renderScreenDataSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  if (!result.screenData?.length) return "";
+  const rows = result.screenData.flatMap(data => [data, ...data.fields].map(field => {
+    const path = field === data ? data.name : data.name + "." + field.name;
+    const uses = result.dataReferences?.filter(ref => ref.documentId === data.documentId && ref.path === path) ?? [];
+    return [
+      renderStaticCode("${model." + path + "}"),
+      escapeHtml(field.type),
+      escapeHtml(data.source),
+      escapeHtml(data.scope),
+      escapeHtml(data.documentId + ":" + field.line + (uses.length ? " → " + uses.map(ref => ref.line).join(", ") : "")),
+      escapeHtml(messages.conditionNotEvaluated)
+    ];
+  }));
+  const table = renderTable([messages.name, messages.type, messages.valueModel, messages.scope, messages.line, messages.status], rows);
+  return '<section class="doc-section screen-data-section"><h2 id="screen-data">Screen Data</h2>' + table + '</section>';
 }
 
 function renderStaticViewContextsSection(result: MarkVSpecParseResult, messages: RendererMessages): string {

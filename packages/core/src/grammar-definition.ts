@@ -70,6 +70,7 @@ export type GrammarSectionKind =
   | "FormGroups"
   | "Events"
   | "Actions"
+  | "ScreenData"
   | "ViewContext"
   | "ViewContextSamples"
   | "PreviewScenarios"
@@ -90,21 +91,23 @@ export const grammarSectionDefinitions = [
   section("FormGroups", "Form Groups", 5, "\"Form Groups\""),
   section("Events", "Events", 6, "\"Events\""),
   section("Actions", "Actions", 7, "\"Actions\""),
-  section("ViewContext", "View Context", 8, "\"View Context\""),
-  section("ViewContextSamples", "View Context Samples", 9, "\"View Context Samples\""),
-  section("PreviewScenarios", "Preview Scenarios", 10, "\"Preview Scenarios\""),
-  section("FieldValidations", "Field Validations", 11, "\"Field Validations\""),
-  section("CrossFieldValidations", "Cross-field Validations", 12, "\"Cross-field Validations\""),
-  section("Validations", "Validations", 13, "\"Validations\""),
-  section("BusinessRules", "Business Rules", 14, "\"Business Rules\""),
-  section("ErrorCodes", "Error Codes", 15, "\"Error Codes\""),
-  section("HistoryFields", "History Fields", 16, "\"History Fields\""),
-  section("History", "History", 17, "\"History\"")
+  section("ScreenData", "Screen Data", 8, "\"Screen Data\""),
+  section("ViewContext", "View Context", 9, "\"View Context\""),
+  section("ViewContextSamples", "View Context Samples", 10, "\"View Context Samples\""),
+  section("PreviewScenarios", "Preview Scenarios", 11, "\"Preview Scenarios\""),
+  section("FieldValidations", "Field Validations", 12, "\"Field Validations\""),
+  section("CrossFieldValidations", "Cross-field Validations", 13, "\"Cross-field Validations\""),
+  section("Validations", "Validations", 14, "\"Validations\""),
+  section("BusinessRules", "Business Rules", 15, "\"Business Rules\""),
+  section("ErrorCodes", "Error Codes", 16, "\"Error Codes\""),
+  section("HistoryFields", "History Fields", 17, "\"History Fields\""),
+  section("History", "History", 18, "\"History\"")
 ] as const satisfies readonly GrammarSectionDefinition[];
 
-export const grammarSectionOrderText = "States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History";
+export const grammarSectionOrderText = "States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History";
 
 export const actionTopLevelItemDefinitions = [
+  item("#### Data", "canonical", true, "Screen data declarations.", "画面データ宣言。"),
   item("#### From", "canonical", true, "Action source states subsection.", "Action の遷移元 state subsection。"),
   item("#### Pn: Process", "canonical", true, "Marked process step subsection.", "marker 付き process step subsection。"),
   item("#### Otherwise", "canonical", true, "Fallback outcome subsection.", "fallback outcome subsection。"),

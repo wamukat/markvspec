@@ -66,6 +66,7 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 
 | Item | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
+| `#### Data` | `canonical` | 出力対象 | - | 画面データ宣言。 |
 | `#### From` | `canonical` | 出力対象 | - | Action の遷移元 state subsection。 |
 | `#### Pn: Process` | `canonical` | 出力対象 | - | marker 付き process step subsection。 |
 | `#### Otherwise` | `canonical` | 出力対象 | - | fallback outcome subsection。 |
@@ -182,3 +183,28 @@ MarkVSpec の ID と semantic message で、ユーザーに見える content の
 - [Validations](validations.md)
 - [IDs](ids.md)
 - [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
+
+## 画面データの宣言
+
+通常は Action の見出し直下に次の宣言を置きます。複数の操作で共有するときは、同じ箇条書きを Actions の後の `## Screen Data` に移せます。
+
+```markdown markvspec-skip reason=requires-action-heading
+#### Data
+
+- 登録入力: object
+  - source: 登録フォーム
+  - scope: 入力画面の表示中
+  - fields:
+    - mailAddressPc: string
+    - consent: boolean
+```
+
+`request.params` の `email: ${model.登録入力.mailAddressPc}` はどちらの配置でも同じ文字列を読みます。
+ルート名は文書内で一意です。型は `string`、`integer`、`boolean`、`object` です。
+供給元の `source` と利用範囲の `scope` は必須の説明です。外部契約は供給元で参照し、object の `fields` には画面で使う直下の項目だけを記載できます。
+二重宣言、未宣言の `${model.顧客}`、未知の子項目 `${model.登録入力.typo}` はエラーです。Template や Partial の同名宣言は使えません。
+
+宣言による値の生成はありません。既存の Action の `model:` 副作用、表示選択用の View Context、外部式の `src` と区別します。
+Screen Data 表の行番号は定義行から使用行を指します。値の情報がないときは未評価です。
+core の `readScreenData("完了情報.number", snapshot)` はスナップショットなしで `unknown`、項目なしで `missing`、明示した null、false、0 を含む値で `supplied` を返します。Screen Data に `optional` はありません。
+[登録と完了情報の例](../../../examples/06-structured-sections/screen-data.vspec.md)

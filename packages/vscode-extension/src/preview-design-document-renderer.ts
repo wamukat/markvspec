@@ -10,7 +10,8 @@ import type {
   StateScreenReadModel
 } from "@markvspec/core";
 import {
-  renderDesignDocumentSections
+  renderDesignDocumentSections,
+  renderScreenDataSection
 } from "@markvspec/document-renderer";
 import { createDocumentScope } from "./document-scope.js";
 import type { DocumentScope } from "./document-scope.js";
@@ -121,6 +122,7 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         support.renderInlineTableOfContents(detailsResult),
         numberedSection((number) => withSectionNumber(support.renderStatesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderStateFlowSpec(detailsResult), number, support)),
+        numberedSection((number) => withSectionNumber(renderScreenDataSection(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextSamplesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number), number, support)),

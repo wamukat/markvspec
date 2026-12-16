@@ -92,7 +92,7 @@ export function loadMarkVSpecProject(
     const result = parseMarkVSpec(screenSource);
     loaded.sourceResult = result;
     loaded.result = result;
-    diagnostics.push(...result.diagnostics);
+    diagnostics.push(...result.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
     validateAndAddPartialReferences(documentGraph, result, resolvedPath, options, diagnostics);
 
     if (indexedScreen.id && result.screen.id && indexedScreen.id !== result.screen.id) {
@@ -444,7 +444,7 @@ function validateReferencedPartials(
     }
 
     const partial = parseMarkVSpec(source);
-    diagnostics.push(...partial.diagnostics);
+    diagnostics.push(...partial.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
     if (partial.screen.id !== partialId) {
       diagnostics.push({
         severity: "error",
@@ -569,7 +569,7 @@ function loadProjectEntries(
       ? parseTemplateDefinition(resolvedPath, source, templateDefinitions, diagnostics)
       : parseMarkVSpec(source);
     loaded.result = result;
-    if (kind !== "template") diagnostics.push(...result.diagnostics);
+    if (kind !== "template") diagnostics.push(...result.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
     validateDocumentReferences(result, resolvedPath, options, diagnostics);
     addPartialReferenceEdges(documentGraph, result, resolvedPath);
 
@@ -625,6 +625,8 @@ export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen:
     errorCodes: [...template.errorCodes, ...screen.errorCodes],
     historyFields: [...template.historyFields, ...screen.historyFields],
     historyEntries: [...template.historyEntries, ...screen.historyEntries],
+    screenData: [...template.screenData ?? [], ...screen.screenData ?? []],
+    dataReferences: [...template.dataReferences ?? [], ...screen.dataReferences ?? []],
     viewContexts: [...template.viewContexts, ...screen.viewContexts],
     viewContextSamples: [...template.viewContextSamples, ...screen.viewContextSamples],
     previewScenarios: [...template.previewScenarios, ...screen.previewScenarios],

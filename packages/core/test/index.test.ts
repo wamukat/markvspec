@@ -2413,6 +2413,16 @@ title: List
   - params:
     - extra: \${model.notice.extra}
   - navigate: SCR-DETAIL
+
+## Screen Data
+
+- notice: object
+  - source: Test fixture
+  - scope: Screen
+  - fields:
+    - extra: string
+    - noticeId: string
+
 `;
 const detailSource = `---
 id: SCR-DETAIL
@@ -3169,6 +3179,7 @@ test("parses every release example without diagnostics", () => {
     "05-reuse/responsive-template-shell.vspec.md",
     "05-reuse/template-shell.vspec.md",
     "06-structured-sections/history-and-errors.vspec.md",
+    "06-structured-sections/screen-data.vspec.md",
     "07-project-documents/partials/account-summary.partial.vspec.md",
     "07-project-documents/screens/account-dashboard.vspec.md",
     "07-project-documents/screens/account-settings.vspec.md",
@@ -3493,6 +3504,13 @@ title: Japanese IDs
     - email: E-メール入力.value
 #### P2: Process Apply immediate effect
 - state: validation-error
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
 const result = parseMarkVSpec(source);
 
@@ -3799,7 +3817,7 @@ title: Section Order
     result.diagnostics.map((diagnostic) => [diagnostic.severity, diagnostic.message, diagnostic.line]),
     [[
       "warning",
-      "Section ## Layout: mobile appears after a later section. Recommended order is States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History.",
+      "Section ## Layout: mobile appears after a later section. Recommended order is States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History.",
       lineNumber(source, "## Layout: mobile")
     ]]
   );
@@ -3833,6 +3851,16 @@ title: Validations
 ## Actions
 
 ### A-SaveUser Save user
+
+## Screen Data
+
+- password: string
+  - source: Test fixture
+  - scope: Screen
+
+- passwordConfirm: string
+  - source: Test fixture
+  - scope: Screen
 
 ## Validations
 
@@ -3940,6 +3968,12 @@ title: FormGroup Diagnostics
   - E-Title
 - submit: A-MissingSubmit
 
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 ## Validations
 
 ### V-LoginForm Login form validation
@@ -4014,6 +4048,13 @@ title: FormGroup Scope
 ### F-LoginForm Login form
 
 - fields: E-Email
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
   const result = parseMarkVSpec(source);
 
@@ -4057,6 +4098,20 @@ title: Validation Groups
 ## Actions
 
 ### A-SaveUser Save user
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
+- password: string
+  - source: Test fixture
+  - scope: Screen
+
+- passwordConfirm: string
+  - source: Test fixture
+  - scope: Screen
 
 ## Field Validations
 
@@ -4139,6 +4194,20 @@ title: Canonical Validations
   - E-PasswordInput
   - E-PasswordConfirmInput
 
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
+- password: string
+  - source: Test fixture
+  - scope: Screen
+
+- passwordConfirm: string
+  - source: Test fixture
+  - scope: Screen
+
 ## Field Validations
 
 ### V1:V-EmailRules Email rules
@@ -4204,6 +4273,12 @@ title: Validation Scope
 
 - value: \${model.email}
 
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 ## Field Validations
 
 ### V-EmailRules Email rules
@@ -4259,6 +4334,12 @@ title: Input Contract
 - case: validationError
   - error code: ERR-EMAIL-FORMAT
   - state: idle
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
 
 ## Field Validations
 
@@ -6075,6 +6156,13 @@ title: Incomplete Action
 #### P2: Process Apply immediate effect
 - case: success
   - stop
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
 const result = parseMarkVSpec(source);
 const action = result.actions.find((candidate) => candidate.id === "A-Submit");
@@ -6201,6 +6289,13 @@ title: Incomplete Request Step
 - request:
   - method: GET
   - path: /users
+
+## Screen Data
+
+- page: integer
+  - source: Test fixture
+  - scope: Screen
+
 `;
 const result = parseMarkVSpec(source);
 
@@ -6249,6 +6344,13 @@ title: Select
   - Viewer
   - Administrator
   - Owner
+
+## Screen Data
+
+- role: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
   const result = parseMarkVSpec(source);
   const select = result.elements.find((element) => element.id === "E-ロール選択");
@@ -6877,6 +6979,21 @@ title: Choices
   - Basic: \${copy.plan.basic}
   - Pro: \${copy.plan.pro}
   - Pro, Annual
+
+## Screen Data
+
+- rememberLater: boolean
+  - source: Test fixture
+  - scope: Screen
+
+- rememberNever: boolean
+  - source: Test fixture
+  - scope: Screen
+
+- plan: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
   const result = parseMarkVSpec(source);
   const html = renderMarkVSpecHtml(result, { includeStyles: false, showIds: true });
@@ -6975,6 +7092,16 @@ title: Form Messages
 
 - label: I agree
 - error text: Agreement is required.
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
+- role: string
+  - source: Test fixture
+  - scope: Screen
 
 `;
   const result = parseMarkVSpec(source);
@@ -7365,6 +7492,25 @@ title: Helpers
 ### E-Empty Paragraph
 
 - text: No records. Change filters and search again.
+
+## Screen Data
+
+- startDate: string
+  - source: Test fixture
+  - scope: Screen
+
+- endDate: string
+  - source: Test fixture
+  - scope: Screen
+
+- startTime: string
+  - source: Test fixture
+  - scope: Screen
+
+- headcount: integer
+  - source: Test fixture
+  - scope: Screen
+
 `;
 
   const result = parseMarkVSpec(source);
@@ -8037,6 +8183,13 @@ title: Marker Ref
 
 - marker: E-001
 - value: \${model.email}
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
   const result = parseMarkVSpec(source);
 
@@ -8558,6 +8711,16 @@ default-state: idle
   - row:
     - name: Riley Chen
     - role: Member
+
+## Screen Data
+
+- user: object
+  - source: Test fixture
+  - scope: Screen
+  - fields:
+    - name: string
+    - role: string
+
 `;
   const result = parseMarkVSpec(source);
   const html = renderMarkVSpecHtml(result, { includeStyles: false, showIds: true });
@@ -8761,6 +8924,16 @@ default-state: loaded
 
 - value: E-NameInput.value
 - source: element
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
+- name: string
+  - source: Test fixture
+  - scope: Screen
 
 `;
   const result = parseMarkVSpec(source);
@@ -9766,6 +9939,13 @@ title: Wait
 ### E-WaitSpinner Spinner
 
 - label: Waiting
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
   const result = parseMarkVSpec(source);
   const waitingHtml = renderMarkVSpecHtml(result, { includeStyles: false, state: "waiting" });
@@ -11207,6 +11387,21 @@ title: Process Model Propagation
 - case: success
   - response: 200 submitted
   - state: ready
+
+## Screen Data
+
+- unrelated: object
+  - source: Test fixture
+  - scope: Screen
+  - fields:
+    - ready: boolean
+
+- related: object
+  - source: Test fixture
+  - scope: Screen
+  - fields:
+    - ready: boolean
+
 `;
 const result = parseMarkVSpec(source);
 
@@ -12175,6 +12370,13 @@ title: Custom Process Detail
   - subscription creation request
 - case: sent
   - state: submitting
+
+## Screen Data
+
+- email: string
+  - source: Test fixture
+  - scope: Screen
+
 `;
 const result = parseMarkVSpec(source);
 const step = result.actions[0]?.processSteps[0];

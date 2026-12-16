@@ -1,3 +1,4 @@
+import { documentModelOptions } from "./model-paths.js";
 import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { actionAppliesToState } from "./action-applicability.js";
 import {
@@ -578,7 +579,7 @@ export function stateScreenControlledPanelPlacementsForModel(result: MarkVSpecPa
     }
 
     const activePanelIds = new Set(activeControlledPanelReferences(element, {
-      isConditionActive: (condition) => isStateScreenActiveCondition(condition, model.stateName, stateNames, options)
+      isConditionActive: (condition) => isStateScreenActiveCondition(condition, model.stateName, stateNames, documentModelOptions(element, options))
     }).flatMap((reference) => reference.panelId ? [reference.panelId] : []));
     for (const reference of controlledPanelReferences(element)) {
       addPlacement(reference.panelId, element.id, Boolean(reference.panelId && activePanelIds.has(reference.panelId)));
@@ -908,9 +909,11 @@ export function modelValuesForState(result: MarkVSpecParseResult, state: string 
     return {};
   }
 
-  const values: Record<string, boolean> = {};
+  const screenValues: Record<string, boolean> = {};
+  const templateValues: Record<string, boolean> = {};
   const actionsById = new Map(result.actions.map((action) => [action.id, action]));
   for (const action of result.actions) {
+    const values = action.documentRole === "template" ? templateValues : screenValues;
     const reachingTransitions = action.transitions.filter((transition) => transition.to === state);
     if (reachingTransitions.length === 0) {
       continue;
@@ -923,7 +926,7 @@ export function modelValuesForState(result: MarkVSpecParseResult, state: string 
     const sourceProcessMarker = processResponseTrigger?.event === "response" ? processResponseTrigger.processMarker : undefined;
     const sourceAction = sourceActionId ? actionsById.get(sourceActionId) : undefined;
     const sourceProcess = sourceProcessMarker ? sourceAction?.processSteps.find((step) => step.marker === sourceProcessMarker) : undefined;
-    if (sourceProcess) {
+    if (sourceProcess && sourceAction?.documentRole === action.documentRole) {
       Object.assign(values, literalTrueModelValuesFromStep(sourceProcess));
     }
 
@@ -936,7 +939,8 @@ export function modelValuesForState(result: MarkVSpecParseResult, state: string 
     }
   }
 
-  return values;
+  for (const [key, value] of Object.entries(templateValues)) screenValues["template:" + key] = value;
+  return screenValues;
 }
 
 function literalTrueModelValues(action: MarkVSpecParseResult["actions"][number]): Record<string, boolean> {
@@ -989,7 +993,7 @@ function literalTrueModelSideEffect(sideEffect: string): string | undefined {
 function positiveModelCondition(condition: string): string | undefined {
   const normalized = condition.trim();
   const key = normalized.startsWith("${") && normalized.endsWith("}") ? normalized.slice(2, -1).trim() : normalized;
-  return /^model\.[A-Za-z0-9_.-]+$/.test(key) ? key : undefined;
+  return /^model\.[\p{L}\p{N}_.-]+$/u.test(key) ? key : undefined;
 }
 
 function stateScreenRenderedIdsFromReadModel(
@@ -1014,7 +1018,7 @@ function stateScreenRenderedIdsFromReadModel(
 
   const visitElement = (elementId: string, path: VisibilityPath = []) => {
     const element = elementById.get(elementId);
-    if (!element || !isStateScreenElementVisible(element, stateName, stateNames, options)) {
+    if (!element || !isStateScreenElementVisible(element, stateName, stateNames, documentModelOptions(element, options))) {
       return;
     }
     if (element.id.startsWith("E-")) {
@@ -1025,7 +1029,7 @@ function stateScreenRenderedIdsFromReadModel(
         visibilityPaths.set(element.id, paths);
       }
     }
-    for (const panelId of stateScreenControlledPanelIdsForElement(element, stateName, stateNames, options)) {
+    for (const panelId of stateScreenControlledPanelIdsForElement(element, stateName, stateNames, documentModelOptions(element, options))) {
       const panelLayout = layoutById.get(panelId);
       if (panelLayout) {
         visitLayout(panelLayout, layoutById, activeViewport ?? "", new Set(), path);
@@ -1040,7 +1044,7 @@ function stateScreenRenderedIdsFromReadModel(
     visited: Set<string>,
     ancestors: VisibilityPath = []
   ) => {
-    if (!isStateScreenLayoutVisible(group, stateName, stateNames, options)) {
+    if (!isStateScreenLayoutVisible(group, stateName, stateNames, documentModelOptions(group, options))) {
       return;
     }
     if (visited.has(group.id)) {

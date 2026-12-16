@@ -97,7 +97,13 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
   const sectionOverviewBlocks: BlockAst[] = [];
   const sectionNoteBlocks: BlockAst[] = [];
 
+  let inData = false;
   for (const block of section.blocks) {
+    if (block.type === "heading") {
+      inData = block.depth === 4 && block.text === "Data";
+      if (inData) currentProcessStep = undefined;
+    }
+    if (inData) continue;
     if (support.isSectionNotesHeading(block)) {
       currentAction = undefined;
       currentActionContext = createActionParseContext();

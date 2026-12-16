@@ -1,3 +1,4 @@
+import { documentModelOptions } from "./model-paths.js";
 import { parseFieldErrorTarget, resolveDisplayMessageReference } from "./display-effect.js";
 import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { opaqueExpressionBody } from "./ids.js";
@@ -69,6 +70,7 @@ export function renderElement(
   forceDisabled = false,
   context: ElementRenderContext = emptyRenderContext()
 ): string {
+  options = documentModelOptions(element, options);
   if (!options.includeConditionalContent && !isElementVisible(element, activeState, stateNames, options)) {
     return "";
   }

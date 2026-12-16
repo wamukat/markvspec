@@ -653,6 +653,8 @@ export interface MarkVSpecParseResult {
   errorCodes: MarkVSpecErrorCode[];
   historyFields: MarkVSpecHistoryFieldSchema[];
   historyEntries: MarkVSpecHistoryEntry[];
+  screenData?: import("./screen-data.js").ScreenDataDeclaration[];
+  dataReferences?: import("./screen-data.js").DataReference[];
   viewContexts: MarkVSpecViewContextDefinition[];
   viewContextSamples: MarkVSpecViewContextSample[];
   previewScenarios: MarkVSpecPreviewScenario[];

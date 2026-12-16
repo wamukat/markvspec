@@ -196,7 +196,8 @@ actions_section = h2 , "Actions" , { action_entity | section_prose } ;
 action_entity = action_heading , { action_item | entity_prose } ;
 action_heading = h3 , [ marker , ":" ] , action_id , [ inline_text ] ;
 
-action_item = from_block | process_block | otherwise_block ;
+action_item = data_block | from_block | process_block | otherwise_block ;
+data_block = h4 , "Data" , { bullet , data_declaration } ;
 from_block = h4 , "From" , { bullet , state_name } ;
 otherwise_block = h4 , "Otherwise" , { outcome_item } ;
 

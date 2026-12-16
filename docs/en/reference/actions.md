@@ -73,6 +73,7 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
+| `#### Data` | `canonical` | represented | - | Screen data declarations. |
 | `#### From` | `canonical` | represented | - | Action source states subsection. |
 | `#### Pn: Process` | `canonical` | represented | - | Marked process step subsection. |
 | `#### Otherwise` | `canonical` | represented | - | Fallback outcome subsection. |
@@ -202,3 +203,29 @@ element and any valid states.
 - [Validations](./validations.md)
 - [IDs](./ids.md)
 - [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
+
+## Declaring screen data
+
+Start under the Action heading. To share the declaration, move the same bullets to `## Screen Data` after Actions.
+
+```markdown markvspec-skip reason=requires-action-heading
+#### Data
+
+- 登録入力: object
+  - source: Registration form
+  - scope: While editing
+  - fields:
+    - mailAddressPc: string
+    - consent: boolean
+```
+
+In `request.params`, `email: ${model.登録入力.mailAddressPc}` reads the same string in either location.
+Root names are unique per document. Types are `string`, `integer`, `boolean` and `object`.
+Describe the provider in `source` and availability in `scope`. Both are required.
+Cite external contracts in the source and list only direct children used by this screen under `fields` for objects.
+Duplicate declarations, undeclared `${model.customer}` and unknown children such as `${model.登録入力.typo}` are errors. Templates and partials resolve their own names.
+
+Declarations supply no values. Action `model:` effects, View Context selections and external `src` expressions retain their separate roles.
+The Screen Data table links definition and use line numbers with an arrow. Preview marks unavailable information as unevaluated.
+In core, `readScreenData("完了情報.number", snapshot)` returns `unknown` without a snapshot, `missing` for an absent field and `supplied` for explicit values including null, false and zero. Screen Data has no `optional` property.
+[Registration and completion example](../../../examples/06-structured-sections/screen-data.vspec.md)

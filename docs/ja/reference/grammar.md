@@ -111,6 +111,7 @@ recognized_section = states_section
                    | form_groups_section
                    | events_section
                    | actions_section
+                   | screen_data_section
                    | view_context_section
                    | view_context_samples_section
                    | preview_scenarios_section
@@ -130,6 +131,7 @@ elements_section = h2 , ( "Elements" ) , { section_block } ;
 form_groups_section = h2 , ( "Form Groups" ) , { section_block } ;
 events_section = h2 , ( "Events" ) , { section_block } ;
 actions_section = h2 , ( "Actions" ) , { section_block } ;
+screen_data_section = h2 , ( "Screen Data" ) , { section_block } ;
 view_context_section = h2 , ( "View Context" ) , { section_block } ;
 view_context_samples_section = h2 , ( "View Context Samples" ) , { section_block } ;
 preview_scenarios_section = h2 , ( "Preview Scenarios" ) , { section_block } ;
@@ -144,7 +146,7 @@ history_section = h2 , ( "History" ) , { section_block } ;
 
 推奨 section order は次の通りです。
 
-`States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
+`States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
 ## Entity Headings
 
@@ -164,6 +166,7 @@ marker prefix は任意です。preview や generated reference views に短い 
 
 | item | classification | output | diagnostic | 説明 |
 | --- | --- | --- | --- | --- |
+| `#### Data` | canonical | yes | - | 画面データ宣言。 |
 | `#### From` | canonical | yes | - | Action の遷移元 state subsection。 |
 | `#### Pn: Process` | canonical | yes | - | marker 付き process step subsection。 |
 | `#### Otherwise` | canonical | yes | - | fallback outcome subsection。 |
@@ -425,7 +428,8 @@ actions_section = h2 , "Actions" , { action_entity | section_prose } ;
 action_entity = action_heading , { action_item | entity_prose } ;
 action_heading = h3 , [ marker , ":" ] , action_id , [ inline_text ] ;
 
-action_item = from_block | process_block | otherwise_block ;
+action_item = data_block | from_block | process_block | otherwise_block ;
+data_block = h4 , "Data" , { bullet , data_declaration } ;
 from_block = h4 , "From" , { bullet , state_name } ;
 otherwise_block = h4 , "Otherwise" , { outcome_item } ;
 

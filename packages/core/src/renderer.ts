@@ -1,3 +1,4 @@
+import { documentModelOptions } from "./model-paths.js";
 import { isNamespacedCondition, isPreviewEvaluableCondition, isStateScopedCondition } from "./preview-condition.js";
 import { isLocalId, isPresentationPanelId, opaqueExpressionBody } from "./ids.js";
 import { messagesForLocale } from "./renderer-messages.js";
@@ -737,6 +738,7 @@ function renderSlotDefault(
 }
 
 function isLayoutVisible(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+  options = documentModelOptions(group, options);
   const visibleWhen = layoutConditionValues(group, "visible when");
   if (visibleWhen.length > 0 && !visibleWhen.some((condition) => isShownForCondition(condition, activeState, stateNames, options))) {
     return false;
@@ -782,6 +784,7 @@ function renderControlledPanelLayout(
 }
 
 function isLayoutDisabled(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+  options = documentModelOptions(group, options);
   const disabledWhen = layoutConditionValues(group, "disabled when");
   if (disabledWhen.some((condition) => isActiveCondition(condition, activeState, stateNames, options))) {
     return true;
@@ -792,10 +795,12 @@ function isLayoutDisabled(group: MarkVSpecLayoutGroup, activeState: string | und
 }
 
 function isLayoutSelected(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+  options = documentModelOptions(group, options);
   return layoutConditionValues(group, "selected when").some((condition) => isActiveCondition(condition, activeState, stateNames, options));
 }
 
 function isLayoutActive(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+  options = documentModelOptions(group, options);
   return layoutConditionValues(group, "active when").some((condition) => isActiveCondition(condition, activeState, stateNames, options));
 }
 

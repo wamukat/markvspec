@@ -41,18 +41,19 @@ Sections は `.vspec.md` の本文を分割する top-level heading です。Mar
 | `## Form Groups` | `"Form Groups"` | 5 |
 | `## Events` | `"Events"` | 6 |
 | `## Actions` | `"Actions"` | 7 |
-| `## View Context` | `"View Context"` | 8 |
-| `## View Context Samples` | `"View Context Samples"` | 9 |
-| `## Preview Scenarios` | `"Preview Scenarios"` | 10 |
-| `## Field Validations` | `"Field Validations"` | 11 |
-| `## Cross-field Validations` | `"Cross-field Validations"` | 12 |
-| `## Validations` | `"Validations"` | 13 |
-| `## Business Rules` | `"Business Rules"` | 14 |
-| `## Error Codes` | `"Error Codes"` | 15 |
-| `## History Fields` | `"History Fields"` | 16 |
-| `## History` | `"History"` | 17 |
+| `## Screen Data` | `"Screen Data"` | 8 |
+| `## View Context` | `"View Context"` | 9 |
+| `## View Context Samples` | `"View Context Samples"` | 10 |
+| `## Preview Scenarios` | `"Preview Scenarios"` | 11 |
+| `## Field Validations` | `"Field Validations"` | 12 |
+| `## Cross-field Validations` | `"Cross-field Validations"` | 13 |
+| `## Validations` | `"Validations"` | 14 |
+| `## Business Rules` | `"Business Rules"` | 15 |
+| `## Error Codes` | `"Error Codes"` | 16 |
+| `## History Fields` | `"History Fields"` | 17 |
+| `## History` | `"History"` | 18 |
 
-推奨 section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
+推奨 section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
 `## Notes` と `## Open Questions` は structured render model に入る recognized section ではなく、手書き prose として扱います。
 <!-- markvspec-generated:reference-sections:end -->
