@@ -10,6 +10,7 @@ import { composeMarkVSpecTemplate, computeMarkVSpecRenderInvalidation, loadMarkV
 import {
   pdfBrowserArgs,
   pdfBrowserCandidates,
+  renderStandaloneHtmlForFile,
   resolvePdfBrowserCommands
 } from "@markvspec/exporter";
 import {
@@ -5548,7 +5549,7 @@ references:
     const layoutSection = idleSection.match(/<h5 class="state-screen-subheading">レイアウト<\/h5>[\s\S]*?(?=<h5 class="state-screen-subheading"|<div class="element-detail-group"|<section class="doc-section")/)?.[0] ?? "";
     assert.match(layoutSection, /data-mm-ref-id="L-Content"/);
     assert.doesNotMatch(layoutSection, /なし。/);
-    assert.doesNotMatch(layoutSection, /data-mm-ref-id="L-Shell"/);
+    assert.match(layoutSection, /data-mm-ref-id="L-Shell"/);
     assert.doesNotMatch(layoutSection, /data-mm-ref-id="L-Profile"/);
     assert.doesNotMatch(html, /<h2>スロット<\/h2>/);
     assert.doesNotMatch(html, /<h3>差し込み内容<\/h3>/);
@@ -8772,5 +8773,70 @@ locale: ${locale}
       assert.match(condition("E-Name", "desktop"), /DESK \(L-Desktop\)/);
       assert.doesNotMatch(condition("E-Name", "desktop"), /MOB|L-Inner/);
     }
+  }
+});
+
+test("lists composed template and slot placements in the same State Views tables in preview and export", () => {
+  const fixture = resolve(extensionRoot, "test/fixtures/template-state-views");
+  const root = mkdtempSync(join(tmpdir(), "markvspec-template-views-"));
+  try {
+    const templatePath = join(root, "shell.vspec.md");
+    const template = readFileSync(join(fixture, "shell.vspec.md"), "utf8");
+    writeFileSync(templatePath, template);
+    const shell = loadScreenDocumentResult(createTextDocument(template, templatePath) as vscode.TextDocument);
+    const shellHtml = renderStandaloneHtml(shell, undefined);
+    assert.match(shellHtml, /data-mm-source-anchor="layout:L-Shell"/);
+    assert.match(shellHtml, /data-mm-source-anchor="element:E-Search"/);
+    for (const locale of ["en", "ja"] as const) {
+      const messages = messagesForLocale(locale);
+      const source = readFileSync(join(fixture, "screen.vspec.md"), "utf8").replace("locale: en", `locale: ${locale}`);
+      const path = join(root, `${locale}.vspec.md`);
+      writeFileSync(path, source);
+      const loaded = loadScreenDocumentResult(createTextDocument(source, path) as vscode.TextDocument);
+      const preview = renderPreviewHtml(loaded, { cspSource: "vscode-resource:" } as vscode.Webview,
+        { layout: true, element: true, action: true }, undefined);
+      const exported = renderStandaloneHtmlForFile(path);
+      assert.deepEqual(loaded.result.diagnostics, []);
+      assert.deepEqual(exported.diagnostics, []);
+      assert.doesNotMatch(preview, /data-mm-source-anchor="(?:layout:L-Shell|element:E-Search)"/);
+      assert.match(preview, /data-mm-source-anchor="element:E-Name"/);
+      for (const html of [preview, exported.html]) {
+        assert.match(html, /Screen revision\./);
+        assert.match(html, /Screen Author/);
+        assert.doesNotMatch(html, /Shell revision\.|Shell Author|9\.9\.9|2099-01-01/);
+        for (const state of ["idle", "saving"]) {
+          const view = viewportStateSection(html, state, "desktop");
+          const wireframe = stateWireframeSection(view);
+          assert.match(wireframe, /data-mm-id="E-Heading"/);
+          assert.match(wireframe, /data-mm-id="E-Name"/);
+          const expected = [
+            [messages.layouts, ["L-Shell", "L-Profile"]],
+            [messages.inputFormSpec, ["E-Search", "E-Name"]],
+            [messages.displayContentSpec, ["E-Heading", "E-Search", ...(state === "idle" ? ["E-Status"] : []), "E-Name"]]
+          ] as const;
+          for (const [title, ids] of expected) {
+            const table = view.split(new RegExp(`>${escapeRegExp(title)}</h[56]>`))[1]?.split("</table>")[0] ?? "";
+            const rows = [...table.matchAll(/<tr[^>]*><td[^>]*>([\s\S]*?)<\/td>([\s\S]*?)<\/tr>/gu)];
+            assert.deepEqual(rows.map((row) => row[1]?.match(/data-mm-ref-id="([^"]+)"/u)?.[1]), ids, `${locale} ${state} ${title}`);
+            for (const [, first, cells] of rows) {
+              const id = first!.match(/data-mm-ref-id="([^"]+)"/u)![1];
+              if (html === preview) {
+                assert.equal(first!.includes("mm-repeated-badge"), state === "saving");
+              }
+              if (title !== messages.layouts) {
+                assert.match(cells!, /<li>L-Shell<\/li>/);
+              }
+              const condition = id === "L-Shell" ? "signed in" : id === "E-Heading" ? "has access" : id === "E-Search" ? "query disabled" : undefined;
+              assert.equal(cells!.includes(messages.conditionNotEvaluated), Boolean(condition));
+              if (condition) {
+                assert.ok(cells!.includes(condition));
+              }
+            }
+          }
+        }
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
