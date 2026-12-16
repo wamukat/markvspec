@@ -3,6 +3,7 @@ export { PARTIAL_PREVIEW_MAX_DEPTH, partialStateForTarget } from "@markvspec/doc
 import { existsSync, readdirSync } from "node:fs";
 import {
   allResolvedLayoutGroups,
+  partialStateDiagnostics,
   isProjectReferenceAllowed,
   resolveProjectPath,
   type MarkVSpecParseResult
@@ -54,9 +55,9 @@ export function loadPartialPreviewsForScreen(
     [],
     0
   );
-  validatePartialPreviewStates(options.result, partials);
+  options.result.diagnostics.push(...partialStateDiagnostics(options.result, partials));
   for (const [partialId, partial] of partials) {
-    validatePartialPreviewStates(partial, partials, options.result, partialId);
+    options.result.diagnostics.push(...partialStateDiagnostics(partial, partials, partialId));
   }
   return { partials, paths };
 }
@@ -264,29 +265,4 @@ function partialFileCandidates(directory: string): string[] {
 
 export function isPartialId(value: string): boolean {
   return /^PRT-[\p{L}\p{N}-]+$/u.test(value);
-}
-
-function validatePartialPreviewStates(
-  result: MarkVSpecParseResult,
-  partials: Map<string, MarkVSpecParseResult>,
-  diagnosticsTarget: MarkVSpecParseResult = result,
-  contextPartialId?: string
-): void {
-  for (const group of allResolvedLayoutGroups(result)) {
-    const reference = group.partial;
-    const partial = reference?.id && partials.get(reference.id);
-    if (!reference || !partial) {
-      continue;
-    }
-    const stateNames = new Set(partial.states.map((state) => state.name));
-    for (const [parent, state] of Object.entries(reference.states)) {
-      if (state && !stateNames.has(state)) {
-        diagnosticsTarget.diagnostics.push({
-          severity: "warning",
-          message: `${contextPartialId ? `Partial ${contextPartialId} ` : ""}Layout ${group.id} references missing partial state ${state} in ${reference.id}.`,
-          line: reference.propertyLocations[`states ${parent}`]?.[0]?.line ?? reference.location.line
-        });
-      }
-    }
-  }
 }

@@ -116,6 +116,13 @@ The command writes `<out>/project-summary.md`. Screen rows include ID, title,
 route, optional status, source path, summary or description, the last History
 entry (date, author, version), actions and source diagnostic counts. The report
 also lists internal, external and missing targets and project diagnostics.
+
+The `Screen diagnostics` column counts only findings from parsing each screen
+on its own. Check the report's `Diagnostics` section for checks that require
+other documents. For example, if a Layout maps `error` to a missing Partial
+state, the warning points to the file and mapping line in the host. If the
+Partial file is missing, the report lists a reference error instead.
+
 Duplicate screen IDs and parse errors fail the command after writing the report.
 Duplicate routes generate warnings. Add `--fail-on-warnings` to fail on them too.
 

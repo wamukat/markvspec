@@ -1,3 +1,4 @@
+import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 import { parseMarkVSpec } from "./parser.js";
 import { processStepDetail as processStepDetailFromReadModel } from "./action-process-read-model.js";
 import { elementIdPattern, layoutIdPattern } from "./ids.js";
@@ -415,6 +416,7 @@ function validateReferencedPartials(
   options: MarkVSpecProjectLoaderOptions,
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
+  const partials = new Map<string, MarkVSpecParseResult>();
   for (const partialId of partialIdsReferencedBy(result)) {
     const referencePath = result.screen.references.partials[partialId];
     if (!referencePath) {
@@ -458,6 +460,17 @@ function validateReferencedPartials(
         message: `Partial reference ${partialId} points to a non-partial document.`,
         line: 1
       });
+      continue;
+    }
+    partials.set(partialId, partial);
+  }
+
+  if (!partials.size) return;
+  const context = result.screen.type === "partial" ? result.screen.id : undefined;
+  for (const warning of partialStateDiagnostics(result, partials, context)) {
+    // A shared template or nested partial can be visited through several screens.
+    if (!diagnostics.some((d) => d.sourcePath === sourcePath && d.line === warning.line && d.message === warning.message)) {
+      diagnostics.push({ ...warning, sourcePath });
     }
   }
 }

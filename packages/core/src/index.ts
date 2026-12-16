@@ -252,6 +252,7 @@ export { computeMarkVSpecRenderInvalidation };
 export { parseMarkVSpecProject } from "./project-parser.js";
 export { affectedProjectScreenPathsForDocumentChange, composeMarkVSpecTemplate, isProjectReferenceAllowed, loadMarkVSpecProject, resolveProjectPath } from "./project-loader.js";
 export { buildProjectTransitionGraph, renderProjectTransitionMermaid } from "./project-graph.js";
+export { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 export { allResolvedLayoutGroups, preferredLayoutGroupForViewport, resolveLayoutGroupsForViewport } from "./layout-resolution.js";
 export type { MarkVSpecLayoutResolutionOptions } from "./layout-resolution.js";
 export {
