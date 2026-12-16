@@ -68,6 +68,18 @@ test("renders shared wireframe print selectors for compact and static HTML CSS",
   assert.match(printScrollbarSuppressCss({ spaced: true }), /::-webkit-scrollbar \{ display: none !important; height: 0 !important; width: 0 !important; \}/);
 });
 
+test("keeps short detail headers and required values together while allowing long conditions to wrap in print", () => {
+  for (const spaced of [false, true]) {
+    const css = standardPrintPolicyCss({ spaced }).replace(/\s*([{}:;,])\s*/gu, "$1").replaceAll(";}", "}");
+    assert.ok(css.includes(".element-detail-group .spec-table th{white-space:nowrap}"));
+    assert.ok(css.includes(".element-detail-group .spec-table th:nth-child(3):nth-last-child(5){box-sizing:border-box;min-width:4em}"));
+    assert.ok(css.includes(".element-detail-group .spec-list{margin:0;padding-left:1.2em}"));
+    assert.ok(css.includes(".element-detail-group td:last-child .spec-list > li:only-child{display:inline}"));
+    assert.doesNotMatch(css, /\.element-detail-group [^{}]*td[^{}]*\{[^}]*(?:white-space:nowrap|font-size:|display:none)/u);
+    assert.ok(css.includes(".spec-table tr{break-inside:avoid;page-break-inside:avoid}"));
+  }
+});
+
 test("renders unspecified table cells as dashes while preserving concrete falsy text", () => {
   const html = renderTable(["Unset", "Blank", "Whitespace", "False", "Zero"], [[undefined, "", "   ", "false", "0"]]);
 

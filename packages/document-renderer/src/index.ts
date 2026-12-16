@@ -81,7 +81,16 @@ export function standardPrintPolicyCss(options: { spaced?: boolean } = {}): stri
     [".history-section", "break-before: page; page-break-before: always"],
     [".wireframe-print-section, .action-detail, .note-block, .process-card", "break-inside: avoid; page-break-inside: avoid"],
     [".doc-section h2, .doc-section h3, .doc-section h4, .doc-section h5, .state-wireframe h3", "break-after: avoid; page-break-after: avoid"],
-    [".spec-table tr", "break-inside: avoid; page-break-inside: avoid"]
+    [".spec-table tr", "break-inside: avoid; page-break-inside: avoid"],
+    // Keep short labels intact. Reserve three full-width characters plus padding
+    // for Required, without forcing conditional required values onto one line.
+    [".element-detail-group .spec-table th, .element-detail-group .spec-table td", "padding: 3pt; line-height: 1.35"],
+    [".element-detail-group .spec-table th", "white-space: nowrap"],
+    [".element-detail-group .spec-table th:nth-child(3):nth-last-child(5)", "box-sizing: border-box; min-width: 4em"],
+    [".element-detail-group .spec-list", "margin: 0; padding-left: 1.2em"],
+    [".element-detail-group td:last-child .spec-section + .spec-section", "margin-top: 2pt"],
+    [".element-detail-group td:last-child .spec-list:has(> li:only-child)", "display: inline; padding-left: 0.4em"],
+    [".element-detail-group td:last-child .spec-list > li:only-child", "display: inline"]
   ];
 
   if (options.spaced) {
