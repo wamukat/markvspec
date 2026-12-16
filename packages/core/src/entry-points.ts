@@ -170,13 +170,14 @@ function parseParam(spec: Spec, item: ListItemBlockAst): EntryParam {
 export function parseEntries(document: MarkdownDocument, spec: Spec) {
   const sections = collectSectionAst(document);
   const points: EntryPoint[] = [];
+  const endpoint = (name: string) => name === "GET route" ? "GET " + spec.screen.route : name;
   for (const section of sections.filter(s => s.kind === "EntryPoints")) {
     let point: EntryPoint | undefined;
     for (const block of section.blocks) {
       const line = block.range!.start.line;
       if (block.type === "heading" && block.depth === 3 && block.text === "Section Notes") break;
       if (block.type === "heading" && block.depth === 3) {
-        if (!/^(?:GET route|(?:GET|POST) \/[\S]*)$/u.test(block.text) || points.some(p => p.name === block.text) ||
+        if (!/^(?:GET route|(?:GET|POST) \/[\S]*)$/u.test(block.text) || points.some(p => endpoint(p.name) === endpoint(block.text)) ||
             (block.text === "GET route" && !spec.screen.route)) fail(spec, line, "Invalid or duplicate entry " + block.text);
         point = { name: block.text, line, params: [] };
         points.push(point);
@@ -216,7 +217,7 @@ export function parseEntries(document: MarkdownDocument, spec: Spec) {
             (validation ? p.validation === validation.id : !p.target)));
           const initial = action?.triggeredBy === "page.load" && !action.processSteps.some(s => classifyMarkVSpecProcessStep(s) === "HttpRequest");
           if (candidates.length !== 1 || !(validation || section.kind === "BusinessRules" ||
-              (initial && candidates[0]?.name === "GET route" && !/^\s*-\s*(?:model|target):/u.test(text)))) {
+              (initial && candidates[0]?.name === "GET route" && !/^\s*-\s*(?:model|target):\s*$/u.test(text.slice(0, match.index))))) {
             fail(spec, line, "Ambiguous or unavailable entry value " + key);
           }
         }

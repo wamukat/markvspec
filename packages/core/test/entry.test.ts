@@ -47,3 +47,26 @@ test("invalid contracts and entry escapes fail at definition time", () => {
     source.replace("on missing: false", "default: false")
   ]) assert(parseMarkVSpec(change).diagnostics.some(d => d.severity === "error"));
 });
+
+test("route aliases collide and entry values are read-only on page.load", () => {
+  const duplicate = source.replace("## Screen Data", "### GET /listing\n\n## Screen Data");
+  assert(parseMarkVSpec(duplicate).diagnostics.some(d => d.message.includes("duplicate entry")));
+  const read = source.replace("## Screen Data", `## Events
+
+- page.load: A-Prepare
+
+## Actions
+
+### A-Prepare Prepare
+
+#### From
+- ready
+
+#### P1: Process Prepare
+- case: ok
+  - model: \${model.検索条件.順序} = \${entry.restoreInput}
+
+## Screen Data`);
+  assert(!parseMarkVSpec(read).diagnostics.some(d => d.code === "entry.invalid"));
+  assert(parseMarkVSpec(read.replace("${model.検索条件.順序} = ", "")).diagnostics.some(d => d.code === "entry.invalid"));
+});
