@@ -7,6 +7,7 @@ import {
 } from "./design-document-renderer.js";
 import {
   formControlSpecForElement,
+  isPreviewEvaluableCondition,
   layoutConditionValues,
   layoutDisplaySettings,
   propertyString,
@@ -82,6 +83,7 @@ export function createStateViewSpecTableRenderer(
   result: MarkVSpecParseResult,
   helpers: StateViewSpecTableHelpers
 ): StateViewSpecTableRenderer {
+  const stateNames = new Set(result.states.map((state) => state.name));
   const markerIdHeader = () => `${helpers.label("marker")}/${helpers.label("id")}`;
   const renderRepeatedLabel = () => `<span class="mm-chip mm-repeated-badge">${helpers.text(helpers.label("repeated"))}</span>`;
   const renderUnplacedLabel = () => `<span class="mm-chip mm-unplaced-badge" title="${helpers.text(helpers.label("notPlacedInCurrentLayout"))}">${helpers.renderIcon("eye-off")}${helpers.text(helpers.label("notPlacedInCurrentLayout"))}</span>`;
@@ -281,9 +283,10 @@ export function createStateViewSpecTableRenderer(
   };
 
   const renderLayoutConditionsSummary = (layout: ParsedLayout, controlledPanel = false): string => {
+    const annotate = (condition: string) => isPreviewEvaluableCondition(condition, stateNames) ? condition : `${condition} ${helpers.label("conditionNotEvaluated")}`;
     const conditions = [
-      [helpers.conditionLabel("visible"), layoutConditionValues(layout, "visible when").join(", ")],
-      [helpers.conditionLabel("hidden"), layoutConditionValues(layout, "hidden when").join(", ")],
+      ...layoutConditionValues(layout, "visible when").map((condition) => [helpers.conditionLabel("visible"), annotate(condition)]),
+      ...layoutConditionValues(layout, "hidden when").map((condition) => [helpers.conditionLabel("hidden"), annotate(condition)]),
       [helpers.conditionLabel("disabled"), layoutConditionValues(layout, "disabled when").join(", ")],
       [helpers.conditionLabel("enabled"), layoutConditionValues(layout, "enabled when").join(", ")],
       [helpers.conditionLabel("selected"), layoutConditionValues(layout, "selected when").join(", ")],

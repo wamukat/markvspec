@@ -4,6 +4,7 @@ import { renderMarkVSpecHtml, renderMarkVSpecHtmlFragments } from "./renderer.js
 import { parseMarkVSpec } from "./parser.js";
 import type { MarkVSpecRenderOptions } from "./types.js";
 
+export { isPreviewEvaluableCondition } from "./preview-condition.js";
 export {
   messagesForLocale,
   resolveLocale

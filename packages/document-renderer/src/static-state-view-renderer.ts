@@ -1,4 +1,4 @@
-import { buildViewportStateScreenReadModels, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
+import { buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderDisplayContentSpecBox,
@@ -106,7 +106,8 @@ function renderStateScreenSection(
     viewport: model.viewport,
     viewValues: model.viewValues
   });
-  const elementSpecSupport = staticElementSpecRenderingSupport(support);
+  const stateNames = new Set(result.states.map((state) => state.name));
+  const elementSpecSupport = staticElementSpecRenderingSupport(support, stateNames);
 
   return `<section class="doc-section state-screen-section"${stateViewTitleAttr}${stateAttrs}${viewportAttrs}>
   <section class="wireframe-print-section">
@@ -120,7 +121,7 @@ function renderStateScreenSection(
     ${renderInputFormSpecBox(result, model, messages, elementSpecSupport)}
     ${renderDisplayContentSpecBox(result, model, messages, elementSpecSupport)}
   </section>
-  ${renderStaticLayoutsSpecBox(result, model, messages, support)}
+  ${renderStaticLayoutsSpecBox(result, model, messages, support, stateNames)}
   ${scenarioNotes}
 </section>`;
 }
@@ -163,7 +164,8 @@ function renderStaticLayoutsSpecBox(
   result: MarkVSpecParseResult,
   model: StateScreenReadModel,
   messages: RendererMessages,
-  support: StaticStateViewRenderingSupport
+  support: StaticStateViewRenderingSupport,
+  stateNames: ReadonlySet<string>
 ): string {
   const layouts = stateScreenLayoutsForModel(result, model);
   if (layouts.length === 0) {
@@ -187,7 +189,7 @@ function renderStaticLayoutsSpecBox(
     support.escapeHtml(layout.kind || ""),
     ...(showOverview ? [overviews[index]] : []),
     renderStaticLayoutSettingItems(result, layout, messages, support),
-    renderStaticLayoutConditions(layout, messages, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), support),
+    renderStaticLayoutConditions(layout, messages, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), support, stateNames),
     renderStaticLayoutNotes(result, layout, support)
   ]);
   const sectionProse = result.sectionProse.filter((candidate) => candidate.kind === "Layout" && candidate.viewport === model.viewport);
@@ -284,10 +286,11 @@ function renderStaticDetailRefId(id: string, support: StaticStateViewRenderingSu
   return `<span class="mm-detail-ref-id">${support.escapeHtml(id)}</span>`;
 }
 
-function renderStaticLayoutConditions(layout: StaticParsedLayout, messages: RendererMessages, controlledPanel: boolean, support: StaticStateViewRenderingSupport): string {
+function renderStaticLayoutConditions(layout: StaticParsedLayout, messages: RendererMessages, controlledPanel: boolean, support: StaticStateViewRenderingSupport, stateNames: ReadonlySet<string>): string {
+  const annotate = (condition: string) => isPreviewEvaluableCondition(condition, stateNames) ? condition : `${condition} ${messages.conditionNotEvaluated}`;
   const conditions = [
-    [messages.conditionVisibleShort, layoutConditionValues(layout, "visible when").join(", ")],
-    [messages.conditionHiddenShort, layoutConditionValues(layout, "hidden when").join(", ")],
+    ...layoutConditionValues(layout, "visible when").map((condition) => [messages.conditionVisibleShort, annotate(condition)]),
+    ...layoutConditionValues(layout, "hidden when").map((condition) => [messages.conditionHiddenShort, annotate(condition)]),
     [messages.conditionDisabledShort, layoutConditionValues(layout, "disabled when").join(", ")],
     [messages.conditionEnabledShort, layoutConditionValues(layout, "enabled when").join(", ")],
     ["selected", layoutConditionValues(layout, "selected when").join(", ")],
@@ -449,13 +452,13 @@ function scenarioSampleCellValue(fields: Record<string, string>, keys: string[])
   return "";
 }
 
-function staticElementSpecRenderingSupport(support: StaticStateViewRenderingSupport): StaticElementSpecRenderingSupport {
+function staticElementSpecRenderingSupport(support: StaticStateViewRenderingSupport, stateNames: ReadonlySet<string>): StaticElementSpecRenderingSupport {
   return {
     code: support.code,
     consecutiveRowspans: support.consecutiveRowspans,
     escapeHtml: support.escapeHtml,
     renderCondition: (condition) => renderCondition(condition, support),
-    renderElementConditionSummary: (element, messages) => renderElementConditionSummary(element, messages, support),
+    renderElementConditionSummary: (element, messages) => renderElementConditionSummary(element, messages, support, stateNames),
     renderExpressionTokens: (source) => renderExpressionTokens(source, support),
     renderPreviewIcon: renderStaticPreviewIcon,
     renderScenarioSampleElementRef: (result, elementId) => renderElementDetailReference(result, elementId, support),
@@ -477,11 +480,16 @@ function renderElementDetailReference(result: MarkVSpecParseResult, elementId: s
 function renderElementConditionSummary(
   element: MarkVSpecParseResult["elements"][number],
   messages: RendererMessages,
-  support: StaticStateViewRenderingSupport
+  support: StaticStateViewRenderingSupport,
+  stateNames: ReadonlySet<string>
 ): string {
+  const renderVisibility = (condition: string) => {
+    const rendered = renderCondition(condition, support);
+    return isPreviewEvaluableCondition(condition, stateNames) ? rendered : `${rendered} ${support.escapeHtml(messages.conditionNotEvaluated)}`;
+  };
   const visibleRows = [
-    ...element.visibleWhen.map((condition) => `${messages.conditionVisibleShort}: ${renderCondition(condition, support)}`),
-    ...element.hiddenWhen.map((condition) => `${messages.conditionHiddenShort}: ${renderCondition(condition, support)}`)
+    ...element.visibleWhen.map((condition) => `${messages.conditionVisibleShort}: ${renderVisibility(condition)}`),
+    ...element.hiddenWhen.map((condition) => `${messages.conditionHiddenShort}: ${renderVisibility(condition)}`)
   ];
   const enabledRows = element.disabledWhen.map((condition) => `${messages.conditionNot} ${renderCondition(condition, support)}`);
   return renderSpecSections([{

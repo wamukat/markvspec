@@ -1,3 +1,4 @@
+import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { opaqueExpressionBody } from "./ids.js";
 import { tableColumnSampleKeys } from "./table-columns.js";
 import { sourceTypeForElement } from "./source-types.js";
@@ -502,19 +503,6 @@ function isActiveStateCondition(condition: string | undefined, activeState: stri
   }
 
   return normalized === activeState || normalized === `state is ${activeState}`;
-}
-
-function isStateScopedCondition(condition: string, stateNames: Set<string>): boolean {
-  const normalized = condition.trim();
-  return normalized.startsWith("state is ") || stateNames.has(normalized);
-}
-
-function isPreviewEvaluableCondition(condition: string, stateNames: Set<string>): boolean {
-  return isNamespacedCondition(condition) || isStateScopedCondition(condition, stateNames);
-}
-
-function isNamespacedCondition(condition: string): boolean {
-  return /^(not\s+)?\$\{(?:model|view|state|route)\.[^}]+\}(?:\s*=\s*[^=].*)?$/u.test(condition.trim());
 }
 
 function isActiveNamespacedCondition(condition: string, activeState: string | undefined, options: MarkVSpecRenderOptions): boolean {

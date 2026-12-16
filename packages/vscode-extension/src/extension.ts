@@ -20,6 +20,7 @@ import {
   resolveProjectPath,
   isProjectReferenceAllowed,
   isMarkVSpecSourceType,
+  isPreviewEvaluableCondition,
   layoutDisplaySettings,
   anchoredOverlayReference,
   controlledPanelReferences,
@@ -2176,6 +2177,7 @@ function stateViewsRenderContext(
     renderSourceSummary,
     renderValueWithOptionalSource
   });
+  const stateNames = new Set(result.states.map((state) => state.name));
   const specTables = createStateViewSpecTableRenderer(result, {
     label: (key) => label(result, key),
     conditionLabel: (key) => conditionLabel(result, key),
@@ -2202,7 +2204,7 @@ function stateViewsRenderContext(
     renderFormControlValue: elementSpec.renderFormControlValue,
     renderFormControlSource: elementSpec.renderFormControlSource,
     renderInputSpec: elementSpec.renderInputSpec,
-    renderElementConditionSummary: (element) => renderElementConditionSummary(result, element),
+    renderElementConditionSummary: (element) => renderElementConditionSummary(result, element, stateNames),
     renderContentElementState: (element) => renderContentElementState(result, element),
     renderDisplayContentValue: (element, value, sections, sampleRowsRef) => renderDisplayContentValue(result, element, value, sections, sampleRowsRef),
     renderSourceSummary,
@@ -4195,11 +4197,16 @@ function renderContentElementState(
 
 function renderElementConditionSummary(
   result: ReturnType<typeof parseMarkVSpec>,
-  element: ReturnType<typeof parseMarkVSpec>["elements"][number]
+  element: ReturnType<typeof parseMarkVSpec>["elements"][number],
+  stateNames: ReadonlySet<string>
 ): string {
+  const renderVisibility = (condition: string) => {
+    const rendered = renderCondition(result, condition);
+    return isPreviewEvaluableCondition(condition, stateNames) ? rendered : `${rendered} ${text(label(result, "conditionNotEvaluated"))}`;
+  };
   const visibleRows = [
-    ...element.visibleWhen.map((condition) => `${escapeHtml(conditionLabel(result, "visible"))}: ${renderCondition(result, condition)}`),
-    ...element.hiddenWhen.map((condition) => `${escapeHtml(conditionLabel(result, "hidden"))}: ${renderCondition(result, condition)}`)
+    ...element.visibleWhen.map((condition) => `${escapeHtml(conditionLabel(result, "visible"))}: ${renderVisibility(condition)}`),
+    ...element.hiddenWhen.map((condition) => `${escapeHtml(conditionLabel(result, "hidden"))}: ${renderVisibility(condition)}`)
   ];
   const enabledRows = element.disabledWhen.map((condition) => `${text(label(result, "conditionNot"))} ${renderCondition(result, condition)}`);
   return renderSpecSections([

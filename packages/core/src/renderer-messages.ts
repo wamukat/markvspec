@@ -29,6 +29,7 @@ export type MessageKey =
   | "conditionNot"
   | "conditions"
   | "conditionOr"
+  | "conditionNotEvaluated"
   | "conditionVisibleShort"
   | "conditionWhenShort"
   | "content"
@@ -272,6 +273,7 @@ const en: Record<MessageKey, string> = {
   conditionNot: "not",
   conditions: "Conditions",
   conditionOr: "or",
+  conditionNotEvaluated: "[not evaluated in preview]",
   conditionVisibleShort: "visible",
   conditionWhenShort: "when",
   content: "Content",
@@ -516,6 +518,7 @@ const ja: Record<MessageKey, string> = {
   conditionNot: "not",
   conditions: "条件",
   conditionOr: "または",
+  conditionNotEvaluated: "［プレビュー未評価］",
   conditionVisibleShort: "表示",
   conditionWhenShort: "条件",
   content: "コンテンツ",

@@ -11,6 +11,7 @@ import type {
   MarkVSpecRenderOptions
 } from "./types.js";
 
+export { isPreviewEvaluableCondition } from "./preview-condition.js";
 export { actionAppliesToState } from "./action-applicability.js";
 export type { ActionApplicabilityOptions, UnscopedActionApplicability } from "./action-applicability.js";
 export type {

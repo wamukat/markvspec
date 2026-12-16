@@ -87,6 +87,19 @@ Give an independently addressable receipt its own screen file and use `navigate`
 to reach it. Use View Context for temporary UI such as an open help panel and
 [scenarios](./scenarios.md) to vary the pass number within one state.
 
+## Read visibility notes
+
+In State Views, **[not evaluated in preview]** in the layout, input form, and display
+content tables applies to the entire condition. A declared state such as `failed`
+or a supported condition such as `${view.open}` has no note even when false.
+For `failed AND the pass has expired`, the preview skips the whole line, including
+the leading state name.
+
+An unevaluated `visible when` allows display. An unevaluated `hidden when` does
+not hide anything. Rows with the same key are alternatives, and hiding takes
+precedence. To limit visibility to a state, use the state name alone and put
+the business rule in the description.
+
 ## Next Reading
 
 - [Layout](./layout.md)
