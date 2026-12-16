@@ -2210,7 +2210,9 @@ title: Not Partial
     [
       ["error", "Partial reference PRT-MISSING file not found: ../partials/missing.vspec.md."],
       ["error", "Partial reference PRT-WRONG-ID points to file with partial ID PRT-ACTUAL."],
-      ["error", "Partial reference PRT-NOT-PARTIAL points to a non-partial document."]
+      ["error", "Partial reference PRT-NOT-PARTIAL points to a non-partial document."],
+      ["warning", "Layout L-Content references missing partial state loaded in PRT-GOOD."],
+      ["warning", "Layout L-Shell references missing partial state loaded in PRT-TEMPLATE."]
     ]
   );
   assert.deepEqual([...result.documentGraph.nodes].sort((a, b) => a.path.localeCompare(b.path)), [
