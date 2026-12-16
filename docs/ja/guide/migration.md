@@ -171,7 +171,7 @@ markvspec export html review.vspec.md --out review-html
 
 ### 3　初回 GET と追加取得を分ける
 
-[一覧例](../../../examples/showcase/catalog.html) では、開いた URL を再送していた request とその sent、古い receive を一緒に取り除きます。Entry Points の GET route が受信し target に格納します。`page.load` の server で認証し、許可した case にだけ `after initial display: A-Content` を置きます。後続の request と対応する receive、display は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。初回応答後は `${entry.restoreInput}` を input や rule 経由でも再評価できません。
+[一覧例](../../../examples/showcase/catalog.html) では、開いた URL を再送していた request とその sent、古い receive を一緒に取り除きます。Entry Points の GET route が受信し target に格納します。`page.load` の server で認証し、許可した case にだけ `after initial display: A-Content` を置きます。後続の request と対応する receive、display は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ /panel に送ります。成功応答まで現在の検索条件を保持します。初回応答後は `${entry.restoreInput}` を input や rule 経由でも再評価できません。
 
 従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。従来の ASCII 中心の trim と NBSP、全角空白で比較してください。ページは数字と範囲を検査し、整数化後 `replace` の `0: 1` で同型の完全一致だけを補正し、最終範囲を再検査します。0 をエラーにするかは契約で決めます。状態の null だけを `send when` で省略し、文字列 0 と 1 を残します。[選択例](../../../examples/showcase/preferences.html) の未選択行も ID と添字を維持します。
 

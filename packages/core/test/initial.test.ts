@@ -30,7 +30,7 @@ test("invalid boundaries, stale receives and expired entry references fail", () 
 
 test("single stage initialization and unrelated updates need no boundary", () => {
   const server = source.slice(0, source.indexOf("### A-Content")).replace("  - after initial display: A-Content", "  - stop")
-    + source.slice(source.indexOf("## Screen Data"));
+    + source.slice(source.indexOf("### A-Filter"));
   const serverOnly = parseMarkVSpec(server);
   assert.deepEqual(serverOnly.diagnostics, []);
   assert.deepEqual(initialRun(serverOnly)("display").requests, []);

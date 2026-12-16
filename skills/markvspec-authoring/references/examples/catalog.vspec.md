@@ -24,6 +24,8 @@ locale: en
 #### Items
 
 - E-Title
+- E-Filter
+- E-Page
 
 ## Elements
 
@@ -31,6 +33,18 @@ locale: en
 
 - level: 1
 - label: Catalog
+
+### E-Filter Button
+
+- label: Apply selected status
+- visible when: loaded
+- action: A-Filter
+
+### E-Page Button
+
+- label: Go to selected page
+- visible when: loaded
+- action: A-Page
 
 ## Entry Points
 
@@ -115,6 +129,80 @@ locale: en
   - response: 400 invalid
   - state: failed
 
+### A-Filter Update panel
+
+#### From
+- loaded
+
+#### P1: Process Load panel
+
+- request:
+  - method: GET
+  - path: /panel
+  - params:
+    - page: 1
+    - usageStatus: ${model.selection.status}
+      - send when: ${model.selection.status} != null
+- case: sent
+  - stop
+
+### A-ReceiveFilter Show panel
+
+#### From
+- loaded
+
+#### P1: Process Accept panel
+
+- receive:
+  - response: A-Filter.P1.response
+- case: success
+  - response: 200 panel
+  - description: Commit the accepted page and status to the current search. An omitted status means all.
+  - display:
+    - target: L-Page
+    - element: E-Title
+- case: error
+  - response: 400 invalid
+  - description: Keep the previous page and status.
+  - stop
+
+### A-Page Update panel
+
+#### From
+- loaded
+
+#### P1: Process Load panel
+
+- request:
+  - method: GET
+  - path: /panel
+  - params:
+    - page: ${model.selection.page}
+    - usageStatus: ${model.検索条件.利用状態}
+      - send when: ${model.検索条件.利用状態} != null
+- case: sent
+  - stop
+
+### A-ReceivePage Show panel
+
+#### From
+- loaded
+
+#### P1: Process Accept panel
+
+- receive:
+  - response: A-Page.P1.response
+- case: success
+  - response: 200 panel
+  - description: Commit the accepted page and status to the current search. An omitted status means all.
+  - display:
+    - target: L-Page
+    - element: E-Title
+- case: error
+  - response: 400 invalid
+  - description: Keep the previous page and status.
+  - stop
+
 ## Screen Data
 
 - 検索条件: object
@@ -124,6 +212,13 @@ locale: en
     - ページ番号: integer
     - 順序: string
     - 利用状態: string
+
+- selection: object
+  - source: Current user selection before panel response
+  - scope: Pending interaction
+  - fields:
+    - status: string?
+    - page: integer
 
 ## Validations
 
