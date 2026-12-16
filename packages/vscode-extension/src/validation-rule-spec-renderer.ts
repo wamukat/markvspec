@@ -136,7 +136,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
           ...(showOverview ? [support.renderEntityOverview(markdownResult, validation.overview)] : []),
           renderValidationValues(result, validationDomainTargets(validation))
         ]),
-        rule ? renderValidationRuleEntry(result, validation, rule) : text("-"),
+        rule ? renderValidationRuleEntry(result, validation, rule) : renderValidationProperty(result, validation, "check") || text("-"),
         renderValidationRuleProperty(result, rule, validation, "when", index),
         renderValidationRuleProperty(result, rule, validation, "message", index, messageValues, !hasRuleMessages),
         renderValidationRuleProperty(result, rule, validation, "error code", index, errorCodeValues, !hasRuleErrorCodes),

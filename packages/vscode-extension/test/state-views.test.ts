@@ -492,6 +492,7 @@ title: Cross-field Preview
 `;
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
+  assert.equal(html.replace(/<[^>]+>/gu, "").split("E-EmailInput.value is present and E-PasswordInput.value is present").length, 2);
   const scenarioSection = stateSectionContaining(html, "idle", "idle-cross-field-error");
   const wireframe = stateWireframeSection(scenarioSection);
 

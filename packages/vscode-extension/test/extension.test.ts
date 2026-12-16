@@ -8840,3 +8840,22 @@ test("lists composed template and slot placements in the same State Views tables
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("Preview identifies each validation check, target, condition and message in both locales", () => {
+  for (const locale of ["ja", "en"]) {
+    for (const [example, id, check, target, condition, message] of [
+      ["06-structured-sections/rule-results", "V-Name", "E-Name.value is present", "E-Name", "会員名区分", "Enter your name."],
+      ["08-contracts/decisions", "V-Name", "Name is present", "E-Name", "confirm AND", "Enter a name."],
+      ["08-contracts/catalog", "V-Page", "digits, input 0..2147483647, final 1..2147483647", "entry.page", "", "Invalid page"]
+    ]) {
+      const source = readFileSync(`../../examples/${example}.vspec.md`, "utf8").replace(/^locale: .+$/m, "locale: " + locale);
+      const html = renderPreviewHtml(parseMarkVSpec(source), { cspSource: "vscode-resource:" } as never,
+        { layout: true, element: true, action: true }, undefined);
+      const section = html.split(locale === "ja" ? "クライアント単項目検証" : "Client Field Validations")[1]?.split("</table>")[0] ?? "";
+      const row = section.split("</tr>").find(r => r.includes(id)) ?? "";
+      const content = row.replace(/<[^>]+>/gu, "");
+      for (const value of [target, condition, message, check]) assert.ok(content.includes(value), content);
+      assert.equal(content.split(check).length, 2);
+    }
+  }
+});
