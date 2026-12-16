@@ -10,7 +10,7 @@ repeatable regression flow for the current example set.
 npm run check:print-regression
 ```
 
-`check:print-regression` allows optional PDF output during development. `check:release` sets `MARKVSPEC_REQUIRE_PDF=1` and requires a Chrome-compatible browser and Poppler `pdfinfo` to verify every newly generated document. Missing output, timeouts and unsuccessful exits fail the gate. It validates and exports
+`check:print-regression` allows optional PDF output during development. `check:release` sets `MARKVSPEC_REQUIRE_PDF=1` and requires a Chrome-compatible browser and Poppler `pdfinfo` and `pdftoppm` to verify every newly generated document and rasterize its last page to detect blank output. Missing output, timeouts and unsuccessful exits fail the gate. It validates and exports
 HTML for every bundled example, then exports PDF for a representative subset.
 Use the full gate when a change directly affects print CSS, PDF export,
 document pagination, table layout, Mermaid print rendering, or cross-example

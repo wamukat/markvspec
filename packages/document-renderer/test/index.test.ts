@@ -50,6 +50,8 @@ test("renders shared wireframe print selectors for compact and static HTML CSS",
   assert.match(printWireframeViewportCss(), /\.state-screen-section\[data-viewport\] \.wireframe-section \.mm-wireframe/);
   assert.match(printWireframeViewportCss({ includeMinWidth: true }), /min-width:0!important/);
   assert.match(printWireframeViewportCss({ importantZoom: true, spaced: true }), /zoom: var\(--markvspec-print-scale, 1\) !important/);
+  assert.match(standardPrintPolicyCss(), /main\{padding-bottom:0\}/);
+  assert.match(standardPrintPolicyCss({ spaced: true }), /main > :last-child, \.document > :last-child \{ margin-bottom: 0; \}/);
   assert.match(standardPrintPolicyCss(), /\.toc-inline\{break-after:page;break-inside:avoid;page-break-after:always;page-break-inside:avoid\}/);
   assert.match(standardPrintPolicyCss(), /\.history-section\{break-before:page;page-break-before:always\}/);
   assert.doesNotMatch(standardPrintPolicyCss(), /\.state-screen-section\{break-before:page/);

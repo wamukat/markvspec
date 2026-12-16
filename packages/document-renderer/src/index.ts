@@ -80,6 +80,10 @@ export function printWireframeViewportCss(options: { importantZoom?: boolean; in
 
 export function standardPrintPolicyCss(options: { spaced?: boolean } = {}): string {
   const rules = [
+    // The page margin already supplies the trailing gutter. Screen padding and
+    // the final section margin can otherwise fragment onto an empty sheet.
+    ["main", "padding-bottom: 0"],
+    ["main > :last-child, .document > :last-child", "margin-bottom: 0"],
     [".toc-inline", "break-after: page; break-inside: avoid; page-break-after: always; page-break-inside: avoid"],
     [".history-section", "break-before: page; page-break-before: always"],
     [".wireframe-print-section, .action-detail, .note-block, .process-card", "break-inside: avoid; page-break-inside: avoid"],
