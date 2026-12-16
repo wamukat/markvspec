@@ -11,6 +11,10 @@ cat > bin/node <<'FAKE'
 #!/usr/bin/env bash
 if [[ "$3" == pdf ]]; then
   case "$MODE" in
+    complete)
+      for name in hello-screen responsive-profile form-submit-flow profile-edit-rich profile-page-with-template account-dashboard; do
+        echo complete > "artifacts/pdf/$name.pdf"
+      done ;;
     interrupted) exit 130 ;;
     unavailable) exit 1 ;;
     corrupt) echo broken > artifacts/pdf/hello-screen.pdf ;;
@@ -19,7 +23,12 @@ if [[ "$3" == pdf ]]; then
 fi
 exit 0
 FAKE
-chmod +x bin/{npm,node}
+cat > bin/pdfinfo <<'FAKE'
+#!/usr/bin/env bash
+grep -q '^complete$' "$1" || exit 1
+echo 'Pages: 3'
+FAKE
+chmod +x bin/{npm,node,pdfinfo}
 export PATH="$sandbox/bin:$PATH"
 for mode in missing interrupted unavailable corrupt; do
   for name in hello-screen responsive-profile form-submit-flow profile-edit-rich profile-page-with-template account-dashboard; do
@@ -33,3 +42,5 @@ for mode in missing interrupted unavailable corrupt; do
   [[ ! -s artifacts/pdf-files.txt ]]
 done
 MODE=unavailable MARKVSPEC_REQUIRE_PDF=0 bash scripts/markvspec-print-regression.sh artifacts
+MODE=complete MARKVSPEC_REQUIRE_PDF=1 bash scripts/markvspec-print-regression.sh artifacts
+[[ $(wc -l < artifacts/pdf-files.txt) -eq 6 ]]
