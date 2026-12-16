@@ -92,6 +92,30 @@ project preview と document-list の両方に使えるソース例は
 [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 を参照してください。
 
+### プロジェクトサマリ出力
+
+```bash
+npx @markvspec/cli@latest export project-summary examples/07-project-documents --out reports
+npx @markvspec/cli@latest export project-summary "screens/**/*.vspec.md" --out reports
+npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
+```
+
+操作、遷移、診断を Markdown で確認するには `project-summary` を使います。
+VS Code で図を確認するにはプロジェクトプレビュー、プロジェクト定義から
+文書種別を横断する簡潔な一覧を作るには `document-list` が適しています。
+
+ディレクトリ、引用符で囲んだ glob、プロジェクト定義のいずれか1つを指定します。
+定義を直接指定すると画面の選択と順序を保持します。自動収集では `.vspec.md` を
+パス順に読み、プロジェクト定義、配下の出力先、`.git`、`node_modules`、`build`、
+`dist`、`out`、`output`、`coverage`、`_site`、`export`、`exports` を除外します。
+画面数に含めるのは `type: screen` のみです。テンプレートと参照先の部分画面は別表に載ります。
+
+出力先は `<out>/project-summary.md` です。各画面の ID、タイトル、ルート、任意の
+status、ファイル、概要、History の末尾の変更日・作成者・版、操作、ソースの診断件数を
+掲載します。内部・外部・参照先不明の遷移とプロジェクト全体の診断も確認できます。
+画面 ID の重複や解析エラーがある場合は出力後に異常終了します。ルート重複は警告です。
+`--fail-on-warnings` を付けると警告でも異常終了します。
+
 ## 小さな例
 
 ```bash

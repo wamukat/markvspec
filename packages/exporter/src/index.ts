@@ -29,6 +29,7 @@ import type { MarkVSpecProjectScreen } from "@markvspec/core";
 
 import { loadPartialPreviewsForScreen, partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "./partial-loader.js";
 export * from "./partial-loader.js";
+export { exportMarkVSpecProjectSummary } from "./project-summary.js";
 
 const require = createRequire(import.meta.url);
 let cachedMermaidScript: string | undefined;

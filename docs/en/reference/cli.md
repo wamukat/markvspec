@@ -93,6 +93,32 @@ not copied into `document-list.md`.
 See [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 for a project preview source that also produces a document-list inventory.
 
+### Export Project Summary
+
+```bash
+npx @markvspec/cli@latest export project-summary examples/07-project-documents --out reports
+npx @markvspec/cli@latest export project-summary "screens/**/*.vspec.md" --out reports
+npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
+```
+
+Use `project-summary` for a Markdown report of actions, transitions and diagnostics.
+Project preview provides an interactive diagram in VS Code. `document-list` gives
+a compact inventory of all document types from a project index.
+
+Pass one directory, quoted glob, or project index. An explicit index preserves
+screen selection and order. Discovery sorts matching `.vspec.md` paths, skips
+project indexes, the nested output directory and folders named `.git`,
+`node_modules`, `build`, `dist`, `out`, `output`, `coverage`, `_site`, `export` or
+`exports`. Only `type: screen` files count as screens. Templates and referenced
+partials appear separately.
+
+The command writes `<out>/project-summary.md`. Screen rows include ID, title,
+route, optional status, source path, summary or description, the last History
+entry (date, author, version), actions and source diagnostic counts. The report
+also lists internal, external and missing targets and project diagnostics.
+Duplicate screen IDs and parse errors fail the command after writing the report.
+Duplicate routes generate warnings. Add `--fail-on-warnings` to fail on them too.
+
 ## Small Example
 
 ```bash
