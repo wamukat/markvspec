@@ -5110,7 +5110,14 @@ default-state: loaded
 
 ### 1:E-ProfileName Paragraph
 
-- value: Taylor Stone
+- value: Original name
+
+## Preview Scenarios
+
+### loaded
+
+- samples:
+  - E-ProfileName: Taylor Stone
 `);
     const source = `---
 id: SCR-HOME

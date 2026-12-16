@@ -1,4 +1,4 @@
-import { defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
+import { baselineSampleOverridesForState, defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
 import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
 import {
   renderStateViewsSection as renderStaticStateViewsSection,
@@ -190,6 +190,7 @@ function partialRenderer(
       viewport,
       messages,
       modelValues: modelValuesForState(partial, state),
+      sampleOverrides: baselineSampleOverridesForState(partial, state),
       includeStyles: false,
       renderPartial: partialRenderer(partials, messages, [...stack, id])
     });

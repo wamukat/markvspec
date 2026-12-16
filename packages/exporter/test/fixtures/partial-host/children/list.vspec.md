@@ -32,14 +32,29 @@ default-state: empty
 - sample rows:
   - row:
     - Label: First record
-  - row:
-    - Label: Second record
 - visible when: loaded
 
 ### 93:E-Empty Text
 
 - value: No records
 - visible when: empty
+
+## Preview Scenarios
+
+### loaded
+
+- samples:
+  - E-List:
+    - rows:
+      - row:
+        - Label: First record
+      - row:
+        - Label: Second record
+
+### empty
+
+- samples:
+  - E-Empty: No records available
 
 ## Notes
 

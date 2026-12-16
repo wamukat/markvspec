@@ -1270,9 +1270,9 @@ test("renders mapped, default and hidden partial content without child markers o
     const nested = wireframe.split('data-screen="PRT-LIST"')[1];
     assert(nested);
     assert.doesNotMatch(nested, /data-mm-marker-category/);
-    const expected = childState === "loaded" ? ["First record", "Second record"] : ["No records"];
+    const expected = childState === "loaded" ? ["First record", "Second record"] : ["No records available"];
     for (const html of [nested, stateWireframe(child, childState)]) {
-      assert.deepEqual(html.match(/First record|Second record|No records/g), expected);
+      assert.deepEqual(html.match(/First record|Second record|No records available/g), expected);
     }
   }
   assert.doesNotMatch(stateWireframe(parent, "hidden"), /data-screen="PRT-LIST"|First record|No records/);

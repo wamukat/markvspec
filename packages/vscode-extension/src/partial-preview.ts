@@ -2,6 +2,7 @@ import { isPartialId, partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "@
 import { pathToFileURL } from "node:url";
 import {
   allResolvedLayoutGroups,
+  baselineSampleOverridesForState,
   modelValuesForState,
   parseFieldErrorTarget,
   resolveDisplayMessageReference,
@@ -181,6 +182,7 @@ function embedPartialPreviewsForResult(
       viewport,
       state: partialState,
       modelValues: modelValuesForState(partial, partialState),
+      sampleOverrides: baselineSampleOverridesForState(partial, partialState),
       messages: messagesForResult(partial),
       markerVisibility: { layout: false, element: false, action: false },
       markerLink,

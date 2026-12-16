@@ -11,6 +11,7 @@ import type {
   MarkVSpecRenderOptions
 } from "./types.js";
 
+export { baselineSampleOverridesForState } from "./state-screen-scenario-model.js";
 export { actionAppliesToState } from "./action-applicability.js";
 export type { ActionApplicabilityOptions, UnscopedActionApplicability } from "./action-applicability.js";
 export type {

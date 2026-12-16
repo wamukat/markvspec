@@ -265,6 +265,14 @@ export function orderedStatePreviewDisplays(
   return displays;
 }
 
+/** Embedded states use the same baseline as standalone views, never a named variant. */
+export function baselineSampleOverridesForState(result: MarkVSpecParseResult, state: string | undefined) {
+  const samples = state && result.previewScenarios.length
+    ? baselinePreviewScenarioSamplesByState(result).get(state)
+    : undefined;
+  return samples?.length ? Object.fromEntries(samples.map((sample) => [sample.elementId, sample])) : undefined;
+}
+
 function baselinePreviewScenarioSamplesByState(result: MarkVSpecParseResult): Map<string, ParsedPreviewScenario["samples"]> {
   const stateNames = new Set(result.states.map((state) => state.name));
   const samplesByState = new Map<string, ParsedPreviewScenario["samples"]>();
