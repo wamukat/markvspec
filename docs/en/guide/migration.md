@@ -20,6 +20,12 @@ Check the target release's announcement and [grammar](../reference/grammar.md)
 against its output. Some older forms are recognized only for diagnostics.
 This guide sets no fixed grace period or future support guarantee.
 
+Before announcing an upgrade to your team, verify that the replacement syntax
+reproduces the intended result. Share affected lines and fixes while legacy
+uses remain. Retire the old form in your project once the affected files pass
+strict validation and output comparison and you have recorded a working
+rollback version.
+
 ## Record the versions in use
 
 These commands assume `markvspec` runs your project's chosen [CLI](../reference/cli.md).
