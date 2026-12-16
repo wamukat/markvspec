@@ -1,3 +1,4 @@
+export { initialRun, type InitialLink } from "./initial-display.js";
 export { evaluateScreen, type Snapshot } from "./evaluation.js";
 export { receiveEntry, type EntryPoint, type EntryParam } from "./entry-points.js";
 import { parseMarkVSpecProject } from "./project-parser.js";

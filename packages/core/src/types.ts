@@ -375,6 +375,7 @@ export interface MarkVSpecTransition {
 }
 
 export interface MarkVSpecActionOutcome {
+  afterInitialDisplay?: string;
   result: string;
   location?: SourceLocation;
   flow?: "stop" | "continue";
@@ -641,6 +642,7 @@ export interface MarkVSpecSectionProse {
 }
 
 export interface MarkVSpecParseResult {
+  initialLinks?: import("./initial-display.js").InitialLink[];
   entryPoints?: import("./entry-points.js").EntryPoint[];
   screen: MarkVSpecScreenSummary;
   states: MarkVSpecState[];

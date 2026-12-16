@@ -697,3 +697,20 @@ examples:
         - actions
       recipes: []
     next: []
+
+  - path: examples/08-contracts/catalog.vspec.md
+    title: Catalog
+    kind: screen
+    stage: content-display
+    summary: Catalog contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Catalog
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []

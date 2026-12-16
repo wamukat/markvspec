@@ -36,7 +36,7 @@ export interface MarkVSpecActionEnvelopeReadModel {
   readonly outcomeSummaries: MarkVSpecActionOutcomeSummary[];
 }
 
-const documentLifecycleTriggers = new Set(["page.load", "partial.render", "screen.load"]);
+const documentLifecycleTriggers = new Set(["page.load", "partial.render", "screen.load", "after initial display"]);
 const actionLifecycleTriggerRegex = new RegExp(String.raw`^(${actionIdPattern})\.([A-Za-z][A-Za-z0-9_-]*)$`, "u");
 const actionProcessLifecycleTriggerRegex = new RegExp(String.raw`^(${actionIdPattern})\.(P[A-Za-z0-9_-]*)\.([A-Za-z][A-Za-z0-9_-]*)$`, "u");
 

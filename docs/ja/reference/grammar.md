@@ -196,6 +196,7 @@ marker prefix は任意です。preview や generated reference views に短い 
 | `model` | canonical | yes | - | structured model side effect。 |
 | `view` | canonical | yes | - | structured view side effect。 |
 | `stop` | canonical | yes | - | process case flow directive。 |
+| `after initial display` | canonical | yes | - | 初回表示後に一度だけ後続を起動。 |
 | `continue` | canonical | yes | - | process case flow directive。 |
 | `Effects` | non-canonical | no | warning | legacy effect wrapper。 |
 | `input` | non-canonical | no | warning | 古い process wrapper label。 |

@@ -789,6 +789,11 @@ function applyStructuredEffectToOutcome(
   const key = keyPart.trim();
   const value = valuePart?.trim();
 
+  if (key === "after initial display" && !currentNestedBlock && contextLabel.startsWith("process step ")) {
+    outcome.afterInitialDisplay = value ?? "";
+    addPropertyLocation(outcome.propertyLocations, key, bullet.location);
+    return;
+  }
   if (value === undefined && isProcessCaseFlowDirective(key) && contextLabel.startsWith("process step ")) {
     const flow = key.trim().toLowerCase() as "stop" | "continue";
     outcome.flow = flow;

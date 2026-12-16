@@ -12,6 +12,7 @@ import type {
 import {
   renderDesignDocumentSections,
   renderEntryPoints,
+  renderInitialLinks,
   renderScreenDataSection
 } from "@markvspec/document-renderer";
 import { createDocumentScope } from "./document-scope.js";
@@ -124,6 +125,7 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         numberedSection((number) => withSectionNumber(support.renderStatesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderStateFlowSpec(detailsResult), number, support)),
         numberedSection((number) => withSectionNumber(renderEntryPoints(detailsResult, messages), number, support)),
+        numberedSection((number) => withSectionNumber(renderInitialLinks(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(renderScreenDataSection(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextSamplesSpec(detailsResult, scope.sourceResult), number, support)),

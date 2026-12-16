@@ -101,6 +101,7 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `model` | `canonical` | represented | - | Structured model side effect. |
 | `view` | `canonical` | represented | - | Structured view side effect. |
 | `stop` | `canonical` | represented | - | Process case flow directive. |
+| `after initial display` | `canonical` | represented | - | Start an action once after initial display. |
 | `continue` | `canonical` | represented | - | Process case flow directive. |
 | `Effects` | `non-canonical` | not represented | `warning` | Legacy effect wrapper. |
 | `input` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
@@ -235,3 +236,9 @@ In core, `readScreenData("完了情報.number", snapshot)` returns `unknown` wit
 Place [Entry Points](../../../examples/08-contracts/listing.vspec.md) between Form Groups and Events when receiving parameters. `### GET route` uses the screen route. Other headings accept GET or POST and a path. No request is sent. Under `params:` choose a typed model target or a local scalar type (string, integer, boolean). Only the latter exposes a read-only, unambiguous `${entry.restoreInput}` during initialization. Link `validation: V-Page` to a validation targeting `${entry.page}`.
 
 Classify decoded keys once. Use `on missing` for absence and `on blank` for empty or Unicode White_Space-only strings. Double-quote string constants. Defaults and explicit null go directly to final checks. Explicit string `trim: true` removes that whitespace at both ends. Parse ASCII digits as safe integers and true/false as booleans. In `check: digits, input 0..2147483647, final 1..2147483647`, input precedes one exact same-type `replace:` mapping such as `0: 1`. No chaining. Apply final limits or `nullable, one of 0|1` and commit all targets only on success.
+
+## Initial response boundary
+
+In [Catalog](../../../examples/08-contracts/catalog.vspec.md), page.load starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from before-load+ to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
+
+Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action. In evaluate, `{"query":"","branch":"P1.allowed"}` starts /content once. P1.denied or discarded=true starts none. Unspecified branches remain unknown. The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.

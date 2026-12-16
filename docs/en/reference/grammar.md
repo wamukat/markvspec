@@ -196,6 +196,7 @@ This section is generated from `packages/core/src/grammar-definition.ts`. Defini
 | `model` | canonical | yes | - | Structured model side effect. |
 | `view` | canonical | yes | - | Structured view side effect. |
 | `stop` | canonical | yes | - | Process case flow directive. |
+| `after initial display` | canonical | yes | - | Start an action once after initial display. |
 | `continue` | canonical | yes | - | Process case flow directive. |
 | `Effects` | non-canonical | no | warning | Legacy effect wrapper. |
 | `input` | non-canonical | no | warning | Old process wrapper label. |

@@ -1,3 +1,4 @@
+import { connectInitialDisplay } from "./initial-display.js";
 import { parseEntries } from "./entry-points.js";
 import { resolveDocumentBindings } from "./screen-data.js";
 import { validateMarkVSpec } from "./validator.js";
@@ -53,6 +54,7 @@ export function parseMarkVSpec(source: string): MarkVSpecParseResult {
   resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);
   parseEntries(document, result);
+  connectInitialDisplay(document, result);
   validateMarkVSpec(result);
   return result;
 }

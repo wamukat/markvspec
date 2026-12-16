@@ -244,6 +244,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
+    { id: "initial-links", label: "After initial display", html: renderInitialLinks(documentResult, messages) },
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
@@ -1305,4 +1306,14 @@ export function renderEntryPoints(result: MarkVSpecParseResult, messages: Render
   ]));
   return '<section class="doc-section"><h2 id="entries">Entry Points</h2>' +
     renderTable(["HTTP", messages.name, messages.type, messages.target, messages.properties, messages.validation], rows) + '</section>';
+}
+
+export function renderInitialLinks(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  if (!result.initialLinks?.length) return "";
+  const rows = result.initialLinks.map(link => [
+    renderStaticCode("page.load → " + link.origin), escapeHtml(link.branch),
+    escapeHtml(link.before + " → " + link.state), renderStaticCode(link.target)
+  ]);
+  return '<section class="doc-section"><h2 id="initial-links">After initial display</h2>' +
+    renderTable([messages.action, messages.condition, messages.state, "after initial display"], rows) + '</section>';
 }

@@ -94,6 +94,7 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 | `model` | `canonical` | 出力対象 | - | structured model side effect。 |
 | `view` | `canonical` | 出力対象 | - | structured view side effect。 |
 | `stop` | `canonical` | 出力対象 | - | process case flow directive。 |
+| `after initial display` | `canonical` | 出力対象 | - | 初回表示後に一度だけ後続を起動。 |
 | `continue` | `canonical` | 出力対象 | - | process case flow directive。 |
 | `Effects` | `non-canonical` | 出力対象外 | `warning` | legacy effect wrapper。 |
 | `input` | `non-canonical` | 出力対象外 | `warning` | 古い process wrapper label。 |
@@ -218,3 +219,9 @@ core の `readScreenData("完了情報.number", snapshot)` はスナップショ
 1. 復号後に一度だけ分類します。キーなしは `on missing`、空文字または Unicode White_Space だけなら `on blank`。補完定数と明示 null は最終検査に直行します。文字列定数は二重引用符で囲みます。
 2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の input が入力範囲です。
 3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。final は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
+
+## 初回応答の境界
+
+[Catalog](../../../examples/08-contracts/catalog.vspec.md) では主 GET の受理後、page.load が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で before-load+ から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
+
+server だけ、または表示後の request だけなら境界を省略します。静的画面に Action は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に /content を1回、P1.denied または discarded が true なら0回です。未指定の分岐は未評価です。追加応答は親の receive と display、同じ要求内での子の処理は partial.render と server が担当します。更新では再起動せず再読込で新しい初期化を始めます。

@@ -135,6 +135,7 @@ export const actionProcessDetailItemDefinitions = [
   item("model", "canonical", true, "Structured model side effect.", "structured model side effect。"),
   item("view", "canonical", true, "Structured view side effect.", "structured view side effect。"),
   item("stop", "canonical", true, "Process case flow directive.", "process case flow directive。"),
+  item("after initial display", "canonical", true, "Start an action once after initial display.", "初回表示後に一度だけ後続を起動。"),
   item("continue", "canonical", true, "Process case flow directive.", "process case flow directive。"),
   item("Effects", "non-canonical", false, "Legacy effect wrapper.", "legacy effect wrapper。"),
   item("input", "non-canonical", false, "Old process wrapper label.", "古い process wrapper label。"),
