@@ -70,3 +70,26 @@ test("route aliases collide and entry values are read-only on page.load", () => 
   assert(!parseMarkVSpec(read).diagnostics.some(d => d.code === "entry.invalid"));
   assert(parseMarkVSpec(read.replace("${model.検索条件.順序} = ", "")).diagnostics.some(d => d.code === "entry.invalid"));
 });
+
+test("all checks at each stage constrain values before committing or loading", () => {
+  const catalog = readFileSync("../../examples/08-contracts/catalog.vspec.md", "utf8");
+  for (const [clause, extra, bad, good] of [
+    ["final 1..2147483647", "final 1..5", "page=6", "page=5"],
+    ["input 0..2147483647", "input 0..5", "page=6", "page=00"],
+    ["one of 0|1", "one of 0", "usageStatus=1", "usageStatus=0"]
+  ]) {
+    for (const clauses of [[clause, extra], [extra, clause]]) {
+      const spec = parseMarkVSpec(catalog.replace(clause, clauses.join(", ")));
+      assert.deepEqual(spec.diagnostics, []);
+      const invalid = evaluateScreen(spec, { query: bad, branch: "P1.allowed" });
+      assert.equal(invalid.status, "invalid");
+      assert.equal(invalid.input, undefined);
+      assert.equal(invalid.initialization, undefined);
+      assert.deepEqual(evaluateScreen(spec, { query: good, branch: "P1.allowed" }).initialization?.requests, ["/content"]);
+    }
+  }
+  const limited = catalog.replace("final 1..2147483647", "final 1..2147483647, final 1..5");
+  for (const text of [limited.replace("on missing: 1", "on missing: 6"), limited.replace("0: 1", "0: 6")]) {
+    assert.ok(parseMarkVSpec(text).diagnostics.some(d => d.code === "entry.invalid"));
+  }
+});

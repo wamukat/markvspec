@@ -35,17 +35,17 @@ function checks(p: EntryParam): string[] {
 }
 
 function inRange(p: EntryParam, stage: string, value: Scalar) {
-  const clause = checks(p).find(c => c.startsWith(stage + " "));
-  if (!clause) return true;
-  const [min, max] = clause.slice(stage.length + 1).split("..").map(Number);
-  return typeof value === "number" && value >= min && value <= max;
+  return checks(p).every(clause => {
+    if (!clause.startsWith(stage + " ")) return true;
+    const [min, max] = clause.slice(stage.length + 1).split("..").map(Number);
+    return typeof value === "number" && value >= min && value <= max;
+  });
 }
 
 function validFinal(p: EntryParam, value: unknown): value is Scalar {
   if (value === null) return checks(p).includes("nullable");
   if (!matches(p.type, value) || !inRange(p, "final", value)) return false;
-  const choice = checks(p).find(c => c.startsWith("one of "));
-  return !choice || choice.slice(7).split("|").includes(String(value));
+  return checks(p).every(c => !c.startsWith("one of ") || c.slice(7).split("|").includes(String(value)));
 }
 
 function normalize(p: EntryParam, raw: unknown, present: boolean): Scalar | undefined {

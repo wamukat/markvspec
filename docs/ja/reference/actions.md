@@ -225,6 +225,8 @@ core の `readScreenData("完了情報.number", snapshot)` はスナップショ
 2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の input が入力範囲です。
 3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。final は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
 
+`input`、`final`、`one of` を同じ check に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
+
 ## 初回応答の境界
 
 [Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、page.load が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で before-load+ から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。

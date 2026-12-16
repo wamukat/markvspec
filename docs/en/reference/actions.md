@@ -242,6 +242,8 @@ Place [Entry Points](../../../examples/showcase/listing.html) between Form Group
 
 Classify decoded keys once. Use `on missing` for absence and `on blank` for empty or Unicode White_Space-only strings. Double-quote string constants. Defaults and explicit null go directly to final checks. Explicit string `trim: true` removes that whitespace at both ends. Parse ASCII digits as safe integers and true/false as booleans. In `check: digits, input 0..2147483647, final 1..2147483647`, input precedes one exact same-type `replace:` mapping such as `0: 1`. No chaining. Apply final limits or `nullable, one of 0|1` and commit all targets only on success.
 
+Repeated `input`, `final` or `one of` clauses in a check must all hold at their respective stage, regardless of order. Defaults and replacement outputs must satisfy every final constraint.
+
 ## Initial response boundary
 
 In [Catalog](../../../examples/showcase/catalog.html), page.load starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from before-load+ to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
