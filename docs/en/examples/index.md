@@ -4,9 +4,22 @@ Use examples as screen patterns you can copy into your own `.vspec.md` file.
 The example catalog links to showcase pages where the published source and the
 dynamic browser-generated design document preview are shown together. Runtime
 failures show diagnostics plus source/raw links instead of falling back to a
-pre-generated example HTML artifact. The experimental Online Live Editor is
-separate from showcase: use it only when you explicitly want an editable browser
-PoC.
+pre-generated example HTML artifact.
+
+## Edit in the browser
+
+[Open Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html).
+Change the `Hello MarkVSpec` label to see the initial wireframe update.
+Select a diagnostic location to jump to the affected line. The column marks
+its first non-space character. Reset restores the original example.
+
+Use Copy or Download to keep your changes. Edits live only on this page and
+disappear on reload. Sharing the URL shares the original example.
+If loading fails, use Retry.
+
+Editing requires JavaScript. Source and showcase links remain available
+without it. Use the editor for single-screen drafts and the
+[VS Code extension](../start/index.md) for templates, partials, projects and HTML/PDF export.
 
 - [Example catalog](../../../examples/)
 - [Hello Screen showcase](../../../examples/showcase/hello-screen.html)

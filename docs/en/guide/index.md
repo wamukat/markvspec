@@ -4,6 +4,8 @@ Use this section to learn how to write `.vspec.md` files as an OSS user. MarkVSp
 
 Detailed syntax belongs in [Reference](../reference/index.md). Guide pages stay focused on authoring concepts, minimal examples, and common patterns. The intended workflow is to write the source, check it in VS Code preview, and export HTML/PDF from the same source when needed.
 
+Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) and check the wireframe and diagnostics as you type.
+
 ## Reading Order
 
 1. [Markdown Model](./markdown-model.md): Learn the basic `.vspec.md` structure. Start with metadata, headings, and bullets.

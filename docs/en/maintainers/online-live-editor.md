@@ -90,11 +90,7 @@ build pipeline.
 
 ## Docs-Site Entry
 
-The initial entry should live inside docs-site as an experimental route.
-Read-only dynamic preview is now the intended production direction for example
-showcase pages, but the editable editor should not be wired directly into
-production example navigation at first. It should start behind an explicit
-experimental route, feature flag, or non-public route.
+The catalog and showcase link to the editor for standalone screen examples.
 
 The final docs-site target is dynamic rendering first on
 `/examples/showcase/<slug>.html`. That URL remains the public and documented
@@ -154,22 +150,14 @@ The MVP does not include server persistence. Consider options in this order:
 
 Initial implementation adopts option 1. Later options need separate tickets.
 
-## Editable PoC
+## Public editor
 
-The editable Online Live Editor PoC lives at
-`/examples/experimental/editor/<slug>.html`. This is a direct-access
-experimental route and is not linked from the examples catalog, showcase pages,
-or docs navigation.
-
-The initial editor is a native `textarea`. CodeMirror or another editor library
-should be evaluated only after syntax highlighting, line gutters, diagnostic
-underlines, or large-document performance needs justify the bundle and
-integration cost. The PoC prioritizes bundle size, keyboard behavior, screen
-reader behavior, and mobile fallback.
-
-Persistence and sharing are not part of the full implementation yet. The PoC
-only provides copy and download. URL fragment snapshots, Gist / GitHub handoff,
-and server persistence need separate decisions and tickets.
+`/examples/editor/<slug>.html` edits standalone screens. Legacy
+`/examples/experimental/editor/<slug>.html` pages stay out of search and link
+to the public editor or the showcase for examples with dependencies. The
+native textarea offers Copy and Download. Run `check:pages-site` to enforce
+the 150 KiB gzip budget across the module graph and `check:showcase-browser`
+to test editing and recovery from failed loads.
 
 ## Browser-Safe Core API
 

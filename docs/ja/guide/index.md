@@ -6,6 +6,8 @@ MarkVSpec は、画面仕様を Markdown で書き、すぐプレビューで確
 
 ![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/start/vscode-preview-clean.png)
 
+[Online Live Editor](../../../examples/editor/hello-screen.html) で単一画面の記法を試し、診断とワイヤーフレームを確認できます。
+
 ## まず覚えること
 
 - 文書全体の置き方: [文書構造](./document-structure.md)。

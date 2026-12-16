@@ -4,6 +4,8 @@ MarkVSpec の正確な記法を確認するための入口です。
 
 順に学ぶ説明は [Guide](../guide/index.md) に置いています。Reference は、`.vspec.md` を書いている途中に「この section には何を書けるか」「この property はどう書くか」を引くために使います。
 
+[Online Live Editor](../../../examples/editor/hello-screen.html) で単一画面の記法を試し、診断とワイヤーフレームを確認できます。
+
 ## 使い方
 
 - ファイル全体の形を確認する: [File Format](file-format.md)

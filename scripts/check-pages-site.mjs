@@ -1,3 +1,4 @@
+import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, dirname, extname, join, relative } from "node:path";
@@ -25,6 +26,7 @@ const requiredFiles = [
   "examples/source/01-basics/hello-screen.vspec.md",
   "examples/dynamic/hello-screen.html/index.html",
   "examples/experimental/editor/hello-screen.html/index.html",
+  "examples/editor/hello-screen.html/index.html",
   "examples/project/account-project.html/index.html",
   "examples/showcase/hello-screen.html/index.html",
   "pagefind/pagefind.js",
@@ -212,7 +214,7 @@ if (dynamicPages.length !== exampleSources.length) {
   failures.push(`_site/examples/dynamic should contain one dynamic preview page per example (${exampleSources.length} expected, ${dynamicPages.length} found).`);
 }
 if (editorPages.length !== exampleSources.length) {
-  failures.push(`_site/examples/experimental/editor should contain one editor PoC page per example (${exampleSources.length} expected, ${editorPages.length} found).`);
+  failures.push(`_site/examples/experimental/editor should contain one migration page per example (${exampleSources.length} expected, ${editorPages.length} found).`);
 }
 if (sourceArtifacts.length !== exampleSources.length) {
   failures.push(`_site/examples/source should contain one source asset per example (${exampleSources.length} expected, ${sourceArtifacts.length} found).`);
@@ -262,21 +264,48 @@ if (dynamicRuntimeInnerHtmlAssignments.length !== 1) {
 }
 checkDynamicSecurityBoundary();
 
-const helloEditorHtml = readSiteFile("examples/experimental/editor/hello-screen.html/index.html");
-expectContains(helloEditorHtml, "Online Live Editor PoC", "_site/examples/experimental/editor/hello-screen.html should be the editor PoC page.");
-expectContains(helloEditorHtml, 'data-pagefind-ignore', "_site/examples/experimental/editor/hello-screen.html should keep the editor PoC out of Pagefind indexing.");
-expectContains(helloEditorHtml, 'id="online-live-editor-config"', "_site/examples/experimental/editor/hello-screen.html should expose editor runtime configuration.");
-expectContains(helloEditorHtml, 'data-online-editor-source', "_site/examples/experimental/editor/hello-screen.html should include the source editor.");
-expectContains(helloEditorHtml, 'data-online-editor-preview', "_site/examples/experimental/editor/hello-screen.html should include the live preview pane.");
-expectContains(helloEditorHtml, 'data-online-editor-diagnostics', "_site/examples/experimental/editor/hello-screen.html should include diagnostics.");
-expectContains(helloEditorHtml, 'Native textarea for this PoC', "_site/examples/experimental/editor/hello-screen.html should record the editor library decision.");
-expectContains(helloEditorHtml, '"/markvspec/examples/source/01-basics/hello-screen.vspec.md"', "_site/examples/experimental/editor/hello-screen.html should load the public source asset.");
-expectContains(helloEditorHtml, 'href="https://raw.githubusercontent.com/wamukat/markvspec/main/examples/01-basics/hello-screen.vspec.md"', "_site/examples/experimental/editor/hello-screen.html Source link should use the raw GitHub URL.");
+for (const example of getExamples()) {
+  const { slug, editorPath } = example;
+  const showcase = readSiteFile(`examples/showcase/${slug}.html/index.html`);
+  const legacy = readSiteFile(`examples/experimental/editor/${slug}.html/index.html`);
+  const destination = base + (editorPath ?? `/examples/showcase/${slug}.html`);
+  for (const token of ['content="noindex"', 'data-pagefind-ignore', `href="${destination}"`,
+    `rel="canonical" href="https://wamukat.github.io${destination}"`]) {
+    expectContains(legacy, token, `Migration page ${slug} lacks ${token}`);
+  }
+  expectNotContains(showcase, "/examples/experimental/editor/", `${slug} links to a legacy editor`);
+  const path = `examples/editor/${slug}.html/index.html`;
+  const link = `href="${base}/examples/editor/${slug}.html"`;
+  if (!editorPath) {
+    if (existsSync(join(siteDir, path))) failures.push(`Unexpected multi-file editor: ${slug}`);
+    expectNotContains(examplesHtml, link, `Catalog must not offer editing for ${slug}`);
+    expectNotContains(showcase, "/examples/editor/", `Showcase must not offer editing for ${slug}`);
+    continue;
+  }
+  expectContains(examplesHtml, link, `Catalog missing editor for ${slug}`);
+  expectContains(showcase, link, `Showcase missing editor for ${slug}`);
+  const editor = readSiteFile(path);
+  for (const token of ["Online Live Editor", "data-pagefind-ignore", "online-live-editor-config",
+    "data-online-editor-source", "data-online-editor-preview", "data-online-editor-diagnostics",
+    "aria-live=", "<noscript>", base + example.sourceAssetPath]) {
+    expectContains(editor, token, `${path} lacks ${token}`);
+  }
+}
+for (const lang of ["en", "ja"]) {
+  for (const section of ["guide", "examples", "reference"]) {
+    const path = `${lang}/${section}/index.html`;
+    const html = readSiteFile(path);
+    expectContains(html, `${base}/examples/editor/hello-screen.html`, `${path} lacks public editor link`);
+    expectNotContains(html, "/examples/experimental/editor/", `${path} links to a legacy editor`);
+  }
+}
+const helloEditorHtml = readSiteFile("examples/editor/hello-screen.html/index.html");
 const editorScriptPath = editorScriptArtifactPath(helloEditorHtml);
 if (!editorScriptPath) {
-  failures.push("_site/examples/experimental/editor/hello-screen.html should include the online live editor browser script.");
+  failures.push("_site/examples/editor/hello-screen.html should include the online live editor browser script.");
 } else {
   const { gzipBytes } = moduleGraphSize(editorScriptPath);
+  console.log(`Online Live Editor module graph: ${formatKiB(gzipBytes)} gzip (150 KiB budget).`);
   if (gzipBytes > 150 * 1024) {
     failures.push(`online live editor browser script gzip size should stay within 150 KiB (${formatKiB(gzipBytes)} found).`);
   }
@@ -895,7 +924,7 @@ function editorScriptArtifactPath(html) {
   if (!scriptMatch) {
     return undefined;
   }
-  return artifactPathForHref(scriptMatch[1], join(siteDir, "examples", "experimental", "editor", "hello-screen.html", "index.html"));
+  return artifactPathForHref(scriptMatch[1], join(siteDir, "examples", "editor", "hello-screen.html", "index.html"));
 }
 
 function moduleGraphSize(entryPath, visited = new Set()) {
