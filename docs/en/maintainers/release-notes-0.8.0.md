@@ -32,3 +32,5 @@ The first `npm run check:release` failed in a PDF test when Chrome timed out dur
 VSIX installation and upgrade passed. Hold distribution including the extension pending a reliable batch PDF run. Full PDF coverage, other operating systems, published artifact checks, release workflows and tagging were not performed. Retest any revised candidate with fresh artifacts.
 
 Separate CLI retries of the six smoke examples returned exit zero for five and exit one for responsive-profile. All six PDFs opened with pdfinfo, with 5, 6, 18, 18, 17 and 11 pages in smoke order. File existence alone does not constitute a pass.
+
+The last page of hello-screen, account-dashboard and profile-page-with-template had no extractable text and appeared blank in raster previews. Recheck pagination before release.
