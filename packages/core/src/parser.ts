@@ -1,3 +1,4 @@
+import { parseTransfers } from "./handoffs.js";
 import { connectInitialDisplay } from "./initial-display.js";
 import { parseEntries } from "./entry-points.js";
 import { resolveDocumentBindings } from "./screen-data.js";
@@ -55,6 +56,7 @@ export function parseMarkVSpec(source: string): MarkVSpecParseResult {
   applyCanonicalActionTriggers(result);
   parseEntries(document, result);
   connectInitialDisplay(document, result);
+  parseTransfers(document, result);
   validateMarkVSpec(result);
   return result;
 }

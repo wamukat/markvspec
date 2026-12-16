@@ -789,6 +789,10 @@ function applyStructuredEffectToOutcome(
   const key = keyPart.trim();
   const value = valuePart?.trim();
 
+  if (["save", "restore", "consume", "discard"].includes(key) && !currentNestedBlock && contextLabel.startsWith("process step ")) {
+    (outcome.transfers ??= []).push({ key, value: value ?? "", location: bullet.location });
+    return;
+  }
   if (key === "after initial display" && !currentNestedBlock && contextLabel.startsWith("process step ")) {
     outcome.afterInitialDisplay = value ?? "";
     addPropertyLocation(outcome.propertyLocations, key, bullet.location);

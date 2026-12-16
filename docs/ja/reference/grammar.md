@@ -196,6 +196,10 @@ marker prefix は任意です。preview や generated reference views に短い 
 | `model` | canonical | yes | - | structured model side effect。 |
 | `view` | canonical | yes | - | structured view side effect。 |
 | `stop` | canonical | yes | - | process case flow directive。 |
+| `save` | canonical | yes | - | ケース別データ受渡し。 |
+| `restore` | canonical | yes | - | ケース別データ受渡し。 |
+| `consume` | canonical | yes | - | ケース別データ受渡し。 |
+| `discard` | canonical | yes | - | ケース別データ受渡し。 |
 | `after initial display` | canonical | yes | - | 初回表示後に一度だけ後続を起動。 |
 | `continue` | canonical | yes | - | process case flow directive。 |
 | `Effects` | non-canonical | no | warning | legacy effect wrapper。 |

@@ -1,9 +1,12 @@
+import { applyTransfers } from "./handoffs.js";
 import { decisions, type DecisionContext } from "./decisions.js";
 import { initialRun } from "./initial-display.js";
 import type { MarkVSpecParseResult } from "./types.js";
 import { receiveEntry, type Received } from "./entry-points.js";
 
 export interface Snapshot extends DecisionContext {
+  transferCase?: string;
+  handoffs?: Record<string, unknown>;
   branch?: string;
   discarded?: boolean;
   point?: string;
@@ -28,10 +31,12 @@ export function evaluateScreen(spec: MarkVSpecParseResult, snapshot: Snapshot = 
       Object.defineProperty(model, name, { value: merged, enumerable: true, configurable: true, writable: true });
     }
   }
-  const engine = decisions(spec, { ...snapshot, model, entry: input?.entry, phase: snapshot.phase ?? "display" });
+  const transfer = snapshot.transferCase ? applyTransfers(spec, snapshot.transferCase, model, snapshot.handoffs) : undefined;
+  if (transfer?.status === "invalid") return { status: "invalid", reason: transfer.reason };
+  const engine = decisions(spec, { ...snapshot, model: transfer?.model ?? model, entry: input?.entry, phase: snapshot.phase ?? "display" });
   const validations = Object.fromEntries(spec.validations.flatMap(v => typeof v.properties.when === "string"
     ? [[v.id, engine.condition(v.properties.when)]] : []));
   const visibility = Object.fromEntries(spec.elements.filter(e => e.visibleWhen.length)
     .map(e => [e.id, e.visibleWhen.map(text => engine.condition(text))]));
-  return { visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
+  return { transfer, visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
 }

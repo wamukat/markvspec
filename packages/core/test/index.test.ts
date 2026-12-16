@@ -3187,7 +3187,10 @@ test("parses every release example without diagnostics", () => {
     "07-project-documents/templates/account-shell.vspec.md",
     "08-contracts/catalog.vspec.md",
     "08-contracts/decisions.vspec.md",
-    "08-contracts/listing.vspec.md"
+    "08-contracts/enroll.vspec.md",
+    "08-contracts/listing.vspec.md",
+    "08-contracts/receipt.vspec.md",
+    "08-contracts/review.vspec.md"
   ]);
 
   for (const file of exampleFiles) {

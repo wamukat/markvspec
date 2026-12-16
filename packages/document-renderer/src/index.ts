@@ -246,6 +246,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
     { id: "initial-links", label: "After initial display", html: renderInitialLinks(documentResult, messages) },
+    { id: "transfers", label: "Transfers", html: renderTransfers(documentResult, messages) },
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
@@ -557,7 +558,8 @@ export function renderScreenDataSection(result: MarkVSpecParseResult, messages: 
     const uses = result.dataReferences?.filter(ref => ref.documentId === data.documentId && ref.path === path) ?? [];
     return [
       renderStaticCode("${model." + path + "}"),
-      escapeHtml(field.type),
+      escapeHtml(field.type + ("nullable" in field && field.nullable ? "?" : "") +
+        ("requiredWhen" in field && field.requiredWhen ? " required when " + field.requiredWhen : "")),
       escapeHtml(data.source),
       escapeHtml(data.scope),
       escapeHtml(data.documentId + ":" + field.line + (uses.length ? " → " + uses.map(ref => ref.line).join(", ") : "")),
@@ -1321,4 +1323,12 @@ export function renderInitialLinks(result: MarkVSpecParseResult, messages: Rende
   ]);
   return '<section class="doc-section"><h2 id="initial-links">After initial display</h2>' +
     renderTable([messages.action, messages.condition, messages.state, "after initial display"], rows) + '</section>';
+}
+
+export function renderTransfers(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  if (!result.transfers?.length) return "";
+  const rows = result.transfers.map(t => [renderStaticCode(t.branch), escapeHtml(t.operation),
+    renderStaticCode(t.endpoint), t.model && renderStaticCode("${model." + t.model + "}"), String(t.line)]);
+  return '<section class="doc-section"><h2 id="transfers">Transfers</h2>' +
+    renderTable([messages.action, messages.type, messages.name, messages.target, messages.line], rows) + '</section>';
 }

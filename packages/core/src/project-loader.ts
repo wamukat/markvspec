@@ -1,3 +1,4 @@
+import { transferDiagnostics } from "./handoffs.js";
 import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 import { parseMarkVSpec } from "./parser.js";
 import { processStepDetail as processStepDetailFromReadModel } from "./action-process-read-model.js";
@@ -150,6 +151,11 @@ export function loadMarkVSpecProject(
   }
 
   validateProjectNavigations(loadedScreens, diagnostics);
+  const documents = loadedScreens.flatMap(s => s.sourceResult ? [s.sourceResult] : []);
+  for (const screen of loadedScreens) {
+    if (screen.sourceResult) diagnostics.push(...transferDiagnostics(screen.sourceResult, documents)
+      .map(d => ({ ...d, sourcePath: screen.resolvedPath })));
+  }
 
   return {
     project,

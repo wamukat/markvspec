@@ -1,3 +1,4 @@
+import { transferDiagnostics } from "@markvspec/core";
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -100,14 +101,20 @@ export function validateMarkVSpecFiles(
   options: MarkVSpecValidationGateOptions = {}
 ): MarkVSpecValidateResult {
   const input = resolveMarkVSpecFileInputs(patterns);
+  const specs = new Map<string, MarkVSpecParseResult>();
   const files = input.files.map((sourcePath) => {
     const result = diagnosticsForFile(sourcePath);
+    if (result.spec) specs.set(sourcePath, result.spec);
     return {
       sourcePath,
       diagnostics: result.diagnostics,
       locale: result.locale
     };
   });
+  for (const file of files) {
+    const spec = specs.get(file.sourcePath);
+    if (spec?.transfers) file.diagnostics.push(...transferDiagnostics(spec, [...specs.values()]));
+  }
   removeRepeatedInheritedDiagnostics(files);
   const diagnostics = [...input.diagnostics.map((entry) => entry.diagnostic), ...files.flatMap((file) => file.diagnostics)];
   const gate = evaluateMarkVSpecDiagnostics(diagnostics, options);
@@ -374,7 +381,7 @@ export async function exportPdfFromHtmlWithFallback(htmlPath: string, pdfPath: s
   throw new Error(failures.join("; "));
 }
 
-function diagnosticsForFile(sourcePath: string): { diagnostics: MarkVSpecDiagnostic[]; locale?: string } {
+function diagnosticsForFile(sourcePath: string): { spec?: MarkVSpecParseResult; diagnostics: MarkVSpecDiagnostic[]; locale?: string } {
   const source = readFileSync(sourcePath, "utf8");
   if (isMarkVSpecProjectPath(sourcePath)) {
     const result = loadMarkVSpecProject(source, {
@@ -385,7 +392,7 @@ function diagnosticsForFile(sourcePath: string): { diagnostics: MarkVSpecDiagnos
   }
 
   const { result } = loadScreenResultForFile(source, sourcePath);
-  return { diagnostics: result.diagnostics, locale: result.screen.locale };
+  return { spec: result, diagnostics: result.diagnostics, locale: result.screen.locale };
 }
 
 function renderDocumentListMarkdown(projectPath: string, project: ReturnType<typeof loadMarkVSpecProject>): string {

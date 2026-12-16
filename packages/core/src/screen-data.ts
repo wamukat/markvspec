@@ -11,7 +11,7 @@ export interface ScreenDataDeclaration {
   source: string;
   scope: string;
   line: number;
-  fields: { name: string; type: string; line: number }[];
+  fields: { name: string; type: string; line: number; nullable?: boolean; requiredWhen?: string }[];
 }
 
 export interface DataReference {
@@ -55,13 +55,16 @@ function declaration(item: ListItemBlockAst, documentId: string, actionId: strin
     seen.add(key);
     if (text === "fields:" && data.type === "object") {
       for (const field of childItems(property)) {
-        const pair = typedName.exec(itemText(field));
-        if (!pair || childItems(field).length) {
+        const nullable = itemText(field).endsWith("?");
+        const pair = typedName.exec(itemText(field).replace(/\?$/u, ""));
+        const nested = childItems(field);
+        const requiredWhen = nested.length ? /^required when: (.+)$/u.exec(itemText(nested[0]))?.[1] : undefined;
+        if (!pair || nested.length > 1 || (nested.length && !requiredWhen)) {
           error(field, "Expected a typed Screen Data field without nested properties.");
         } else if (data.fields.some(f => f.name === pair[1])) {
           error(field, `Duplicate field ${data.name}.${pair[1]}.`);
         } else {
-          data.fields.push({ name: pair[1], type: pair[2], line: field.range!.start.line });
+          data.fields.push({ nullable, requiredWhen, name: pair[1], type: pair[2], line: field.range!.start.line });
         }
       }
     } else if ((key === "source" || key === "scope") && text.includes(":") && !childItems(property).length) {
@@ -126,6 +129,13 @@ export function resolveDocumentBindings(document: MarkdownDocument, result: Mark
       for (const item of block.children) {
         const data = declaration(item, documentId, actionId, result);
         if (!data) continue;
+        for (const field of data.fields) {
+          if (!field.requiredWhen) continue;
+          const path = /^\$\{model\.([^}]+)\} != null$/u.exec(field.requiredWhen)?.[1];
+          if (!path || !path.startsWith(data.name + ".") || !data.fields.some(f => f.name === path.split(".")[1] && !f.requiredWhen)) {
+            result.diagnostics.push({ severity: "error", line: field.line, message: "Use a required sibling != null as supply condition." });
+          } else references.push({ documentId, path, line: field.line + 1 });
+        }
         if (definitions.has(data.name)) {
           result.diagnostics.push({ severity: "error", code: "screenData.invalid", line: data.line, message: `Duplicate Screen Data declaration: ${data.name}.` });
         } else {

@@ -101,6 +101,10 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `model` | `canonical` | represented | - | Structured model side effect. |
 | `view` | `canonical` | represented | - | Structured view side effect. |
 | `stop` | `canonical` | represented | - | Process case flow directive. |
+| `save` | `canonical` | represented | - | Case transfer. |
+| `restore` | `canonical` | represented | - | Case transfer. |
+| `consume` | `canonical` | represented | - | Case transfer. |
+| `discard` | `canonical` | represented | - | Case transfer. |
 | `after initial display` | `canonical` | represented | - | Start an action once after initial display. |
 | `continue` | `canonical` | represented | - | Process case flow directive. |
 | `Effects` | `non-canonical` | not represented | `warning` | Legacy effect wrapper. |
@@ -242,3 +246,11 @@ Classify decoded keys once. Use `on missing` for absence and `on blank` for empt
 In [Catalog](../../../examples/08-contracts/catalog.vspec.md), page.load starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from before-load+ to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
 
 Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action. In evaluate, `{"query":"","branch":"P1.allowed"}` starts /content once. P1.denied or discarded=true starts none. Unspecified branches remain unknown. The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.
+
+## Case-specific handoff
+
+Validate [enrollment](../../../examples/08-contracts/enroll.vspec.md), [review](../../../examples/08-contracts/review.vspec.md) and [receipt](../../../examples/08-contracts/receipt.vspec.md) together. Within a case, `save: completion = ${model.receipt}` publishes a root under the screen, action, process, case and public name. `restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` copies it to the receiving model. Use consume to remove after reading or discard with just the public path. Operations follow source order. Returning uses draft, rejection uses attempt. Redisplay never resubmits.
+
+Use `source: external Profile contract` to cite an external authority without repeating embedded identifiers. Direct fields accept `string?` for explicit null and a nested `required when: ${model.receipt.number} != null` to require supply only when an unconditional sibling is non-null. Always type-check supplied values. Unverified external fields yield info.
+
+Pass all participants to validate. For evaluate select `transferCase` such as `A-Go.P1.first` and copy the previous `transfer.handoffs` into the next snapshot's `handoffs`. Persistence, expiration, locking and external correctness remain outside this contract.

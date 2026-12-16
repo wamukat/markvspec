@@ -94,6 +94,10 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 | `model` | `canonical` | 出力対象 | - | structured model side effect。 |
 | `view` | `canonical` | 出力対象 | - | structured view side effect。 |
 | `stop` | `canonical` | 出力対象 | - | process case flow directive。 |
+| `save` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
+| `restore` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
+| `consume` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
+| `discard` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `after initial display` | `canonical` | 出力対象 | - | 初回表示後に一度だけ後続を起動。 |
 | `continue` | `canonical` | 出力対象 | - | process case flow directive。 |
 | `Effects` | `non-canonical` | 出力対象外 | `warning` | legacy effect wrapper。 |
@@ -225,3 +229,11 @@ core の `readScreenData("完了情報.number", snapshot)` はスナップショ
 [Catalog](../../../examples/08-contracts/catalog.vspec.md) では主 GET の受理後、page.load が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で before-load+ から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
 
 server だけ、または表示後の request だけなら境界を省略します。静的画面に Action は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に /content を1回、P1.denied または discarded が true なら0回です。未指定の分岐は未評価です。追加応答は親の receive と display、同じ要求内での子の処理は partial.render と server が担当します。更新では再起動せず再読込で新しい初期化を始めます。
+
+## ケースごとの画面間データ
+
+[登録](../../../examples/08-contracts/enroll.vspec.md) → [確認](../../../examples/08-contracts/review.vspec.md) → [完了](../../../examples/08-contracts/receipt.vspec.md) をまとめて検証します。case 内の `save: completion = ${model.receipt}` は画面、Action、Process、case、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。case の上から順に適用します。戻る場合の draft と失敗時の attempt は別情報です。再表示は登録処理を実行しません。
+
+Screen Data の `source: external Profile contract` は外部正本を示します。内包する識別子は再宣言不要です。画面で扱う直下の fields に限り `string?` などの末尾 ? で明示 null、子の `required when: ${model.receipt.number} != null` で無条件に供給する兄弟項目が非 null の場合の供給義務を表します。供給した値は常に型検査します。公開元の構造を確認できない外部項目は info です。
+
+`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次の snapshot の `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。

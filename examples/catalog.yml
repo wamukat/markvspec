@@ -731,3 +731,54 @@ examples:
         - actions
       recipes: []
     next: []
+
+  - path: examples/08-contracts/enroll.vspec.md
+    title: Enroll
+    kind: screen
+    stage: content-display
+    summary: Enroll contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Enroll
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/review.vspec.md
+    title: Review
+    kind: screen
+    stage: content-display
+    summary: Review contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Review
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/receipt.vspec.md
+    title: Receipt
+    kind: screen
+    stage: content-display
+    summary: Receipt contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Receipt
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []

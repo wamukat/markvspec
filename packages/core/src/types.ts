@@ -375,6 +375,7 @@ export interface MarkVSpecTransition {
 }
 
 export interface MarkVSpecActionOutcome {
+  transfers?: MarkVSpecProcessStepDetail[];
   afterInitialDisplay?: string;
   result: string;
   location?: SourceLocation;
@@ -643,6 +644,7 @@ export interface MarkVSpecSectionProse {
 }
 
 export interface MarkVSpecParseResult {
+  transfers?: import("./handoffs.js").Transfer[];
   initialLinks?: import("./initial-display.js").InitialLink[];
   entryPoints?: import("./entry-points.js").EntryPoint[];
   screen: MarkVSpecScreenSummary;
