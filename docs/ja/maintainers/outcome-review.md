@@ -9,7 +9,7 @@
 
 ## 匿名の照合演習
 
-同一版の架空の予約取消を使う。全行の照合キーは `SCR-BOOKING / A-Cancel.P1.success`。仕様の根拠は `booking.vspec.md` のこの case と `R-Cancel`、実装は `Booking.cancel` の成功分岐、テストは `cancel_ok` の成功応答と Location の検証。各行は独立した変更例で、すべて同じ予約の取消成功後のリダイレクトを扱う。
+架空の予約取消を使い、各例の中で仕様・実装・テストの版を揃える。全行の照合キーは `SCR-BOOKING / A-Cancel.P1.success`。仕様の根拠は `booking.vspec.md` のこの case と `R-Cancel`、実装は `Booking.cancel` の成功分岐、テストは `cancel_ok` の成功応答と Location の検証。各行は独立した変更例で、すべて同じ予約の取消成功後のリダイレクトを扱う。
 
 | 例 | 仕様とルール | 実装 | テスト期待値 | 判定 |
 | --- | --- | --- | --- | --- |
