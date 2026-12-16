@@ -19,7 +19,15 @@ export function evaluateScreen(spec: MarkVSpecParseResult, snapshot: Snapshot = 
   const run = !input || (input.status === "accepted" && (snapshot.point ?? "GET route") === "GET route")
     ? initialRun(spec, snapshot.branch) : undefined;
   const initialization = run?.(snapshot.discarded ? "discard" : "display");
-  const model = snapshot.model || input?.model ? { ...snapshot.model, ...input?.model } : undefined;
+  const model = snapshot.model || input?.model ? { ...snapshot.model } : undefined;
+  if (model && input?.model) {
+    for (const [name, value] of Object.entries(input.model)) {
+      const current = Object.hasOwn(model, name) ? model[name] : undefined;
+      const merged = current && typeof current === "object" && value && typeof value === "object"
+        ? { ...current, ...value } : value;
+      Object.defineProperty(model, name, { value: merged, enumerable: true, configurable: true, writable: true });
+    }
+  }
   const engine = decisions(spec, { ...snapshot, model, entry: input?.entry, phase: snapshot.phase ?? "display" });
   const validations = Object.fromEntries(spec.validations.flatMap(v => typeof v.properties.when === "string"
     ? [[v.id, engine.condition(v.properties.when)]] : []));

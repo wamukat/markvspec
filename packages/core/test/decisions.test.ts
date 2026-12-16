@@ -45,3 +45,17 @@ test("input aliases are local, lazy and cannot renew an expired entry", () => {
   assert.equal(decisions(cycle).resolve("showError").status, "unknown");
   assert.equal(decisions(spec).condition("Explain this in prose").status, "unknown");
 });
+
+test("bare aliases cannot collide with state names even when declared later", () => {
+  const invalid = text.replace("hasErrors:", "editing:").replace("${input.hasErrors}", "editing");
+  const inputs = invalid.slice(invalid.indexOf("#### Inputs"), invalid.indexOf("#### Results"));
+  for (const s of [invalid, invalid.replace(inputs, "").replace("### R-Field", inputs + "### R-Field")]) {
+    assert(parseMarkVSpec(s).diagnostics.some(d => d.message.includes("input namespace")));
+  }
+});
+test("entry targets preserve sibling values", () => {
+  const doc = parseMarkVSpec(text.replace("- params:", "- params:\n  - code:\n    - target: ${model.profile.code}"));
+  const report = evaluateScreen(doc, { query: "code=0", phase: "initial", model: { profile: { errors: true } } });
+  assert.deepEqual(report.results?.restore, known(true));
+  assert.deepEqual(report.results?.field, known("required"));
+});

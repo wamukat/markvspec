@@ -71,7 +71,6 @@ export function parseResults(rule: MarkVSpecRule, list: ListBlockAst, diagnostic
         error(diagnostics, child.range!.start.line, `Invalid rule result binding: ${name}.`);
         continue;
       }
-      if (rule.inputs?.some(alias => alias.name === from)) error(diagnostics, child.range!.start.line, "Use input namespace for " + from);
       (rule.results ??= []).push({
         name, from, fromLine: child.range!.start.line, mapping: maps.length ? mapping : undefined, line: definitionLine, status: "unevaluated",
         type: values ? "enum" : "boolean", values
@@ -85,6 +84,11 @@ export function resolveRuleResults(result: MarkVSpecParseResult, references: Rul
   for (const rule of result.rules) {
     if (rule.results) rule.documentId = result.screen.id;
     for (const entry of rule.results ?? []) {
+      const operands = entry.from.replace(/\$\{[^}]+\}|"(?:\\.|[^"\\])*"/gu, " ")
+        .split(/[^\p{L}\p{N}_-]+/u);
+      if (rule.inputs?.some(alias => operands.includes(alias.name))) {
+        error(result.diagnostics, entry.fromLine, "Use input namespace for local aliases.");
+      }
       if (definitions.has(entry.name)) {
         error(result.diagnostics, entry.line, `Duplicate rule result: ${entry.name}.`);
       } else {
