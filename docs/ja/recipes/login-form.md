@@ -60,12 +60,18 @@
 - variant: primary
 - action: A-SubmitLogin
 
+### E-AuthError Banner
+
+- tone: danger
+- text: Sign-in failed. Please try again.
+
 ## Actions
 
 ### A-SubmitLogin Submit login
 
 #### From
 - idle
+- auth-error
 #### P1: Process Send login request
 - request:
     - POST /login
@@ -88,7 +94,7 @@
     - state: auth-error
     - display:
       - target: L-MessageArea
-      - message: Authentication error message
+      - element: E-AuthError
 ```
 
 ## ここを見る
@@ -99,7 +105,7 @@
 - 送信する値: `params`。
 - 成功時: `case: success`。
 - 失敗時: `case: failure`。
-- 失敗時の表示先: `display` の `target` と `message`。
+- 失敗時は `display.target` の領域に `display.element` で指定したバナーを表示します。
 
 ## よくある間違い
 

@@ -80,64 +80,58 @@ Name the fields the rule reads and where the error is shown.
 
 Errors that only the server can decide belong to response cases.
 
+In the [form submission example](./actions.md), the response handler detects
+a duplicate email on a `409` response. Here are the relevant case and rule.
+
 ```markdown markvspec-skip reason=requires-validation-context
-## Elements
+- case: business-rule-violation
+  - response: 409 duplicate email
+  - business rule: R-EmailMustBeUnique
+  - error code: ERR-EMAIL-ALREADY-REGISTERED
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-EmailMustBeUnique.messages
 
-### E-EmailInput Input
+## Business Rules
 
-- label: Email
-- type: email
-- input rule:
-  - type: email
+### R1:R-EmailMustBeUnique Email must be unique
 
-### E-EmailError Text
-
-- tone: danger
-- visible when: input-error
-
-## Actions
-
-### A-SubmitProfile Submit profile
-
-#### P1: Process Submit profile
-- request:
-    - POST /profile
-    - params:
-      - email: E-EmailInput.value
-- case: email-duplicated
-    - state: input-error
-    - display:
-      - target: E-EmailError
-      - message: This email address is already used.
+- description: Subscription email must not already be registered.
+- messages:
+  - This email address is already registered.
 ```
 
-`format: email` and `email-duplicated` are different checks. The format can be checked before submit. Duplication is decided by the server response.
+Literal text in `display.message` produces a warning. For a required field
+error, use `V-SubmitRequest.messages` with the same `E-EmailInput.error` target.
 
 ## Server Business Checks
 
 Stock, permission, contract, or plan restrictions usually need both a rule and a response case.
 
 ```markdown markvspec-skip reason=requires-rule-error-context
-## Business Rules
-
-### R-PlanAllowsExport Plan allows export
-
-- when: current plan does not allow PDF export
-- appliesTo: A-ExportPdf
-- message: Your current plan cannot export PDF.
-
 ## Actions
 
-### A-ExportPdf Export PDF
+### A-HandleExportResponse Handle export response
 
-#### P1: Process Request PDF export
-- request:
-    - POST /exports/pdf
-- case: plan-not-allowed
-    - state: export-error
-    - display:
-      - target: E-ExportMessage
-      - message: Your current plan cannot export PDF.
+#### P1: Process Check export result
+- receive:
+  - response: A-ExportPdf.P1.response
+- case: business-rule-violation
+  - response: 403 export not available
+  - business rule: R-PlanAllowsExport
+  - state: export-error
+  - display:
+    - target: E-ExportMessage
+    - message: R-PlanAllowsExport.messages
+
+## Business Rules
+
+### R2:R-PlanAllowsExport Plan allows export
+
+- description: The current plan must allow PDF export.
+- messages:
+  - Your current plan cannot export PDF.
 ```
 
 The Business Rule explains why the action is not allowed. The Action case explains what the screen does with the server result.
@@ -146,12 +140,12 @@ The Business Rule explains why the action is not allowed. The Action case explai
 
 Validation is incomplete if the user-visible display is missing.
 
-- Field-level message: `E-EmailError`
+- Field-level message: `target: E-EmailInput.error`
 - Form-level message: `E-FormMessage`
 - Action result message: `display` with `target` and `message`
 - Error state: `state: input-error` or `state: submit-error`
 
-Put display elements in `## Elements` as `Text`, `Paragraph`, or `Banner` with `tone: danger`.
+For a separate message, define a `Text`, `Paragraph` or `Banner` element with `tone: danger` in `## Elements`.
 
 ## When Unsure
 

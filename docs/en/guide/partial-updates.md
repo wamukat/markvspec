@@ -28,31 +28,63 @@ The DSL stays the same across implementation styles:
 | React / Vue / Svelte | State, store, or component data changes, and the target component subtree re-renders. |
 | SSR + fetch | A fetch result updates the view model or HTML for the target region. |
 
-`mode: replace`, when used, means the visible content of the target region is
-replaced. It is not a DOM swap instruction or an `hx-swap` value.
+In `display`, give the `target` and exactly one of `partial`, `element` or
+`message`. The `display` block does not accept a `mode` field.
 
 ## Minimal Example
 
-This is an `## Actions` snippet. A complete screen file also defines the target
-layout group, caller element, and any states used by the result cases.
+This excerpt from Profile Home handles the response to `A-RefreshProfile`.
+On success, the screen returns to `idle` and updates `L-ProfileSummaryHost`.
 
 ```markdown markvspec-skip reason=requires-partial-context
 ## Actions
 
-### A-RefreshProfile Refresh profile
+### A2:A-HandleProfileSummaryResponse Handle profile summary response
 
-#### P1: Process Request profile summary
-- request:
-    - GET /profile/summary
+#### From
+- fetching
+#### P1: Process PartialResponse
+- receive:
+  - response: A-RefreshProfile.P1.response
 - case: success
-    - display:
-      - target: L-ProfileSummary
-      - partial: PRT-PROFILE-SUMMARY
+  - response: 200 partial HTML
+  - state: idle
+  - display:
+    - target: L-ProfileSummaryHost
+    - partial: PRT-PROFILE-SUMMARY
+  - stop
 ```
 
-This example says that a refresh action loads summary content and updates
-`L-ProfileSummary`. `partial: PRT-*` names the referenced partial document; it
-is not a raw library attribute.
+## Map a host state to a partial state
+
+In [Profile Home](../../../examples/showcase/profile-page-with-template.html),
+`references.partials` in the front matter maps `PRT-PROFILE-SUMMARY` to
+`./profile-summary.partial.vspec.md`. This layout in `## Slot: content` selects
+the state to show inside the host.
+
+```markdown markvspec-skip reason=requires-partial-context
+### L2:L-ProfileSummaryHost Profile summary host
+
+- stack
+- partial:
+  - id: PRT-PROFILE-SUMMARY
+  - states:
+    - idle: loaded
+    - fetching: fetching
+    - fetch-error: fetch-error
+```
+
+Read each entry from left to right. The key comes from the host's `## States`
+and the value comes from the [partial's states](../../../examples/showcase/profile-summary.partial.html).
+The host's `idle` shows the child's `loaded`. Map matching names explicitly too,
+as in `fetching: fetching`. On success, `display` identifies the update target.
+The mapping determines what to show in the resulting state.
+
+Without a valid mapping, the preview tries the child's `default-state`, initial
+state (`*`), then first state. A typo on the right can still produce a visible
+preview. Check the mapping line with [CLI validation](../reference/cli.md).
+The child also uses samples from its [baseline scenario](./scenarios.md)
+when one shares the selected state's name.
 
 ## Common Patterns
 
@@ -62,13 +94,10 @@ is not a raw library attribute.
 - Use the ID of the updated layout group or message element as `target`.
 - Use `partial: PRT-*` when the update uses a referenced partial document.
 - Use `element: E-*` when the update shows an existing element.
-- Use `message:` when the update shows message text or a message reference.
+- Use `message:` with a [validation or business rule](./validation.md) reference such as `V-SubmitRequest.messages` or `R-EmailMustBeUnique.messages`. Literal text produces a warning.
 - Do not use `content:` as the canonical display payload. Use `message:`,
   `element:`, or `partial:` so the content remains semantic and reusable across
   frameworks.
-- Use `mode: replace` only when you need to make the replacement semantics
-  explicit; it describes the target's visible content, not a framework swap
-  operation.
 - Do not use raw HTML, CSS selectors, or raw framework attributes as the payload.
 - In failure cases, update a message area or state separately from the normal target.
 
@@ -116,7 +145,7 @@ the referenced elements.
     - state: error
     - display:
       - target: E-SearchMessage
-      - message: Search error message
+      - element: E-SearchError
 ```
 
 Search results, empty results, and errors are separate cases. Writing update

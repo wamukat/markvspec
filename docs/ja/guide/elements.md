@@ -38,6 +38,20 @@ Element は「画面に何があるか」と「ユーザーにとって何をす
 - warning、error、success などの意味は生の色指定ではなく `tone` で表す。
 - `H1`、`H2` のような type は使わず、`Heading` と `level` で表す。
 
+## 仕様表に説明を残す
+
+たとえば `E-SignInButton` に `- description: 入力内容を送信して認証を開始する` を
+追加しても、ボタンの表示は `Sign in` のままです。VS Code プレビュー、HTML、PDF では、
+該当する状態別ビューでマーカーまたは ID を探します。
+
+| 記述先 | `description` の掲載先 |
+| --- | --- |
+| 要素 `E-*` | 「画面要素サマリー」の「説明」 |
+| [レイアウト](./layout.md) `L-*` | 「レイアウト」の「概要」 |
+
+入力欄の必須指定や条件は「入力フォーム仕様」、ラベルや表示値は「表示内容仕様」で確認します。
+後続の状態で説明が省略されている場合は、最初に掲載された状態を参照してください。
+
 ## 例: 入力とエラーバナー
 
 ```markdown markvspec-skip reason=requires-action-definitions

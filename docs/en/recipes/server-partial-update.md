@@ -14,58 +14,53 @@ example, not a DSL limit.
 
 ## Target Result
 
-A Refresh button or filter change sends a server request. The returned summary partial replaces `L-ProfileSummary`. If the request fails, the target remains understandable and the message area shows error feedback.
+Selecting Refresh profile updates `L-ProfileSummaryHost` on success. On failure the screen shows `E-RefreshErrorBanner`.
 
-## Minimal Shape
+## Actions in Profile Home
+
+Read these actions with the [host state mapping](../guide/partial-updates.md). Both a failed request and a failed response lead to `fetch-error`.
 
 ```markdown markvspec-skip reason=requires-partial-context
-## Layout: mobile
-
-### L-ProfileSummary Profile summary
-
-- stack
-- gap: sm
-
-### L-MessageArea Message area
-
-- stack
-
-## Elements
-
-### E-RefreshButton Button
-
-- label: Refresh
-- action: A-RefreshSummary
-
 ## Actions
 
-### A-RefreshSummary Refresh summary
-
-#### P1: Process Request profile summary
-- request:
-    - GET /profile/summary
-    - params:
-      - userId: route.userId
-- case: sent
-    - state: refreshing-summary
-
-### A-HandleSummaryResponse Handle summary response
+### A1:A-RefreshProfile Refresh profile partial
 
 #### From
-- refreshing-summary
-#### P1: Process Apply profile summary response
+- idle
+- fetch-error
+#### P1: Process Refresh partial content
+- request:
+  - method: GET
+  - path: /members/:memberId/profile-summary
+  - params:
+    - memberId: ${route.memberId}
+- case: sent
+  - description: request accepted
+  - state: fetching
+  - stop
+- case: send-failed
+  - description: network error
+  - state: fetch-error
+  - stop
+
+### A2:A-HandleProfileSummaryResponse Handle profile summary response
+
+#### From
+- fetching
+#### P1: Process PartialResponse
 - receive:
-    - response: A-RefreshSummary.P1.response
+  - response: A-RefreshProfile.P1.response
 - case: success
-    - response: 200 profile summary partial
-    - display:
-      - target: L-ProfileSummary
-      - partial: PRT-PROFILE-SUMMARY
+  - response: 200 partial HTML
+  - state: idle
+  - display:
+    - target: L-ProfileSummaryHost
+    - partial: PRT-PROFILE-SUMMARY
+  - stop
 - case: failure
-    - response: network error or 5xx
-    - display:
-      - target: L-MessageArea
-      - message: Summary refresh error message
+  - response: 5xx or timeout
+  - state: fetch-error
+  - stop
 ```
 
 ## Authoring Notes
@@ -74,15 +69,13 @@ A Refresh button or filter change sends a server request. The returned summary p
 - Use a layout ID as the `target`.
 - Use `partial: PRT-*` when the returned content corresponds to a referenced partial document.
 - Use `element: E-*` only when an existing element is the replacement content.
-- Use `message:` for error feedback or simple message replacement.
-- Use `mode: replace` only when you need to make explicit that the target's
-  visible content is replaced; it is not an `hx-swap` value.
+- Reference `V-*.messages` or `R-*.messages` with `message:`. Define fixed feedback text on an element.
 - Include an error case so the reader understands what happens when the partial update fails.
 
 ## Common Pitfalls
 
 - Do not write raw attributes such as `hx-get`, `hx-target`, or `hx-swap`. MarkVSpec specifies screen behavior, not implementation attributes.
-- Do not use CSS selectors such as `target: #summary`. Use a MarkVSpec ID such as `L-ProfileSummary`.
+- Do not use CSS selectors such as `target: #summary`. Use a MarkVSpec ID such as `L-ProfileSummaryHost`.
 - Success-only partial updates leave failure feedback undefined.
 - Raw HTML is too vague. Reference the partial document, element, or message meaning.
 - One `case:` describes one display target. If a user-visible result needs several independent replacements, split them into separate process cases or separate actions so each target/content pair stays explicit.

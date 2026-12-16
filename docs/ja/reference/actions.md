@@ -43,7 +43,7 @@ targeted display update を結びます。button や link は element の `actio
     - state: auth-error
     - display:
       - target: L-MessageArea
-      - message: Authentication error message
+      - element: E-AuthenticationError
 ```
 
 ### Action Heading
@@ -125,21 +125,20 @@ implementation-neutral な契約です。raw framework attributes ではなく�
 - case: success
     - response: 200 profile partial
     - display:
-      - target: L-ProfileSummary
+      - target: L-ProfileSummaryHost
       - partial: PRT-PROFILE-SUMMARY
 ```
 
 `display` の field は次のように使い分けます。
 
-- `target`: 更新する MarkVSpec の layout ID または element ID。
-- `message`: semantic message text または message reference。
-- `element`: 既存 element を表示する場合の `E-*` ID。
+- `target`: 更新するレイアウトや要素の ID。入力欄のエラーは `E-EmailInput.error` のように指定します。
+- `message`: `V-*.messages` または `R-*.messages` への参照。本文を直接書くと警告が出ます。[入力エラーの例](../guide/actions.md)も参照してください。
+- `element`: 表示する既存の要素またはレイアウトの ID（`E-*` または `L-*`）。
 - `partial`: referenced partial file で target を置き換える場合の `PRT-*` document ID。
 - `content`: diagnostics のために認識されますが、canonical な `display` payload では
   ありません。raw inline content は書かず、`message:`、`element:` で参照する
   `E-*` / `L-*`、または `partial:` で参照する `PRT-*` document を使います。
-- `mode: replace`: target 領域に表示される内容が置き換わることを表す。DOM swap 命令や
-  `hx-swap` の値ではありません。
+- `mode` は `display` の子には指定できません。[部分更新の例](../guide/partial-updates.md)では、`target` と `partial` を指定しています。
 
 `display` には raw HTML、CSS selector、raw framework attributes を書きません。
 MarkVSpec の ID と semantic message で、ユーザーに見える content の結果を書きます。

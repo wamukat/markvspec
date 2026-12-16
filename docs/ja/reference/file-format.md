@@ -58,6 +58,10 @@ screen または template が `PRT-*` partial document を参照する場合は
 `references.partials` を使います。`display.partial` や layout の `partial.id` が Front
 Matter で宣言されていない partial ID を参照すると、missing diagnostic が出ます。
 
+親の状態に合わせて部分画面の状態を選ぶには、[部分更新](../guide/partial-updates.md)の
+`partial.states` を参照してください。`route` と `navigate` の照合範囲は
+[プロジェクト文書](../guide/project-documents.md)で確認できます。
+
 ### プロジェクトファイル
 
 <!-- markvspec-coverage:external-input.project-file-fields -->

@@ -60,6 +60,10 @@ documents. Missing `references.partials` entries are reported as diagnostics,
 for example when `display.partial` or a layout `partial.id` references a partial
 ID that is not declared in Front Matter.
 
+See [Partial Updates](../guide/partial-updates.md) for mapping host states
+to partial states with `partial.states`. [Project Documents](../guide/project-documents.md)
+explains when a `navigate` destination matches a screen's `route`.
+
 ### Project Files
 
 <!-- markvspec-coverage:external-input.project-file-fields -->

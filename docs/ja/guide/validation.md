@@ -79,64 +79,58 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 
 サーバーに送って初めて分かるフィールドエラーは、リクエストの応答ケースとして書きます。
 
+[フォーム送信の例](./actions.md)では、メールの重複を応答処理の `409` で判定します。
+次は該当するケースと業務ルールの抜粋です。
+
 ```markdown markvspec-skip reason=requires-validation-context
-## Elements
+- case: business-rule-violation
+  - response: 409 duplicate email
+  - business rule: R-EmailMustBeUnique
+  - error code: ERR-EMAIL-ALREADY-REGISTERED
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-EmailMustBeUnique.messages
 
-### E-EmailInput Input
+## Business Rules
 
-- label: Email
-- type: email
-- input rule:
-  - type: email
+### R1:R-EmailMustBeUnique Email must be unique
 
-### E-EmailError Text
-
-- tone: danger
-- visible when: input-error
-
-## Actions
-
-### A-SubmitProfile Submit profile
-
-#### P1: Process Submit profile
-- request:
-    - POST /profile
-    - params:
-      - email: E-EmailInput.value
-- case: email-duplicated
-    - state: input-error
-    - display:
-      - target: E-EmailError
-      - message: This email address is already used.
+- description: Subscription email must not already be registered.
+- messages:
+  - This email address is already registered.
 ```
 
-これは `format: email` とは別物です。email の形式はクライアントで見られますが、重複はサーバー応答で決まります。
+`display.message` に本文を直接書くと警告が出ます。入力検証で必須エラーを出す場合は、
+同じ `E-EmailInput.error` に `V-SubmitRequest.messages` を指定します。
 
 ## サーバ複合項目チェック
 
 在庫、権限、契約状態、予約枠の空きなど、複数条件で決まるものは応答ケースとビジネスルールを対応させます。
 
 ```markdown markvspec-skip reason=requires-rule-error-context
-## Business Rules
-
-### R-PlanAllowsExport Plan allows export
-
-- when: current plan does not allow PDF export
-- appliesTo: A-ExportPdf
-- message: Your current plan cannot export PDF.
-
 ## Actions
 
-### A-ExportPdf Export PDF
+### A-HandleExportResponse Handle export response
 
-#### P1: Process Request PDF export
-- request:
-    - POST /exports/pdf
-- case: plan-not-allowed
-    - state: export-error
-    - display:
-      - target: E-ExportMessage
-      - message: Your current plan cannot export PDF.
+#### P1: Process Check export result
+- receive:
+  - response: A-ExportPdf.P1.response
+- case: business-rule-violation
+  - response: 403 export not available
+  - business rule: R-PlanAllowsExport
+  - state: export-error
+  - display:
+    - target: E-ExportMessage
+    - message: R-PlanAllowsExport.messages
+
+## Business Rules
+
+### R2:R-PlanAllowsExport Plan allows export
+
+- description: The current plan must allow PDF export.
+- messages:
+  - Your current plan cannot export PDF.
 ```
 
 Business Rule は「なぜ不可なのか」を説明し、アクションのケースは「その結果、画面で何が起きるか」を書きます。
@@ -145,12 +139,12 @@ Business Rule は「なぜ不可なのか」を説明し、アクションのケ
 
 バリデーションは判定だけでは不十分です。ユーザーに見える表示先も書きます。
 
-- フィールドの直下に出す: `E-EmailError`
+- 入力欄の直下に出す: `target: E-EmailInput.error`
 - フォーム全体に出す: `E-FormMessage`
 - アクション結果として出す: `display` で target と message を指定する
 - エラー状態を持つ: `state: input-error` や `state: submit-error`
 
-表示用要素は `tone: danger` の `Text` や `Paragraph` として `## Elements` に置きます。
+独立した表示用要素が必要なら、`tone: danger` の `Text` や `Paragraph` として `## Elements` に置きます。
 
 ## 迷ったとき
 

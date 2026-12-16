@@ -57,12 +57,18 @@ The user enters email and password, then selects Sign in. Missing input shows fi
 - variant: primary
 - action: A-SubmitLogin
 
+### E-AuthError Banner
+
+- tone: danger
+- text: Sign-in failed. Please try again.
+
 ## Actions
 
 ### A-SubmitLogin Submit login
 
 #### From
 - idle
+- auth-error
 #### P1: Process Send login request
 - request:
     - POST /login
@@ -80,16 +86,14 @@ The user enters email and password, then selects Sign in. Missing input shows fi
 - receive:
     - response: A-SubmitLogin.P1.response
 - case: success
-    - from: submitting
     - response: 2xx authenticated user
     - navigate: SCR-DASHBOARD
 - case: failure
-    - from: submitting
     - response: 401 invalid credentials
     - state: auth-error
     - display:
       - target: L-MessageArea
-      - message: Authentication error message
+      - element: E-AuthError
 ```
 
 ## Authoring Notes
@@ -102,7 +106,7 @@ The user enters email and password, then selects Sign in. Missing input shows fi
 - Connect the submit source with `action: A-*` on the button.
 - Write request parameters as element values, such as `E-EmailInput.value`.
 - Separate in-flight, success, and failure behavior with states and `case:` entries.
-- For failure feedback, make the target and message explicit under `display`.
+- For failure feedback, specify the target and banner with `display.target` and `display.element`.
 
 ## Common Pitfalls
 

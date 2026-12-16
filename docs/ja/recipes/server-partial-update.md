@@ -8,58 +8,53 @@ React、Vue、Svelte、SSR + fetch では、同じ `display` 構造を targeted 
 
 ## 完成イメージ
 
-更新ボタンやフィルター変更でサーバーへリクエストし、返ってきた summary partial を `L-ProfileSummary` に差し替えます。失敗時は差し替え先を壊さず、メッセージ領域にエラーフィードバックを表示します。
+「Refresh profile」を押すと、成功時は `L-ProfileSummaryHost` に最新の概要が表示され、失敗時は `E-RefreshErrorBanner` が表示されます。
 
-## 最小の書き方
+## Profile Home のアクション
+
+[部分更新ガイド](../guide/partial-updates.md) の状態対応と組み合わせて読みます。送信時と応答時の失敗はどちらも `fetch-error` に遷移します。
 
 ```markdown markvspec-skip reason=requires-partial-context
-## Layout: mobile
-
-### L-ProfileSummary Profile summary
-
-- stack
-- gap: sm
-
-### L-MessageArea Message area
-
-- stack
-
-## Elements
-
-### E-RefreshButton Button
-
-- label: Refresh
-- action: A-RefreshSummary
-
 ## Actions
 
-### A-RefreshSummary Refresh summary
-
-#### P1: Process Request profile summary
-- request:
-    - GET /profile/summary
-    - params:
-      - userId: route.userId
-- case: sent
-    - state: refreshing-summary
-
-### A-HandleSummaryResponse Handle summary response
+### A1:A-RefreshProfile Refresh profile partial
 
 #### From
-- refreshing-summary
-#### P1: Process Apply profile summary response
+- idle
+- fetch-error
+#### P1: Process Refresh partial content
+- request:
+  - method: GET
+  - path: /members/:memberId/profile-summary
+  - params:
+    - memberId: ${route.memberId}
+- case: sent
+  - description: request accepted
+  - state: fetching
+  - stop
+- case: send-failed
+  - description: network error
+  - state: fetch-error
+  - stop
+
+### A2:A-HandleProfileSummaryResponse Handle profile summary response
+
+#### From
+- fetching
+#### P1: Process PartialResponse
 - receive:
-    - response: A-RefreshSummary.P1.response
+  - response: A-RefreshProfile.P1.response
 - case: success
-    - response: 200 profile summary partial
-    - display:
-      - target: L-ProfileSummary
-      - partial: PRT-PROFILE-SUMMARY
+  - response: 200 partial HTML
+  - state: idle
+  - display:
+    - target: L-ProfileSummaryHost
+    - partial: PRT-PROFILE-SUMMARY
+  - stop
 - case: failure
-    - response: network error or 5xx
-    - display:
-      - target: L-MessageArea
-      - message: Summary refresh error message
+  - response: 5xx or timeout
+  - state: fetch-error
+  - stop
 ```
 
 ## 書き方の要点
@@ -68,14 +63,13 @@ React、Vue、Svelte、SSR + fetch では、同じ `display` 構造を targeted 
 - 差し替え先は `target` にレイアウト ID で書く。
 - 参照する partial 文書に対応する場合は `partial: PRT-*` を足す。
 - 既存要素を表示する場合だけ `element: E-*` を使う。
-- エラーフィードバックや単純なメッセージ差し替えは `message:` で書く。
-- `mode: replace` は target の表示内容が置き換わることを明示したい場合にだけ使う。`hx-swap` の値ではありません。
+- `message:` は `V-*.messages` または `R-*.messages` を参照します。固定文言は要素に定義します。
 - エラーケースも書き、失敗時に既存 partial がどう扱われるかを読めるようにする。
 
 ## よくある落とし穴
 
 - `hx-get`, `hx-target`, `hx-swap` のような生の属性を書かない。MarkVSpec は実装属性ではなく、画面の振る舞いの仕様です。
-- `target: #summary` のような CSS selector ではなく、`L-ProfileSummary` のような MarkVSpec ID を使います。
+- `target: #summary` のような CSS selector ではなく、`L-ProfileSummaryHost` のような MarkVSpec ID を使います。
 - success だけを書くと、partial 更新に失敗したときのユーザーフィードバックが未定義になります。
 - 生の HTML だけでは意味が読めません。partial 文書、要素、メッセージの意味を参照します。
 - 1つの `case:` で表す表示差し替え先は1つにします。独立した複数領域を差し替える場合は、別の process case または別 action に分け、target と表示内容の対応を明確にします。

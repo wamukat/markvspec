@@ -127,7 +127,7 @@ error message は `## Field Validations` の各 constraint に `message` とし�
 - validator diagnostics は tool output であり、source に書く validation 仕様とは別です。
 - error 表示用の element がある場合は、`tone: danger` の `Paragraph` や `Text` として `## Elements` に書けます。
 - server response による error 表示は `## Actions` の `case:` と `display` で書くと、request との関係が明確になります。
-- user-visible な error text は `display` の `message` に書きます。既存 element や partial を表示する場合は `element` または `partial` を使います。
+- エラー本文は検証や業務ルールで定義し、`display.message` から `V-*.messages` または `R-*.messages` で参照します。既存の要素や部分画面には `element` または `partial` を使います。
 
 ## 関連ページ
 

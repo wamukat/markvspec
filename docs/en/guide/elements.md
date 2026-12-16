@@ -38,6 +38,21 @@ This example defines only a heading and a primary button. The `action` property 
 - Express warning, error, and success semantics with `tone`, not raw colors.
 - Do not use types such as `H1` or `H2`; use `Heading` plus `level`.
 
+## Add a description for reviewers
+
+Add `- description: Submit credentials to start authentication` to
+`E-SignInButton`. Its label stays `Sign in`. In VS Code preview, HTML and PDF,
+find the marker or ID in the relevant State View.
+
+| Where you write `description` | Where to read it |
+| --- | --- |
+| Element `E-*` | Element Summary → Description |
+| [Layout](./layout.md) `L-*` | Layouts → Overview |
+
+Check required flags and conditions in Input Form Spec, and labels and values
+in Display Content Spec. If a later state omits a repeated description,
+look at the first state that showed it.
+
 ## Example: Input And Error Banner
 
 ```markdown markvspec-skip reason=requires-action-definitions

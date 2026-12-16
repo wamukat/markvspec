@@ -127,7 +127,7 @@ Write error messages as `message` rows under each `## Field Validations` constra
 - Validator diagnostics are tool output, separate from validation requirements written in the source.
 - Error display elements can be written in `## Elements` as `Paragraph` or `Text` with `tone: danger`.
 - Server response errors are clearest when written in `## Actions` with `case:` and `display`.
-- Use `display` `message` for user-visible error text. Use `element` or `partial` when the result shows an existing element or partial.
+- Define error text on the validation or business rule. Use `V-*.messages` or `R-*.messages` in `display.message` to reference it. Use `element` or `partial` for an existing element or partial.
 
 ## Related Pages
 

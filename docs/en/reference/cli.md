@@ -36,6 +36,17 @@ npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
 Parse and validate source files, checking syntax gaps and reference problems. Use
 `--fail-on-warnings` when CI should fail on warnings as well as errors.
 
+To check [partial state mappings](../guide/partial-updates.md), validate the
+host screen. If you change `idle: loaded` to `idle: ready` and the child has no
+`ready` state, the warning `references missing partial state ready` points to
+the mapping line in the host. Compare the value with the child's `## States`.
+If the file is missing, check its path in `references.partials` first.
+
+A diagnostic in a shared template points to the template file and line.
+One `validate` run counts that finding once across all screens using the
+definition. Check composition issues such as content for an undeclared slot
+on each affected screen.
+
 ### Diagnose Input
 
 ```bash
@@ -116,12 +127,13 @@ The command writes `<out>/project-summary.md`. Screen rows include ID, title,
 route, optional status, source path, summary or description, the last History
 entry (date, author, version), actions and source diagnostic counts. The report
 also lists internal, external and missing targets and project diagnostics.
+See [Project Documents](../guide/project-documents.md) for URL matching rules.
 
 The `Screen diagnostics` column counts only findings from parsing each screen
 on its own. Check the report's `Diagnostics` section for checks that require
-other documents. For example, if a Layout maps `error` to a missing Partial
-state, the warning points to the file and mapping line in the host. If the
-Partial file is missing, the report lists a reference error instead.
+other documents. The `idle: ready` warning above points to the host file and
+mapping line. A finding on a shared template definition appears once across
+all screens using it. A missing partial file produces a reference error.
 
 Duplicate screen IDs and parse errors fail the command after writing the report.
 Duplicate routes generate warnings. Add `--fail-on-warnings` to fail on them too.

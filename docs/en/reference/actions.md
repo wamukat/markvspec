@@ -48,7 +48,7 @@ document.
     - state: auth-error
     - display:
       - target: L-MessageArea
-      - message: Authentication error message
+      - element: E-AuthenticationError
 ```
 
 ### Action Heading
@@ -139,22 +139,21 @@ This is a `Process` snippet inside an action.
 - case: success
     - response: 200 profile partial
     - display:
-      - target: L-ProfileSummary
+      - target: L-ProfileSummaryHost
       - partial: PRT-PROFILE-SUMMARY
 ```
 
 Use `display` fields consistently:
 
-- `target`: MarkVSpec layout or element ID to update.
-- `message`: semantic message text or message reference.
-- `element`: `E-*` ID when the update shows an existing element.
+- `target`: the layout or element ID to update, or a field error target such as `E-EmailInput.error`.
+- `message`: a `V-*.messages` or `R-*.messages` reference. Literal text produces a warning. See the [field error example](../guide/actions.md).
+- `element`: an existing element or layout ID (`E-*` or `L-*`).
 - `partial`: `PRT-*` document ID when the update replaces the target with a
   referenced partial file.
 - `content`: recognized for diagnostics only. Do not use raw inline content in
   canonical `display`; use `message:`, define an `E-*` / `L-*` object and
   reference it with `element:`, or reference a `PRT-*` document with `partial:`.
-- `mode: replace`: the target region's visible content is replaced. This is not
-  a DOM swap instruction or an `hx-swap` value.
+- `display` does not accept a `mode` field. The [partial update example](../guide/partial-updates.md) uses `target` and `partial`.
 
 Do not write raw HTML, CSS selectors, or raw framework attributes in `display`.
 Describe the user-visible content result with MarkVSpec IDs and semantic
