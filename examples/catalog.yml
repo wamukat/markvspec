@@ -714,3 +714,20 @@ examples:
         - actions
       recipes: []
     next: []
+
+  - path: examples/08-contracts/decisions.vspec.md
+    title: Decisions
+    kind: screen
+    stage: content-display
+    summary: Decisions contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Decisions
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []

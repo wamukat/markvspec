@@ -6,6 +6,8 @@ export interface RuleResult {
   type: "boolean" | "enum";
   values?: string[];
   from: string;
+  fromLine: number;
+  mapping?: { key: unknown; value: string }[];
   line: number;
   status: "unevaluated";
 }
@@ -40,7 +42,22 @@ export function parseResults(rule: MarkVSpecRule, list: ListBlockAst, diagnostic
       error(diagnostics, line, "Expected boolean or enum with at least two distinct values.");
       continue;
     }
-    const children = childItems(item);
+    const parts = childItems(item);
+    const maps = parts.filter(p => itemText(p) === "map:");
+    const children = parts.filter(p => !maps.includes(p));
+    const mapping: RuleResult["mapping"] = [];
+    if (maps.length) {
+      if (maps.length !== 1 || !childItems(maps[0]).length) error(diagnostics, line, "Expected one nonempty map.");
+      for (const row of childItems(maps[0])) {
+        const [literal, output] = pair(row);
+        try {
+          const key: unknown = JSON.parse(literal);
+          if ((typeof key === "object" && key !== null) || mapping.some(m => m.key === key) ||
+              (values ? !values.includes(output) : !["true", "false"].includes(output))) throw new Error();
+          mapping.push({ key, value: output });
+        } catch { error(diagnostics, row.range!.start.line, "Invalid or duplicate decision mapping."); }
+      }
+    }
     const batch = key === "each";
     if (!children.length || (!batch && (children.length !== 1 || pair(children[0])[0] !== "from"))) {
       error(diagnostics, line, batch ? "Specify a named input for each result." : "Specify one from property for the result.");
@@ -54,8 +71,9 @@ export function parseResults(rule: MarkVSpecRule, list: ListBlockAst, diagnostic
         error(diagnostics, child.range!.start.line, `Invalid rule result binding: ${name}.`);
         continue;
       }
+      if (rule.inputs?.some(alias => alias.name === from)) error(diagnostics, child.range!.start.line, "Use input namespace for " + from);
       (rule.results ??= []).push({
-        name, from, line: definitionLine, status: "unevaluated",
+        name, from, fromLine: child.range!.start.line, mapping: maps.length ? mapping : undefined, line: definitionLine, status: "unevaluated",
         type: values ? "enum" : "boolean", values
       });
     }
@@ -84,4 +102,15 @@ export function resolveRuleResults(result: MarkVSpecParseResult, references: Rul
     }
   }
   if (references.length) result.ruleReferences = references;
+}
+
+export function parseInputs(rule: MarkVSpecRule, list: ListBlockAst, diagnostics: MarkVSpecDiagnostic[]) {
+  for (const item of list.children) {
+    const [name, source] = pair(item);
+    const line = item.range!.start.line;
+    const path = /^\$\{((?:model|entry)\.[\p{L}\p{N}_.-]+)\}$/u.exec(source)?.[1];
+    if (!namePattern.test(name) || !path || childItems(item).length || rule.inputs?.some(input => input.name === name)) {
+      error(diagnostics, line, "Invalid or duplicate local input " + name);
+    } else (rule.inputs ??= []).push({ name, path, line });
+  }
 }

@@ -85,9 +85,18 @@ export function resolveDocumentBindings(document: MarkdownDocument, result: Mark
         if (paragraph.type !== "paragraph") continue;
         if (depth === 1 && kind === "Elements" && /^src\s*:/iu.test(paragraph.text)) continue;
         if (depth === 1 && kind === "BusinessRules" && /^description\s*:/iu.test(paragraph.text)) continue;
-        for (const match of paragraph.text.matchAll(/\$\{(model|rule)\.([^}]*)\}/gu)) {
+        for (const match of paragraph.text.matchAll(/\$\{(model|rule|input)\.([^}]*)\}/gu)) {
           const offset = paragraph.text.slice(0, match.index).split("\n").length - 1;
           const line = paragraph.range!.start.line + offset;
+          if (match[1] === "input") {
+            const owner = result.rules.find(rule => rule.results?.some(r => r.fromLine === line));
+            const [name, ...fields] = match[2].split(".");
+            const alias = owner?.inputs?.find(i => i.name === name);
+            if (!alias || (fields.length && !alias.path.startsWith("model."))) {
+              result.diagnostics.push({ severity: "error", code: "ruleResult.invalid", line, message: "Unknown local input " + name });
+            } else if (fields.length) references.push({ documentId, path: [alias.path.slice(6), ...fields].join("."), line });
+            continue;
+          }
           if (match[1] === "rule") ruleReferences.push({ documentId, name: match[2], section: kind, line });
           else references.push({ documentId, path: match[2], line });
         }

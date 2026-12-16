@@ -3186,6 +3186,7 @@ test("parses every release example without diagnostics", () => {
     "07-project-documents/screens/account-settings.vspec.md",
     "07-project-documents/templates/account-shell.vspec.md",
     "08-contracts/catalog.vspec.md",
+    "08-contracts/decisions.vspec.md",
     "08-contracts/listing.vspec.md"
   ]);
 

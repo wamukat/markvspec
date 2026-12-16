@@ -550,6 +550,7 @@ export interface MarkVSpecEventDispatch {
 }
 
 export interface MarkVSpecRule {
+  inputs?: { name: string; path: string; line: number }[];
   results?: import("./rule-results.js").RuleResult[];
   documentId?: string;
   id: string;

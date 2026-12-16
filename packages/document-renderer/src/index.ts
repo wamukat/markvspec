@@ -1,3 +1,4 @@
+import { decisions } from "@markvspec/core/browser";
 import { baselineSampleOverridesForState, defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
 import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
 import {
@@ -438,16 +439,20 @@ function renderStaticBusinessRulesSection(result: MarkVSpecParseResult, messages
 }
 
 export function renderRuleResults(result: MarkVSpecParseResult, label: (key: keyof RendererMessages) => string): string {
+  const engine = decisions(result);
   const rows = result.rules.flatMap(rule => (rule.results ?? []).map(entry => {
     const uses = result.ruleReferences?.filter(ref => ref.documentId === rule.documentId && ref.definitionLine === entry.line && ref.name === entry.name) ?? [];
+    const decision = engine.resolve(entry.name);
     const origin = (rule.documentId ?? "") + ":" + entry.line;
     return [
       renderStaticCode("${rule." + entry.name + "}"),
       escapeHtml(entry.values ? "enum(" + entry.values.join(", ") + ")" : entry.type),
-      escapeHtml(entry.from),
+      [entry.from, ...(rule.inputs ?? []).map(input => input.name + " ← " + input.path),
+        ...(entry.mapping ?? []).map(row => JSON.stringify(row.key) + " → " + row.value)].map(escapeHtml).join("<br>"),
       renderStaticEntityReferenceById(result, rule.id),
       escapeHtml(origin + (uses.length ? " → " + uses.map(ref => ref.line).join(", ") : "")),
-      escapeHtml(label("conditionNotEvaluated"))
+      decision.status === "known" ? escapeHtml(String(decision.value))
+        : escapeHtml(label("conditionNotEvaluated") + " " + decision.reason)
     ];
   }));
   if (!rows.length) return "";

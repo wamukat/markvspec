@@ -1,3 +1,4 @@
+export { decisions, type DecisionContext, type Decision } from "./decisions.js";
 export { initialRun, type InitialLink } from "./initial-display.js";
 export { evaluateScreen, type Snapshot } from "./evaluation.js";
 export { receiveEntry, type EntryPoint, type EntryParam } from "./entry-points.js";

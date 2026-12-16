@@ -1,4 +1,4 @@
-import { parseResults } from "./rule-results.js";
+import { parseInputs, parseResults } from "./rule-results.js";
 import type {
   MarkVSpecDiagnostic,
   MarkVSpecElement,
@@ -2350,6 +2350,7 @@ function parseRulesSection(section: SectionAst): Pick<SectionSemanticResult, "ru
   const rules: MarkVSpecRule[] = [];
   const diagnostics: MarkVSpecDiagnostic[] = [];
   let inResults = false;
+  let inInputs = false;
   let current: MarkVSpecRule | undefined;
   let freeformRule: MarkVSpecRule | undefined;
   let currentHasStructuredContent = false;
@@ -2373,12 +2374,13 @@ function parseRulesSection(section: SectionAst): Pick<SectionSemanticResult, "ru
     }
     if (block.type === "heading") {
       inResults = block.depth === 4 && block.text === "Results";
-      if (inResults && !current) {
+      inInputs = block.depth === 4 && block.text === "Inputs";
+      if ((inResults || inInputs) && !current) {
         diagnostics.push({ severity: "error", code: "ruleResult.invalid", message: "Results requires a rule.", line: block.range?.start.line });
       }
     }
-    if (inResults && block.type === "list") {
-      if (current) parseResults(current, block, diagnostics);
+    if ((inInputs || inResults) && block.type === "list") {
+      if (current) (inInputs ? parseInputs : parseResults)(current, block, diagnostics);
       currentHasStructuredContent = true;
       continue;
     }

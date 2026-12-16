@@ -313,7 +313,7 @@ function paragraphBlock(node: Paragraph, document: MarkdownDocument): ParagraphB
     : text;
   return {
     type: "paragraph",
-    text: /\$\{(?:model|rule)\.[^}]+\}/u.test(raw) && raw.includes("_") ? raw : text,
+    text: /\$\{(?:model|rule|input)\.[^}]+\}/u.test(raw) && raw.includes("_") ? raw : text,
     children: [],
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),

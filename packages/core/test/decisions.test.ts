@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { decisions, evaluateScreen, parseMarkVSpec } from "../src/index.js";
+const text = readFileSync("../../examples/08-contracts/decisions.vspec.md", "utf8");
+const spec = parseMarkVSpec(text);
+const known = (value: unknown) => ({ status: "known", value });
+test("all sixteen completion cases and deliberately missing inputs", () => {
+  assert.deepEqual(spec.diagnostics, []);
+  for (let mask = 0; mask < 16; mask++) {
+    const profile = { number: mask & 1 ? "X" : null, mail: !!(mask & 2), social: !!(mask & 4), failed: !!(mask & 8) };
+    const result = decisions(spec, { model: { profile } }).results();
+    const login = (mask & 7) === 1;
+    assert.deepEqual(result.notice, known(login ? "login" : "email"));
+    assert.deepEqual(result.showError, known(!login && profile.failed));
+  }
+  const notice = (profile: object) => decisions(spec, { model: { profile } }).resolve("notice");
+  assert.deepEqual(notice({ number: null }), known("email"));
+  assert.deepEqual(notice({ number: "X", mail: true }), known("email"));
+  for (const p of [{}, { number: false }, { number: "X" }, { number: "X", mail: false }]) assert.equal(notice(p).status, "unknown");
+});
+test("typed maps and state-dependent validation guards", () => {
+  for (const [code, value] of ["required", "optional", "hidden", "hidden"].entries()) {
+    const snapshot = { state: "confirm", model: { profile: { code: String(code) } } };
+    const report = evaluateScreen(spec, snapshot);
+    assert.deepEqual(report.results?.field, known(value));
+    assert.deepEqual(report.validations?.["V-Name"], known(code === 0));
+    assert.deepEqual(decisions(spec, snapshot).condition("${rule.field} != hidden"), known(code < 2));
+  }
+  assert.deepEqual(evaluateScreen(spec, { state: "editing" }).validations?.["V-Name"], known(false));
+  for (const code of ["5", 0, false]) assert.equal(decisions(spec, { model: { profile: { code } } }).resolve("field").status, "unknown");
+});
+test("input aliases are local, lazy and cannot renew an expired entry", () => {
+  const model = { profile: { errors: false } };
+  const snapshot = { model, query: "restoreInput=true" };
+  assert.deepEqual(evaluateScreen(spec, { ...snapshot, phase: "initial" }).results?.restore, known(true));
+  assert.equal(evaluateScreen(spec, snapshot).results?.restore.status, "unknown");
+  assert.deepEqual(decisions(spec, { model: { profile: { errors: true } } }).resolve("restore"), known(true));
+  for (const bad of [text.replace("${input.hasErrors}", "${input.unknown}"),
+    text.replace("- restoring:", "- hasErrors:"), text.replace("${model.profile.code}", "${input.hasErrors}"),
+    text.replace('    - "1": optional','    - "0": optional')]) {
+    assert(parseMarkVSpec(bad).diagnostics.some(d => d.severity === "error"));
+  }
+  const cycle = parseMarkVSpec(text.replace("${rule.notice} = email", "${rule.showError}"));
+  assert.equal(decisions(cycle).resolve("showError").status, "unknown");
+  assert.equal(decisions(spec).condition("Explain this in prose").status, "unknown");
+});

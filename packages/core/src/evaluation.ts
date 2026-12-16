@@ -1,8 +1,9 @@
+import { decisions, type DecisionContext } from "./decisions.js";
 import { initialRun } from "./initial-display.js";
 import type { MarkVSpecParseResult } from "./types.js";
 import { receiveEntry, type Received } from "./entry-points.js";
 
-export interface Snapshot {
+export interface Snapshot extends DecisionContext {
   branch?: string;
   discarded?: boolean;
   point?: string;
@@ -14,9 +15,15 @@ export function evaluateScreen(spec: MarkVSpecParseResult, snapshot: Snapshot = 
   if (spec.diagnostics.some(d => d.severity === "error")) return { status: "invalid", diagnostics: spec.diagnostics };
   const received = typeof snapshot.query === "string" ? new URLSearchParams(snapshot.query) : snapshot.query;
   const input = spec.entryPoints ? receiveEntry(spec, received, snapshot.point) : undefined;
-  if (input?.status === "invalid") return input;
+  if (input?.status === "invalid") return { status: "invalid", errors: input.errors };
   const run = !input || (input.status === "accepted" && (snapshot.point ?? "GET route") === "GET route")
     ? initialRun(spec, snapshot.branch) : undefined;
   const initialization = run?.(snapshot.discarded ? "discard" : "display");
-  return { status: input?.status ?? "ready", input, initialization };
+  const model = snapshot.model || input?.model ? { ...snapshot.model, ...input?.model } : undefined;
+  const engine = decisions(spec, { ...snapshot, model, entry: input?.entry, phase: snapshot.phase ?? "display" });
+  const validations = Object.fromEntries(spec.validations.flatMap(v => typeof v.properties.when === "string"
+    ? [[v.id, engine.condition(v.properties.when)]] : []));
+  const visibility = Object.fromEntries(spec.elements.filter(e => e.visibleWhen.length)
+    .map(e => [e.id, e.visibleWhen.map(text => engine.condition(text))]));
+  return { visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
 }
