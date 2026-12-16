@@ -1,6 +1,6 @@
 # Release Checklist
 
-This document defines the verification gate for the MarkVSpec `0.7.1` release.
+This document defines the verification gate for the MarkVSpec `0.8.0` release.
 The release target is a VS Code Marketplace package plus npm packages under the
 `@markvspec` scope, including the CLI package `@markvspec/cli`.
 
@@ -185,14 +185,14 @@ with `isResolved: false`; the user verifies the result before resolving it.
 ### npm Workspace Package Dependency Policy
 
 Registry-published MarkVSpec packages use the same exact version for internal
-package dependencies. For the `0.7.1` release, publish packages in this order:
+package dependencies. For the `0.8.0` release, publish packages in this order:
 
 1. `@markvspec/core`
 2. `@markvspec/document-renderer`
 3. `@markvspec/exporter`
 4. `@markvspec/cli`
 
-Use exact ranges such as `"@markvspec/core": "0.7.1"` in published package
+Use exact ranges such as `"@markvspec/core": "0.8.0"` in published package
 manifests. Do not use `file:` dependencies in npm-published packages; they only
 work in the repository workspace. Do not use `workspace:*` for this release,
 because the packed tarball must already contain registry-installable dependency
