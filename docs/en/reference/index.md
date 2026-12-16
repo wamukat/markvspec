@@ -4,6 +4,8 @@ Use Reference to look up exact MarkVSpec syntax.
 
 Learning-oriented explanations live in [Guide](../guide/index.md). Reference is for checking what each section can contain and how each property should be written while authoring a `.vspec.md` file.
 
+Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) and check the wireframe and diagnostics as you type.
+
 ## How To Use This Reference
 
 - Check the shape of a source file: [File Format](file-format.md)

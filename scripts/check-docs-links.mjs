@@ -1,3 +1,4 @@
+import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { loadExampleCatalog, validateExampleCatalog } from "./example-catalog.mjs";
@@ -13,6 +14,7 @@ const failures = [];
 const docsMarkdownFiles = collectFiles(docsRoot, (filePath) => filePath.endsWith(".md"));
 const docsSiteMarkdownFiles = collectFiles(docsSiteContentRoot, (filePath) => filePath.endsWith(".md"));
 const exampleFiles = collectFiles(examplesRoot, (filePath) => filePath.endsWith(".vspec.md"));
+const editorPaths = new Set(getExamples().map(example => example.editorPath).filter(Boolean));
 const showcaseSlugs = new Set(exampleFiles.map((filePath) => basenameWithoutVspec(filePath)));
 const projectPreviewSlugs = new Set(["account-project"]);
 
@@ -83,6 +85,10 @@ function resolveMarkdownSourceTarget(sourcePath, rawHref) {
     return { exists: false };
   }
 
+  if (hrefPath.startsWith("../../../examples/editor/")) {
+    return { exists: editorPaths.has(hrefPath.slice("../../..".length)) };
+  }
+
   if (hrefPath.startsWith("../../../examples/showcase/")) {
     const slug = hrefPath.slice("../../../examples/showcase/".length).replace(/\.html$/u, "");
     return { exists: showcaseSlugs.has(slug) };
@@ -107,6 +113,10 @@ function resolveSiteTarget(rawHref) {
 
   if (sitePath === "/" || sitePath === "/examples/" || sitePath === "/examples") {
     return { exists: true };
+  }
+
+  if (sitePath.startsWith("/examples/editor/")) {
+    return { exists: editorPaths.has(sitePath) };
   }
 
   if (sitePath.startsWith("/examples/showcase/")) {

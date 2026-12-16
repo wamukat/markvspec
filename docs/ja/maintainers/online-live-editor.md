@@ -85,10 +85,7 @@ failure 復帰が変わる機能は `docs-site` と Pages build pipeline に置�
 
 ## Docs-Site 導線
 
-初期導線は docs-site 内の実験 route とする。read-only dynamic preview は examples の
-表示改善として段階的に入れられる。最終的には showcase page の本番方針を
-dynamic rendering first にする。一方で、editable editor は本番 examples 導線へ直結しない。
-最初は明示的な experimental route、feature flag、または非公開 route に限定する。
+単独で開ける画面サンプルには catalog と showcase から公開エディタへのリンクを表示する。
 
 docs-site の最終目標は、`/examples/showcase/<slug>.html` を dynamic rendering first
 にすることである。この URL は public な example route として維持する。showcase は公開済みの
@@ -142,19 +139,13 @@ MVP ではサーバ保存を行わない。候補は次の順で検討する。
 
 初期実装では 1 を採用し、2 以降は別チケットに分ける。
 
-## Editable PoC
+## 公開エディタ
 
-editable Online Live Editor の PoC は `/examples/experimental/editor/<slug>.html` に置く。
-これは direct access の実験 route であり、examples catalog、showcase、docs navigation から
-は導線を張らない。
-
-初期 editor は native `textarea` とする。CodeMirror などの editor library は、syntax
-highlight、line gutter、diagnostic underline、large document performance が必要になった時点で
-改めて比較する。PoC 段階では、bundle size、keyboard 操作、screen reader、mobile fallback の
-確認を優先する。
-
-保存・共有は、本格実装しない。PoC では copy と download だけを提供し、URL fragment snapshot、
-Gist / GitHub handoff、server persistence は別チケットで判断する。
+`/examples/editor/<slug>.html` は単一画面の編集用。旧 `/examples/experimental/editor/<slug>.html` は
+検索対象から除外し、公開エディタ、依存ファイルが必要な例では showcase へ案内する。
+ネイティブの textarea を使い、編集内容は Copy と Download で取り出す。
+`check:pages-site` でモジュール全体の gzip サイズを 150 KiB 以下に保ち、
+`check:showcase-browser` で編集と読み込み失敗からの復帰を確認する。
 
 ## Browser-Safe Core API
 

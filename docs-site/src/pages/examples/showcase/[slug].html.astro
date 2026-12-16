@@ -692,6 +692,7 @@ const metaPills = [
             <p class="subtitle">{example.summary}</p>
           </div>
           <div class="example-actions">
+            {example.editorPath && <a class="button-link" href={`${base}${example.editorPath}`}>Open editor</a>}
             <a class="button-link" href={`${githubBlobBaseUrl}${example.repoPath}`}>View on GitHub</a>
           </div>
         </section>

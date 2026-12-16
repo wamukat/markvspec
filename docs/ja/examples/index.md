@@ -3,9 +3,22 @@
 サンプルは、自分の `.vspec.md` に写して使う画面パターンとして読みます。
 サンプルカタログは、公開済み source と browser-generated design document preview を
 並べて見る showcase page へリンクします。runtime failure 時は、事前生成済み example
-HTML artifact へ fallback せず、diagnostics と source/raw link を表示します。実験中の
-Online Live Editor は showcase とは別物であり、ブラウザ上で編集できる PoC を明示的に
-試したい場合だけ使います。
+HTML artifact へ fallback せず、diagnostics と source/raw link を表示します。
+
+## ブラウザで編集する
+
+[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html) と、
+公開サンプルが読み込まれます。`Hello MarkVSpec` のラベルを編集して、初期状態の
+ワイヤーフレームを確認してください。診断の位置を選ぶと該当行を選択します。
+列はその行の最初の空白以外の文字を指します。Reset は元のサンプルに戻します。
+
+Copy でコピーするか Download でファイルを保存してください。編集はこのページ内だけで、
+再読み込みすると失われます。URL を共有しても相手に届くのは元のサンプルです。
+読み込みに失敗した場合は Retry で再試行できます。
+
+編集には JavaScript が必要です。無効な場合も元のファイルやサンプルへのリンクを利用できます。
+単一画面の試作に使い、テンプレート、部分画面、プロジェクトの編集や HTML/PDF 出力には
+[VS Code 拡張](../start/index.md) を使います。
 
 - [サンプルカタログ](../../../examples/)
 - [Hello Screen サンプル](../../../examples/showcase/hello-screen.html)

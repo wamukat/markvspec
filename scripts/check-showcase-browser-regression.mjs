@@ -43,6 +43,10 @@ async function main() {
 
   try {
     for (const viewport of viewports) {
+      for (const slug of ["hello-screen", "login-basic"]) {
+        await checkEditor(slug, viewport);
+      }
+      await checkEditor("hello-screen", viewport, true);
       for (const slug of examples) {
         await checkDynamicShowcase(slug, viewport);
       }
@@ -65,6 +69,103 @@ async function main() {
   for (const check of checks) {
     console.log(`- ${check}`);
   }
+}
+
+async function checkEditor(slug, viewport, failFirst = false) {
+  const label = `editor ${slug} ${viewport.name}${failFirst ? " retry" : ""}`;
+  console.log(`Checking ${label}...`);
+  const page = await browser.newPage({
+    viewport,
+    abortUrlPart: failFirst ? "/examples/source/01-basics/hello-screen.vspec.md" : undefined,
+  });
+  try {
+    await page.navigate(`${baseUrl}/examples/editor/${slug}.html`);
+    const issues = await page.evaluate(`(${exerciseEditor.toString()})(${failFirst})`);
+    await page.evaluate('document.querySelector("[data-online-editor-reset]").focus()');
+    await page.pressTab();
+    if (!await page.evaluate(`document.activeElement.matches('[data-online-editor-copy]:focus-visible') &&
+      getComputedStyle(document.activeElement).outlineStyle !== 'none'`)) {
+      issues.push("Tab should move visible focus from Reset to Copy");
+    }
+    for (const issue of issues) failures.push(`${label}: ${issue}`);
+    checks.push(label);
+  } finally {
+    await page.close();
+  }
+}
+
+// Runs in the editor page. Capture browser handoffs without touching the
+// system clipboard or creating a real download in the user's profile.
+async function exerciseEditor(failFirst) {
+  const issues = [];
+  const get = name => document.querySelector(`[data-online-editor-${name}]`);
+  const source = get("source");
+  const status = get("status");
+  const preview = get("preview");
+  const diagnostics = get("diagnostics");
+  const wait = async predicate => {
+    for (let i = 0; i < 200; ++i) {
+      if (predicate()) return true;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    return false;
+  };
+  if (!source || !status) return ["missing editor"];
+  if (failFirst) {
+    if (!await wait(() => status.dataset.status === "error")) return ["missing fetch error"];
+    const failure = get("failure");
+    if (failure.hidden || !preview.textContent || !failure.querySelector('a[href*="showcase"]') ||
+        !failure.querySelector('a[href*=".vspec.md"]')) issues.push("missing recovery links");
+    get("retry").click();
+  }
+  if (!await wait(() => status.dataset.status === "ready")) return [...issues, "source did not load"];
+  const original = source.value;
+  if (!original || !preview.querySelector(".mm-wireframe")) issues.push("empty initial preview");
+  if (status.getAttribute("aria-live") !== "polite") issues.push("missing live status");
+  if (document.documentElement.scrollWidth > innerWidth) issues.push("horizontal overflow");
+  for (const button of document.querySelectorAll(".toolbar button, [data-preview-maximize]")) {
+    if (!(button.textContent.trim() || button.getAttribute("aria-label"))) issues.push("unnamed button");
+  }
+  const edit = value => {
+    source.value = value;
+    source.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const edited = original.replace(/- label: (Hello MarkVSpec|Login)/u, "- label: Updated title");
+  edit(edited);
+  if (!await wait(() => preview.textContent.includes("Updated title"))) issues.push("preview did not update");
+  edit(edited.replace(/^- E-[^\n]+/mu, "- E-Missing"));
+  if (!await wait(() => diagnostics.querySelector('[data-severity="error"] button'))) {
+    return [...issues, "no located error"];
+  }
+  const diagnostic = diagnostics.querySelector('[data-severity="error"] button');
+  if (!/error .*line \d+, column \d+ .+Missing/u.test(diagnostic.textContent)) issues.push(diagnostic.textContent);
+  if (preview.textContent.includes("Updated title")) issues.push("stale preview");
+  diagnostic.click();
+  if (document.activeElement !== source || !source.value.slice(source.selectionStart, source.selectionEnd).includes("E-Missing")) {
+    issues.push("diagnostic selection missed the line");
+  }
+  if (document.documentElement.scrollWidth > innerWidth) issues.push("diagnostics overflow");
+  get("reset").click();
+  if (source.value !== original || !status.textContent.includes("reset") || diagnostics.querySelector("[data-severity]")) {
+    issues.push("reset did not clear the error");
+  }
+  let copied;
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: text => { copied = text; } }, configurable: true });
+  get("copy").click();
+  await Promise.resolve();
+  if (copied !== original || !status.textContent.includes("copied")) issues.push("copy failed");
+  Object.defineProperty(navigator, "clipboard", { value: undefined });
+  get("copy").click();
+  if (!status.textContent.includes("Ctrl+C") || source.selectionEnd !== original.length) issues.push("copy fallback failed");
+  let download;
+  HTMLAnchorElement.prototype.click = function () { download = this; };
+  get("download").click();
+  if (!download?.download.endsWith(".vspec.md") || !status.textContent.includes("Download requested") ||
+      await (await fetch(download.href)).text() !== original) issues.push("download failed");
+  URL.createObjectURL = () => { throw new Error("Unavailable"); };
+  get("download").click();
+  if (!status.textContent.includes("Download unavailable")) issues.push("missing download failure status");
+  return issues;
 }
 
 async function checkDynamicShowcase(slug, viewport) {
@@ -380,8 +481,10 @@ async function launchChrome() {
         width: options.viewport.width,
       });
       if (options.abortUrlPart) {
+        let aborted = false;
         client.on("Fetch.requestPaused", async (event) => {
-          if (event.request.url.includes(options.abortUrlPart)) {
+          if (!aborted && event.request.url.includes(options.abortUrlPart)) {
+            aborted = true;
             await client.send("Fetch.failRequest", { errorReason: "Aborted", requestId: event.requestId });
           } else {
             await client.send("Fetch.continueRequest", { requestId: event.requestId });
@@ -395,6 +498,12 @@ async function launchChrome() {
         async close() {
           client.close();
           await fetchJson(`http://127.0.0.1:${remotePort}/json/close/${target.id}`, { allowFailure: true });
+        },
+        async pressTab() {
+          await client.send("Page.bringToFront");
+          for (const type of ["keyDown", "keyUp"]) {
+            await client.send("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+          }
         },
         async evaluate(expression) {
           const result = await client.send("Runtime.evaluate", {

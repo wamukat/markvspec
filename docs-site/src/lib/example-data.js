@@ -32,6 +32,9 @@ export function getExamples() {
     const entry = entriesByPath.get(repoPath);
     const source = readFileSync(filePath, 'utf8');
     const metadata = exampleMetadata(source, filePath);
+    const slug = basename(filePath, '.vspec.md');
+    const sourceDependencies = exampleSourceDependencies(source, filePath);
+    const editable = metadata.type === 'screen' && !sourceDependencies.template && !sourceDependencies.partials.length;
     const relativeExamplePath = toPosixPath(relative(examplesDir, filePath));
     return {
       filePath,
@@ -39,8 +42,9 @@ export function getExamples() {
       relativeExamplePath,
       dynamicPreviewPath: `/examples/dynamic/${basename(filePath, '.vspec.md')}.html`,
       sourceAssetPath: `/examples/source/${relativeExamplePath}`,
-      sourceDependencies: exampleSourceDependencies(source, filePath),
-      slug: basename(filePath, '.vspec.md'),
+      sourceDependencies,
+      slug,
+      editorPath: editable ? `/examples/editor/${slug}.html` : undefined,
       source,
       id: metadata.id,
       type: metadata.type,
