@@ -1,11 +1,28 @@
 // Run from the repository root. Requires npm registry access and a Chrome-compatible browser.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolvePdfBrowserCommand } from "@markvspec/exporter";
+
+// Measure the installed CLI's rendered SVG, including wrapped labels.
+// Run in the browser because the source alone cannot detect collisions.
+function measureLabels() {
+  const observer = new MutationObserver(() => {
+    const svg = document.querySelector(".state-flow-section .mermaid-render svg");
+    if (!svg) return;
+    observer.disconnect();
+    const boxes = Array.from(svg.querySelectorAll("g.edgeLabel"), label => label.getBoundingClientRect());
+    const visible = boxes.every(box => box.width > 0 && box.height > 0);
+    const overlap = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    ));
+    document.body.dataset.edgeLabels = visible && !overlap ? String(boxes.length) : "collision or hidden";
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
 
 const temp = mkdtempSync(join(tmpdir(), "markvspec-cli-install-"));
 const env = { ...process.env, NODE_PATH: "" };
@@ -34,9 +51,15 @@ try {
       run(process.execPath, [cli, "export", format, "async-loading.vspec.md", "--out", "."], cwd);
     }
     const html = join(cwd, "async-loading.html");
-    assert.match(readFileSync(html, "utf8"), /window\.mermaid\.initialize/u);
+    const source = readFileSync(html, "utf8");
+    assert.match(source, /window\.mermaid\.initialize/u);
+    const probe = join(cwd, "measure.html");
+    writeFileSync(probe, source.replace(/<\/body>\s*<\/html>\s*$/iu, () =>
+      `<script>(${measureLabels.toString()})();</script></body></html>`
+    ));
     const dom = run(browser.command, [...browser.args, "--headless=new", "--disable-gpu", "--disable-default-apps",
-      "--user-data-dir=" + join(cwd, "profile"), "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(html).href], cwd);
+      "--user-data-dir=" + join(cwd, "profile"), "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(probe).href], cwd);
+    assert.ok(dom.includes('data-edge-labels="10"'), "Expected ten visible, non-overlapping transition labels");
     const svg = dom.match(/class="mermaid-render"[^>]*>\s*(<svg[\s\S]+?<\/svg>)/u)?.[1];
     assert.ok(svg, "Missing rendered state diagram");
     for (const label of ["fetching", "fetch-error", "Handle items response"]) assert.ok(svg.includes(label), label);

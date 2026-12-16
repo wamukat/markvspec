@@ -35,6 +35,7 @@ import type {
   MessageKey,
   RendererMessages
 } from "@markvspec/core";
+import { renderMermaidStateDiagram } from "@markvspec/document-renderer";
 import { messagesForLocale, resolveLocale } from "@markvspec/core";
 import {
   joinProseLineGroups,
@@ -3008,83 +3009,8 @@ function isOutcomeForTransition(
   return transitionLines.length === 0 || transitionLines.includes(transition.location.line);
 }
 
-function renderMermaidStateDiagram(result: ReturnType<typeof parseMarkVSpec>): string {
-  const nodeNames = collectStateFlowNodes(result);
-  const aliases = new Map(nodeNames.map((name, index) => [name, `S${index}`]));
-  const lines = ["stateDiagram-v2", "  direction TB"];
-
-  for (const name of nodeNames) {
-    lines.push(`  state "${mermaidLabel(name)}" as ${aliases.get(name)}`);
-  }
-
-  const edgeGroups = new Map<string, { from: string; to: string; labels: string[]; seenLabels: Set<string> }>();
-  for (const action of result.actions) {
-    for (const transition of action.transitions) {
-      const from = aliases.get(transition.from);
-      if (!from) {
-        continue;
-      }
-      if (transition.from === transition.to) {
-        continue;
-      }
-      if (isTerminalTransitionTarget(transition.to)) {
-        continue;
-      }
-
-      const to = aliases.get(transition.to);
-      if (!to) {
-        continue;
-      }
-
-      const key = `${from}\u0000${to}`;
-      const group = edgeGroups.get(key) ?? { from, to, labels: [], seenLabels: new Set<string>() };
-      const transitionLabel = actionTransitionLabel(action, transition.result, transition.to);
-      if (!group.seenLabels.has(transitionLabel)) {
-        group.labels.push(transitionLabel);
-        group.seenLabels.add(transitionLabel);
-      }
-      edgeGroups.set(key, group);
-    }
-  }
-
-  for (const group of edgeGroups.values()) {
-    lines.push(`  ${group.from} --> ${group.to}: ${mermaidLabel(group.labels.join(", "))}`);
-  }
-
-  return lines.join("\n");
-}
-
-function collectStateFlowNodes(result: ReturnType<typeof parseMarkVSpec>): string[] {
-  const names = new Set(result.states.map((state) => state.name));
-  for (const action of result.actions) {
-    for (const transition of action.transitions) {
-      names.add(transition.from);
-      if (!isTerminalTransitionTarget(transition.to)) {
-        names.add(transition.to);
-      }
-    }
-  }
-
-  return [...names];
-}
-
-function actionTransitionLabel(
-  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  resultName: string | undefined,
-  target: string
-): string {
-  const actionLabel = [action.properties["marker"], action.name].filter(Boolean).join(" ");
-  const lifecycleLabel = isDocumentLifecycleTrigger(action.triggeredBy) ? `${action.triggeredBy} / ${actionLabel}` : actionLabel;
-  const resultLabel = resultName ? `${lifecycleLabel} / ${resultName}` : lifecycleLabel;
-  return isTerminalTransitionTarget(target) ? `${resultLabel} / navigate` : resultLabel;
-}
-
 function isTerminalTransitionTarget(target: string): boolean {
   return target.startsWith("SCR-") || target.startsWith("/") || /^https?:\/\//.test(target);
-}
-
-function mermaidLabel(value: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll("\"", "\\\"").replaceAll("\n", " ").replaceAll(";", ",");
 }
 
 function renderStatesSpec(result: ReturnType<typeof parseMarkVSpec>, markdownResult: ReturnType<typeof parseMarkVSpec> = result): string {

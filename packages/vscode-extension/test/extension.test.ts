@@ -4354,6 +4354,23 @@ title: Screen Transitions
   assert.doesNotMatch(section, /failure/);
 });
 
+test("Preview and export separate labels at bidirectional junctions without losing state transitions", () => {
+  const example = readFileSync("../../examples/02-states/async-loading.vspec.md", "utf8");
+  const result = parseMarkVSpec(example);
+  const expected = [
+    "stateDiagram-v2", "  direction LR",
+    ...["idle", "fetching", "loaded", "empty", "fetch-error"].map((name, i) => `  state &quot;${name}&quot; as S${i}`),
+    ...[0, 2, 3, 4].map(i => `  S${i} --&gt; S1: A1 Refresh items / sent`),
+    ...[0, 2, 3].map(i => `  S${i} --&gt; S4: A1 Refresh items / send-failed`),
+    "  S1 --&gt; S2: A2 Handle items response / success",
+    "  S1 --&gt; S3: A2 Handle items response / empty",
+    "  S1 --&gt; S4: A2 Handle items response / failure"
+  ].join("\n");
+  for (const html of [renderDesignDocumentHtml(result, ""), renderStaticDesignDocumentHtml(result)]) {
+    assert.equal(html.match(/<code class="language-mermaid">([\s\S]*?)<\/code>/u)?.[1], expected);
+  }
+});
+
 test("aggregates duplicate state-flow edges in Mermaid source", () => {
   const source = `---
 id: SCR-STATE-FLOW-AGGREGATE
@@ -4428,6 +4445,8 @@ title: State Flow Aggregate
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const mermaidSource = html.match(/<pre class="mermaid-source" data-mermaid-source><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/)?.[1] ?? "";
 
+  assert.match(mermaidSource, /^stateDiagram-v2\n  direction TB/u);
+  assert.ok(renderStaticDesignDocumentHtml(result).includes(mermaidSource));
   assert.equal([...mermaidSource.matchAll(/S0 --&gt; \[\*\]:/g)].length, 0);
   assert.equal([...mermaidSource.matchAll(/S1 --&gt; S0:/g)].length, 1);
   assert.equal([...mermaidSource.matchAll(/S1 --&gt; S2:/g)].length, 1);

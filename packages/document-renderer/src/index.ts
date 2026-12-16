@@ -723,7 +723,7 @@ function renderStaticCode(value: string): string {
 }
 
 function renderStaticStateFlowSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
-  const diagram = renderStaticMermaidStateDiagram(result);
+  const diagram = renderMermaidStateDiagram(result);
   if (!diagram) {
     return "";
   }
@@ -965,14 +965,14 @@ function staticProcessDetailRoot(key: string): string {
   return root === "call" ? "server" : root;
 }
 
-function renderStaticMermaidStateDiagram(result: MarkVSpecParseResult): string {
+export function renderMermaidStateDiagram(result: MarkVSpecParseResult): string {
   const nodeNames = collectStaticStateFlowNodes(result);
   const aliases = new Map(nodeNames.map((name, index) => [name, `S${index}`]));
   if (nodeNames.length === 0) {
     return "";
   }
 
-  const lines = ["stateDiagram-v2", "  direction TB"];
+  const lines: string[] = [];
   for (const name of nodeNames) {
     lines.push(`  state "${staticMermaidLabel(name)}" as ${aliases.get(name)}`);
   }
@@ -997,10 +997,23 @@ function renderStaticMermaidStateDiagram(result: MarkVSpecParseResult): string {
     }
   }
 
+  // In a top-down diagram, several return paths at a junction can put
+  // wide labels side by side on the same rank. Stack those paths vertically.
+  const bidirectional = new Set<string>();
+  let direction = "TB";
+  for (const { from, to } of edgeGroups.values()) {
+    if (!edgeGroups.has(`${to}\u0000${from}`)) continue;
+    if (bidirectional.has(from)) {
+      direction = "LR";
+      break;
+    }
+    bidirectional.add(from);
+  }
+
   for (const group of edgeGroups.values()) {
     lines.push(`  ${group.from} --> ${group.to}: ${staticMermaidLabel(group.labels.join(", "))}`);
   }
-  return lines.join("\n");
+  return ["stateDiagram-v2", `  direction ${direction}`, ...lines].join("\n");
 }
 
 function collectStaticStateFlowNodes(result: MarkVSpecParseResult): string[] {
