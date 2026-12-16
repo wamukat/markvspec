@@ -3,7 +3,7 @@
 複数画面をまとめてレビューしたい場合は project document を使います。project document は
 レビュー範囲の screen と template を明示的に列挙する `.vspec.project.md` です。
 
-project document は、次の3つの用途 で使います。
+project document は、次の3つの用途で使います。
 
 - Project preview: `.vspec.project.md` を VS Code で開き、`MarkVSpec: Open Preview`
   を実行する。
