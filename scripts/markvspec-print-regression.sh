@@ -27,8 +27,13 @@ case "$PDF_SCOPE" in
     ;;
 esac
 
-rm -rf "$OUT_DIR"
+mkdir -p "$OUT_DIR"
+# Clear the success manifest before any build step. Use fresh, dedicated output directories.
+: > "$OUT_DIR/pdf-files.txt"
+: > "$LOG_FILE"
+rm -rf "$HTML_DIR" "$PDF_DIR"
 mkdir -p "$HTML_DIR" "$PDF_DIR"
+trap 'exit 130' INT TERM
 
 run() {
   printf '$ %s\n' "$*" | tee -a "$LOG_FILE"
@@ -48,19 +53,19 @@ check_html_artifacts() {
   local missing=0
   local file
   while IFS= read -r file; do
-    if ! grep -q 'State Views' "$file" && ! grep -q '状態ビュー' "$file"; then
+    if ! LC_ALL=C grep -q 'State Views' "$file" && ! LC_ALL=C grep -q '状態ビュー' "$file"; then
       printf 'Missing State Views section in %s\n' "$file" | tee -a "$LOG_FILE"
       missing=1
     fi
-    if ! grep -q 'class="doc-section state-screen-section"' "$file"; then
+    if ! LC_ALL=C grep -q 'class="doc-section state-screen-section"' "$file"; then
       printf 'Missing rendered state screen sections in %s\n' "$file" | tee -a "$LOG_FILE"
       missing=1
     fi
-    if ! grep -q 'class="wireframe-section"' "$file"; then
+    if ! LC_ALL=C grep -q 'class="wireframe-section"' "$file"; then
       printf 'Missing rendered wireframe sections in %s\n' "$file" | tee -a "$LOG_FILE"
       missing=1
     fi
-    if ! grep -q '@media print' "$file"; then
+    if ! LC_ALL=C grep -q '@media print' "$file"; then
       printf 'Missing print stylesheet in %s\n' "$file" | tee -a "$LOG_FILE"
       missing=1
     fi
@@ -71,7 +76,8 @@ check_html_artifacts() {
 check_html_artifacts
 
 if [[ "$PDF_SCOPE" == "full" ]]; then
-  PDF_INPUTS=("examples/**/*.vspec.md")
+  PDF_INPUTS=()
+  while IFS= read -r file; do PDF_INPUTS+=("$file"); done < <(find examples -name '*.vspec.md' -type f | sort)
 else
   PDF_INPUTS=("${SMOKE_PDF_EXAMPLES[@]}")
 fi
@@ -79,7 +85,8 @@ fi
 printf '$ node packages/cli/dist/index.js export pdf' | tee -a "$LOG_FILE"
 printf ' %s' "${PDF_INPUTS[@]}" | tee -a "$LOG_FILE"
 printf ' --out %s\n' "$PDF_DIR" | tee -a "$LOG_FILE"
-if node packages/cli/dist/index.js export pdf "${PDF_INPUTS[@]}" --out "$PDF_DIR" 2>&1 | tee -a "$LOG_FILE"; then
+if node packages/cli/dist/index.js export pdf "${PDF_INPUTS[@]}" --out "$PDF_DIR" 2>&1 | tee -a "$LOG_FILE" &&
+    bash scripts/verify-print-batch.sh "$PDF_DIR" "${PDF_INPUTS[@]}" 2>&1 | tee -a "$LOG_FILE"; then
   find "$PDF_DIR" -type f -name '*.pdf' -size +0c | sort > "$OUT_DIR/pdf-files.txt"
 else
   : > "$OUT_DIR/pdf-files.txt"

@@ -1,6 +1,6 @@
 import { transferDiagnostics } from "@markvspec/core";
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -78,6 +78,7 @@ interface MarkVSpecDocumentListRow {
 }
 
 export interface PdfBrowserCommand {
+  timeoutMs?: number;
   command: string;
   args: string[];
 }
@@ -367,12 +368,22 @@ export function pdfBrowserArgs(htmlPath: string, pdfPath: string): string[] {
 }
 
 export async function exportPdfFromHtmlWithFallback(htmlPath: string, pdfPath: string, browsers: PdfBrowserCommand[]): Promise<void> {
+  if (!browsers.length) throw new Error("No compatible PDF browser");
   const failures: string[] = [];
   for (const browser of browsers) {
     try {
-      await exportPdfFromHtml(htmlPath, pdfPath, browser);
+      try {
+        await exportPdfFromHtml(htmlPath, pdfPath, browser);
+      } catch (error) {
+        // Chrome may abort in its shutdown watchdog after writing a file. Discard
+        // that attempt completely and require a new print with a clean exit.
+        if (!(error instanceof Error) || !error.message.includes("Teardown watchdog expired")) throw error;
+        console.warn("Chrome shutdown failed, printing again with a fresh profile:", pdfPath);
+        await exportPdfFromHtml(htmlPath, pdfPath, browser);
+      }
       return;
     } catch (error) {
+      if (error instanceof InterruptedExport) throw error;
       const message = error instanceof Error ? error.message : String(error);
       failures.push(`${browser.command}: ${message}`);
     }
@@ -703,17 +714,43 @@ function resolveTemplatePath(
   return undefined;
 }
 
-function exportPdfFromHtml(htmlPath: string, pdfPath: string, browser: PdfBrowserCommand): Promise<void> {
-  return new Promise((resolvePromise, reject) => {
-    execFile(browser.command, [...browser.args, ...pdfBrowserArgs(htmlPath, pdfPath)], (error) => {
-      if (error) {
-        reject(error);
-        return;
-      }
+class InterruptedExport extends Error {}
 
-      resolvePromise();
+async function exportPdfFromHtml(htmlPath: string, pdfPath: string, browser: PdfBrowserCommand): Promise<void> {
+  // Each attempt owns its profile and output. A previous file cannot satisfy a retry.
+  const dir = mkdtempSync(join(dirname(resolve(pdfPath)), ".markvspec-print-"));
+  const output = join(dir, "document.pdf");
+  try {
+    const args = [...browser.args, "--no-first-run", "--disable-background-networking",
+      "--disable-extensions", "--disable-component-update", "--disable-default-apps",
+      "--disable-sync", "--no-default-browser-check", "--user-data-dir=" + join(dir, "profile"),
+      ...pdfBrowserArgs(htmlPath, output)];
+    await new Promise<void>((ok, fail) => {
+      let interrupted = false;
+      const child = execFile(browser.command, args, { timeout: browser.timeoutMs ?? 90000, killSignal: "SIGKILL" }, error => {
+        process.off("SIGINT", stop);
+        process.off("SIGTERM", stop);
+        if (interrupted) fail(new InterruptedExport("PDF export interrupted"));
+        else if (error) fail(error);
+        else ok();
+      });
+      function stop() {
+        interrupted = true;
+        child.kill("SIGKILL");
+      }
+      process.once("SIGINT", stop);
+      process.once("SIGTERM", stop);
     });
-  });
+    const pdf = readFileSync(output).toString("latin1");
+    const trailer = /startxref\s+(\d+)\s+%%EOF\s*$/u.exec(pdf);
+    if (!pdf.startsWith("%PDF-") || !/\/Type\s*\/Page\b/u.test(pdf) ||
+        !trailer || !pdf.startsWith("xref", Number(trailer[1]))) {
+      throw new Error("Invalid or incomplete browser PDF: " + pdfPath);
+    }
+    renameSync(output, pdfPath);
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+  }
 }
 
 function expandPattern(pattern: string): string[] {

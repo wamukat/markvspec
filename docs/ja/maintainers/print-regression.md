@@ -15,7 +15,7 @@ DSL、renderer、sample を変更した後も実務サンプルを印刷可能�
 npm run check:print-regression
 ```
 
-`check:print-regression` は release smoke gate です。すべての同梱 example を
+開発用の `check:print-regression` では PDF は任意です。`check:release` は `MARKVSPEC_REQUIRE_PDF=1` を設定し、Chrome 互換ブラウザと Poppler の `pdfinfo` で今回の全対象の生成とページ数を検査します。欠落・異常終了・タイムアウトは失敗です。すべての同梱 example を
 validate して HTML export したうえで、代表 subset だけを PDF export します。
 print CSS、PDF export、document pagination、table layout、Mermaid の印刷表示、
 cross-example の visual structure に直接影響する変更では full gate を使います。

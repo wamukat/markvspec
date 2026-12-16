@@ -69,9 +69,8 @@ example を代表セットとして使う。
    を実行し、代表 example の HTML をブラウザで開いて確認する。
 8. 通常リリースでは、`npm run check:release` に smoke print regression を含める。
    すべての example を validate / HTML export し、PDF export は代表 smoke set に
-   絞る。print / PDF に影響する変更では `npm run check:print-regression:full` を
-   実行する。PDF export が使えない環境では、HTML artifact が出ていることと、
-   互換ブラウザがないため PDF を skip したことを記録する。
+   絞る。print / PDF に影響する変更では `MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full` を
+   実行する。Chrome 互換ブラウザと Poppler の pdfinfo が必要。PDF を生成・検査できない場合は配布を保留する。
 9. README、DSL、example、release metadata に影響する変更では
    `npm run check:readme-release` も実行する。
 10. browser-runtime showcase に影響する変更では、Chrome/Chromium が使える環境で
@@ -96,9 +95,9 @@ npm test
 npm run check:generated-docs
 npm run audit:examples
 npm run check:docs-site
-npm run check:print-regression
+MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression
 # print / PDF に影響する変更の場合:
-npm run check:print-regression:full
+MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full
 ```
 
 worktree での確認では、対象 commit / branch、実行した command、生成した HTML/PDF
@@ -123,13 +122,10 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
   security boundary checks、dynamic generated-document smoke checks が揃い、per-example generated
   HTML preview artifact が存在しない。
 - [ ] browser-runtime showcase に影響する変更では `npm run check:showcase-browser` が通る。
-  skip する場合は、release notes に理由を記録する。
 - [ ] `node packages/cli/dist/index.js export html "examples/**/*.vspec.md" --out .work/release-html`
   で examples HTML export が通り、代表 example をブラウザで目視している。
-- [ ] release smoke print gate として `npm run check:print-regression` が通る。
-  PDF export が使えない環境では、互換ブラウザがないため skip したことを明示する。
-- [ ] print / PDF に影響する変更では `npm run check:print-regression:full` が通る。
-  skip する場合は、release notes に理由を記録する。
+- [ ] release smoke print gate として `MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression` が通る。
+- [ ] print / PDF に影響する変更では `MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression:full` が通る。
 - [ ] `npm run check:readme-release` が通る。
 - [ ] release 環境で `npm run check:release` が通る。
 - [ ] `release.yml` と `pages.yml` で使っている GitHub Actions が Node.js 24

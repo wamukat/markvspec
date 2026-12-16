@@ -8,6 +8,7 @@ import {
   expandMarkVSpecFiles,
   exportMarkVSpecDocumentList,
   exportMarkVSpecPdfFiles,
+  exportPdfFromHtmlWithFallback,
   exportMarkVSpecHtmlFiles,
   pdfBrowserArgs,
   pdfBrowserCandidates,
@@ -948,6 +949,21 @@ test("export fails on output basename collisions", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("PDF attempts require successful exit and fresh complete output, even with a stale destination", async t => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-attempt-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const out = join(dir, "previous.pdf");
+  writeFileSync(out, "old");
+  const write = `require("node:fs").writeFileSync(process.argv.find(a=>a.startsWith("--print-to-pdf=")).slice(15), "%PDF-broken")`;
+  for (const code of ["", write, write + ";process.exit(1)", "setInterval(()=>{},5000)"]) {
+    await assert.rejects(exportPdfFromHtmlWithFallback("test.html", out, [
+      { command: process.execPath, args: ["-e", code, "--"], timeoutMs: code.startsWith("set") ? 100 : 10000 }
+    ]));
+    assert.equal(readFileSync(out, "utf8"), "old");
+  }
+  await assert.rejects(exportPdfFromHtmlWithFallback("test.html", out, []));
 });
 
 test("exports PDF browser candidates and arguments", () => {

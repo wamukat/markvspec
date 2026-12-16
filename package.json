@@ -34,7 +34,7 @@
     "check:print-regression": "bash scripts/markvspec-print-regression.sh",
     "check:print-regression:smoke": "MARKVSPEC_PRINT_REGRESSION_SCOPE=smoke bash scripts/markvspec-print-regression.sh",
     "check:print-regression:full": "MARKVSPEC_PRINT_REGRESSION_SCOPE=full bash scripts/markvspec-print-regression.sh",
-    "check:release": "npm run check:generated-docs && npm test && npm run check:core-browser && npm run audit:examples && npm run audit:docs-code && npm run audit:authoring && npm run audit:docs-reference-vocabulary && npm run check:docs-links && npm run check:docs-site && npm run check:print-regression && npm run check:readme-release",
+    "check:release": "npm run check:generated-docs && npm test && npm run check:core-browser && npm run audit:examples && npm run audit:docs-code && npm run audit:authoring && npm run audit:docs-reference-vocabulary && npm run check:docs-links && npm run check:docs-site && bash scripts/test-print-batch.sh && MARKVSPEC_REQUIRE_PDF=1 npm run check:print-regression && npm run check:readme-release",
     "smoke:vscode-devhost": "bash scripts/markvspec-vscode-devhost-smoke.sh",
     "smoke:vscode-vsix": "bash scripts/markvspec-vscode-vsix-smoke.sh",
     "test": "npm run test -w @markvspec/core && npm run test -w @markvspec/document-renderer && npm run test -w @markvspec/exporter && npm run test -w @markvspec/cli && npm run test -w packages/vscode-extension",
