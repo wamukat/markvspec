@@ -10,6 +10,8 @@ import {
   renderStaticPreviewIcon
 } from "./static-entity-reference-presenter.js";
 
+export { renderPlacementConditions } from "./static-element-spec.js";
+
 export type MarkVSpecDocumentViewport = "mobile" | "tablet" | "desktop" | string;
 
 const desktopViewports = new Set(["desktop", "lg", "large", "wide"]);

@@ -223,8 +223,12 @@ function renderStaticLayoutReference(
   messages: RendererMessages,
   support: StaticStateViewRenderingSupport
 ): string {
-  const reference = resolveMarkVSpecEntityReference(result, layout.id);
-  const ref = reference ? renderStaticEntityReference(reference, support) : support.code(layout.id);
+  const ref = renderStaticEntityReference({
+    kind: "layout",
+    id: layout.id,
+    marker: layoutDisplaySettings(layout).marker || layout.id,
+    label: layout.name || layout.id
+  }, support);
   const controlledVia = controlledPlacements.length > 0
     ? `<div class="mm-controlled-panel-via">(via: ${controlledPlacements.map((placement) => {
       const elementReference = resolveMarkVSpecEntityReference(result, placement.elementId);

@@ -1,3 +1,4 @@
+import { escapeHtml, renderPlacementConditions } from "@markvspec/document-renderer";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
 import {
   consecutiveRowspans,
@@ -137,7 +138,7 @@ export function createStateViewSpecTableRenderer(
       `<h4>${helpers.label("elementSummary")}</h4>`,
       renderElementSummaryTable(elements, repeatedElementIds, repeatedContent?.elementSummaryEmptyWhenRepeatedHidden ?? false),
       formControls.length > 0 ? renderElementDetailGroup(helpers.label("inputFormSpec"), renderFormControlElementsTable(formControls, repeatedElementIds, repeatedContent?.inputFormSpecEmptyWhenRepeatedHidden ?? false, model), repeatedContent?.inputFormSpecEmptyWhenRepeatedHidden ?? false) : "",
-      displayContentRows.length > 0 ? renderElementDetailGroup(helpers.label("displayContentSpec"), renderDisplayContentSpecTable(displayContentRows, repeatedElementIds, repeatedContent?.displayContentSpecEmptyWhenRepeatedHidden ?? false), repeatedContent?.displayContentSpecEmptyWhenRepeatedHidden ?? false) : ""
+      displayContentRows.length > 0 ? renderElementDetailGroup(helpers.label("displayContentSpec"), renderDisplayContentSpecTable(displayContentRows, repeatedElementIds, repeatedContent?.displayContentSpecEmptyWhenRepeatedHidden ?? false, model), repeatedContent?.displayContentSpecEmptyWhenRepeatedHidden ?? false) : ""
     ].filter(Boolean).join("");
   };
 
@@ -152,6 +153,12 @@ export function createStateViewSpecTableRenderer(
       ])
     ), emptyWhenRepeatedHidden);
 
+  const renderConditions = (element: ParsedElement, model?: StateScreenReadModel): string =>
+    renderPlacementConditions(element, model, helpers.renderElementConditionSummary(element), {
+      layouts: helpers.label("layouts"),
+      always: helpers.label("always")
+    }, escapeHtml);
+
   const renderFormControlElementsTable = (elements: ParsedElement[], repeatedElementIds: ReadonlySet<string> | undefined, emptyWhenRepeatedHidden: boolean, model?: StateScreenReadModel): string =>
     markRepeatedHiddenEmptyHtml(helpers.renderLocalizedTable(
       [markerIdHeader(), helpers.label("type"), helpers.label("inputRequired"), helpers.label("initialValueSource"), helpers.label("displaySource"), helpers.label("inputSpec"), helpers.label("condition")],
@@ -165,12 +172,12 @@ export function createStateViewSpecTableRenderer(
           helpers.renderFormControlValue(element, sampleValue),
           helpers.renderFormControlSource(element),
           helpers.renderInputSpec(element),
-          helpers.renderElementConditionSummary(element)
+          renderConditions(element, model)
         ];
       })
     ), emptyWhenRepeatedHidden);
 
-  const renderDisplayContentSpecTable = (rows: DisplayContentSpecRow[], repeatedElementIds: ReadonlySet<string> | undefined, emptyWhenRepeatedHidden: boolean): string => {
+  const renderDisplayContentSpecTable = (rows: DisplayContentSpecRow[], repeatedElementIds: ReadonlySet<string> | undefined, emptyWhenRepeatedHidden: boolean, model?: StateScreenReadModel): string => {
     const spans = consecutiveRowspans(rows, (row, index) => repeatedElementIds?.has(row.element.id) ? `${row.element.id}\u0000${index}` : row.element.id);
     return markRepeatedHiddenEmptyHtml(helpers.renderLocalizedTableWithCells(
       [markerIdHeader(), helpers.label("displayLocation"), helpers.label("displayValue"), helpers.label("format"), helpers.label("displaySource"), helpers.label("condition")],
@@ -182,7 +189,7 @@ export function createStateViewSpecTableRenderer(
         helpers.renderDisplayContentValue(row.element, row.value, row.contentSections, row.sampleRowsRef),
         row.format ? helpers.text(row.format) : "",
         helpers.renderSourceSummary(row.source),
-        helpers.renderElementConditionSummary(row.element)
+        renderConditions(row.element, model)
       ])
     ), emptyWhenRepeatedHidden);
   };

@@ -22,6 +22,27 @@ type StaticTableCell = string | undefined | null | {
 };
 type StaticElementSpecIconName = "database" | "languages" | "route" | "table";
 
+export function renderPlacementConditions(
+  element: StaticElement,
+  model: StateScreenReadModel | undefined,
+  ownConditions: string,
+  labels: Pick<RendererMessages, "layouts" | "always">,
+  escapeHtml: (value: string) => string
+): string {
+  const paths = model?.renderedIds.visibilityPaths?.get(element.id);
+  if (!paths?.some((path) => path.length > 0)) {
+    return ownConditions;
+  }
+  const rows = paths.map((path) => {
+    const refs = path.map(({ id, marker }) => escapeHtml(marker && marker !== id ? `${marker} (${id})` : id));
+    return `<li>${refs.join(" → ") || escapeHtml(labels.always)}</li>`;
+  });
+  const layouts = `<div class="spec-section"><strong>${escapeHtml(labels.layouts)}</strong><ul class="spec-list">${rows.join("")}</ul></div>`;
+  return element.visibleWhen.length || element.hiddenWhen.length || element.disabledWhen.length
+    ? ownConditions + layouts
+    : layouts;
+}
+
 export interface StaticElementSpecRenderingSupport {
   code(value: string | undefined): string;
   consecutiveRowspans<T>(rows: T[], keyFor: (row: T, index: number) => string): number[];
@@ -60,7 +81,7 @@ export function renderInputFormSpecBox(
     renderStaticFormControlValue(element, model, support),
     renderStaticFormControlSource(element, support),
     renderStaticInputSpec(element, messages, support),
-    support.renderElementConditionSummary(element, messages)
+    renderPlacementConditions(element, model, support.renderElementConditionSummary(element, messages), messages, support.escapeHtml)
   ]);
   return `<div class="element-detail-group">
     <h6 class="state-screen-detail-heading">${support.escapeHtml(messages.inputFormSpec)}</h6>
@@ -157,13 +178,14 @@ export function renderDisplayContentSpecBox(
 
   return `<div class="element-detail-group">
     <h6 class="state-screen-detail-heading">${support.escapeHtml(messages.displayContentSpec)}</h6>
-    ${renderDisplayContentSpecTable(result, displayContentRows, messages, support)}
+    ${renderDisplayContentSpecTable(result, displayContentRows, model, messages, support)}
   </div>`;
 }
 
 export function renderDisplayContentSpecTable(
   result: MarkVSpecParseResult,
   rows: DisplayContentSpecRow[],
+  model: StateScreenReadModel,
   messages: RendererMessages,
   support: StaticElementSpecRenderingSupport
 ): string {
@@ -179,7 +201,7 @@ export function renderDisplayContentSpecTable(
       renderDisplayContentValue(row.element, row.value, row.contentSections, row.sampleRowsRef, support),
       row.format ? support.escapeHtml(row.format) : "",
       renderSourceSummary(row.source, support),
-      support.renderElementConditionSummary(row.element, messages)
+      renderPlacementConditions(row.element, model, support.renderElementConditionSummary(row.element, messages), messages, support.escapeHtml)
     ])
   );
 }
