@@ -45,3 +45,13 @@ test("explicit nullable query omission and primitive contracts", () => {
     assert.equal(evaluateScreen(parseMarkVSpec(changed), { query: "" }).requests![0].ready, value !== "null");
   }
 });
+
+test("unguarded rows still require a unique source and key", () => {
+  const plain = form.replace("      - send when: E-InterestCheckbox.checked", "");
+  for (const source of [plain.replace("data.interestList", "data.other"),
+    plain.replace("  - params:", '  - params:\n    - interestList[0].interestFlg: "0"')]) {
+    const parsed = parseMarkVSpec(source);
+    assert.ok(parsed.diagnostics.some(d => d.severity === "error"));
+    assert.equal(requests(parsed, undefined, { rows: { interestList: [row(true, 0)] } })[0].ready, false);
+  }
+});

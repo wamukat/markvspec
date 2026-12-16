@@ -1,11 +1,11 @@
 ---
-id: SCR-PREFERENCES
+id: SCR-INTERESTS
 type: screen
 title: Preferences
 locale: en
 ---
 
-# SCR-PREFERENCES Preferences
+# SCR-INTERESTS Preferences
 
 ## States
 

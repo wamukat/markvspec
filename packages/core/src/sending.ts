@@ -23,10 +23,13 @@ function groups(spec: Spec) {
 
 export function checkSending(_doc: MarkdownDocument, spec: Spec) {
   for (const { fields } of groups(spec)) {
-    if (!fields.some(f => f.sendWhen)) continue;
+    if (!fields.some(f => f.sendWhen || f.name.includes("[]"))) continue;
+    const lists = new Set(fields.map(field => field.list).filter(Boolean));
     const seen = new Set<string>();
     for (const { name, list, expression, sendWhen, line } of fields) {
       const error = (message: string) => spec.diagnostics.push({ severity: "error", line, message: name + ": " + message });
+      const explicit = /^([^\[]+)\[\d+\]/u.exec(name);
+      if (explicit && lists.has(explicit[1])) error("Mixed explicit and repeated indexes");
       if (seen.has(name) || (!list && name.includes("[]"))) error("Duplicate or ambiguous request key");
       seen.add(name);
       for (const text of [expression, sendWhen]) {
