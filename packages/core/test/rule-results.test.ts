@@ -58,3 +58,19 @@ test("template results never resolve a missing screen definition", () => {
   const refs = composed.ruleReferences?.filter(r => r.name === "性別区分");
   assert.deepEqual(refs?.map(r => [r.documentId, r.ruleId]), [["TPL-BASE", "R-Fields"], ["SCR-PREFERENCES", undefined]]);
 });
+
+test("Markdown emphasis never aliases result names, enum members or model paths", () => {
+  for (const doc of [source, source.replace(batch, individual)]) {
+    const text = doc.replaceAll("会員名区分", "_ready_").replaceAll("性別区分", "ready")
+      .replaceAll("nameCode", "_code_").replaceAll("required, optional", "_ok_, ok");
+    const result = parseMarkVSpec(text);
+    assert.deepEqual(result.diagnostics, []);
+    const entry = result.rules[0].results?.find(r => r.name === "_ready_");
+    assert.equal(entry?.from, "${model.profile._code_}");
+    assert.deepEqual(entry?.values, ["_ok_", "ok", "hidden"]);
+    assert.equal(result.ruleReferences?.[0].name, "_ready_");
+    assert.equal(result.validations[0].properties.when, "${rule._ready_} = required");
+    const missing = parseMarkVSpec(text.replace("_ready_:", "other:"));
+    assert(missing.diagnostics.some(d => d.message.includes("Unknown rule result: rule._ready_")));
+  }
+});

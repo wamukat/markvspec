@@ -304,9 +304,18 @@ export function sectionBodyLines(document: MarkdownDocument, sections: SectionAs
 }
 
 function paragraphBlock(node: Paragraph, document: MarkdownDocument): ParagraphBlockAst {
+  const text = inlineText(node.children as Content[]);
+  const sourceLines = sourceLinesIfPresent(node, document);
+  // Markdown emphasis can strip underscores inside a path. Restore only the
+  // expressions, retaining Markdown handling for surrounding prose.
+  const paths = /\$\{(?:model|rule)\.[^}]*\}/gu;
+  const original = text.includes("${") ? sourceLines?.join("\n").match(paths) : undefined;
+  let next = 0;
   return {
     type: "paragraph",
-    text: inlineText(node.children as Content[]),
+    text: original && original.length === text.match(paths)?.length
+      ? text.replace(paths, () => original[next++])
+      : text,
     children: [],
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
@@ -472,5 +481,8 @@ export function childItems(block: BlockAst): ListItemBlockAst[] {
 }
 
 export function itemText(item: ListItemBlockAst): string {
-  return item.children.find(child => child.type === "paragraph")?.text?.trim() ?? "";
+  const paragraph = item.children.find(child => child.type === "paragraph");
+  if (!paragraph?.range || !paragraph.sourceLines?.length) return paragraph?.text?.trim() ?? "";
+  const [first, ...rest] = paragraph.sourceLines;
+  return [first.slice(paragraph.range.start.column - 1), ...rest].join("\n").trim();
 }
