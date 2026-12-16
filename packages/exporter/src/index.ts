@@ -24,6 +24,8 @@ import {
 import type { MarkVSpecDiagnostic, MarkVSpecParseResult, MarkVSpecValidationGateOptions, RendererMessages, ResolvedRendererMessages } from "@markvspec/core";
 import type { MarkVSpecProjectScreen } from "@markvspec/core";
 
+export { exportMarkVSpecProjectSummary } from "./project-summary.js";
+
 const require = createRequire(import.meta.url);
 let cachedMermaidScript: string | undefined;
 let hasReadMermaidScript = false;

@@ -442,3 +442,11 @@ title: ${title}
   - state: authenticating
 `;
 }
+
+test("export project-summary writes a report even when a screen cannot be parsed", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-cli-summary-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "broken.vspec.md"), "---\ntype: [\n---");
+  assert.equal(await main(["export", "project-summary", dir, "--out", dir]), 1);
+  assert.match(readFileSync(join(dir, "project-summary.md"), "utf8"), /Invalid YAML/u);
+});

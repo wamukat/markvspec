@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {
   exportMarkVSpecDocumentList,
+  exportMarkVSpecProjectSummary,
   exportMarkVSpecHtmlFiles,
   exportMarkVSpecPdfFiles,
   validateMarkVSpecFiles
@@ -33,6 +34,16 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 
     if (args.command === "export" && args.subcommand === "html") {
       return runExportHtml(args);
+    }
+
+    if (args.command === "export" && args.subcommand === "project-summary") {
+      if (args.patterns.length !== 1) {
+        throw new Error("export project-summary accepts one directory, quoted glob, or project index.");
+      }
+      const result = exportMarkVSpecProjectSummary(args.patterns[0], requireOutDir(args));
+      printDiagnostics([result]);
+      console.log(`${result.sourcePath} -> ${result.outputPath}`);
+      return evaluateMarkVSpecDiagnostics(result.diagnostics, { failOnWarnings: args.failOnWarnings }).exitCode;
     }
 
     if (args.command === "export" && args.subcommand === "document-list") {
@@ -172,6 +183,7 @@ function printUsage(): void {
   markvspec validate <file-or-glob> [--fail-on-warnings]
   markvspec diagnose input <markdown-file>
   markvspec export document-list <project-file> --out <dir>
+  markvspec export project-summary <directory-or-glob-or-project> --out <dir> [--fail-on-warnings]
   markvspec export html <file-or-glob> --out <dir> [--messages <path>]
   markvspec export pdf <file-or-glob> --out <dir> [--messages <path>]`);
 }

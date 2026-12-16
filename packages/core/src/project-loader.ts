@@ -15,6 +15,7 @@ import type {
   MarkVSpecProjectDocumentGraphNode,
   MarkVSpecLoadedProjectScreen,
   MarkVSpecProjectLoadResult,
+  MarkVSpecProjectParseResult,
   MarkVSpecProjectScreen,
   MarkVSpecRouteParam,
   MarkVSpecTransition,
@@ -32,10 +33,10 @@ const PARTIAL_REFERENCE_MAX_DEPTH = 10;
 const slotDefaultIdRegex = new RegExp(String.raw`^(?:${elementIdPattern}|${layoutIdPattern})$`, "u");
 
 export function loadMarkVSpecProject(
-  projectSource: string,
+  projectSource: string | MarkVSpecProjectParseResult,
   options: MarkVSpecProjectLoaderOptions
 ): MarkVSpecProjectLoadResult {
-  const project = parseMarkVSpecProject(projectSource);
+  const project = typeof projectSource === "string" ? parseMarkVSpecProject(projectSource) : projectSource;
   const diagnostics: MarkVSpecDiagnostic[] = [...project.diagnostics];
   const documentGraph = createProjectDocumentGraph(options.projectPath);
   const loadedTemplates = loadProjectEntries(project.templates, "template", options, diagnostics, documentGraph);
