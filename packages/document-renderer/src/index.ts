@@ -1,3 +1,4 @@
+import { displayReferences } from "@markvspec/core/browser";
 import { requests } from "@markvspec/core/browser";
 import { decisions } from "@markvspec/core/browser";
 import { baselineSampleOverridesForState, defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
@@ -249,6 +250,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "initial-links", label: "After initial display", html: renderInitialLinks(documentResult, messages) },
     { id: "transfers", label: "Transfers", html: renderTransfers(documentResult, messages) },
     { id: "sending", label: "Request parameters", html: renderSending(documentResult, messages) },
+    { id: "display-references", label: "Display references", html: renderReferences(documentResult, messages) },
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
@@ -1341,4 +1343,13 @@ export function renderSending(result: MarkVSpecParseResult, messages: RendererMe
       p.sendWhen && renderStaticCode(p.sendWhen), escapeHtml(p.status + (p.reason ? " / " + p.reason : ""))]));
   return rows.length ? '<section class="doc-section"><h2 id="sending">Request parameters</h2>' +
     renderTable([messages.action, messages.name, messages.value, "send when", messages.description], rows) + '</section>' : "";
+}
+
+export function renderReferences(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  const rows = displayReferences(result).map(ref => [
+    renderStaticCode(ref.id + "." + ref.property), renderStaticCode(ref.expression),
+    escapeHtml(ref.result.status === "known" ? String(ref.result.value) : "[not evaluated in preview] " + ref.result.reason)
+  ]);
+  return rows.length ? '<section class="doc-section"><h2 id="display-references">Display references</h2>' +
+    renderTable([messages.target, messages.value, messages.status], rows) + '</section>' : "";
 }

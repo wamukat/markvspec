@@ -1,3 +1,4 @@
+import { displayStrings } from "./display-references.js";
 import { documentModelOptions } from "./model-paths.js";
 import { parseFieldErrorTarget, resolveDisplayMessageReference } from "./display-effect.js";
 import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
@@ -92,17 +93,20 @@ export function renderElement(
   const formattedSourceValue = sourceValue === undefined ? "" : formatModelValue(sourceValue, stringProperty(element, "format"));
   const sampleOverride = context.sampleOverrides[element.id];
   const sourceDataSample = sourceTypeForElement(element) === "data" ? routeResolvedStringProperty(element, "sample", context) : "";
-  const sample = sampleOverride?.value ?? (formattedSourceValue || sourceDataSample);
-  const value = routeResolvedStringProperty(element, "value", context);
-  const label = routeResolvedStringProperty(element, "label", context);
-  const textValue = routeResolvedStringProperty(element, "text", context);
+  const refs = context.result ? displayStrings(context.result, element, {
+    ...options.snapshot, state: activeState, view: options.snapshot?.view ?? options.viewValues
+  }) : {};
+  const sample = refs.value !== undefined || refs.text !== undefined ? "" : sampleOverride?.value ?? (formattedSourceValue || sourceDataSample);
+  const value = refs.value ?? routeResolvedStringProperty(element, "value", context);
+  const label = refs.label ?? routeResolvedStringProperty(element, "label", context);
+  const textValue = refs.text ?? routeResolvedStringProperty(element, "text", context);
   const staticLabel = label || textValue || sample || value;
-  const displayValue = sample || textValue || value || label;
-  const displayLabel = displayLabelForElement(
+  const displayValue = refs.text ?? refs.value ?? (sample || textValue || value || label);
+  const displayLabel = refs.label ?? (displayLabelForElement(
     element,
     undefined,
     (candidate, property) => property === "title" ? undefined : routeResolvedStringProperty(candidate, property, context)
-  ) || sample;
+  ) || sample);
   const disabled = forceDisabled || isElementDisabled(element, activeState, stateNames, options);
   const disabledAttribute = disabled ? " disabled" : "";
   const ariaDisabled = disabled ? ` aria-disabled="true"` : "";
@@ -130,20 +134,21 @@ export function renderElement(
   if (element.type === "Input") {
     const type = stringProperty(element, "type") || "text";
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const inputValue = stringProperty(element, "initial value") || sample || inputLiteralValue(value);
-    return renderAnnotatedElement(markers, element.type, `<input class="${classes}" data-mm-id="${escapeHtml(element.id)}" type="${escapeHtml(type)}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(inputValue)}"${disabledAttribute}>`, elementWidthWrapperStyle(element));
+    const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
+    const control = `<input class="${classes}" data-mm-id="${escapeHtml(element.id)}" type="${escapeHtml(type)}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(inputValue)}"${disabledAttribute}>`;
+    return renderAnnotatedElement(markers, element.type, refs.label !== undefined ? `<label>${escapeHtml(label)}${control}</label>` : control, elementWidthWrapperStyle(element));
   }
 
   if (element.type === "Textarea") {
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const inputValue = stringProperty(element, "initial value") || sample || inputLiteralValue(value);
+    const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
     const rows = normalizePositiveInteger(stringProperty(element, "rows"), 3);
     return renderAnnotatedElement(markers, element.type, `<textarea class="${classes}" data-mm-id="${escapeHtml(element.id)}" rows="${rows}" placeholder="${escapeHtml(placeholder)}"${disabledAttribute}>${escapeHtml(inputValue)}</textarea>`, elementWidthWrapperStyle(element));
   }
 
   if (element.type === "DatePicker" || element.type === "DateInput" || element.type === "TimeInput" || element.type === "NumberInput") {
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const inputValue = stringProperty(element, "initial value") || sample || inputLiteralValue(value);
+    const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
     const min = stringProperty(element, "min");
     const max = stringProperty(element, "max");
     const step = stringProperty(element, "step");
@@ -164,7 +169,7 @@ export function renderElement(
   }
 
   if (element.type === "Select") {
-    const selectedValue = stringProperty(element, "initial value") || inputLiteralValue(value);
+    const selectedValue = refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value));
     const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
     const optionHtml = options.length > 0
       ? options.map((option) => renderSelectOption(option, selectedValue)).join("")
@@ -173,7 +178,7 @@ export function renderElement(
   }
 
   if (element.type === "MultiSelect") {
-    const selectedValues = selectedValueSet(stringProperty(element, "initial value") || inputLiteralValue(value));
+    const selectedValues = selectedValueSet(refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value)));
     const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
     const optionHtml = options.length > 0
       ? options.map((option) => renderMultiSelectOption(option, selectedValues)).join("")
@@ -193,7 +198,7 @@ export function renderElement(
   }
 
   if (element.type === "RadioGroup" || element.type === "CheckboxGroup") {
-    const selectedValue = stringProperty(element, "initial value") || inputLiteralValue(value);
+    const selectedValue = refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value));
     const selectedValues = selectedValueSet(selectedValue);
     const name = stringProperty(element, "name") || element.id;
     const options = element.selectOptions.length > 0 ? element.selectOptions.map((option) => option.label) : [selectedValue || displayLabel || "Option"];

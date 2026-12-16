@@ -28,12 +28,14 @@ locale: en
 
 ### E-Name Input
 
-- label: Name
+- label: ${model.profile.caption}
+- value: ${model.profile.name}
+- sample: Example only
 - visible when: ${rule.field} != hidden
 
 ### E-Message Text
 
-- value: Review your email
+- text: ${rule.notice}
 - visible when: ${rule.showError}
 
 ## Entry Points
@@ -54,6 +56,8 @@ locale: en
   - source: Registration response
   - scope: Current registration
   - fields:
+    - name: string
+    - caption: string
     - errors: boolean
     - code: string
     - number: string

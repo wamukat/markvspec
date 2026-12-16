@@ -248,3 +248,24 @@ preview が判断しづらくなります。
 - [Validations](validations.md)
 - [IDs](ids.md)
 - [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html)
+
+## 表示参照
+
+[作例](../../../examples/08-contracts/decisions.vspec.md) のように入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。
+
+```markdown
+### E-Name Input
+
+- label: Name
+  - kind: i18n
+- value: ${model.profile.name}
+- sample: Example only
+
+### E-Notice Text
+
+- text: ${rule.notice}
+```
+
+ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、rule 参照の `computed`、model・view 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の view や data は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
+
+`evaluate` の JSON または描画の `snapshot` に `model`、`rule`、`view` を渡します。`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。初期値、シナリオ、`sample` で参照の未評価を隠しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。

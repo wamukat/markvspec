@@ -250,3 +250,24 @@ kind of UI is intended.
 - [Validations](validations.md)
 - [IDs](ids.md)
 - [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html)
+
+## Display references
+
+Use `value` for input and selection, `text` for read-only copy and `label` for the control name. See [Decisions](../../../examples/08-contracts/decisions.vspec.md).
+
+```markdown
+### E-Name Input
+
+- label: Name
+  - kind: i18n
+- value: ${model.profile.name}
+- sample: Example only
+
+### E-Notice Text
+
+- text: ${rule.notice}
+```
+
+A label can also use `${model.profile.caption}`. Origin precedence in the display specification is property `kind`, `computed` for rule results, `data` for model and view references, `fixed` for a literal label alongside a data value, then element `source`. Literal copy defaults to `fixed`. Declare ambiguous origins explicitly. Expressions in `src` describe external sources, including view and data. Direct `${view.*}` refers to declared View Context. Local input and expired entry values are unavailable.
+
+Supply `model`, `rule` and `view` in the `evaluate` JSON or render `snapshot`. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. Initial values, scenarios and samples cannot mask unknown references. Inspect Display references for reasons and check parent visibility separately.

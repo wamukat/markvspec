@@ -1,6 +1,6 @@
 import { elementIdPattern, opaqueExpressionBody } from "./ids.js";
 import { createRepresentedExtensionItemDiagnostic } from "./source-text-diagnostics.js";
-import { isMarkVSpecSourceType } from "./source-types.js";
+import { sourceTypeForElement, isMarkVSpecSourceType } from "./source-types.js";
 import { propertyString } from "./property-accessor.js";
 import {
   commonElementProperties,
@@ -179,7 +179,7 @@ function checkElementSource(element: MarkVSpecElement, result: MarkVSpecParseRes
 }
 
 function checkSampleSource(element: MarkVSpecElement, diagnostics: MarkVSpecDiagnostic[]): void {
-  const source = stringProperty(element, "source") || "fixed";
+  const source = sourceTypeForElement(element);
   const sample = stringProperty(element, "sample");
   const src = stringProperty(element, "src");
   if (sample && src.startsWith("${model.") && source !== "data") {

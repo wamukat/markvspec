@@ -1,3 +1,4 @@
+import { displayKeys, displayReference } from "./display-references.js";
 import { sourceTypeForElement, type MarkVSpecSourceType } from "./source-types.js";
 import { tableColumnSampleKeys } from "./table-columns.js";
 import { anchoredOverlayReference, controlledPanelReferences, displaySummaryForElement, displayValueForElement, elementDomainFor, isFormControlElement } from "./element-domain.js";
@@ -57,7 +58,7 @@ export function buildDisplayContentSpecRows(elements: ParsedElement[], context: 
     pushDisplayPropertyRow(rows, element, "sample", displaySample, sourceType, rawStringProperty(properties["format"]), context);
     pushDisplayPropertyRow(rows, element, "src", displaySource, sourceType, rawStringProperty(properties["format"]), context);
     pushDisplayPropertyRow(rows, element, "href", properties["href"], sourceType, rawStringProperty(properties["format"]), context);
-    pushDisplayPropertyRow(rows, element, "value", displayValueForElement(element), sourceType, rawStringProperty(properties["format"]), context);
+    pushDisplayPropertyRow(rows, element, "value", displayReference(properties.value) ?? displayValueForElement(element), sourceType, rawStringProperty(properties["format"]), context);
     pushDisplayPropertyRow(rows, element, "content", properties["content"], sourceType, undefined, context);
     pushDisplayPropertyRow(rows, element, "text", properties["text"], sourceType, undefined, context);
     pushDisplayPropertyRow(rows, element, "title", properties["title"], sourceType, undefined, context);
@@ -101,7 +102,8 @@ function pushDisplayPropertyRow(
     location,
     value: resolvedValue,
     ...(contentSections ? { contentSections } : {}),
-    source: metadata?.kind ?? source,
+    source: metadata?.kind ?? (displayReference(value)?.startsWith("${rule.") ? "computed" : displayReference(value) ? "data" :
+      location === "label" && displayKeys.some(k => displayReference(element.properties[k])) ? "fixed" : source),
     format: metadata?.format ?? format
   });
 }
