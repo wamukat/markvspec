@@ -160,7 +160,8 @@ function requireOutDir(args: ParsedArgs): string {
 function printDiagnostics(files: ReturnType<typeof validateMarkVSpecFiles>["files"]): void {
   for (const file of files) {
     for (const diagnostic of file.diagnostics) {
-      const location = diagnostic.line ? `${file.sourcePath}:${diagnostic.line}` : file.sourcePath;
+      const path = diagnostic.sourcePath ?? file.sourcePath;
+      const location = diagnostic.line ? `${path}:${diagnostic.line}` : path;
       console.log(`${location} ${diagnostic.severity}: ${renderDiagnosticMessageForLocale(diagnostic, file.locale)}`);
     }
   }
