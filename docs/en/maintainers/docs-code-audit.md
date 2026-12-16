@@ -4,6 +4,19 @@
 It audits `docs/`, `README.md`, and `README.ja.md`; generated
 `docs-site/src/content/docs/` files are not source of truth and are not checked.
 
+## AI authoring examples
+
+Run `npm run audit:authoring` from the repository root. This release check builds
+the local CLI and runs `validate --fail-on-warnings` on the examples under
+`skills/markvspec-authoring/references/examples/`, complete examples in
+`AGENTS.md` and DSL reference fragments with their surrounding definitions.
+It also checks local links in the skill and its DSL reference.
+
+When adding a Markdown or YAML fence to the DSL reference, supply its context
+in `scripts/audit-authoring.mjs`. Failures identify the source and line.
+The tests inject a legacy Process bullet, a missing action and an unsupported
+display payload in temporary copies to verify that each is rejected.
+
 ## Fence Markers
 
 Use one of these markers for Markdown fences that contain MarkVSpec source:
