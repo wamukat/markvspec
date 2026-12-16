@@ -122,9 +122,16 @@ links the `business rule` and repeats the `message`, `target`, and `display` sty
 The table in this example does not inherit the text or location automatically.
 Update the row when either changes.
 
-In VS Code preview, follow the 409 response in A2 to R1 and ER1 and check the
-email field in `idle-duplicate-email`. Static HTML and PDF may omit the inline
-text from that wireframe. In Action Details, find `409 duplicate email` under
+Compare the wireframes in VS Code preview, static HTML and PDF. Check the
+message under the email field. The specification tables also list other outcomes.
+
+| Scenario | Email field error | Source |
+| --- | --- | --- |
+| `idle-validation-error` | Email is required | `A-SubmitRequest.P1.invalid` → `V-SubmitRequest.messages` |
+| `idle-duplicate-email` | Email is already registered | `A-HandleSubmitResponse.P1.business-rule-violation` → `R-EmailMustBeUnique.messages` |
+| `idle`, `idle-submit-error`, `idle-submit-response-error` | Neither message | No field message specified |
+
+In Action Details, find `409 duplicate email` under
 `A-HandleSubmitResponse`. Match `E-EmailInput.error` and the rule in
 `R-EmailMustBeUnique.messages` to ER1 in Error Codes to read the message.
 The `cases` entry `A-HandleSubmitResponse.P1.business-rule-violation` selects an

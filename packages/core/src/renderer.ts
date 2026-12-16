@@ -294,7 +294,6 @@ interface ActionMarkerReference {
 interface RenderContext extends ElementRenderContext {
   sampleOverrides: Record<string, MarkVSpecParseResult["previewScenarios"][number]["samples"][number]>;
   routeValues: Record<string, string>;
-  result?: MarkVSpecParseResult;
   layoutById?: Map<string, MarkVSpecLayoutGroup>;
   slotContentsByName?: SlotContentsByName;
   elementById?: Map<string, MarkVSpecElement>;

@@ -735,6 +735,8 @@ export interface MarkVSpecProjectTransitionGraph {
 }
 
 export interface MarkVSpecRenderOptions {
+  /** Scenario display effects used solely for field-targeted message references. */
+  fieldErrorDisplays?: readonly Pick<MarkVSpecDisplayEffect, "target" | "message">[];
   renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string) => string | undefined;
   state?: string;
   viewport?: string;
