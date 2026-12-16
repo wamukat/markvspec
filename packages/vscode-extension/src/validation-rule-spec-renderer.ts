@@ -4,12 +4,13 @@ import {
   validationErrorCodes,
   validationHasRuleProperty,
   validationMessages,
+  validationRuleChildProperty,
   validationRulePropertyValues as validationDomainRulePropertyValues,
   validationRuleTargets as validationDomainRuleTargets,
   validationTargets as validationDomainTargets
 } from "@markvspec/core";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
-import { renderRuleResults } from "@markvspec/document-renderer";
+import { mixedValidationDetails, renderRuleResults } from "@markvspec/document-renderer";
 import { rawStringProperty, rowspanPrefixCells, text } from "./design-document-renderer.js";
 import type { TableCell } from "./design-document-renderer.js";
 import { trimNoteLines } from "./markdown-renderer.js";
@@ -107,9 +108,43 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         support.label(result, "errorCode"),
         ...(showNotes ? [support.label(result, "notes")] : [])
       ];
-    const rows = scope === "field"
-      ? renderFieldValidationRows(result, validations, showOverview, showNotes, markdownResult)
-      : renderCrossFieldValidationRows(result, validations, showOverview, showNotes, markdownResult);
+    const rows = validations.flatMap(validation => {
+      const mixed = mixedValidationDetails(validation);
+      if (!mixed) {
+        const renderRows = scope === "field" ? renderFieldValidationRows : renderCrossFieldValidationRows;
+        return renderRows(result, [validation], showOverview, showNotes, markdownResult);
+      }
+
+      const entries = [
+        [
+          renderValidationProperty(result, validation, "check"),
+          renderValidationProperty(result, validation, "when"),
+          renderValidationValues(result, mixed.commonMessages),
+          renderValidationValues(result, validationErrorCodes(validation))
+        ],
+        ...validation.rules.map(rule => {
+          const children = rule.targets.map(validationRuleChildProperty);
+          return [
+            renderValidationRuleEntry(result, validation, rule),
+            renderValidationValues(result, children.flatMap(p => p?.key === "when" ? [p.value] : [])),
+            renderValidationValues(result, mixed.ruleMessages.get(rule) ?? []),
+            renderValidationValues(result, children.flatMap(p => p?.key === "error code" ? [p.value] : []))
+          ];
+        })
+      ];
+      return entries.map((entry, index) => [
+        ...rowspanPrefixCells(index === 0 ? entries.length : 0, [
+          support.referenceForDetailId(result, validation.id),
+          ...(showOverview ? [support.renderEntityOverview(markdownResult, validation.overview)] : []),
+          renderValidationValues(result, validationDomainTargets(validation)),
+          ...(scope === "cross-field" ? [renderValidationProperty(result, validation, "input") || renderValidationProperty(result, validation, "inputs")] : [])
+        ]),
+        ...entry,
+        ...rowspanPrefixCells(index === 0 ? entries.length : 0, [
+          ...(showNotes ? [support.renderEntityNotes(markdownResult, validation.notes)] : [])
+        ])
+      ]);
+    });
     return [
       `<h3>${heading}</h3>`,
       support.renderLocalizedTableWithCells(result, headers, rows)

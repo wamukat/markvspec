@@ -385,6 +385,30 @@ function renderStaticFormGroupsSection(result: MarkVSpecParseResult, messages: R
   return `<section class="doc-section form-groups-section"><h2 id="form-groups">${escapeHtml(messages.formGroups)}</h2>${prose.overview}${table}${prose.notes}</section>`;
 }
 
+type Validation = MarkVSpecParseResult["validations"][number];
+
+// The parser accumulates both top-level and constraint messages in one property.
+// A new top-level bullet ends the previous constraint, even after the last rule.
+export function mixedValidationDetails(validation: Validation) {
+  const { properties, rules, bullets } = validation;
+  if (!rules.length || ![properties.check].flat().some(Boolean)) return undefined;
+
+  const commonMessages: string[] = [];
+  const ruleMessages = new Map<Validation["rules"][number], string[]>();
+  const messages = [properties.message ?? []].flat();
+  messages.forEach((message, index) => {
+    if (!message) return;
+    const line = validation.propertyLocations.message?.[index]?.line;
+    const owner = line && [...rules].reverse().find(rule => rule.location.line < line);
+    if (owner && !bullets.some(b => b.location.line > owner.location.line && b.location.line <= line)) {
+      ruleMessages.set(owner, [...(ruleMessages.get(owner) ?? []), message]);
+    } else {
+      commonMessages.push(message);
+    }
+  });
+  return { commonMessages, ruleMessages };
+}
+
 function renderStaticValidationsSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
   const prose = renderSectionProse(result, "Validations");
   if (result.validations.length === 0 && !prose.overview && !prose.notes) {
@@ -404,10 +428,7 @@ function renderStaticValidationsSection(result: MarkVSpecParseResult, messages: 
       result.validations.map((validation) => [
         renderStaticEntityReferenceById(result, validation.id),
         ...(showOverview ? [renderStaticEntityOverview(result, validation.overview ?? [])] : []),
-        renderStaticValidationRules(result, validation.rules),
-        renderStaticPropertiesAndBullets(result, validation.properties, validation.bullets.filter(bullet =>
-          !Object.entries(validation.properties).some(([key, value]) => bullet.text === key + ": " + value)
-        )),
+        ...renderStaticValidationCells(result, validation),
         ...(showNotes ? [renderStaticEntityNotes(result, validation.notes ?? [])] : [])
       ]),
       messages.none
@@ -544,11 +565,37 @@ function renderStaticPropertiesAndBullets(
   return items.length > 0 ? `<ul class="spec-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "";
 }
 
-function renderStaticValidationRules(result: MarkVSpecParseResult, rules: MarkVSpecParseResult["validations"][number]["rules"]): string {
+function renderStaticValidationCells(result: MarkVSpecParseResult, validation: Validation): string[] {
+  const mixed = mixedValidationDetails(validation);
+  const properties = { ...validation.properties };
+  if (mixed) {
+    if (mixed.commonMessages.length) properties.message = mixed.commonMessages;
+    else delete properties.message;
+  }
+  for (const key of ["constraints", "rules"]) {
+    if (![properties[key]].flat().some(Boolean)) delete properties[key];
+  }
+  // All recognized validation bullets are already represented in properties.
+  return [
+    renderStaticValidationRules(result, validation.rules, mixed?.ruleMessages),
+    renderStaticPropertiesAndBullets(result, properties, [])
+  ];
+}
+
+function renderStaticValidationRules(
+  result: MarkVSpecParseResult,
+  rules: Validation["rules"],
+  ruleMessages?: Map<Validation["rules"][number], string[]>
+): string {
   if (rules.length === 0) {
     return "";
   }
-  return `<ul class="spec-list">${rules.map((rule) => `<li>${code(rule.name)}${rule.targets.length > 0 ? `: ${rule.targets.map((target) => renderStaticEntityReferenceById(result, target)).join(", ")}` : ""}</li>`).join("")}</ul>`;
+  return `<ul class="spec-list">${rules.map((rule) => {
+    const targets = rule.targets.map(target => renderStaticEntityReferenceById(result, target));
+    const messages = ruleMessages?.get(rule)?.map(message => `message: ${escapeHtml(message)}`) ?? [];
+    const details = [...targets, ...messages];
+    return `<li>${code(rule.name)}${details.length ? `: ${details.join(", ")}` : ""}</li>`;
+  }).join("")}</ul>`;
 }
 
 function renderStaticRuleBody(result: MarkVSpecParseResult, rule: MarkVSpecParseResult["rules"][number]): string {

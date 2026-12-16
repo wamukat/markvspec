@@ -8859,3 +8859,44 @@ test("Preview identifies each validation check, target, condition and message in
     }
   }
 });
+
+test("Mixed validation checks and constraints retain common and local messages in Preview and export", () => {
+  const example = readFileSync("../../examples/08-contracts/decisions.vspec.md", "utf8");
+  const check = "Name matches the registration record.";
+  for (const locale of ["ja", "en"]) {
+    for (const cross of [false, true]) {
+      const source = example.replace(/^locale: .+$/m, "locale: " + locale)
+        .replace("## Validations", cross ? "## Cross-field Validations" : "## Validations")
+        .replace("- check: Name is present", [
+          "- check: " + check,
+          "- constraints:",
+          "  - required",
+          ...(cross ? ["    - message: Required locally.", "    - when: confirm"] : []),
+          "  - length: 2..40"
+        ].join("\n"));
+      const result = parseMarkVSpec(source);
+      assert.deepEqual(result.diagnostics, []);
+      const preview = renderPreviewHtml(result, { cspSource: "vscode-resource:" } as never,
+        { layout: true, element: true, action: true }, undefined);
+      const heading = cross
+        ? (locale === "ja" ? "クライアント複合項目検証" : "Client Cross-field Validations")
+        : (locale === "ja" ? "クライアント単項目検証" : "Client Field Validations");
+      const table = preview.split(heading)[1]?.split("</table>")[0] ?? "";
+      const rows = table.split("</tr>").slice(1, 4).map(row => row.replace(/<[^>]+>/gu, ""));
+      assert.ok(rows[0]?.includes(check) && rows[0].includes("Enter a name."), rows.join("|"));
+      assert.ok(rows[1]?.startsWith("required") && rows[2]?.startsWith("length: 2..40"), rows.join("|"));
+      if (cross) assert.ok(rows[1].includes("confirmRequired locally."), rows.join("|"));
+
+      const exported = renderStaticDesignDocumentHtml(result).split('id="validations"')[1]?.split("</table>")[0] ?? "";
+      for (const html of [table, exported]) {
+        const content = html.replace(/<[^>]+>/gu, "");
+        for (const value of ["V-Name", "E-Name", "confirm AND", check, "length: 2..40", "Enter a name.", ...(cross ? ["Required locally."] : [])]) {
+          assert.equal(content.split(value).length, 2, content);
+        }
+        assert.equal(content.split("required").length, 3, content); // constraint and when operand
+        assert.ok(!content.includes("constraints:"), content);
+      }
+      if (cross) assert.match(exported, /required(?:(?!<\/li>).)*Required locally\./u);
+    }
+  }
+});
