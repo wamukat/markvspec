@@ -18,6 +18,10 @@ export function connectInitialDisplay(document: MarkdownDocument, spec: Spec) {
   const state = spec.states.find(s => s.initial)?.name;
   if (events.length > 1 && spec.entryPoints) error(events[1].location.line, "Duplicate page.load entry.");
   for (const action of spec.actions) {
+    if (action.triggeredBy === "page.load" && action.processSteps.some(s => kind(s) === "ServerCall") &&
+        action.processSteps.some(s => kind(s) === "HttpRequest")) {
+      error(action.location.line, "Split server and post-display request using after initial display.");
+    }
     for (const step of action.processSteps) {
       for (const outcome of step.outcomes) {
         if (outcome.afterInitialDisplay === undefined) continue;
@@ -49,7 +53,7 @@ export function connectInitialDisplay(document: MarkdownDocument, spec: Spec) {
     }
   }
   for (const origin of spec.actions.filter(a => a.triggeredBy === "page.load" &&
-      (spec.entryPoints || spec.initialLinks))) {
+      spec.initialLinks?.some(link => link.origin === a.id))) {
     for (const step of spec.actions.flatMap(a => a.processSteps)) {
       for (const detail of step.receives) {
         if (detail.key !== "response" || !detail.value.startsWith(origin.id + ".")) continue;
@@ -71,6 +75,7 @@ export function initialRun(spec: Spec, branch?: string) {
   let pending = true;
   return (event: "display" | "discard" | "partial.render" | "update") => {
     if (event === "discard") pending = false;
+    if (spec.diagnostics.some(d => d.code === "initial.invalid")) return { status: "invalid", requests: [] };
     if (!pending || event !== "display") return { requests: [] };
     if (links.length && !root?.processSteps.some(step =>
         step.outcomes.some(outcome => step.marker + "." + outcome.result === branch))) {

@@ -44,3 +44,14 @@ test("single stage initialization and unrelated updates need no boundary", () =>
   assert.deepEqual(initialRun(child)("partial.render").requests, []);
   assert.equal(initialRun(spec)("display").status, "unknown");
 });
+
+test("mixed page.load requires a boundary but server responses remain valid without one", () => {
+  const mixed = source.replace("  - after initial display: A-Content", "  - stop")
+    .replace("### A-Content Load content\n\n#### From\n- loading\n\n#### P1:", "#### P2:");
+  const invalid = parseMarkVSpec(mixed);
+  assert(invalid.diagnostics.some(d => d.code === "initial.invalid"));
+  assert.deepEqual(initialRun(invalid, "P1.denied")("display").requests, []);
+  const parallel = readFileSync("../../examples/03-actions/parallel-initial-load.vspec.md", "utf8")
+    .replace("## Events", "## Entry Points\n\n### POST /search\n\n- params:\n  - q:\n    - type: string\n\n## Events");
+  assert(!parseMarkVSpec(parallel).diagnostics.some(d => d.code === "initial.invalid"));
+});
