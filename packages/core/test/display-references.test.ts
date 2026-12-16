@@ -1,3 +1,4 @@
+import { buildStateScreenReadModels } from "../src/state-views-read-model.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -48,4 +49,43 @@ test("fixed control labels, unknown selection and opaque src metadata", () => {
   assert.match(renderMarkVSpecHtml(select, { includeConditionalContent: true, snapshot: { model: { profile: { name: "B" } } } }), /value="B" selected/);
   const external = parseMarkVSpec(text.replace("value: ${model.profile.name}", "source: external\n- src: ${view.external}"));
   assert.equal(buildDisplayContentSpecRows(external.elements).find(r => r.location === "src")?.source, "external");
+});
+
+test("rule visibility agrees across snapshots, layout parents and state specs", () => {
+  const ids = /data-mm-id="E-(Message|Name)"/;
+  const hidden = { model: { profile: { code: "2", number: null, failed: false } } };
+  assert.doesNotMatch(renderMarkVSpecHtml(spec, { snapshot: hidden }), ids);
+  assert.match(renderMarkVSpecHtml(spec), ids);
+  const constant = text.replace("from: ${model.profile.code}", 'from: "2"')
+    .replace(/from: \$\{model.profile.number\}.*/, "from: false")
+    .replace(/from: \$\{rule.notice\}.*/, "from: false");
+  const parent = constant.replace("- stack", "- stack\n- hidden when: ${rule.field} = hidden")
+    .replace("- visible when: ${rule.showError}", "");
+  for (const source of [constant, parent]) {
+    const parsed = parseMarkVSpec(source);
+    assert.deepEqual(parsed.diagnostics, []);
+    assert.doesNotMatch(renderMarkVSpecHtml(parsed), ids);
+    for (const model of buildStateScreenReadModels(parsed, parsed, "desktop")) {
+      assert.equal(model.renderedIds.elementIds.size, 0);
+    }
+  }
+  const visible = parseMarkVSpec(constant.replace('from: "2"', 'from: "1"'));
+  assert.match(renderMarkVSpecHtml(visible), /data-mm-id="E-Name"/);
+  assert.ok(buildStateScreenReadModels(visible, visible, "desktop")[0].renderedIds.knownConditions?.has("${rule.field} != hidden"));
+});
+
+test("distinguish View Context default, preview sample and supplied value", () => {
+  const parsed = parseMarkVSpec(text.replace("## Validations", "## View Context\n\n### selectedTab\n\n- type: enum\n- values:\n  - results*\n  - billing\n\n## Validations")
+    .replace("text: ${rule.notice}", "text: ${view.selectedTab}").replace("- visible when: ${rule.showError}", ""));
+  assert.deepEqual(parsed.diagnostics, []);
+  const check = (expected: string, origin: string, view?: Record<string, string>) => {
+    const ref = displayReferences(parsed, { view }).at(-1)!;
+    assert.deepEqual(ref.result, { status: "known", value: expected });
+    assert.equal(ref.origin, origin);
+    assert.ok(renderMarkVSpecHtml(parsed, { snapshot: { view } }).includes(">" + expected + "<"));
+  };
+  check("results", "default");
+  parsed.viewContextSamples.push({ name: "default", values: { selectedTab: "billing" }, valueLocations: {}, location: parsed.elements[0].location });
+  check("billing", "sample");
+  check("results", "supplied", { selectedTab: "results" });
 });

@@ -747,6 +747,8 @@ export interface MarkVSpecProjectTransitionGraph {
 }
 
 export interface MarkVSpecRenderOptions {
+  /** @internal Scoped to one rendering pass. */
+  ruleVisibility?: (condition: string) => boolean | undefined;
   snapshot?: import("./display-references.js").DisplayContext;
   /** Scenario display effects used solely for field-targeted message references. */
   fieldErrorDisplays?: readonly Pick<MarkVSpecDisplayEffect, "target" | "message">[];

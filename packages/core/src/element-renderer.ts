@@ -487,6 +487,7 @@ function isShownForCondition(condition: string | undefined, activeState: string 
     return true;
   }
 
+  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? true;
   if (isNamespacedCondition(condition)) {
     return isActiveNamespacedCondition(condition, activeState, options);
   }
@@ -503,6 +504,7 @@ function isActiveCondition(condition: string | undefined, activeState: string | 
     return false;
   }
 
+  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? false;
   if (isNamespacedCondition(condition)) {
     return isActiveNamespacedCondition(condition, activeState, options);
   }

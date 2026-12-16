@@ -1,5 +1,6 @@
+import { defaultViewValues } from "./display-references.js";
 import { documentModelOptions } from "./model-paths.js";
-import { isNamespacedCondition, isPreviewEvaluableCondition, isStateScopedCondition } from "./preview-condition.js";
+import { ruleVisibility, isNamespacedCondition, isPreviewEvaluableCondition, isStateScopedCondition } from "./preview-condition.js";
 import { isLocalId, isPresentationPanelId, opaqueExpressionBody } from "./ids.js";
 import { messagesForLocale } from "./renderer-messages.js";
 import { actionAppliesToState } from "./action-applicability.js";
@@ -34,7 +35,8 @@ import type {
 
 export function renderMarkVSpecHtml(result: MarkVSpecParseResult, options: MarkVSpecRenderOptions = {}): string {
   const includeStyles = options.includeStyles ?? true;
-  const activeState = options.state ?? resolveDefaultState(result);
+  const activeState = options.state ?? options.snapshot?.state ?? resolveDefaultState(result);
+  options = { ...options, ruleVisibility: ruleVisibility(result, activeState, options.snapshot) };
   const activeViewport = resolveViewport(result, options.viewport);
   const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport) : [];
   const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
@@ -99,7 +101,8 @@ export interface MarkVSpecHtmlFragment {
 
 export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, renderKey: string, options: MarkVSpecRenderOptions = {}): MarkVSpecHtmlFragment | undefined {
   const elementMatch = /^element:(.+)$/u.exec(renderKey);
-  const activeState = options.state ?? resolveDefaultState(result);
+  const activeState = options.state ?? options.snapshot?.state ?? resolveDefaultState(result);
+  options = { ...options, ruleVisibility: ruleVisibility(result, activeState, options.snapshot) };
   const stateNames = new Set(result.states.map((state) => state.name));
   const actionMarkersByElementId = mapActionMarkersByElementId(result.actions, result.elements, activeState);
   const elementById = new Map(result.elements.map((element) => [element.id, element]));
@@ -809,6 +812,7 @@ function isShownForCondition(condition: string | undefined, activeState: string 
     return true;
   }
 
+  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? true;
   if (isNamespacedCondition(condition)) {
     return isActiveNamespacedCondition(condition, activeState, options);
   }
@@ -825,6 +829,7 @@ function isActiveCondition(condition: string | undefined, activeState: string | 
     return false;
   }
 
+  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? false;
   if (isNamespacedCondition(condition)) {
     return isActiveNamespacedCondition(condition, activeState, options);
   }
@@ -870,39 +875,6 @@ function isActiveNamespacedCondition(condition: string, activeState: string | un
     ? (value === undefined ? false : Boolean(value))
     : String(value) === expected;
   return negated ? !active : active;
-}
-
-function defaultViewValues(result: MarkVSpecParseResult): Record<string, boolean | number | string> {
-  const sample = result.viewContextSamples.find((candidate) => candidate.name === "default");
-  const values: Record<string, boolean | number | string> = {};
-  for (const definition of result.viewContexts) {
-    const rawValue = sample?.values[definition.name] ?? definition.defaultValue ?? definition.values[0]?.value;
-    if (rawValue === undefined) {
-      continue;
-    }
-    const value = coerceViewValue(rawValue, definition.type);
-    values[definition.name] = value;
-    values[`view.${definition.name}`] = value;
-    values["${view." + definition.name + "}"] = value;
-  }
-  if (sample) {
-    for (const [name, rawValue] of Object.entries(sample.values)) {
-      if (values[name] !== undefined) {
-        continue;
-      }
-      values[name] = rawValue;
-      values[`view.${name}`] = rawValue;
-      values["${view." + name + "}"] = rawValue;
-    }
-  }
-  return values;
-}
-
-function coerceViewValue(value: string, type: string | undefined): boolean | string {
-  if (type === "boolean") {
-    return value === "true";
-  }
-  return value;
 }
 
 function stringProperty(element: MarkVSpecElement, key: string): string {

@@ -1,5 +1,5 @@
 import { documentModelOptions } from "./model-paths.js";
-import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
+import { ruleVisibility, isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { actionAppliesToState } from "./action-applicability.js";
 import {
   isSystemEventAction,
@@ -33,6 +33,7 @@ export interface FocusScope {
 type VisibilityPath = Array<{ id: string; marker?: string }>;
 
 export interface RenderedIds {
+  knownConditions?: Set<string>;
   /** Distinct visible placements. An empty path means no conditional layout applies. */
   visibilityPaths?: Map<string, VisibilityPath[]>;
   layoutIds: Set<string>;
@@ -551,6 +552,7 @@ export function stateScreenControlledPanelPlacementsForModel(result: MarkVSpecPa
   const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
   const stateNames = new Set(result.states.map((state) => state.name));
   const options = {
+    ruleVisibility: ruleVisibility(result, model.stateName),
     modelValues: model.modelValues,
     viewValues: model.viewValues,
     routeValues: scenarioRouteValues(model.scenarioRoute) ?? {}
@@ -1008,7 +1010,8 @@ function stateScreenRenderedIdsFromReadModel(
   const visibilityPaths = new Map<string, VisibilityPath[]>();
   const layoutIds = new Set<string>();
   const stateNames = new Set(result.states.map((state) => state.name));
-  const options = { modelValues, viewValues, routeValues };
+  const knownConditions = new Set<string>();
+  const options = { modelValues, viewValues, routeValues, ruleVisibility: ruleVisibility(result, stateName, undefined, knownConditions) };
   const activeViewport = stateScreenActiveViewport(result, viewport);
   const defaultLayoutIds = slotDefaultLayoutIds(result);
   const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport && !defaultLayoutIds.has(group.id)) : [];
@@ -1095,6 +1098,7 @@ function stateScreenRenderedIdsFromReadModel(
 
   return {
     elementIds,
+    knownConditions,
     visibilityPaths,
     layoutIds
   };
@@ -1254,6 +1258,7 @@ function isStateScreenShownForCondition(
   if (!condition) {
     return true;
   }
+  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? true;
   if (isNamespacedCondition(condition)) {
     return isStateScreenActiveNamespacedCondition(condition, activeState, options);
   }
@@ -1272,6 +1277,7 @@ function isStateScreenActiveCondition(
   if (!condition) {
     return false;
   }
+  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? false;
   if (isNamespacedCondition(condition)) {
     return isStateScreenActiveNamespacedCondition(condition, activeState, options);
   }
@@ -1287,6 +1293,7 @@ function isStateScreenActiveStateCondition(condition: string | undefined, active
 }
 
 interface StateScreenConditionOptions {
+  ruleVisibility?: (condition: string) => boolean | undefined;
   modelValues: Record<string, boolean>;
   viewValues: Record<string, boolean | number | string>;
   routeValues: Record<string, string>;

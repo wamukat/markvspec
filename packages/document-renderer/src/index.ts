@@ -1348,7 +1348,7 @@ export function renderSending(result: MarkVSpecParseResult, messages: RendererMe
 export function renderReferences(result: MarkVSpecParseResult, messages: RendererMessages): string {
   const rows = displayReferences(result).map(ref => [
     renderStaticCode(ref.id + "." + ref.property), renderStaticCode(ref.expression),
-    escapeHtml(ref.result.status === "known" ? String(ref.result.value) : "[not evaluated in preview] " + ref.result.reason)
+    escapeHtml(ref.result.status === "known" ? String(ref.result.value) + (ref.origin ? " (" + ref.origin + ")" : "") : "[not evaluated in preview] " + ref.result.reason)
   ]);
   return rows.length ? '<section class="doc-section"><h2 id="display-references">Display references</h2>' +
     renderTable([messages.target, messages.value, messages.status], rows) + '</section>' : "";

@@ -2189,7 +2189,7 @@ function stateViewsRenderContext(
     renderFormControlValue: elementSpec.renderFormControlValue,
     renderFormControlSource: elementSpec.renderFormControlSource,
     renderInputSpec: elementSpec.renderInputSpec,
-    renderElementConditionSummary: (element) => renderElementConditionSummary(result, element, stateNames),
+    renderElementConditionSummary: (element, known) => renderElementConditionSummary(result, element, stateNames, known),
     renderContentElementState: (element) => renderContentElementState(result, element),
     renderDisplayContentValue: (element, value, sections, sampleRowsRef) => renderDisplayContentValue(result, element, value, sections, sampleRowsRef),
     renderSourceSummary,
@@ -4183,11 +4183,12 @@ function renderContentElementState(
 function renderElementConditionSummary(
   result: ReturnType<typeof parseMarkVSpec>,
   element: ReturnType<typeof parseMarkVSpec>["elements"][number],
-  stateNames: ReadonlySet<string>
+  stateNames: ReadonlySet<string>,
+  known?: ReadonlySet<string>
 ): string {
   const renderVisibility = (condition: string) => {
     const rendered = renderCondition(result, condition);
-    return isPreviewEvaluableCondition(condition, stateNames) ? rendered : `${rendered} ${text(label(result, "conditionNotEvaluated"))}`;
+    return known?.has(condition) || isPreviewEvaluableCondition(condition, stateNames) ? rendered : `${rendered} ${text(label(result, "conditionNotEvaluated"))}`;
   };
   const visibleRows = [
     ...element.visibleWhen.map((condition) => `${escapeHtml(conditionLabel(result, "visible"))}: ${renderVisibility(condition)}`),

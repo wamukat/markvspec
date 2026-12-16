@@ -269,3 +269,5 @@ preview が判断しづらくなります。
 ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、rule 参照の `computed`、model・view 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の view や data は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
 
 `evaluate` の JSON または描画の `snapshot` に `model`、`rule`、`view` を渡します。`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。未評価なら明示した `initial value` を初期表示に使えます。参照の未評価は表に残し、シナリオや `sample` で置換しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。
+
+通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、default サンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。

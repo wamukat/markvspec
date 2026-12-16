@@ -46,7 +46,7 @@ export interface StateViewSpecTableHelpers {
   renderFormControlValue(element: ParsedElement, sampleValue: string | undefined): string;
   renderFormControlSource(element: ParsedElement): string;
   renderInputSpec(element: ParsedElement): string;
-  renderElementConditionSummary(element: ParsedElement): string;
+  renderElementConditionSummary(element: ParsedElement, known?: ReadonlySet<string>): string;
   renderContentElementState(element: ParsedElement): string;
   renderDisplayContentValue(element: ParsedElement, value: string, sections?: DisplayContentSpecRow["contentSections"], sampleRowsRef?: DisplayContentSpecRow["sampleRowsRef"]): string;
   renderSourceSummary(value: string | true | undefined): string;
@@ -154,7 +154,7 @@ export function createStateViewSpecTableRenderer(
     ), emptyWhenRepeatedHidden);
 
   const renderConditions = (element: ParsedElement, model?: StateScreenReadModel): string =>
-    renderPlacementConditions(element, model, helpers.renderElementConditionSummary(element), {
+    renderPlacementConditions(element, model, helpers.renderElementConditionSummary(element, model?.renderedIds.knownConditions), {
       layouts: helpers.label("layouts"),
       always: helpers.label("always")
     }, escapeHtml);
@@ -217,7 +217,7 @@ export function createStateViewSpecTableRenderer(
       helpers.text(layout.kind || ""),
       ...(showOverview ? [overviews[index] ?? ""] : []),
       renderLayoutSettingItemsSummary(layout),
-      renderLayoutConditionsSummary(layout, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length)),
+      renderLayoutConditionsSummary(layout, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), model.renderedIds.knownConditions),
       renderLayoutNotesSummary(layout)
     ]);
 
@@ -289,8 +289,8 @@ export function createStateViewSpecTableRenderer(
       .map(([key, value]) => `${helpers.text(key)}: ${helpers.text(value)}`);
   };
 
-  const renderLayoutConditionsSummary = (layout: ParsedLayout, controlledPanel = false): string => {
-    const annotate = (condition: string) => isPreviewEvaluableCondition(condition, stateNames) ? condition : `${condition} ${helpers.label("conditionNotEvaluated")}`;
+  const renderLayoutConditionsSummary = (layout: ParsedLayout, controlledPanel = false, known?: ReadonlySet<string>): string => {
+    const annotate = (condition: string) => known?.has(condition) || isPreviewEvaluableCondition(condition, stateNames) ? condition : `${condition} ${helpers.label("conditionNotEvaluated")}`;
     const conditions = [
       ...layoutConditionValues(layout, "visible when").map((condition) => [helpers.conditionLabel("visible"), annotate(condition)]),
       ...layoutConditionValues(layout, "hidden when").map((condition) => [helpers.conditionLabel("hidden"), annotate(condition)]),
