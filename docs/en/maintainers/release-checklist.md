@@ -145,6 +145,7 @@ with `isResolved: false`; the user verifies the result before resolving it.
   registration, opens preview, and confirms diagnostics are published.
 - [ ] `@markvspec/cli` package metadata, `bin.markvspec`, `files`, repository,
   homepage, bugs, and `publishConfig.access=public` are suitable for publishing.
+- [ ] After building, run `node scripts/check-cli-mermaid.mjs` for isolated fresh installation and upgrade from 0.7.1. Check the async-loading SVG and PDF.
 - [ ] `npm pack --dry-run -w @markvspec/cli` limits published content to
   `dist/**` and package metadata.
 - [ ] CLI package content does not include `.work`, test fixtures, unnecessary

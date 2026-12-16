@@ -33,6 +33,9 @@
     "test": "npm run build && rm -rf dist-test && tsc -p tsconfig.test.json && cp package.json dist-test/package.json && node --test dist-test/test/**/*.test.js",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "dependencies": {
+    "mermaid": "11.15.0"
+  },
   "devDependencies": {
     "@markvspec/core": "0.8.0",
     "@markvspec/exporter": "0.8.0",

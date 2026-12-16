@@ -144,6 +144,7 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
   command registration、preview 起動、diagnostics 発行を確認する。
 - [ ] `@markvspec/cli` の package metadata、`bin.markvspec`、`files`、
   repository、homepage、bugs、`publishConfig.access=public` が公開向けに妥当。
+- [ ] ビルド後に `node scripts/check-cli-mermaid.mjs` で新規導入と 0.7.1 からの更新を隔離検査し、async-loading の SVG と PDF を確認する。
 - [ ] `npm pack --dry-run -w @markvspec/cli` で、公開物が `dist/**` と package
   metadata に絞られている。
 - [ ] CLI package 内容に `.work`、test fixture、不要な source、旧 `MarkMock` /
