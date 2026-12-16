@@ -84,7 +84,7 @@ export function resolveDocumentBindings(document: MarkdownDocument, result: Mark
       for (const paragraph of block.children) {
         if (paragraph.type !== "paragraph") continue;
         if (depth === 1 && kind === "Elements" && /^src\s*:/iu.test(paragraph.text)) continue;
-        if (depth === 1 && kind === "BusinessRules" && /^description\s*:/iu.test(paragraph.text)) continue;
+        if (depth === 1 && kind === "BusinessRules" && !result.rules.some(rule => rule.inputs?.some(i => i.line === paragraph.range?.start.line)) && /^description\s*:/iu.test(paragraph.text)) continue;
         for (const match of paragraph.text.matchAll(/\$\{(model|rule|input)\.([^}]*)\}/gu)) {
           const offset = paragraph.text.slice(0, match.index).split("\n").length - 1;
           const line = paragraph.range!.start.line + offset;

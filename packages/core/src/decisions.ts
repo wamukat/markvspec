@@ -17,7 +17,7 @@ function requireBoolean(value: unknown): boolean {
 }
 
 // Parse both sides before evaluating. Boolean short circuiting never skips syntax checks.
-function expression(text: string, read: (ref: string) => unknown, states: Set<string>): () => unknown {
+function expression(text: string, read: (ref: string) => unknown, states: Set<string>, domain: (name: string) => string[] | undefined): () => unknown {
   const token = /\s*(\$\{(?:input|model|entry|rule)\.[\p{L}\p{N}_.-]+\}|"(?:\\.|[^"\\])*"|!=|=|\(|\)|[\p{L}\p{N}_-]+)/uy;
   const tokens: string[] = [];
   let offset = 0;
@@ -56,12 +56,16 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
       const operand = comparison();
       return () => !requireBoolean(operand());
     }
+    const token = tokens[i];
     const left = atom();
     const op = tokens[i];
     if (!take("=") && !take("!=")) return left;
     const right = atom(true);
     return () => {
       const a = left(), b = right();
+      const name = /^\$\{rule\.([^}]+)\}$/u.exec(token)?.[1];
+      const choices = name && domain(name);
+      if (choices && b !== null && !choices.includes(String(b))) throw new Error("Unknown enum comparison: " + b);
       if (a !== null && b !== null && typeof a !== typeof b) throw new Error("Comparison type mismatch");
       return op === "=" ? a === b : a !== b;
     };
@@ -99,7 +103,7 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
     .flatMap(owner => (owner.results ?? []).map(item => ({ owner, item })));
   const cache = new Map<string, Decision>();
   function evaluate(text: string, owner?: MarkVSpecRule) {
-    return expression(text.trim(), key => read(key, owner), states)();
+    return expression(text.trim(), key => read(key, owner), states, name => definitions.find(d => d.item.name === name)?.item.values)();
   }
   function read(key: string, owner?: MarkVSpecRule): unknown {
     const [ns, name, ...rest] = key.split(".");

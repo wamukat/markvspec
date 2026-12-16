@@ -59,3 +59,10 @@ test("entry targets preserve sibling values", () => {
   assert.deepEqual(report.results?.restore, known(true));
   assert.deepEqual(report.results?.field, known("required"));
 });
+
+test("unknown enum operands and alias paths never evaluate successfully", () => {
+  const engine = decisions(spec, { model: { profile: { code: "2" } } });
+  assert.equal(engine.condition("${rule.field} != hiden").status, "unknown");
+  const bad = text.replace("hasErrors: ${model.profile.errors}", "description: ${model.profile.typo}");
+  assert(parseMarkVSpec(bad).diagnostics.some(d => d.message.includes("model.profile.typo")));
+});
