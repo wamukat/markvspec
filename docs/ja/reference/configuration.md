@@ -67,7 +67,7 @@ MarkVSpec は built-in label に fallback し、warning を出します。file �
 または string ではない message key が含まれる場合、その key だけを無視し、同じ file
 内の valid な override は使い、warning を出します。
 
-command 例と正確な export 挙動は [CLI](cli.md#renderer-messages) を参照してください。
+command 例と正確な export 挙動は [CLI](cli.md#表示メッセージ) を参照してください。
 
 ## CLI Options
 

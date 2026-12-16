@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0
+
+### Added
+
+- Define typed Screen Data, Entry Points and named Business Rule results. Reuse decisions in visibility and validation conditions.
+- Describe missing and blank inputs, corrections, conditional parameters and work after the initial response. Inspect unresolved values in preview and export.
+
+### Migration from 0.7.1
+
+- Review initial GET requests mixed with server processing, nested request checks, multi-level repeated keys and partial state mappings. See the [migration guide](https://wamukat.github.io/markvspec/en/guide/migration/).
+- Check the purpose of each `src` before moving display references to `value`, `text` or `label`.
+
+### Fixed
+
+- Improved template and partial rendering, validation tables, state diagram labels and final pages in printed output.
+
 ## 0.7.1 - 2026-05-24
 
 ### Added

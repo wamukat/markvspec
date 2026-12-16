@@ -1,8 +1,7 @@
 # Release Checklist
 
 This document defines the verification gate for the MarkVSpec `0.8.0` release.
-The release target is a VS Code Marketplace package plus npm packages under the
-`@markvspec` scope, including the CLI package `@markvspec/cli`.
+Publish `wamukat.markvspec` to VS Code Marketplace and `@markvspec/cli` to npm.
 
 ## Release Scope
 
@@ -169,9 +168,7 @@ with `isResolved: false`; the user verifies the result before resolving it.
 - [ ] `MarkVSpec: Export PDF` writes a PDF when a compatible browser is
   installed.
 - [ ] README and docs links are current in both English and Japanese.
-- [ ] The README preview screenshot
-  `docs/assets/start/vscode-preview-clean.png` is an actual VS Code preview
-  capture, and the README copy describes it as VS Code preview.
+- [ ] Verify the login preview in `assets/MarkVSpec.gif` for both READMEs and the Hello Screen capture in `docs/assets/start/vscode-preview-clean.png` for Start.
 - [ ] After npm publish, `npx @markvspec/cli@latest validate ...` and
   `npx @markvspec/cli@latest export html ...` work with the published package.
 - [ ] Kanbalone ticket process is followed: implementation, verification,
@@ -182,25 +179,9 @@ with `isResolved: false`; the user verifies the result before resolving it.
 
 ### npm Workspace Package Dependency Policy
 
-Registry-published MarkVSpec packages use the same exact version for internal
-package dependencies. For the `0.8.0` release, publish packages in this order:
+Only `@markvspec/cli` goes to npm for 0.8.0. The CLI bundles core, document-renderer and exporter. Mermaid is a runtime dependency. Test a clean tarball installation and an upgrade from 0.7.1 outside the repository. Verify diagrams in HTML and PDF for both.
 
-1. `@markvspec/core`
-2. `@markvspec/document-renderer`
-3. `@markvspec/exporter`
-4. `@markvspec/cli`
-
-Use exact ranges such as `"@markvspec/core": "0.8.0"` in published package
-manifests. Do not use `file:` dependencies in npm-published packages; they only
-work in the repository workspace. Do not use `workspace:*` for this release,
-because the packed tarball must already contain registry-installable dependency
-ranges without a publish-time manifest rewrite. Do not add a publish manifest
-conversion step unless the release process grows a dedicated, tested manifest
-generation script.
-
-The VS Code extension is packaged as a bundled VSIX from this repository and is
-not published as an npm library. Its local `file:` workspace dependencies are
-kept separate from the npm package dependency policy.
+Pushing `v0.8.0` or manually dispatching Release publishes to npm, Marketplace and GitHub Releases in that order after checks. A push to main updates Pages separately. Check both migration guides and the example showcase before announcing the release.
 
 1. Run `npm run build -w @markvspec/cli`.
 2. Run `npm pack --dry-run -w @markvspec/cli` and inspect the package contents.
@@ -247,15 +228,7 @@ a different artifact.
 
 ## Updating The README Preview Screenshot
 
-The README screenshot must come from the actual VS Code screen, not from a
-hand-drawn mock. Keep `hello.vspec.md` Markdown source on the left and the
-MarkVSpec preview on the right. Save it as
-`docs/assets/start/vscode-preview-clean.png` so Start, Guide, and README share
-the same real capture.
-
-After capturing it, inspect the image and confirm that the source, preview
-toolbar, and wireframe are immediately visible, and that README copy describes
-it as VS Code preview.
+Use `assets/MarkVSpec.gif` for the login walkthrough in both READMEs. For Start, capture the actual VS Code window with `hello.vspec.md` on the left and its preview on the right. Save it to `docs/assets/start/vscode-preview-clean.png`. Inspect both assets and match the source, toolbar and wireframe to the surrounding text.
 
 For a direct Extension Development Host smoke run, build the extension first and
 then use:

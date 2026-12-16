@@ -20,11 +20,15 @@ Use `MarkVSpec: Export Static HTML` to write a standalone HTML file for the
 active MarkVSpec document. Use `MarkVSpec: Export PDF` when you need a PDF.
 
 For current preview/export limitations, including PDF export requirements, see
-[Known limitations](https://github.com/wamukat/MarkVSpec/blob/main/docs/en/user/limitations.md).
+[Known limitations](https://wamukat.github.io/markvspec/en/reference/limitations/).
 
-## Bundled Examples
+## Updating to 0.8.0
 
-The active `examples/` directory is a learning path:
+Use the [migration guide](https://wamukat.github.io/markvspec/en/guide/migration/) to review new diagnostics and align the extension and CLI versions. Explore Screen Data, Entry Points and named decisions in the [contract examples](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts).
+
+## Repository Examples
+
+Browse the [example gallery](https://wamukat.github.io/markvspec/examples/) or open these files in the repository.
 
 - `examples/01-basics/hello-screen.vspec.md` is the smallest useful document.
 - `examples/04-real-world-screens/login-basic.vspec.md` covers a compact authentication flow with validation feedback scenarios.

@@ -6,6 +6,10 @@ dynamic browser-generated design document preview are shown together. Runtime
 failures show diagnostics plus source/raw links instead of falling back to a
 pre-generated example HTML artifact.
 
+## Screen data and decisions in 0.8.0
+
+Follow [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) to see when each screen saves and consumes data. [Catalog](../../../examples/showcase/catalog.html) separates the first response from a later request. See the [migration guide](../guide/migration.md) for existing documents.
+
 ## Edit in the browser
 
 [Open Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html).

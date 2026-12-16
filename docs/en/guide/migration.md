@@ -165,9 +165,18 @@ Compare `MarkVSpec: Open Preview` in VS Code with `review-html/review.html`.
    Include an anonymous reproducer, versions, SHAs, diagnostic lines and
    expected versus actual output when reporting the problem.
 
+## Upgrade from 0.7.1 to 0.8.0
+
+Save the original documents and exports. Run `markvspec validate "**/*.vspec.md" --fail-on-warnings` over the same files before and after updating. Review new diagnostics in this order.
+
+- When a primary GET and server processing appear together, check whether a second request is needed. Use `after initial display` only for work after the first response.
+- Nest at most one `send when` under each request parameter. Move incoming checks to Entry Points and Validations.
+- Multiple array levels in a request key make row mapping ambiguous. Review the request contract before flattening it to avoid losing parent and child relationships.
+- Match partial state names to their parent mappings. Revalidate shared files and compare rendered states and request counts.
+
 ## Migrate screen data and decisions
 
-Use the repository’s 0.8.0 development build. Distribution is separate. There is no legacy mode. Record the original inputs, rendered states and request counts for comparison.
+Use version 0.8.0 of both the CLI and the VS Code extension. There is no legacy mode. Record the original inputs, rendered states and request counts for comparison.
 
 ### 1. Trace displayed values
 

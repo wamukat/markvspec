@@ -6,8 +6,7 @@
 MarkVSpec 設計書を書くための文書ではありません。
 
 このドキュメントは、MarkVSpec `0.8.0` リリースの確認手順を定義します。
-対象は VS Code Marketplace 向けパッケージと、CLI package `@markvspec/cli` を含む
-`@markvspec` scope の npm packages です。
+対象は VS Code Marketplace の `wamukat.markvspec` と npm の `@markvspec/cli` です。
 
 ## 初回公開で伝える体験
 
@@ -166,9 +165,7 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
   HTML が出力される。
 - [ ] 互換ブラウザがある環境で `MarkVSpec: Export PDF` から PDF を出力できる。
 - [ ] README と docs のリンクが英日で最新になっている。
-- [ ] README 冒頭の preview screenshot
-  `docs/assets/start/vscode-preview-clean.png` が現在の VS Code preview 実画面の
-  キャプチャであり、README 上の説明も VS Code preview として正確である。
+- [ ] 日英 README の `assets/MarkVSpec.gif` と Start の `docs/assets/start/vscode-preview-clean.png` が参照でき、紹介する画面と一致する。
 - [ ] npm publish 後に `npx @markvspec/cli@latest validate ...` と
   `npx @markvspec/cli@latest export html ...` で公開済み package を確認する。
 - [ ] Kanbalone チケットのプロセスを守る。実装、検証、独立レビュー、
@@ -179,24 +176,9 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
 
 ### npm workspace package 依存方針
 
-registry に公開する MarkVSpec package 間の依存は、同じ release version の exact
-range で表す。`0.8.0` release では次の順で publish する。
+0.8.0 で npm に公開するのは `@markvspec/cli` だけです。core、document-renderer、exporter はバンドルに含めます。Mermaid は CLI の実行時依存です。リポジトリ外で tarball を新規導入し、0.7.1 からの更新も試します。どちらも図を含む HTML と PDF を確認します。
 
-1. `@markvspec/core`
-2. `@markvspec/document-renderer`
-3. `@markvspec/exporter`
-4. `@markvspec/cli`
-
-公開する package manifest では `"@markvspec/core": "0.8.0"` のような exact range
-を使う。npm 公開 package には `file:` dependency を残さない。`file:` は repository
-workspace 内でしか成立しないため。今回の release では `workspace:*` も使わない。
-pack 済み tarball が publish-time manifest 変換なしで registry install 可能な
-dependency range を含む必要があるため。publish manifest 変換は、専用の生成 script
-と検証手順を整備するまでは追加しない。
-
-VS Code extension はこの repository から bundled VSIX として package し、npm library
-として publish しない。そのため、extension 側の local `file:` workspace dependency
-は npm package 依存方針とは分けて扱う。
+`v0.8.0` タグの push と Release の手動実行は、検証後に npm、Marketplace、GitHub Release へ順に公開します。手動実行も公開操作です。main の push では別途 Pages が更新されます。日英の移行ガイドと作例を確認してから配布を案内します。
 
 1. `npm run build -w @markvspec/cli` を実行する。
 2. `npm pack --dry-run -w @markvspec/cli` で package 内容を確認する。
@@ -241,13 +223,7 @@ VS Code extension はこの repository から bundled VSIX として package し
 
 ## README preview screenshot 更新手順
 
-README に掲載する screenshot は、手で描いたモックではなく、実際の VS Code 画面から
-作る。左に `hello.vspec.md` の Markdown source、右に MarkVSpec preview が見える
-構図にする。保存先は `docs/assets/start/vscode-preview-clean.png` とし、Start /
-Guide / README で同じ実キャプチャを使う。
-
-取得後は画像を目視し、source、preview toolbar、wireframe が一目で分かること、
-README 上の説明が VS Code preview として正確であることを確認する。
+日英 README にはログイン例の VS Code 操作を収録した `assets/MarkVSpec.gif` を使う。Start の静止画は `hello.vspec.md` の原稿を左、プレビューを右に置き、実際の VS Code 画面を `docs/assets/start/vscode-preview-clean.png` に保存する。更新後は両方を開き、原稿、ツールバー、ワイヤーフレームと本文の対応を確認する。
 
 Extension Development Host で直接スモークする場合は、拡張を build してから次の
 コマンドを使う。

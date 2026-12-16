@@ -7,6 +7,13 @@ Examples are organized by the screen pattern you want to copy. Start with
 
 - `01-basics/hello-screen.vspec.md`: the smallest screen that still previews in VS Code.
 
+## Screen Data And Decisions In 0.8.0
+
+- [Decisions](08-contracts/decisions.vspec.md) connects entry parameters to named business decisions.
+- Follow [enrollment](08-contracts/enroll.vspec.md), [review](08-contracts/review.vspec.md) and [receipt](08-contracts/receipt.vspec.md) to trace values between screens.
+- [Listing](08-contracts/listing.vspec.md) shows incoming parameter validation. [Catalog](08-contracts/catalog.vspec.md) separates the initial response from subsequent requests.
+- [Preferences](08-contracts/preferences.vspec.md) sends selected values conditionally.
+
 ## Form And Validation
 
 - `03-actions/form-submit-flow.vspec.md`: submit, request, response cases, and field feedback.
