@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -1223,3 +1223,79 @@ function pdfPageOrientations(pdfPath: string): Array<"portrait" | "landscape"> {
     return width > height ? "landscape" : "portrait";
   });
 }
+
+const partialHost = resolve("test/fixtures/partial-host");
+
+test("validates child state maps in template slots for individual and glob inputs", () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-child-states-"));
+  try {
+    cpSync(partialHost, dir, { recursive: true });
+    const source = join(dir, "screen.vspec.md");
+    const original = readFileSync(source, "utf8");
+    const bad = original.replace("content-empty: empty", "content-empty: missing");
+    const line = bad.split("\n").findIndex((value) => value.includes("content-empty: missing")) + 1;
+    for (const input of [source, join(dir, "*.vspec.md")]) {
+      writeFileSync(source, bad);
+      const result = validateMarkVSpecFiles([input]);
+      assert.equal(result.exitCode, 0);
+      assert.equal(result.warningCount, 1);
+      const warning = result.files.find((file) => file.sourcePath === source)?.diagnostics[0];
+      assert.equal(warning?.line, line);
+      assert.match(warning?.message ?? "", /Layout L-Content references missing partial state missing in PRT-LIST/);
+      assert.equal(validateMarkVSpecFiles([input], { failOnWarnings: true }).exitCode, 1);
+      writeFileSync(source, original);
+      assert.equal(validateMarkVSpecFiles([input], { failOnWarnings: true }).exitCode, 0);
+    }
+    rmSync(join(dir, "children/list.vspec.md"));
+    writeFileSync(source, bad);
+    const missing = validateMarkVSpecFiles([source]);
+    assert.equal(missing.warningCount, 0);
+    assert.match(missing.files[0]?.diagnostics[0]?.message ?? "", /PRT-LIST file not found/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function stateWireframe(html: string, state: string): string {
+  const view = html.split(`data-state="${state}"`)[1]?.split('class="wireframe-section">')[1];
+  assert(view);
+  return view.split("</section>")[0] ?? "";
+}
+
+test("renders mapped, default and hidden partial content without child markers or detail tables", () => {
+  const parent = renderStandaloneHtmlForFile(join(partialHost, "screen.vspec.md")).html;
+  const child = renderStandaloneHtmlForFile(join(partialHost, "children/list.vspec.md")).html;
+  for (const [parentState, childState] of [["content-loaded", "loaded"], ["content-empty", "empty"], ["fallback", "empty"]] as const) {
+    const wireframe = stateWireframe(parent, parentState);
+    const nested = wireframe.split('data-screen="PRT-LIST"')[1];
+    assert(nested);
+    assert.doesNotMatch(nested, /data-mm-marker-category/);
+    const expected = childState === "loaded" ? ["First record", "Second record"] : ["No records"];
+    for (const html of [nested, stateWireframe(child, childState)]) {
+      assert.deepEqual(html.match(/First record|Second record|No records/g), expected);
+    }
+  }
+  assert.doesNotMatch(stateWireframe(parent, "hidden"), /data-screen="PRT-LIST"|First record|No records/);
+  assert.doesNotMatch(parent, /Standalone details only/);
+});
+
+test("resolves nested partials relative to their owner and stops at a cycle", () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-child-cycle-"));
+  try {
+    cpSync(partialHost, dir, { recursive: true });
+    const child = join(dir, "children/list.vspec.md");
+    const original = readFileSync(child, "utf8");
+    const source = join(dir, "screen.vspec.md");
+    writeFileSync(child, original.replace("title: List", "title: List\nreferences:\n  partials:\n    PRT-NEST: ./nested.vspec.md")
+      .replace("#### Items", "- partial:\n  - id: PRT-NEST\n\n#### Items"));
+    const nested = join(dir, "children/nested.vspec.md");
+    writeFileSync(nested, original.replaceAll("PRT-LIST", "PRT-NEST"));
+    assert.match(stateWireframe(renderStandaloneHtmlForFile(source).html, "content-loaded"), /data-screen="PRT-NEST"/);
+    writeFileSync(nested, readFileSync(child, "utf8").replaceAll("PRT-LIST", "PRT-NEST"));
+    const result = renderStandaloneHtmlForFile(source);
+    assert(result.diagnostics.some((d) => d.message.includes("Circular partial reference")));
+    assert.equal(stateWireframe(result.html, "content-loaded").match(/data-screen="PRT-NEST"/g)?.length, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

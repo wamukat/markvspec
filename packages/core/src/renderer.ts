@@ -421,7 +421,8 @@ function renderLayoutGroupOnce(
   const styleAttribute = depthStyle ? ` style="${escapeHtml(depthStyle)}"` : "";
   const childDisabled = parentDisabled || isLayoutDisabled(group, activeState, stateNames, options);
 
-  const children = renderLayoutGroupChildren(
+  const partial = group.partial && options.renderPartial?.(group.partial, activeState, options.viewport);
+  const children = partial ?? renderLayoutGroupChildren(
     group,
     layoutById,
     slotContentsByName,

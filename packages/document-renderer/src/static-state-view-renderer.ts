@@ -17,6 +17,7 @@ type TableCell = string | undefined | null | {
 };
 
 export interface StaticStateViewRenderingSupport {
+  renderPartial?: import("@markvspec/core/browser").MarkVSpecRenderOptions["renderPartial"];
   code(value: string | undefined): string;
   consecutiveRowspans<T>(rows: T[], keyFor: (row: T, index: number) => string): number[];
   escapeHtml(value: string): string;
@@ -95,6 +96,7 @@ function renderStateScreenSection(
   const stateMessage = model.message ? `<p class="spec-empty state-message">${support.escapeHtml(model.message)}</p>` : "";
   const wireframe = renderMarkVSpecHtml(result, {
     includeStyles,
+    renderPartial: support.renderPartial,
     markerVisibility: { layout: true, element: true, action: true },
     messages,
     modelValues: model.modelValues,
