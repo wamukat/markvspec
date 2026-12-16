@@ -39,6 +39,20 @@ This example defines a login form as one layout group and fixes the order of the
 - Describe responsive behavior as layout intent, such as `mobile` or `desktop`, instead of CSS breakpoints.
 - Do not place the same element in multiple groups. If it appears only in certain states, describe the state condition.
 
+## Reading a screen that uses a template
+
+In State Views, VS Code and HTML/PDF exports use the template shell with the
+screen’s slot content for the selected state and viewport. The **Layouts**
+table includes the visible shell groups as well as the slot groups. Use
+their IDs to look up the parent conditions, even across a slot boundary.
+
+**Input Form Spec** includes visible controls from both documents.
+**Display Content Spec** includes their display values and labels, so an
+input with a label can appear in both tables. Text that is visible only in
+one state appears in that state's table. In VS Code, show repeated content
+to inspect unchanged rows in later states. Basic Info and History describe
+the screen itself. Open the template to read its revision history.
+
 ## Reading visibility conditions by placement
 
 In State Views, the Condition column of Input Form Spec and Display Content Spec

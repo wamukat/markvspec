@@ -511,6 +511,7 @@ export function stateScreenLayoutsForModel(result: MarkVSpecParseResult, model: 
   const unplacedLayoutIds = stateScreenUnplacedLayoutIdsForModel(result, model);
   const visibleLayouts = resolveLayoutGroupsForViewport(result, {
     layoutIds: model.renderedIds.layoutIds,
+    includeTemplateLayouts: true,
     viewport: model.viewport,
     focusLayoutIds: model.focus?.layoutIds
   });
@@ -542,6 +543,7 @@ export function stateScreenUnplacedLayoutIdsForModel(result: MarkVSpecParseResul
 export function stateScreenControlledPanelPlacementsForModel(result: MarkVSpecParseResult, model: StateScreenReadModel): ControlledPanelPlacement[] {
   const activeViewport = stateScreenActiveViewport(result, model.viewport);
   const layoutGroups = activeViewport ? resolveLayoutGroupsForViewport(result, {
+    includeTemplateLayouts: true,
     viewport: activeViewport,
     focusLayoutIds: model.focus?.layoutIds
   }) : [];
@@ -590,6 +592,7 @@ function stateScreenPlacedLayoutIdsForModel(result: MarkVSpecParseResult, model:
   const activeViewport = stateScreenActiveViewport(result, model.viewport);
   const defaultLayoutIds = slotDefaultLayoutIds(result);
   const layoutGroups = activeViewport ? resolveLayoutGroupsForViewport(result, {
+    includeTemplateLayouts: true,
     viewport: activeViewport,
     focusLayoutIds: model.focus?.layoutIds
   }).filter((group) => !defaultLayoutIds.has(group.id)) : [];

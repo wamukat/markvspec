@@ -162,7 +162,20 @@ function renderViewportStateScreensSpec(
   support: PreviewDesignDocumentRenderingSupport,
   sectionNumber?: string
 ): string {
-  const { specResult: detailsResult, wireframeResult, focus } = scope;
+  const { specResult, wireframeResult, focus } = scope;
+  // State tables describe the composed placements. Keep action details and prose screen-owned.
+  const detailsResult = wireframeResult.screen.template && !focus ? {
+    ...specResult,
+    states: wireframeResult.states,
+    previewScenarios: wireframeResult.previewScenarios,
+    layoutGroups: wireframeResult.layoutGroups,
+    slotDefinitions: wireframeResult.slotDefinitions,
+    slotContents: wireframeResult.slotContents,
+    elements: wireframeResult.elements
+  } : specResult;
+  if (detailsResult !== specResult) {
+    support.setRendererMessages(detailsResult, support.rendererMessagesForResult(wireframeResult));
+  }
   const renderContext = support.stateViewsRenderContext(detailsResult, scope.sourceResult);
   const viewportSections = buildViewportStateScreenReadModels(detailsResult, wireframeResult, focus, stateScreenReadModelOptions(detailsResult, support))
     .map((viewportModel, index) => {

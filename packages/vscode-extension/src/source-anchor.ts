@@ -59,6 +59,12 @@ export function sourceAnchorTargetForLine(result: MarkVSpecParseResult, line: nu
     })[0];
 }
 
+// Composed template items carry line numbers from a different file.
+// When the template itself is open, its own items have no documentRole.
+function isLocalSource(item: { documentRole?: string }): boolean {
+  return item.documentRole !== "template";
+}
+
 export function sourceAnchorTargets(result: MarkVSpecParseResult): SourceAnchorTarget[] {
   const anchors = [
     {
@@ -67,10 +73,10 @@ export function sourceAnchorTargets(result: MarkVSpecParseResult): SourceAnchorT
       location: result.screen.location
     },
     ...sectionAnchors(result),
-    ...result.layoutGroups.map((item) => ({ kind: "layout" as const, id: item.id, location: item.location })),
-    ...result.elements.map((item) => ({ kind: "element" as const, id: item.id, location: item.location })),
-    ...result.actions.map((item) => ({ kind: "action" as const, id: item.id, location: item.location })),
-    ...result.formGroups.map((item) => ({ kind: "form-group" as const, id: item.id, location: item.location }))
+    ...result.layoutGroups.filter(isLocalSource).map((item) => ({ kind: "layout" as const, id: item.id, location: item.location })),
+    ...result.elements.filter(isLocalSource).map((item) => ({ kind: "element" as const, id: item.id, location: item.location })),
+    ...result.actions.filter(isLocalSource).map((item) => ({ kind: "action" as const, id: item.id, location: item.location })),
+    ...result.formGroups.filter(isLocalSource).map((item) => ({ kind: "form-group" as const, id: item.id, location: item.location }))
   ].filter((anchor): anchor is { kind: SourceAnchorKind; id: string; location: SourceLocation } => Boolean(anchor.location));
 
   return anchors
@@ -93,19 +99,19 @@ export function sourceAnchorTargets(result: MarkVSpecParseResult): SourceAnchorT
 
 function sourceAnchorForId(result: MarkVSpecParseResult, id: string): SourceAnchor | undefined {
   if (id.startsWith("L-")) {
-    const layout = result.layoutGroups.find((candidate) => candidate.id === id);
+    const layout = result.layoutGroups.find((candidate) => candidate.id === id && isLocalSource(candidate));
     return layout ? { kind: "layout", id, location: layout.location } : undefined;
   }
   if (id.startsWith("E-")) {
-    const element = result.elements.find((candidate) => candidate.id === id);
+    const element = result.elements.find((candidate) => candidate.id === id && isLocalSource(candidate));
     return element ? { kind: "element", id, location: element.location } : undefined;
   }
   if (id.startsWith("A-")) {
-    const action = result.actions.find((candidate) => candidate.id === id);
+    const action = result.actions.find((candidate) => candidate.id === id && isLocalSource(candidate));
     return action ? { kind: "action", id, location: action.location } : undefined;
   }
   if (id.startsWith("F-")) {
-    const formGroup = result.formGroups.find((candidate) => candidate.id === id);
+    const formGroup = result.formGroups.find((candidate) => candidate.id === id && isLocalSource(candidate));
     return formGroup ? { kind: "form-group", id, location: formGroup.location } : undefined;
   }
   if (id === result.screen.id) {
@@ -163,11 +169,11 @@ function sectionLocation(result: MarkVSpecParseResult, sectionId: string): Sourc
     case "States":
       return firstLocation(result.states);
     case "Layout":
-      return firstLocation(result.layoutGroups);
+      return firstLocation(result.layoutGroups.filter(isLocalSource));
     case "Elements":
-      return firstLocation(result.elements);
+      return firstLocation(result.elements.filter(isLocalSource));
     case "Actions":
-      return firstLocation(result.actions);
+      return firstLocation(result.actions.filter(isLocalSource));
     case "Rules":
       return firstLocation(result.rules);
     case "Validations":
