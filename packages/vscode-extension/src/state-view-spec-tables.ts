@@ -9,6 +9,7 @@ import {
   formControlSpecForElement,
   layoutConditionValues,
   layoutDisplaySettings,
+  propertyString,
   stateScreenElementGroups,
   stateScreenControlledPanelPlacementsForModel,
   stateScreenLayoutsForModel,
@@ -34,6 +35,7 @@ export interface StateViewSpecTableHelpers {
   renderEntityRef(id: string, linkAction?: boolean): string;
   renderLayoutRef(layout: ParsedLayout): string;
   renderIcon(name: "eye-off"): string;
+  renderEntityOverview(lines: string[]): string;
   renderEntityNotes(notes: string[]): string;
   renderElementTypeSummary(element: ParsedElement): string;
   renderElementActionReferences(element: ParsedElement): string;
@@ -196,9 +198,15 @@ export function createStateViewSpecTableRenderer(
       }
       controlledPlacementsByLayoutId.set(placement.layoutId, [...controlledPlacementsByLayoutId.get(placement.layoutId) ?? [], placement]);
     }
-    const rows = layouts.map((layout) => [
+    const overviews = layouts.map((layout) => {
+      const description = propertyString(layout, "description")?.trim();
+      return helpers.renderEntityOverview(layout.overview ?? []) + (description ? helpers.text(description) : "");
+    });
+    const showOverview = overviews.some(Boolean);
+    const rows = layouts.map((layout, index) => [
       renderLayoutEntityRefCell(layout, Boolean(repeatedLayoutIds?.has(layout.id)), unplacedLayoutIds.has(layout.id), controlledPlacementsByLayoutId.get(layout.id)),
       helpers.text(layout.kind || ""),
+      ...(showOverview ? [overviews[index] ?? ""] : []),
       renderLayoutSettingItemsSummary(layout),
       renderLayoutConditionsSummary(layout, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length)),
       renderLayoutNotesSummary(layout)
@@ -209,7 +217,7 @@ export function createStateViewSpecTableRenderer(
     }
 
     return markRepeatedHiddenEmptyHtml(
-      helpers.renderLocalizedTable([markerIdHeader(), helpers.label("kind"), helpers.label("settingItems"), helpers.label("condition"), helpers.label("notes")], rows),
+      helpers.renderLocalizedTable([markerIdHeader(), helpers.label("kind"), ...(showOverview ? [helpers.label("overview")] : []), helpers.label("settingItems"), helpers.label("condition"), helpers.label("notes")], rows),
       model.repeatedContent.layoutSpecEmptyWhenRepeatedHidden
     );
   };

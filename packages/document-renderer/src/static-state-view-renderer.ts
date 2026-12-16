@@ -1,4 +1,4 @@
-import { buildViewportStateScreenReadModels, layoutConditionValues, layoutDisplaySettings, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
+import { buildViewportStateScreenReadModels, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderDisplayContentSpecBox,
@@ -114,6 +114,7 @@ function renderStateScreenSection(
     <h5 class="state-screen-subheading">${support.escapeHtml(messages.wireframe)}</h5>
     <section class="wireframe-section">${wireframe}</section>
     ${renderScenarioSamplesBox(result, model, messages, support)}
+    ${renderElementSummary(result, model, messages, support)}
     ${renderInputFormSpecBox(result, model, messages, elementSpecSupport)}
     ${renderDisplayContentSpecBox(result, model, messages, elementSpecSupport)}
   </section>
@@ -129,6 +130,31 @@ function sampleOverridesFromScenarioSamples(
     return undefined;
   }
   return Object.fromEntries(samples.map((sample) => [sample.elementId, sample]));
+}
+
+function renderElementSummary(
+  result: MarkVSpecParseResult,
+  model: StateScreenReadModel,
+  messages: RendererMessages,
+  support: StaticStateViewRenderingSupport
+): string {
+  const rows = stateScreenElementsForModel(result, model).flatMap((element) => {
+    if (model.repeatedElementIds?.has(element.id)) {
+      return [];
+    }
+    const description = propertyString(element, "description")?.trim();
+    const content = [
+      support.renderStaticEntityOverview(result, element.overview ?? []),
+      description ? support.escapeHtml(description) : "",
+      support.renderStaticEntityNotes(result, element.notes ?? [])
+    ].join("");
+    return content ? [[renderElementDetailReference(result, element.id, support), content]] : [];
+  });
+  if (rows.length === 0) {
+    return "";
+  }
+  return `<h5 class="state-screen-subheading">${support.escapeHtml(messages.elementSummary)}</h5>
+    ${support.renderTable([`${messages.marker}/${messages.id}`, messages.description], rows)}`;
 }
 
 function renderStaticLayoutsSpecBox(
@@ -149,11 +175,15 @@ function renderStaticLayoutsSpecBox(
     }
     controlledPlacementsByLayoutId.set(placement.layoutId, [...controlledPlacementsByLayoutId.get(placement.layoutId) ?? [], placement]);
   }
-  const showOverview = layouts.some((layout) => (layout.overview?.length ?? 0) > 0);
-  const rows = layouts.map((layout) => [
+  const overviews = layouts.map((layout) => {
+    const description = model.repeatedLayoutIds?.has(layout.id) ? undefined : propertyString(layout, "description")?.trim();
+    return support.renderStaticEntityOverview(result, layout.overview ?? []) + (description ? support.escapeHtml(description) : "");
+  });
+  const showOverview = overviews.some(Boolean);
+  const rows = layouts.map((layout, index) => [
     renderStaticLayoutReference(result, layout, unplacedLayoutIds.has(layout.id), controlledPlacementsByLayoutId.get(layout.id) ?? [], messages, support),
     support.escapeHtml(layout.kind || ""),
-    ...(showOverview ? [support.renderStaticEntityOverview(result, layout.overview ?? [])] : []),
+    ...(showOverview ? [overviews[index]] : []),
     renderStaticLayoutSettingItems(result, layout, messages, support),
     renderStaticLayoutConditions(layout, messages, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), support),
     renderStaticLayoutNotes(result, layout, support)

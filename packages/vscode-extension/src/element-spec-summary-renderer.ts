@@ -21,6 +21,7 @@ export interface ElementSpecSummaryRenderer {
 
 export interface ElementSpecSummaryRendererDependencies {
   label(key: MessageKey): string;
+  renderEntityOverview(lines: string[]): string;
   renderEntityNotes(notes: string[] | undefined): string;
   renderExpressionTokens(source: string): string;
   renderParamSource(source: string): string;
@@ -52,8 +53,9 @@ export function createElementSpecSummaryRenderer(
         || (domain.is("ActionMenu") && summary.open ? `open: ${summary.open}` : "")
         || (overlay?.anchorId ? `anchor: ${overlay.anchorId}` : "")
         || "";
+      const overview = summary.description ? dependencies.renderEntityOverview(element.overview ?? []) : "";
       const notes = dependencies.renderEntityNotes(element.notes);
-      return [description ? text(description) : "", notes].filter(Boolean).join("<br>");
+      return [overview, description ? text(description) : "", notes].filter(Boolean).join("<br>");
     },
 
     renderFormControlValue(element, sampleValue) {
