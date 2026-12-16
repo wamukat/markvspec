@@ -33,7 +33,11 @@ existing specification, start with the spec and its diagnostics.
 
 Read the `ai-input-diagnostics/v1` JSON, including `readinessLevel`,
 `readinessScore`, `missingInformation`, `questions`, `findings` and `axes`.
-Summarize the material gaps in the user's language.
+Check each reported gap against the source note. The diagnostic can miss
+explicit requirements in short prose. Preserve supplied facts and ask only
+about decisions that remain open. Summarize gaps in the user's language.
+If the CLI is unavailable and key requirements are missing, ask for the
+missing decisions or label the result as a draft.
 
 - `ready` allows drafting with remaining findings in mind.
 - For `needs-clarification`, resolve decisions affecting structure or behavior

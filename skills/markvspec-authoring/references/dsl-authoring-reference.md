@@ -239,7 +239,21 @@ select `ActionID.ProcessMarker.case-name`. Use `view:` for a View Context
 sample and `before:` for ordering. A heading matching a state name without
 `state:` supplies baseline data for that state and accepts only `samples:`
 and `route:`. For a list or table use `rows:` with nested `row:` entries
-under its sample ID, or `rows: []` for empty results.
+under its sample ID, or `rows: []` for empty results. For a `List` named
+`E-Notices` with `source: data`, this baseline scenario shows one item in
+the declared `ready` state.
+
+```markdown
+## Preview Scenarios
+
+### ready
+
+- samples:
+  - E-Notices:
+    - rows:
+      - row:
+        - label: The library will open at noon on Friday.
+```
 
 Give each screen a unique root-relative route when known. For
 `route: /members/:memberId`, refer to `${route.memberId}` in the screen.
