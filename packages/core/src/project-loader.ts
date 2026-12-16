@@ -39,7 +39,8 @@ export function loadMarkVSpecProject(
   const project = typeof projectSource === "string" ? parseMarkVSpecProject(projectSource) : projectSource;
   const diagnostics: MarkVSpecDiagnostic[] = [...project.diagnostics];
   const documentGraph = createProjectDocumentGraph(options.projectPath);
-  const loadedTemplates = loadProjectEntries(project.templates, "template", options, diagnostics, documentGraph);
+  const templateDefinitions = new Map<string, MarkVSpecParseResult>();
+  const loadedTemplates = loadProjectEntries(project.templates, "template", options, diagnostics, documentGraph, templateDefinitions);
   const loadedScreens: MarkVSpecLoadedProjectScreen[] = [];
   const templateById = new Map(loadedTemplates.map((template) => [template.index.id, template]));
 
@@ -105,7 +106,7 @@ export function loadMarkVSpecProject(
     const templateSrc = result.screen.templateSrc;
     if (templateId || templateSrc) {
       const templateResult = templateSrc
-        ? loadTemplateResultFromPath(templateSrc, resolvedPath, options, diagnostics, templateId)
+        ? loadTemplateResultFromPath(templateSrc, resolvedPath, options, diagnostics, templateDefinitions, templateId)
         : templateId
           ? loadTemplateResultFromId(templateId, templateById)
           : undefined;
@@ -275,11 +276,30 @@ function addPartialReferenceEdges(
   }
 }
 
+// A template can appear in the index and in many screen-local src declarations.
+// Share only the parsed definition. Each reference and composition is validated separately.
+function parseTemplateDefinition(
+  path: string,
+  source: string,
+  definitions: Map<string, MarkVSpecParseResult>,
+  diagnostics: MarkVSpecDiagnostic[]
+): MarkVSpecParseResult {
+  const cached = definitions.get(path);
+  if (cached) return cached;
+
+  const template = parseMarkVSpec(source);
+  template.diagnostics = template.diagnostics.map((d) => ({ ...d, sourcePath: path }));
+  definitions.set(path, template);
+  diagnostics.push(...template.diagnostics);
+  return template;
+}
+
 function loadTemplateResultFromPath(
   templatePath: string,
   screenPath: string,
   options: MarkVSpecProjectLoaderOptions,
   diagnostics: MarkVSpecDiagnostic[],
+  templateDefinitions: Map<string, MarkVSpecParseResult>,
   expectedTemplateId?: string
 ): MarkVSpecParseResult | undefined {
   const resolvedTemplatePath = resolveProjectPath(screenPath, templatePath);
@@ -302,8 +322,7 @@ function loadTemplateResultFromPath(
     return undefined;
   }
 
-  const template = parseMarkVSpec(templateSource);
-  diagnostics.push(...template.diagnostics);
+  const template = parseTemplateDefinition(resolvedTemplatePath, templateSource, templateDefinitions, diagnostics);
   if (expectedTemplateId && template.screen.id !== expectedTemplateId) {
     diagnostics.push({
       severity: "error",
@@ -485,7 +504,8 @@ function loadProjectEntries(
   kind: "screen" | "template",
   options: MarkVSpecProjectLoaderOptions,
   diagnostics: MarkVSpecDiagnostic[],
-  documentGraph: MarkVSpecProjectDocumentGraph
+  documentGraph: MarkVSpecProjectDocumentGraph,
+  templateDefinitions: Map<string, MarkVSpecParseResult>
 ): MarkVSpecLoadedProjectScreen[] {
   const loadedEntries: MarkVSpecLoadedProjectScreen[] = [];
   for (const entry of entries) {
@@ -532,9 +552,11 @@ function loadProjectEntries(
       continue;
     }
 
-    const result = parseMarkVSpec(source);
+    const result = kind === "template"
+      ? parseTemplateDefinition(resolvedPath, source, templateDefinitions, diagnostics)
+      : parseMarkVSpec(source);
     loaded.result = result;
-    diagnostics.push(...result.diagnostics);
+    if (kind !== "template") diagnostics.push(...result.diagnostics);
     validateDocumentReferences(result, resolvedPath, options, diagnostics);
     addPartialReferenceEdges(documentGraph, result, resolvedPath);
 

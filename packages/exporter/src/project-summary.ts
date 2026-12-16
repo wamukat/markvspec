@@ -79,10 +79,7 @@ export function exportMarkVSpecProjectSummary(input: string, outDir: string): Ma
     return false;
   });
   const bySource = new Map<MarkVSpecDiagnostic, string | undefined>();
-  for (const { sourceResult, resolvedPath } of project.screens) {
-    for (const d of sourceResult?.diagnostics ?? []) bySource.set(d, fileName(resolvedPath));
-  }
-  for (const { result, resolvedPath } of project.templates) {
+  for (const { result, resolvedPath } of project.screens) {
     for (const d of result?.diagnostics ?? []) bySource.set(d, fileName(resolvedPath));
   }
   for (const key of ["id", "route"] as const) {
@@ -128,7 +125,7 @@ export function exportMarkVSpecProjectSummary(input: string, outDir: string): Ma
       .map((node) => [node.kind, node.documentId, fileName(node.path)])),
     "## Diagnostics",
     table(["File", "Line", "Severity", "Message"], diagnostics.map((d) =>
-      [bySource.get(d), d.line?.toString(), d.severity, d.message]))
+      [fileName(d.sourcePath) ?? bySource.get(d), d.line?.toString(), d.severity, d.message]))
   ].join("\n\n");
   const outputPath = join(outDir, "project-summary.md");
   mkdirSync(outDir, { recursive: true });
