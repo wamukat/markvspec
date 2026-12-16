@@ -75,6 +75,46 @@ Action は「操作したら何が起きるか」を書く場所です。
 `A-SubmitRequest.P1.invalid` や成功トーストのようなアクション結果を名前付きプレビューケース
 として固定したい場合は、[シナリオ](./scenarios.md) を使います。
 
+## 遷移とエラーをどこに書くか
+
+[フォーム送信例](../../../examples/showcase/form-submit-flow.html) の
+`A-HandleSubmitResponse` の P1 から、登録成功とメールアドレス重複の分岐を抜粋します。
+分岐ごとに結果を書き、判定の理由と表示文言は ID で参照します。
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: success
+  - response: 201 created
+  - navigate: SCR-THANK-YOU
+- case: business-rule-violation
+  - response: 409 duplicate email
+  - business rule: R-EmailMustBeUnique
+  - error code: ERR-EMAIL-ALREADY-REGISTERED
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-EmailMustBeUnique.messages
+```
+
+| 変更したい内容 | 修正する箇所 |
+| --- | --- |
+| 成功後の行き先 | `success` の `navigate`。業務ルールに遷移先を転記しません。 |
+| 重複とみなす条件 | Business Rules の `R-EmailMustBeUnique` に業務上の条件を書きます。応答の判別方法が変わるときは P1 の `response` も確認します。 |
+| エラー文言 | 同じルールの `messages` を直します。表示処理は `R-EmailMustBeUnique.messages` を参照します。 |
+| 表示場所 | `business-rule-violation` の `display.target`。入力欄に付ける場合は `E-EmailInput.error` です。 |
+
+Error Codes の `ERR-EMAIL-ALREADY-REGISTERED` は、エラー一覧だけでも読めるように
+`business rule` に加えて `message`、`target`、`display` を再掲します。
+この例の一覧の文言と表示先は、ルールや処理から自動転記されません。文言・表示場所の変更時には一覧も更新します。
+
+VS Code プレビューでは A2 の 409 から R1・ER1 を照合し、
+`idle-duplicate-email` でメール欄のエラーを確認します。
+静的 HTML と PDF では、このシナリオのワイヤーフレームに文言が出ない場合があります。
+Action Details の `A-HandleSubmitResponse` → `409 duplicate email` で
+`E-EmailInput.error` と `R-EmailMustBeUnique.messages` を確認し、
+Error Codes で同じルールと対象を持つ ER1 の文言を読みます。
+`cases` で参照する `A-HandleSubmitResponse.P1.business-rule-violation` は結果の指定です。
+その指定から `navigate` の値を別の説明文に展開する記法はありません。
+
 ## 見る例
 
 - [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)

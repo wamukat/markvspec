@@ -90,6 +90,46 @@ Use [Scenarios](./scenarios.md) when you want to pin a named preview case to one
 of these action results, such as `A-SubmitRequest.P1.invalid` or a toast shown
 after success.
 
+## Where to write navigation and errors
+
+In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html),
+process P1 of `A-HandleSubmitResponse` handles registration. These two cases
+record what happens and use IDs to point to the rule and message.
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: success
+  - response: 201 created
+  - navigate: SCR-THANK-YOU
+- case: business-rule-violation
+  - response: 409 duplicate email
+  - business rule: R-EmailMustBeUnique
+  - error code: ERR-EMAIL-ALREADY-REGISTERED
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-EmailMustBeUnique.messages
+```
+
+| Change | Where to edit |
+| --- | --- |
+| Destination after registration | Edit `navigate` in `success`. Keep the destination out of the business rule. |
+| What counts as a duplicate | Describe the policy in `R-EmailMustBeUnique` under Business Rules. Check P1's `response` if the service signals a duplicate differently. |
+| Error wording | Edit `messages` on that rule. The action reads `R-EmailMustBeUnique.messages`. |
+| Error location | Edit `display.target` in `business-rule-violation`. Here `E-EmailInput.error` places the message on the email field. |
+
+To make the Error Codes table readable on its own, `ERR-EMAIL-ALREADY-REGISTERED`
+links the `business rule` and repeats the `message`, `target`, and `display` style.
+The table in this example does not inherit the text or location automatically.
+Update the row when either changes.
+
+In VS Code preview, follow the 409 response in A2 to R1 and ER1 and check the
+email field in `idle-duplicate-email`. Static HTML and PDF may omit the inline
+text from that wireframe. In Action Details, find `409 duplicate email` under
+`A-HandleSubmitResponse`. Match `E-EmailInput.error` and the rule in
+`R-EmailMustBeUnique.messages` to ER1 in Error Codes to read the message.
+The `cases` entry `A-HandleSubmitResponse.P1.business-rule-violation` selects an
+outcome. A case reference cannot insert the value of `navigate` into other prose.
+
 ## Next Reading
 
 - [States](./states.md)
