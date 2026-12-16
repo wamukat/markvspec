@@ -220,7 +220,7 @@ const NEGATED = /ない|ません|なし|不要|未使用|除外|対象外|設�
 
 // Path segments are identifiers, not UI actions or decisions.
 function maskPaths(text: string): string {
-  return text.replace(/(\b(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+)\/[\p{L}\p{N}_:{%~./?&=#-]+/giu, "$1/path");
+  return text.replace(/(\b(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+)\/[a-z0-9_:{%~./}&=#-]+(?:\?[a-z0-9_:{%~./}&=#-]+)?/giu, "$1/path");
 }
 
 function isProposedOrNegated(text: string): boolean {

@@ -90,3 +90,9 @@ test("keeps settled clauses and does not treat HTTP path segments as decisions",
     assert.deepEqual(signals.filter((label) => missing.includes(label)), ["状態", "シナリオ", "権限と例外"]);
   }
 });
+
+test("preserves uncertainty and negation adjacent to an endpoint", () => {
+  for (const source of ["GET /noticesは未定", "GET /noticesを呼ばない", "GET /notices?"]) {
+    assert.ok(diagnoseAiDesignInputDocument(source).axes.some((axis) => axis.missing.includes("API/DB")), source);
+  }
+});
