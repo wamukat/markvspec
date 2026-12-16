@@ -391,8 +391,8 @@ function diagnosticsForFile(sourcePath: string): { spec?: MarkVSpecParseResult; 
     return { diagnostics: result.diagnostics, locale: result.project.project.frontMatter["locale"] };
   }
 
-  const { result } = loadScreenResultForFile(source, sourcePath);
-  return { spec: result, diagnostics: result.diagnostics, locale: result.screen.locale };
+  const { result, documentResult } = loadScreenResultForFile(source, sourcePath);
+  return { spec: documentResult, diagnostics: result.diagnostics, locale: result.screen.locale };
 }
 
 function renderDocumentListMarkdown(projectPath: string, project: ReturnType<typeof loadMarkVSpecProject>): string {

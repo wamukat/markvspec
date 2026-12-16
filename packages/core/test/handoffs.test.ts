@@ -31,3 +31,11 @@ test("missing object, missing number, conditional supply and type conflicts", ()
   const external = parseMarkVSpec(source("review").replace("name: string", "name: string\n    - extra: string"));
   assert(transferDiagnostics(external, [enroll]).some(d => d.severity === "info"));
 });
+
+test("defined no-op branches preserve current data and pending publications", () => {
+  for (const [spec, name] of [[receipt, "redisplay"], [review, "back"]] as const) {
+    const model = { current: true }, handoffs = { pending: true };
+    assert.deepEqual(applyTransfers(spec, "A-Go.P1." + name, model, handoffs), { status: "applied", model, handoffs });
+    assert.equal(applyTransfers(spec, "A-Go.P1.typo").status, "invalid");
+  }
+});

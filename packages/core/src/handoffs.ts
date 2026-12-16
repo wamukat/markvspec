@@ -67,6 +67,10 @@ export function applyTransfers(spec: Spec, branch: string, supplied: Record<stri
   const model = { ...supplied };
   const handoffs = { ...saved };
   const operations = spec.transfers?.filter(t => t.branch === spec.screen.id + "." + branch);
+  if (!operations?.length && spec.actions.some(a => a.processSteps.some(p =>
+    p.outcomes.some(o => [a.id, p.marker, o.result].join(".") === branch)))) {
+    return { status: "applied" as const, model, handoffs };
+  }
   if (!operations?.length) return { status: "invalid" as const, reason: "Unknown transfer case " + branch };
   for (const t of operations) {
     const saving = t.operation === "save";
