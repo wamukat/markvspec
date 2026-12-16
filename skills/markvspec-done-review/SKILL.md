@@ -1,12 +1,11 @@
 ---
 name: markvspec-done-review
-description: "Project-specific workflow for MarkVSpec Kanban todo implementation and completion. Use when picking todo tickets or before moving any MarkVSpec Kanbalone ticket to done. Requires blocker-aware ticket selection, implementation, verification, commit, independent sub-agent review, Kanban comment, and done transition."
+description: "Use for MarkVSpec Kanbalone todo implementation, independent review, handoff to acceptance, acceptance review, and user-authorized completion in done."
 ---
 
 # MarkVSpec Done Review
 
-Use this skill when working through MarkVSpec Kanbalone `todo` tickets, and before
-moving any MarkVSpec Kanbalone ticket to `done`.
+Use this skill for implementation handoff and acceptance review on board 7.
 
 ## Rule
 
@@ -15,8 +14,8 @@ todo tickets, implement them, commit the work, require sub-agent review, fix
 review findings, and keep going until the requested todo set is exhausted or
 blocked.
 
-Never move a MarkVSpec ticket to `done` until an independent sub-agent has reviewed
-the completed local changes.
+An independent sub-agent must review the completed changes before handoff to
+`acceptance`. Verify that review again before final completion in `done`.
 
 When accepting tickets from the `acceptance` lane, do not rely only on implementer
 comments, passing tests, or a sub-agent's "no blocking findings" summary. The
@@ -29,18 +28,33 @@ This applies to all tickets on:
 - Board URL: `http://localhost:3470/boards/7`
 - Board ID: `7`
 
+## Lane Transitions
+
+Use the `kanbalone-api` skill and HTTP API only. Before a move, read
+`GET /api/boards/7` and check the destination's `isCompletionLane`. On this board
+`backlog`, `todo`, `doing`, and `acceptance` are open lanes. Moving to `done`
+resolves the ticket. If the settings conflict with the intended outcome,
+report the mismatch and leave the ticket and board configuration unchanged.
+
+Send `PATCH /api/tickets/:ticketId/transition` with the destination name,
+for example `{"laneName":"acceptance"}`. Never send `isResolved` or
+`isCompleted` in ticket writes. Read `GET /api/tickets/:ticketId` after the move
+and verify the board, lane ID, and derived `isResolved` value. If a response is
+ambiguous, check the current ticket before retrying.
+
 ## Todo Pickup Workflow
 
 1. Use `kanbalone-api` to read board `7` and identify tickets in the `todo` lane.
 2. Pick tickets in blocker order:
-   - Do not start a ticket while any blocker is incomplete.
+   - Do not start a ticket while any blocker is incomplete. A blocker in
+     `acceptance` remains open.
    - Prefer the lowest todo position among currently unblocked tickets.
    - When a blocker is completed during the session, continue to newly unblocked dependent tickets.
 3. If a ticket is blocked by an incomplete ticket outside the requested set, report it and continue other unblocked todo tickets.
 4. Move the active ticket to `doing` before implementation.
 5. Keep changes scoped to the active ticket unless two tickets are tightly coupled and the blocker order justifies a grouped commit.
 6. Commit intentionally after each coherent ticket or tightly coupled ticket group.
-7. Use the required pre-done review workflow below before moving each ticket to `done`.
+7. Follow the implementation review and handoff workflow below for each ticket.
 
 ## Acceptance Review Workflow
 
@@ -77,13 +91,14 @@ lane, or move completed work to `done`.
 9. If accepting the ticket, add a Kanbalone comment that states both:
    - commands/tests that passed
    - concrete generated outputs or sections inspected
-10. Move the ticket to `done` with `isResolved: false` unless the user explicitly
-    asks to resolve it.
+10. Leave a passing ticket in `acceptance` for the user's final decision.
+    Move it to `done` only if the user explicitly authorizes final completion
+    or the move to `done`. Verify that the ticket is now resolved.
 
 For visual tickets, "tests passed" is never enough by itself. If the reviewer did
 not inspect the resulting preview/export/PDF, the ticket is not accepted.
 
-## Required Workflow
+## Implementation Review and Handoff
 
 1. Finish the implementation and run relevant local verification.
 2. Spawn a sub-agent for an independent review.
@@ -108,9 +123,10 @@ not inspect the resulting preview/export/PDF, the ticket is not accepted.
    - issues found, if any
    - fixes made after review
    - verification commands
-9. Only then move the ticket to `done`. If the user explicitly asked to complete
-   the ticket, use `isResolved: true`; otherwise follow the ticket workflow
-   requested in the current conversation.
+9. Once verification passes and no blocking findings remain, move the ticket
+   from `doing` to `acceptance` and verify that it remains unresolved.
+   An implementation request ends at this handoff. Follow the acceptance
+   review workflow separately for final completion.
 
 ## Review Prompt Template
 
@@ -137,24 +153,27 @@ findings, say so clearly and mention residual risks.
 ## Kanbalone Comment Template
 
 ```text
-Pre-done review completed.
+実装レビュー完了。コミット <SHA>
 
-Reviewer result:
-- <summary>
+独立レビュー結果
+- <指摘と判定>
 
-Fixes after review:
-- <none or list>
+レビュー後の修正
+- <修正内容またはなし>
 
-Verification:
-- `<command>` passed.
+検証
+- <実行コマンドと結果>
+- <確認した出力やセクション>
 ```
 
 ## If Sub-Agents Are Unavailable
 
-Do not move the ticket to `done`. Add a Kanbalone comment:
+If the required independent review cannot be obtained, leave implementation
+work in `doing` and add a Kanbalone comment:
 
 ```text
-Blocked from moving to done: sub-agent review is required but unavailable.
+独立レビューを実施できないため、受入への引き渡しを保留しています。
 ```
 
-Leave the ticket in `doing`.
+If a ticket already in `acceptance` lacks a recorded independent review,
+record the missing evidence and withhold final completion.

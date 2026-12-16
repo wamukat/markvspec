@@ -184,8 +184,9 @@ The webview should show a low-fidelity wireframe and update as the document chan
   実行しない。検証には別の git worktree を使う。
 - project-local の done review policy を満たしていないチケットを `done` に
   移動しない。
-- `done` に移動するときも `isResolved: false` を維持する。チケットを resolve
-  するのはユーザーの役割とする。
+- 最終的な完了判断はユーザーが行う。受入レビューのみの依頼では、合格した
+  チケットに結果を記録し、`acceptance` に残す。ユーザーが対象の完了または
+  `done` への移動を明示した場合に限り、受入条件を満たしたものを移動する。
 
 受け入れレビューのチェックリスト:
 
@@ -224,7 +225,7 @@ The webview should show a low-fidelity wireframe and update as the document chan
 8. 対応内容、commit SHA、実行した検証、確認した生成物、sub-agent review 結果を
    Kanbalone コメントに記録する。
 9. blocking finding がなく、自己チェックと受入条件確認が完了したら、チケットを
-   `acceptance` lane に移動する。このとき `isResolved: false` は維持する。
+   非完了レーンの `acceptance` に移動し、未完了のまま受入担当に引き渡す。
 10. `todo` lane に戻り、同じ基準で次の実行可能チケットを選ぶ。
 
 責務:
@@ -248,9 +249,8 @@ The webview should show a low-fidelity wireframe and update as the document chan
   テストを実行しない。別の git worktree を使う。
 - 無関係なリファクタリングを実装チケットに混ぜない。
 - 独立した sub-agent review なしに review 済み作業を `acceptance` に移動しない。
-- ユーザーが明示的に resolve を依頼しない限り、`acceptance` に移動するときも
-  `isResolved: false` を維持する。ユーザー確認後の `done` 移動でも同様に
-  `isResolved: false` を維持する。
+- 開発ロールの作業は `acceptance` への引き渡しまでとする。実装完了の依頼だけで
+  `done` に移動しない。`acceptance` にある blocker は未完了として扱う。
 
 ## Kanban
 
@@ -261,6 +261,13 @@ Use Kanbalone for project task tracking.
 - Lanes: `backlog`, `todo`, `doing`, `acceptance`, `done`
 - Use the `kanbalone-api` skill and HTTP API only.
 - Installed skill path: `~/.codex/skills/kanbalone-api`
+- Read `GET /api/boards/7` before moving tickets. Completion follows
+  `isCompletionLane`. Only `done` is currently a completion lane. If the
+  destination's setting conflicts with the intended outcome, report the
+  mismatch before moving the ticket. Do not reconfigure lanes to work around it.
+- Use `PATCH /api/tickets/:ticketId/transition` with `laneName` for lane changes.
+  Omit `isResolved` and `isCompleted` from all ticket writes. After a move,
+  re-read the ticket and verify its `laneId` and derived `isResolved` value.
 - Write MarkVSpec Kanbalone ticket titles, bodies, and comments in Japanese by
   default.
 - Before creating a Kanbalone ticket or substantially updating a ticket body for
@@ -275,18 +282,17 @@ It was already installed in this environment.
 
 ## Completion Review Policy
 
-Before moving any MarkVSpec Kanbalone ticket out of `doing` as implementation-complete,
-use the project-local skill:
+Use the project-local skill before handing off implementation work to
+`acceptance` and when reviewing tickets for `done`:
 
 `skills/markvspec-done-review/SKILL.md`
 
 Hard rule: every ticket must receive an independent sub-agent review before it is
 moved to `acceptance` or `done`.
 
-Codex is responsible for moving reviewed implementation work to the `acceptance`
-lane, but must leave `isResolved: false`. The user will verify the result and
-decide whether it can later move to `done` and whether the resolve flag should be
-set.
+Hand off reviewed implementation work to `acceptance`. The user decides final
+completion. Move a ticket to `done` only after acceptance review passes and the
+user explicitly authorizes completion or the move to `done`.
 
 If sub-agents are unavailable, leave the ticket in `doing` and add a Kanbalone
 comment explaining that the ticket is blocked from completion until review is
