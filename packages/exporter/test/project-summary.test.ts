@@ -114,3 +114,62 @@ test("screen summary excludes templates and partials from the primary count", (t
   assert.match(md, /template \| TPL-ACCOUNT-SHELL/u);
   assert.match(md, /partial \| PRT-ACCOUNT-SUMMARY/u);
 });
+
+test("summaries report a shared template definition once and preserve per-screen composition errors", (t) => {
+  const { write, report } = workspace(t);
+  write("shell.vspec.md", `---
+id: TPL-SHELL
+type: template
+title: Shell
+x-owner: shared
+---
+
+# TPL-SHELL Shell
+
+## Layout: desktop
+### L-Shell Shell
+- stack
+#### Items
+- slot: content
+
+## Slots
+### content Content
+`);
+  for (const id of ["A", "B"]) {
+    write(`${id}.vspec.md`, `---
+id: SCR-${id}
+type: screen
+title: ${id}
+template:
+  id: TPL-SHELL
+  src: ./shell.vspec.md
+---
+
+# SCR-${id} ${id}
+
+## Slot: missing
+### L-Main Main
+- stack
+`);
+  }
+  const index = write("app.vspec.project.md", `---
+id: PRJ-APP
+type: project
+title: App
+templates:
+  - id: TPL-SHELL
+    path: shell.vspec.md
+screens:
+  - id: SCR-A
+    path: A.vspec.md
+  - id: SCR-B
+    path: B.vspec.md
+---
+# PRJ-APP App`);
+  for (const md of [report(), report(index)]) {
+    assert.equal(md.match(/x-owner/gu)?.length, 1);
+    assert.match(md, /shell\.vspec\.md \| 5 \| info \| .*x-owner/u);
+    assert.match(md, /A\.vspec\.md \| .*error \| .*defines slot missing/u);
+    assert.match(md, /B\.vspec\.md \| .*error \| .*defines slot missing/u);
+  }
+});
