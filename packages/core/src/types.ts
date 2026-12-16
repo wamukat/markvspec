@@ -721,6 +721,8 @@ export interface MarkVSpecProjectTransitionEdge {
   fromState?: string;
   result?: string;
   target: string;
+  /** Original navigation path when target was resolved to a screen ID. */
+  originalTarget?: string;
   targetType: "screen" | "external" | "missing-screen";
   location: SourceLocation;
 }

@@ -4,7 +4,7 @@ import {
   renderDiagnosticMessageForLocale,
   renderProjectTransitionMermaid
 } from "@markvspec/core";
-import type { MarkVSpecProjectLoadResult, MessageKey, RendererMessages } from "@markvspec/core";
+import type { MarkVSpecProjectLoadResult, MarkVSpecProjectTransitionGraph, MessageKey, RendererMessages } from "@markvspec/core";
 import { code, escapeHtml, renderTable, text } from "./design-document-renderer.js";
 import { isDocumentRefId, renderDocumentRefId } from "./entity-reference-presenter.js";
 import { renderEntityNotes, renderEntityOverview } from "./markdown-renderer.js";
@@ -22,7 +22,7 @@ export function renderProjectDesignDocumentHtml(project: MarkVSpecProjectLoadRes
       <h2>${escapeHtml(pLabel(messages, "projectTransitionDiagram"))}</h2>
       <pre class="mermaid-source" data-mermaid-source><code class="language-mermaid">${escapeHtml(diagram)}</code></pre>
     </section>
-    ${renderProjectTransitionsSpec(project, messages)}
+    ${renderProjectTransitionsSpec(graph, messages)}
     ${renderProjectDiagnosticsSpec(project, messages)}
   </article>`;
 }
@@ -95,8 +95,7 @@ function renderProjectScreensSpec(project: MarkVSpecProjectLoadResult, messages:
   </section>`;
 }
 
-function renderProjectTransitionsSpec(project: MarkVSpecProjectLoadResult, messages: RendererMessages): string {
-  const graph = buildProjectTransitionGraph(project);
+function renderProjectTransitionsSpec(graph: MarkVSpecProjectTransitionGraph, messages: RendererMessages): string {
   return `<section class="doc-section">
     <h2>${escapeHtml(pLabel(messages, "projectTransitions"))}</h2>
     ${renderProjectTable(messages,
@@ -107,7 +106,7 @@ function renderProjectTransitionsSpec(project: MarkVSpecProjectLoadResult, messa
         code(edge.fromState),
         text(edge.result || "-"),
         text(edge.targetType),
-        renderNavigationTarget(edge.target)
+        renderNavigationTarget(edge.target) + (edge.originalTarget ? `<br>${code(edge.originalTarget)}` : "")
       ])
     )}
   </section>`;
