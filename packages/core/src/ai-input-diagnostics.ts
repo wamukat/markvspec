@@ -60,12 +60,14 @@ interface AxisDefinition {
 interface SignalDefinition {
   label: string;
   patterns: RegExp[];
+  useStatements?: boolean;
 }
 
 interface DocumentProfile {
   headings: string[];
   lines: string[];
   normalized: string;
+  statements: string[];
 }
 
 export const AI_INPUT_SUPPORTED_DOCUMENT_KINDS: AiInputDiagnosticReport["supportedDocumentKinds"] = [
@@ -97,7 +99,11 @@ const AXES: AxisDefinition[] = [
     description: "利用者、利用場面、業務手順、成功/失敗時の流れ。",
     requiredSignals: [
       signal("利用者", /ユーザー|利用者|顧客|管理者|担当者|ロール|ペルソナ|user|actor|role|persona/iu),
-      signal("シナリオ", /シナリオ|ユースケース|利用場面|操作|ジャーニー|scenario|use\s*case|journey/iu),
+      statementSignal("シナリオ",
+        /シナリオ|ユースケース|利用場面|操作|ジャーニー|\b(?:scenarios?|use\s*cases?|journey)\b/iu,
+        /ボタン(?:で|押下)|押下|クリック|タップ|を押す|を選択/iu,
+        /\b(?:clicks?|clicking|press(?:es|ing)?|taps?|tapping|selects?|selecting)\s+\S|\bbutton\s+(?:sends?|calls?|triggers?)\b/iu
+      ),
       signal("業務フロー", /業務フロー|フロー|手順|ワークフロー|画面遷移|状態遷移|flow|workflow|steps?|transition/iu)
     ],
     question: "主な利用者、代表的な利用シナリオ、業務フローの開始条件と終了条件は何ですか。"
@@ -119,8 +125,16 @@ const AXES: AxisDefinition[] = [
     description: "曖昧な用語、未定義の状態、権限、例外、境界条件の有無。",
     requiredSignals: [
       signal("用語", /用語|定義|語彙|ドメイン|エンティティ|terms?|definition|glossary|domain|entity/iu),
-      signal("状態", /状態|ステータス|state|status|遷移/iu),
-      signal("権限と例外", /権限|認可|ロール|例外|エラー|境界条件|制限|permission|authorization|role|error|exception|boundary/iu)
+      statementSignal("状態",
+        /状態|ステータス|遷移|初期(?:は|表示)|未取得|読み込み中|読込中|取得中|通信中|送信中|ロード中/iu,
+        /(?<![\w/-])(?:states?|status|idle|loading|fetching|submitting|loaded|initially)\b/iu
+      ),
+      statementSignal("権限と例外",
+        /権限|認可|ロール|例外|境界条件|制限|\b(?:permissions?|authorization|roles?|exceptions?|boundary)\b/iu,
+        /(?:失敗|エラー|5xx).{0,80}(?:再試行|リトライ|表示|戻す|戻る|通知|切り替え)/iu,
+        /\b(?:fail(?:s|ed|ures?)?|errors?|5xx)\b.{0,80}\b(?:retry|try again|shows?|displays?|returns?|notify|allow|enable)\b/iu,
+        /\b(?:retry|try again|shows?|displays?|returns?|notify)\b.{0,80}\b(?:fail(?:s|ed|ures?)?|errors?|5xx)\b/iu
+      )
     ],
     question: "設計判断に必要な用語、状態、権限、例外、境界条件の定義はどこにありますか。"
   },
@@ -130,7 +144,10 @@ const AXES: AxisDefinition[] = [
     description: "既存資産、API、DB、外部連携、運用/技術制約への参照。",
     requiredSignals: [
       signal("既存システム", /既存|現行|legacy|移行|互換|existing|current/iu),
-      signal("API/DB", /API|エンドポイント|DB|データベース|テーブル|スキーマ|外部連携|database|table|schema|integration/iu),
+      statementSignal("API/DB",
+        /データベース|テーブル|スキーマ|外部連携|\b(?:db|database|table|schema|integration)\b/iu,
+        /\b(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\/(?:[\p{L}\p{N}_:{%~-]|(?=\s|$))/iu
+      ),
       signal("制約", /制約|前提|依存|制限|SLA|レギュレーション|規約|constraints?|assumptions?|dependency|limitation/iu)
     ],
     question: "参照すべき既存システム、API、DB、外部連携、技術/運用制約は何ですか。"
@@ -192,6 +209,49 @@ function signal(label: string, ...patterns: RegExp[]): SignalDefinition {
   return { label, patterns };
 }
 
+function statementSignal(label: string, ...patterns: RegExp[]): SignalDefinition {
+  return { label, patterns, useStatements: true };
+}
+
+// A design note may mix settled and tentative sentences on one line. Keep
+// punctuation inside paths and avoid treating a negated example as a decision.
+const TENTATIVE = /検討中|未確定|不明|未指定|未記載|要検討|保留|\b(?:undecided|unresolved|unknown|pending approval|unspecified|to be decided|to be determined|open questions?)\b|[?？]$/iu;
+const NEGATED = /ない|ません|なし|不要|未使用|除外|対象外|設けず|行わず|使用せず|\b(?:no|never|without|not(?! (?:yet )?(?:loaded|fetched))|none|exclude[ds]?|out of scope)\b|n't\b/iu;
+
+function isProposedOrNegated(text: string): boolean {
+  return UNRESOLVED_EVIDENCE_PATTERN.test(text) || TENTATIVE.test(text) || NEGATED.test(text);
+}
+
+function designStatements(lines: string[]): string[] {
+  const statements: string[] = [];
+  let heading: string | undefined;
+  let excludedDepth = 0;
+  for (const line of lines) {
+    const text = line.trim();
+    const section = text.match(/^(#{1,6})\s+(.+)$/u);
+    if (section) {
+      const depth = section[1].length;
+      if (excludedDepth && depth > excludedDepth) continue;
+      heading = section[2];
+      excludedDepth = isProposedOrNegated(heading) ? depth : 0;
+      continue;
+    }
+    if (!text || excludedDepth) continue;
+    for (const part of text.split(/。|[;；]|\.\s+|,\s+but\s+/iu)) {
+      const statement = part.replace(/^[-*+]\s+/u, "").trim();
+      if (!statement || /[:：]$/u.test(statement) || isProposedOrNegated(statement)) continue;
+      // Preserve structured sections such as "## States" followed by a list
+      // of domain-specific names. An empty or undecided section isn't evidence.
+      if (heading) {
+        statements.push(heading);
+        heading = undefined;
+      }
+      statements.push(statement);
+    }
+  }
+  return statements;
+}
+
 function createDocumentProfile(source: string): DocumentProfile {
   const lines = source.split(/\r?\n/);
   return {
@@ -199,6 +259,7 @@ function createDocumentProfile(source: string): DocumentProfile {
       .map((line) => line.match(/^#{1,6}\s+(.+?)\s*#*$/u)?.[1]?.trim())
       .filter((line): line is string => Boolean(line)),
     lines,
+    statements: designStatements(lines),
     normalized: source
   };
 }
@@ -227,6 +288,9 @@ function evaluateAxis(axis: AxisDefinition, profile: DocumentProfile): AiInputDi
 }
 
 function findSignalEvidence(signalDefinition: SignalDefinition, profile: DocumentProfile): string | undefined {
+  if (signalDefinition.useStatements) {
+    return profile.statements.find((candidate) => signalDefinition.patterns.some((pattern) => pattern.test(candidate)));
+  }
   const heading = profile.headings.find((candidate) => !UNRESOLVED_EVIDENCE_PATTERN.test(candidate) && signalDefinition.patterns.some((pattern) => pattern.test(candidate)));
   if (heading) {
     return `heading "${heading}"`;

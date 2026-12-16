@@ -287,6 +287,29 @@ Let users buy items.
   }
 });
 
+test("diagnose input keeps the high-risk JSON contract for a compact but incomplete flow", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-cli-diagnose-brief-"));
+  const originalLog = console.log;
+  const logs: string[] = [];
+  try {
+    const sourcePath = join(dir, "brief.md");
+    writeFileSync(sourcePath, "初期は未取得。更新ボタンで GET /notices を送る。通信中は無効。失敗時は再試行できる。");
+    console.log = (message?: unknown) => logs.push(String(message));
+    assert.equal(await main(["diagnose", "input", sourcePath]), 1);
+    const report = JSON.parse(logs.join("\n"));
+    assert.equal(report.schemaVersion, "ai-input-diagnostics/v1");
+    assert.equal(report.readinessLevel, "high-risk");
+    assert.equal(report.sourcePath, sourcePath);
+    assert.equal(report.axes.length, 6);
+    assert.ok(report.missingInformation.includes("機能・非機能要件: 非機能要件"));
+    assert.ok(!report.missingInformation.includes("既存システム・API・DB・外部制約: API/DB"));
+    assert.ok(!report.missingInformation.includes("用語・状態・権限・例外: 状態"));
+  } finally {
+    console.log = originalLog;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("diagnose input returns zero when the input is ready enough", async () => {
   const dir = mkdtempSync(join(tmpdir(), "markvspec-cli-diagnose-ready-"));
   const originalLog = console.log;
