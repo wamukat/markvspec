@@ -5,157 +5,97 @@ description: Use when creating or editing MarkVSpec `.vspec.md` screen specifica
 
 # MarkVSpec Authoring
 
-Use this skill when creating or editing `.vspec.md` files.
+Use this skill to turn requirements into reviewable screen specifications and to
+edit existing screens, templates and partials. Read
+[the bundled DSL reference](references/dsl-authoring-reference.md) and the
+closest example in `references/examples/` before drafting. In a MarkVSpec
+checkout, check the matching release's `docs/en/reference/` or
+`docs/ja/reference/`, guides and parser-tested `examples/` for additional syntax.
 
-MarkVSpec is a Markdown-first screen specification format. Keep the document semantic and implementation-neutral:
+## Establish the scope
 
-- One `.vspec.md` file describes one screen.
-- YAML Front Matter is only for document-level metadata.
-- Markdown headings declare screens, layouts, elements, actions, rules, and related objects.
-- Markdown bullets declare properties, rules, conditions, transitions, and effects.
-- Do not use Markdown tables as canonical source.
-- Do not write raw CSS classes, raw colors, dimensions, or htmx attributes into the specification.
-- Model htmx-style behavior with semantic Actions, Process steps, process-local `case:` branches, and `display:` effects.
+- Follow the user's requested path and local naming conventions. For a new file
+  without an explicit destination, use the existing specs directory or place it
+  beside the source note. Preserve unrelated content, stable IDs and valid local style.
+- Keep one screen per screen file. Read the referenced template and partials
+  before changing shared content, slot names, state maps or actions. Check other
+  consumers of shared files.
+- Use the project's CLI when available. The commands below use `markvspec`.
+  In a built repository, `node packages/cli/dist/index.js` can replace that
+  executable. If a command is unavailable, report the command, failure and
+  outstanding checks. Continue with source review where possible.
 
-For non-trivial authoring, read the bundled reference first:
+## Assess requirements
 
-- `references/dsl-authoring-reference.md`
+When converting a separate requirements, meeting or API note, run
+`markvspec diagnose input requirements.md` on that note. For edits to an
+existing specification, start with the spec and its diagnostics.
 
-When the local project also has DSL docs, use them as the canonical release source before substantial or uncertain edits:
+Read the `ai-input-diagnostics/v1` JSON, including `readinessLevel`,
+`readinessScore`, `missingInformation`, `questions`, `findings` and `axes`.
+Summarize the material gaps in the user's language.
 
-- `docs/en/user/dsl.md`
-- `docs/ja/user/dsl.md`
-- nearby parser-tested examples under `examples/`
+- `ready` allows drafting with remaining findings in mind.
+- For `needs-clarification`, resolve decisions affecting structure or behavior
+  first. Record other uncertainties in prose under `## Open Questions`.
+- `high-risk` produces a nonzero exit. Read the report and ask focused
+  questions or explicitly mark the result as a draft.
 
-Do not rely on older snippets or memory when these docs are present. This skill is still expected to work when installed outside the repository, so the bundled reference and canonical patterns below must be enough to draft a valid `.vspec.md` without the repository docs.
+Never invent permissions, API contracts, failure outcomes, routes or validation
+rules to silence diagnostics. Use anonymous sample values.
 
-## CLI Availability
+## Write the specification
 
-This skill is normally installed by the MarkVSpec CLI, so assume the `markvspec` command should be available in the user's environment.
+1. Put document metadata in YAML front matter. Declare objects with Markdown
+   headings and properties with bullets. Keep the source free of CSS, raw HTML,
+   framework attributes and tables used as structured data.
+2. Identify mutually exclusive results and give each a named state. Place
+   shared visibility conditions on the nearest meaningful layout. Use
+   `description:` to explain business intent. Check for unevaluated conditions.
+3. Compose a common shell with Template and Slot. Use a referenced Partial for
+   an independently specified region. Match each host state to a declared child
+   state when the displayed content should vary.
+4. Connect element `action:` or lifecycle events to `### A-*` actions. Use
+   `#### From` for source states and `#### P1: Process ...` headings for steps.
+   Nest outcomes under process-local `case:` bullets. Use `display:` for
+   targeted results. Reference `V-*.messages` or `R-*.messages` in `display.message`.
+   Keep policy in Business Rules and error mappings in Error Codes.
+5. Add Preview Scenarios for representative outcomes and route samples. Keep
+   sample data separate from the real state transitions and visibility rules.
 
-If `markvspec` is not available or a required command fails because of environment setup:
+## Verify the result
 
-- Do not pretend validation or diagnosis passed.
-- Continue only when the requested edit can be made safely from the source text.
-- Report the exact command you tried, the failure summary, and the validation or diagnosis risk that remains.
-- If the task is to create a new `.vspec.md` from underspecified input and `diagnose input` cannot run, ask for either CLI availability or enough missing screen details before producing a confident spec.
-
-## Before Creating A Spec
-
-When starting from a requirements note, screen idea, meeting note, API note, or other Markdown input that is not yet `.vspec.md`, run:
-
-```bash
-markvspec diagnose input <markdown-file>
-```
-
-Read the JSON report yourself. Do not paste the raw report back to the user. Use it to summarize missing information, confirmation questions, warnings, and the next edits needed before or during authoring.
-
-The report uses the current `ai-input-diagnostics/v1` schema. Pay attention to:
-
-- `readinessLevel`
-- `readinessScore`
-- `missingInformation`
-- `questions`
-- `findings`
-- `axes`
-
-Treat these as readiness, missing information, confirmation questions, warnings/errors, and evidence for whether the input is specific enough for AI-assisted screen specification work.
-
-Use `readinessLevel` to decide how far to proceed:
-
-- `ready`: proceed with authoring, while still carrying any minor findings into the edit plan.
-- `needs-clarification`: proceed only when the missing points are not blocking the screen structure; otherwise ask targeted questions first. If drafting is useful, keep unresolved items in `## Open Questions`.
-- `high-risk`: do not produce a confident final spec. Ask targeted confirmation questions first, or create only an explicitly marked draft with unresolved items in `## Open Questions`.
-
-If substantial screen states, layout structure, actions, API behavior, validation rules, permissions, errors, or partial update targets are missing, do not silently fill gaps as facts.
-
-When the user already provides a `.vspec.md` file to edit, do not run `diagnose input` by default. Use `diagnose input` only when you are also converting or reinterpreting a separate requirements note, screen idea, meeting note, API note, or other non-`.vspec.md` source.
-
-## Creating Or Editing `.vspec.md`
-
-Follow the project DSL conventions. Prefer these section names when applicable:
-
-- `## States`
-- `## Layout`
-- `## Elements`
-- `## Events`
-- `## Actions`
-- `## Rules`
-- `## Preview Scenarios`
-- `## Notes`
-- `## Open Questions`
-
-Use stable semantic IDs:
-
-- `SCR-*` for screens
-- `L-*` for layout groups
-- `E-*` for elements
-- `A-*` for actions
-- `R-*` for rules
-- `V-*` for validation contracts
-- `PRT-*` for partial documents
-
-When editing an existing `.vspec.md`, preserve the local authoring style unless it conflicts with the DSL:
-
-- Keep the existing heading levels, section order, ID naming style, and bullet shape.
-- Keep existing Layout structure such as `### L-*` groups and `#### Items` subsections.
-- Add or change only the screen parts required by the request.
-- Prefer extending existing States, Layout, Elements, Actions, Rules, Notes, and Open Questions sections over creating duplicate sections.
-
-When creating a new `.vspec.md`, choose the output path in this order:
-
-1. Use the path explicitly requested by the user.
-2. If the user names a target directory or existing project convention, follow it.
-3. If converting a nearby requirements file and no convention is visible, place the new `.vspec.md` next to that source file.
-4. If the repository has an obvious examples or specs directory and the task is an example/spec addition, follow that local convention.
-5. If none of the above is safe, ask before creating the file.
-
-Element guidance:
-
-- Use `Heading` with `level: 1..6`; do not invent `H1` through `H6` element types.
-- Use `Paragraph` for prose.
-- Use `Text` for short labels, values, and compact text.
-- Use `variant` for priority: `primary`, `secondary`, `tertiary`.
-- Use `tone` for semantic intent: `neutral`, `info`, `success`, `warning`, `danger`.
-- Avoid low-level styling properties such as `size`, raw colors, CSS classes, `width`, or `height`.
-
-Action guidance:
-
-- Do not write a `Triggered` block. Connect user-triggered actions from Elements with `action: A-*`; use `action event:` for non-default events such as `change`, `blur`, `submit`, or `close`.
-- Use `## Events` for lifecycle triggers such as `page.load`.
-- Start an Action with `From` and one or more `Process <marker>: <name>` steps.
-- Put result branches directly under the Process as `case: <name>`.
-- Put `Effects` under a `case:` branch, or omit `case:`/`Effects` only for a deterministic immediate Process such as a direct `navigate:`.
-- Put `stop` or `continue` directly under the `case:` branch, after `Effects`.
-- Do not write Action-level `Effects`, Action-level `Cases`, legacy `cases:` blocks, `update:`, or `HttpRequest` process types.
-- Use `request:` with `method`, `path`, and `params` for HTTP contracts. Use `server:`, `sync:`, or `receive:` when those better describe the step.
-
-For server interactions, partial updates, Preview Scenarios, and complete examples, read `references/dsl-authoring-reference.md` and the closest file under `references/examples/` before drafting. Keep these patterns semantic: use `request:`, process-local `case:`, and `display:` effects instead of raw `hx-*` attributes or legacy update syntax.
-
-## After Editing A Spec
-
-After creating or editing `.vspec.md`, validate it:
+Run strict validation on the edited documents and affected hosts. Quote globs
+so the CLI receives a single argument.
 
 ```bash
-markvspec validate <file-or-glob> --fail-on-warnings
+markvspec validate "screens/**/*.vspec.md" --fail-on-warnings
 ```
 
-Use `--fail-on-warnings` for AI-agent work so warnings are treated as failures. Fix diagnostics when they reflect actual DSL, reference, or authoring issues. If a warning is intentionally left unresolved, explain why and keep the remaining risk visible.
+Correct syntax, duplicate IDs, unsupported properties and broken references
+when the intended correction is clear. Re-run validation and report remaining
+warnings, including their effect on readers.
 
-Classify validation results before fixing:
+For multiple screens, review navigation and cross-document diagnostics too.
 
-- Fix syntax, schema, duplicate ID, broken reference, invalid section structure, and unsupported DSL diagnostics directly when the intended correction is clear.
-- For diagnostics caused by missing product information, do not invent facts; ask a targeted question or record the uncertainty in `## Open Questions`.
-- For intentional warnings that remain, report the warning, the reason it remains, and the user-visible risk.
-- Re-run validation after fixes when the CLI is available.
+```bash
+markvspec export project-summary screens --out review --fail-on-warnings
+```
 
-For a lighter manual check, `markvspec validate <file-or-glob>` is available, but the standard AI-agent workflow should use `--fail-on-warnings`.
+A directory, quoted glob or project index selects the review scope. Read
+`review/project-summary.md`, especially Transitions and Diagnostics. The
+per-screen counts cover only each screen's own source. A zero count can
+coexist with a missing partial state or a project navigation issue.
 
-## Reporting Back
+For visible changes, check actual State Views in VS Code or an HTML export.
+Inspect PDF when print output matters. Verify one intended result at a time,
+including loading and failure states, and compare the tables with the wireframe.
 
-Summarize:
+```bash
+markvspec export html screens/profile.vspec.md --out review
+markvspec export pdf screens/profile.vspec.md --out review
+```
 
-- what spec files changed;
-- what gaps or confirmation questions came from `diagnose input`, if used;
-- what `validate` command ran;
-- whether validation passed, failed, or passed with intentionally accepted warnings.
+Report changed files, unresolved decisions, commands and results, and which
+views or artifacts you inspected. Distinguish strict validation failures from
+a successful export that still contains diagnostics.

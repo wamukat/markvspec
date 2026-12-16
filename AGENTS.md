@@ -8,7 +8,7 @@ remaining structured enough for parsing, validation, live preview, and AI edits.
 
 ## Current Product Direction
 
-- Screen-first: one `.vspec.md` file describes one screen.
+- Screen-first: each screen has its own `.vspec.md`. Reusable templates and partials have separate files.
 - Componentization is an implementation concern, not part of the primary authoring model.
 - Live Preview is essential because the DSL is readable Markdown, not a WireMD-style visual notation.
 - The first implementation target is a VS Code extension with live preview.
@@ -20,10 +20,10 @@ remaining structured enough for parsing, validation, live preview, and AI edits.
 - `README.ja.md`: Japanese project overview and quick start.
 - `docs/en/`: English documentation set.
 - `docs/ja/`: Japanese documentation set with the same file structure as `docs/en/`.
-- `docs/en/design-spec.md` / `docs/ja/design-spec.md`: product-level design specification.
-- `docs/en/dsl.md` / `docs/ja/dsl.md`: MVP DSL rules.
+- `docs/en/maintainers/design-spec.md` / `docs/ja/maintainers/design-spec.md`: product-level design specification.
+- `docs/en/reference/index.md` / `docs/ja/reference/index.md`: DSL and CLI reference.
 - `docs/en/maintainers/markvspec-concept.md` / `docs/ja/maintainers/markvspec-concept.md`: concept and positioning.
-- `examples/01-basics/login-basic.vspec.md`: current basic example screen.
+- `examples/04-real-world-screens/login-basic.vspec.md`: login with validation and response handling.
 
 ## DSL Principles
 
@@ -33,80 +33,117 @@ remaining structured enough for parsing, validation, live preview, and AI edits.
 - Markdown tables are not canonical source.
 - JSON is an internal/export representation, not an authoring format.
 
-## ID Model
-
-- `SCR-*`: screen
-- `L-*`: layout group
-- `E-*`: element
-- `A-*`: action
-- `R-*`: rule
-
 ## Authoring Model
 
-Recognized sections:
+For screen edits use `skills/markvspec-authoring/SKILL.md`. Check section order
+in `docs/en/reference/sections.md` or `docs/ja/reference/sections.md`.
+Use `## Business Rules` for business decisions. Notes and open questions are prose.
 
-- `## States`
-- `## Layout`
-- `## Elements`
-- `## Actions`
-- `## Rules`
-- `## Notes`
-- `## Open Questions`
+Keep IDs stable across edits. Use `SCR-*` for screens, `TPL-*` for templates,
+`PRT-*` for partials, `L-*` for layouts, `E-*` for elements, `A-*` for actions,
+`V-*` for validation contracts and `R-*` for business rules.
 
-Important syntax:
+Use separate states for mutually exclusive outcomes. Write the state name alone
+in a visibility condition when the preview must enforce it. Check the parent
+layout path and any unevaluated conditions before interpreting a wireframe.
+
+The following screen separates request dispatch from response handling.
+The rule owns the message and the response case selects its target.
 
 ```markdown
-### L-EmailField Email Field
+---
+id: SCR-SEARCH
+type: screen
+title: Search
+locale: en
+---
 
-- row
-- gap: sm
+# SCR-SEARCH Search
+
+## States
+
+- idle*
+- searching
+- loaded
+
+## Layout: desktop
+
+### L-Page Search page
+
+- stack
 
 #### Items
 
-- "Email": E-EmailInput
+- "Query": E-Query
+- E-Search
+- E-Result
+
+## Elements
+
+### E-Query Input
+
+- label: Query
+
+### E-Search Button
+
+- label: Search
+- disabled when: searching
+- action: A-Search
+
+### E-Result Text
+
+- value: Results
+- visible when: loaded
+
+## Actions
+
+### A-Search Search
+
+#### From
+- idle
+- loaded
+
+#### P1: Process Send query
+- request:
+  - method: GET
+  - path: /search
+  - params:
+    - q: E-Query.value
+- case: sent
+  - state: searching
+
+### A-Receive Show result
+
+#### From
+- searching
+
+#### P1: Process Read response
+- receive:
+  - response: A-Search.P1.response
+- case: success
+  - response: 200 results
+  - state: loaded
+- case: business-rule-violation
+  - response: 400 invalid query
+  - business rule: R-AllowedQuery
+  - state: idle
+  - display:
+    - target: E-Query.error
+    - message: R-AllowedQuery.messages
+
+## Business Rules
+
+### R1:R-AllowedQuery Allowed search terms
+
+- description: The query must contain at least one permitted search term.
+- messages:
+  - Enter an allowed search term.
 ```
 
-```markdown
-### E-SignInButton Button
-
-- label: Sign in
-- variant: primary
-- action: A-SubmitLogin
-```
-
-```markdown
-### A-SubmitLogin Submit login
-
-- From
-  - idle
-- Process P1: Send login request
-  - request:
-    - POST /login
-    - params:
-      - email: E-EmailInput.value
-      - password: E-PasswordInput.value
-  - case: sent
-    - state: wait-auth
-
-### A-HandleLoginResponse Handle login response
-
-- From
-  - wait-auth
-- Process P1: Apply login response
-  - receive:
-    - response: A-SubmitLogin.P1.response
-  - case: success
-    - from: wait-auth
-    - response: 2xx authenticated user
-    - navigate: SCR-DASHBOARD
-  - case: failure
-    - from: wait-auth
-    - response: 401 invalid credentials
-    - state: auth-error
-    - display:
-      - target: L-MessageArea
-      - content: Authentication error message
-```
+Validate changed specs with `markvspec validate <file-or-glob> --fail-on-warnings`.
+For changes across files, check the defining file and line in the Diagnostics
+section of `markvspec export project-summary <directory> --out <report-dir>`.
+Check template and partial references in the composed screen as well.
 
 ## Element Policy
 
@@ -122,11 +159,12 @@ Important syntax:
 The user's product uses Thymeleaf and plans to support htmx partial updates.
 MarkVSpec actions should model this with:
 
-- `Process Pn:` / `request:` for method, path, and request parameters.
-- `case:` / `display` for result-specific partial updates.
-- `target` and `content` under `display` for semantic update details.
-- Use `mode: replace` for partial update replacement semantics.
-  it is not an instruction to write raw `hx-*` attributes into the design doc.
+- Put `request:` under `#### P1: Process ...` with `method`, `path` and optional `params`.
+- Put effects directly in the applicable `case:`. Use `display:` with a `target`
+  and a payload such as `message: V-Form.messages`, `element: E-Banner` or
+  `partial: PRT-Summary`. Describe replacement through the target and payload.
+- For embedded partials map parent states to partial states on the host Layout.
+  See `examples/05-reuse/profile-page-with-template.vspec.md`.
 
 Keep MarkVSpec semantic. Do not turn it into htmx attribute syntax.
 
@@ -139,7 +177,7 @@ Initial implementation should be:
 
 MVP user story:
 
-Open `examples/01-basics/login-basic.vspec.md` in VS Code and run `MarkVSpec: Open Preview`.
+Open `examples/04-real-world-screens/login-basic.vspec.md` in VS Code and run `MarkVSpec: Open Preview`.
 The webview should show a low-fidelity wireframe and update as the document changes.
 
 ## Agent Roles

@@ -1,433 +1,265 @@
 # MarkVSpec DSL Authoring Reference
 
-Use this reference when writing or editing `.vspec.md` without the full project docs in context. It is not the complete DSL specification; it is the canonical authoring subset an AI agent needs for ordinary screen specs.
+Use this subset with the complete files in [examples](examples/). The snippets
+below show sections or fragments. Keep the surrounding definitions when
+adapting them.
 
-## Quick Index
+## Document structure
 
-- File skeleton and sections
-- IDs and headings
-- Layout and elements
-- Forms and validation
-- Actions and events
-- Display effects and partial updates
-- Preview scenarios
-- Complete example files
-- Legacy forms to avoid
+Start with [hello-world.vspec.md](examples/hello-world.vspec.md). YAML front
+matter supplies `id`, `type` and `title`, plus optional document metadata such
+as `route` and `locale`. Follow it with a matching heading, e.g.
+`# SCR-LOGIN Login`. Use `SCR-*` for a screen, `TPL-*` for a template and
+`PRT-*` for a partial. A `.vspec.project.md` index lists documents separately.
 
-## File Skeleton
+Use the following section order, omitting sections that do not apply.
 
-One `.vspec.md` file describes one screen, template, or partial.
+1. `## States`
+2. `## Layout: desktop` or `## Slot: main`, then `## Slots` for slot declarations
+3. `## Elements`, `## Form Groups`, `## Events`, `## Actions`
+4. `## View Context`, `## View Context Samples`, `## Preview Scenarios`
+5. `## Field Validations`, `## Cross-field Validations`, `## Validations`,
+   `## Business Rules`, `## Error Codes`
+6. `## History Fields`, `## History`
 
-```markdown
----
-id: SCR-LOGIN
-type: screen
-title: Login
-route: /login
-default-state: idle
-locale: en
----
+Keep unresolved decisions in prose under `## Open Questions`. Use stable IDs
+in references. An optional prefix such as `L2:` in `### L2:L-Form Request form`
+is a marker. Refer to the group as `L-Form`.
 
-# SCR-LOGIN Login
+## States, layout and elements
 
-## States
-
-- idle*
-- auth-error
-
-## Layout: desktop
-
-### L1:L-Page Login page
-
-- stack
-- gap: md
-
-#### Items
-
-- E-Title
-- L-LoginForm
-- L-MessageArea
-
-## Elements
-
-...
-
-## Actions
-
-...
-
-## Preview Scenarios
-
-...
-```
-
-Use YAML Front Matter only for document-level metadata. Do not put per-element settings, CSS, htmx attributes, or low-level layout dimensions in Front Matter.
-
-## IDs And Headings
-
-Use stable semantic IDs in headings and references:
-
-- `SCR-*` for screens
-- `TPL-*` for templates
-- `PRT-*` for partial documents
-- `L-*` for layout groups
-- `E-*` for elements
-- `A-*` for actions
-- `R-*` for business rules
-- `V-*` for validation contracts
-
-Markers are optional visual labels before IDs. References always use IDs, not markers.
-
-```markdown
-### L1:L-MessageArea Message area
-### 1:E-Title Heading
-### A1:A-SubmitLogin Submit login
-```
-
-## Sections
-
-Prefer these sections when applicable:
-
-- `## States`
-- `## View Context`
-- `## Layout: <viewport>`
-- `## Elements`
-- `## Form Groups`
-- `## Events`
-- `## Actions`
-- `## Rules`
-- `## Preview Scenarios`
-- `## Error Codes`
-- `## Notes`
-- `## Open Questions`
-
-Do not use Markdown tables as canonical source. Use headings and nested bullets.
-
-## Layout And Elements
-
-Layouts group elements and other layouts.
+Declare states as bullets and mark one initial state, e.g. `- idle*`.
+Use different states for mutually exclusive results such as a barcode,
+confirmation or failure. Set the corresponding `state:` in each action case
+and put a matching `visible when:` on each result group or element. Check
+each wireframe for exactly the intended result. A case description or sample
+value alone cannot switch the active state.
 
 ```markdown
 ## Layout: desktop
 
-### L1:L-LoginForm Login form
+### L-Form Request form
 
 - stack
-- gap: sm
-- disabled when: authenticating
+- description: Collect a contact address before sending the request.
+- visible when: idle
 
 #### Items
 
 - "Email": E-EmailInput
-- "Password": E-PasswordInput
-- E-SignInButton
-```
+- E-SubmitButton
 
-Use semantic element types and properties. Avoid raw colors, CSS classes, `width`, `height`, and implementation attributes.
-
-```markdown
 ## Elements
 
-### 1:E-Title Heading
-
-- level: 1
-- label: Welcome back
-
-### 2:E-EmailInput Input
-
-- label: Email
-- type: email
-- placeholder: you@example.com
-
-### 3:E-PasswordInput Input
-
-- label: Password
-- type: password
-
-### 4:E-SignInButton Button
-
-- label: Sign in
-- variant: primary
-- action: A-SubmitLogin
-
-### 5:E-AuthErrorBanner Banner
-
-- tone: danger
-- text: Invalid email or password.
-```
-
-Element guidance:
-
-- Use `Heading` with `level: 1..6`; do not use `H1` through `H6`.
-- Use `Paragraph` for block prose.
-- Use `Text` for compact labels, values, or short inline text.
-- Use `variant` for priority: `primary`, `secondary`, `tertiary`.
-- Use `tone` for semantic intent: `neutral`, `info`, `success`, `warning`, `danger`.
-- Use `visible when`, `disabled when`, and similar semantic conditions instead of framework attributes.
-
-## Forms And Validation
-
-Use `## Form Groups` when an action validates a group of fields.
-
-```markdown
-## Form Groups
-
-### F-Login Login form
-
-- marker: F1
-- fields: E-EmailInput, E-PasswordInput
-
-## Rules
-
-### V-LoginForm Login form validation
-
-- applies to: F-Login
-- check: E-EmailInput.value is present and E-PasswordInput.value is present
-- message: Email and password are required.
-```
-
-Display validation output through `display.message`:
-
-```markdown
-- display:
-  - target: E-EmailInput.error
-  - message: V-LoginForm.messages
-```
-
-## Actions And Events
-
-Actions are triggered by element properties or lifecycle events. Do not put a `Triggered` block inside an Action.
-
-User operations:
-
-```markdown
-### E-SignInButton Button
-
-- label: Sign in
-- variant: primary
-- action: A-SubmitLogin
-```
-
-Non-default element events:
-
-```markdown
 ### E-EmailInput Input
 
 - label: Email
-- action: A-ValidateEmail
-- action event: blur
+- type: email
+- description: Receives the confirmation link.
+
+### E-SubmitButton Button
+
+- label: Submit
+- variant: primary
+- action: A-SubmitRequest
 ```
 
-Lifecycle events:
+Use `Heading` with `level: 1..6`, `Paragraph` for prose and `Text` for compact
+values. Use `variant` for priority and `tone` for semantic intent. Put design
+rationale in `description:` on the layout or element, separate from visible
+labels and text. Check Layouts and Element Summary in State Views. Show
+repeated content in VS Code when reviewing a later state's unchanged rows.
 
-```markdown
-## Events
+A shared `visible when` or `hidden when` belongs on the common parent. The
+input and display tables list conditional ancestors by marker or ID under
+Layouts, separately from the child's own conditions. Follow those references
+in the same viewport and state. Keep field enablement separate.
 
-- page.load: A-LoadInitialData
-```
+Use declared state names or supported expressions such as `${view.open}`.
+Repeated conditions with the same key are alternatives. Hiding takes precedence.
+The **[not evaluated in preview]** note applies to the entire condition.
+For example, `failed AND the pass has expired` does not test even the first
+word. An unevaluated visibility condition permits display and an unevaluated
+hiding condition has no effect. Write `visible when: failed` and explain the
+policy in prose or a business rule. Preview cannot verify permissions.
 
-Canonical Action shape:
+## Actions and results
+
+Connect an element with `action: A-SubmitRequest`. Use `action event: blur`
+for a blur trigger, or `- page.load: A-Load` under `## Events` for initial load.
+See [basic-form.vspec.md](examples/basic-form.vspec.md) and
+[action-request.vspec.md](examples/action-request.vspec.md).
 
 ```markdown
 ## Actions
 
-### A1:A-SubmitLogin Submit login
+### A1:A-SubmitRequest Submit request
 
-- From
-  - idle
-- Process P1: Check login form
-  - receive:
-    - validation: V-LoginForm.result
-  - case: invalid
-    - Effects
-      - display:
-        - target: E-EmailInput.error
-        - message: V-LoginForm.messages
-    - stop
-  - case: valid
-    - continue
-- Process P2: Submit login request
-  - request:
-    - method: POST
-    - path: /login
-    - params:
-      - email: E-EmailInput.value
-      - password: E-PasswordInput.value
-  - result:
-    - login request result
-  - case: success
-    - response: 2xx authenticated user
-    - Effects
-      - navigate: SCR-DASHBOARD
-    - stop
-  - case: failure
-    - response: 401 invalid credentials
-    - Effects
-      - state: auth-error
-      - display:
-        - target: L-MessageArea
-        - element: E-AuthErrorBanner
-    - stop
+#### From
+- idle
+- submit-error
+
+#### P1: Process Check request form
+- receive:
+  - validation: V-RequestForm.result
+- case: invalid
+  - display:
+    - target: E-EmailInput.error
+    - message: V-RequestForm.messages
+  - stop
+- case: valid
+  - continue
+
+#### P2: Process Submit request
+- request:
+  - method: POST
+  - path: /request-access
+  - params:
+    - email: E-EmailInput.value
+- case: sent
+  - state: submitting
+  - stop
+- case: send-failed
+  - state: submit-error
+  - display:
+    - target: L-MessageArea
+    - element: E-SubmitErrorBanner
+  - stop
 ```
 
-Rules for Actions:
+Use fourth-level headings for source states and each numbered process.
+Place `case:` at the process bullet level. Nest `response:`, `state:`,
+`navigate:`, `display:`, `stop` and `continue` directly under the case as
+needed. A deterministic step can contain `- navigate: SCR-SETTINGS` directly.
+Avoid list-based process declarations, `Triggered` and `Effects` wrappers.
 
-- Use `- From` for allowed source states.
-- Use `- Process <marker>: <name>` for each meaningful step.
-- Use at most one execution detail per Process, such as `request:`, `server:`, `sync:`, or `receive:`.
-- Put result branches directly under the Process as `case: <name>`.
-- Put `Effects` under a `case:` branch.
-- Put `stop` or `continue` directly under the case branch after `Effects`.
-- For immediate deterministic effects, a Process may omit `case:` and `Effects`.
+Use `request:` for HTTP, `server:` for a service call, `sync:` for synchronous
+work and `receive:` for an existing result. For asynchronous submission, a
+second action from `submitting` receives `response: A-SubmitRequest.P2.response`
+under `receive:`. Separate failure to send from a rejected response.
 
-Immediate deterministic Process example:
+### Validation, business rules and error codes
+
+- Use `V-*` for checks on a field or group. Define a group with `### F-Request Request form`
+  and `fields:` under `## Form Groups`. Reference the contract's `.result` and
+  `.messages` in the action.
+- Declare a rule such as `### R1:R-UniqueEmail Unique email` under
+  `## Business Rules`. Give a referenced rule a marker such as `R1`, a policy
+  description and a `messages:` list. The action owns the response classification,
+  next state, destination and error location.
+- Define `ERR-*` under `## Error Codes`. Keep its `business rule`, `target`,
+  `message` and `display` style consistent with the action and rule. The row
+  does not inherit text or location automatically.
+
+Use the exact case name `business-rule-violation` in the response process.
+For instance, distinguish a duplicate address from other request failures.
 
 ```markdown
-- Process P1: Open password reset
-  - navigate: SCR-PASSWORD-RESET
+- case: business-rule-violation
+  - response: 409 duplicate email
+  - business rule: R-UniqueEmail
+  - error code: ERR-DUPLICATE
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-UniqueEmail.messages
 ```
 
-## Display Effects And Partial Updates
+### Targeted updates
 
-Use `display:` for visible changes, including htmx-style partial replacement. Keep the spec semantic; do not write raw `hx-*` attributes.
+Use one payload under `display:` with an existing `target:`.
 
-`display.target` points to the existing `L-*` or `E-*` receiving the visible result. `E-*.error` is allowed for input field errors.
+- `element:` shows an existing `E-*` or `L-*`. A Dialog or Toast can omit the target.
+- `message:` takes a `V-*.messages` or `R-*.messages` reference. Free text
+  here causes a warning. Put standalone copy on a defined element and use
+  `element:`. Use `E-EmailInput.error` for that field's error.
+- `partial:` shows a referenced `PRT-*` in a matching layout host.
 
-Use exactly one payload key per display effect:
+Describe the visible replacement. Omit `mode:` and `content:` inside
+`display:`. Keep raw HTML, `hx-*` and CSS selectors out of the specification.
 
-- `element`: one existing `E-*` element or `L-*` layout to show
-- `message`: validation or business-rule messages such as `V-*.messages` or `R-*.messages`
-- `partial`: referenced `PRT-*` partial content shown in an existing host
+## Template, Slot and Partial
 
-Examples:
+For a shared shell, define `- slot: main` in a template's layout items and
+declare `### main Main` under `## Slots`. In the screen's front matter use
+`template:` with nested `id: TPL-SHELL` and `src: ./shell.vspec.md`.
+Place screen layouts in `## Slot: main`, or `## Slot: main: desktop` for a
+viewport-specific version. Avoid ID collisions between the screen and template.
+State Views combine visible shell and slot layouts, inputs and display content.
+Basic Info and History describe the screen alone.
 
-```markdown
-- display:
-  - target: L-MessageArea
-  - element: E-AuthErrorBanner
-```
-
-```markdown
-- display:
-  - target: E-EmailInput.error
-  - message: V-LoginForm.messages
-```
-
-```markdown
-- display:
-  - target: L-ProfileSummaryHost
-  - partial: PRT-ProfileSummary
-```
-
-Dialog and Toast elements may omit `target`:
-
-```markdown
-- display:
-  - element: E-SavedToast
-```
-
-For partial documents, map the partial ID to a source path in Front Matter and display it semantically.
+For a separately specified region, keep
+[partial-update.vspec.md](examples/partial-update.vspec.md) beside
+[summary.partial.vspec.md](examples/summary.partial.vspec.md). Declare the
+relative path in the host document's YAML front matter.
 
 ```yaml
 references:
   partials:
-    PRT-ProfileSummary: ./profile-summary.partial.vspec.md
+    PRT-SUMMARY: ./summary.partial.vspec.md
 ```
+
+Use the same ID in the layout host. Each mapping goes from a screen state
+on the left to a declared partial state on the right.
 
 ```markdown
-- display:
-  - target: L-ProfileSummaryHost
-  - partial: PRT-ProfileSummary
+### L2:L-ResultArea Result area
+
+- stack
+- partial:
+  - id: PRT-SUMMARY
+  - states:
+    - idle: empty
+    - loading: refreshing
+    - loaded: ready
+    - load-error: failed
 ```
 
+The success case sets `state: loaded` and uses `display:` with nested
+`target: L-ResultArea` and `partial: PRT-SUMMARY`. Inspect the actual
+`ready` content inside that host and the `failed` content on error. A
+fallback preview can obscure a missing mapping. Check the child file too.
+
+## Preview Scenarios and routes
+
+```markdown
 ## Preview Scenarios
 
-Use `## Preview Scenarios` when baseline `## States` previews need explicit state, view context, route params, sample data, or action/process case combinations.
+### submit-error-after-send
 
-If a scenario heading matches a state name and omits `state:`, its samples apply to that normal state preview:
-
-```markdown
-## Preview Scenarios
-
-### loaded
-
-- samples:
-  - E-MemberName: Morgan Lee
-  - E-PlanName: Team Pro
-```
-
-If the heading is a distinct scenario name, include `state:` to create an additional preview variant:
-
-```markdown
-### auth-error-after-submit
-
-- state: auth-error
+- state: submit-error
 - cases:
-  - A-SubmitLogin.P2.failure
+  - A-SubmitRequest.P2.send-failed
 - samples:
-  - E-EmailInput: test@example.com
+  - E-EmailInput: morgan@example.com
 ```
 
-For table or list rows, put row samples under the element:
+A distinct scenario name with `state:` adds a variant. Use `cases:` here to
+select `ActionID.ProcessMarker.case-name`. Use `view:` for a View Context
+sample and `before:` for ordering. A heading matching a state name without
+`state:` supplies baseline data for that state and accepts only `samples:`
+and `route:`. For a list or table use `rows:` with nested `row:` entries
+under its sample ID, or `rows: []` for empty results.
 
-```markdown
-### loaded-with-rows
+Give each screen a unique root-relative route when known. For
+`route: /members/:memberId`, refer to `${route.memberId}` in the screen.
+A scenario's `- route:` block can supply `- memberId: M-100` and
+`- hash: details`. Other keys must match declared path parameters.
 
-- state: loaded
-- samples:
-  - E-SubscriptionTable:
-    - rows:
-      - row:
-        - product: Workspace
-        - seats: 8
-        - renewal: 2026-06-30
-```
+Prefer `navigate: SCR-*` for known screens. The project graph resolves a
+path beginning with a single `/` only when exactly one selected screen matches
+after removing the query and fragment from both sides. Case and trailing
+slashes matter. Thus `/profile?tab=info#top` can resolve
+to `/profile`. It does not expand `/members/42` to `/members/:memberId` or
+match absolute URLs to screens. Multiple matches generate a warning. Check
+the Transitions table for external or ambiguous paths and missing screen IDs.
+Compare the resolved Target with the original Navigate value.
 
-Use `before:` only when scenario ordering matters. Do not use `after:`.
+## Review commands
 
-## Complete Example Files
-
-Read these complete `.vspec.md` examples before drafting similar specs:
-
-- `references/examples/hello-world.vspec.md`: minimum screen shape.
-- `references/examples/basic-form.vspec.md`: basic form layout without action complexity.
-- `references/examples/action-request.vspec.md`: validation, HTTP request params, success/failure cases, and navigation.
-- `references/examples/partial-update.vspec.md`: semantic partial update with `display:` and `mode: replace` intent kept out of raw htmx attributes.
-
-These examples are intentionally small and should validate as complete MarkVSpec documents.
-
-## Legacy Forms To Avoid
-
-Do not write these forms in new specs:
-
-- `Triggered` blocks inside Actions
-- Action-level `Effects`
-- Action-level `Cases`
-- legacy `cases:` blocks
-- `update:`
-- `display.content`
-- `display.elements`
-- `HttpRequest` as a Process type
-- raw `hx-*` attributes
-- `prepare:` Process detail
-- `${data.*}` assignment from Action effects
-- Markdown tables as canonical source
-- `H1` through `H6` element types
-
-Canonical replacements:
-
-- Use Element `action: A-*`, `action event:`, or `## Events` for triggers.
-- Use `Process Pn: Name` plus `request:` / `server:` / `sync:` / `receive:`.
-- Use process-local `case:`.
-- Use `display:` for visible partial updates.
-- Use `state:`, `view:`, and `navigate:` for state/view/screen transitions.
-
-## Validation
-
-After editing a spec, run:
-
-```bash
-markvspec validate <file-or-glob> --fail-on-warnings
-```
-
-Fix syntax, schema, duplicate ID, broken reference, unsupported DSL, and invalid section diagnostics when the intended correction is clear. For missing product facts, ask a targeted question or record the gap in `## Open Questions`; do not invent facts.
+Use `diagnose input` on requirements and `validate` on authored specifications.
+Check the host and its dependencies. For a multi-screen review, also run
+`export project-summary` with a directory, quoted glob or project index.
+Check the report's Diagnostics section for composition and reference problems
+even when Screen diagnostics counts are zero. See the [skill workflow](../SKILL.md)
+for complete commands.
