@@ -61,12 +61,14 @@ import { createStateViewSpecTableRenderer } from "./state-view-spec-tables.js";
 import type { DocumentScope } from "./document-scope.js";
 import {
   embedPartialPreviews,
+  registerPartialPreviews
+} from "./partial-preview.js";
+import {
   enrichPartialReferenceInfo,
   loadPartialPreviewsForScreen,
-  registerPartialPreviews,
-  updateDocumentReferenceInfo
-} from "./partial-preview.js";
-import type { DocumentReferenceInfo } from "./partial-preview.js";
+  updateDocumentReferenceInfo,
+  type DocumentReferenceInfo
+} from "@markvspec/exporter";
 import {
   defaultExportHtmlBaseName,
   mermaidScriptWebviewUri,

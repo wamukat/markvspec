@@ -15,6 +15,7 @@ export type MarkVSpecDocumentViewport = "mobile" | "tablet" | "desktop" | string
 const desktopViewports = new Set(["desktop", "lg", "large", "wide"]);
 
 export interface RenderStaticDesignDocumentOptions {
+  renderPartial?: StaticStateViewRenderingSupport["renderPartial"];
   messages?: RendererMessages;
   documentResult?: MarkVSpecParseResult;
 }
@@ -181,7 +182,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
-    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, staticStateViewRenderingSupport) },
+    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial: options.renderPartial }) },
     { id: "action-details", label: messages.actionDetails, html: renderStaticActionDetailsSection(documentResult, messages) },
     { id: "form-groups", label: messages.formGroups, html: renderStaticFormGroupsSection(documentResult, messages) },
     { id: "validations", label: messages.validation, html: renderStaticValidationsSection(documentResult, messages) },

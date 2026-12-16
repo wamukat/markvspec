@@ -731,6 +731,7 @@ export interface MarkVSpecProjectTransitionGraph {
 }
 
 export interface MarkVSpecRenderOptions {
+  renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string) => string | undefined;
   state?: string;
   viewport?: string;
   modelValues?: Record<string, boolean | number | string>;

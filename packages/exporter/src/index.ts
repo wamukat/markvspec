@@ -5,6 +5,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import { pathToFileURL } from "node:url";
 import {
   composeMarkVSpecTemplate,
+  modelValuesForState,
+  renderMarkVSpecHtml,
+  type MarkVSpecRenderOptions,
   evaluateMarkVSpecDiagnostics,
   loadMarkVSpecProject,
   parseMarkVSpec,
@@ -23,6 +26,9 @@ import {
 } from "@markvspec/document-renderer";
 import type { MarkVSpecDiagnostic, MarkVSpecParseResult, MarkVSpecValidationGateOptions, RendererMessages, ResolvedRendererMessages } from "@markvspec/core";
 import type { MarkVSpecProjectScreen } from "@markvspec/core";
+
+import { loadPartialPreviewsForScreen, partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "./partial-loader.js";
+export * from "./partial-loader.js";
 
 const require = createRequire(import.meta.url);
 let cachedMermaidScript: string | undefined;
@@ -188,7 +194,13 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
       `<h1>${escapeHtml(title)}</h1>`,
       project.screens
         .map((screen) => screen.result
-          ? `<section class="mm-export-section"><h2>${escapeHtml(screen.result.screen.title ?? screen.result.screen.id ?? screen.index.id ?? resolvedMessages.messages.screen)}</h2>${renderStaticDesignDocumentHtml(screen.result, { messages: resolvedMessages.messages, documentResult: screen.sourceResult })}</section>`
+          ? `<section class="mm-export-section"><h2>${escapeHtml(screen.result.screen.title ?? screen.result.screen.id ?? screen.index.id ?? resolvedMessages.messages.screen)}</h2>${renderStaticDesignDocumentHtml(screen.result, {
+              messages: resolvedMessages.messages,
+              documentResult: screen.sourceResult,
+              renderPartial: screen.resolvedPath && screen.sourceResult
+                ? partialRenderer(loadPartials(screen.sourceResult, screen.resolvedPath), resolvedMessages.messages)
+                : undefined
+            })}</section>`
           : "")
         .join(""),
       renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale)
@@ -222,7 +234,11 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
   const title = result.screen.title ?? result.screen.id ?? basename(sourcePath);
   const content = [
     `<h1>${escapeHtml(title)}</h1>`,
-    renderStaticDesignDocumentHtml(result, { messages: resolvedMessages.messages, documentResult }),
+    renderStaticDesignDocumentHtml(result, {
+      messages: resolvedMessages.messages,
+      documentResult,
+      renderPartial: partialRenderer(loaded.partials, resolvedMessages.messages)
+    }),
     renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale)
   ].join("\n");
   return {
@@ -536,12 +552,54 @@ function markdownTableCell(value: string): string {
   return value.replace(/\\/gu, "\\\\").replace(/\|/gu, "\\|").replace(/\r?\n/gu, " ");
 }
 
-function loadScreenResultForFile(source: string, sourcePath: string): { result: MarkVSpecParseResult; documentResult: MarkVSpecParseResult } {
+function partialRenderer(
+  partials: ReadonlyMap<string, MarkVSpecParseResult>,
+  messages: RendererMessages,
+  stack: string[] = []
+): MarkVSpecRenderOptions["renderPartial"] {
+  return (reference, parentState, viewport) => {
+    const id = reference.id;
+    if (!id || stack.includes(id) || stack.length >= PARTIAL_PREVIEW_MAX_DEPTH) {
+      return undefined;
+    }
+    const partial = partials.get(id);
+    if (!partial) {
+      return undefined;
+    }
+    const state = partialStateForTarget({ stateByScreenState: new Map(Object.entries(reference.states)) }, partial, parentState);
+    const html = renderMarkVSpecHtml(partial, {
+      state,
+      viewport,
+      messages,
+      modelValues: modelValuesForState(partial, state),
+      includeStyles: false,
+      renderPartial: partialRenderer(partials, messages, [...stack, id])
+    });
+    return `<div class="mm-partial-preview" data-mm-partial-id="${escapeHtml(id)}">${html}</div>`;
+  };
+}
+
+function loadPartials(screen: MarkVSpecParseResult, sourcePath: string) {
+  return loadPartialPreviewsForScreen({
+    sourcePath,
+    result: screen,
+    referenceInfo: undefined,
+    workspaceRoot: undefined,
+    parseFile: (path) => {
+      const text = readTextFile(path);
+      return text === undefined ? undefined : parseMarkVSpec(text);
+    },
+    resolveRealPath: () => undefined
+  }).partials;
+}
+
+function loadScreenResultForFile(source: string, sourcePath: string) {
   const screen = parseMarkVSpec(source);
+  const partials = loadPartials(screen, sourcePath);
   const templateRef = screen.screen.template;
   const templateSrc = screen.screen.templateSrc;
   if (!templateRef && !templateSrc) {
-    return { result: screen, documentResult: screen };
+    return { result: screen, documentResult: screen, partials };
   }
 
   const templateReference = resolveTemplatePath(sourcePath, templateRef, templateSrc);
@@ -550,7 +608,7 @@ function loadScreenResultForFile(source: string, sourcePath: string): { result: 
       severity: "error",
       message: `Template reference ${templateRef ?? templateSrc} could not be resolved for ${basename(sourcePath)}.`
     });
-    return { result: screen, documentResult: screen };
+    return { result: screen, documentResult: screen, partials };
   }
 
   const templateSource = readTextFile(templateReference.path);
@@ -559,7 +617,7 @@ function loadScreenResultForFile(source: string, sourcePath: string): { result: 
       severity: "error",
       message: `Template file ${templateReference.path} could not be read.`
     });
-    return { result: screen, documentResult: screen };
+    return { result: screen, documentResult: screen, partials };
   }
 
   const template = parseMarkVSpec(templateSource);
@@ -569,17 +627,17 @@ function loadScreenResultForFile(source: string, sourcePath: string): { result: 
       severity: "error",
       message: `Template reference ${templateReference.expectedId} points to file with template ID ${template.screen.id ?? "missing"}.`
     });
-    return { result: screen, documentResult: screen };
+    return { result: screen, documentResult: screen, partials };
   }
   if (template.screen.type !== "template") {
     screen.diagnostics.push({
       severity: "error",
       message: `Template reference ${templateRef} points to a ${template.screen.type} document.`
     });
-    return { result: screen, documentResult: screen };
+    return { result: screen, documentResult: screen, partials };
   }
 
-  return { result: composeMarkVSpecTemplate(template, screen), documentResult: screen };
+  return { result: composeMarkVSpecTemplate(template, screen), documentResult: screen, partials };
 }
 
 function resolveMarkVSpecFileInputs(patterns: readonly string[]): { files: string[]; diagnostics: Array<{ sourcePath: string; diagnostic: MarkVSpecDiagnostic }> } {
@@ -797,6 +855,7 @@ function standaloneHtml(
       .wireframe-section::-webkit-scrollbar { height: 10px; width: 10px; }
       .wireframe-section::-webkit-scrollbar-track { background: #f3f4f6; }
       .wireframe-section::-webkit-scrollbar-thumb { background: #9ca3af; border: 2px solid #f3f4f6; border-radius: 999px; }
+      .mm-partial-preview { min-width: 0; max-width: 100%; --markvspec-viewport-width: 100%; --markvspec-print-scale: 1; }
       .wireframe-section .mm-wireframe { background: #fff; max-width: none; padding: 0; position: relative; }
       ${baseWireframeViewportCss({ spaced: true })}
       .mm-inline-token { color: #0f766e; font-family: inherit; font-weight: 650; padding: 0 1px; }
