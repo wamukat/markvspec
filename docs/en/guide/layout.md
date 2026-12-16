@@ -39,6 +39,20 @@ This example defines a login form as one layout group and fixes the order of the
 - Describe responsive behavior as layout intent, such as `mobile` or `desktop`, instead of CSS breakpoints.
 - Do not place the same element in multiple groups. If it appears only in certain states, describe the state condition.
 
+## Reading visibility conditions by placement
+
+In State Views, the Condition column of Input Form Spec and Display Content Spec
+lists ancestor groups under **Layouts** alongside the element's own conditions.
+For example, `A (L-Form) → L-Name` means both the outer `L-Form` and the inner
+`L-Name` constrain visibility. Look up each marker or ID in the Layouts table
+of the same view for the full `visible when` and `hidden when` conditions.
+Intermediate groups without visibility conditions are omitted.
+
+If an element appears in several places, each distinct combination of ancestor
+conditions for visible placements in the current viewport and state has its own
+line. **always** under Layouts means that placement has no ancestor visibility
+conditions. Check the element itself for conditions that enable input.
+
 ## P-* Presentation Panels
 
 `P-*` is a presentation panel. Use it when the group is not a meaningful UI

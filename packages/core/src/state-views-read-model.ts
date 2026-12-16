@@ -8,6 +8,7 @@ import type { DisplayContentSpecRow } from "./display-content-spec.js";
 import { activeControlledPanelReferences, controlledPanelReferences, isFormControlElement } from "./element-domain.js";
 import {
   layoutConditionValues,
+  layoutDisplaySettings,
   layoutHasVisibilityConditions
 } from "./layout-domain.js";
 import { resolveLayoutGroupsForViewport } from "./layout-resolution.js";
@@ -27,7 +28,11 @@ export interface FocusScope {
   actionIds: Set<string>;
 }
 
+type VisibilityPath = Array<{ id: string; marker?: string }>;
+
 export interface RenderedIds {
+  /** Distinct visible placements. An empty path means no conditional layout applies. */
+  visibilityPaths?: Map<string, VisibilityPath[]>;
   layoutIds: Set<string>;
   elementIds: Set<string>;
 }
@@ -744,7 +749,7 @@ function stateScreenCurrentKey(
   id: string
 ): string {
   const signature = kind === "element"
-    ? elementDefinitionSignature(result, id) ?? ""
+    ? JSON.stringify([elementDefinitionSignature(result, id), model.renderedIds.visibilityPaths?.get(id)])
     : kind === "layout"
       ? stateViewLayoutSignature(result, id, model.viewport) ?? ""
       : actionDefinitionSignature(result, id) ?? "";
@@ -992,6 +997,7 @@ function stateScreenRenderedIdsFromReadModel(
   routeValues: Record<string, string> = {}
 ): RenderedIds {
   const elementIds = new Set<string>();
+  const visibilityPaths = new Map<string, VisibilityPath[]>();
   const layoutIds = new Set<string>();
   const stateNames = new Set(result.states.map((state) => state.name));
   const options = { modelValues, viewValues, routeValues };
@@ -1002,18 +1008,23 @@ function stateScreenRenderedIdsFromReadModel(
   const elementById = new Map(result.elements.map((element) => [element.id, element]));
   const slotContentsByName = stateScreenSlotContentsByName(result.slotContents);
 
-  const visitElement = (elementId: string) => {
+  const visitElement = (elementId: string, path: VisibilityPath = []) => {
     const element = elementById.get(elementId);
     if (!element || !isStateScreenElementVisible(element, stateName, stateNames, options)) {
       return;
     }
     if (element.id.startsWith("E-")) {
       elementIds.add(element.id);
+      const paths = visibilityPaths.get(element.id) ?? [];
+      if (!paths.some((other) => other.length === path.length && other.every((ref, index) => ref.id === path[index]?.id))) {
+        paths.push(path);
+        visibilityPaths.set(element.id, paths);
+      }
     }
     for (const panelId of stateScreenControlledPanelIdsForElement(element, stateName, stateNames, options)) {
       const panelLayout = layoutById.get(panelId);
       if (panelLayout) {
-        visitLayout(panelLayout, layoutById, activeViewport ?? "", new Set());
+        visitLayout(panelLayout, layoutById, activeViewport ?? "", new Set(), path);
       }
     }
   };
@@ -1022,7 +1033,8 @@ function stateScreenRenderedIdsFromReadModel(
     group: ParsedLayout,
     currentLayoutById: Map<string, ParsedLayout>,
     currentViewport: string,
-    visited: Set<string>
+    visited: Set<string>,
+    ancestors: VisibilityPath = []
   ) => {
     if (!isStateScreenLayoutVisible(group, stateName, stateNames, options)) {
       return;
@@ -1037,16 +1049,19 @@ function stateScreenRenderedIdsFromReadModel(
       layoutIds.add(group.id);
     }
 
+    const path = group.id.startsWith("L-") && layoutHasVisibilityConditions(group)
+      ? [...ancestors, { id: group.id, marker: layoutDisplaySettings(group).marker }]
+      : ancestors;
     for (const item of group.items) {
       if (item.type === "contains") {
         const childLayout = currentLayoutById.get(item.targetId);
         if (childLayout) {
-          visitLayout(childLayout, currentLayoutById, currentViewport, nextVisited);
+          visitLayout(childLayout, currentLayoutById, currentViewport, nextVisited, path);
         } else {
-          visitElement(item.targetId);
+          visitElement(item.targetId, path);
         }
       } else if (item.type === "field") {
-        visitElement(item.elementId);
+        visitElement(item.elementId, path);
       } else if (item.type === "slot") {
         const slotContent = resolveStateScreenSlotContent(slotContentsByName, item.name, group.viewport || currentViewport);
         if (!slotContent) {
@@ -1054,7 +1069,7 @@ function stateScreenRenderedIdsFromReadModel(
         }
         const slotLayoutById = new Map(slotContent.layoutGroups.map((slotGroup) => [slotGroup.id, slotGroup]));
         for (const rootGroup of stateScreenRootLayouts(slotContent.layoutGroups, slotLayoutById)) {
-          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, new Set());
+          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, new Set(), path);
         }
       }
     }
@@ -1072,6 +1087,7 @@ function stateScreenRenderedIdsFromReadModel(
 
   return {
     elementIds,
+    visibilityPaths,
     layoutIds
   };
 }

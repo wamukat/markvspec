@@ -559,7 +559,7 @@ test("renders generated design document sections without launching VS Code", () 
   assert.match(waitAuthSection, /<th>Marker\/ID<\/th><th>Type<\/th><th>Triggered Actions<\/th><th>Description<\/th>/);
   assert.match(waitAuthSection, new RegExp(`<td>${detailElementRef("11", "E-AuthSpinner")}</td><td>Spinner</td><td>-</td><td>-</td>`));
   assert.match(waitAuthSection, /<div class="element-detail-group"><h6 class="state-screen-detail-heading">Display Content Spec<\/h6>/);
-  assert.match(waitAuthSection, new RegExp(`<td>${detailElementRef("11", "E-AuthSpinner")}</td><td>label</td><td>Signing in\\.\\.\\.</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${specSectionPattern("Visible", ["visible: authenticating"])}</td>`));
+  assert.match(waitAuthSection, new RegExp(`<td>${detailElementRef("11", "E-AuthSpinner")}</td><td>label</td><td>Signing in\\.\\.\\.</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${specSectionPattern("Visible", ["visible: authenticating"])}${specSectionPattern("Layouts", ["L7 \\(L-AuthProgress\\)"])}</td>`));
   assert.match(waitAuthSection, new RegExp(`<td>${refActionChip("A2", "A-HandleLoginResponse", "Handle login response")}</td>`));
   const waitAuthWireframe = stateWireframeSection(waitAuthSection);
   assert.match(waitAuthWireframe, />L7<\/code>/);
@@ -8564,4 +8564,135 @@ History section notes.
   assert.match(html, /<li>Added the login form\.<\/li>/);
   assert.match(html, /<\/table>[\s\S]*<div class="entity-notes"><p class="note-paragraph">History section notes\.<\/p><\/div>/);
   assert.doesNotMatch(html, /<td>Section Notes<\/td>/);
+});
+
+test("tracks visible layout paths separately from element conditions in both State Views outputs", () => {
+  for (const locale of ["en", "ja"] as const) {
+    const result = parseMarkVSpec(`---
+id: SCR-NAME
+type: screen
+title: Name
+locale: ${locale}
+---
+
+# SCR-NAME Name
+
+## States
+
+- idle*
+- locked
+
+## Layout: mobile
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- L-Outer
+- L-Other
+- E-Plain
+- E-Shared
+
+### MOB:L-Outer Form
+
+- stack
+- visible when: idle
+
+#### Items
+
+- L-Inner
+
+### L-Inner Group
+
+- stack
+- hidden when: locked
+
+#### Items
+
+- L-Row
+
+### L-Row Name row
+
+- row
+
+#### Items
+
+- E-Label
+- E-Badge
+- "Name": E-Name
+- E-Shared
+
+### L-Other Fallback
+
+- stack
+- visible when: locked
+
+#### Items
+
+- E-Label
+
+## Layout: desktop
+
+### DESK:L-Desktop Form
+
+- stack
+- hidden when: locked
+
+#### Items
+
+- E-Label
+- "Name": E-Name
+
+## Elements
+
+### E-Label Text
+
+- value: Name
+
+### E-Badge Text
+
+- value: Required
+- visible when: idle
+
+### E-Name Input
+
+- label: Name
+
+### E-Plain Text
+
+- value: Help
+
+### E-Shared Text
+
+- value: Shared
+`);
+    const messages = messagesForLocale(locale);
+    const preview = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
+    for (const html of [preview, renderStaticDesignDocumentHtml(result)]) {
+      const condition = (id: string, viewport = "mobile", state = "idle") => {
+        const section = viewportStateSection(html, state, viewport);
+        const title = id === "E-Name" ? messages.inputFormSpec : messages.displayContentSpec;
+        const rows = section.split(`>${title}</h6>`)[1]?.split("</table>")[0] ?? "";
+        const row = rows.split("</tr>").find((part) => part.includes(`>${id}<`));
+        assert.ok(row, `missing ${id} in ${viewport} ${state}`);
+        return row.split("<td>").pop() ?? "";
+      };
+      for (const id of ["E-Name", "E-Label", "E-Badge"]) {
+        const cell = condition(id);
+        assert.ok(cell.includes(`<strong>${messages.layouts}</strong>`), cell);
+        assert.match(cell, /MOB \(L-Outer\) → L-Inner/);
+        assert.doesNotMatch(cell, /L-Other|L-Row|locked|spec-default-always/);
+      }
+      assert.match(condition("E-Badge"), /idle/);
+      assert.doesNotMatch(condition("E-Label"), /idle/);
+      assert.ok(condition("E-Plain").includes(`class="spec-default-always">${messages.always}<`));
+      assert.ok(condition("E-Shared").includes(`L-Inner</li><li>${messages.always}</li>`));
+      assert.match(condition("E-Label", "mobile", "locked"), /L-Other/);
+      assert.doesNotMatch(condition("E-Label", "mobile", "locked"), /L-Outer/);
+      assert.match(condition("E-Name", "desktop"), /DESK \(L-Desktop\)/);
+      assert.doesNotMatch(condition("E-Name", "desktop"), /MOB|L-Inner/);
+    }
+  }
 });
