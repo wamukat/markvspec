@@ -118,3 +118,39 @@ Validator Diagnostics are tool output from parser / validator checks. `## Busine
 - [IDs](./ids.md)
 - [Limitations](./limitations.md)
 - [Account Settings](../../../examples/showcase/history-and-errors.html)
+
+## Named decisions
+
+Add `#### Results` after descriptions and messages inside a rule such as `### R-Fields Field policy`.
+Give each result a name, type and input.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### Results
+
+- 会員名区分: enum(required, optional, hidden)
+  - from: ${model.profile.nameCode}
+- 性別区分: enum(required, optional, hidden)
+  - from: ${model.profile.genderCode}
+- 確認可能: boolean
+  - from: A reviewer has approved the profile.
+```
+
+The first two declarations can also share their type. Reversing the order preserves each explicit input binding.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### Results
+
+- each: enum(required, optional, hidden)
+  - 性別区分: ${model.profile.genderCode}
+  - 会員名区分: ${model.profile.nameCode}
+```
+
+Types are `boolean` and `enum(...)` with at least two distinct values. Names and enum values accept Unicode letters and numbers, hyphens and underscores. The result name `each` is reserved.
+An individual result requires exactly one `from`. A batch needs at least one name and input pair.
+
+Layout's `visible when: ${rule.会員名区分} != hidden` and the validation guard `when: ${rule.会員名区分} = required` share a result. Use the same syntax in Elements and Actions.
+References stay stable across rule ID changes. Duplicate names across rules or after batch expansion and undefined names such as `${rule.unknown}` are errors.
+Templates and partials resolve names within their own documents. The Results table shows the input, defining rule, definition line and use lines.
+Declarations alone do not compute decisions. Prose remains descriptive and uncomputed values appear as unevaluated.
+
+[Anonymous comparison example](../../../examples/06-structured-sections/rule-results.vspec.md)

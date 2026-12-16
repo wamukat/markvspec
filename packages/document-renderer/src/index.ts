@@ -393,7 +393,9 @@ function renderStaticValidationsSection(result: MarkVSpecParseResult, messages: 
         renderStaticEntityReferenceById(result, validation.id),
         ...(showOverview ? [renderStaticEntityOverview(result, validation.overview ?? [])] : []),
         renderStaticValidationRules(result, validation.rules),
-        renderStaticPropertiesAndBullets(result, validation.properties, validation.bullets),
+        renderStaticPropertiesAndBullets(result, validation.properties, validation.bullets.filter(bullet =>
+          !Object.entries(validation.properties).some(([key, value]) => bullet.text === key + ": " + value)
+        )),
         ...(showNotes ? [renderStaticEntityNotes(result, validation.notes ?? [])] : [])
       ]),
       messages.none
@@ -422,13 +424,34 @@ function renderStaticBusinessRulesSection(result: MarkVSpecParseResult, messages
         renderStaticEntityReferenceById(result, rule.id),
         ...(showOverview ? [renderStaticEntityOverview(result, rule.overview ?? [])] : []),
         renderStaticRuleBody(result, rule),
-        renderStaticProperties(rule.properties),
+        renderStaticProperties(Object.fromEntries(Object.entries(rule.properties).filter(([key, value]) =>
+          !rule.bodyLines?.includes("- " + key + ": " + value)
+        ))),
         ...(showNotes ? [renderStaticEntityNotes(result, rule.notes ?? [])] : [])
       ]),
       messages.none
     )
     : `<p class="spec-empty">${escapeHtml(messages.none)}</p>`;
-  return `<section class="doc-section business-rules-section"><h2 id="business-rules">${escapeHtml(messages.businessRules)}</h2>${prose.overview}${table}${prose.notes}</section>`;
+  return `<section class="doc-section business-rules-section"><h2 id="business-rules">${escapeHtml(messages.businessRules)}</h2>${prose.overview}${table}${renderRuleResults(result, key => messages[key])}${prose.notes}</section>`;
+}
+
+export function renderRuleResults(result: MarkVSpecParseResult, label: (key: keyof RendererMessages) => string): string {
+  const rows = result.rules.flatMap(rule => (rule.results ?? []).map(entry => {
+    const uses = result.ruleReferences?.filter(ref => ref.documentId === rule.documentId && ref.definitionLine === entry.line && ref.name === entry.name) ?? [];
+    const origin = (rule.documentId ?? "") + ":" + entry.line;
+    return [
+      renderStaticCode("${rule." + entry.name + "}"),
+      escapeHtml(entry.values ? "enum(" + entry.values.join(", ") + ")" : entry.type),
+      escapeHtml(entry.from),
+      renderStaticEntityReferenceById(result, rule.id),
+      escapeHtml(origin + (uses.length ? " → " + uses.map(ref => ref.line).join(", ") : "")),
+      escapeHtml(label("conditionNotEvaluated"))
+    ];
+  }));
+  if (!rows.length) return "";
+  return "<h3>Results</h3>" + renderTable(
+    [label("name"), label("type"), label("input"), label("businessRule"), label("line"), label("status")], rows
+  );
 }
 
 function renderStaticErrorCodesSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
@@ -515,7 +538,7 @@ function renderStaticValidationRules(result: MarkVSpecParseResult, rules: MarkVS
 function renderStaticRuleBody(result: MarkVSpecParseResult, rule: MarkVSpecParseResult["rules"][number]): string {
   const lines = [
     ...(rule.bodyLines ?? []),
-    ...rule.bullets.map((bullet) => `- ${bullet.text}`)
+    ...rule.bullets.map((bullet) => `- ${bullet.text}`).filter(line => !rule.bodyLines?.includes(line))
   ];
   return renderMarkdownLines(lines, result);
 }

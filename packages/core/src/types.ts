@@ -549,6 +549,8 @@ export interface MarkVSpecEventDispatch {
 }
 
 export interface MarkVSpecRule {
+  results?: import("./rule-results.js").RuleResult[];
+  documentId?: string;
   id: string;
   name?: string;
   overview?: string[];
@@ -654,6 +656,7 @@ export interface MarkVSpecParseResult {
   historyFields: MarkVSpecHistoryFieldSchema[];
   historyEntries: MarkVSpecHistoryEntry[];
   screenData?: import("./screen-data.js").ScreenDataDeclaration[];
+  ruleReferences?: import("./rule-results.js").RuleReference[];
   dataReferences?: import("./screen-data.js").DataReference[];
   viewContexts: MarkVSpecViewContextDefinition[];
   viewContextSamples: MarkVSpecViewContextSample[];

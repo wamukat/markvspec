@@ -3179,6 +3179,7 @@ test("parses every release example without diagnostics", () => {
     "05-reuse/responsive-template-shell.vspec.md",
     "05-reuse/template-shell.vspec.md",
     "06-structured-sections/history-and-errors.vspec.md",
+    "06-structured-sections/rule-results.vspec.md",
     "06-structured-sections/screen-data.vspec.md",
     "07-project-documents/partials/account-summary.partial.vspec.md",
     "07-project-documents/screens/account-dashboard.vspec.md",

@@ -1,5 +1,6 @@
 import type { MarkdownDocument } from "./markdown-document.js";
-import { collectSectionAst, type BlockAst, type ListItemBlockAst } from "./markdown-section-ast.js";
+import { resolveRuleResults, type RuleReference } from "./rule-results.js";
+import { childItems, itemText, collectSectionAst, type BlockAst, type ListItemBlockAst } from "./markdown-section-ast.js";
 import type { MarkVSpecParseResult } from "./types.js";
 
 export interface ScreenDataDeclaration {
@@ -30,14 +31,6 @@ export function readScreenData(path: string, snapshot?: Readonly<Record<string, 
     value = (value as Record<string, unknown>)[key];
   }
   return value === undefined ? { status: "missing" } as const : { status: "supplied", value } as const;
-}
-
-export function childItems(block: BlockAst): ListItemBlockAst[] {
-  return block.children.flatMap(child => child.type === "list" ? child.children : []);
-}
-
-export function itemText(item: ListItemBlockAst): string {
-  return item.children.find(child => child.type === "paragraph")?.text?.trim() ?? "";
 }
 
 const typedName = /^([\p{L}\p{N}_-]+):\s*(string|integer|boolean|object)$/u;
@@ -81,19 +74,22 @@ function declaration(item: ListItemBlockAst, documentId: string, actionId: strin
   return data;
 }
 
-export function parseScreenData(document: MarkdownDocument, result: MarkVSpecParseResult): void {
+export function resolveDocumentBindings(document: MarkdownDocument, result: MarkVSpecParseResult): void {
   const documentId = result.screen.id ?? "";
   const definitions = new Map<string, ScreenDataDeclaration>();
   const references: DataReference[] = [];
+  const ruleReferences: RuleReference[] = [];
   function collect(block: BlockAst, kind: string, depth = 0): void {
     if (block.type === "listItem") {
       for (const paragraph of block.children) {
         if (paragraph.type !== "paragraph") continue;
         if (depth === 1 && kind === "Elements" && /^src\s*:/iu.test(paragraph.text)) continue;
         if (depth === 1 && kind === "BusinessRules" && /^description\s*:/iu.test(paragraph.text)) continue;
-        for (const match of paragraph.text.matchAll(/\$\{model\.([^}]*)\}/gu)) {
+        for (const match of paragraph.text.matchAll(/\$\{(model|rule)\.([^}]*)\}/gu)) {
           const offset = paragraph.text.slice(0, match.index).split("\n").length - 1;
-          references.push({ documentId, path: match[1], line: paragraph.range!.start.line + offset });
+          const line = paragraph.range!.start.line + offset;
+          if (match[1] === "rule") ruleReferences.push({ documentId, name: match[2], section: kind, line });
+          else references.push({ documentId, path: match[2], line });
         }
       }
     }
@@ -140,6 +136,7 @@ export function parseScreenData(document: MarkdownDocument, result: MarkVSpecPar
       ref.type = target.type;
     }
   }
+  resolveRuleResults(result, ruleReferences);
   if (definitions.size) result.screenData = [...definitions.values()];
   if (references.length) result.dataReferences = references;
 }

@@ -9,6 +9,7 @@ import {
   validationTargets as validationDomainTargets
 } from "@markvspec/core";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
+import { renderRuleResults } from "@markvspec/document-renderer";
 import { rawStringProperty, rowspanPrefixCells, text } from "./design-document-renderer.js";
 import type { TableCell } from "./design-document-renderer.js";
 import { trimNoteLines } from "./markdown-renderer.js";
@@ -306,6 +307,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         ...(showNotes ? [support.renderEntityNotes(markdownResult, rule.notes)] : [])
       ])
     )}
+    ${renderRuleResults(result, key => support.label(result, key))}
     ${support.renderSectionNotes(markdownResult, sectionProse)}
   </section>`;
   };

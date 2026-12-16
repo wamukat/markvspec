@@ -118,3 +118,39 @@ Validator Diagnostics は parser / validator が source の不足や矛盾を見
 - [IDs](ids.md)
 - [Limitations](limitations.md)
 - [Account Settings](../../../examples/showcase/history-and-errors.html)
+
+## 名前付き判定結果
+
+`### R-Fields Field policy` などのルール内で、説明やメッセージの後に `#### Results` を置きます。
+通常は結果ごとに名前、型、入力を指定します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### Results
+
+- 会員名区分: enum(required, optional, hidden)
+  - from: ${model.profile.nameCode}
+- 性別区分: enum(required, optional, hidden)
+  - from: ${model.profile.genderCode}
+- 確認可能: boolean
+  - from: A reviewer has approved the profile.
+```
+
+同じ型の先頭2件は次の一括宣言に置き換えられます。各行で入力を指定するので、順序を逆にしても対応は変わりません。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### Results
+
+- each: enum(required, optional, hidden)
+  - 性別区分: ${model.profile.genderCode}
+  - 会員名区分: ${model.profile.nameCode}
+```
+
+型は `boolean` または異なる値を2個以上持つ `enum(...)` です。名前と列挙値に使えるのは Unicode の文字・数字、ハイフン、下線です。`each` は結果名に使えません。
+個別指定には `from` が1個、一括指定には名前と入力の組が1個以上必要です。
+
+Layout の `visible when: ${rule.会員名区分} != hidden` と Validations の `when: ${rule.会員名区分} = required` は同じ結果を参照します。Elements と Actions でも同じ記法です。
+参照にルール ID は含めません。別ルールに同じ結果名を宣言した場合や、一括展開後の重複、未定義の `${rule.未登録}` はエラーです。
+Template・Partial はそれぞれの文書内で解決します。Results 表には入力、定義ルール、定義行と使用行を表示します。
+この宣言だけでは判定を算出しません。自然文はそのまま残り、未算出は未評価として表示されます。
+
+[匿名の比較例](../../../examples/06-structured-sections/rule-results.vspec.md)

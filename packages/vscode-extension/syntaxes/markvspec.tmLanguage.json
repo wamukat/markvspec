@@ -123,7 +123,7 @@
         },
         {
           "name": "markup.heading.subsection.markvspec",
-          "match": "^(####)\\s+(Items)\\s*$",
+          "match": "^(####)\\s+(Items|Data|Results)\\s*$",
           "captures": {
             "1": {
               "name": "punctuation.definition.heading.markvspec"

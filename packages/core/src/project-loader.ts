@@ -626,6 +626,7 @@ export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen:
     historyFields: [...template.historyFields, ...screen.historyFields],
     historyEntries: [...template.historyEntries, ...screen.historyEntries],
     screenData: [...template.screenData ?? [], ...screen.screenData ?? []],
+    ruleReferences: [...template.ruleReferences ?? [], ...screen.ruleReferences ?? []],
     dataReferences: [...template.dataReferences ?? [], ...screen.dataReferences ?? []],
     viewContexts: [...template.viewContexts, ...screen.viewContexts],
     viewContextSamples: [...template.viewContextSamples, ...screen.viewContextSamples],

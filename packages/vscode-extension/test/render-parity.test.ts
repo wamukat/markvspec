@@ -178,3 +178,18 @@ function decodeBasicEntities(value: string): string {
     .replace(/&quot;/gu, "\"")
     .replace(/&#39;/gu, "'");
 }
+
+test("named results and their input bindings remain unevaluated in both documents", () => {
+  const source = readFileSync(join(examplesRoot, "06-structured-sections/rule-results.vspec.md"), "utf8");
+  const result = parseMarkVSpec(source);
+  const preview = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
+  for (const html of [preview, renderStaticDesignDocumentHtml(result)]) {
+    const table = html.split("<h3>Results</h3>")[1]?.split("</table>")[0];
+    assert(table);
+    assert.match(table, /会員名区分.*nameCode.*not evaluated in preview/u);
+    assert.match(table, /性別区分.*genderCode.*not evaluated in preview/u);
+    assert.match(table, /確認可能.*boolean.*reviewer.*not evaluated in preview/u);
+    assert(!table.includes(">false<"));
+    assert.equal(html.split("Review the policy for each field independently.").length - 1, 1);
+  }
+});

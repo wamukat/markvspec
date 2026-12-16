@@ -547,6 +547,23 @@ examples:
         - file-format
       recipes: []
     next: []
+  - path: examples/06-structured-sections/rule-results.vspec.md
+    title: Preferences
+    kind: screen
+    stage: content-display
+    summary: Share independent named decisions across layout, controls, actions and validation.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Business Rules
+      - Results
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - rules
+      recipes: []
+    next: []
   - path: examples/06-structured-sections/screen-data.vspec.md
     title: Registration
     kind: screen

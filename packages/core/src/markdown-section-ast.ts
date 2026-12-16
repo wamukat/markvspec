@@ -466,3 +466,11 @@ function childrenOf(node: RootContent | Content): Content[] {
   }
   return [];
 }
+
+export function childItems(block: BlockAst): ListItemBlockAst[] {
+  return block.children.flatMap(child => child.type === "list" ? child.children : []);
+}
+
+export function itemText(item: ListItemBlockAst): string {
+  return item.children.find(child => child.type === "paragraph")?.text?.trim() ?? "";
+}

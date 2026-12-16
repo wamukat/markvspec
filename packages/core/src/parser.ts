@@ -1,4 +1,4 @@
-import { parseScreenData } from "./screen-data.js";
+import { resolveDocumentBindings } from "./screen-data.js";
 import { validateMarkVSpec } from "./validator.js";
 import { firstHeading, parseMarkdownDocument, topLevelProseLines } from "./markdown-document.js";
 import { addUnknownFrontMatterDiagnostics } from "./front-matter-diagnostics.js";
@@ -49,7 +49,7 @@ export function parseMarkVSpec(source: string): MarkVSpecParseResult {
   applyElementSectionSemantics(result, parseElementSectionSemantics(document));
   applyActionSectionSemantics(result, parseActionSectionSemantics(document));
   applySmallSectionSemantics(result, parseSmallSectionSemantics(document));
-  parseScreenData(document, result);
+  resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);
   validateMarkVSpec(result);
   return result;
