@@ -57,6 +57,11 @@ export function loadPartialPreviewsForScreen(
   );
   options.result.diagnostics.push(...partialStateDiagnostics(options.result, partials));
   for (const [partialId, partial] of partials) {
+    for (const diagnostic of partial.diagnostics) {
+      if (diagnostic.code === "screenData.invalid") {
+        options.result.diagnostics.push({ ...diagnostic, sourcePath: paths.get(partialId) });
+      }
+    }
     options.result.diagnostics.push(...partialStateDiagnostics(partial, partials, partialId));
   }
   return { partials, paths };

@@ -63,3 +63,14 @@ test("template visibility cannot read a same-named screen value", () => {
   assert.doesNotMatch(renderMarkVSpecHtml(composed, { modelValues: { "model.登録入力.consent": true } }), /TemplateOnly/);
   assert.match(renderMarkVSpecHtml(composed, { modelValues: { "template:model.登録入力.consent": true } }), /TemplateOnly/);
 });
+
+test("request parameter names do not inherit element or rule exceptions", () => {
+  const text = source.replace("email:", "src:").replace("consent: ${", "description: ${")
+    .replace("mailAddressPc}", "bad}").replace("consent}", "missing}")
+    .replace("## Screen Data", "### Section Notes\n\n- ${model.notes}\n\n## Screen Data")
+    + "\n### Section Notes\n\n- This list is prose.\n";
+  const parsed = parseMarkVSpec(text);
+  assert.deepEqual(parsed.dataReferences?.map(ref => ref.path), ["登録入力.bad", "登録入力.missing"]);
+  assert.equal(parsed.diagnostics.length, 2);
+  assert(parsed.diagnostics.every(d => d.message.includes("Unknown Screen Data reference")));
+});

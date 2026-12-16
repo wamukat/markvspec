@@ -44,7 +44,7 @@ const typedName = /^([\p{L}\p{N}_-]+):\s*(string|integer|boolean|object)$/u;
 
 function declaration(item: ListItemBlockAst, documentId: string, actionId: string | undefined, result: MarkVSpecParseResult) {
   const error = (block: BlockAst, message: string) =>
-    result.diagnostics.push({ severity: "error", message, line: block.range?.start.line });
+    result.diagnostics.push({ severity: "error", code: "screenData.invalid", message, line: block.range?.start.line });
   const match = typedName.exec(itemText(item));
   if (!match) {
     error(item, "Expected a Screen Data name and type (string, integer, boolean or object).");
@@ -85,17 +85,19 @@ export function parseScreenData(document: MarkdownDocument, result: MarkVSpecPar
   const documentId = result.screen.id ?? "";
   const definitions = new Map<string, ScreenDataDeclaration>();
   const references: DataReference[] = [];
-  function collect(block: BlockAst): void {
+  function collect(block: BlockAst, kind: string, depth = 0): void {
     if (block.type === "listItem") {
       for (const paragraph of block.children) {
-        if (paragraph.type !== "paragraph" || /^(?:src|description)\s*:/iu.test(paragraph.text)) continue;
+        if (paragraph.type !== "paragraph") continue;
+        if (depth === 1 && kind === "Elements" && /^src\s*:/iu.test(paragraph.text)) continue;
+        if (depth === 1 && kind === "BusinessRules" && /^description\s*:/iu.test(paragraph.text)) continue;
         for (const match of paragraph.text.matchAll(/\$\{model\.([^}]*)\}/gu)) {
           const offset = paragraph.text.slice(0, match.index).split("\n").length - 1;
           references.push({ documentId, path: match[1], line: paragraph.range!.start.line + offset });
         }
       }
     }
-    for (const child of block.children) collect(child);
+    for (const child of block.children) collect(child, kind, depth + 1);
   }
   for (const section of collectSectionAst(document)) {
     if (section.kind === "Unknown" || section.kind.startsWith("History")) continue;
@@ -103,24 +105,24 @@ export function parseScreenData(document: MarkdownDocument, result: MarkVSpecPar
     let actionId: string | undefined;
     for (const block of section.blocks) {
       if (block.type === "heading") {
-        if (block.depth === 3 && block.text === "Notes") break;
+        if (block.depth === 3 && block.text.trim() === "Section Notes") break;
         if (section.kind === "Actions") {
           if (block.depth === 3) actionId = result.actions.find(a => a.location?.line === block.range?.start.line)?.id;
           active = block.depth === 4 && block.text === "Data";
-          if (active && !actionId) result.diagnostics.push({ severity: "error", line: block.range?.start.line, message: "Data requires an Action." });
+          if (active && !actionId) result.diagnostics.push({ severity: "error", code: "screenData.invalid", line: block.range?.start.line, message: "Data requires an Action." });
         }
         continue;
       }
       if (block.type !== "list") continue;
       if (!active) {
-        collect(block);
+        collect(block, section.kind);
         continue;
       }
       for (const item of block.children) {
         const data = declaration(item, documentId, actionId, result);
         if (!data) continue;
         if (definitions.has(data.name)) {
-          result.diagnostics.push({ severity: "error", line: data.line, message: `Duplicate Screen Data declaration: ${data.name}.` });
+          result.diagnostics.push({ severity: "error", code: "screenData.invalid", line: data.line, message: `Duplicate Screen Data declaration: ${data.name}.` });
         } else {
           definitions.set(data.name, data);
         }
@@ -132,7 +134,7 @@ export function parseScreenData(document: MarkdownDocument, result: MarkVSpecPar
     const data = definitions.get(parts[0]);
     const target = parts.length === 1 ? data : parts.length === 2 ? data?.fields.find(f => f.name === parts[1]) : undefined;
     if (!target) {
-      result.diagnostics.push({ severity: "error", line: ref.line, message: `Unknown Screen Data reference: model.${ref.path}.` });
+      result.diagnostics.push({ severity: "error", code: "screenData.invalid", line: ref.line, message: `Unknown Screen Data reference: model.${ref.path}.` });
     } else {
       ref.definitionLine = target.line;
       ref.type = target.type;

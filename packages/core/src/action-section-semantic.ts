@@ -100,7 +100,7 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
   let inData = false;
   for (const block of section.blocks) {
     if (block.type === "heading") {
-      inData = block.depth === 4 && block.text === "Data";
+      inData = !inSectionNotes && block.depth === 4 && block.text === "Data";
       if (inData) currentProcessStep = undefined;
     }
     if (inData) continue;

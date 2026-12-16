@@ -1299,3 +1299,22 @@ test("resolves nested partials relative to their owner and stops at a cycle", ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("host validation traces unresolved partial model references to their definition file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-child-model-"));
+  try {
+    cpSync(partialHost, dir, { recursive: true });
+    const host = join(dir, "screen.vspec.md");
+    const child = join(dir, "children/list.vspec.md");
+    const text = readFileSync(child, "utf8").replace("visible when: loaded", "visible when: ${model.missing}");
+    writeFileSync(child, text);
+    const result = validateMarkVSpecFiles([host], { failOnWarnings: true });
+    const diagnostic = result.files[0]?.diagnostics.find(d => d.code === "screenData.invalid");
+    assert.equal(result.exitCode, 1);
+    assert.equal(diagnostic?.sourcePath, child);
+    assert.equal(diagnostic?.line, text.split("\n").findIndex(line => line.includes("model.missing")) + 1);
+    assert.equal(validateMarkVSpecFiles([host, child]).errorCount, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
