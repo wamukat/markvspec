@@ -53,6 +53,15 @@ jobs:
           echo "version=${PACKAGE_VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare PDF verification
+        run: |
+          if ! command -v pdfinfo || ! command -v pdftoppm; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          pdfinfo -v
+          pdftoppm -v
+
       - name: Run release checks
         run: npm run check:release
 
