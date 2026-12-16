@@ -140,7 +140,7 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
   以前の ID が既に公開済みの場合は、この package の公開前に deprecate、unpublish、
   または移行案内の方針を決めている。
 - [ ] package metadata と VSIX packaging script が、このリリース用の
-  `dist/markvspec-0.7.1.vsix` artifact を生成する。
+  `dist/markvspec-0.8.0.vsix` artifact を生成する。
 - [ ] `npm run package:vsix -w packages/vscode-extension` で期待する
   `dist/markvspec-<version>.vsix` artifact が作成される。
 - [ ] `npm run smoke:vscode-vsix` で、生成済み VSIX を clean な VS Code
