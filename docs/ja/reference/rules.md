@@ -159,6 +159,6 @@ Template・Partial はそれぞれの文書内で解決します。Results 表�
 
 [判定例](../../../examples/showcase/decisions.html) の `#### Inputs` は任意です。`hasErrors: ${model.profile.errors}` のように取得済みの model または entry に名前を付け、同じルールの Results で `${input.hasErrors}` と読みます。別名による I/O や有効期間の延長はありません。
 
-`from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺の列挙値は裸名で指定できます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
+`from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺で裸名を定数として使えるのは左辺の宣言済み列挙値に限ります。文字列は二重引用符で囲み、局所別名は右辺でも `${input.hasErrors}` と書きます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
 
 `evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。display（既定）や confirm で再評価する際に入口は読めません。状態と phase は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。

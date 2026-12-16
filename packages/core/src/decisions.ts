@@ -40,7 +40,7 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
     i++;
     return true;
   }
-  function atom(literal = false): () => unknown {
+  function atom(choices?: readonly string[]): () => unknown {
     if (take("(")) {
       const term = or();
       if (!take(")")) throw new Error("Missing closing parenthesis");
@@ -58,7 +58,8 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
       const value = JSON.parse(arg);
       return () => value;
     }
-    if (literal) return () => arg;
+    if (choices?.includes(arg)) return () => arg;
+    if (choices && !bare) throw new Error("Expected a quoted string or declared enum member: " + arg);
     bare?.(arg);
     if (states.has(arg) || bare) return () => read("state." + arg);
     throw new Error("Unstructured condition: " + arg);
@@ -71,7 +72,7 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
     const left = atom();
     const op = tokens[i];
     if (!take("=") && !take("!=")) return left;
-    const right = atom(true);
+    const right = atom(enums.get(left) ?? []);
     return () => {
       const a = left(), b = right();
       const choices = enums.get(left);
@@ -179,10 +180,10 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
   };
 }
 
-export function bareOperands(text: string): string[] {
+export function bareOperands(text: string, domains: ReadonlyMap<string, string[]>): string[] {
   const names: string[] = [];
   try {
-    expression(text.trim(), () => undefined, new Set(), () => undefined, name => names.push(name));
+    expression(text.trim(), () => undefined, new Set(), name => domains.get(name), name => names.push(name));
     return names;
   } catch {
     return []; // Prose is not a structured expression.

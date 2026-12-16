@@ -74,3 +74,21 @@ test("enum domains survive parentheses and bare operands exclude prose and label
     + "\n- note: boolean\n  - from: Send email to a reviewer.\n";
   assert.deepEqual(parseMarkVSpec(doc).diagnostics, []);
 });
+
+test("only declared enum members are bare comparison literals", () => {
+  const original = "${input.hasErrors} OR ${entry.businessError} OR ${input.restoring}";
+  const snapshot = { model: { profile: { code: "hasErrors", errors: false } } };
+  for (const op of ["=", "!="]) {
+    const expr = "${model.profile.code} " + op + " hasErrors";
+    const parsed = parseMarkVSpec(text.replace(original, expr));
+    assert.ok(parsed.diagnostics.some(d => d.line === 89 && d.message.includes("input namespace")));
+    assert.equal(decisions(parsed, snapshot).resolve("restore").status, "unknown");
+    assert.equal(decisions(spec, snapshot).condition(expr).status, "unknown");
+    const quoted = parseMarkVSpec(text.replace(original, expr.replace("hasErrors", '"hasErrors"')));
+    assert.deepEqual(quoted.diagnostics, []);
+    assert.deepEqual(decisions(quoted, snapshot).resolve("restore"), known(op === "="));
+  }
+  const forward = parseMarkVSpec(text.replace(original, "(${rule.field}) = required").replace("hasErrors:", "required:"));
+  assert.deepEqual(forward.diagnostics, []);
+  assert.deepEqual(decisions(forward, { model: { profile: { code: "0" } } }).resolve("restore"), known(true));
+});

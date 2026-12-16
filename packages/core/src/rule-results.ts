@@ -82,10 +82,14 @@ export function parseResults(rule: MarkVSpecRule, list: ListBlockAst, diagnostic
 
 export function resolveRuleResults(result: MarkVSpecParseResult, references: RuleReference[]): void {
   const definitions = new Map<string, { ruleId: string; line: number }>();
+  const domains = new Map<string, string[]>();
+  for (const rule of result.rules) for (const entry of rule.results ?? []) {
+    if (entry.values) domains.set(entry.name, entry.values);
+  }
   for (const rule of result.rules) {
     if (rule.results) rule.documentId = result.screen.id;
     for (const entry of rule.results ?? []) {
-      const operands = bareOperands(entry.from);
+      const operands = bareOperands(entry.from, domains);
       if (rule.inputs?.some(alias => operands.includes(alias.name))) {
         error(result.diagnostics, entry.fromLine, "Use input namespace for local aliases.");
       }
