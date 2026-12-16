@@ -306,16 +306,14 @@ export function sectionBodyLines(document: MarkdownDocument, sections: SectionAs
 function paragraphBlock(node: Paragraph, document: MarkdownDocument): ParagraphBlockAst {
   const text = inlineText(node.children as Content[]);
   const sourceLines = sourceLinesIfPresent(node, document);
-  // Markdown emphasis can strip underscores inside a path. Restore only the
-  // expressions, retaining Markdown handling for surrounding prose.
-  const paths = /\$\{(?:model|rule)\.[^}]*\}/gu;
-  const original = text.includes("${") ? sourceLines?.join("\n").match(paths) : undefined;
-  let next = 0;
+  // Emphasis delimiters can be part of identifiers and enum literals on
+  // either side of a comparison. Keep the whole expression as authored.
+  const raw = sourceLines && node.position
+    ? [sourceLines[0].slice(node.position.start.column - 1), ...sourceLines.slice(1)].join("\n")
+    : text;
   return {
     type: "paragraph",
-    text: original && original.length === text.match(paths)?.length
-      ? text.replace(paths, () => original[next++])
-      : text,
+    text: /\$\{(?:model|rule)\.[^}]+\}/u.test(raw) && raw.includes("_") ? raw : text,
     children: [],
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
