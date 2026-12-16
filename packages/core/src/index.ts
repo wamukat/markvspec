@@ -12,6 +12,7 @@ import type {
 } from "./types.js";
 
 export { baselineSampleOverridesForState } from "./state-screen-scenario-model.js";
+export { isPreviewEvaluableCondition } from "./preview-condition.js";
 export { actionAppliesToState } from "./action-applicability.js";
 export type { ActionApplicabilityOptions, UnscopedActionApplicability } from "./action-applicability.js";
 export type {

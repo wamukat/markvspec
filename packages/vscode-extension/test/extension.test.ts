@@ -1563,7 +1563,7 @@ Layout note.
   assert.doesNotMatch(layouts, /<th>Settings<\/th>|<th>Conditions<\/th>|<th>Items<\/th>/);
   assert.doesNotMatch(layouts, /<th>Properties<\/th>/);
   assert.match(layouts, /<td><div class="spec-section"><strong>Setting<\/strong><ul class="spec-list"><li>align: center<\/li><li>justify: between<\/li><li>overlay: modal<\/li><li>gap: sm<\/li><\/ul><\/div><div class="spec-section"><strong>Items<\/strong>/);
-  assert.match(layouts, /<td><ul class="spec-list"><li>visible: idle<\/li><li>hidden: archived<\/li><li>disabled: saving<\/li><li>selected: current<\/li><li>active: editing<\/li><\/ul><\/td>/);
+  assert.match(layouts, /<td><ul class="spec-list"><li>visible: idle<\/li><li>hidden: archived \[not evaluated in preview\]<\/li><li>disabled: saving<\/li><li>selected: current<\/li><li>active: editing<\/li><\/ul><\/td>/);
   assert.match(layouts, new RegExp(`<strong>Items</strong><ul class="spec-list"><li>Email: ${detailIdRef("E-Email")}</li><li>${detailIdRef("L-Child")}</li><li>slot: content</li></ul>`));
   assert.match(layouts, /<td><div class="entity-notes"><p class="note-paragraph">Layout note\.<\/p><\/div><\/td>/);
   assert.match(layouts, new RegExp(`<td>${detailLayoutRefById("L2", "L-Child")}</td><td>stack</td><td>-</td><td>${defaultAlwaysPattern()}</td><td>-</td>`));
@@ -3191,6 +3191,77 @@ test("keeps action-level availability out of localized action details", () => {
   assert.doesNotMatch(actionDetailsSection, /enabled: all:/);
 });
 
+test("marks only unevaluated visibility rows in both State View renderers", () => {
+  for (const [locale, note] of [["en", "[not evaluated in preview]"], ["ja", "［プレビュー未評価］"]]) {
+    const conditions = `- visible when: idle
+- visible when: \${view.open}
+- visible when: failed AND field <invalid>
+- hidden when: failed
+- hidden when: \${view.open} = true
+- hidden when: user requested hiding`;
+    const result = parseMarkVSpec(`---
+id: SCR-CHECK
+type: screen
+title: Check
+locale: ${locale}
+---
+
+# SCR-CHECK Check
+
+## States
+
+- idle*
+- failed
+
+## Layout: desktop
+
+### L-Content Content
+
+- stack
+${conditions}
+
+#### Items
+
+- E-Name
+- E-Info
+
+## Elements
+
+### E-Name Input
+
+- label: Name
+${conditions}
+
+### E-Info Text
+
+- value: Information
+${conditions}
+
+## View Context
+
+### open
+
+- type: boolean
+- values:
+  - false*
+  - true
+`);
+    assert.deepEqual(result.diagnostics, []);
+    const wireframe = renderMarkVSpecHtml(result, { includeStyles: false });
+    assert.ok(!wireframe.includes(note));
+    for (const html of [renderDesignDocumentHtml(result, wireframe), renderStaticDesignDocumentHtml(result)]) {
+      const rows = (html.match(/<tr\b[\s\S]*?<\/tr>/g) ?? []).filter((row) => row.includes(note));
+      assert.equal(rows.length, 4); // Layout, form input, input label and text value.
+      for (const row of rows) {
+        assert.equal(row.split(note).length - 1, 2);
+        assert.ok(row.includes(`failed AND field &lt;invalid&gt; ${note}`));
+        assert.ok(row.includes(`user requested hiding ${note}`));
+        assert.ok(row.includes("idle") && row.includes("${view.open}"));
+      }
+    }
+  }
+});
+
 test("keeps element and layout descriptions in state tables for standalone and composed screens", () => {
   const template = parseMarkVSpec(`---
 id: TPL-DOC
@@ -4760,7 +4831,7 @@ locale: ja
   assert.match(displayContent, /<th>番号\/ID<\/th><th>表示箇所<\/th><th>表示内容<\/th><th>表示形式<\/th><th>取得元<\/th><th>条件<\/th>/);
   assert.doesNotMatch(displayContent, /<th>有効条件<\/th>/);
   assert.match(displayContent, new RegExp(`<td>${detailElementRef("E-Title", "E-Title")}</td><td>value</td><td>prefix ${sourceCodePattern("${model.action.title}")} &amp; ${sourceCodePattern("${model.action.kind}")} &lt;x&gt;</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${defaultAlwaysPattern("常に")}</td>`));
-  const displayCondition = `${specSectionPattern("表示", ["表示: empty", `非表示: ${sourceCodePattern("${model.notice.read}")}`])}${specSectionPattern("有効", [`not ${sourceCodePattern("${model.saving}")}`])}`;
+  const displayCondition = `${specSectionPattern("表示", ["表示: empty ［プレビュー未評価］", `非表示: ${sourceCodePattern("${model.notice.read}")}`])}${specSectionPattern("有効", [`not ${sourceCodePattern("${model.saving}")}`])}`;
   assert.match(displayContent, new RegExp(`<td rowspan="4">${detailElementRef("1", "E-Create")}</td><td>label</td><td>新規作成</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${displayCondition}</td>`));
   assert.match(displayContent, new RegExp(`<tr><td>text</td><td>作成する</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${displayCondition}</td>`));
   assert.match(displayContent, new RegExp(`<tr><td>src</td><td>${sourceCodePattern("${model.action.createLabel}")}</td><td>button label</td><td>${sourceTypeChipPattern("fixed")}</td><td>${displayCondition}</td>`));

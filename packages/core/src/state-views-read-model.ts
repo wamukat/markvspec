@@ -1,3 +1,4 @@
+import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { actionAppliesToState } from "./action-applicability.js";
 import {
   isSystemEventAction,
@@ -1230,10 +1231,10 @@ function isStateScreenShownForCondition(
   if (!condition) {
     return true;
   }
-  if (isStateScreenNamespacedCondition(condition)) {
+  if (isNamespacedCondition(condition)) {
     return isStateScreenActiveNamespacedCondition(condition, activeState, options);
   }
-  if (!isStateScreenStateScopedCondition(condition, stateNames)) {
+  if (!isStateScopedCondition(condition, stateNames)) {
     return true;
   }
   return isStateScreenActiveStateCondition(condition, activeState);
@@ -1248,7 +1249,7 @@ function isStateScreenActiveCondition(
   if (!condition) {
     return false;
   }
-  if (isStateScreenNamespacedCondition(condition)) {
+  if (isNamespacedCondition(condition)) {
     return isStateScreenActiveNamespacedCondition(condition, activeState, options);
   }
   return isStateScreenActiveStateCondition(condition, activeState);
@@ -1262,19 +1263,10 @@ function isStateScreenActiveStateCondition(condition: string | undefined, active
   return normalized === activeState || normalized === `state is ${activeState}`;
 }
 
-function isStateScreenStateScopedCondition(condition: string, stateNames: Set<string>): boolean {
-  const normalized = condition.trim();
-  return normalized.startsWith("state is ") || stateNames.has(normalized);
-}
-
 interface StateScreenConditionOptions {
   modelValues: Record<string, boolean>;
   viewValues: Record<string, boolean | number | string>;
   routeValues: Record<string, string>;
-}
-
-function isStateScreenNamespacedCondition(condition: string): boolean {
-  return /^(not\s+)?\$\{(?:model|view|state|route)\.[^}]+\}(?:\s*=\s*[^=].*)?$/u.test(condition.trim());
 }
 
 function isStateScreenActiveNamespacedCondition(condition: string, activeState: string | undefined, options: StateScreenConditionOptions): boolean {
