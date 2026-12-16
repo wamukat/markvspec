@@ -17,7 +17,7 @@ function requireBoolean(value: unknown): boolean {
 }
 
 // Parse both sides before evaluating. Boolean short circuiting never skips syntax checks.
-function expression(text: string, read: (ref: string) => unknown, states: Set<string>, domain: (name: string) => string[] | undefined): () => unknown {
+function expression(text: string, read: (ref: string) => unknown, states: Set<string>, domain: (name: string) => string[] | undefined, bare?: (name: string) => void): () => unknown {
   const token = /\s*(\$\{(?:input|model|entry|rule)\.[\p{L}\p{N}_.-]+\}|"(?:\\.|[^"\\])*"|!=|=|\(|\)|[\p{L}\p{N}_-]+)/uy;
   const tokens: string[] = [];
   let offset = 0;
@@ -28,6 +28,7 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
     offset = token.lastIndex;
     tokens.push(part[1]);
   }
+  const enums = new Map<() => unknown, string[]>();
   let i = 0;
   function take(expected: string) {
     if (tokens[i] !== expected) return false;
@@ -42,13 +43,19 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
     }
     const arg = tokens[i++];
     if (!arg || ["AND", "OR", "=", "!=", ")"].includes(arg)) throw new Error("Missing operand");
-    if (arg.startsWith("${")) return () => read(arg.slice(2, -1));
+    if (arg.startsWith("${")) {
+      const term = () => read(arg.slice(2, -1));
+      const choices = arg.startsWith("${rule.") ? domain(arg.slice(7, -1)) : undefined;
+      if (choices) enums.set(term, choices);
+      return term;
+    }
     if (/^(?:true|false|null|-?\d+|".*")$/u.test(arg)) {
       const value = JSON.parse(arg);
       return () => value;
     }
     if (literal) return () => arg;
-    if (states.has(arg)) return () => read("state." + arg);
+    bare?.(arg);
+    if (states.has(arg) || bare) return () => read("state." + arg);
     throw new Error("Unstructured condition: " + arg);
   }
   function comparison(): () => unknown {
@@ -56,15 +63,13 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
       const operand = comparison();
       return () => !requireBoolean(operand());
     }
-    const token = tokens[i];
     const left = atom();
     const op = tokens[i];
     if (!take("=") && !take("!=")) return left;
     const right = atom(true);
     return () => {
       const a = left(), b = right();
-      const name = /^\$\{rule\.([^}]+)\}$/u.exec(token)?.[1];
-      const choices = name && domain(name);
+      const choices = enums.get(left);
       if (choices && b !== null && !choices.includes(String(b))) throw new Error("Unknown enum comparison: " + b);
       if (a !== null && b !== null && typeof a !== typeof b) throw new Error("Comparison type mismatch");
       return op === "=" ? a === b : a !== b;
@@ -162,4 +167,14 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
     condition: (text: string) => attempt(() => requireBoolean(evaluate(text))),
     results: () => Object.fromEntries(definitions.map(d => [d.item.name, resolve(d.item.name)]))
   };
+}
+
+export function bareOperands(text: string): string[] {
+  const names: string[] = [];
+  try {
+    expression(text.trim(), () => undefined, new Set(), () => undefined, name => names.push(name));
+    return names;
+  } catch {
+    return []; // Prose is not a structured expression.
+  }
 }

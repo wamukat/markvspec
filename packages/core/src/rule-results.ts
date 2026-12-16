@@ -1,3 +1,4 @@
+import { bareOperands } from "./decisions.js";
 import { childItems, itemText, type ListBlockAst, type ListItemBlockAst } from "./markdown-section-ast.js";
 import type { MarkVSpecDiagnostic, MarkVSpecParseResult, MarkVSpecRule } from "./types.js";
 
@@ -84,8 +85,7 @@ export function resolveRuleResults(result: MarkVSpecParseResult, references: Rul
   for (const rule of result.rules) {
     if (rule.results) rule.documentId = result.screen.id;
     for (const entry of rule.results ?? []) {
-      const operands = entry.from.replace(/\$\{[^}]+\}|"(?:\\.|[^"\\])*"/gu, " ")
-        .split(/[^\p{L}\p{N}_-]+/u);
+      const operands = bareOperands(entry.from);
       if (rule.inputs?.some(alias => operands.includes(alias.name))) {
         error(result.diagnostics, entry.fromLine, "Use input namespace for local aliases.");
       }

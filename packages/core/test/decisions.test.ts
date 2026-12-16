@@ -66,3 +66,11 @@ test("unknown enum operands and alias paths never evaluate successfully", () => 
   const bad = text.replace("hasErrors: ${model.profile.errors}", "description: ${model.profile.typo}");
   assert(parseMarkVSpec(bad).diagnostics.some(d => d.message.includes("model.profile.typo")));
 });
+
+test("enum domains survive parentheses and bare operands exclude prose and labels", () => {
+  const engine = decisions(spec, { model: { profile: { code: "2" } } });
+  assert.equal(engine.condition("(${rule.field}) != hiden").status, "unknown");
+  const doc = text.replace("### R-Completion Completion notice", "### R-Completion Completion notice\n\n#### Inputs\n- email: ${model.profile.mail}")
+    + "\n- note: boolean\n  - from: Send email to a reviewer.\n";
+  assert.deepEqual(parseMarkVSpec(doc).diagnostics, []);
+});
