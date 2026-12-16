@@ -8,6 +8,8 @@ MarkVSpec は、画面仕様を Markdown で書き、すぐプレビューで確
 
 [Online Live Editor](../../../examples/editor/hello-screen.html) で単一画面の記法を試し、診断とワイヤーフレームを確認できます。
 
+旧 Action の診断やツールの版ずれは[互換性と移行](./migration.md)で確認できます。
+
 ## まず覚えること
 
 - 文書全体の置き方: [文書構造](./document-structure.md)。

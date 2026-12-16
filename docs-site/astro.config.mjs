@@ -62,6 +62,7 @@ export default defineConfig({
             { slug: 'guide/partial-updates' },
             { slug: 'guide/project-documents' },
             { slug: 'guide/history' },
+            { slug: 'guide/migration' },
           ],
         },
         {

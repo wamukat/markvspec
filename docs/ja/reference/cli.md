@@ -26,6 +26,8 @@ npx @markvspec/cli@latest -v
 
 インストールされている `@markvspec/cli` のバージョンを表示します。
 
+拡張や作成支援スキルと結果が異なる場合は、[各ツールの版と復旧手順](../guide/migration.md)を確認してください。
+
 ### 検証
 
 ```bash

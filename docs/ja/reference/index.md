@@ -6,6 +6,8 @@ MarkVSpec の正確な記法を確認するための入口です。
 
 [Online Live Editor](../../../examples/editor/hello-screen.html) で単一画面の記法を試し、診断とワイヤーフレームを確認できます。
 
+既存の設計書に変更が必要かを判断するには、[互換性と移行](../guide/migration.md)を参照してください。
+
 ## 使い方
 
 - ファイル全体の形を確認する: [File Format](file-format.md)

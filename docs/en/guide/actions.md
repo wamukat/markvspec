@@ -2,6 +2,8 @@
 
 Actions describe what happens when users interact with a screen or when the screen loads. Splitting callers, processes, and result cases makes UI and API behavior easier to review.
 
+For older `- From` and `- Process P1` bullets, compare the diagnostics in the [migration example](./migration.md).
+
 ## Concept
 
 An action describes one flow: where it is called from, what work runs, and how the screen changes as a result. Connect button and link clicks with `action: A-*` on the element. Put lifecycle events such as page load under `## Events`.

@@ -6,6 +6,8 @@ Learning-oriented explanations live in [Guide](../guide/index.md). Reference is 
 
 Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) and check the wireframe and diagnostics as you type.
 
+To assess whether existing screens need edits, see [Compatibility and migration](../guide/migration.md).
+
 ## How To Use This Reference
 
 - Check the shape of a source file: [File Format](file-format.md)

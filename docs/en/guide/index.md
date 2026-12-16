@@ -6,6 +6,8 @@ Detailed syntax belongs in [Reference](../reference/index.md). Guide pages stay 
 
 Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) and check the wireframe and diagnostics as you type.
 
+See [Compatibility and migration](./migration.md) for legacy action diagnostics and tool version mismatches.
+
 ## Reading Order
 
 1. [Markdown Model](./markdown-model.md): Learn the basic `.vspec.md` structure. Start with metadata, headings, and bullets.

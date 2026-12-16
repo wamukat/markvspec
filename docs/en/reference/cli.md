@@ -26,6 +26,8 @@ npx @markvspec/cli@latest -v
 
 Print the installed `@markvspec/cli` version.
 
+If results differ from the extension or authoring skill, [check tool versions and recovery steps](../guide/migration.md).
+
 ### Validate
 
 ```bash
