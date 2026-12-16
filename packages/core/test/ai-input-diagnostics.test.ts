@@ -76,3 +76,17 @@ test("does not count placeholders, undecided sections or HTTP path words as UI b
   assert.ok(missing.includes("権限と例外"));
   assert.ok(report.axes.some((axis) => axis.evidence.includes("API/DB: GET /status?limit=1")));
 });
+
+test("keeps settled clauses and does not treat HTTP path segments as decisions", () => {
+  for (const source of [
+    "初期は未取得、更新ボタンで GET /notices を実行、失敗時の再試行は未定",
+    "Initially idle, Press Refresh to GET /notices, retry on failure is TBD"
+  ]) {
+    const missing = diagnoseAiDesignInputDocument(source).axes.flatMap((axis) => axis.missing);
+    assert.deepEqual(signals.filter((label) => missing.includes(label)), ["権限と例外"]);
+  }
+  for (const source of ["GET /no-items", "GET /errors/retry", "GET /loading/click"]) {
+    const missing = diagnoseAiDesignInputDocument(source).axes.flatMap((axis) => axis.missing);
+    assert.deepEqual(signals.filter((label) => missing.includes(label)), ["状態", "シナリオ", "権限と例外"]);
+  }
+});

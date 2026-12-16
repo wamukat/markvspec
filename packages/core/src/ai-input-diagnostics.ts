@@ -218,7 +218,13 @@ function statementSignal(label: string, ...patterns: RegExp[]): SignalDefinition
 const TENTATIVE = /検討中|未確定|不明|未指定|未記載|要検討|保留|\b(?:undecided|unresolved|unknown|pending approval|unspecified|to be decided|to be determined|open questions?)\b|[?？]$/iu;
 const NEGATED = /ない|ません|なし|不要|未使用|除外|対象外|設けず|行わず|使用せず|\b(?:no|never|without|not(?! (?:yet )?(?:loaded|fetched))|none|exclude[ds]?|out of scope)\b|n't\b/iu;
 
+// Path segments are identifiers, not UI actions or decisions.
+function maskPaths(text: string): string {
+  return text.replace(/(\b(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+)\/[\p{L}\p{N}_:{%~./?&=#-]+/giu, "$1/path");
+}
+
 function isProposedOrNegated(text: string): boolean {
+  text = maskPaths(text);
   return UNRESOLVED_EVIDENCE_PATTERN.test(text) || TENTATIVE.test(text) || NEGATED.test(text);
 }
 
@@ -239,14 +245,20 @@ function designStatements(lines: string[]): string[] {
     if (!text || excludedDepth) continue;
     for (const part of text.split(/。|[;；]|\.\s+|,\s+but\s+/iu)) {
       const statement = part.replace(/^[-*+]\s+/u, "").trim();
-      if (!statement || /[:：]$/u.test(statement) || isProposedOrNegated(statement)) continue;
+      // Keep "On failure, allow retry" intact unless uncertainty in a
+      // separate clause requires us to consider the clauses individually.
+      const clauses = isProposedOrNegated(statement)
+        ? statement.split(/、|，|,\s+/u).map((part) => part.trim())
+        : [statement];
+      const settled = clauses.filter((clause) => clause && !/[:：]$/u.test(clause) && !isProposedOrNegated(clause));
+      if (!settled.length) continue;
       // Preserve structured sections such as "## States" followed by a list
       // of domain-specific names. An empty or undecided section isn't evidence.
       if (heading) {
         statements.push(heading);
         heading = undefined;
       }
-      statements.push(statement);
+      statements.push(...settled);
     }
   }
   return statements;
@@ -289,7 +301,10 @@ function evaluateAxis(axis: AxisDefinition, profile: DocumentProfile): AiInputDi
 
 function findSignalEvidence(signalDefinition: SignalDefinition, profile: DocumentProfile): string | undefined {
   if (signalDefinition.useStatements) {
-    return profile.statements.find((candidate) => signalDefinition.patterns.some((pattern) => pattern.test(candidate)));
+    return profile.statements.find((candidate) => {
+      const content = signalDefinition.label === "API/DB" ? candidate : maskPaths(candidate);
+      return signalDefinition.patterns.some((pattern) => pattern.test(content));
+    });
   }
   const heading = profile.headings.find((candidate) => !UNRESOLVED_EVIDENCE_PATTERN.test(candidate) && signalDefinition.patterns.some((pattern) => pattern.test(candidate)));
   if (heading) {
