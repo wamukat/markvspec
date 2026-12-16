@@ -7012,9 +7012,9 @@ title: Choices
   assert.match(html, /<input type="checkbox" value="remember" checked>Remember me/);
   assert.equal(result.elements.find((element) => element.id === "E-RememberLater")?.properties["value"], "\${model.rememberLater}");
   assert.equal(result.elements.find((element) => element.id === "E-RememberLater")?.properties["initial value"], "\${cookie.rememberLater}");
-  assert.match(html, /<input type="checkbox" value="\$\{model\.rememberLater\}" checked>Remember later/);
+  assert.match(html, /<input type="checkbox" value="\[not evaluated in preview\]" checked>Remember later/);
   assert.equal(result.elements.find((element) => element.id === "E-RememberNever")?.properties["initial value"], "false");
-  assert.match(html, /<input type="checkbox" value="\$\{model\.rememberNever\}">Remember never/);
+  assert.match(html, /<input type="checkbox" value="\[not evaluated in preview\]">Remember never/);
   assert.equal(radioGroup?.properties["value"], "\${model.plan}");
   assert.equal(radioGroup?.properties["initial value"], "Pro");
   assert.deepEqual(radioGroup?.selectOptions.map((option) => option.label), ["Basic", "Pro", "Pro, Annual"]);
@@ -8948,8 +8948,11 @@ default-state: loaded
   const html = renderMarkVSpecHtml(result, { includeStyles: false });
 
   assert.equal(result.diagnostics.length, 0);
-  assert.match(html, /member@example\.com/);
+  assert.doesNotMatch(html, /member@example\.com/);
+  assert.match(html, /not evaluated in preview/);
   assert.match(html, /Fallback Name/);
+  const supplied = renderMarkVSpecHtml(result, { snapshot: { model: { email: "sent@example.com" } } });
+  assert.equal(supplied.split("sent@example.com").length, 3);
 });
 
 test("diagnoses circular source element values", () => {
@@ -9962,7 +9965,7 @@ title: Wait
 
   assert.equal(result.diagnostics.length, 0);
   assert.match(waitingHtml, /<section class="mm-layout mm-layout-stack mm-layout-disabled mm-layout-selected mm-layout-active" data-mm-id="L-Form" data-mm-render-key="layout:mobile:L-Form">/);
-  assert.match(waitingHtml, /<input class="mm-element mm-element-input" data-mm-id="E-メールアドレス入力" type="text" placeholder="" value="\$\{model\.email\}" disabled>/);
+  assert.match(waitingHtml, /<input class="mm-element mm-element-input" data-mm-id="E-メールアドレス入力" type="text" placeholder="" value="\[not evaluated in preview\]" disabled>/);
   assert.match(waitingHtml, /<button class="mm-element mm-element-button" data-mm-id="E-SubmitButton" disabled>/);
   assert.match(waitingHtml, /<section class="[^"]*\bmm-layout-overlay-area\b[^"]*\bmm-layout-depth-1\b[^"]*"[^>]*style="--mm-layout-margin-block:6px;--mm-layout-padding:12px;--mm-gap-xs:3px;--mm-gap-sm:6px;--mm-gap-md:9px;--mm-gap-lg:12px;--mm-gap-xl:18px"[^>]*data-mm-id="L-Progress"[^>]*data-mm-render-key="layout:mobile:L-Progress"/);
   assert.match(waitingHtml, /<span class="mm-element mm-element-spinner" data-mm-id="E-WaitSpinner" role="status" aria-label="Waiting">/);

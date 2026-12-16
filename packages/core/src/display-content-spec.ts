@@ -89,6 +89,7 @@ function pushDisplayPropertyRow(
   if (!stringValue) {
     return;
   }
+  const reference = displayKeys.some(k => k === location) ? displayReference(value) : undefined;
   const resolvedValue = resolveRouteValue(stringValue, context.routeValues);
   const metadata = element.propertyMetadata[location];
   const contentSections = metadata?.source
@@ -102,7 +103,7 @@ function pushDisplayPropertyRow(
     location,
     value: resolvedValue,
     ...(contentSections ? { contentSections } : {}),
-    source: metadata?.kind ?? (displayReference(value)?.startsWith("${rule.") ? "computed" : displayReference(value) ? "data" :
+    source: metadata?.kind ?? (reference?.startsWith("${rule.") ? "computed" : reference ? "data" :
       location === "label" && displayKeys.some(k => displayReference(element.properties[k])) ? "fixed" : source),
     format: metadata?.format ?? format
   });

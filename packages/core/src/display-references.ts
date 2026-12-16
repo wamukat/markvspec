@@ -42,7 +42,9 @@ export function displayStrings(spec: Spec, element: MarkVSpecElement, context: D
   const values: Partial<Record<typeof displayKeys[number], string>> = {};
   if (displayKeys.some(k => displayReference(element.properties[k]))) {
     for (const { property, result, edit } of displayReferences(spec, context, [element])) {
-      values[property] = edit ?? (result.status === "known" ? String(result.value) : "[not evaluated in preview]");
+      const initial = property === "value" && element.type !== "Checkbox" && element.properties["initial value"];
+      values[property] = edit ?? (result.status === "known" ? String(result.value)
+        : typeof initial === "string" ? initial : "[not evaluated in preview]");
     }
   }
   return values;

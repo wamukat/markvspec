@@ -78,7 +78,10 @@ export function renderElement(
 
   const errors = renderFieldMessages(element.id, options.fieldErrorDisplays, context.result);
   const renderAnnotatedElement = (markers: string, elementType: string, html: string, style?: string) =>
-    wrapElement(markers, elementType, html, style, errors);
+    wrapElement(markers, elementType,
+      label && (refs.label !== undefined || refs.value !== undefined) &&
+      ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput", "Select", "MultiSelect"].includes(elementType)
+        ? `<label>${escapeHtml(label)}${html}</label>` : html, style, errors);
 
   const classes = [
     "mm-element",
@@ -89,13 +92,12 @@ export function renderElement(
     elementSizePreset(element) ? cssClass("mm-size", elementSizePreset(element) ?? "") : ""
   ].filter(Boolean).join(" ");
 
-  const sourceValue = sourceTypeForElement(element) === "element" ? elementValueFromElementSource(element, context, new Set()) : undefined;
+  const snapshot = { ...options.snapshot, state: activeState, view: options.snapshot?.view ?? options.viewValues };
+  const sourceValue = sourceTypeForElement(element) === "element" ? elementValueFromElementSource(element, context, new Set(), snapshot) : undefined;
   const formattedSourceValue = sourceValue === undefined ? "" : formatModelValue(sourceValue, stringProperty(element, "format"));
   const sampleOverride = context.sampleOverrides[element.id];
   const sourceDataSample = sourceTypeForElement(element) === "data" ? routeResolvedStringProperty(element, "sample", context) : "";
-  const refs = context.result ? displayStrings(context.result, element, {
-    ...options.snapshot, state: activeState, view: options.snapshot?.view ?? options.viewValues
-  }) : {};
+  const refs = context.result ? displayStrings(context.result, element, snapshot) : {};
   const sample = refs.value !== undefined || refs.text !== undefined ? "" : sampleOverride?.value ?? (formattedSourceValue || sourceDataSample);
   const value = refs.value ?? routeResolvedStringProperty(element, "value", context);
   const label = refs.label ?? routeResolvedStringProperty(element, "label", context);
@@ -136,7 +138,7 @@ export function renderElement(
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
     const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
     const control = `<input class="${classes}" data-mm-id="${escapeHtml(element.id)}" type="${escapeHtml(type)}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(inputValue)}"${disabledAttribute}>`;
-    return renderAnnotatedElement(markers, element.type, refs.label !== undefined ? `<label>${escapeHtml(label)}${control}</label>` : control, elementWidthWrapperStyle(element));
+    return renderAnnotatedElement(markers, element.type, control, elementWidthWrapperStyle(element));
   }
 
   if (element.type === "Textarea") {
@@ -171,6 +173,9 @@ export function renderElement(
   if (element.type === "Select") {
     const selectedValue = refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value));
     const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
+    if (refs.value !== undefined && !options.some(o => o.value === selectedValue)) {
+      options.unshift({ value: selectedValue, label: selectedValue });
+    }
     const optionHtml = options.length > 0
       ? options.map((option) => renderSelectOption(option, selectedValue)).join("")
       : renderSelectOption({ value: selectedValue, label: selectedValue || "Select" }, selectedValue);
@@ -565,7 +570,8 @@ function resolveRouteExpressionValue(value: string, routeValues: Record<string, 
 function elementValueFromElementSource(
   element: MarkVSpecElement,
   context: ElementRenderContext,
-  visited: Set<string>
+  visited: Set<string>,
+  snapshot: import("./display-references.js").DisplayContext
 ): string | undefined {
   if (visited.has(element.id)) {
     return undefined;
@@ -579,13 +585,14 @@ function elementValueFromElementSource(
   }
 
   if (sourceTypeForElement(target) === "element") {
-    const nested = elementValueFromElementSource(target, context, visited);
+    const nested = elementValueFromElementSource(target, context, visited, snapshot);
     if (nested !== undefined) {
       return nested;
     }
   }
 
-  return stringProperty(target, "initial value")
+  const resolved = context.result && displayStrings(context.result, target, snapshot).value;
+  return resolved ?? stringProperty(target, "initial value")
     ?? stringProperty(target, "sample")
     ?? inputLiteralValue(stringProperty(target, "value"))
     ?? undefined;
