@@ -66,6 +66,27 @@ The following snippet belongs inside `## Actions`; `idle`, `loading`, `success`,
 
 Write state changes under `case:` entries inside `#### Pn: Process ...`. This makes it easy to trace which operation creates each state in both preview and review.
 
+## Keep alternative outcomes separate
+
+In [Redeem a Pass](../../../examples/showcase/redeem-pass.html), the visitor stays on one page.
+Using `loaded` for every result would show a barcode alongside the confirmation.
+Give each element a `visible when` condition and set `state` in each case of `A-Redeem` process P1.
+
+| State | When | Only content below the heading |
+| --- | --- | --- |
+| `detail` | Before redemption | Pass details and the Redeem pass button |
+| `barcode` | Valid pass at a staffed gate | Barcode placeholder text `PASS-042` |
+| `complete` | Valid pass at a self-service gate | Admission confirmation |
+| `failed` | Expired pass | Error banner |
+
+Check each of the four wireframes separately. Under `## Preview Scenarios`, the
+`### barcode` entry supplies a sample value for the matching state. The preview
+cannot infer which branch applies from sample values or business rule prose.
+
+Give an independently addressable receipt its own screen file and use `navigate`
+to reach it. Use View Context for temporary UI such as an open help panel and
+[scenarios](./scenarios.md) to vary the pass number within one state.
+
 ## Next Reading
 
 - [Layout](./layout.md)
