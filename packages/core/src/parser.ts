@@ -1,3 +1,4 @@
+import { checkSending } from "./sending.js";
 import { parseTransfers } from "./handoffs.js";
 import { connectInitialDisplay } from "./initial-display.js";
 import { parseEntries } from "./entry-points.js";
@@ -57,6 +58,7 @@ export function parseMarkVSpec(source: string): MarkVSpecParseResult {
   parseEntries(document, result);
   connectInitialDisplay(document, result);
   parseTransfers(document, result);
+  checkSending(document, result);
   validateMarkVSpec(result);
   return result;
 }

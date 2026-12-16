@@ -229,6 +229,8 @@ export function createProcessStep(name: string, indent: number, location: Source
   };
 }
 
+const paramIndent = new WeakMap<MarkVSpecProcessStep, number>();
+
 function applyProcessStepBullet(
   action: MarkVSpecAction,
   step: MarkVSpecProcessStep,
@@ -239,6 +241,20 @@ function applyProcessStepBullet(
   const [keyPart, valuePart] = splitKeyValue(bullet.text);
   const key = keyPart.trim();
   const value = valuePart?.trim();
+  if (key === "send when" || currentNestedBlock === "request.params") {
+    const last = step.details.at(-1);
+    const indent = paramIndent.get(step);
+    if (key === "send when" || (indent !== undefined && bullet.indent > indent)) {
+      if (key === "send when" && value && currentNestedBlock === "request.params" &&
+          last?.key.startsWith("request.params.") && !last.sendWhen && indent !== undefined && bullet.indent > indent) {
+        last.sendWhen = value;
+      } else {
+        diagnostics.push({ severity: "error", message: "Only one send when condition may be nested under a request parameter.", line: bullet.location.line });
+      }
+      return;
+    }
+    paramIndent.set(step, bullet.indent);
+  }
   const normalizedStep = normalizeBlockLabel(step.name);
   const normalizedEntryLabel = value === undefined
     ? normalizeBlockLabel(bullet.text)

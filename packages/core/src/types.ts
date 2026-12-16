@@ -457,6 +457,7 @@ export interface MarkVSpecDisplayEffect {
 }
 
 export interface MarkVSpecProcessStepDetail {
+  sendWhen?: string;
   key: string;
   value: string;
   scope?: string;

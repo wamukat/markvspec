@@ -1,3 +1,4 @@
+import { requests } from "@markvspec/core/browser";
 import { decisions } from "@markvspec/core/browser";
 import { baselineSampleOverridesForState, defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
 import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
@@ -247,6 +248,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
     { id: "initial-links", label: "After initial display", html: renderInitialLinks(documentResult, messages) },
     { id: "transfers", label: "Transfers", html: renderTransfers(documentResult, messages) },
+    { id: "sending", label: "Request parameters", html: renderSending(documentResult, messages) },
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
@@ -1331,4 +1333,12 @@ export function renderTransfers(result: MarkVSpecParseResult, messages: Renderer
     renderStaticCode(t.endpoint), t.model && renderStaticCode("${model." + t.model + "}"), String(t.line)]);
   return '<section class="doc-section"><h2 id="transfers">Transfers</h2>' +
     renderTable([messages.action, messages.type, messages.name, messages.target, messages.line], rows) + '</section>';
+}
+
+export function renderSending(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  const rows = requests(result).filter(group => group.params.some(p => p.sendWhen)).flatMap(group =>
+    group.params.map(p => [renderStaticCode(group.step), renderStaticCode(p.name), renderStaticCode(p.expression),
+      p.sendWhen && renderStaticCode(p.sendWhen), escapeHtml(p.status + (p.reason ? " / " + p.reason : ""))]));
+  return rows.length ? '<section class="doc-section"><h2 id="sending">Request parameters</h2>' +
+    renderTable([messages.action, messages.name, messages.value, "send when", messages.description], rows) + '</section>' : "";
 }

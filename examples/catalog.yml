@@ -782,3 +782,20 @@ examples:
         - actions
       recipes: []
     next: []
+
+  - path: examples/08-contracts/preferences.vspec.md
+    title: Preferences
+    kind: screen
+    stage: content-display
+    summary: Preferences contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Preferences
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []

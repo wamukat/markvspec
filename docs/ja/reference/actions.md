@@ -98,6 +98,7 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 | `restore` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `consume` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `discard` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
+| `send when` | `canonical` | 出力対象 | - | 送信項目単位の条件。 |
 | `after initial display` | `canonical` | 出力対象 | - | 初回表示後に一度だけ後続を起動。 |
 | `continue` | `canonical` | 出力対象 | - | process case flow directive。 |
 | `Effects` | `non-canonical` | 出力対象外 | `warning` | legacy effect wrapper。 |
@@ -237,3 +238,16 @@ server だけ、または表示後の request だけなら境界を省略しま�
 Screen Data の `source: external Profile contract` は外部正本を示します。内包する識別子は再宣言不要です。画面で扱う直下の fields に限り `string?` などの末尾 ? で明示 null、子の `required when: ${model.receipt.number} != null` で無条件に供給する兄弟項目が非 null の場合の供給義務を表します。供給した値は常に型検査します。公開元の構造を確認できない外部項目は info です。
 
 `validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次の snapshot の `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
+
+### 条件付き送信
+
+[選択例](../../../examples/08-contracts/preferences.vspec.md) の `request.params` では項目の直下に一つだけ条件を置けます。
+
+```markdown
+- interestList[].interestFlg: "1"
+  - send when: E-InterestCheckbox.checked
+- usageStatus: ${model.検索条件.利用状態}
+  - send when: ${model.検索条件.利用状態} != null
+```
+
+`evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスの nullable 引数、下位通信の省略は個別の契約です。

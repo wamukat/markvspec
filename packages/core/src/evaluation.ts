@@ -1,10 +1,11 @@
+import { requests, type RowContext } from "./sending.js";
 import { applyTransfers } from "./handoffs.js";
 import { decisions, type DecisionContext } from "./decisions.js";
 import { initialRun } from "./initial-display.js";
 import type { MarkVSpecParseResult } from "./types.js";
 import { receiveEntry, type Received } from "./entry-points.js";
 
-export interface Snapshot extends DecisionContext {
+export interface Snapshot extends DecisionContext, RowContext {
   transferCase?: string;
   handoffs?: Record<string, unknown>;
   branch?: string;
@@ -38,5 +39,5 @@ export function evaluateScreen(spec: MarkVSpecParseResult, snapshot: Snapshot = 
     ? [[v.id, engine.condition(v.properties.when)]] : []));
   const visibility = Object.fromEntries(spec.elements.filter(e => e.visibleWhen.length)
     .map(e => [e.id, e.visibleWhen.map(text => engine.condition(text))]));
-  return { transfer, visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
+  return { requests: requests(spec, engine, snapshot), transfer, visibility, status: input?.status ?? "ready", input, initialization, results: engine.results(), validations };
 }

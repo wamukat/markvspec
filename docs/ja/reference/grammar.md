@@ -200,6 +200,7 @@ marker prefix は任意です。preview や generated reference views に短い 
 | `restore` | canonical | yes | - | ケース別データ受渡し。 |
 | `consume` | canonical | yes | - | ケース別データ受渡し。 |
 | `discard` | canonical | yes | - | ケース別データ受渡し。 |
+| `send when` | canonical | yes | - | 送信項目単位の条件。 |
 | `after initial display` | canonical | yes | - | 初回表示後に一度だけ後続を起動。 |
 | `continue` | canonical | yes | - | process case flow directive。 |
 | `Effects` | non-canonical | no | warning | legacy effect wrapper。 |

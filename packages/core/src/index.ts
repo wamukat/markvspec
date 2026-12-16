@@ -1,3 +1,4 @@
+export { requests } from "./sending.js";
 export { applyTransfers, transferDiagnostics, type Transfer } from "./handoffs.js";
 export { decisions, type DecisionContext, type Decision } from "./decisions.js";
 export { initialRun, type InitialLink } from "./initial-display.js";

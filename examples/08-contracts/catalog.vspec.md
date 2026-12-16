@@ -91,6 +91,8 @@ locale: en
   - path: /content
   - params:
     - page: ${model.検索条件.ページ番号}
+    - usageStatus: ${model.検索条件.利用状態}
+      - send when: ${model.検索条件.利用状態} != null
 - case: sent
   - stop
 

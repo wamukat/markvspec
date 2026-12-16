@@ -200,6 +200,7 @@ This section is generated from `packages/core/src/grammar-definition.ts`. Defini
 | `restore` | canonical | yes | - | Case transfer. |
 | `consume` | canonical | yes | - | Case transfer. |
 | `discard` | canonical | yes | - | Case transfer. |
+| `send when` | canonical | yes | - | Guard one request parameter. |
 | `after initial display` | canonical | yes | - | Start an action once after initial display. |
 | `continue` | canonical | yes | - | Process case flow directive. |
 | `Effects` | non-canonical | no | warning | Legacy effect wrapper. |

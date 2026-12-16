@@ -136,6 +136,7 @@ export const actionProcessDetailItemDefinitions = [
   item("view", "canonical", true, "Structured view side effect.", "structured view side effect。"),
   item("stop", "canonical", true, "Process case flow directive.", "process case flow directive。"),
   ...["save", "restore", "consume", "discard"].map(key => item(key, "canonical", true, "Case transfer.", "ケース別データ受渡し。")),
+  item("send when", "canonical", true, "Guard one request parameter.", "送信項目単位の条件。"),
   item("after initial display", "canonical", true, "Start an action once after initial display.", "初回表示後に一度だけ後続を起動。"),
   item("continue", "canonical", true, "Process case flow directive.", "process case flow directive。"),
   item("Effects", "non-canonical", false, "Legacy effect wrapper.", "legacy effect wrapper。"),

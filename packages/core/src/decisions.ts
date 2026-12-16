@@ -164,6 +164,7 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
   }
   return {
     resolve,
+    value: (text: string) => attempt(() => evaluate(text)),
     condition: (text: string) => attempt(() => requireBoolean(evaluate(text))),
     results: () => Object.fromEntries(definitions.map(d => [d.item.name, resolve(d.item.name)]))
   };

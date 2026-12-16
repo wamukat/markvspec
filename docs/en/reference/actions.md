@@ -105,6 +105,7 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `restore` | `canonical` | represented | - | Case transfer. |
 | `consume` | `canonical` | represented | - | Case transfer. |
 | `discard` | `canonical` | represented | - | Case transfer. |
+| `send when` | `canonical` | represented | - | Guard one request parameter. |
 | `after initial display` | `canonical` | represented | - | Start an action once after initial display. |
 | `continue` | `canonical` | represented | - | Process case flow directive. |
 | `Effects` | `non-canonical` | not represented | `warning` | Legacy effect wrapper. |
@@ -254,3 +255,16 @@ Validate [enrollment](../../../examples/08-contracts/enroll.vspec.md), [review](
 Use `source: external Profile contract` to cite an external authority without repeating embedded identifiers. Direct fields accept `string?` for explicit null and a nested `required when: ${model.receipt.number} != null` to require supply only when an unconditional sibling is non-null. Always type-check supplied values. Unverified external fields yield info.
 
 Pass all participants to validate. For evaluate select `transferCase` such as `A-Go.P1.first` and copy the previous `transfer.handoffs` into the next snapshot's `handoffs`. Persistence, expiration, locking and external correctness remain outside this contract.
+
+### Conditional sending
+
+In [Preferences](../../../examples/08-contracts/preferences.vspec.md), nest one guard directly below a `request.params` item.
+
+```markdown
+- interestList[].interestFlg: "1"
+  - send when: E-InterestCheckbox.checked
+- usageStatus: ${model.検索条件.利用状態}
+  - send when: ${model.検索条件.利用状態} != null
+```
+
+Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic. Supply obligations, entry defaults, browser URL updates, nullable service arguments and downstream omission have independent contracts.
