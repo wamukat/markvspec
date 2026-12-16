@@ -680,3 +680,20 @@ examples:
         - cli
       recipes: []
     next: []
+
+  - path: examples/08-contracts/listing.vspec.md
+    title: Listing
+    kind: screen
+    stage: content-display
+    summary: Listing contract and preview.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Listing
+    docs:
+      guide:
+        - markdown-model
+      reference:
+        - actions
+      recipes: []
+    next: []

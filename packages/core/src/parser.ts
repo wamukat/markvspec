@@ -1,3 +1,4 @@
+import { parseEntries } from "./entry-points.js";
 import { resolveDocumentBindings } from "./screen-data.js";
 import { validateMarkVSpec } from "./validator.js";
 import { firstHeading, parseMarkdownDocument, topLevelProseLines } from "./markdown-document.js";
@@ -51,6 +52,7 @@ export function parseMarkVSpec(source: string): MarkVSpecParseResult {
   applySmallSectionSemantics(result, parseSmallSectionSemantics(document));
   resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);
+  parseEntries(document, result);
   validateMarkVSpec(result);
   return result;
 }

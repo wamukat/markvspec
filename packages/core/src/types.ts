@@ -641,6 +641,7 @@ export interface MarkVSpecSectionProse {
 }
 
 export interface MarkVSpecParseResult {
+  entryPoints?: import("./entry-points.js").EntryPoint[];
   screen: MarkVSpecScreenSummary;
   states: MarkVSpecState[];
   layoutGroups: MarkVSpecLayoutGroup[];

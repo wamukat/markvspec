@@ -243,6 +243,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
     { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
+    { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
@@ -1288,4 +1289,20 @@ function findMatchingBacktickRun(value: string, start: number, delimiterLength: 
 
 export function escapeHtml(value: string): string {
   return value.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;").replace(/"/gu, "&quot;");
+}
+
+export function renderEntryPoints(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  if (!result.entryPoints?.length) return "";
+  const rows = result.entryPoints.flatMap(point => point.params.map(p => [
+    renderStaticCode(point.name === "GET route" ? "GET " + result.screen.route : point.name),
+    renderStaticCode(p.name), escapeHtml(p.type),
+    renderStaticCode(p.target ? "${model." + p.target + "}" : "${entry." + p.name + "}"),
+    [p.missing !== undefined && "on missing: " + JSON.stringify(p.missing),
+      p.blank !== undefined && "on blank: " + JSON.stringify(p.blank), p.trim && "trim: true",
+      ...p.replace.map(([a,b]) => "replace: " + JSON.stringify(a) + " → " + JSON.stringify(b))]
+      .filter(Boolean).map(t => escapeHtml(String(t))).join("<br>"),
+    escapeHtml([p.validation, p.check].filter(Boolean).join(" "))
+  ]));
+  return '<section class="doc-section"><h2 id="entries">Entry Points</h2>' +
+    renderTable(["HTTP", messages.name, messages.type, messages.target, messages.properties, messages.validation], rows) + '</section>';
 }

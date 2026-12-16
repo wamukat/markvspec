@@ -69,6 +69,7 @@ export type GrammarSectionKind =
   | "Elements"
   | "FormGroups"
   | "Events"
+  | "EntryPoints"
   | "Actions"
   | "ScreenData"
   | "ViewContext"
@@ -89,6 +90,7 @@ export const grammarSectionDefinitions = [
   section("Slots", "Slots", 3, "\"Slots\""),
   section("Elements", "Elements", 4, "\"Elements\""),
   section("FormGroups", "Form Groups", 5, "\"Form Groups\""),
+  section("EntryPoints", "Entry Points", 6, "\"Entry Points\""),
   section("Events", "Events", 6, "\"Events\""),
   section("Actions", "Actions", 7, "\"Actions\""),
   section("ScreenData", "Screen Data", 8, "\"Screen Data\""),
@@ -104,7 +106,7 @@ export const grammarSectionDefinitions = [
   section("History", "History", 18, "\"History\"")
 ] as const satisfies readonly GrammarSectionDefinition[];
 
-export const grammarSectionOrderText = "States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History";
+export const grammarSectionOrderText = "States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History";
 
 export const actionTopLevelItemDefinitions = [
   item("#### Data", "canonical", true, "Screen data declarations.", "画面データ宣言。"),

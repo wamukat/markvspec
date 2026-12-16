@@ -39,6 +39,7 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `## Slots` | `"Slots"` | 3 |
 | `## Elements` | `"Elements"` | 4 |
 | `## Form Groups` | `"Form Groups"` | 5 |
+| `## Entry Points` | `"Entry Points"` | 6 |
 | `## Events` | `"Events"` | 6 |
 | `## Actions` | `"Actions"` | 7 |
 | `## Screen Data` | `"Screen Data"` | 8 |
@@ -53,7 +54,7 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `## History Fields` | `"History Fields"` | 17 |
 | `## History` | `"History"` | 18 |
 
-Recommended section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
+Recommended section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
 `## Notes` and `## Open Questions` are not recognized sections in the structured render model; they remain hand-written prose.
 <!-- markvspec-generated:reference-sections:end -->

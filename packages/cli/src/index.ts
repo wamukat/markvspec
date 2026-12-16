@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { parseMarkVSpec, evaluateScreen } from "@markvspec/core";
 import {
   exportMarkVSpecDocumentList,
   exportMarkVSpecProjectSummary,
@@ -26,6 +27,15 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     if (args.version) {
       console.log(readPackageVersion());
       return 0;
+    }
+
+    if (args.command === "evaluate") {
+      const [file, snapshot] = args.patterns;
+      if (!file || args.patterns.length > 2) throw new Error("evaluate <screen> [snapshot.json]");
+      const spec = parseMarkVSpec(readFileSync(file, "utf8"));
+      const report = evaluateScreen(spec, snapshot ? JSON.parse(readFileSync(snapshot, "utf8")) : {});
+      console.log(JSON.stringify(report, null, 2));
+      return report.status === "invalid" ? 1 : 0;
     }
 
     if (args.command === "validate") {
@@ -181,6 +191,7 @@ function printDiagnostics(files: ReturnType<typeof validateMarkVSpecFiles>["file
 function printUsage(): void {
   console.error(`Usage:
   markvspec --version
+  markvspec evaluate <screen> [snapshot.json]
   markvspec validate <file-or-glob> [--fail-on-warnings]
   markvspec diagnose input <markdown-file>
   markvspec export document-list <project-file> --out <dir>

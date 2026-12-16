@@ -200,3 +200,7 @@ output before debugging browser-specific page breaks or fonts.
 - [Sections](./sections.md)
 - [Limitations](./limitations.md)
 - [Hello Screen](../../../examples/showcase/hello-screen.html)
+
+## Evaluation
+
+`markvspec evaluate screen.vspec.md snapshot.json` accepts JSON such as `{"query":"page=00&sortJoken=1"}`. Omitted query means unknown, empty query means no keys. The default point is GET route. Evaluation performs no network requests.

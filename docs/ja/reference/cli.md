@@ -196,3 +196,7 @@ Edge、Brave、Chromium を探します。CI では先にどれかを入れて�
 - [セクション](./sections.md)
 - [制限事項](./limitations.md)
 - [Hello Screen](../../../examples/showcase/hello-screen.html)
+
+## 評価
+
+`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。query 省略は情報不足、空文字はキーなしです。point の既定は GET route です。通信は行いません。

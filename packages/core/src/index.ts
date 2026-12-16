@@ -1,3 +1,5 @@
+export { evaluateScreen, type Snapshot } from "./evaluation.js";
+export { receiveEntry, type EntryPoint, type EntryParam } from "./entry-points.js";
 import { parseMarkVSpecProject } from "./project-parser.js";
 import { loadMarkVSpecProject, resolveProjectPath } from "./project-loader.js";
 import { parseMarkVSpec } from "./parser.js";

@@ -1,3 +1,5 @@
+export { evaluateScreen, type Snapshot } from "./evaluation.js";
+export { receiveEntry, type EntryPoint, type EntryParam } from "./entry-points.js";
 import { computeMarkVSpecRenderInvalidation } from "./render-invalidation.js";
 import { composeMarkVSpecTemplate } from "./project-loader.js";
 import { renderMarkVSpecHtml, renderMarkVSpecHtmlFragments } from "./renderer.js";

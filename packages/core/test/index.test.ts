@@ -3184,7 +3184,8 @@ test("parses every release example without diagnostics", () => {
     "07-project-documents/partials/account-summary.partial.vspec.md",
     "07-project-documents/screens/account-dashboard.vspec.md",
     "07-project-documents/screens/account-settings.vspec.md",
-    "07-project-documents/templates/account-shell.vspec.md"
+    "07-project-documents/templates/account-shell.vspec.md",
+    "08-contracts/listing.vspec.md"
   ]);
 
   for (const file of exampleFiles) {
@@ -3818,7 +3819,7 @@ title: Section Order
     result.diagnostics.map((diagnostic) => [diagnostic.severity, diagnostic.message, diagnostic.line]),
     [[
       "warning",
-      "Section ## Layout: mobile appears after a later section. Recommended order is States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History.",
+      "Section ## Layout: mobile appears after a later section. Recommended order is States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History.",
       lineNumber(source, "## Layout: mobile")
     ]]
   );

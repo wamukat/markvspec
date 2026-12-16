@@ -109,6 +109,7 @@ recognized_section = states_section
                    | slots_section
                    | elements_section
                    | form_groups_section
+                   | entry_points_section
                    | events_section
                    | actions_section
                    | screen_data_section
@@ -129,6 +130,7 @@ slot_section = h2 , ( "Slot:" slot_name [":" viewport] ) , { section_block } ;
 slots_section = h2 , ( "Slots" ) , { section_block } ;
 elements_section = h2 , ( "Elements" ) , { section_block } ;
 form_groups_section = h2 , ( "Form Groups" ) , { section_block } ;
+entry_points_section = h2 , ( "Entry Points" ) , { section_block } ;
 events_section = h2 , ( "Events" ) , { section_block } ;
 actions_section = h2 , ( "Actions" ) , { section_block } ;
 screen_data_section = h2 , ( "Screen Data" ) , { section_block } ;
@@ -146,7 +148,7 @@ history_section = h2 , ( "History" ) , { section_block } ;
 
 推奨 section order は次の通りです。
 
-`States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
+`States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
 ## Entity Headings
 

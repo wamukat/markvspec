@@ -229,3 +229,9 @@ Declarations supply no values. Action `model:` effects, View Context selections 
 The Screen Data table links definition and use line numbers with an arrow. Preview marks unavailable information as unevaluated.
 In core, `readScreenData("完了情報.number", snapshot)` returns `unknown` without a snapshot, `missing` for an absent field and `supplied` for explicit values including null, false and zero. Screen Data has no `optional` property.
 [Registration and completion example](../../../examples/06-structured-sections/screen-data.vspec.md)
+
+## Entry Points
+
+Place [Entry Points](../../../examples/08-contracts/listing.vspec.md) between Form Groups and Events when receiving parameters. `### GET route` uses the screen route. Other headings accept GET or POST and a path. No request is sent. Under `params:` choose a typed model target or a local scalar type (string, integer, boolean). Only the latter exposes a read-only, unambiguous `${entry.restoreInput}` during initialization. Link `validation: V-Page` to a validation targeting `${entry.page}`.
+
+Classify decoded keys once. Use `on missing` for absence and `on blank` for empty or Unicode White_Space-only strings. Double-quote string constants. Defaults and explicit null go directly to final checks. Explicit string `trim: true` removes that whitespace at both ends. Parse ASCII digits as safe integers and true/false as booleans. In `check: digits, input 0..2147483647, final 1..2147483647`, input precedes one exact same-type `replace:` mapping such as `0: 1`. No chaining. Apply final limits or `nullable, one of 0|1` and commit all targets only on success.

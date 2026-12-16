@@ -39,6 +39,7 @@ Sections は `.vspec.md` の本文を分割する top-level heading です。Mar
 | `## Slots` | `"Slots"` | 3 |
 | `## Elements` | `"Elements"` | 4 |
 | `## Form Groups` | `"Form Groups"` | 5 |
+| `## Entry Points` | `"Entry Points"` | 6 |
 | `## Events` | `"Events"` | 6 |
 | `## Actions` | `"Actions"` | 7 |
 | `## Screen Data` | `"Screen Data"` | 8 |
@@ -53,7 +54,7 @@ Sections は `.vspec.md` の本文を分割する top-level heading です。Mar
 | `## History Fields` | `"History Fields"` | 17 |
 | `## History` | `"History"` | 18 |
 
-推奨 section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
+推奨 section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
 `## Notes` と `## Open Questions` は structured render model に入る recognized section ではなく、手書き prose として扱います。
 <!-- markvspec-generated:reference-sections:end -->

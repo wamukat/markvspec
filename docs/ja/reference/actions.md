@@ -208,3 +208,13 @@ MarkVSpec の ID と semantic message で、ユーザーに見える content の
 Screen Data 表の行番号は定義行から使用行を指します。値の情報がないときは未評価です。
 core の `readScreenData("完了情報.number", snapshot)` はスナップショットなしで `unknown`、項目なしで `missing`、明示した null、false、0 を含む値で `supplied` を返します。Screen Data に `optional` はありません。
 [登録と完了情報の例](../../../examples/06-structured-sections/screen-data.vspec.md)
+
+## Entry Points と受信検証
+
+[一覧例](../../../examples/08-contracts/listing.vspec.md) の `## Entry Points` は Form Groups の後、Events の前です。`### GET route` は画面の route を使います。別入口は `### POST /search` などと書きます。宣言で送信は発生しません。受信項目がない画面は省略できます。
+
+`params:` の各キーには `target: ${model.検索条件.ページ番号}` か入口専用の `type: boolean` などを指定します。単一の string、integer、boolean に対応します。入口専用値は初期処理中に `${entry.restoreInput}` と読みます。入口を特定できない参照は禁止です。受信検査は `validation: V-Page` で Validations の `target: ${entry.page}` に接続します。
+
+1. 復号後に一度だけ分類します。キーなしは `on missing`、空文字または Unicode White_Space だけなら `on blank`。補完定数と明示 null は最終検査に直行します。文字列定数は二重引用符で囲みます。
+2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の input が入力範囲です。
+3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。final は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
