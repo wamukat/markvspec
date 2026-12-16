@@ -97,6 +97,7 @@ function renderStateScreenSection(
   const wireframe = renderMarkVSpecHtml(result, {
     includeStyles,
     renderPartial: support.renderPartial,
+    fieldErrorDisplays: model.displayEffects,
     markerVisibility: { layout: true, element: true, action: true },
     messages,
     modelValues: model.modelValues,

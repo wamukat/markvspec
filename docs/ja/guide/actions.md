@@ -106,9 +106,15 @@ Error Codes の `ERR-EMAIL-ALREADY-REGISTERED` は、エラー一覧だけでも
 `business rule` に加えて `message`、`target`、`display` を再掲します。
 この例の一覧の文言と表示先は、ルールや処理から自動転記されません。文言・表示場所の変更時には一覧も更新します。
 
-VS Code プレビューでは A2 の 409 から R1・ER1 を照合し、
-`idle-duplicate-email` でメール欄のエラーを確認します。
-静的 HTML と PDF では、このシナリオのワイヤーフレームに文言が出ない場合があります。
+VS Code プレビュー、静的 HTML、PDF のワイヤーフレームで、次のシナリオを比較します。
+メール欄の下に出る文言を確認してください。仕様表には他の結果も掲載されます。
+
+| シナリオ | メール欄のエラー | 参照元 |
+| --- | --- | --- |
+| `idle-validation-error` | メールアドレスの入力が必須 | `A-SubmitRequest.P1.invalid` → `V-SubmitRequest.messages` |
+| `idle-duplicate-email` | メールアドレスが登録済み | `A-HandleSubmitResponse.P1.business-rule-violation` → `R-EmailMustBeUnique.messages` |
+| `idle`、`idle-submit-error`、`idle-submit-response-error` | どちらも表示しない | 入力欄へのメッセージ指定なし |
+
 Action Details の `A-HandleSubmitResponse` → `409 duplicate email` で
 `E-EmailInput.error` と `R-EmailMustBeUnique.messages` を確認し、
 Error Codes で同じルールと対象を持つ ER1 の文言を読みます。

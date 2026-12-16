@@ -1501,3 +1501,35 @@ test("browser previews render the loaded partial in the corresponding host state
     assert.equal(view.includes("Profile summary could not be loaded."), view.startsWith('fetch-error"'));
   }
 });
+
+test("form submit scenarios render only their own field message inside the email wireframe", () => {
+  const source = readFileSync(resolve("../../examples/03-actions/form-submit-flow.vspec.md"), "utf8");
+  const result = parseMarkVSpec(source);
+  const required = "Email is required before submitting the subscription request.";
+  const duplicate = "This email address is already registered.";
+  const scenarios = [
+    ["idle", undefined, undefined],
+    ["idle / idle-validation-error", "V-SubmitRequest", required],
+    ["idle / idle-submit-error", undefined, undefined],
+    ["idle / idle-submit-response-error", undefined, undefined],
+    ["idle / idle-duplicate-email", "R-EmailMustBeUnique", duplicate],
+    ["submitting", undefined, undefined]
+  ] as const;
+
+  for (const html of [renderStaticDesignDocumentHtml(result), renderBrowserDesignDocumentHtmlFromEntry(result)]) {
+    for (const [view, sourceId, message] of scenarios) {
+      const section = stateViewSection(html, view);
+      const wireframe = section.split('<section class="wireframe-section">')[1]?.split("</section>")[0];
+      assert(wireframe?.includes('data-mm-id="E-EmailInput"'), view);
+      assert.equal(wireframe.includes(required), message === required, view);
+      assert.equal(wireframe.includes(duplicate), message === duplicate, view);
+      const errors = [...wireframe.matchAll(/data-mm-field-error-for="([^"]+)"/gu)];
+      assert.deepEqual(errors.map(match => match[1]), message ? ["E-EmailInput"] : [], view);
+      if (message) {
+        const field = wireframe.split('data-mm-id="E-EmailInput"')[1]?.split('data-mm-id="E-PlanSelect"')[0];
+        assert(field?.includes(`data-mm-display-source="${sourceId}"`), view);
+        assert(field?.includes(message), view);
+      }
+    }
+  }
+});

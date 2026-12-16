@@ -1,3 +1,4 @@
+import { parseFieldErrorTarget, resolveDisplayMessageReference } from "./display-effect.js";
 import { opaqueExpressionBody } from "./ids.js";
 import { tableColumnSampleKeys } from "./table-columns.js";
 import { sourceTypeForElement } from "./source-types.js";
@@ -18,6 +19,7 @@ export interface ElementActionMarkerReference {
 export type ElementControlledPanelKind = "tabs" | "accordion" | "disclosure";
 
 export interface ElementRenderBaseContext {
+  result?: MarkVSpecParseResult;
   sampleOverrides: Record<string, MarkVSpecParseResult["previewScenarios"][number]["samples"][number]>;
   routeValues: Record<string, string>;
   elementById?: Map<string, MarkVSpecElement>;
@@ -69,6 +71,10 @@ export function renderElement(
   if (!options.includeConditionalContent && !isElementVisible(element, activeState, stateNames, options)) {
     return "";
   }
+
+  const errors = renderFieldMessages(element.id, options.fieldErrorDisplays, context.result);
+  const renderAnnotatedElement = (markers: string, elementType: string, html: string, style?: string) =>
+    wrapElement(markers, elementType, html, style, errors);
 
   const classes = [
     "mm-element",
@@ -773,7 +779,25 @@ function renderMarker(
   return href ? `<a class="mm-marker-link" href="${escapeHtml(href)}">${badge}</a>` : badge;
 }
 
-function renderAnnotatedElement(markers: string, elementType: string, elementHtml: string, wrapperStyle?: string): string {
+function renderFieldMessages(
+  elementId: string,
+  displays: MarkVSpecRenderOptions["fieldErrorDisplays"],
+  result: MarkVSpecParseResult | undefined
+): string {
+  if (!result || !displays?.length) return "";
+  let html = "";
+  for (const { target, message } of displays) {
+    if (!target || !message || parseFieldErrorTarget(target) !== elementId) continue;
+    const resolved = resolveDisplayMessageReference(message, result);
+    if (!resolved?.textSummary.length) continue;
+    const source = `data-mm-display-source="${escapeHtml(resolved.sourceId)}"`;
+    const marker = `<code class="mm-id mm-marker mm-marker-message" data-mm-marker-category="message" ${source}>${escapeHtml(resolved.marker)}</code>`;
+    html += `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(elementId)}"><div class="mm-field-error-message" ${source}>${marker}${resolved.textSummary.map(escapeHtml).join("<br>")}</div></div>`;
+  }
+  return html;
+}
+
+function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string): string {
   const classes = [
     "mm-element-wrap",
     cssClass("mm-element-wrap", elementType),
@@ -783,7 +807,7 @@ function renderAnnotatedElement(markers: string, elementType: string, elementHtm
   const elementId = /\sdata-mm-id="([^"]+)"/u.exec(elementHtml)?.[1];
   const renderKey = elementId ? `<!--mm-render-key:element:${elementId}-->` : "";
   const renderKeyAttribute = elementId ? ` data-mm-render-key="${escapeHtml(`element:${elementId}`)}"` : "";
-  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span></div>`;
+  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${errors}</div>`;
 }
 
 function isMarkerVisible(category: "layout" | "element" | "action" | "form-group", options: MarkVSpecRenderOptions): boolean {
