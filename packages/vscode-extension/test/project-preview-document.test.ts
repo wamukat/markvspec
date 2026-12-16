@@ -22,3 +22,46 @@ test("renders project document HTML without importing the VS Code extension faca
   assert.match(html, /Project Transition Diagram/);
   assert.match(html, /SCR_COVERAGE_PROJECT --&gt;/);
 });
+
+test("project diagram and table share a resolved screen while showing the original path", () => {
+  const project = loadMarkVSpecProject(`---
+id: PRJ-SITE
+type: project
+title: Site
+screens:
+  - id: SCR-LIST
+    path: list.vspec.md
+  - id: SCR-DETAIL
+    path: detail.vspec.md
+---
+# PRJ-SITE Site`, {
+    readFile: (path) => path === "list.vspec.md" ? `---
+id: SCR-LIST
+type: screen
+title: List
+---
+# SCR-LIST List
+
+## States
+- idle*
+
+## Actions
+### A-Show Show
+#### From
+- idle
+#### P1: Process Show
+- navigate: /detail?id=2&lang=en#top` : `---
+id: SCR-DETAIL
+type: screen
+title: Detail
+route: /detail
+---
+# SCR-DETAIL Detail
+
+## States
+- idle*`
+  });
+  const html = renderProjectDesignDocumentHtml(project);
+  assert.match(html, /SCR_LIST --&gt;\|&quot;A-Show Show&quot;\| SCR_DETAIL/u);
+  assert.match(html, /<td>screen<\/td><td>.*SCR-DETAIL.*<br><code>\/detail\?id=2&amp;lang=en#top<\/code><\/td>/u);
+});

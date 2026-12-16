@@ -2,7 +2,7 @@
 
 ## この文書の位置づけ
 
-この文書は、複数画面間の遷移図を生成するための将来設計です。画面内の状態や Action の
+この文書は、複数画面間の遷移図を生成するための設計メモです。画面内の状態や Action の
 基本記法は [DSL リファレンス](../reference/index.md) を参照してください。
 
 プロジェクト遷移図は、複数の MarkVSpec 画面ファイル間の画面遷移を表示します。
@@ -14,7 +14,7 @@
 
 - project index または workspace discovery set。
 - screen ID、title、route を含む screen metadata。
-- `navigate: SCR-*` を持つ Action transition。
+- 画面 ID、パス、URL への `navigate` を持つ Action transition。
 - compact label 用の action marker。
 
 screen-local な `state` transition は、edge label の補助に使う場合を除き diagram から
@@ -25,7 +25,7 @@ screen-local な `state` transition は、edge label の補助に使う場合を
 各 screen について次を行います。
 
 1. 既存 core parser で screen file を parse する。
-2. `to` が `SCR-` で始まる Action transition を探す。
+2. 画面 ID、ルート相対パス、HTTP(S) URL への Action transition を探す。
 3. 現在の screen ID から target screen ID への project edge を作る。
 4. Action から metadata を付ける。
    - action ID
@@ -33,10 +33,13 @@ screen-local な `state` transition は、edge label の補助に使う場合を
    - action name
    - source state
    - result case
-5. target screen が project screen set に存在するか validate する。
+5. 明示した画面 ID がプロジェクト内に存在するか検証する。
 
-`/users/new` や `https://...` などの外部 link は external edge として集めますが、
-missing screen としては扱いません。
+`navigate: /users/new?mode=quick#form` のようなルート相対パスは、クエリと
+フラグメントを除いたパスがプロジェクト内の唯一の `route` と完全一致すると、
+その画面に接続します。遷移表には元の値も残ります。動的なパラメーターは推測しません。
+複数の画面が一致すると、候補の画面 ID を警告に表示します。
+一致がない場合や複数一致した場合、絶対 URL、`//` で始まる URL は external として残ります。
 
 ## Mermaid 出力
 

@@ -9,7 +9,7 @@ Project transition diagrams require:
 
 - a project index or workspace discovery set
 - parsed screen metadata for screen IDs, titles, and routes
-- parsed Action transitions with `navigate: SCR-*`
+- parsed Action transitions with `navigate` to screen IDs, paths, or URLs
 - optional action markers for compact labels
 
 The diagram should ignore screen-local `state` transitions except when they
@@ -21,7 +21,7 @@ per-screen State Flow section.
 For each screen:
 
 1. Parse the screen file with the existing core parser.
-2. Find Action transitions where `to` starts with `SCR-`.
+2. Find Action transitions to screen IDs, root-relative paths, or HTTP(S) URLs.
 3. Create a project edge from the current screen ID to the target screen ID.
 4. Attach metadata from the Action:
    - action ID
@@ -29,10 +29,14 @@ For each screen:
    - action name
    - source state
    - result case
-5. Validate that the target screen exists in the project screen set.
+5. Validate explicit screen IDs against the project screen set.
 
-External links such as `/users/new` or `https://...` should be collected as
-external edges but not drawn as missing screens.
+A root-relative target such as `navigate: /users/new?mode=quick#form` connects
+to a screen when exactly one project `route` has the same path. Comparison
+ignores queries and fragments and does not infer dynamic parameter values.
+The transition table retains the original target. Multiple matches produce
+a warning listing candidate screen IDs. Ambiguous or unmatched paths, absolute
+URLs, and URLs starting with `//` remain external edges.
 
 ## Mermaid Output
 

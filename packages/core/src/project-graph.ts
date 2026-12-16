@@ -6,6 +6,26 @@ import type {
   MarkVSpecProjectTransitionNode
 } from "./types.js";
 
+function rootPath(value: string): string | undefined {
+  return value.startsWith("/") && !value.startsWith("//") ? value.split(/[?#]/u, 1)[0] : undefined;
+}
+
+export function projectRouteLookup(screens: MarkVSpecProjectLoadResult["screens"]): (target: string) => readonly string[] {
+  const routes = new Map<string, string[]>();
+  for (const { result } of screens) {
+    const id = result?.screen.id;
+    const path = rootPath(result?.screen.route ?? "");
+    if (!id || !path) {
+      continue;
+    }
+    const ids = routes.get(path) ?? [];
+    ids.push(id);
+    routes.set(path, ids);
+  }
+
+  return (target) => routes.get(rootPath(target) ?? "") ?? [];
+}
+
 export function buildProjectTransitionGraph(project: MarkVSpecProjectLoadResult): MarkVSpecProjectTransitionGraph {
   const nodes = project.screens
     .map((screen): MarkVSpecProjectTransitionNode | undefined => {
@@ -23,6 +43,7 @@ export function buildProjectTransitionGraph(project: MarkVSpecProjectLoadResult)
     })
     .filter((node): node is MarkVSpecProjectTransitionNode => Boolean(node));
 
+  const lookup = projectRouteLookup(project.screens);
   const projectScreenIds = new Set(nodes.map((node) => node.id));
   const edges: MarkVSpecProjectTransitionEdge[] = [];
 
@@ -38,6 +59,8 @@ export function buildProjectTransitionGraph(project: MarkVSpecProjectLoadResult)
           continue;
         }
 
+        const candidates = lookup(transition.to);
+        const resolvedId = candidates.length === 1 ? candidates[0] : undefined;
         edges.push({
           sourceScreenId,
           sourceScreenTitle: screen.result.screen.title,
@@ -46,8 +69,9 @@ export function buildProjectTransitionGraph(project: MarkVSpecProjectLoadResult)
           actionName: action.name,
           fromState: transition.from,
           result: transition.result,
-          target: transition.to,
-          targetType: projectTransitionTargetType(transition.to, projectScreenIds),
+          target: resolvedId ?? transition.to,
+          ...(resolvedId ? { originalTarget: transition.to } : {}),
+          targetType: resolvedId ? "screen" : projectTransitionTargetType(transition.to, projectScreenIds),
           location: transition.location
         });
       }

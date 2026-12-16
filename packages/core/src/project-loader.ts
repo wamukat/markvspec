@@ -1,6 +1,7 @@
 import { parseMarkVSpec } from "./parser.js";
 import { processStepDetail as processStepDetailFromReadModel } from "./action-process-read-model.js";
 import { elementIdPattern, layoutIdPattern } from "./ids.js";
+import { projectRouteLookup } from "./project-graph.js";
 import { parseMarkVSpecProject } from "./project-parser.js";
 import type {
   MarkVSpecAction,
@@ -952,6 +953,7 @@ function validateProjectNavigations(
   screens: MarkVSpecLoadedProjectScreen[],
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
+  const lookup = projectRouteLookup(screens);
   const projectScreenIds = new Set(
     screens
       .map((screen) => screen.index.id)
@@ -989,6 +991,14 @@ function validateProjectNavigations(
     for (const action of screen.result?.actions ?? []) {
       for (const transition of action.transitions) {
         if (!transition.to.startsWith("SCR-")) {
+          const candidates = lookup(transition.to);
+          if (candidates.length > 1) {
+            diagnostics.push({
+              severity: "warning",
+              message: `Project transition from ${sourceScreenId} action ${action.id} has ambiguous route ${transition.to}. Use a screen ID: ${candidates.join(", ")}.`,
+              line: transition.location.line
+            });
+          }
           continue;
         }
 
