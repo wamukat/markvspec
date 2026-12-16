@@ -71,64 +71,62 @@ locale: en
 
 - marker: F1
 - fields: E-EmailInput
+- submit: A-SubmitRequest
 
 ## Actions
 
 ### A1:A-SubmitRequest Submit request
 
-- From
-  - idle
-- Process P1: Check request form
-  - receive:
-    - validation: V-RequestForm.result
-  - case: invalid
-    - Effects
-      - display:
-        - target: E-EmailInput.error
-        - message: V-RequestForm.messages
-    - stop
-  - case: valid
-    - continue
-- Process P2: Submit request
-  - request:
-    - method: POST
-    - path: /request-access
-    - params:
-      - email: E-EmailInput.value
-  - result:
-    - request submission result
-  - case: sent
-    - Effects
-      - state: submitting
-    - stop
-  - case: send-failed
-    - Effects
-      - state: submit-error
-      - display:
-        - target: L-MessageArea
-        - element: E-SubmitErrorBanner
-    - stop
+#### From
+- idle
+- submit-error
+
+#### P1: Process Check request form
+- receive:
+  - validation: V-RequestForm.result
+- case: invalid
+  - display:
+    - target: E-EmailInput.error
+    - message: V-RequestForm.messages
+  - stop
+- case: valid
+  - continue
+
+#### P2: Process Submit request
+- request:
+  - method: POST
+  - path: /request-access
+  - params:
+    - email: E-EmailInput.value
+- case: sent
+  - state: submitting
+  - stop
+- case: send-failed
+  - state: submit-error
+  - display:
+    - target: L-MessageArea
+    - element: E-SubmitErrorBanner
+  - stop
 
 ### A2:A-HandleRequestResponse Handle request response
 
-- From
-  - submitting
-- Process P1: Handle request response
-  - receive:
-    - response: A-SubmitRequest.P2.response
-  - case: success
-    - response: 2xx accepted
-    - Effects
-      - navigate: SCR-THANK-YOU
-    - stop
-  - case: failure
-    - response: 4xx or 5xx
-    - Effects
-      - state: submit-error
-      - display:
-        - target: L-MessageArea
-        - element: E-SubmitErrorBanner
-    - stop
+#### From
+- submitting
+
+#### P1: Process Handle request response
+- receive:
+  - response: A-SubmitRequest.P2.response
+- case: success
+  - response: 2xx accepted
+  - navigate: SCR-THANK-YOU
+  - stop
+- case: failure
+  - response: 4xx or 5xx
+  - state: submit-error
+  - display:
+    - target: L-MessageArea
+    - element: E-SubmitErrorBanner
+  - stop
 
 ## Preview Scenarios
 

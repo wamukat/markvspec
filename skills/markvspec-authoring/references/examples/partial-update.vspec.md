@@ -4,13 +4,20 @@ type: screen
 title: Partial Update
 route: /partial-update
 locale: en
+references:
+  partials:
+    PRT-SUMMARY: ./summary.partial.vspec.md
 ---
 
 # SCR-PARTIAL-UPDATE Partial Update
 
+Refresh the summary without replacing the page. The screen owns the request.
+The partial owns the content shown inside the result area for each state.
+
 ## States
 
 - idle*
+- loading
 - loaded
 - load-error
 
@@ -30,14 +37,13 @@ locale: en
 ### L2:L-ResultArea Result area
 
 - stack
-
-### L3:L-SummaryPanel Summary panel
-
-- stack
-
-#### Items
-
-- E-SummaryText
+- partial:
+  - id: PRT-SUMMARY
+  - states:
+    - idle: empty
+    - loading: refreshing
+    - loaded: ready
+    - load-error: failed
 
 ## Elements
 
@@ -51,46 +57,47 @@ locale: en
 - label: Refresh
 - variant: secondary
 - action: A-RefreshSummary
-
-### 3:E-SummaryText Paragraph
-
-- text: The latest summary is ready.
-
-### 4:E-LoadErrorBanner Banner
-
-- tone: danger
-- text: Summary could not be refreshed.
+- disabled when: loading
 
 ## Actions
 
 ### A1:A-RefreshSummary Refresh summary
 
-- From
-  - idle
-  - loaded
-  - load-error
-- Process P1: Request summary
-  - request:
-    - method: GET
-    - path: /summary
-  - result:
-    - summary response
-  - case: success
-    - description: summary loaded
-    - Effects
-      - state: loaded
-      - display:
-        - target: L-ResultArea
-        - element: L-SummaryPanel
-    - stop
-  - case: failure
-    - description: summary could not be loaded
-    - Effects
-      - state: load-error
-      - display:
-        - target: L-ResultArea
-        - element: E-LoadErrorBanner
-    - stop
+#### From
+- idle
+- loaded
+- load-error
+
+#### P1: Process Request summary
+- request:
+  - method: GET
+  - path: /summary
+- case: sent
+  - state: loading
+  - stop
+- case: send-failed
+  - state: load-error
+  - stop
+
+### A2:A-HandleSummaryResponse Handle summary response
+
+#### From
+- loading
+
+#### P1: Process Apply summary response
+- receive:
+  - response: A-RefreshSummary.P1.response
+- case: success
+  - response: 200 partial HTML
+  - state: loaded
+  - display:
+    - target: L-ResultArea
+    - partial: PRT-SUMMARY
+  - stop
+- case: failure
+  - response: 5xx or timeout
+  - state: load-error
+  - stop
 
 ## Preview Scenarios
 
@@ -98,10 +105,10 @@ locale: en
 
 - state: loaded
 - cases:
-  - A-RefreshSummary.P1.success
+  - A-HandleSummaryResponse.P1.success
 
 ### refresh-error
 
 - state: load-error
 - cases:
-  - A-RefreshSummary.P1.failure
+  - A-HandleSummaryResponse.P1.failure

@@ -63,7 +63,10 @@ locale: en
 
 ### A1:A-SubmitContact Submit contact
 
-- From
-  - idle
-- Process P1: Acknowledge submit
+#### From
+- idle
+
+#### P1: Process Acknowledge submit
+- case: submitted
   - state: idle
+  - stop
