@@ -251,9 +251,9 @@ preview が判断しづらくなります。
 
 ## 表示参照
 
-[作例](../../../examples/08-contracts/decisions.vspec.md) のように入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。
+[作例](../../../examples/showcase/decisions.html) のように入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。
 
-```markdown
+```markdown markvspec-skip reason=requires-cross-section-context
 ### E-Name Input
 
 - label: Name

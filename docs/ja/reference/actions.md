@@ -213,11 +213,11 @@ MarkVSpec の ID と semantic message で、ユーザーに見える content の
 宣言による値の生成はありません。既存の Action の `model:` 副作用、表示選択用の View Context、外部式の `src` と区別します。
 Screen Data 表の行番号は定義行から使用行を指します。値の情報がないときは未評価です。
 core の `readScreenData("完了情報.number", snapshot)` はスナップショットなしで `unknown`、項目なしで `missing`、明示した null、false、0 を含む値で `supplied` を返します。Screen Data に `optional` はありません。
-[登録と完了情報の例](../../../examples/06-structured-sections/screen-data.vspec.md)
+[登録と完了情報の例](../../../examples/showcase/screen-data.html)
 
 ## Entry Points と受信検証
 
-[一覧例](../../../examples/08-contracts/listing.vspec.md) の `## Entry Points` は Form Groups の後、Events の前です。`### GET route` は画面の route を使います。別入口は `### POST /search` などと書きます。宣言で送信は発生しません。受信項目がない画面は省略できます。
+[一覧例](../../../examples/showcase/listing.html) の `## Entry Points` は Form Groups の後、Events の前です。`### GET route` は画面の route を使います。別入口は `### POST /search` などと書きます。宣言で送信は発生しません。受信項目がない画面は省略できます。
 
 `params:` の各キーには `target: ${model.検索条件.ページ番号}` か入口専用の `type: boolean` などを指定します。単一の string、integer、boolean に対応します。入口専用値は初期処理中に `${entry.restoreInput}` と読みます。入口を特定できない参照は禁止です。受信検査は `validation: V-Page` で Validations の `target: ${entry.page}` に接続します。
 
@@ -227,13 +227,13 @@ core の `readScreenData("完了情報.number", snapshot)` はスナップショ
 
 ## 初回応答の境界
 
-[Catalog](../../../examples/08-contracts/catalog.vspec.md) では主 GET の受理後、page.load が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で before-load+ から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
+[Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、page.load が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で before-load+ から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
 
 server だけ、または表示後の request だけなら境界を省略します。静的画面に Action は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に /content を1回、P1.denied または discarded が true なら0回です。未指定の分岐は未評価です。追加応答は親の receive と display、同じ要求内での子の処理は partial.render と server が担当します。更新では再起動せず再読込で新しい初期化を始めます。
 
 ## ケースごとの画面間データ
 
-[登録](../../../examples/08-contracts/enroll.vspec.md) → [確認](../../../examples/08-contracts/review.vspec.md) → [完了](../../../examples/08-contracts/receipt.vspec.md) をまとめて検証します。case 内の `save: completion = ${model.receipt}` は画面、Action、Process、case、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。case の上から順に適用します。戻る場合の draft と失敗時の attempt は別情報です。再表示は登録処理を実行しません。
+[登録](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) をまとめて検証します。case 内の `save: completion = ${model.receipt}` は画面、Action、Process、case、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。case の上から順に適用します。戻る場合の draft と失敗時の attempt は別情報です。再表示は登録処理を実行しません。
 
 Screen Data の `source: external Profile contract` は外部正本を示します。内包する識別子は再宣言不要です。画面で扱う直下の fields に限り `string?` などの末尾 ? で明示 null、子の `required when: ${model.receipt.number} != null` で無条件に供給する兄弟項目が非 null の場合の供給義務を表します。供給した値は常に型検査します。公開元の構造を確認できない外部項目は info です。
 
@@ -241,7 +241,7 @@ Screen Data の `source: external Profile contract` は外部正本を示しま�
 
 ### 条件付き送信
 
-[選択例](../../../examples/08-contracts/preferences.vspec.md) の `request.params` では項目の直下に一つだけ条件を置けます。
+[選択例](../../../examples/showcase/preferences.html) の `request.params` では項目の直下に一つだけ条件を置けます。
 
 ```markdown
 - interestList[].interestFlg: "1"

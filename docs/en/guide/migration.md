@@ -164,3 +164,46 @@ Compare `MarkVSpec: Open Preview` in VS Code with `review-html/review.html`.
    Repeat strict validation and visual comparison before resuming migration.
    Include an anonymous reproducer, versions, SHAs, diagnostic lines and
    expected versus actual output when reporting the problem.
+
+## Migrate screen data and decisions
+
+Use the repository’s 0.8.0 development build. Distribution is separate. There is no legacy mode. Record the original inputs, rendered states and request counts for comparison.
+
+### 1. Trace displayed values
+
+Keep `src: ${view.response.name}` if it describes an external expression. For screen data, declare `profile: object` under [Actions](../reference/actions.md) in `#### Data`, with source, scope and a `name: string` field. For shared declarations move the list to `## Screen Data` and remove the original.
+
+[Decisions](../../../examples/showcase/decisions.html) reads `value: ${model.profile.name}` and `label: ${model.profile.caption}` independently. Keep `kind: i18n` for translated labels. Omit `source` when the origin is clear. Specify masking, concatenation and code conversions at the supplier. Save edits through an Action. Declare display choices like `${view.selectedTab}` in View Context.
+
+### 2. Extract shared decisions from prose
+
+Keep the explanation “show login instructions for a number without email.” In [Receipt](../../../examples/showcase/receipt.html), Inputs gives `number: ${model.receipt.number}` a local name. Results uses `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` and maps true and false to login and email. Read `text: ${rule.notice}`. Prose and unavailable inputs remain unevaluated. Samples provide no evidence. An explicit null number requires no email fields.
+
+Keep the [enrollment](../../../examples/showcase/enroll.html) draft separate from a rejected [review](../../../examples/showcase/review.html) attempt. Save completion only on success. Consume it once, then redisplay without resubmission.
+
+### 3. Separate the initial GET from later requests
+
+In [Catalog](../../../examples/showcase/catalog.html), remove the redundant request to the current URL together with its sent case and stale receive. Entry Points GET route accepts keys and stores explicit targets. Authenticate in the server step of `page.load`. Only the allowed case links to `after initial display: A-Content`. Retain the later request, matching receive and display. A child `partial.render` must not repeat the parent fetch. Expect zero additional requests on denial and one on a new authorized navigation. The original `${entry.restoreInput}` expires after the initial response even through input or rule aliases.
+
+Split “default if empty” into `on missing` for absent keys and `on blank` for whitespace. Compare `trim: true` using Unicode White_Space against older ASCII trimming with NBSP and ideographic spaces. Validate digits and range, convert to integer, use `0: 1` in `replace` for an exact same-type match and check final bounds. Decide separately whether zero is an error. Use `send when` to omit only null status and preserve strings 0 and 1. In [Preferences](../../../examples/showcase/preferences.html), unchecked rows retain IDs and indexes.
+
+### 4. Compare outputs
+
+Build the CLI and extension from the same checkout. Save this JSON as `snapshot.json` before running the commands.
+
+```sh
+cli=packages/cli/dist/index.js
+spec=examples/08-contracts
+node "$cli" validate "$spec/*.vspec.md" --fail-on-warnings
+node "$cli" export project-summary "$spec" --out out/contracts --fail-on-warnings
+node "$cli" export html "$spec/receipt.vspec.md" --out out/contracts
+node "$cli" export pdf "$spec/receipt.vspec.md" --out out/contracts
+node "$cli" evaluate "$spec/receipt.vspec.md" snapshot.json
+npm run audit:authoring
+```
+
+```json
+{"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}
+```
+
+Check Diagnostics. Expect email in display, true for showError and empty handoffs after consumption. In the extension preview, HTML and PDF without a snapshot, check consume in Transfers, unknown reasons in Display references and ancestor conditions in State Views for ready. Verify external contracts and live traffic separately.

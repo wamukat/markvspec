@@ -153,11 +153,11 @@ References stay stable across rule ID changes. Duplicate names across rules or a
 Templates and partials resolve names within their own documents. The Results table shows the input, defining rule, definition line and use lines.
 Declarations alone do not compute decisions. Prose remains descriptive and uncomputed values appear as unevaluated.
 
-[Anonymous comparison example](../../../examples/06-structured-sections/rule-results.vspec.md)
+[Anonymous comparison example](../../../examples/showcase/rule-results.html)
 
 ## Inputs, expressions and mappings
 
-Optional `#### Inputs` maps aliases to acquired model or entry paths. In the [decisions example](../../../examples/08-contracts/decisions.vspec.md), `hasErrors: ${model.profile.errors}` is local to the rule. Use `${input.hasErrors}` inside its Results. Aliases neither perform I/O nor extend lifetimes.
+Optional `#### Inputs` maps aliases to acquired model or entry paths. In the [decisions example](../../../examples/showcase/decisions.html), `hasErrors: ${model.profile.errors}` is local to the rule. Use `${input.hasErrors}` inside its Results. Aliases neither perform I/O nor extend lifetimes.
 
 `from` accepts booleans, state names, double-quoted strings, integers, null and qualified references. Precedence is parentheses, `=` or `!=`, NOT, AND, OR. Bare enum labels are allowed on the right of comparisons. Evaluation short-circuits left to right. Missing data, type errors, unknown values, cycles and prose return an unevaluated reason when needed. Explicit null is a value. Under `map:` give one typed JSON key per result mapping, e.g. `"0": required`.
 

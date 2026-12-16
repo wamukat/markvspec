@@ -253,9 +253,9 @@ kind of UI is intended.
 
 ## Display references
 
-Use `value` for input and selection, `text` for read-only copy and `label` for the control name. See [Decisions](../../../examples/08-contracts/decisions.vspec.md).
+Use `value` for input and selection, `text` for read-only copy and `label` for the control name. See [Decisions](../../../examples/showcase/decisions.html).
 
-```markdown
+```markdown markvspec-skip reason=requires-cross-section-context
 ### E-Name Input
 
 - label: Name

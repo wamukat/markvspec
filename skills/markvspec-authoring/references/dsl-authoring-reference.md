@@ -277,3 +277,11 @@ Check the host and its dependencies. For a multi-screen review, also run
 Check the report's Diagnostics section for composition and reference problems
 even when Screen diagnostics counts are zero. See the [skill workflow](../SKILL.md)
 for complete commands.
+
+## Screen contracts
+
+Use [Catalog](examples/catalog.vspec.md) for received keys, explicit targets, Unicode whitespace, typed replacement and the boundary between page.load and a later request. Preserve the first response. Keep partial.render from fetching the same content again. Read [Preferences](examples/preferences.vspec.md) for per-row guards. Check a false guard before reading its value. Keep sibling keys and original indexes.
+
+Follow [Decisions](examples/decisions.vspec.md) for screen data, rule-local inputs and named results. Declare data under an Action (`#### Data`) or separately (`## Screen Data`). A declaration supplies no value. Read only explicit namespaces. Entry-only inputs expire after initial response, including through aliases. Transfer durable values explicitly per case using save, restore, consume or discard. Keep draft, retry and completion separate. Validate related documents together.
+
+Use value for control values, text for copy and label for names. A whole model or rule reference identifies its origin. Preserve localization and opaque external src expressions. Ask for missing mask or transformation rules. Distinguish unknown, missing, null and false. Never implement a sample as the result. Check the evaluated JSON and the visibility conditions of ancestor layouts.

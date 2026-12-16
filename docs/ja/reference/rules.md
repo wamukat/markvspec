@@ -153,11 +153,11 @@ Layout の `visible when: ${rule.会員名区分} != hidden` と Validations の
 Template・Partial はそれぞれの文書内で解決します。Results 表には入力、定義ルール、定義行と使用行を表示します。
 この宣言だけでは判定を算出しません。自然文はそのまま残り、未算出は未評価として表示されます。
 
-[匿名の比較例](../../../examples/06-structured-sections/rule-results.vspec.md)
+[匿名の比較例](../../../examples/showcase/rule-results.html)
 
 ## Inputs、式、対応表
 
-[判定例](../../../examples/08-contracts/decisions.vspec.md) の `#### Inputs` は任意です。`hasErrors: ${model.profile.errors}` のように取得済みの model または entry に名前を付け、同じルールの Results で `${input.hasErrors}` と読みます。別名による I/O や有効期間の延長はありません。
+[判定例](../../../examples/showcase/decisions.html) の `#### Inputs` は任意です。`hasErrors: ${model.profile.errors}` のように取得済みの model または entry に名前を付け、同じルールの Results で `${input.hasErrors}` と読みます。別名による I/O や有効期間の延長はありません。
 
 `from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺の列挙値は裸名で指定できます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
 

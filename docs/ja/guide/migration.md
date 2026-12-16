@@ -152,3 +152,46 @@ markvspec export html review.vspec.md --out review-html
 3. 解消しない場合は変更差分を保全し、以前動いた CLI、拡張、スキルと設計書の組み合わせを
    別の作業場所で復元します。厳格な検証と表示比較をやり直してから移行を再開します。
    問題を報告する場合は、匿名化した最小例、版と SHA、診断行、期待した表示と実際の差を添えます。
+
+## 画面データと判定を移す
+
+対象はリポジトリの 0.8.0 開発版です。配布済みの版で動くとは限りません。旧記法の互換モードはありません。移行前の表示、受信した値、実際の要求回数を記録し、同じ入力で比較します。
+
+### 1　表示の出所と供給を分ける
+
+移行前の `src: ${view.response.name}` が外部式ならそのまま残します。画面の値として扱うなら、[Actions](../reference/actions.md) の `#### Data` に `profile: object` を宣言し、source、scope、fields に供給元、有効範囲と `name: string` を記します。共有するときは同じリストを `## Screen Data` へ移し、元の宣言を削除します。
+
+[移行後の入力例](../../../examples/showcase/decisions.html) は `value: ${model.profile.name}` と `label: ${model.profile.caption}` を別々に読みます。固定ラベルに翻訳指定があれば `kind: i18n` を残します。由来が一意なら `source` は省略できます。マスク、結合、コード変換は供給元で明示し、編集の保存は Action に記述します。表示用の `${view.selectedTab}` は View Context に宣言します。
+
+### 2　自然文から共有する判定だけを抽出する
+
+「番号あり、メールなしならログイン案内」のような説明を残し、[完了例](../../../examples/showcase/receipt.html) のように Inputs の `number: ${model.receipt.number}` を Results の `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` で読みます。真偽を map で login と email に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示 null ならメール情報は不要です。
+
+[登録](../../../examples/showcase/enroll.html) の draft と [確認](../../../examples/showcase/review.html) 失敗時の attempt を分けます。成功時だけ completion を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
+
+### 3　初回 GET と追加取得を分ける
+
+[一覧例](../../../examples/showcase/catalog.html) では、開いた URL を再送していた request とその sent、古い receive を一緒に取り除きます。Entry Points の GET route が受信し target に格納します。`page.load` の server で認証し、許可した case にだけ `after initial display: A-Content` を置きます。後続の request と対応する receive、display は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。初回応答後は `${entry.restoreInput}` を input や rule 経由でも再評価できません。
+
+従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。従来の ASCII 中心の trim と NBSP、全角空白で比較してください。ページは数字と範囲を検査し、整数化後 `replace` の `0: 1` で同型の完全一致だけを補正し、最終範囲を再検査します。0 をエラーにするかは契約で決めます。状態の null だけを `send when` で省略し、文字列 0 と 1 を残します。[選択例](../../../examples/showcase/preferences.html) の未選択行も ID と添字を維持します。
+
+### 4　比較する
+
+同じ checkout の CLI と拡張をビルドし、下の JSON を `snapshot.json` として実行します。
+
+```sh
+cli=packages/cli/dist/index.js
+spec=examples/08-contracts
+node "$cli" validate "$spec/*.vspec.md" --fail-on-warnings
+node "$cli" export project-summary "$spec" --out out/contracts --fail-on-warnings
+node "$cli" export html "$spec/receipt.vspec.md" --out out/contracts
+node "$cli" export pdf "$spec/receipt.vspec.md" --out out/contracts
+node "$cli" evaluate "$spec/receipt.vspec.md" snapshot.json
+npm run audit:authoring
+```
+
+```json
+{"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}
+```
+
+Diagnostics を確認し、CLI の display が email、showError が true、消費後の handoffs が空であることを確認します。入力を渡していない拡張 Preview、HTML、PDF の ready では Transfers の consume、Display references の未評価理由、State Views の親条件を照合します。外部仕様の内容と実通信は別途確認します。

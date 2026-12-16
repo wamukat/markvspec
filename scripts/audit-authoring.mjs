@@ -138,3 +138,10 @@ for (const [name, original, invalid] of [
       (error) => error.message.includes(`AGENTS.md:${line} `));
   });
 }
+
+test("bundled screen contracts track the strict integration examples", () => {
+  for (const name of ["catalog", "decisions", "preferences"]) {
+    assert.equal(read(`${examples}/${name}.vspec.md`), read(`examples/08-contracts/${name}.vspec.md`));
+  }
+  validate(["examples/08-contracts/*.vspec.md"]);
+});

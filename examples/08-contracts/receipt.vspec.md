@@ -19,9 +19,14 @@ locale: en
 
 #### Items
 
+- E-Notice
 - E-Go
 
 ## Elements
+
+### E-Notice Text
+
+- text: ${rule.notice}
 
 ### E-Go Button
 
@@ -57,3 +62,21 @@ locale: en
     - social: boolean
       - required when: ${model.receipt.number} != null
     - failed: boolean
+
+## Business Rules
+
+### R-Notice Choose a notice
+
+#### Inputs
+
+- number: ${model.receipt.number}
+
+#### Results
+
+- notice: enum(login, email)
+  - from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})
+  - map:
+    - true: login
+    - false: email
+- showError: boolean
+  - from: ${rule.notice} = email AND ${model.receipt.failed}
