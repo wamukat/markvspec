@@ -79,6 +79,20 @@ export interface PdfBrowserCommand {
   args: string[];
 }
 
+/** Keep a definition's diagnostics together, including identical messages on different lines.
+ * Prefer the definition itself when included, otherwise its first consumer. */
+function removeRepeatedInheritedDiagnostics(files: MarkVSpecValidateFileResult[]): void {
+  const owners = new Map(files.map((file) => [resolve(file.sourcePath), file]));
+  for (const file of files) {
+    file.diagnostics = file.diagnostics.filter(({ sourcePath }) => {
+      if (!sourcePath) return true;
+      const path = resolve(sourcePath);
+      if (!owners.has(path)) owners.set(path, file);
+      return owners.get(path) === file;
+    });
+  }
+}
+
 export function validateMarkVSpecFiles(
   patterns: readonly string[],
   options: MarkVSpecValidationGateOptions = {}
@@ -92,6 +106,7 @@ export function validateMarkVSpecFiles(
       locale: result.locale
     };
   });
+  removeRepeatedInheritedDiagnostics(files);
   const diagnostics = [...input.diagnostics.map((entry) => entry.diagnostic), ...files.flatMap((file) => file.diagnostics)];
   const gate = evaluateMarkVSpecDiagnostics(diagnostics, options);
   return {
@@ -193,7 +208,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
           ? `<section class="mm-export-section"><h2>${escapeHtml(screen.result.screen.title ?? screen.result.screen.id ?? screen.index.id ?? resolvedMessages.messages.screen)}</h2>${renderStaticDesignDocumentHtml(screen.result, { messages: resolvedMessages.messages, documentResult: screen.sourceResult })}</section>`
           : "")
         .join(""),
-      renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale)
+      renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale, sourcePath)
     ].join("\n");
     return {
       html: standaloneHtml(title, content, {
@@ -225,7 +240,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
   const content = [
     `<h1>${escapeHtml(title)}</h1>`,
     renderStaticDesignDocumentHtml(result, { messages: resolvedMessages.messages, documentResult }),
-    renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale)
+    renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale, sourcePath)
   ].join("\n");
   return {
     html: standaloneHtml(title, content, {
@@ -565,8 +580,12 @@ function loadScreenResultForFile(source: string, sourcePath: string): { result: 
   }
 
   const template = parseMarkVSpec(templateSource);
-  screen.diagnostics.push(...template.diagnostics);
+  template.diagnostics = template.diagnostics.map((diagnostic) => ({
+    ...diagnostic,
+    sourcePath: templateReference.path
+  }));
   if (templateReference.expectedId && template.screen.id !== templateReference.expectedId) {
+    screen.diagnostics.push(...template.diagnostics);
     screen.diagnostics.push({
       severity: "error",
       message: `Template reference ${templateReference.expectedId} points to file with template ID ${template.screen.id ?? "missing"}.`
@@ -574,6 +593,7 @@ function loadScreenResultForFile(source: string, sourcePath: string): { result: 
     return { result: screen, documentResult: screen };
   }
   if (template.screen.type !== "template") {
+    screen.diagnostics.push(...template.diagnostics);
     screen.diagnostics.push({
       severity: "error",
       message: `Template reference ${templateRef} points to a ${template.screen.type} document.`
@@ -841,7 +861,7 @@ function standaloneHtml(
       ${mermaidStyles}
       .mm-export-diagnostics { margin-top: 24px; padding: 16px; border: 1px solid #d1d5db; background: #fff; }
       .mm-export-diagnostics table { width: 100%; border-collapse: collapse; }
-      .mm-export-diagnostics th, .mm-export-diagnostics td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+      .mm-export-diagnostics th, .mm-export-diagnostics td { overflow-wrap: anywhere; border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; }
       .mm-diagnostic-severity { align-items: center; display: inline-flex; font-weight: 650; gap: 2px; }
       .mm-diagnostic-severity-error { color: #b91c1c; }
       .mm-diagnostic-severity-warning { color: #b45309; }
@@ -1012,12 +1032,17 @@ function standaloneMermaidRuntime(): string {
     })();`;
 }
 
-function renderDiagnostics(diagnostics: readonly MarkVSpecDiagnostic[], messages: RendererMessages, locale: string | undefined): string {
+function renderDiagnostics(diagnostics: readonly MarkVSpecDiagnostic[], messages: RendererMessages, locale: string | undefined, sourcePath: string): string {
   if (diagnostics.length === 0) {
     return "";
   }
 
-  const rows = diagnostics.map((diagnostic) => `<tr><td>${renderDiagnosticSeverity(diagnostic.severity)}</td><td>${diagnostic.line ?? ""}</td><td>${escapeHtml(renderDiagnosticMessageForLocale(diagnostic, locale))}</td></tr>`).join("");
+  const rows = diagnostics.map((diagnostic) => {
+    const location = diagnostic.sourcePath
+      ? [relative(dirname(sourcePath), diagnostic.sourcePath), diagnostic.line].filter(Boolean).join(":")
+      : String(diagnostic.line ?? "");
+    return `<tr><td>${renderDiagnosticSeverity(diagnostic.severity)}</td><td>${escapeHtml(location)}</td><td>${escapeHtml(renderDiagnosticMessageForLocale(diagnostic, locale))}</td></tr>`;
+  }).join("");
   return `<section class="mm-export-diagnostics"><h2>${escapeHtml(messages.diagnostics)}</h2><table><thead><tr><th>${escapeHtml(messages.severity)}</th><th>${escapeHtml(messages.line)}</th><th>${escapeHtml(messages.message)}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 

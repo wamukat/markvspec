@@ -7,6 +7,8 @@ export interface SourceLocation {
 }
 
 export interface MarkVSpecDiagnostic {
+  /** Definition file when a diagnostic is inherited from another document. */
+  sourcePath?: string;
   severity: MarkVSpecDiagnosticSeverity;
   message: string;
   code?: string;
