@@ -55,3 +55,24 @@ test("unguarded rows still require a unique source and key", () => {
     assert.equal(requests(parsed, undefined, { rows: { interestList: [row(true, 0)] } })[0].ready, false);
   }
 });
+
+test("compound send guards validate every control and read only necessary same-row values", () => {
+  const parse = (guard: string) => parseMarkVSpec(form.replace("E-InterestCheckbox.checked", guard));
+  const checked = "E-InterestCheckbox.checked";
+  const rows = { interestList: [true, false, true].map(row) };
+  for (const guard of [checked + " AND true", "NOT (E-Id.value = 1) AND " + checked, checked + ' AND E-Name.value != "E-Missing.checked"']) {
+    const parsed = parse(guard);
+    assert.deepEqual(parsed.diagnostics, []);
+    const [group] = requests(parsed, undefined, { rows });
+    assert.deepEqual(group.params.slice(-3).map(p => p.status), ["send", "omitted", "send"]);
+  }
+  for (const guard of ["false AND E-Missing.checked", "E-Name.checked OR true", checked + " AND (", "E-Name.invalid AND true"]) {
+    assert.ok(parse(guard).diagnostics.some(d => d.severity === "error"), guard);
+  }
+  const other = parseMarkVSpec(form.replace("E-InterestCheckbox.checked", checked + " AND true")
+    .replace(/data\.interestList(?![\s\S]*data\.interestList)/, "data.other"));
+  assert.ok(other.diagnostics.some(d => d.severity === "error"));
+  const missing = { interestList: [row(undefined, 0)] };
+  assert.equal(requests(parse("true OR " + checked), undefined, { rows: missing })[0].ready, true);
+  assert.equal(requests(parse("false OR " + checked), undefined, { rows: missing })[0].ready, false);
+});

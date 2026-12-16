@@ -255,3 +255,5 @@ Screen Data の `source: external Profile contract` は外部正本を示しま�
 ```
 
 `evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスの nullable 引数、下位通信の省略は個別の契約です。
+
+`send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。

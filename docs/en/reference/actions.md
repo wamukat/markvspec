@@ -272,3 +272,5 @@ In [Preferences](../../../examples/showcase/preferences.html), nest one guard di
 ```
 
 Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic. Supply obligations, entry defaults, browser URL updates, nullable service arguments and downstream omission have independent contracts.
+
+Compound guards such as `send when: E-InterestCheckbox.checked AND true` validate every control and row binding, but read only the same-row values needed after short-circuiting.

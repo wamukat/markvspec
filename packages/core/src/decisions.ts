@@ -1,8 +1,10 @@
 import { readScreenData } from "./screen-data.js";
 import type { MarkVSpecParseResult as Spec, MarkVSpecRule } from "./types.js";
 
+type ControlReader = (key: string) => unknown;
+
 export interface RequestEngine {
-  condition(text: string): Decision;
+  condition(text: string, control?: ControlReader): Decision;
   value(text: string): Decision;
 }
 
@@ -22,8 +24,8 @@ function requireBoolean(value: unknown): boolean {
 }
 
 // Parse both sides before evaluating. Boolean short circuiting never skips syntax checks.
-function expression(text: string, read: (ref: string) => unknown, states: Set<string>, domain: (name: string) => string[] | undefined, bare?: (name: string) => void): () => unknown {
-  const token = /\s*(\$\{(?:input|model|entry|rule)\.[\p{L}\p{N}_.-]+\}|"(?:\\.|[^"\\])*"|!=|=|\(|\)|[\p{L}\p{N}_-]+)/uy;
+function expression(text: string, read: (ref: string) => unknown, states: Set<string>, domain: (name: string) => string[] | undefined, bare?: (name: string) => void, control?: (key: string) => () => unknown): () => unknown {
+  const token = /\s*(\$\{(?:input|model|entry|rule)\.[\p{L}\p{N}_.-]+\}|"(?:\\.|[^"\\])*"|E-[\p{L}\p{N}_-]+\.(?:checked|value)|!=|=|\(|\)|[\p{L}\p{N}_-]+)/uy;
   const tokens: string[] = [];
   let offset = 0;
   while (offset < text.length) {
@@ -48,6 +50,10 @@ function expression(text: string, read: (ref: string) => unknown, states: Set<st
     }
     const arg = tokens[i++];
     if (!arg || ["AND", "OR", "=", "!=", ")"].includes(arg)) throw new Error("Missing operand");
+    if (arg.startsWith("E-") && arg.includes(".")) {
+      if (!control) throw new Error("Control outside send condition");
+      return control(arg);
+    }
     if (arg.startsWith("${")) {
       const term = () => read(arg.slice(2, -1));
       const choices = arg.startsWith("${rule.") ? domain(arg.slice(7, -1)) : undefined;
@@ -113,8 +119,9 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
   const definitions = spec.rules.filter(r => r.documentId === spec.screen.id)
     .flatMap(owner => (owner.results ?? []).map(item => ({ owner, item })));
   const cache = new Map<string, Decision>();
-  function evaluate(text: string, owner?: MarkVSpecRule) {
-    return expression(text.trim(), key => read(key, owner), states, name => definitions.find(d => d.item.name === name)?.item.values)();
+  function evaluate(text: string, owner?: MarkVSpecRule, control?: ControlReader) {
+    return expression(text.trim(), key => read(key, owner), states, name => definitions.find(d => d.item.name === name)?.item.values,
+      undefined, control && (key => () => control(key)))();
   }
   function read(key: string, owner?: MarkVSpecRule): unknown {
     const [ns, name, ...rest] = key.split(".");
@@ -175,7 +182,7 @@ export function decisions(spec: Spec, context: DecisionContext = {}) {
     }),
     resolve,
     value: (text: string) => attempt(() => evaluate(text)),
-    condition: (text: string) => attempt(() => requireBoolean(evaluate(text))),
+    condition: (text: string, control?: ControlReader) => attempt(() => requireBoolean(evaluate(text, undefined, control))),
     results: () => Object.fromEntries(definitions.map(d => [d.item.name, resolve(d.item.name)]))
   };
 }
@@ -188,4 +195,16 @@ export function bareOperands(text: string, domains: ReadonlyMap<string, string[]
   } catch {
     return []; // Prose is not a structured expression.
   }
+}
+
+// Walk both branches during parsing without reading any control values.
+export function sendControls(text: string): string[] {
+  const controls: string[] = [];
+  if (/E-[\p{L}\p{N}_-]+\./u.test(text)) {
+    expression(text.trim(), () => undefined, new Set(), () => undefined, () => {}, key => {
+      controls.push(key);
+      return () => undefined;
+    });
+  }
+  return controls;
 }

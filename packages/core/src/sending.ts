@@ -1,4 +1,4 @@
-import { decisions, type Decision, type RequestEngine } from "./decisions.js";
+import { decisions, sendControls, type Decision, type RequestEngine } from "./decisions.js";
 import type { MarkdownDocument } from "./markdown-document.js";
 import type { MarkVSpecProcessStep, MarkVSpecParseResult as Spec } from "./types.js";
 
@@ -34,8 +34,12 @@ export function checkSending(_doc: MarkdownDocument, spec: Spec) {
       if (explicit && lists.has(explicit[1])) error("Mixed explicit and repeated indexes");
       if (seen.has(name) || (!list && name.includes("[]"))) error("Duplicate or ambiguous request key");
       seen.add(name);
-      for (const text of [expression, sendWhen]) {
-        if (!text) continue;
+      const operands = [expression];
+      if (sendWhen) {
+        try { operands.push(...sendControls(sendWhen)); }
+        catch { error("Invalid control condition " + sendWhen); }
+      }
+      for (const text of operands) {
         const ref = control.exec(text);
         if (!ref) continue;
         const matches = spec.elements.filter(e => e.id === ref[1]);
@@ -49,14 +53,20 @@ export function checkSending(_doc: MarkdownDocument, spec: Spec) {
 }
 
 function operand(text: string, controls: Controls | undefined, engine: RequestEngine, guard: boolean): Decision {
-  const ref = control.exec(text);
-  if (!ref) return guard ? engine.condition(text) : engine.value(text);
+  if (guard) return engine.condition(text, key => readControl(key, controls));
+  if (!control.test(text)) return engine.value(text);
+  try { return { status: "known", value: readControl(text, controls) }; }
+  catch { return { status: "unknown", reason: "Missing or invalid control " + text }; }
+}
+
+function readControl(text: string, controls: Controls | undefined): unknown {
+  const ref = control.exec(text)!;
   const item = controls && Object.hasOwn(controls, ref[1]) ? controls[ref[1]] : undefined;
   const value = item && Object.hasOwn(item, ref[2]) ? item[ref[2]] : undefined;
-  if (value === undefined || ((guard || ref[2] === "checked") && typeof value !== "boolean")) {
-    return { status: "unknown", reason: "Missing or invalid control " + text };
+  if (value === undefined || (ref[2] === "checked" && typeof value !== "boolean")) {
+    throw new Error("Missing or invalid control " + text);
   }
-  return { status: "known", value };
+  return value;
 }
 
 export function requestGuard(process: MarkVSpecProcessStep, engine: RequestEngine): Decision {
