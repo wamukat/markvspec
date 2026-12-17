@@ -4,6 +4,12 @@ Before upgrading, save the source and its dependencies, current diagnostics and
 a reference HTML export. Compare the same files across versions to separate a
 syntax change from a tool mismatch.
 
+## Upgrade from 0.8.0 to 0.9.0
+
+Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks.
+
+Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
+
 ## Assess the impact
 
 | Change | What to check on existing screens |
@@ -171,12 +177,11 @@ Save the original documents and exports. Run `markvspec validate "**/*.vspec.md"
 
 - When a primary GET and server processing appear together, check whether a second request is needed. Use `after initial display` only for work after the first response.
 - Nest at most one `send when` under each request parameter. Move incoming checks to Entry Points and Validations.
-- If 0.8.0 reported a duplicate for a nested key, validate again with a CLI that supports [nested request keys](../reference/actions.md#nested-request-keys). Preserve the parent and child paths. Nested parameters remain blocked during request evaluation.
 - Match partial state names to their parent mappings. Revalidate shared files and compare rendered states and request counts.
 
 ## Migrate screen data and decisions
 
-Use version 0.8.0 of both the CLI and the VS Code extension. There is no legacy mode. Record the original inputs, rendered states and request counts for comparison.
+Use the same version of the CLI and the VS Code extension. There is no legacy mode. Record the original inputs, rendered states and request counts for comparison.
 
 ### 1. Trace displayed values
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0
+
+### Added
+
+- Compare regions that change across states for each viewport. Follow a comparison to its State View and use markers to find definitions.
+- Trace each action outcome in a Mermaid flowchart alongside the transition table. Dashed arrows distinguish failure paths.
+
+### Changed
+
+- VS Code and the CLI now share PDF rendering. Continued tables repeat state and viewport context. Printed rules retain their messages and codes.
+- Updated the icon, preview controls, wireframe colors and documentation screenshots.
+
+### Upgrading from 0.8.0
+
+- Validate nested request keys such as `questions[].options[].id` again. Validation now checks the full collection path. CLI evaluation still expands only one level and reports active nested parameters as `blocked`.
+
 ## 0.8.0
 
 ### Added

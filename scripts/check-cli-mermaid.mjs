@@ -42,8 +42,8 @@ try {
     const install = target => run("npm", ["install", "--no-audit", "--no-fund", "--prefer-offline", target], cwd);
     const cli = join(cwd, "node_modules/@markvspec/cli/dist/index.js");
     if (mode === "upgrade") {
-      install("@markvspec/cli@0.7.1");
-      assert.match(run(process.execPath, [cli, "--version"], cwd), /0\.7\.1/u);
+      install("@markvspec/cli@0.8.0");
+      assert.match(run(process.execPath, [cli, "--version"], cwd), /0\.8\.0/u);
     }
     install(join(temp, filename));
     assert.ok(run(process.execPath, [cli, "--version"], cwd).includes(version));

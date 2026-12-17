@@ -22,7 +22,11 @@ active MarkVSpec document. Use `MarkVSpec: Export PDF` when you need a PDF.
 For current preview/export limitations, including PDF export requirements, see
 [Known limitations](https://wamukat.github.io/markvspec/en/reference/limitations/).
 
-## Updating to 0.8.0
+## Updating to 0.9.0
+
+Open the login example to compare states by viewport and follow individual outcomes in the flowchart. Update the CLI alongside the extension for consistent PDF output. Revalidate nested request keys. The CLI still reports nested parameters as blocked during evaluation.
+
+## Updating from 0.7.1
 
 Use the [migration guide](https://wamukat.github.io/markvspec/en/guide/migration/) to review new diagnostics and align the extension and CLI versions. Explore Screen Data, Entry Points and named decisions in the [contract examples](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts).
 

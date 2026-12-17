@@ -1,6 +1,6 @@
 # Release Checklist
 
-This document defines the verification gate for the MarkVSpec `0.8.0` release.
+This document defines the verification gate for the MarkVSpec `0.9.0` release.
 Publish `wamukat.markvspec` to VS Code Marketplace and `@markvspec/cli` to npm.
 
 ## Release Scope
@@ -136,7 +136,7 @@ with `isResolved: false`; the user verifies the result before resolving it.
   If any previous ID has already been published, the release owner has a
   deprecation, unpublish, or migration plan before publishing this package.
 - [ ] Package metadata and the VSIX packaging script produce a
-  `dist/markvspec-0.8.0.vsix` artifact for this release.
+  `dist/markvspec-0.9.0.vsix` artifact for this release.
 - [ ] `npm run package:vsix -w packages/vscode-extension` creates the expected
   `dist/markvspec-<version>.vsix` artifact.
 - [ ] `npm run smoke:vscode-vsix` installs the generated VSIX into a clean
@@ -144,7 +144,7 @@ with `isResolved: false`; the user verifies the result before resolving it.
   registration, opens preview, and confirms diagnostics are published.
 - [ ] `@markvspec/cli` package metadata, `bin.markvspec`, `files`, repository,
   homepage, bugs, and `publishConfig.access=public` are suitable for publishing.
-- [ ] After building, run `node scripts/check-cli-mermaid.mjs` for isolated fresh installation and upgrade from 0.7.1. Check the async-loading SVG and PDF.
+- [ ] After building, run `node scripts/check-cli-mermaid.mjs` for isolated fresh installation and upgrade from 0.8.0. Check the async-loading SVG and PDF.
 - [ ] `npm pack --dry-run -w @markvspec/cli` limits published content to
   `dist/**` and package metadata.
 - [ ] CLI package content does not include `.work`, test fixtures, unnecessary
@@ -179,9 +179,9 @@ with `isResolved: false`; the user verifies the result before resolving it.
 
 ### npm Workspace Package Dependency Policy
 
-Only `@markvspec/cli` goes to npm for 0.8.0. The CLI bundles core, document-renderer and exporter. Mermaid is a runtime dependency. Test a clean tarball installation and an upgrade from 0.7.1 outside the repository. Verify diagrams in HTML and PDF for both.
+Only `@markvspec/cli` goes to npm for 0.9.0. The CLI bundles core, document-renderer and exporter. Mermaid is a runtime dependency. Test a clean tarball installation and an upgrade from 0.8.0 outside the repository. Verify diagrams in HTML and PDF for both.
 
-Pushing `v0.8.0` or manually dispatching Release publishes to npm, Marketplace and GitHub Releases in that order after checks. A push to main updates Pages separately. Check both migration guides and the example showcase before announcing the release.
+Pushing `v0.9.0` or manually dispatching Release publishes to npm, Marketplace and GitHub Releases in that order after checks. A push to main updates Pages separately. Check both migration guides and the example showcase before announcing the release.
 
 1. Run `npm run build -w @markvspec/cli`.
 2. Run `npm pack --dry-run -w @markvspec/cli` and inspect the package contents.
