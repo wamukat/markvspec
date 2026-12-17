@@ -4,6 +4,8 @@
 maintainer が判定するための方針です。将来の checker 設計と review 観点を定義します。
 既存の generated docs check や vocabulary audit を置き換えるものではありません。
 
+説明をどこに置くかは[ガイドとリファレンスの掲載基準](./documentation-editorial-policy.md#学ぶ場所と仕様を引く場所をつなぐ)で判断する。
+
 ## 目的
 
 user-visible feature は、少なくとも 1 つの Reference entry で canonical syntax、

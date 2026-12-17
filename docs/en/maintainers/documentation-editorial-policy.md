@@ -6,13 +6,24 @@ A new reader should be able to use the current release without knowing its histo
 
 | Question | Destination | What to include |
 | --- | --- | --- |
-| What do I write and what will I see? | [Guide](../guide/index.md) | Prerequisites, a minimal example, the expected preview and then variations |
-| Where can I use this syntax? | [Reference](../reference/index.md) | Syntax, scope, constraints and expected results alongside related entries |
+| When would I use this, and why? | [Guide](../guide/index.md) | Start with a problem a newcomer can recognize. Compare choices, show a minimal action and explain what to check in the preview. |
+| Where does this syntax apply and what does it do? | [Reference](../reference/index.md) | Organize entries by name. Include syntax, meaning, scope, accepted values, defaults, restrictions, diagnostics and effects on output where applicable. |
+| How do I combine features to build this screen? | [Recipes](../recipes/index.md) | Give reproducible steps and checks for the finished screen. |
 | Which example fits my screen? | [Examples](../examples/index.md) | Use case, steps to try and details to compare in the source and design document |
 | How do I update existing files? | [Migration guide](../guide/migration.md) | Affected versions, impact, edits and steps to verify the result |
 | What changed in this release? | [Release notes](./release-notes-0.9.0.md) | Changes by version with links to details and migration steps |
 
 Extend the relevant section first. Add a section only if a distinct question remains. Keep prerequisites, constraints, outcomes and example destinations consistent across Japanese and English. Phrase each explanation naturally in its language.
+
+## Connect the guide and reference
+
+For example, have the reader move a button above a paragraph in the guide. Explain why the label stays the same. In the reference, specify what `Items` in a `Layout` can point to, which values `gap` accepts and how a parent’s visibility affects its children.
+
+1. **Choose a home for the rule.** Give related rules a heading on the page readers already consult. Create a dedicated page when readers repeatedly have to cross several sections to piece together the syntax and constraints. The two tables of contents can differ.
+2. **Link to the answer.** List the search term and task in the index and link to the relevant page or heading. Link syntax in the guide directly to its specification. Where readers need help choosing, link the reference back to a worked decision in the guide.
+3. **Check for duplication and gaps.** Both pages can use a short example. Maintain the complete value list and exceptions in one reference entry. Record any specification found only in a guide, example or vocabulary list as a gap in the [coverage audit](./reference-coverage-audit.md).
+
+For states, the guide should help readers decide whether to distinguish waiting for authentication from entering credentials. The reference should explain where to put the initial-state marker `*` and what restrictions apply. Check both paths in each language.
 
 ## Example of heading and placement
 

@@ -4,6 +4,8 @@ This document defines how maintainers decide whether MarkVSpec Reference covers
 all product-facing functionality. It is a planning and review guide for future
 checkers; it does not replace the existing generated-docs and vocabulary audits.
 
+Use the [guide and reference placement criteria](./documentation-editorial-policy.md#connect-the-guide-and-reference) to decide where each explanation belongs.
+
 ## Goal
 
 Every user-visible feature must have at least one Reference entry that states the
