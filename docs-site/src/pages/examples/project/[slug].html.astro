@@ -34,7 +34,11 @@ const project = loadMarkVSpecProject(example.source, {
   },
   workspaceRoot: dirname(example.filePath),
 });
-const projectPreviewHtml = renderProjectDesignDocumentHtml(project, messagesForLocale(project.project.project.frontMatter.locale));
+const projectPreviewHtml = renderProjectDesignDocumentHtml({
+  ...project,
+  templates: project.templates.map(entry => ({ ...entry, resolvedPath: entry.index.path })),
+  screens: project.screens.map(entry => ({ ...entry, resolvedPath: entry.index.path })),
+}, messagesForLocale(project.project.project.frontMatter.locale));
 const sourceLineItems = sourceLines(example.source);
 const githubRepositoryUrl = 'https://github.com/wamukat/markvspec';
 ---

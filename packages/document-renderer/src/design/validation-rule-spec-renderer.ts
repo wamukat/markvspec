@@ -124,16 +124,16 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         renderValidationValues(result, validationErrorCodes(validation))
       ];
       // A contract-level message belongs to the validation, not to its first rule.
-      if (separateRules && !common[0] && common.some(Boolean)) common[0] = text(validation.id);
       const entries = [
         ...(common.some(Boolean) ? [common] : []),
         ...validation.rules.map(rule => {
           const children = rule.targets.map(validationRuleChildProperty);
+          const codes = children.flatMap(p => p?.key === "error code" ? [p.value] : []);
           return [
             renderValidationRuleEntry(result, validation, rule),
             renderValidationValues(result, children.flatMap(p => p?.key === "when" ? [p.value] : [])),
             renderValidationValues(result, mixed.ruleMessages.get(rule) ?? []),
-            renderValidationValues(result, children.flatMap(p => p?.key === "error code" ? [p.value] : []))
+            separateRules ? codes.map(text).join("<br>") : renderValidationValues(result, codes)
           ];
         })
       ];
@@ -356,15 +356,15 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     // Keep the author's interleaved descriptions and prose together. Messages
     // in the Message column are the effective ones. Keep shadowed message: in the text.
     if (pdf && rule.bodyLines?.length) {
-      const plural = businessRulePropertyValues(rule, "messages").some(Boolean);
       let inMessages = false;
       const lines = rule.bodyLines.filter(line => {
-        if (/^[-*+]\s/u.test(line)) {
-          inMessages = plural ? /^[-*+]\s+messages\s*:/u.test(line) : /^[-*+]\s+message\s*:/u.test(line);
-        }
+        if (/^[-*+]\s/u.test(line)) inMessages = /^[-*+]\s+messages?\s*:/u.test(line);
         return !inMessages;
       });
-      return support.renderMarkdownSectionContent(result, lines);
+      const original = businessRulePropertyValues(rule, "messages").some(Boolean)
+        ? businessRulePropertyValues(rule, "message").map(value => `<div>message: ${text(value)}</div>`).join("")
+        : "";
+      return support.renderMarkdownSectionContent(result, lines) + original;
     }
     const descriptions = businessRulePropertyValues(rule, "description");
     if (descriptions.length > 0) {

@@ -135,12 +135,12 @@ test("PDF keeps cross-field conditions and codes on their own rule rows", () => 
   const source = readFileSync(file, "utf8").replace(/- check: display name[^\n]+\n- error code: ERR-ACCOUNT-REQUIRED/u, `- rules:
   - required:
     - when: idle
-    - error code: ERR-FIRST
+    - error code: ERR-ACCOUNT-REQUIRED
   - format:
     - when: saving
     - error code: ERR-SECOND`);
   const rows = renderPdfSource(file, { source }).html.split("<tr>").map(row => row.split("</tr>")[0].replace(/<[^>]+>/gu, " "));
-  const first = rows.findIndex(row => /required.*idle.*ERR-FIRST/u.test(row));
+  const first = rows.findIndex(row => /required.*idle.*ERR-ACCOUNT-REQUIRED/u.test(row));
   assert.ok(first >= 0);
   assert.match(rows[first + 1], /format.*saving.*ERR-SECOND/u);
   assert.doesNotMatch(rows[first], /ERR-SECOND/u);
@@ -151,14 +151,14 @@ test("PDF distinguishes effective business messages from the original singular p
   for (const [properties, effective] of [
     ["- message: KeepSingle", "KeepSingle"],
     ["- messages:\n  - KeepPlural", "KeepPlural"],
-    ["- message: KeepSingle\n- messages:\n  - KeepPlural", "KeepPlural"]
+    ["- message: KEEP_SINGLE_VALUE <tag>\n- messages:\n  - KeepPlural", "KeepPlural"]
   ]) {
     const source = readFileSync(file, "utf8") + "\n## Business Rules\n\n### R2:R-Save Save\n\n- description: Original\n" + properties;
     const html = renderPdfSource(file, { source }).html;
     const row = html.split("<tr>").map(part => part.split("</tr>")[0]).find(part => part.includes("Original"));
     assert.ok(row);
     assert.ok(row.split("<td").at(-1)?.includes(effective));
-    if (properties.includes("KeepSingle") && effective === "KeepPlural") assert.match(row, /message: KeepSingle.*KeepPlural/su);
+    if (properties.includes("KEEP_SINGLE_VALUE")) assert.match(row, /message: KEEP_SINGLE_VALUE &lt;tag&gt;.*KeepPlural/su);
   }
 });
 
