@@ -2,53 +2,51 @@
 
 <!-- markvspec-coverage:reference.page.actions -->
 
-`## Actions` connects user interaction, HTTP requests, state changes,
-navigation, and targeted display updates. Buttons and links refer to actions
-with `action: A-*`; lifecycle events such as page load are connected in
-`## Events`.
+A button’s `action` or a trigger in `## Events` calls an action. Define its starting conditions and outcomes in `## Actions`.
+
+- **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [incoming values](#entry-points) from [later requests](#initial-response-boundary).
+- **Request data.** Check [HTTP requests](#http-request), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
+- **Results.** Choose a [partial update](#partial-update), [screen data](#declaring-screen-data) or a [handoff](#case-specific-handoff).
 
 ## Syntax You Can Write
 
-This is an `## Actions` section snippet. The referenced states, layouts,
-elements, validations, and messages are assumed to be defined in the same screen
-document.
+In [Login](../../../examples/showcase/login-basic.html), `E-SignInButton` calls `A-SubmitLogin`. This excerpt starts after validation in `P1`. The `sent` case in `P2` starts the wait for a reply. The next action receives `A-SubmitLogin.P2.response`. For a `401` response, `target` identifies the destination and `element` supplies the content of the error.
 
-```markdown markvspec-skip reason=requires-validation-context
-## Actions
-
-### A-SubmitLogin Submit login
-
-#### From
-- idle
-#### P1: Process Send login request
+```markdown markvspec-skip reason=requires-actions-context
+#### P2: Process Submit login
 - request:
-    - POST /login
-    - params:
-      - email: E-EmailInput.value
-      - password: E-PasswordInput.value
+  - method: POST
+  - path: /login
+  - params:
+    - email: E-EmailInput.value
+    - password: E-PasswordInput.value
+    - rememberMe: E-RememberMe.value
+- result:
+  - login submission request
 - case: sent
-    - state: wait-auth
+  - state: authenticating
 - case: send-failed
-    - state: auth-error
+  - state: idle
+  - display:
+    - target: L-MessageArea
+    - element: E-RequestErrorBanner
 
-### A-HandleLoginResponse Handle login response
+### A2:A-HandleLoginResponse Handle login response
 
 #### From
-- wait-auth
-#### P1: Process Apply login response
+- authenticating
+#### P1: Process Handle response
 - receive:
-    - response: A-SubmitLogin.P1.response
+  - response: A-SubmitLogin.P2.response
 - case: success
-    - from: wait-auth
-    - response: 2xx authenticated user
-    - navigate: SCR-DASHBOARD
+  - response: 200 authenticated
+  - navigate: SCR-HOME
 - case: failure
-    - from: wait-auth
-    - response: 401 invalid credentials
-    - state: auth-error
-    - display:
-      - target: L-MessageArea
-      - element: E-AuthenticationError
+  - response: 401 invalid credentials
+  - state: idle
+  - display:
+    - target: L-MessageArea
+    - element: E-AuthErrorBanner
 ```
 
 ### Action Heading
@@ -128,9 +126,10 @@ This is a `Process` snippet inside an action.
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Load profile
 - request:
-    - GET /profile
-    - params:
-      - userId: route.userId
+  - method: GET
+  - path: /profile
+  - params:
+    - userId: ${route.userId}
 ```
 
 ### Partial Update
@@ -187,28 +186,6 @@ element and any valid states.
 ```
 
 ![Form Submit Flow actions preview](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
-
-## Notes
-
-- Use the `A-*` prefix for action IDs.
-- Element events such as click are connected with `action: A-*` on the element.
-- Lifecycle events such as page load are written in `## Events`.
-- State names should match names written in `## States`.
-- `partial` describes referenced replacement content; it is not an instruction
-  to write `hx-*` attributes.
-- `content` is not the canonical display payload. Keep content semantic by
-  choosing `message`, `element`, or `partial`.
-- Use `message`, `element`, or `partial` as the display payload.
-- Request parameters are easiest to review when written as references to element values.
-- Write result branches as `case:` entries under the relevant `#### Pn: Process ...`.
-
-## Related Pages
-
-- [Elements](./elements.md)
-- [Business Rules](./rules.md)
-- [Validations](./validations.md)
-- [IDs](./ids.md)
-- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
 
 ## Declaring screen data
 
@@ -282,3 +259,24 @@ In `request.params`, repeat `name[].` at any depth before the final field name. 
 `validate` checks the entire collection path in the `src` of controls used in values and `send when` conditions. For example, a Checkbox guarding `questions[].options[].selected` can use `${data.questions[].options[].selected}`. A control under `questions[].choices[]` belongs to a different row.
 
 `evaluate` expands only one level of indexes from `rows`. For an active step, nested keys retain their original names and report `blocked` with a reason, even for constant values. The request has `ready: false`. Supplying only the outer rows never results in partial expansion. Skipping the step still yields `skipped`.
+## Notes
+
+- Use the `A-*` prefix for action IDs.
+- Element events such as click are connected with `action: A-*` on the element.
+- Lifecycle events such as page load are written in `## Events`.
+- State names should match names written in `## States`.
+- `partial` describes referenced replacement content; it is not an instruction
+  to write `hx-*` attributes.
+- `content` is not the canonical display payload. Keep content semantic by
+  choosing `message`, `element`, or `partial`.
+- Use `message`, `element`, or `partial` as the display payload.
+- Request parameters are easiest to review when written as references to element values.
+- Write result branches as `case:` entries under the relevant `#### Pn: Process ...`.
+
+## Related Pages
+
+- [Elements](./elements.md)
+- [Business Rules](./rules.md)
+- [Validations](./validations.md)
+- [IDs](./ids.md)
+- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)

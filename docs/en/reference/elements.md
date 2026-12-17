@@ -2,7 +2,16 @@
 
 <!-- markvspec-coverage:reference.page.elements -->
 
-`## Elements` describes UI elements by meaning. MarkVSpec records element type, label, text, value, variant, tone, and action instead of visual implementation details.
+Define each screen item under `## Elements`. Its heading gives the ID and type. Bullets describe content and behavior.
+
+| Question | Look up |
+| --- | --- |
+| What names the control or supplies its value? | [`label`, `text` and `value`](#text-label-and-value) |
+| Where does displayed data come from? | [Source metadata](#element-source-metadata) and [display references](#display-references) |
+| Which properties apply? | [Element types](#common-types) and [common properties](#common-properties) |
+| When is an item visible or enabled? | [States](../guide/states.md) and [layout conditions](../guide/layout.md) |
+
+In [Decisions](../../../examples/showcase/decisions.html), the name input uses `label` for the caption and `value` for the input value. Choose `label: Name` for a fixed caption or `label: ${model.profile.caption}` for a data-driven one. Both can use `value: ${model.profile.name}`. See [Validations](validations.md) for input checks and errors.
 
 ## Syntax You Can Write
 
@@ -216,6 +225,28 @@ kind of UI is intended.
 - Use `Paragraph` for longer explanatory copy.
 - Use `Toast` for temporary action feedback.
 
+## Display references
+
+Use `value` for input and selection, `text` for read-only copy and `label` for the control name. See [Decisions](../../../examples/showcase/decisions.html).
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Name Input
+
+- label: Name
+  - kind: i18n
+- value: ${model.profile.name}
+- sample: Example only
+
+### E-Notice Text
+
+- text: ${rule.notice}
+```
+
+A label can also use `${model.profile.caption}`. Origin precedence in the display specification is property `kind`, `computed` for rule results, `data` for model and view references, `fixed` for a literal label alongside a data value, then element `source`. Literal copy defaults to `fixed`. Declare ambiguous origins explicitly. Expressions in `src` describe external sources, including view and data. Direct `${view.*}` refers to declared View Context. Local input and expired entry values are unavailable.
+
+Supply `model`, `rule` and `view` in the `evaluate` JSON or render `snapshot`. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. An explicit `initial value` can initialize a control while the table still reports an unknown reference. Scenarios and samples cannot replace it. Inspect Display references for reasons and check parent visibility separately.
+
+The wireframe and state specifications evaluate `${rule.*}` visibility on both parent layouts and elements. Unresolved conditions stay marked as unevaluated. Display references distinguish `${view.*}` values in precedence order: supplied, default sample (sample), then declaration fallback (default).
 ## Small Example
 
 ```markdown markvspec-fragment section=screen
@@ -250,26 +281,3 @@ kind of UI is intended.
 - [Validations](validations.md)
 - [IDs](ids.md)
 - [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html)
-
-## Display references
-
-Use `value` for input and selection, `text` for read-only copy and `label` for the control name. See [Decisions](../../../examples/showcase/decisions.html).
-
-```markdown markvspec-skip reason=requires-cross-section-context
-### E-Name Input
-
-- label: Name
-  - kind: i18n
-- value: ${model.profile.name}
-- sample: Example only
-
-### E-Notice Text
-
-- text: ${rule.notice}
-```
-
-A label can also use `${model.profile.caption}`. Origin precedence in the display specification is property `kind`, `computed` for rule results, `data` for model and view references, `fixed` for a literal label alongside a data value, then element `source`. Literal copy defaults to `fixed`. Declare ambiguous origins explicitly. Expressions in `src` describe external sources, including view and data. Direct `${view.*}` refers to declared View Context. Local input and expired entry values are unavailable.
-
-Supply `model`, `rule` and `view` in the `evaluate` JSON or render `snapshot`. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. An explicit `initial value` can initialize a control while the table still reports an unknown reference. Scenarios and samples cannot replace it. Inspect Display references for reasons and check parent visibility separately.
-
-The wireframe and state specifications evaluate `${rule.*}` visibility on both parent layouts and elements. Unresolved conditions stay marked as unevaluated. Display references distinguish `${view.*}` values in precedence order: supplied, default sample (sample), then declaration fallback (default).

@@ -2,7 +2,16 @@
 
 <!-- markvspec-coverage:reference.page.elements -->
 
-`## Elements` は UI element を意味で記述する section です。MarkVSpec では、見た目の実装詳細ではなく、element type、label、text、value、variant、tone、action などを書きます。
+`## Elements` は画面上の項目を定義する節です。見出しに ID と種類を書き、箇条書きに表示内容や操作を指定します。
+
+| 決めたいこと | 記法と参照先 |
+| --- | --- |
+| ボタン名や入力欄の値 | [`label`、`text`、`value` の違い](#textlabelvalue) |
+| 表示するデータの取得元 | [`source` の分類](#element-source-metadata)と[表示参照](#表示参照) |
+| 項目の種類と指定できる属性 | [要素の種類](#common-types)と[共通プロパティ](#common-properties) |
+| 表示や操作が可能な状態 | [状態](../guide/states.md)と[配置による条件](../guide/layout.md) |
+
+[Decisions](../../../examples/showcase/decisions.html) の名前欄では `label` が項目名、`value` が入力値です。項目名を固定する場合は `label: Name`、データから取る場合は `label: ${model.profile.caption}` と書きます。入力値の指定はどちらも `value: ${model.profile.name}` です。入力条件とエラー文は[検証](validations.md)を参照してください。
 
 ## 書ける構文
 
@@ -214,6 +223,28 @@ preview が判断しづらくなります。
 - 長めの説明文は `Paragraph`。
 - action 後の一時的な feedback は `Toast`。
 
+## 表示参照
+
+[作例](../../../examples/showcase/decisions.html) のように入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Name Input
+
+- label: Name
+  - kind: i18n
+- value: ${model.profile.name}
+- sample: Example only
+
+### E-Notice Text
+
+- text: ${rule.notice}
+```
+
+ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、rule 参照の `computed`、model・view 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の view や data は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
+
+`evaluate` の JSON または描画の `snapshot` に `model`、`rule`、`view` を渡します。`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。未評価なら明示した `initial value` を初期表示に使えます。参照の未評価は表に残し、シナリオや `sample` で置換しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。
+
+通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、default サンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
 ## 小さな例
 
 ```markdown markvspec-fragment section=screen
@@ -248,26 +279,3 @@ preview が判断しづらくなります。
 - [Validations](validations.md)
 - [IDs](ids.md)
 - [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html)
-
-## 表示参照
-
-[作例](../../../examples/showcase/decisions.html) のように入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。
-
-```markdown markvspec-skip reason=requires-cross-section-context
-### E-Name Input
-
-- label: Name
-  - kind: i18n
-- value: ${model.profile.name}
-- sample: Example only
-
-### E-Notice Text
-
-- text: ${rule.notice}
-```
-
-ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、rule 参照の `computed`、model・view 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の view や data は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
-
-`evaluate` の JSON または描画の `snapshot` に `model`、`rule`、`view` を渡します。`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。未評価なら明示した `initial value` を初期表示に使えます。参照の未評価は表に残し、シナリオや `sample` で置換しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。
-
-通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、default サンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。

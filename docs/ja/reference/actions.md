@@ -2,48 +2,51 @@
 
 <!-- markvspec-coverage:reference.page.actions -->
 
-`## Actions` は user interaction、HTTP request、state change、navigation、
-targeted display update を結びます。button や link は element の `action: A-*`
-から参照し、画面読み込みなどの lifecycle event は `## Events` で接続します。
+ボタンの `action` や `## Events` から処理を呼び出し、`## Actions` に開始条件と結果を書きます。
+
+- **何をきっかけに動くか**　[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[受信](#entry-points-と受信検証)と[追加取得](#初回応答の境界)を分けます。
+- **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
+- **結果をどこに反映するか**　[部分更新](#partial-update)、[画面データ](#画面データの宣言)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 
 ## 書ける構文
 
-```markdown markvspec-skip reason=requires-validation-context
-## Actions
+[Login](../../../examples/showcase/login-basic.html) の `E-SignInButton` は `A-SubmitLogin` を呼びます。以下は `P1` の入力検証を通過した後の抜粋です。`P2` の `sent` で応答待ちになり、次のアクションが `A-SubmitLogin.P2.response` を受け取ります。`401` では `display` の `target` が表示先、`element` がエラーの内容を指定します。
 
-### A-SubmitLogin Submit login
-
-#### From
-- idle
-#### P1: Process Send login request
+```markdown markvspec-skip reason=requires-actions-context
+#### P2: Process Submit login
 - request:
-    - POST /login
-    - params:
-      - email: E-EmailInput.value
-      - password: E-PasswordInput.value
+  - method: POST
+  - path: /login
+  - params:
+    - email: E-EmailInput.value
+    - password: E-PasswordInput.value
+    - rememberMe: E-RememberMe.value
+- result:
+  - login submission request
 - case: sent
-    - state: wait-auth
+  - state: authenticating
 - case: send-failed
-    - state: auth-error
+  - state: idle
+  - display:
+    - target: L-MessageArea
+    - element: E-RequestErrorBanner
 
-### A-HandleLoginResponse Handle login response
+### A2:A-HandleLoginResponse Handle login response
 
 #### From
-- wait-auth
-#### P1: Process Apply login response
+- authenticating
+#### P1: Process Handle response
 - receive:
-    - response: A-SubmitLogin.P1.response
+  - response: A-SubmitLogin.P2.response
 - case: success
-    - from: wait-auth
-    - response: 2xx authenticated user
-    - navigate: SCR-DASHBOARD
+  - response: 200 authenticated
+  - navigate: SCR-HOME
 - case: failure
-    - from: wait-auth
-    - response: 401 invalid credentials
-    - state: auth-error
-    - display:
-      - target: L-MessageArea
-      - element: E-AuthenticationError
+  - response: 401 invalid credentials
+  - state: idle
+  - display:
+    - target: L-MessageArea
+    - element: E-AuthErrorBanner
 ```
 
 ### Action Heading
@@ -116,9 +119,10 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Load profile
 - request:
-    - GET /profile
-    - params:
-      - userId: route.userId
+  - method: GET
+  - path: /profile
+  - params:
+    - userId: ${route.userId}
 ```
 
 ### Partial Update
@@ -168,27 +172,6 @@ MarkVSpec の ID と semantic message で、ユーザーに見える content の
 ```
 
 ![Form Submit Flow の actions preview](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
-
-## 注意点
-
-- action の ID は `A-*` を使います。
-- click などの element event は、対象 element の `action: A-*` で接続します。
-- 画面読み込みなどの lifecycle event は `## Events` に書きます。
-- state 名は `## States` に書いた名前と合わせます。
-- `partial` は参照した置き換え content の意味であり、`hx-*` 属性を書く指示ではありません。
-- `content` は canonical な display payload ではありません。`message`、`element`、
-  `partial` のいずれかで semantic に書きます。
-- display payload は `message`、`element`、`partial` のいずれかで書きます。
-- request の parameter は element value への参照として書くと、AI と reviewer が追いやすくなります。
-- 結果分岐は `#### Pn: Process ...` 配下の `case:` として書きます。
-
-## 関連ページ
-
-- [Elements](elements.md)
-- [Business Rules](rules.md)
-- [Validations](validations.md)
-- [IDs](ids.md)
-- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
 
 ## 画面データの宣言
 
@@ -265,3 +248,23 @@ Screen Data の `source: external Profile contract` は外部正本を示しま�
 `validate` は値と `send when` が参照する部品の `src` を親から順に照合します。`questions[].options[].selected` の条件に使う Checkbox は、例えば `${data.questions[].options[].selected}` を参照します。`questions[].choices[]` の部品は別の行に属します。
 
 `evaluate` の `rows` で添字を展開できるのは一段までです。実行対象の多段キーは定数でも元の形で残り、理由付きの `blocked` となります。要求の `ready` は `false` です。外側の行だけを渡しても部分的には展開しません。工程自体をスキップした場合は `skipped` です。
+## 注意点
+
+- action の ID は `A-*` を使います。
+- click などの element event は、対象 element の `action: A-*` で接続します。
+- 画面読み込みなどの lifecycle event は `## Events` に書きます。
+- state 名は `## States` に書いた名前と合わせます。
+- `partial` は参照した置き換え content の意味であり、`hx-*` 属性を書く指示ではありません。
+- `content` は canonical な display payload ではありません。`message`、`element`、
+  `partial` のいずれかで semantic に書きます。
+- display payload は `message`、`element`、`partial` のいずれかで書きます。
+- request の parameter は element value への参照として書くと、AI と reviewer が追いやすくなります。
+- 結果分岐は `#### Pn: Process ...` 配下の `case:` として書きます。
+
+## 関連ページ
+
+- [Elements](elements.md)
+- [Business Rules](rules.md)
+- [Validations](validations.md)
+- [IDs](ids.md)
+- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
