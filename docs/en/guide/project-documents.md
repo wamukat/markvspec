@@ -1,42 +1,23 @@
 # Project Documents
 
-Use project documents when a review needs more than one screen. A project
-document is a `.vspec.project.md` file that explicitly lists the screens and
-templates in the review scope.
-
-Project documents are useful for three related workflows:
-
-- Project preview: open the `.vspec.project.md` file in VS Code and run
-  `MarkVSpec: Open Preview`.
-- Document list export: run `export document-list` to create a compact Markdown
-  inventory of screens, templates, and referenced partials.
-- Project summary: run `export project-summary` for a Markdown report of actions, transitions and diagnostics.
+Trace a dashboard link to the settings screen and check that the review includes every file it needs. See the source and output in the [project example](../../../examples/project/account-project.html).
 
 ## Copyable Example
 
-The repository includes a project-level example:
+The browser editor handles one screen at a time. For a local review, keep the repository’s entire `examples/07-project-documents` directory together.
 
-- [Project Documents example](../../../examples/project/account-project.html)
-
-That directory contains:
-
-- `account-project.vspec.project.md`: the project index.
-- `screens/account-dashboard.vspec.md` and `screens/account-settings.vspec.md`:
-  screens listed by the project.
-- `templates/account-shell.vspec.md`: a template listed by the project.
-- `partials/account-summary.partial.vspec.md`: a partial reached through
-  `references.partials`.
+- `account-project.vspec.project.md` lists the screens and templates in scope.
+- `screens/` contains `account-dashboard.vspec.md` and `account-settings.vspec.md`.
+- `templates/account-shell.vspec.md` supplies the shared frame.
+- `references.partials` points to `partials/account-summary.partial.vspec.md`.
 
 ## Preview The Project
 
-Open `account-project.vspec.project.md` and run:
+Install the MarkVSpec extension in VS Code. Open `account-project.vspec.project.md` and run `MarkVSpec: Open Preview`.
 
-```text
-MarkVSpec: Open Preview
-```
-
-Project preview shows the project title, notes, screen list, template list,
-transition graph, transition table, and project-level diagnostics.
+1. Read the title and notes. Check the lists for two screens and one template.
+2. Follow the arrow from `SCR-ACCOUNT-DASHBOARD` to `SCR-ACCOUNT-SETTINGS` in the graph.
+3. Find `A-OpenSettings` in the transition table and check the diagnostics for unresolved references.
 
 ## Follow a transition by URL
 
@@ -56,17 +37,21 @@ Use the intended `SCR-*` ID to disambiguate.
 
 ## Export The Document List
 
-From a checkout of this repository, run:
+With Node.js and npm installed, run these commands from the repository root.
 
 ```bash
-npx @markvspec/cli@latest export document-list examples/07-project-documents/account-project.vspec.project.md --out markvspec-docs
+project=examples/07-project-documents/account-project.vspec.project.md
+npx @markvspec/cli@latest export document-list "$project" --out markvspec-docs
+npx @markvspec/cli@latest export project-summary "$project" --out markvspec-docs
 ```
 
-The output is `markvspec-docs/document-list.md`.
+Choose the report in `markvspec-docs` that answers your question.
+
+- **Which files are in scope?** In `document-list.md`, look for the two screens, one template and the referenced partial `PRT-ACCOUNT-SUMMARY`.
+- **Where does the link go?** In `project-summary.md`, find `A-OpenSettings` under `Transitions`. The `selected` case from `idle` leads to settings. Check `Diagnostics` for the file and line of any problems.
 
 ## Related Pages
 
 - [Preview](../start/preview.md)
 - [CLI](../reference/cli.md)
 - [File Format](../reference/file-format.md)
-

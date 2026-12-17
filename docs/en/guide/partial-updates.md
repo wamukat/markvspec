@@ -1,35 +1,12 @@
 # Partial Updates
 
-Partial updates describe targeted display changes as behavior, not framework
-instructions. In MarkVSpec, write the request, result case, target, and
-user-visible content change.
+Refresh a profile and the summary changes on the same screen. In [Profile Home](../../../examples/showcase/profile-page-with-template.html), compare the `L-ProfileSummaryHost` column in **State comparison** with **State Views**.
 
-## Concept
+- In `idle`, the partial uses `loaded` and shows “Jane Doe”.
+- In `fetching`, the partial also uses `fetching`. The name stays visible.
+- In `fetch-error`, “Profile summary could not be loaded.” appears alongside the profile.
 
-A partial update changes part of the screen without navigating the whole page.
-In MarkVSpec, describe which request or event runs, which region changes, and
-whether the result is a message, an existing element, or a referenced partial.
-Avoid framework-specific HTML attributes in the source.
-
-This keeps the UI specification reviewable whether the implementation uses
-server-rendered partials, SPA state updates, or a custom fetch flow. Preview can
-show the target layout group or message area, and HTML/PDF export can still
-explain the update intent.
-
-![Profile Home partial update preview](../../assets/vscode-previews/profile-page-with-template-vscode-preview.png)
-
-## Implementation Readings
-
-The DSL stays the same across implementation styles:
-
-| Implementation style | How to read the MarkVSpec update |
-| --- | --- |
-| Thymeleaf / htmx | A request returns server-rendered content and the target region shows that result. |
-| React / Vue / Svelte | State, store, or component data changes, and the target component subtree re-renders. |
-| SSR + fetch | A fetch result updates the view model or HTML for the target region. |
-
-In `display`, give the `target` and exactly one of `partial`, `element` or
-`message`. The `display` block does not accept a `mode` field.
+To try it locally, keep the repository’s `examples/05-reuse` directory and its references together. In VS Code with the MarkVSpec extension, open `profile-page-with-template.vspec.md` and run `MarkVSpec: Open Preview`. The single-screen browser editor cannot compose these files.
 
 ## Minimal Example
 
@@ -54,6 +31,8 @@ On success, the screen returns to `idle` and updates `L-ProfileSummaryHost`.
     - partial: PRT-PROFILE-SUMMARY
   - stop
 ```
+
+![Profile Home partial update preview](../../assets/vscode-previews/profile-page-with-template-vscode-preview.png)
 
 ## Map a host state to a partial state
 
@@ -101,7 +80,24 @@ when one shares the selected state's name.
 - Do not use raw HTML, CSS selectors, or raw framework attributes as the payload.
 - In failure cases, update a message area or state separately from the normal target.
 
+<div id="concept"></div>
+
+## Implementation Readings
+
+The same specification can guide several implementations.
+
+| Implementation style | How to read the MarkVSpec update |
+| --- | --- |
+| Thymeleaf / htmx | A request returns server-rendered content and the target region shows that result. |
+| React / Vue / Svelte | State, store, or component data changes, and the target component subtree re-renders. |
+| SSR + fetch | A fetch result updates the view model or HTML for the target region. |
+
+In `display`, give the `target` and exactly one of `partial`, `element` or
+`message`. The `display` block does not accept a `mode` field.
+
 ## Next Reading
+
+- [Server partial updates](../recipes/server-partial-update.md)
 
 - [Actions](./actions.md)
 - [Layout](./layout.md)

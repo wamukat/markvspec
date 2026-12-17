@@ -1,40 +1,23 @@
 # プロジェクト文書
 
-複数画面をまとめてレビューしたい場合は project document を使います。project document は
-レビュー範囲の screen と template を明示的に列挙する `.vspec.project.md` です。
-
-project document は、次の3つの用途で使います。
-
-- Project preview: `.vspec.project.md` を VS Code で開き、`MarkVSpec: Open Preview`
-  を実行する。
-- Document list export: `export document-list` で screen、template、参照 partial の
-  compact な Markdown inventory を出力する。
-- `export project-summary` で操作、遷移、診断を Markdown に出力する。
+ダッシュボードから設定画面への遷移をたどり、レビューに必要なファイルがそろっているか確認します。[プロジェクトの作例](../../../examples/project/account-project.html)で、原稿と出力例を読めます。
 
 ## コピーできる例
 
-リポジトリには project-level example があります。
+単一画面用のブラウザエディターでは複数のファイルを参照できません。手元で試すときはリポジトリの `examples/07-project-documents` をフォルダーごと用意し、次の構成を保ちます。
 
-- [Project Documents example](../../../examples/project/account-project.html)
-
-この directory には次が含まれます。
-
-- `account-project.vspec.project.md`: project index。
-- `screens/account-dashboard.vspec.md` と `screens/account-settings.vspec.md`:
-  project に列挙される screen。
-- `templates/account-shell.vspec.md`: project に列挙される template。
-- `partials/account-summary.partial.vspec.md`: `references.partials` から到達する partial。
+- `account-project.vspec.project.md` に、対象の画面とテンプレートを列挙します。
+- `screens/` に `account-dashboard.vspec.md` と `account-settings.vspec.md` を置きます。
+- `templates/account-shell.vspec.md` は共通の枠組みです。
+- `partials/account-summary.partial.vspec.md` は `references.partials` から参照される部分画面です。
 
 ## プロジェクトをプレビューする
 
-`account-project.vspec.project.md` を開き、次を実行します。
+VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を開いて `MarkVSpec: Open Preview` を実行します。
 
-```text
-MarkVSpec: Open Preview
-```
-
-Project preview には project title、notes、screen list、template list、transition
-graph、transition table、project-level diagnostics が表示されます。
+1. タイトルと注記を読み、画面一覧に2件、テンプレート一覧に1件あることを確認します。
+2. 遷移図で `SCR-ACCOUNT-DASHBOARD` から `SCR-ACCOUNT-SETTINGS` への矢印をたどります。
+3. 遷移表で `A-OpenSettings` を探し、診断欄に参照先のエラーがないか確認します。
 
 ## URL で指定した遷移先を確認する
 
@@ -52,17 +35,21 @@ graph、transition table、project-level diagnostics が表示されます。
 
 ## 文書一覧を出力する
 
-このリポジトリを checkout した状態で、次を実行します。
+Node.js と npm が使える環境で、リポジトリのルートから次のコマンドを実行します。
 
 ```bash
-npx @markvspec/cli@latest export document-list examples/07-project-documents/account-project.vspec.project.md --out markvspec-docs
+project=examples/07-project-documents/account-project.vspec.project.md
+npx @markvspec/cli@latest export document-list "$project" --out markvspec-docs
+npx @markvspec/cli@latest export project-summary "$project" --out markvspec-docs
 ```
 
-出力は `markvspec-docs/document-list.md` です。
+`markvspec-docs` にできた2つのファイルを使い分けます。
+
+- **レビュー範囲を確かめる**ときは `document-list.md` を開きます。画面2件とテンプレート1件に加えて、参照先の部分画面 `PRT-ACCOUNT-SUMMARY` も載ります。
+- **遷移を調べる**ときは `project-summary.md` を開きます。`Transitions` の `A-OpenSettings` 行で、`idle` の `selected` が設定画面につながります。問題があれば `Diagnostics` でファイルと行を確認します。
 
 ## 関連ページ
 
 - [プレビュー](../start/preview.md)
 - [CLI](../reference/cli.md)
 - [ファイル形式](../reference/file-format.md)
-

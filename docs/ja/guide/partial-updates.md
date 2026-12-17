@@ -1,23 +1,12 @@
 # 部分更新
 
-部分更新は、画面全体の遷移ではなく、一部の表示内容が変わる動きです。
+プロフィールを再取得すると、同じ画面のまま概要欄が更新されます。[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **State comparison** で `L-ProfileSummaryHost` の列を探し、**State Views** と見比べてください。
 
-MarkVSpec では `hx-*` や CSS selector は書きません。どのリクエストやイベントで、どの領域が、どんな意味の内容に変わるかを書きます。
+- `idle` では部分画面の `loaded` が選ばれ、「Jane Doe」と表示されます。
+- `fetching` では部分画面も `fetching` です。名前は表示されたままです。
+- `fetch-error` では「Profile summary could not be loaded.」が加わります。
 
-## 考え方
-
-部分更新は HTMX/Thymeleaf だけの記法ではありません。MarkVSpec の `display` は
-framework-neutral な表示変化の契約です。実装方式が違っても、同じ DSL を次のように
-読み替えられます。
-
-| 実装方式 | MarkVSpec の読み方 |
-| --- | --- |
-| Thymeleaf / htmx | request の結果として server-rendered content が返り、target 領域に表示される。 |
-| React / Vue / Svelte | state、store、component data が変わり、target の component subtree が再描画される。 |
-| SSR + fetch | fetch の結果で view model または HTML が更新され、target 領域の表示が変わる。 |
-
-`display` には更新先の `target` と、表示する内容を示す `partial`、`element`、
-`message` のいずれか1つを書きます。`mode` は `display` の子には指定できません。
+手元で試すには、リポジトリの `examples/05-reuse` を参照先ごと用意します。VS Code の MarkVSpec 拡張で `profile-page-with-template.vspec.md` を開き、`MarkVSpec: Open Preview` を実行します。単一画面用のブラウザエディターでは、この親子の組み合わせを確認できません。
 
 ## まずこれだけ
 
@@ -74,29 +63,27 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 
 ## 書くもの
 
-- `request:`: 取得するリクエスト。
-- `target`: 差し替えるレイアウト / 要素。
-- `partial`: 参照する partial 文書で差し替える場合の `PRT-*` ID。
-- `element`: 既存要素を表示する場合の `E-*` ID。
-- `message`: [検証や業務ルール](./validation.md)で定義した `V-*.messages` または `R-*.messages` を参照する。本文を直接書くと警告が出る。
-- `content:` は canonical な display payload としては使わない。`message:`、
-  `element:`、`partial:` のいずれかで書き、content を framework-neutral な意味として
-  保ちます。
+`request` で取得する内容を指定し、結果ごとの `case` に `display` を書きます。更新先の `target` に加えて、次のうち一つを指定します。
+
+- `partial` は別の原稿で定義した部分画面の ID です。
+- `element` は画面内で定義した要素の ID です。
+- `message` は[検証や業務ルール](./validation.md)の `V-*.messages` または `R-*.messages` を参照します。文言を直接書くと警告が出ます。
 
 ## 書かないもの
 
-- raw framework attributes
-- `hx-get`
-- `hx-target`
-- `hx-swap`
-- CSS selector
-- React / Vue / Svelte の component API や store API
-- HTML 断片の中身そのもの
+`display` に `mode` や `content` は指定しません。HTML、CSS セレクター、`hx-target` などの属性やフレームワークの API は実装側で決めます。
 
-MarkVSpec は実装属性ではなく、画面仕様を書くためのものです。
+<div id="考え方"></div>
+
+## 実装方式ごとの読み方
+
+- Thymeleaf と htmx では、サーバーから届いた HTML を対象領域に表示します。
+- React、Vue、Svelte ではデータの変更に応じて対象部分を描き直します。
+- サーバー描画と fetch を組み合わせる場合は、取得したデータや HTML で対象領域を更新します。
 
 ## 見る例
 
-- [Profile Home](../../../examples/showcase/profile-page-with-template.html)
-- [Profile Summary Partial](../../../examples/showcase/profile-summary.partial.html)
 - [サーバー部分更新](../recipes/server-partial-update.md)
+- [アクション](./actions.md)
+- [レイアウト](./layout.md)
+- [リファレンス](../reference/index.md)
