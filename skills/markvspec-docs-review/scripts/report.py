@@ -55,7 +55,7 @@ def detail(data,k,r):
         html += '</ul>'
         for i,(ok,answer,quote) in enumerate(vote['answers'],1):
             html += f'<b>Q{i}　{"○" if ok else "×"}</b>　{esc(answer)}'
-            if quote:
+            if quote and quote not in answer:
                 html += '<blockquote><code>'+esc(quote)+'</code></blockquote>'
             html += '<br>'
         html += '</details>'
@@ -66,7 +66,9 @@ def render(data):
     pages = data['results']
     refs = [r[:7] for r in data['refs']]
     versions = ' → '.join(refs)
-    if len(refs)==2:
+    if len(refs)==1:
+        refs = ['初回評価']
+    elif len(refs)==2:
         refs = ['変更前','変更後']
     elif len(refs)>2:
         refs = ['初版']+[f'第{i+1}版' for i in range(1,len(refs)-1)]+['最新版']
@@ -76,7 +78,7 @@ def render(data):
         cols.extend([ref,'前版比'])
     out = ['<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
            '<title>MarkVSpec 文書評価</title><style>'+STYLE+'</style><main>',
-           '<header><small>MarkVSpec　/　文書評価 v1　/　'+esc(data['lang'])+'</small><h1>改稿で何が伝わるようになったか</h1>',
+           '<header><small>MarkVSpec　/　文書評価 v2　/　'+esc(data['lang'])+'</small><h1>改稿で何が伝わるようになったか</h1>',
            '<p>4人の AI 評価者に版名を伏せて採点しました。人間の理解度や実画面の視認性は未測定です。内容が同じ版は点数を引き継ぎます。</p><code>'+esc(versions)+'</code></header>']
     if data.get('notes'):
         out.append('<details><summary>比較した版と採点上の注意</summary>' + ''.join('<p>'+esc(note)+'</p>' for note in data['notes'])+'</details>')

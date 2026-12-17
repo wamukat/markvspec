@@ -20,6 +20,16 @@ Opening Elements with “Choose display values in 0.8.0” asks beginners to rea
 
 Name ordinary headings after the task or subject. Updating the number alone leaves the reading order unchanged. Keep version numbers where they help readers decide compatibility, reproduce a CLI result with a pinned command or follow a brief migration link. Explain why the version matters. Identify the affected versions in migration guides and release notes.
 
+## Compare revisions before acceptance
+
+1. Follow `skills/markvspec-docs-review/SKILL.md` before editing. Record the baseline commit and the Japanese and English pages in scope. Freeze the reader goal, five questions (the first is required), answer criteria and weights. If the scope or criteria change, evaluate all versions again under the same conditions.
+2. Have four independent reviewers read the sources without version labels. Cover the beginner, practitioner, technical reviewer and technical writer perspectives. A question passes with at least three correct answers. Check answers against the quoted source. Verify the rendered tables, diagrams, destinations and example behavior separately.
+3. Compare totals, individual dimensions and correct answers per question against both the original and the preceding revision. Investigate any lower total, a drop of 20 percentage points or more on a dimension, a lost answer, a split vote or a gap of 15 points or more between reviewers on the same version. Keep the original questions even when the total rises.
+4. Fix and reassess any failed required question, technical error or loss of essential diagrams, examples or steps without an equivalent replacement. For other flags, have an independent reviewer check the correction or follow the alternate path and document the impact. Hold acceptance while findings or missing evidence remain. An average score alone cannot establish readiness.
+5. Before handoff, record the commits, pages, scoring conditions, location of results, disposition of each flag, output checks and independent review in the ticket or change record. At acceptance, compare that evidence with the actual output.
+
+For a new page, compare the previous path to the same goal. If none existed, record an initial score and mark the change as unavailable. For deletions, moves, splits and merges, map old destinations to new ones and verify that readers can still complete the same tasks. Check the counterpart even for a single-language edit.
+
 ## Before tagging
 
 Run these commands at the repository root. Set the variable to the previous public tag. The diff compares the working tree with that tag. The searches cover tracked files and a historical example respectively.

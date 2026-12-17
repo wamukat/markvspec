@@ -107,6 +107,7 @@ with `isResolved: false`; the user verifies the result before resolving it.
 ## Release Checklist
 
 - [ ] Before tagging, follow the [editorial policy](./documentation-editorial-policy.md). Review changes since the previous release and versioned headings. Record reading order, language parity, contents and example link checks, and reasons for retained versions in the release verification record.
+- [ ] Verify before-and-after scores and independent reviews for changed user documentation in both languages. Check that all required tasks pass and no essential content or review findings remain unaccounted for.
 
 - [ ] `npm install` completes from a clean checkout.
 - [ ] `git diff --check` passes.

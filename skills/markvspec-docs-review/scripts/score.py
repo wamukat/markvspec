@@ -1,5 +1,7 @@
 """Validate independent JSONL ratings, then produce a self-contained comparison."""
 import json
+import hashlib
+from prepare import sources_at
 import re
 import sys
 from pathlib import Path
@@ -29,7 +31,17 @@ def metrics(source):
     }
 
 
-def load_votes(folder, sources):
+def check_row(row, src, label):
+    scores = row['scores']
+    require(len(scores)==7 and all(type(n) is int and 0<=n<=4 for n in scores), label+' scores')
+    require(len(row['why'])==7 and all(isinstance(s,str) and s.strip() for s in row['why']), label+' reasons')
+    require(isinstance(row['risk'],str) and len(row['answers'])==5, label+' fields')
+    for i,(ok,answer,quote) in enumerate(row['answers'],1):
+        require(type(ok) is int and ok in (0,1) and answer.strip(), f'{label} Q{i}')
+        require(quote in src and (not ok or quote.strip()), f'{label} Q{i} quote {quote!r}')
+
+
+def load_votes(folder, sources, headers):
     votes = {}
     for role in ROLES:
         rows = {}
@@ -38,15 +50,10 @@ def load_votes(folder, sources):
             key = str(row['id'])
             label = role+' '+key
             require(key in sources and key not in rows, label+' invalid ID')
-            src = (folder/role/(key+'.md')).read_text().split('\n-----\n',1)[1]
+            head,src = (folder/role/(key+'.md')).read_text().split('\n-----\n',1)
+            require(head==headers[key], label+' different questions')
             require(src == sources[key], label+' inconsistent source')
-            scores = row['scores']
-            require(len(scores)==7 and all(type(n) is int and 0<=n<=4 for n in scores), label+' scores')
-            require(len(row['why'])==7 and all(isinstance(s,str) and s.strip() for s in row['why']), label+' reasons')
-            require(isinstance(row['risk'],str) and len(row['answers'])==5, label+' fields')
-            for i,(ok,answer,quote) in enumerate(row['answers'],1):
-                require(type(ok) is int and ok in (0,1) and answer.strip(), f'{label} Q{i}')
-                require(quote in src and (not ok or quote.strip()), f'{label} Q{i} quote {quote!r}')
+            check_row(row, src, label)
             rows[key] = row
         require(set(rows)==set(sources), role+' missing IDs')
         votes[role] = rows
@@ -75,12 +82,8 @@ def evaluate(rows, weights, source):
                 hits=hits, passed=sum(h>=3 for h in hits), flags=flags, counts=metrics(source))
 
 
-def summarize(folder):
-    key = json.loads((folder/'key.json').read_text())
+def recalculate(key, sources, votes):
     weights = key['weights']
-    sources = {k:(folder/ROLES[0]/(k+'.md')).read_text().split('\n-----\n',1)[1]
-               for ids in key['pages'].values() for k in ids}
-    votes = load_votes(folder,sources)
     result = {}
     for page,ids in key['pages'].items():
         kind = key['tasks'][page]['type']
@@ -96,6 +99,12 @@ def summarize(folder):
                     if lost:
                         row['flags'].append(label+'から正答消失 '+', '.join('Q'+str(i) for i in lost))
                 row['baseline_delta'] = row['total']-records[0]['total']
+                if len(records)>1:
+                    if row['baseline_delta'] < 0:
+                        row['flags'].append('初版比総合低下')
+                    for axis,now,prev in zip(AXES,row['axes'],records[0]['axes']):
+                        if now-prev<=-20:
+                            row['flags'].append('初版比'+axis+'低下')
                 row['delta'] = row['total']-last['total']
                 if row['delta'] < 0:
                     row['flags'].append('総合低下')
@@ -104,7 +113,26 @@ def summarize(folder):
                         row['flags'].append(axis+'低下')
             records.append(row)
         result[page] = records
+    return result
+
+
+def summarize(folder):
+    key = json.loads((folder/'key.json').read_text())
+    require((folder/'rubric.md').read_text()==key['rubric'], 'rubric changed')
+    blobs = sources_at(key['refs'],key['lang'],key['pages'])
+    sources, headers = {}, {}
+    for page, ids in key['pages'].items():
+        spec = key['tasks'][page]
+        require(len(ids)==len(key['refs']), page+' versions')
+        for ref,k in zip(key['refs'],ids):
+            path = f"docs/{key['lang']}/{page}.md"
+            require(k not in sources or sources[k]==blobs[ref,path], 'reused ID')
+            sources[k] = blobs[ref,path]
+            headers[k] = '\n'.join([spec['type'],*spec['tasks']])
+    votes = load_votes(folder,sources,headers)
+    result = recalculate(key, sources, votes)
     return dict(**key,roles=ROLES,labels=AXES,votes=votes,results=result,
+                sha256={k:hashlib.sha256(src.encode()).hexdigest() for k,src in sources.items()},
                 orders={r:(folder/r/'order').read_text().splitlines() for r in ROLES})
 
 

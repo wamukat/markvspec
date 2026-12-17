@@ -28,6 +28,12 @@ This applies to all tickets on:
 - Board URL: `http://localhost:3470/boards/7`
 - Board ID: `7`
 
+## User documentation acceptance
+
+For user-facing documentation, use `skills/markvspec-docs-review/SKILL.md` before editing and freeze the comparison tasks. Apply the editorial policy in `docs/ja/maintainers/documentation-editorial-policy.md` or its English counterpart. Check both languages, including replacement paths for moves and deletions. For a new goal without a predecessor, record its first assessment separately.
+
+Before handoff to `acceptance` and again during acceptance review, verify the baseline and candidate commits, page coverage, independent assessments, scores by axis, lost answers against the initial and previous revisions, actual output and the resolution of each flag. Include the evidence location and decisions in the handoff comment. Missing evidence or unresolved findings block acceptance. Correct failed required tasks, technical errors and missing essential content without an equivalent replacement, then repeat the comparison.
+
 ## Lane Transitions
 
 Use the `kanbalone-api` skill and HTTP API only. Before a move, read
@@ -162,6 +168,8 @@ findings, say so clearly and mention residual risks.
 - <修正内容またはなし>
 
 検証
+- <利用者向け文書の場合は比較した版と対象、点数と設問別の差、警告への対応、比較記録の場所>
+
 - <実行コマンドと結果>
 - <確認した出力やセクション>
 ```

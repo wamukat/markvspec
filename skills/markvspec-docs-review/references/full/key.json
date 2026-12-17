@@ -1,0 +1,268 @@
+{
+  "README": [
+    "start/",
+    "reference/",
+    "guide/migration/",
+    "recipes/ と examples/",
+    "guide/#workshop 等の演習直通"
+  ],
+  "concepts/index": [
+    "1画面ごとの Markdown",
+    "CSSや詳細な視覚デザインは実装に任せる",
+    "variant と tone",
+    "Continue から Next 等の具体例と操作維持",
+    "template と partial"
+  ],
+  "examples/index": [
+    "examples/ などの一覧",
+    "editor/hello-screen.html 等",
+    "Download と Reset",
+    "プロジェクトかテンプレート利用例へのリンク",
+    "再試行や再読込、原稿の退避など本文の対処例"
+  ],
+  "guide/actions": [
+    "送信完了と応答成功は別。送信処理の参照 A-SubmitRequest.P2.response または A-SubmitLogin.P2.response などを提示",
+    "- receive: の下に - validation: V-SubmitRequest.result 等を示す。原稿の2段が必要",
+    "- stop",
+    "R-EmailMustBeUnique.messages と E-EmailInput.error",
+    "save と restore で Enroll から Review に draft 等。渡す値と流れを特定"
+  ],
+  "guide/document-structure": [
+    "Entity Lead を定義見出しとプロパティの間に置く",
+    "### Section Notes",
+    "HTML コメントを段落とは独立した行かブロックに置く",
+    "プロパティ例と同じ要素内に続く具体的な補足文。抽象的な説明は不可",
+    "Document Header と Document Lead"
+  ],
+  "guide/elements": [
+    "Heading と Button",
+    "level 1..6",
+    "action: A-*",
+    "variant と tone",
+    "label と value それぞれの参照"
+  ],
+  "guide/history": [
+    "## History と ### 版",
+    "date と author",
+    "History Fields",
+    "最後の項目と最大日付",
+    "Basic Info や履歴表など"
+  ],
+  "guide/index": [
+    "Layout の Items で ID を並べ替える",
+    "E-Title の label",
+    "validation.md",
+    "Download",
+    "Entry Points と Screen Data"
+  ],
+  "guide/layout": [
+    "Items に要素やレイアウトのID",
+    "stack と row",
+    "L-",
+    "移動対象と前後の順番",
+    "visible when"
+  ],
+  "guide/markdown-model": [
+    "先頭 YAML の id: SCR-* と type: screen",
+    "idle* 等",
+    "Layout の Items",
+    "E-* の見出しと Items",
+    "プレビューコマンド、エディタ操作または出力例"
+  ],
+  "guide/migration": [
+    "--fail-on-warnings",
+    "バージョンを揃えて再確認",
+    "Process 見出しの例",
+    "遷移図、状態比較、PDF等の具体例",
+    "原稿と診断または出力"
+  ],
+  "guide/partial-updates": [
+    "target と partial",
+    "references.partials または YAMLでの階層",
+    "idle が loaded など対応する具体例",
+    "fetch-error 等と対応する文言",
+    "profile-page-with-template など"
+  ],
+  "guide/project-documents": [
+    ".vspec.project.md",
+    "templates と screens",
+    "navigate",
+    "export document-list",
+    "索引起点と project-summary の違い"
+  ],
+  "guide/scenarios": [
+    "Preview Scenarios",
+    "cases とアクションのパス",
+    "samples",
+    "rows: []",
+    "利用可能な操作や画面自体の変化"
+  ],
+  "guide/states": [
+    "## States と *",
+    "- case: の下に - state: を本文から提示",
+    "排他的な結果を別状態に分け、条件で表示を切り替える",
+    "empty と error または fetch-error",
+    "disabled when: authenticating"
+  ],
+  "guide/validation": [
+    "Field Validations と Cross-field Validations",
+    "入力の妥当性と業務上の決定",
+    "display の target または明示した対象のID",
+    "A-SubmitLogin.P1.invalid など特定できる記述",
+    "共有する判定の参照式または定義ID"
+  ],
+  "recipes/index": [
+    "login-form.md",
+    "loading-error.md",
+    "server-partial-update.md",
+    "pdf-export.md",
+    "単一の .vspec.md を正本とする"
+  ],
+  "recipes/loading-error": [
+    "empty と error または fetch-error",
+    "page.load",
+    "A-LoadItems 等の例",
+    "state: loading など",
+    "各状態の例を両方"
+  ],
+  "recipes/login-form": [
+    "POST /login",
+    "A-SubmitLogin.P1.response と SCR-DASHBOARD または A-SubmitLogin.P2.response と SCR-HOME。資料内の組み合わせに限る",
+    "L-MessageArea と E-AuthError または E-AuthErrorBanner",
+    "idle-validation-error、idle-request-error、idle-auth-error",
+    "E-EmailInput.value と E-PasswordInput.value"
+  ],
+  "recipes/pdf-export": [
+    "export pdf と入力ファイル",
+    "Chrome 互換等",
+    "export html",
+    "改ページや文字、表など",
+    "--fail-on-warnings"
+  ],
+  "recipes/server-partial-update": [
+    "対応する L-* と PRT-* の対",
+    "GET先などの例",
+    "A-RefreshProfile.P1.response 等",
+    "両方とも fetch-error 等",
+    "記述場所、対応例かガイドのリンク"
+  ],
+  "reference/actions": [
+    "#### From と #### Pn: Process",
+    "method と path",
+    "response: A-*.Pn.response の具体例",
+    "display の target と element/partial/message の一つ",
+    "二段以上の [] か評価上の具体的制約"
+  ],
+  "reference/cli": [
+    "--fail-on-warnings",
+    "--out",
+    "export document-list",
+    "evaluate と JSON",
+    "0 と 1"
+  ],
+  "reference/configuration": [
+    "--messages",
+    "messages",
+    "markvspec.messages.* の名前",
+    "警告や既定値への切替",
+    "Chrome 互換ブラウザ"
+  ],
+  "reference/elements": [
+    "Heading と level",
+    "Text と Paragraph",
+    "variant と tone",
+    "label と value で別のデータ参照",
+    "visible when / disabled when 等"
+  ],
+  "reference/file-format": [
+    ".vspec.md と screen",
+    "id と title",
+    "template と partial",
+    "# SCR-* と名称",
+    ".vspec.project.md または project"
+  ],
+  "reference/grammar": [
+    "角括弧と波括弧",
+    "E- と name",
+    "grammar-definition.ts",
+    "縦棒とセミコロン",
+    "旧式アクション等の具体例"
+  ],
+  "reference/history": [
+    "### の見出し",
+    "date と author",
+    "History Fields と ticket 等",
+    "ソース末尾と空でない最大日付",
+    "YYYY-MM-DD と警告"
+  ],
+  "reference/ids": [
+    "SCR- E- A-",
+    "マーカー付きの実例とコロン以降のID",
+    "TPL- PRT-",
+    "V- R-",
+    "P-* にマーカーなし"
+  ],
+  "reference/index": [
+    "sections.md と ids.md",
+    "validations.md と rules.md",
+    "grammar.md と limitations.md",
+    "E-Continue と A-Continue",
+    "configuration.md"
+  ],
+  "reference/limitations": [
+    "stack / row / gap 等を示す",
+    "tone: danger 等",
+    "short medium long full",
+    "空欄判定等",
+    "入れ子の行と ready: false または同等説明"
+  ],
+  "reference/rules": [
+    "Business Rules と R-",
+    "R-*.messages",
+    "#### Results",
+    "同じ rule.* を用いた2用途の式",
+    "display.target"
+  ],
+  "reference/sections": [
+    "States → Layout → Elements",
+    "Actions と Events",
+    "Form Groups と Cross-field Validations",
+    "Screen Data と View Context",
+    "Slot または Slots のヘッダ"
+  ],
+  "reference/validations": [
+    "Field Validations と Cross-field Validations",
+    "V-",
+    "V-*.messages",
+    "required と検証のルールの使い分け",
+    "Business Rules"
+  ],
+  "start/export": [
+    "Export Static HTML と Export PDF",
+    "Chrome 互換ブラウザ",
+    ".vspec.md",
+    "--out",
+    "CLI は画面仕様を収録、VS Code は概要と遷移等"
+  ],
+  "start/first-screen": [
+    "手順か最小原稿へのリンク",
+    "MarkVSpec: Open Preview",
+    "Layout と Elements",
+    "label の変更例",
+    "A-Continue と idle"
+  ],
+  "start/index": [
+    "hello.vspec.md と MarkVSpec: Open Preview",
+    "Marketplace かインストールコマンド",
+    "SCR-HELLO と idle",
+    "同一の掲載原稿に front matter と Heading",
+    "オンライン編集または演習へのリンク"
+  ],
+  "start/preview": [
+    "MarkVSpec: Open Preview",
+    "MarkVSpec: Refresh Preview",
+    "Problems またはファイルと行に移動",
+    ".vspec.project.md",
+    "project-summary と project-summary.md"
+  ]
+}

@@ -318,6 +318,13 @@ The requested GitHub skill source was:
 
 It was already installed in this environment.
 
+## 利用者向け文書の受入条件
+
+利用者向け文書の編集では、着手時に `skills/markvspec-docs-review/SKILL.md` を読み、変更前のコミット、対象ページ、読者の目的、設問と解答基準を固定する。
+日英の対応ページごとに編集前後を同じ基準で比較する。新設・削除・移動は `docs/ja/maintainers/documentation-editorial-policy.md` の比較方法に従う。
+`acceptance` へ渡す前と受入時には、比較結果、失われた正答と代替の有無、生成物、独立レビューの記録を確認する。
+必須問の未達、技術的な誤り、代替のない重要情報の消失、未解決の指摘、比較記録の不足がある場合は受け入れない。
+
 ## Completion Review Policy
 
 Use the project-local skill before handing off implementation work to
