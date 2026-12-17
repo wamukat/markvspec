@@ -729,7 +729,7 @@ function renderStaticCode(value: string): string {
 }
 
 function renderStaticStateFlowSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
-  const diagram = renderMermaidStateDiagram(result);
+  const diagram = renderMermaidStateDiagram(result, messages);
   if (!diagram) {
     return "";
   }
@@ -971,7 +971,7 @@ function staticProcessDetailRoot(key: string): string {
   return root === "call" ? "server" : root;
 }
 
-export function renderMermaidStateDiagram(result: MarkVSpecParseResult): string {
+export function renderMermaidStateDiagram(result: MarkVSpecParseResult, messages = messagesForLocale(result.screen.locale)): string {
   const nodeNames = collectStaticStateFlowNodes(result);
   const aliases = new Map(nodeNames.map((name, index) => [name, `S${index}`]));
   if (nodeNames.length === 0) {
@@ -982,12 +982,12 @@ export function renderMermaidStateDiagram(result: MarkVSpecParseResult): string 
   const initial = new Set(result.states.filter(state => state.initial).map(state => state.name));
   for (const name of nodeNames) {
     const start = initial.has(name);
-    lines.push(`  ${aliases.get(name)}(["${start ? "★ " : ""}${flowLabel(name)}"])${start ? ":::initial" : ""}`);
+    lines.push(`  ${aliases.get(name)}(["${start ? "★ " : ""}${flowLabel(name)}${start ? " · " + flowLabel(messages.initial) : ""}"])${start ? ":::initial" : ""}`);
   }
   lines.push("  classDef initial fill:#e8f2ff,stroke:#1557a5,stroke-width:3px,color:#142942");
   lines.push("  classDef default fill:#f4f7fb,stroke:#506783,color:#142942");
 
-  const routes = new Map<string, { from: string; to: string; outcome?: string; actions: Set<string> }>();
+  const routes = new Map<string, { from: string; to: string; outcome?: string; failure: boolean; actions: Set<string> }>();
   for (const action of result.actions) {
     for (const transition of action.transitions) {
       const from = aliases.get(transition.from);
@@ -995,7 +995,12 @@ export function renderMermaidStateDiagram(result: MarkVSpecParseResult): string 
       if (!from || !to || isStaticTerminalTransitionTarget(transition.to)) continue;
       const outcome = transition.result;
       const key = JSON.stringify([from, to, outcome]);
-      const route = routes.get(key) ?? { from, to, outcome, actions: new Set<string>() };
+      const route = routes.get(key) ?? { from, to, outcome, failure: true, actions: new Set<string>() };
+      const detail = action.processSteps.flatMap(step => step.outcomes).find(candidate =>
+        candidate.result === outcome && candidate.propertyLocations.state?.some(loc => loc.line === transition.location.line));
+      // For an aggregate, mark the route only when every contributing operation is a failure.
+      route.failure &&= /^(invalid|failure|failed|send-failed|validation-error|validation-failed|business-rule-violation|error)$/i.test(outcome ?? "")
+        || Boolean(detail?.errorCodes.length) || /^[45]\d{2}\b/.test(detail?.response?.definition ?? "");
       route.actions.add(corePropertyString(action, "marker") || action.id);
       routes.set(key, route);
     }
@@ -1014,8 +1019,7 @@ export function renderMermaidStateDiagram(result: MarkVSpecParseResult): string 
   )) lines[0] = "flowchart LR";
 
   const failed: number[] = [];
-  for (const [index, { from, to, outcome, actions }] of [...routes.values()].entries()) {
-    const failure = /^(failure|failed|send-failed|validation-error|validation-failed|business-rule-violation|error)$/i.test(outcome ?? "");
+  for (const [index, { from, to, outcome, actions, failure }] of [...routes.values()].entries()) {
     const label = [[...actions].join(", "), outcome].filter(Boolean).join(" / ");
     lines.push(`  ${from} ${failure ? "-.->" : "-->"}|"${flowLabel(label)}"| ${to}`);
     if (failure) failed.push(index);

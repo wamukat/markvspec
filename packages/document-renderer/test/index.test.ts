@@ -1566,3 +1566,14 @@ test("comparison indexes only changing placements and points to each viewport an
     }
   }
 });
+
+test("flowchart marks only proven failure paths and names the initial state", () => {
+  const source = readFileSync(resolve("../../examples/06-structured-sections/history-and-errors.vspec.md"), "utf8");
+  for (const name of ["invalid", "rejected"]) {
+    const result = parseMarkVSpec(source.replace("case: invalid", "case: " + name));
+    const html = renderStaticDesignDocumentHtml(result, { messages: messagesForLocale("en") });
+    assert.match(html, /★ idle · initial/);
+    assert.ok(html.includes(`S0 -.-&gt;|&quot;A1 / ${name}&quot;| S0`));
+    assert.ok(html.includes("S0 --&gt;|&quot;A1 / sent&quot;| S0"));
+  }
+});

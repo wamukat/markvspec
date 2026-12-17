@@ -101,9 +101,13 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
             source
           };
         });
+        function diagramFailure(item, reason) {
+          const link = item.wrapper.closest(".state-flow-section")?.querySelector(".state-flow-table-link");
+          item.placeholder.textContent = [reason, link?.title].filter(Boolean).join(" ");
+        }
         if (!window.mermaid) {
           prepared.forEach((item) => {
-            item.placeholder.textContent = markvspecMessages.mermaidUnavailable;
+            diagramFailure(item, markvspecMessages.mermaidUnavailable);
           });
           return;
         }
@@ -116,7 +120,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           });
         } catch (error) {
           prepared.forEach((item) => {
-            item.placeholder.textContent = markvspecMessages.mermaidRenderFailed;
+            diagramFailure(item, markvspecMessages.mermaidRenderFailed);
           });
           reportPreviewClientError("renderMermaidDiagrams.initialize", error);
           return;
@@ -133,7 +137,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
             item.placeholder.replaceWith(output);
             rememberMermaidSize(item.cacheKey, item.wrapper);
           } catch (error) {
-            item.placeholder.textContent = markvspecMessages.mermaidRenderFailed;
+            diagramFailure(item, markvspecMessages.mermaidRenderFailed);
             reportPreviewClientError("renderMermaidDiagrams", error, { index });
           }
         }

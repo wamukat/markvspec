@@ -945,6 +945,7 @@ function standaloneHtml(
       .mm-diagnostic-severity-warning { color: #b45309; }
       .mm-diagnostic-severity-info { color: #1d4ed8; }
       @media print {
+        .mermaid-source-toggle { display: none; }
         @page { margin: 14mm; size: A4 landscape; }
         :root { --markvspec-heading-state-views: 15pt; --markvspec-heading-viewport: 12.5pt; --markvspec-heading-state: 11.5pt; --markvspec-heading-detail: 10pt; --markvspec-heading-badge: 8.5pt; }
         ${standardPrintPolicyCss({ spaced: true })}
@@ -1024,7 +1025,8 @@ function standaloneMermaidRuntime(labels: RendererMessages): string {
     hideSource: labels.mermaidHideSource,
     rendering: labels.mermaidRendering,
     renderFailed: labels.mermaidRenderFailed,
-    unavailable: labels.mermaidUnavailable
+    unavailable: labels.mermaidUnavailable,
+    table: labels.stateTransitionTableReference
   }).replaceAll("<", "\\u003c");
   return `(() => {
       const messages = ${serialized};
@@ -1058,6 +1060,9 @@ function standaloneMermaidRuntime(labels: RendererMessages): string {
       function showSource(item) {
         item.wrapper.classList.add("is-source-visible");
         item.placeholder.style.display = "flex";
+        if (item.wrapper.closest(".state-flow-section")?.nextElementSibling?.id === "state-transition-table") {
+          item.placeholder.textContent += " " + messages.table;
+        }
         item.toggle.textContent = messages.hideSource;
         item.toggle.setAttribute("aria-label", messages.hideSource);
       }
