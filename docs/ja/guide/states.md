@@ -4,6 +4,15 @@
 
 ## まずこれだけ
 
+Login の `States` から状態名を抜粋します。
+
+```markdown markvspec-fragment section=screen
+## States
+
+- idle*
+- authenticating
+```
+
 - `idle*` が初期状態です。フォームに認証中の制限はかかりません。
 - `authenticating` では「Signing in...」が現れ、「Sign in」ボタンを含むフォーム全体が無効になります。
 
@@ -11,13 +20,22 @@
 
 ## 名前の付け方
 
-状態は `## States` に箇条書きで並べ、初期状態にだけ `*` を付けます。例えば[一覧の読み込み](../../../examples/showcase/async-loading.html)では、取得中を `fetching`、結果が0件なら `empty`、失敗なら `fetch-error` と呼びます。
+状態は `## States` に箇条書きで並べ、初期状態にだけ `*` を付けます。利用者が見分けられる違いに名前を付けると、同じ一覧が空でも「結果が0件」と「取得失敗」を区別できます。
+
+[一覧の読み込み](../../../examples/showcase/async-loading.html)では、取得中を `fetching`、結果が0件なら `empty`、失敗なら `fetch-error` と呼びます。
 
 ![一覧の状態別プレビュー](../../assets/vscode-previews/async-loading-vscode-preview.png)
 
 ## アクションとつなぐ
 
-Login に戻り、[送信処理](./actions.md)の `A-SubmitLogin` を開きます。`P2` の `sent` で `authenticating` に移ります。入力エラーは `idle` のまま[シナリオ](./scenarios.md)で確認できます。
+[ログイン要求の送信](./actions.md)を担当する `A-SubmitLogin` の `P2` から、送信できた場合の分岐を抜粋します。
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: sent
+  - state: authenticating
+```
+
+`sent` で `idle` から `authenticating` に移り、認証結果を待ちます。ログインに成功したかどうかは応答で決まります。入力漏れで送信を止めた場合は、`idle` のまま[シナリオ](./scenarios.md)でエラー表示を確認できます。
 
 ## 同時に見せない結果を分ける
 

@@ -8,6 +8,15 @@ Compare the form before and after a sign-in request. Open **State Views** in [Lo
 
 ## Compare the sign-in button
 
+These are the state names from the `States` section of Login.
+
+```markdown markvspec-fragment section=screen
+## States
+
+- idle*
+- authenticating
+```
+
 - `idle*` marks the initial state. The form has no authentication lock.
 - In `authenticating`, “Signing in...” appears and the entire form, including **Sign in**, is disabled.
 
@@ -17,7 +26,9 @@ Find `disabled when: authenticating` on `L-LoginForm` and `visible when: authent
 
 ## Name the states
 
-List the states under `## States` and mark only the initial one with `*`. For example, [Async Fetching](../../../examples/showcase/async-loading.html) uses `fetching` while waiting, `empty` for zero results and `fetch-error` for a failure.
+List the states under `## States` and mark only the initial one with `*`. Name each state for what the user can tell apart. An empty list can mean either zero results or a failed request.
+
+[Async Fetching](../../../examples/showcase/async-loading.html) uses `fetching` while waiting, `empty` for zero results and `fetch-error` for a failure.
 
 ![List states in the preview](../../assets/vscode-previews/async-loading-vscode-preview.png)
 
@@ -25,7 +36,14 @@ List the states under `## States` and mark only the initial one with `*`. For ex
 
 ## Connect an action to a state
 
-Back in Login, find `A-SubmitLogin` in the [submission flow](./actions.md). The `sent` case in `P2` switches to `authenticating`. Use a [scenario](./scenarios.md) to review missing input while staying in `idle`.
+This excerpt from `P2` of `A-SubmitLogin` shows what happens when the [login request](./actions.md) goes out.
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: sent
+  - state: authenticating
+```
+
+The `sent` case moves the screen from `idle` to `authenticating` while it waits for a reply. The response determines whether sign-in succeeded. If missing input stops submission, use a [scenario](./scenarios.md) to see the error in `idle`.
 
 ## Keep alternative outcomes separate
 
