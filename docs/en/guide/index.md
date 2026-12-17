@@ -17,6 +17,8 @@ Write a screen specification in Markdown and see it take shape in the preview. N
 | Review variations and related screens | [Scenarios](./scenarios.md) · [Project documents](./project-documents.md) |
 | Maintain specifications | [History](./history.md) · [Migration](./migration.md) |
 
+**Use a page number from a URL.** In [Listing](../../../examples/showcase/listing.html), `Entry Points` receives `page`. Its `target` assigns the value to the page number declared in `Screen Data`. [Trace the value from the URL to the screen](./document-structure.md#choose-where-to-keep-data-and-for-how-long).
+
 [Browse examples](../examples/index.md) · [Look up syntax](../reference/index.md) · [Find a recipe](../recipes/index.md)
 
 <div id="workshop"></div>
