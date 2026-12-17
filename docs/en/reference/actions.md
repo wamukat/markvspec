@@ -123,6 +123,8 @@ request itself.
 
 This is a `Process` snippet inside an action.
 
+For `${route.userId}` to resolve, declare `route: /users/:userId` in the screen’s front matter.
+
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Load profile
 - request:

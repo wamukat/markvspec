@@ -116,6 +116,8 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 
 HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置き、method/path と request parameter を書きます。`server:` は必要な場合だけ、サーバ側の service call など HTTP request ではない処理を書くために使います。
 
+この例の `${route.userId}` は、画面の先頭メタデータに `route: /users/:userId` があることを前提とします。
+
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Load profile
 - request:
