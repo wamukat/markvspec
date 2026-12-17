@@ -23,6 +23,8 @@ VS Code から出力すると、プレビューで見たものと出力結果の
 
 ## CLI で出力する
 
+自分の画面で試すには、`hello.vspec.md` を手元のファイルのパスに置き換えます。
+
 ```bash
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
@@ -46,8 +48,6 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 `diagnose input`、入力パターン、メッセージファイル、出力名、PDF ブラウザの詳細は
 [CLI リファレンス](../reference/cli.md) を参照してください。
 
-MarkVSpec リポジトリを checkout している場合は `examples/` 配下のパスも渡せます。通常の利用では、自分の作業ディレクトリにある `.vspec.md` を指定してください。
-
 <div id="配布前に原稿と環境をそろえる"></div>
 
 ## 配布前にファイルと環境をそろえる
@@ -55,6 +55,10 @@ MarkVSpec リポジトリを checkout している場合は `examples/` 配下�
 VS Code は未保存の編集内容も使います。CLI と比べる前にファイル・参照先・辞書を保存します。同じ言語、読込可能な範囲、ブラウザーの版、フォントで再出力し、[リンク・画像・改ページ](../reference/output.md#print)を確認します。相対リンクは印字されたパスを照合し、画像が代替テキストとパスになったらファイルから画像を読めるか確認します。図が出なければ[遷移表](../reference/output.md#transitions)で起点と行き先を追います。
 
 ## 確認方法
+
+PDF の目次で「状態ビュー」から mobile の `idle` に移動します。下の例では、見出し「Hello MarkVSpec」、説明文の末尾「useful preview.」、ボタン「Continue」が同じページに収まっています。ページ番号は環境によって変わります。
+
+![状態遷移表の下に Hello Screen のワイヤーフレーム全体が収まった PDF の1ページ](../../assets/walkthrough/hello-pdf-ja.png)
 
 - HTML 出力が対象画面の `.html` を作る。
 - HTML をブラウザで開き、タイトル、状態、ワイヤーフレーム、アクションが読める。
@@ -67,8 +71,6 @@ VS Code は未保存の編集内容も使います。CLI と比べる前にフ�
 - PDF だけを確認すると、レイアウト崩れの原因を追いにくくなります。まず HTML 出力を確認します。
 - ソースと出力物を別々に修正しない。修正は `.vspec.md` に戻してから再出力します。
 - PDF 出力には Chrome、Edge、Brave、Chromium のいずれかが必要です。CI ではブラウザ依存を事前に用意します。
-- 出力物はレビュー用です。修正するときは `.vspec.md` ファイルを編集して再出力します。
-- ファイルパスや出力ディレクトリを README に固定で書く場合は、その作業ディレクトリに実在するファイルと一致させます。
 - 2つのソースが同じ出力ベース名になる場合は、出力先を分けるかソース名を変えます。
 
 ## 関連サンプル

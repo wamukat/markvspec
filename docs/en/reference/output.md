@@ -38,11 +38,29 @@ Compare `idle` and `authenticating` in the same viewport to see the form become 
 
 The [action example](../guide/actions.md) separates dispatch from response handling. The `sent` case records dispatch. For navigation to another screen on successful authentication, read the response action details.
 
+**VS Code preview** — In Login, find `A1` and `sent` where the `idle` row meets the `authenticating` column.
+
+![A1 Submit login and sent in the top right cell](../../assets/walkthrough/login-matrix.png)
+
+**CLI static HTML and PDF** — The same row appears below, first in HTML and then in PDF. Read across for source, destination, case and action.
+
+![HTML transition row for idle, authenticating, sent and A1](../../assets/walkthrough/login-html-case.png)
+
+![Matching row under State Transitions · Case in PDF](../../assets/walkthrough/login-pdf-case.png)
+
 <div id="views"></div>
 
 ## State views and scenarios
 
-Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. Check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
+Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
+
+**Preview and PDF** — Both show “Enter both email and password.” above the email field.
+
+![Missing input message in preview](../../assets/walkthrough/login-preview-error.png) ![Missing input message in PDF](../../assets/walkthrough/login-pdf-error.png)
+
+**CLI static HTML** — In this example, the wireframe shows the “Message area” placeholder. Find the target and element under **Action Details → A-SubmitLogin → P1 → invalid**, then read the text for `E-ValidationMessage` in **Display Content Spec**.
+
+![Message area placeholder at L3 in HTML](../../assets/walkthrough/login-html-placeholder.png) ![The invalid case targets L-MessageArea with E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
 For unexpected results, check the visibility and disabled conditions on the [element](elements.md#display-references) and its parent layouts, then the values in [View Context Samples](sections.md#view-context-samples) and [Preview Scenarios](sections.md#preview-scenarios). When conditions remain unevaluated, the wireframe alone cannot establish runtime visibility or availability.
 

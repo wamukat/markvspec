@@ -38,11 +38,29 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 
 [アクションの例](../guide/actions.md)で送信と応答の違いを確認できます。`sent` は送信を表し、認証成功時の別画面への移動は応答側のアクション詳細で確認します。
 
+**VS Code プレビュー**　英語の Login では、行 `idle` と列 `authenticating` の交点に `A1` と `sent` が並びます。
+
+![状態遷移表の右上にある A1 Submit login と sent](../../assets/walkthrough/login-matrix.png)
+
+**CLI の静的 HTML と PDF**　次の順に同じ遷移の行を示します。左から遷移元、遷移先、ケース、起点の操作を読みます。
+
+![HTML の遷移詳細で idle、authenticating、sent、A1 を確認](../../assets/walkthrough/login-html-case.png)
+
+![PDF の State Transitions · Case にも同じ遷移がある](../../assets/walkthrough/login-pdf-case.png)
+
 <div id="views"></div>
 
 ## 状態別ビューとシナリオ
 
-プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../guide/scenarios.md)だけを `idle-validation-error` に変えます。ワイヤーと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
+プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../guide/scenarios.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
+
+**プレビューと PDF**　どちらもメールアドレス欄の上に「Enter both email and password.」と表示されます。
+
+![プレビューでの入力漏れメッセージ](../../assets/walkthrough/login-preview-error.png) ![PDF での入力漏れメッセージ](../../assets/walkthrough/login-pdf-error.png)
+
+**CLI の静的 HTML**　この例ではワイヤーフレームに「Message area」の枠だけが残ります。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の `display` と `element` で、文言は **Display Content Spec** の `E-ValidationMessage` で確認します。
+
+![HTML の L3 にある Message area の枠](../../assets/walkthrough/login-html-placeholder.png) ![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
 予想と違う場合は、[要素の条件](elements.md#表示参照)と親レイアウトの表示・無効条件、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
 
@@ -67,7 +85,7 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 ## PDF のリンク・画像・改ページ
 
 - Markdown の相対リンクは文言と元のパスを印字します。一時ファイルや出力先から意図しないファイルを開かないようクリックできません。文書内リンクと HTTPS の URL はクリックできます。ワイヤーの相対パスや画面 ID もファイルとしては開かず、仕様表で参照先を確認します。
-- 画像はファイルと同じディレクトリに置くことを推奨します。読み込めない場合は代替テキストとパスを表示します。
+- 画像は `.vspec.md` と同じディレクトリに置くことを推奨します。読み込めない場合は代替テキストとパスを表示します。
 - 印刷用の用紙設定は A4 横です。履歴の前と目次の後で改ページします。表の行やワイヤーの途中での改ページを避けますが、1ページを超える内容は分割されることがあります。配布前に表の右端と改ページの前後を確認してください。
 
 [出力の始め方](../start/export.md) · [同じファイルで HTML と PDF を比較する](../recipes/pdf-export.md)

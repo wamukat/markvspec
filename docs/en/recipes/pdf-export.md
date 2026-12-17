@@ -23,6 +23,8 @@ Exporting from VS Code keeps preview and export close together. Prefer this path
 
 ## Export From The CLI
 
+For your own screen, replace `hello.vspec.md` with the path to your file.
+
 ```bash
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
@@ -46,13 +48,15 @@ Use `--messages <path>` when exported labels need a custom message file. See
 [CLI Reference](../reference/cli.md) for `diagnose input`, input patterns,
 message files, output names, and PDF browser details.
 
-If you are working inside a checkout of the MarkVSpec repository, you can also pass paths under `examples/`. For normal product work, pass the `.vspec.md` file in your own workspace.
-
 ## Match the source and environment before distribution
 
 VS Code uses unsaved edits. Save the source, references and dictionary before comparing with CLI output. Export again with the same locale, accessible resources, browser version and fonts. Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions).
 
 ## Verify
+
+In the PDF contents, follow **State Views → mobile → idle**. In this example, the “Hello MarkVSpec” heading, the end of the paragraph (“useful preview.”) and the “Continue” button all fit on one page. Page numbers may vary.
+
+![One PDF page showing the entire Hello Screen wireframe below the transition details](../../assets/walkthrough/hello-pdf-en.png)
 
 - HTML export creates the target screen `.html`.
 - The HTML opens in a browser and shows readable title, states, wireframe, and actions.
@@ -65,8 +69,6 @@ VS Code uses unsaved edits. Save the source, references and dictionary before co
 - Checking only PDF makes layout issues harder to debug. Verify HTML export first.
 - Do not edit source and export artifacts separately. Change `.vspec.md`, then export again.
 - PDF export needs Chrome, Edge, Brave, or Chromium. Prepare the browser dependency in CI.
-- Export artifacts are for review and distribution. The canonical source remains `.vspec.md`.
-- If README or scripts include fixed paths, make sure they match files that exist in that workspace.
 - If two source files have the same export base name, choose separate output directories or rename one source.
 
 ## Related Example

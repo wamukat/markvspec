@@ -16,7 +16,7 @@ MarkVSpec: Export Static HTML
 MarkVSpec: Export PDF
 ```
 
-![VS Code Command Palette showing MarkVSpec HTML and PDF export commands](../../assets/start/vscode-export-command.png)
+![VS Code Command Palette showing MarkVSpec HTML and PDF export commands](../../assets/walkthrough/export-commands.png)
 
 For a first run, exporting from the VS Code extension is the simplest path.
 
@@ -28,11 +28,11 @@ If you prefer the CLI, see [CLI reference](../reference/cli.md) for options.
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
 ```
 
-This creates `hello.html` in the output directory. Use it as a static artifact for review and sharing.
+Open `hello.html` and find `idle` under **State Views → mobile**. In the original Hello Screen, look for the “Hello MarkVSpec” heading and “Continue” button.
 
-Use HTML export when you need a lightweight artifact that opens in a browser.
-Keep the source in the pull request and share the HTML artifact with reviewers
-who do not need to read Markdown.
+![HTML wireframe showing the heading, description and Continue button](../../assets/walkthrough/hello-html-en.png)
+
+Reviewers can open the HTML in a browser without reading Markdown.
 
 Static HTML includes the structured specification that reviewers need outside VS Code: states, layout, elements, actions, Form Groups, Business Rules, Validations, Error Codes, custom Notes, and section/entity lead or notes prose. Treat it as a review artifact generated from the `.vspec.md` source, not as a separate document to edit.
 
@@ -54,12 +54,14 @@ path beside the source and pass that file to the CLI with `--messages`.
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
 ```
 
+Use the contents of `hello.pdf` to open the same state. Match the heading and button to the HTML. If you changed the label to “Next”, both files should show “Next”.
+
+![PDF state view with the same Hello MarkVSpec heading and Continue button](../../assets/walkthrough/hello-pdf-en.png)
+
 PDF export needs a Chrome-compatible browser. If the environment has no browser available, use HTML export to inspect the result.
 
 Use PDF export when you need a fixed artifact for issues, specification reviews,
-or non-engineering stakeholders. The exported file is not the source of truth.
-Keep `.vspec.md` as the canonical source and treat HTML / PDF as shareable
-artifacts.
+or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
 
 ### Check a PDF before sharing
 

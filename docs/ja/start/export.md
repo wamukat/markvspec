@@ -16,7 +16,7 @@ MarkVSpec: Export Static HTML
 MarkVSpec: Export PDF
 ```
 
-![VS Code コマンドパレットで MarkVSpec の HTML / PDF 出力コマンドを表示している画面](../../assets/start/vscode-export-command.png)
+![VS Code コマンドパレットで MarkVSpec の HTML / PDF 出力コマンドを表示している画面](../../assets/walkthrough/export-commands.png)
 
 初めて試す場合は、VS Code 拡張からの出力が一番簡単です。
 
@@ -28,10 +28,11 @@ CLI で出力したい場合の詳しいオプションは [CLI リファレン�
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
 ```
 
-出力先には `hello.html` が作られます。レビューや共有用に、ソースと別の静的成果物として扱えます。
+`hello.html` を開き、「状態ビュー」で mobile の `idle` を探します。元の Hello Screen なら、見出しは「Hello MarkVSpec」、ボタンは「Continue」です。
 
-HTML 出力は、ブラウザで開ける軽い成果物が必要なときに使います。pull request にソースを置き、
-レビュー用成果物として HTML を共有すると、Markdown を読まない人にも画面仕様を見せられます。
+![HTML のワイヤーフレームに見出し、説明、Continue ボタンが並ぶ](../../assets/walkthrough/hello-html-ja.png)
+
+HTML はブラウザで開けます。Markdown を読まない人にも画面仕様を共有できます。
 
 静的 HTML には、VS Code の外でレビューするために必要な構造化された仕様も含まれます。状態、レイアウト、要素、アクション、フォームグループ、ビジネスルール、バリデーション、エラーコード、独自のメモ、セクションや対象物の概要を確認できます。編集対象は生成 HTML ではなく、ソースの `.vspec.md` です。
 
@@ -45,11 +46,15 @@ HTML 出力は、ブラウザで開ける軽い成果物が必要なときに使
 VS Code の **Export PDF** と CLI の `export pdf` は同じ印刷レイアウトを使います。
 VS Code は開いているファイルや参照先の編集中の内容を使い、自動保存しません。CLI はディスク上のファイルを読みます。
 比較するときはファイル・参照先・辞書を保存し、言語、読込可能な範囲、ブラウザーの版、フォントを揃えてください。
-辞書を指定する場合はファイルと同じディレクトリに置き、ファイルの `messages` に相対パスを、CLI の `--messages` に同じファイルを指定します。
+辞書は `.vspec.md` と同じフォルダーに置きます。`.vspec.md` の `messages` には辞書の相対パスを、CLI の `--messages` には同じ辞書のパスを指定します。
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
 ```
+
+`hello.pdf` の目次から同じ状態を開き、HTML と見出しやボタンを見比べます。文言を「Next」に変えた場合は、両方に「Next」と表示されます。
+
+![PDF の状態ビューに同じ Hello MarkVSpec と Continue が表示される](../../assets/walkthrough/hello-pdf-ja.png)
 
 PDF 出力には Chrome 互換ブラウザが必要です。環境にブラウザが見つからない場合は、HTML 出力を使って内容を確認してください。
 
