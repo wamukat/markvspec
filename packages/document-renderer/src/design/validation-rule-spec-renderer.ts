@@ -318,7 +318,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       : `<ul class="spec-list">${presentValues.map((item) => `<li>${support.renderParamSource(result, item)}</li>`).join("")}</ul>`;
   };
 
-  const renderRulesSpec = (result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec = result): string => {
+  const renderRulesSpec = (result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec = result, pdf = false): string => {
     const sectionProse = support.sectionProseForKind(result, "BusinessRules");
     const showOverview = result.rules.some((rule) => (rule.overview?.length ?? 0) > 0);
     const showNotes = result.rules.some((rule) => (rule.notes?.length ?? 0) > 0);
@@ -337,7 +337,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       result.rules.map((rule) => [
         support.referenceForDetailId(result, rule.id),
         ...(showOverview ? [support.renderEntityOverview(markdownResult, rule.overview)] : []),
-        renderRuleText(markdownResult, rule),
+        renderRuleText(markdownResult, rule, pdf),
         ...(showMessages ? [renderBusinessRuleMessages(result, rule)] : []),
         ...(showNotes ? [support.renderEntityNotes(markdownResult, rule.notes)] : [])
       ])
@@ -347,7 +347,17 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
   </section>`;
   };
 
-  const renderRuleText = (result: ParsedMarkVSpec, rule: ParsedBusinessRule): string => {
+  const renderRuleText = (result: ParsedMarkVSpec, rule: ParsedBusinessRule, pdf: boolean): string => {
+    // Keep the author's interleaved descriptions and prose together. Messages
+    // already have their own column, including the children of messages:.
+    if (pdf && rule.bodyLines?.length) {
+      let inMessages = false;
+      const lines = rule.bodyLines.filter(line => {
+        if (/^[-*+]\s/u.test(line)) inMessages = /^[-*+]\s+messages?\s*:/u.test(line);
+        return !inMessages;
+      });
+      return support.renderMarkdownSectionContent(result, lines);
+    }
     const descriptions = businessRulePropertyValues(rule, "description");
     if (descriptions.length > 0) {
       return support.renderMarkdownSectionContent(result, descriptions.length === 1 ? [descriptions[0] ?? ""] : descriptions.map((description) => `- ${description}`));

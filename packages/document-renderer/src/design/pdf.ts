@@ -49,6 +49,19 @@ export function renderPdfHtml(body: string, id: string, locale: string, messages
       toc.append(item);
     }
 
+    for (const head of document.querySelectorAll(".transition-details thead, .state-transition-matrix thead")) {
+      const section = head.closest(".doc-section");
+      const title = section.querySelector("h2").textContent.trim();
+      const screen = section.closest(".document").querySelector(".screen-id")?.textContent;
+      const span = Array.from(head.rows[0].cells).reduce((n, cell) => n + cell.colSpan, 0);
+      const row = head.insertRow(0);
+      row.className = "print-context";
+      const cell = document.createElement("th");
+      cell.colSpan = span;
+      cell.textContent = [screen, title].filter(Boolean).join(" / ");
+      row.append(cell);
+    }
+
     async function preparePrint() {
       const blocks = Array.from(document.querySelectorAll("[data-mermaid-source]"));
       const diagrams = blocks.map(block => {

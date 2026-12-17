@@ -69,7 +69,11 @@ export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
   });
   const { messages, locale } = resolved;
   const diagnostics: MarkVSpecDiagnostic[] = [
-    ...(project?.diagnostics ?? []), ...dictionary.diagnostics, ...resolved.diagnostics.map(d => ({ ...d, line: 1 }))
+    ...(project?.diagnostics ?? []), ...dictionary.diagnostics, ...resolved.diagnostics.map(d => ({
+      ...d, line: 1,
+      message: d.sourcePath && d.message.endsWith(": " + d.sourcePath + ".")
+        ? d.message.slice(0, -d.sourcePath.length - 3) + "." : d.message
+    }))
   ];
 
   function chapter(original: MarkVSpecParseResult, path: string, composed?: MarkVSpecParseResult) {

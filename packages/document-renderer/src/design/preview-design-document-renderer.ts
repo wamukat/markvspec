@@ -65,13 +65,13 @@ export interface PreviewDesignDocumentRenderingSupport {
   renderActionDetailsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderFormGroupsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderValidationRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
-  renderRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
+  renderRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderErrorCodesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderNotesSpec(result: ParsedMarkVSpec): string;
   renderScreenTransitionsSpec(result: ParsedMarkVSpec): string;
   renderActionTransitionsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderDiagnosticsSpec(result: ParsedMarkVSpec): string;
-  stateViewsRenderContext(result: ParsedMarkVSpec, markdownResult?: ParsedMarkVSpec): StateViewsRenderContext;
+  stateViewsRenderContext(result: ParsedMarkVSpec, markdownResult?: ParsedMarkVSpec, pdf?: boolean): StateViewsRenderContext;
   renderWireframeFor(
     result: ParsedMarkVSpec,
     viewport: string | undefined,
@@ -104,7 +104,10 @@ export function buildDocumentScope(result: MarkVSpecParseResult, focus?: FocusSc
 export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocumentRenderingSupport) {
   return {
     renderDesignDocumentHtml(result: ParsedMarkVSpec, options: DesignDocumentOptions = {}): string {
-      const scope = buildDocumentScope(result, options.focus, options.documentResult);
+      const previewScope = buildDocumentScope(result, options.focus, options.documentResult);
+      // Print the complete authored definitions, even when a section has prose
+      // but no visible items. Composed placements still drive the wireframes.
+      const scope = options.pdf ? { ...previewScope, specResult: previewScope.sourceResult } : previewScope;
       const detailsResult = scope.specResult;
       const messages = options.messages ?? support.rendererMessagesForResult(result);
       support.setRendererMessages(result, messages);
@@ -147,11 +150,11 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         numberedSection((number) => withSectionNumber(renderScreenDataSection(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextSamplesSpec(detailsResult, scope.sourceResult), number, support)),
-        numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number, views), number, support)),
+        numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number, views, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderFormGroupsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult), number, support)),
-        numberedSection((number) => withSectionNumber(support.renderRulesSpec(detailsResult, scope.sourceResult), number, support)),
+        numberedSection((number) => withSectionNumber(support.renderRulesSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderErrorCodesSpec(detailsResult, scope.sourceResult), number, support)),
         options.pdf ? numberedSection(number => withSectionNumber(renderAdditionalProperties(detailsResult, messages), number, support)) : "",
         numberedSections(support.renderNotesSpec(detailsResult)),
@@ -212,11 +215,12 @@ function renderViewportStateScreensSpec(
   scope: DocumentScope,
   support: PreviewDesignDocumentRenderingSupport,
   sectionNumber?: string,
-  views = documentViews(scope, support)
+  views = documentViews(scope, support),
+  pdf = false
 ): string {
   const { wireframeResult } = scope;
   const { detailsResult, models } = views;
-  const renderContext = support.stateViewsRenderContext(detailsResult, scope.sourceResult);
+  const renderContext = support.stateViewsRenderContext(detailsResult, scope.sourceResult, pdf);
   const viewportSections = models
     .map((viewportModel, index) => {
       const viewportNumber = sectionNumber ? `${sectionNumber}.${index + 1}` : undefined;

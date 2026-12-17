@@ -19,7 +19,7 @@ export function renderAdditionalProperties(result: MarkVSpecParseResult, message
   }
   collect(result.formGroups, ["marker", "fields", "field", "submit"]);
   collect(result.validations, ["marker", "target", "inputs", "input", "check", "when", "message", "error code"]);
-  collect(result.rules, ["marker", "message", "messages"]);
+  collect(result.rules, ["marker", "message", "messages", "description"]);
   collect(result.errorCodes, ["marker", "target", "message", "display", "business rule"]);
   return rows.length ? `<section class="doc-section"><h2>${escapeHtml(messages.properties)}</h2>${renderTable([messages.id, messages.markers, messages.properties], rows)}</section>` : "";
 }

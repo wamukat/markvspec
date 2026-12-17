@@ -96,3 +96,36 @@ test("template diagnostics retain their origin and are not duplicated by composi
   assert.equal(new Set(inherited.map(d => JSON.stringify(d))).size, inherited.length);
   assert.match(html, /template-shell\.vspec\.md · /u);
 });
+
+test("PDF retains mixed business prose, empty Actions lead and source-relative message diagnostics", () => {
+  const path = example("01-basics/hello-screen.vspec");
+  const source = `---
+id: SCR-TEST
+type: screen
+title: Test
+messages: nohere.yml
+---
+
+# SCR-TEST Test
+
+## Actions
+
+OnlySummary
+
+## Business Rules
+
+### R1:R-Sample Sample
+
+- description: Stable value
+- extra documentation here
+  - nested explanation
+- messages:
+  - Message here
+`;
+  const { html } = renderPdfSource(path, { source });
+  for (const text of ["OnlySummary", "Stable value", "extra documentation here", "nested explanation", "Message here"]) {
+    assert.equal(html.split(text).length, 2, text);
+  }
+  assert.ok(html.includes("nohere.yml"));
+  assert.ok(!html.includes(resolve("../../examples")));
+});

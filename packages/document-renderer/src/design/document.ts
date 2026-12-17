@@ -220,7 +220,8 @@ export function renderViewportStateScreensSpec(scope: DocumentScope, sectionNumb
 
 function stateViewsRenderContext(
   result: ReturnType<typeof parseMarkVSpec>,
-  markdownResult: ReturnType<typeof parseMarkVSpec> = result
+  markdownResult: ReturnType<typeof parseMarkVSpec> = result,
+  pdf = false
 ): StateViewsRenderContext {
   const elementSpec = createElementSpecSummaryRenderer({
     label: (key) => label(result, key),
@@ -280,7 +281,7 @@ function stateViewsRenderContext(
       renderEntityRef: renderEntityRefChip
     },
     prose: {
-      sectionProseForKind: (kind) => sectionProseForKind(result, kind),
+      sectionProseForKind: (kind) => pdf && kind === "Actions" ? [] : sectionProseForKind(result, kind),
       renderOverview: (lines) => renderEntityOverview(markdownResult, [...lines]),
       renderNotes: (lines) => renderEntityNotes(markdownResult, [...lines])
     },
@@ -874,10 +875,11 @@ function renderPartialUpdateContent(result: ReturnType<typeof parseMarkVSpec>, u
 }
 
 function renderActionDetailsSpec(result: ReturnType<typeof parseMarkVSpec>, markdownResult: ReturnType<typeof parseMarkVSpec> = result, pdf = false): string {
+  const sectionProse = pdf ? sectionProseForKind(result, "Actions") : [];
   const cards = result.actions.map((action) => renderActionDetail(result, action, markdownResult, pdf)).join("");
   return `<section class="doc-section"${sourceAnchorAttributesForSection(result, "Actions")}>
     <h2>${label(result, "actionDetails")}</h2>
-    ${cards ? `<div class="action-detail-list">${cards}</div>` : `<p class="spec-empty">${label(result, "none")}</p>`}
+    ${renderSectionOverview(markdownResult, sectionProse)}${cards ? `<div class="action-detail-list">${cards}</div>` : `<p class="spec-empty">${label(result, "none")}</p>`}${renderSectionNotes(markdownResult, sectionProse)}
   </section>`;
 }
 
