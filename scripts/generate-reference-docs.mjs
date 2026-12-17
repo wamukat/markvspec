@@ -132,7 +132,14 @@ function renderRules(ja) {
 
 ${ja ? "#### Business Rule property" : "#### Business Rule Properties"}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["business-rule.property"], ja)}
+${itemTable(grammarStructuredItemDefinitionsByContext["business-rule.property"], ja, {
+    appliesTo: ja ? "適用先の記録。例 `appliesTo: E-Name`" : "Document the subject, e.g. `appliesTo: E-Name`.",
+    priority: ja ? "優先度の記録。例 `priority: high`" : "Document priority, e.g. `priority: high`.",
+    when: ja ? "条件。例 `when: account.status is locked`" : "Condition, e.g. `when: account.status is locked`.",
+    effect: ja ? "結果。例 `effect: disable E-SignInButton`" : "Effect, e.g. `effect: disable E-SignInButton`.",
+    message: ja ? "文言。例 `message: Account is locked.`" : "Wording, e.g. `message: Account is locked.`",
+    messages: ja ? "文言の一覧。値があれば `message` より優先。" : "List of messages. Nonempty entries take precedence over `message`."
+  })}
 
 ${ja ? "#### Error Code property" : "#### Error Code Properties"}
 

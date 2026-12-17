@@ -113,6 +113,8 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
   - This email address is already registered.
 ```
 
+一覧に同じエラーを載せる場合は [Error Codes の必須項目](../reference/rules.md#error-codes)を確認します。
+
 `display.message` に本文を直接書くと警告が出ます。入力検証で必須エラーを出す場合は、
 同じ `E-EmailInput.error` に `V-SubmitRequest.messages` を指定します。
 

@@ -113,6 +113,8 @@ a duplicate email on a `409` response. Here are the relevant case and rule.
   - This email address is already registered.
 ```
 
+To list the same error in the specification, check the [required Error Codes properties](../reference/rules.md#error-codes).
+
 Literal text in `display.message` produces a warning. For a required field
 error, use `V-SubmitRequest.messages` with the same `E-EmailInput.error` target.
 

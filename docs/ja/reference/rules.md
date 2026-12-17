@@ -39,6 +39,8 @@ Rule は `### R-* Name` の形で宣言します。
 
 ### Common Properties
 
+静的 HTML では Business Rules のルール本文で `appliesTo`、`priority`、`when`、`effect` を確認できます。これらは説明用で、優先順に処理を実行したり、入力欄を無効にしたりしません。プレビューの「ルール内容」は `description` があるとその説明を優先し、有効な文言はメッセージ欄に表示します。
+
 <!-- markvspec-generated:reference-rules:start -->
 この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
 
@@ -48,12 +50,12 @@ Rule は `### R-* Name` の形で宣言します。
 | --- | --- | --- | --- | --- |
 | `marker` | `canonical` | 出力対象 | - | Business Rule property。 |
 | `description` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `when` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `effect` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `message` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `messages` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `appliesTo` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `priority` | `canonical` | 出力対象 | - | Business Rule property。 |
+| `when` | `canonical` | 出力対象 | - | 条件。例 `when: account.status is locked` |
+| `effect` | `canonical` | 出力対象 | - | 結果。例 `effect: disable E-SignInButton` |
+| `message` | `canonical` | 出力対象 | - | 文言。例 `message: Account is locked.` |
+| `messages` | `canonical` | 出力対象 | - | 文言の一覧。値があれば `message` より優先。 |
+| `appliesTo` | `canonical` | 出力対象 | - | 適用先の記録。例 `appliesTo: E-Name` |
+| `priority` | `canonical` | 出力対象 | - | 優先度の記録。例 `priority: high` |
 
 #### Error Code property
 
@@ -123,7 +125,25 @@ Template・Partial はそれぞれの文書内で解決します。Results 表�
 `from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺で裸名を定数として使えるのは左辺の宣言済み列挙値に限ります。文字列は二重引用符で囲み、局所別名は右辺でも `${input.hasErrors}` と書きます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
 
 `evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。display（既定）や confirm で再評価する際に入口は読めません。状態と phase は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。
+
+[Decisions](../../../examples/showcase/decisions.html) の `${rule.field} = required` は、左辺の列挙型に `required` があるため評価できます。`${rule.field} = bogus` は未宣言のため未評価です。引用符で囲んでも列挙値の範囲外です。
+
+`map` を使う場合は結果宣言に一つだけ置きます。空の表、同じ入力キーの重複、結果型にない出力値はエラーです。キーは JSON の文字列・数値・真偽値・null です。`"0"` と `0` は別の入力です。異なる入力を同じ出力に対応させることはできます。Results 表の入力欄で `from`、別名の参照先、対応表を確認します。
+
+## Error Codes
+
+[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の `ER1` はマーカー、`ERR-EMAIL-ALREADY-REGISTERED` は操作や検証から参照するコードです。`## Error Codes` の各定義には次の4項目が必須です。どれかが欠けるとエラーになります。
+
+- `business rule: R-EmailMustBeUnique` で定義済みの業務ルールを参照します。
+- `target: E-EmailInput.error` で表示先を記録します。未定義のルールや、存在しない要素・レイアウトを直接指す ID はエラーです。
+- `message: This email address is already registered.` に一覧用の文言を書きます。
+- `display` は `inline`、`form`、`global`、`banner`、`toast`、`dialog`、`none` のいずれかです。それ以外の値は警告です。`none` でも残りの3項目は必要です。
+
+この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別の原稿で `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../guide/actions.md)も参照してください。
+
 ## Action Result Cases
+
+[入力検証と業務判断の選び方](../guide/validation.md)を確認し、サーバーの判断は [Actions の応答受信例](actions.md#receive-and-result)に沿って記述します。
 
 action result が business rule 違反を表す場合は、`business rule:` を
 `case: business-rule-violation` の下に書きます。その他の case 名で

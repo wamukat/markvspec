@@ -39,6 +39,8 @@ Declare a rule with the `### R-* Name` form.
 
 ### Common Properties
 
+In static HTML, look in the Business Rules text for `appliesTo`, `priority`, `when` and `effect`. These document intent. They neither schedule operations by priority nor disable inputs. In the preview, Rule Text favors `description` when present, and the Message column shows the effective wording.
+
 <!-- markvspec-generated:reference-rules:start -->
 This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
 
@@ -48,12 +50,12 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | --- | --- | --- | --- | --- |
 | `marker` | `canonical` | represented | - | Business Rule property. |
 | `description` | `canonical` | represented | - | Business Rule property. |
-| `when` | `canonical` | represented | - | Business Rule property. |
-| `effect` | `canonical` | represented | - | Business Rule property. |
-| `message` | `canonical` | represented | - | Business Rule property. |
-| `messages` | `canonical` | represented | - | Business Rule property. |
-| `appliesTo` | `canonical` | represented | - | Business Rule property. |
-| `priority` | `canonical` | represented | - | Business Rule property. |
+| `when` | `canonical` | represented | - | Condition, e.g. `when: account.status is locked`. |
+| `effect` | `canonical` | represented | - | Effect, e.g. `effect: disable E-SignInButton`. |
+| `message` | `canonical` | represented | - | Wording, e.g. `message: Account is locked.` |
+| `messages` | `canonical` | represented | - | List of messages. Nonempty entries take precedence over `message`. |
+| `appliesTo` | `canonical` | represented | - | Document the subject, e.g. `appliesTo: E-Name`. |
+| `priority` | `canonical` | represented | - | Document priority, e.g. `priority: high`. |
 
 #### Error Code Properties
 
@@ -125,7 +127,25 @@ Optional `#### Inputs` maps aliases to acquired model or entry paths. In the [de
 With `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}`, evaluate returns true for restore. Entry access expires for display (default) and confirm. State and phase are independent. Results, visibility and validation guards share the same snapshot.
 
 Only declared enum members of the left result may appear unquoted on the right. Quote strings and use `${input.name}` for local aliases on either side.
+
+In [Decisions](../../../examples/showcase/decisions.html), `${rule.field} = required` works because the left result declares `required`. The comparison `${rule.field} = bogus` stays unevaluated. Even quoting the string leaves it outside the enum.
+
+If you use `map`, supply one per result declaration. Empty maps, duplicate input keys and outputs outside the result type are errors. Keys are JSON strings, numbers, booleans or null. The inputs `"0"` and `0` are distinct. Different inputs can share an output. Check the Input column in Results for `from`, alias bindings and mappings.
+
+## Error Codes
+
+In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html), `ER1` is a marker. Actions and validations refer to the code `ERR-EMAIL-ALREADY-REGISTERED`. Each definition in `## Error Codes` requires all four properties below. Omitting any one is an error.
+
+- `business rule: R-EmailMustBeUnique` identifies the rule.
+- `target: E-EmailInput.error` records the destination. An undefined rule or a direct ID for a missing element or layout is an error.
+- `message: This email address is already registered.` records the wording for the table.
+- `display` accepts `inline`, `form`, `global`, `banner`, `toast`, `dialog` and `none`. Other values raise a warning. Even `none` requires the other three properties.
+
+This example uses `inline`. The [Sections example](sections.md#error-codes) uses `banner` for the same code in a different specification. When you edit the action’s `display.target` or the rule’s `messages`, check and update the table’s `target`, `display` and `message` manually. Changes do not propagate automatically. See the [feedback walkthrough](../guide/actions.md).
+
 ## Action Result Cases
+
+[Choose between input validation and policy](../guide/validation.md), then follow the [response example in Actions](actions.md#receive-and-result) for a server decision.
 
 When an action result is a business rule violation, put `business rule:` under
 `case: business-rule-violation`. Other case names with `business rule:` are
