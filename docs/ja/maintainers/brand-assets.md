@@ -16,11 +16,7 @@
 - `assets/markvspec-icon.svg`
 - `assets/markvspec-icon.png`
 
-このアイコンは、MarkVSpec の 3 つの考え方を組み合わせています。
-
-- Markdown 文書を canonical source として扱う。
-- ワイヤーフレームブロックを生成される設計画面として扱う。
-- ポインター形状で Live Preview とインタラクティブな確認を表す。
+背面の「M↓」は Markdown の原稿を、手前のウィンドウはそこから生成される画面モックを表します。ウィンドウ内の青いブロックは、ワイヤーフレームのサイドバーとコンテンツです。
 
 ## 利用方針
 

@@ -88,7 +88,10 @@ function syncDocsSiteContent() {
 
 function prepareBrandAssets() {
   rmSync(publicAssetsDir, { recursive: true, force: true });
-  cpSync(brandAssetsDir, publicAssetsDir, { recursive: true });
+  cpSync(brandAssetsDir, publicAssetsDir, {
+    recursive: true,
+    filter: (source) => source !== join(brandAssetsDir, "icon-concepts"),
+  });
 }
 
 function validateCatalog(files) {

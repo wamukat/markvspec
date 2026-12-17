@@ -1,5 +1,9 @@
 # MarkVSpec
 
+<p>
+  <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
+</p>
+
 Markdown で UI 仕様を書く。
 
 - VS Code ライブプレビュー

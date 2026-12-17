@@ -1,5 +1,9 @@
 # MarkVSpec
 
+<p>
+  <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
+</p>
+
 Write UI specifications in Markdown.
 
 - VS Code live preview

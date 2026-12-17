@@ -11,11 +11,7 @@ Primary source:
 - `assets/markvspec-icon.svg`
 - `assets/markvspec-icon.png`
 
-The icon combines three MarkVSpec ideas:
-
-- Markdown document as the canonical source.
-- Wireframe blocks as the rendered design surface.
-- Pointer shape as live preview and interactive inspection.
+The “M↓” mark represents the Markdown source. The window in front shows the screen mockup generated from it, with blue blocks for the sidebar and content.
 
 ## Usage
 
