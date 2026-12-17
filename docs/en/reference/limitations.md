@@ -37,6 +37,12 @@ Write semantic DSL instead of implementation details.
 | Markdown table as source | Not the canonical parsed structure | Headings, bullets, and subsections |
 | Component implementation | The primary model is screen-first | Screens, layout groups, elements, and actions |
 
+### Read input widths in existing files
+
+The search field in [Event Triggers](../../../examples/showcase/event-triggers.html) uses `width: medium` as a relative size. Only elements that support width, such as `Input`, accept the four presets `short`, `medium`, `long` and `full`. A pixel value such as `width: 240px` is invalid.
+
+Describe vertical groups with `stack` and horizontal groups with `row`. Leave the actual dimensions to the implementation.
+
 ## Small Example
 
 Avoid:

@@ -37,6 +37,12 @@ MarkVSpec では、実装詳細ではなく意味を持つ DSL を書きます�
 | Markdown table をソースにすること | 解析対象の正本構造にしないため | 見出し、箇条書き、サブセクション |
 | component implementation | 主要なモデルは画面単位のため | 画面、レイアウトグループ、要素、アクション |
 
+### 既存原稿の入力幅を読み解く
+
+[イベントの作例](../../../examples/showcase/event-triggers.html)の検索欄にある `width: medium` は、入力幅の目安です。`Input` など対応する要素に限り、`short`、`medium`、`long`、`full` の4種類を解釈します。`width: 240px` のような寸法は指定できません。
+
+画面の配置を伝えるときは、縦並びを `stack`、横並びを `row` で表し、実際の幅は実装側で決めます。
+
 ## 小さな例
 
 避ける例:
