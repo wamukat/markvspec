@@ -149,10 +149,13 @@ function renderStateScreenSpec(
       ${scenarioOverviewHtml}
       ${renderStateScreenSubheading(context, format.label("wireframe"))}
       <section class="wireframe-section">${annotatedWireframeHtml}</section>
-      ${renderScenarioSamplesBox(result, context, model)}
-      ${renderDisplayExplanationsBox(result, context, model)}
-      ${renderSystemEventsBox(result, context, model.renderedIds.elementIds, model.stateName, model.initial, model.focus, model.repeatedActionIds, model.repeatedContent.systemEventsEmptyWhenRepeatedHidden)}
     </section>
+    ${renderScenarioSamplesBox(result, context, model)}
+    ${renderDisplayExplanationsBox(result, context, model)}
+    ${renderSystemEventsBox(result, context, model.renderedIds.elementIds, model.stateName, model.initial, model.focus, model.repeatedActionIds, model.repeatedContent.systemEventsEmptyWhenRepeatedHidden)}
+    ${model.repeatedContent.hasSuppressedRepeatedContent
+      ? `<aside class="repeated-guide">${format.text(format.label("repeatedGuide"))}<button type="button" data-restore-repeated>${format.text(format.label("showRepeatedContent"))}</button></aside>`
+      : ""}
     ${repeatedLayoutOnlyMessage}
     ${layoutsHtml}
     ${elementSpecHtml}

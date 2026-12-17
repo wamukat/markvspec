@@ -117,11 +117,11 @@ function renderStateScreenSection(
     ${scenarioOverview}
     <h5 class="state-screen-subheading">${support.escapeHtml(messages.wireframe)}</h5>
     <section class="wireframe-section">${wireframe}</section>
-    ${renderScenarioSamplesBox(result, model, messages, support)}
-    ${renderElementSummary(result, model, messages, support)}
-    ${renderInputFormSpecBox(result, model, messages, elementSpecSupport)}
-    ${renderDisplayContentSpecBox(result, model, messages, elementSpecSupport)}
   </section>
+  ${renderScenarioSamplesBox(result, model, messages, support)}
+  ${renderElementSummary(result, model, messages, support)}
+  ${renderInputFormSpecBox(result, model, messages, elementSpecSupport)}
+  ${renderDisplayContentSpecBox(result, model, messages, elementSpecSupport)}
   ${renderStaticLayoutsSpecBox(result, model, messages, support, stateNames)}
   ${scenarioNotes}
 </section>`;

@@ -35,8 +35,8 @@ function comparisonCell(result: Spec, layout: Layout, model: View, elements: Map
   const availability = [...layoutConditionValues(layout, "disabled when"), ...layoutConditionValues(layout, "enabled when")];
   if (availability.length) parts.push(unknown(availability) ? messages.conditionNotEvaluated :
     status.disabled ? messages.conditionDisabledShort : messages.conditionEnabledShort);
-  if (status.selected) parts.push("selected");
-  if (status.active) parts.push("active");
+  if (status.selected) parts.push(messages.comparisonSelected);
+  if (status.active) parts.push(messages.controlledActiveInThisState);
   if (layout.partial?.id) {
     const mapped = layout.partial.states[model.stateName ?? ""];
     parts.push([layout.partial.id, mapped].filter(Boolean).join(" → "));
@@ -93,5 +93,5 @@ export function renderStateComparison(result: Spec, views: Viewport[], messages:
     }
     return `<h4>${escape(viewport || messages.default)}</h4>${tables.join("")}`;
   }).join("");
-  return sections ? `<div class="state-comparison" data-mm-render-key="states:comparison"><h3>${escape(messages.stateComparison)}</h3><p>${escape(messages.comparisonGuide)}</p>${sections}</div>` : "";
+  return sections ? `<div class="state-comparison" data-mm-render-key="states:comparison" id="state-comparison"><h3>${escape(messages.stateComparison)}</h3><p>${escape(messages.comparisonGuide)}</p>${sections}</div>` : "";
 }

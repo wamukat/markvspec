@@ -35,7 +35,7 @@ import type {
   MessageKey,
   RendererMessages
 } from "@markvspec/core";
-import { renderMermaidStateDiagram } from "@markvspec/document-renderer";
+import { documentDesignCss, renderMermaidStateDiagram, wireframePrintScript } from "@markvspec/document-renderer";
 import { messagesForLocale, resolveLocale } from "@markvspec/core";
 import {
   joinProseLineGroups,
@@ -1740,6 +1740,7 @@ function renderScreenPreviewHtml(
     <title>${escapeHtml(title)}</title>
     <style>
 ${renderScreenPreviewStyles()}
+${documentDesignCss(options.target === "webview", result.screen.id)}
     </style>
   </head>
   <body class="${previewBodyClasses(options.visibleMarkers, options.showRepeatedContent)}">
@@ -1778,6 +1779,7 @@ ${renderScreenPreviewStyles()}
     </nav>
       ${mermaidScriptTag}
     <script${scriptNonce}>
+      ${wireframePrintScript()}
       ${renderPreviewClientScript({
         target: options.target,
         messages: clientMessages,
@@ -1964,6 +1966,7 @@ function renderProjectPreviewHtmlDocument(
     <title>${escapeHtml(title)}</title>
     <style>
 ${renderProjectPreviewStyles()}
+${documentDesignCss(options.target === "webview", project.project.project.id)}
     </style>
   </head>
   <body>
@@ -1987,6 +1990,7 @@ ${renderProjectPreviewStyles()}
     </nav>
     ${mermaidScriptTag}
     <script${scriptNonce}>
+      ${wireframePrintScript()}
       ${renderPreviewClientScript({
         target: options.target,
         messages: clientMessages,

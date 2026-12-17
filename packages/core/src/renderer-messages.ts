@@ -205,6 +205,8 @@ export type MessageKey =
   | "stateComparison"
   | "comparisonGuide"
   | "comparisonOpen"
+  | "comparisonSelected"
+  | "repeatedGuide"
   | "stateFlow"
   | "stateTransitionAxisDescription"
   | "stateTransitionTableReference"
@@ -451,6 +453,8 @@ const en: Record<MessageKey, string> = {
   state: "State",
   stateChanges: "State Changes",
   stateComparison: "State comparison",
+  comparisonSelected: "selected",
+  repeatedGuide: "Previously documented rows, markers and automatic events are hidden throughout this document.",
   comparisonOpen: "open",
   comparisonGuide: "Changing placements in the default preview. — No listed elements. ↳ Scenario. See each view for display updates.",
   stateFlow: "State Flow",
@@ -700,6 +704,8 @@ const ja: Record<MessageKey, string> = {
   state: "状態",
   stateChanges: "状態変更",
   stateComparison: "状態比較",
+  comparisonSelected: "選択中",
+  repeatedGuide: "文書全体で既出の仕様行・番号・自動イベントを省略しています。",
   comparisonOpen: "展開",
   comparisonGuide: "既定のプレビューで配置が変わる領域を示します。— は対象要素なし、↳ はシナリオです。display による更新は各ビューで確認できます。",
   stateFlow: "状態遷移図",

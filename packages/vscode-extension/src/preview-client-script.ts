@@ -78,9 +78,11 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       const markvspecMermaidRenderIdPrefix = ${scriptJson(options.mermaidRenderIdPrefix)};
       const pendingRenderCommits = new Map();
       runPreviewInitializer("renderMermaidDiagrams", () => renderMermaidDiagrams());
+      runPreviewInitializer("initDefinitionLinks", () => initDefinitionLinks());
       runPreviewInitializer("initTableOfContents", () => initTableOfContents());
       runPreviewInitializer("initActiveTableOfContents", () => initActiveTableOfContents());
       runPreviewInitializer("initTableOfContentsToggle", () => initTableOfContentsToggle());
+      runPreviewInitializer("initDocumentNavigation", () => initDocumentNavigation());
       runPreviewInitializer("initRepeatedContentToggle", () => initRepeatedContentToggle());
       runPreviewInitializer("initPreviewRefreshControls", () => initPreviewRefreshControls());
       runPreviewInitializer("initPreviewSourceJump", () => initPreviewSourceJump());
@@ -227,6 +229,76 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           });` : ""}
         });
       });
+
+      // Scope definitions by the actual rendered section. The same stable ID can
+      // have several placements, scenarios, and viewports in this document.
+      function initDefinitionLinks() {
+        for (const view of document.querySelectorAll(".state-screen-section")) {
+          const definitions = new Map();
+          for (const ref of view.querySelectorAll(".layout-spec-fragment td:first-child [data-mm-ref-id], .element-spec-fragment td:first-child [data-mm-ref-id]")) {
+            const id = ref.getAttribute("data-mm-ref-id");
+            if (!definitions.has(id)) definitions.set(id, ref.closest("tr"));
+          }
+          for (const marker of view.querySelectorAll(".wireframe-section .mm-marker")) {
+            if (marker.closest("a, .mm-partial-preview")) continue;
+            const category = marker.dataset.mmMarkerCategory;
+            let row;
+            if (category === "form-group") {
+              const forms = view.closest(".document").querySelectorAll(".form-group-spec-fragment td:first-child .mm-marker-form-group");
+              row = Array.from(forms).find(form => form.textContent === marker.textContent)?.closest("tr");
+            } else {
+              const owner = category === "layout" ? marker.closest(".mm-layout")
+                : marker.closest(".mm-element-wrap")?.querySelector("[data-mm-id]");
+              row = definitions.get(owner?.getAttribute("data-mm-id"));
+            }
+            if (!row) {
+              marker.removeAttribute("role");
+              marker.removeAttribute("tabindex");
+              marker.onclick = marker.onkeydown = null;
+              continue;
+            }
+            marker.setAttribute("role", "link");
+            marker.tabIndex = 0;
+            marker.title = row.querySelector("[data-mm-ref-id]")?.dataset.mmRefId || "";
+            marker.onclick = () => {
+              if (!row.getClientRects().length) restoreRepeatedContent();
+              row.tabIndex = -1;
+              row.focus({ preventScroll: true });
+              row.scrollIntoView({ block: "center", inline: "nearest" });
+            };
+            marker.onkeydown = event => {
+              if (event.key === "Enter") {
+                event.stopPropagation();
+                marker.click();
+              }
+            };
+          }
+        }
+      }
+
+      function restoreRepeatedContent() {
+        const toggle = document.querySelector("[data-repeated-toggle]");
+        if (toggle && !toggle.checked) toggle.click();
+      }
+
+      function initDocumentNavigation() {
+        const bar = document.querySelector(".toolbar");
+        if (!bar) return;
+        const position = document.createElement("div");
+        position.className = "doc-position";
+        bar.prepend(position);
+        bar.ownerDocument.addEventListener("click", event => {
+          if (event.target.closest("[data-restore-repeated]")) restoreRepeatedContent();
+        });
+        const toggle = document.querySelector("[data-toc-toggle]");
+        if (!toggle) return;
+        toggle.addEventListener("click", () => {
+          if (window.innerWidth >= 760 || document.body.classList.contains("toc-collapsed")) return;
+          const entry = document.querySelector(".toc-inline .is-active > a") || document.querySelector(".toc-inline a");
+          entry?.focus();
+          entry?.scrollIntoView({block:"center"});
+        });
+      }
 
       function initRepeatedContentToggle() {
         const toggle = document.querySelector("[data-repeated-toggle]");
@@ -558,6 +630,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         for (const item of replacements) {
           item.target.replaceWith(item.replacement);
         }
+        initDefinitionLinks();
         initTableOfContents();
         updateTableOfContentsVisibility();
         updateStickyOffset();
@@ -637,7 +710,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
 
         try {
           lists.forEach((list) => setTableOfContentsStatus(list, "loading"));
-          const sections = Array.from(document.querySelectorAll(".document > .doc-section"));
+          const sections = Array.from(document.querySelectorAll(".document > .doc-section, .document > .state-comparison"));
           lists.forEach((list) => {
             list.innerHTML = "";
             appendTableOfContentsItems(list, sections);
@@ -704,6 +777,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       }
 
       function representativeSectionHeading(section) {
+        if (section.classList.contains("state-comparison")) return section.querySelector("h3");
         if (section.classList.contains("screen-spec-section")) {
           return undefined;
         }
@@ -901,11 +975,18 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         items.forEach((item) => {
           item.classList.toggle("is-active", !item.hidden && item.getAttribute("data-toc-target") === activeId);
         });
+        const position = document.querySelector(".doc-position");
+        if (position) {
+          const active = document.querySelector(".toc .is-active > a");
+          const viewport = activeSection?.dataset.viewport;
+          const title = [viewport, active?.textContent || document.title].filter(Boolean).join(" / ");
+          if (position.textContent !== title) position.textContent = title;
+        }
         savePreviewPosition(activeId, activePreviewSourceAnchor);
       }
 
       function findActiveSection() {
-        const sections = Array.from(document.querySelectorAll(".document .doc-section, .document .state-viewport-section"))
+        const sections = Array.from(document.querySelectorAll(".document .doc-section, .document .state-viewport-section, .document .state-comparison"))
           .filter((section) => !section.hidden && section.offsetParent !== null);
         const anchorY = updateStickyOffset() + 16;
         return sections.reduce((best, section) => {
@@ -999,7 +1080,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         const state = previewState();
         setTableOfContentsCollapsed(Boolean(state.tocCollapsed), false);
         toggle.addEventListener("click", () => {
-          setTableOfContentsCollapsed(!document.body.classList.contains("toc-collapsed"), true);
+          setTableOfContentsCollapsed(window.innerWidth >= 760 && !document.body.classList.contains("toc-collapsed"), true);
         });
       }
 

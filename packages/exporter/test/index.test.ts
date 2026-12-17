@@ -1347,3 +1347,18 @@ test("host validation traces unresolved partial model references to their defini
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("project contents link to the corresponding screen's own sections", () => {
+  const { html } = renderStandaloneHtmlForFile(resolve("../../examples/07-project-documents/account-project.vspec.project.md"));
+  const documents = html.split('<article class="document">').slice(1);
+  assert.equal(documents.length, 2);
+  for (const [i, part] of documents.entries()) {
+    const body = part.split("</article>")[0];
+    const toc = body.match(/<nav class="toc-inline"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+    assert.ok(toc.includes(`href="#screen-${i}-states"`));
+    for (const [, id] of toc.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(id.startsWith(`screen-${i}-`));
+      assert.ok(body.includes(`id="${id}"`), id);
+    }
+  }
+});

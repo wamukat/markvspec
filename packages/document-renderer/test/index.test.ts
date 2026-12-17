@@ -1587,6 +1587,6 @@ test("comparison retains menu item conditions, enabled layouts and mapped partia
   const profile = readFileSync(resolve("../../examples/05-reuse/profile-page-with-template.vspec.md"), "utf8");
   const shell = readFileSync(resolve("../../examples/05-reuse/template-shell.vspec.md"), "utf8");
   const page = composeMarkVSpecTemplate(parseMarkVSpec(shell), parseMarkVSpec(profile));
-  assert.match(renderStaticDesignDocumentHtml(page).split("</table>").find(table => table.includes("state-comparison")) ?? "",
+  assert.match(renderStaticDesignDocumentHtml(page).split("</table>").find(table => table.includes('class="state-comparison"')) ?? "",
     /L-ProfileSummaryHost.*PRT-PROFILE-SUMMARY → loaded/);
 });

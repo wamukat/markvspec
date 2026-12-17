@@ -15,6 +15,8 @@ import {
 } from "@markvspec/core";
 import {
   baseWireframeViewportCss,
+  documentDesignCss,
+  wireframePrintScript,
   printSpecTableChipCss,
   printWireframeViewportCss,
   printScrollbarSuppressCss,
@@ -214,10 +216,11 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
     const content = [
       `<h1>${escapeHtml(title)}</h1>`,
       project.screens
-        .map((screen) => screen.result
+        .map((screen, index) => screen.result
           ? `<section class="mm-export-section"><h2>${escapeHtml(screen.result.screen.title ?? screen.result.screen.id ?? screen.index.id ?? resolvedMessages.messages.screen)}</h2>${renderStaticDesignDocumentHtml(screen.result, {
               messages: resolvedMessages.messages,
               documentResult: screen.sourceResult,
+              projectScreenIndex: index,
               partials: screen.resolvedPath && screen.sourceResult
                 ? loadPartials(screen.sourceResult, screen.resolvedPath)
                 : undefined
@@ -228,6 +231,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
     ].join("\n");
     return {
       html: standaloneHtml(title, content, resolvedMessages.messages, {
+        documentId: project.project.project.id,
         locale: resolvedMessages.locale,
         messageSourcePath: resolvedMessages.sourcePath
       }),
@@ -264,6 +268,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
   ].join("\n");
   return {
     html: standaloneHtml(title, content, resolvedMessages.messages, {
+      documentId: result.screen.id,
       locale: resolvedMessages.locale,
       messageSourcePath: resolvedMessages.sourcePath
     }),
@@ -834,7 +839,7 @@ function standaloneHtml(
   title: string,
   content: string,
   messages: RendererMessages,
-  options: { locale?: string; messageSourcePath?: string } = {}
+  options: { locale?: string; messageSourcePath?: string; documentId?: string } = {}
 ): string {
   const messageMetadata = options.messageSourcePath
     ? `\n    <!-- MarkVSpec messages: ${escapeHtml(options.messageSourcePath).replace(/--/gu, "- -")} -->`
@@ -970,12 +975,13 @@ function standaloneHtml(
         .scenario-sample-rows-table th, .scenario-sample-rows-table td { overflow-wrap: anywhere; word-break: break-word; }
         ${printSpecTableChipCss({ spaced: true })}
       }
+      ${documentDesignCss(false, options.documentId)}
     </style>
   </head>
   <body>
     <main>
       ${content}
-    </main>${mermaidRuntime}
+    </main><script>${wireframePrintScript()}</script>${mermaidRuntime}
     <style>
       @media print {
         .wireframe-section .mm-wireframe { border: 1px solid #d1d5db !important; box-shadow: none !important; box-sizing: border-box !important; max-width: 100% !important; min-width: 0 !important; outline: 0 !important; width: 100% !important; }
@@ -986,6 +992,7 @@ function standaloneHtml(
         .wireframe-section .mm-element-table th,
         .wireframe-section .mm-element-table td { box-sizing: border-box !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
       }
+      ${documentDesignCss(false, options.documentId)}
     </style>
   </body>
 </html>`;
@@ -1060,7 +1067,7 @@ function standaloneMermaidRuntime(labels: RendererMessages): string {
       function showSource(item) {
         item.wrapper.classList.add("is-source-visible");
         item.placeholder.style.display = "flex";
-        if (item.wrapper.closest(".state-flow-section")?.nextElementSibling?.id === "state-transition-table") {
+        if (item.wrapper.closest(".state-flow-section")?.nextElementSibling?.id.endsWith("state-transition-table")) {
           item.placeholder.textContent += " " + messages.table;
         }
         item.toggle.textContent = messages.hideSource;

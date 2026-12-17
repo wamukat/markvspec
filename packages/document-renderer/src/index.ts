@@ -23,6 +23,7 @@ export type MarkVSpecDocumentViewport = "mobile" | "tablet" | "desktop" | string
 const desktopViewports = new Set(["desktop", "lg", "large", "wide"]);
 
 export interface RenderStaticDesignDocumentOptions {
+  projectScreenIndex?: number;
   partials?: ReadonlyMap<string, MarkVSpecParseResult>;
   messages?: RendererMessages;
   documentResult?: MarkVSpecParseResult;
@@ -254,7 +255,8 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
   const sections: StaticDocumentSection[] = [
     { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
-    { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) + renderStateComparison(result, views, messages, escapeHtml) },
+    { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
+    { id: "state-comparison", label: messages.stateComparison, html: renderStateComparison(result, views, messages, escapeHtml) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "state-transition-table", label: messages.actionTransitions, html: renderStaticActionTransitionsSection(documentResult, messages) },
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
@@ -273,6 +275,13 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "error-codes", label: messages.errorCodes, html: renderStaticErrorCodesSection(documentResult, messages) },
     { id: "notes", label: messages.notes, html: renderStaticNotesSection(documentResult, messages) },
   ];
+  if (options.projectScreenIndex !== undefined) {
+    for (const section of sections) {
+      const scoped = `screen-${Number(options.projectScreenIndex)}-${section.id}`;
+      section.html = section.html.replace(` id="${section.id}"`, ` id="${scoped}"`);
+      section.id = scoped;
+    }
+  }
   const screenSections = sections.slice(0, 2);
   const detailSections = sections.slice(2);
 
@@ -1419,3 +1428,4 @@ export function renderReferences(result: MarkVSpecParseResult, messages: Rendere
   return rows.length ? '<section class="doc-section"><h2 id="display-references">Display references</h2>' +
     renderTable([messages.target, messages.value, messages.status], rows) + '</section>' : "";
 }
+export { documentDesignCss, wireframePrintScript } from "./document-styles.js";
