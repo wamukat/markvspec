@@ -266,6 +266,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
               row.tabIndex = -1;
               row.focus({ preventScroll: true });
               row.scrollIntoView({ block: "center", inline: "nearest" });
+              updateActiveTableOfContents();
             };
             marker.onkeydown = event => {
               if (event.key === "Enter") {
@@ -981,7 +982,15 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       function findActiveSection() {
         const sections = Array.from(document.querySelectorAll(".document .doc-section, .document .state-viewport-section, .document .state-comparison"))
           .filter((section) => !section.hidden && section.offsetParent !== null);
-        const anchorY = updateStickyOffset() + 16;
+        const offset = updateStickyOffset();
+        // A centered definition can be closer to the next heading than its own.
+        const focused = document.activeElement;
+        if (focused?.matches("tr[tabindex]")) {
+          const view = focused.closest(".state-screen-section");
+          const bounds = focused.getBoundingClientRect();
+          if (view && bounds.bottom > offset && bounds.top < window.innerHeight) return view;
+        }
+        const anchorY = offset + 16;
         return sections.reduce((best, section) => {
           const rect = section.getBoundingClientRect();
           if (rect.bottom < anchorY) {
