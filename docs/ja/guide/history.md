@@ -29,6 +29,8 @@ VS Code の MarkVSpec 拡張で `MarkVSpec: Open Preview` を実行します。[
 1. 冒頭の基本情報には `Version` が `0.3`、`Date` が `2026-05-20`、`Author` が `Docs Team` と表示されます。PDF では最初のページの **Basic Info** にあります。
 2. 目次の前の **History** で、`0.3` の `Changes` に「Clarified how to retry a failed save.」と表示されます。一つ前の `0.2` の行には `DOC-118` と承認者 `QA Lead` が並びます。
 
+![英語版 HTML の履歴表。0.2 の Ticket は DOC-118、Approved By は QA Lead。0.3 の Changes は保存失敗時の再試行についての説明](../../assets/walkthrough/ref-changes.png)
+
 基本情報にはファイルの最後の履歴を使います。一方、[文書一覧](./project-documents.md)の `Last Updated` は空でない日付の最大値です。日付として解釈できない値があると文字列順になり、不正な日付には診断が出ます。
 
 <div id="標準-field"></div>

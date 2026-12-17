@@ -73,6 +73,10 @@
 Added custom History Fields for release review.
 ```
 
+英語の HTML 出力で `0.2` の行を右にたどります。`label: Ticket` が列名に、`- ticket: DOC-118` の値がその列のセルに入ります。
+
+![履歴の Ticket 列に DOC-118 が表示され、その右の Changes 列には変更内容が入る](../../assets/walkthrough/ref-ticket.png)
+
 <div id="entry-metadata"></div>
 
 ### 項目と変更本文の境目

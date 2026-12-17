@@ -83,6 +83,10 @@ entry, and the heading text becomes the entry `Version`.
 Added custom History Fields for release review.
 ```
 
+Follow row `0.2` across the exported HTML. The column heading comes from `label: Ticket` and the cell beneath it from `- ticket: DOC-118`.
+
+![History shows DOC-118 under Ticket and the change description in the next column](../../assets/walkthrough/ref-ticket.png)
+
 ### Entry Metadata
 
 Metadata bullets are read only immediately after the entry heading, before the

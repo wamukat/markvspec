@@ -29,6 +29,8 @@ Run `MarkVSpec: Open Preview` with the VS Code extension. Use the [CLI](../refer
 1. The opening fields show `Version` 0.3, `Date` 2026-05-20 and `Author` Docs Team. In the PDF, look under **Basic Info** on the first page.
 2. In **History** before the contents, read “Clarified how to retry a failed save.” under `Changes` for 0.3. Look for `DOC-118` and approver `QA Lead` on the 0.2 row.
 
+![Exported History table with DOC-118 and QA Lead on row 0.2 and the retry instructions under Changes on row 0.3](../../assets/walkthrough/ref-changes.png)
+
 The opening fields use the last entry in source order. The [document list](./project-documents.md) uses the greatest nonempty date for `Last Updated`. If a date fails to parse, the comparison falls back to string order. Invalid dates produce diagnostics.
 
 ## Standard Fields
