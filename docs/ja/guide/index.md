@@ -10,6 +10,19 @@ MarkVSpec は、画面仕様を Markdown で書き、すぐプレビューで確
 
 旧 Action の診断やツールの版ずれは[互換性と移行](./migration.md)で確認できます。
 
+## 0.8.0 で入力から表示までを追う
+
+たとえば会員登録で「名前欄を表示するか」「確認時に必須か」を決めるときは、項目の区分を一度判定し、両方で使います。[Decisions の設計書](../../../examples/showcase/decisions.html) を開き、`E-Name` と `V-Name` が同じ `field` を参照していることを確認してください。
+
+| 設計で決めること | 書く場所 | 試す作例 |
+| --- | --- | --- |
+| どの値を受け取り、いつまで使うか | [Entry Points と Screen Data](./document-structure.md) | [一覧のページ番号](../../../examples/showcase/listing.html) |
+| どの値を表示するか | [Elements の value・text・label](./elements.md) | [名前欄とラベル](../../../examples/showcase/decisions.html) |
+| どの条件で表示・検証するか | [Business Rules の Inputs と Results](./validation.md) | [判定の共有](../../../examples/showcase/rule-results.html) |
+| いつ取得し、何を送るか | [Events と Actions](./actions.md) | [初回表示](../../../examples/showcase/catalog.html)・[行ごとの送信](../../../examples/showcase/preferences.html) |
+
+[完了画面を CLI で評価](../reference/cli.md)すると、入力の変更で案内が切り替わることを確かめられます。
+
 ## まず覚えること
 
 - 文書全体の置き方: [文書構造](./document-structure.md)。

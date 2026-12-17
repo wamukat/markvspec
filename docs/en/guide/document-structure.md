@@ -3,6 +3,16 @@
 This page shows where readable prose and structured DSL sections belong inside a MarkVSpec document.
 Use these names consistently in tickets, parser behavior, preview behavior, and documentation.
 
+## Where data belongs in 0.8.0
+
+Follow `page` in [Listing](../../../examples/showcase/listing.html). Include only the sections the screen needs.
+
+1. Receive the URL parameter under `### GET route` in `## Entry Points`. This example defaults a missing page to 1. Give the entry-only flag `restoreInput` a type and read it as `${entry.restoreInput}` during initialization.
+2. To keep the page number for later use, set `target: ${model.検索条件.ページ番号}`. Declare `ページ番号: integer` under `fields` in `## Screen Data`. Record its origin and lifetime in `source` and `scope`. A declaration tied to one operation can also live in [Action Data](../../../examples/showcase/screen-data.html).
+3. Keep display choices such as the selected tab in `## View Context`. Put [decisions](./validation.md) in `## Business Rules` and requests or transfers in [Actions](./actions.md).
+
+See [section order and reference scope](../reference/sections.md).
+
 <style>
   .document-structure-visual {
     --mv-line: #d8dee7;

@@ -8,6 +8,19 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 
 See [Compatibility and migration](./migration.md) for legacy action diagnostics and tool version mismatches.
 
+## Trace an input to the screen in 0.8.0
+
+A registration form needs to decide whether to show a name field and whether to require it on confirmation. Compute the policy once. In [Decisions](../../../examples/showcase/decisions.html), find the same `field` result in `E-Name` and `V-Name`.
+
+| Design question | Where to write it | Try it |
+| --- | --- | --- |
+| What arrives and how long is it available? | [Entry Points and Screen Data](./document-structure.md) | [Incoming page number](../../../examples/showcase/listing.html) |
+| Which value appears? | [Element value, text and label](./elements.md) | [Name and caption](../../../examples/showcase/decisions.html) |
+| When is a field visible or required? | [Business Rule Inputs and Results](./validation.md) | [Shared decisions](../../../examples/showcase/rule-results.html) |
+| When do we fetch data and what do we send? | [Events and Actions](./actions.md) | [Initial display](../../../examples/showcase/catalog.html) and [row submission](../../../examples/showcase/preferences.html) |
+
+[Evaluate a receipt with the CLI](../reference/cli.md) to see how the instructions change with the input.
+
 ## Reading Order
 
 1. [Markdown Model](./markdown-model.md): Learn the basic `.vspec.md` structure. Start with metadata, headings, and bullets.

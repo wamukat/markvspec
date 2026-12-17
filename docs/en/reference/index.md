@@ -8,6 +8,12 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 
 To assess whether existing screens need edits, see [Compatibility and migration](../guide/migration.md).
 
+## Data and conditions in 0.8.0
+
+- Choose between `${entry.*}`, `${model.*}`, `${view.*}`, `${input.*}` and `${rule.*}` in [sections and scope](./sections.md).
+- Check availability in [entry parameters, initial display, requests and transfers](./actions.md).
+- Share a [rule result](./rules.md) across [display properties](./elements.md) and [validation guards](./validations.md). Try the [CLI evaluation example](./cli.md).
+
 ## How To Use This Reference
 
 - Check the shape of a source file: [File Format](file-format.md)

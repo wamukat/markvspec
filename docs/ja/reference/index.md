@@ -8,6 +8,12 @@ MarkVSpec の正確な記法を確認するための入口です。
 
 既存の設計書に変更が必要かを判断するには、[互換性と移行](../guide/migration.md)を参照してください。
 
+## 0.8.0 のデータと条件を調べる
+
+- [節と参照の範囲](./sections.md) で `${entry.*}`、`${model.*}`、`${view.*}`、`${input.*}`、`${rule.*}` を選びます。
+- [受信、初回表示、送信と画面間の受け渡し](./actions.md) で値がいつ使えるかを確認します。
+- [判定結果の定義](./rules.md) を [表示値](./elements.md) と [検証条件](./validations.md) で共有し、[CLI の評価例](./cli.md) で確認します。
+
 ## 使い方
 
 - ファイル全体の形を確認する: [File Format](file-format.md)

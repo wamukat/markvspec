@@ -4,6 +4,20 @@
 
 まず、判定場所と対象を分けて考えます。
 
+## 0.8.0 で表示と必須チェックをそろえる
+
+[Decisions](../../../examples/showcase/decisions.html) の `R-Field` は `#### Results` の `field` に、`from: ${model.profile.code}` と `map` で区分を定義します。`E-Name` の `visible when: ${rule.field} != hidden` と `V-Name` の `when: confirm AND ${rule.field} = required` を比較してください。
+
+| code | field | 名前欄 | confirm で必須チェック |
+| --- | --- | --- | --- |
+| `"0"` | required | 表示 | 実行 |
+| `"1"` | optional | 表示 | 省略 |
+| `"2"`、`"3"` | hidden | 非表示 | 省略 |
+
+ここでの `optional` はこの画面が付けた列挙値です。値が未供給なら判定できません。非表示と決めつけず、Preview で理由を確認します。
+
+同じ作例の `R-Restore` は `#### Inputs` に `hasErrors: ${model.profile.errors}` と書き、同じルールの Results で `${input.hasErrors}` と読みます。説明は自然文で残し、評価する条件は式で示します。[判定の仕様](../reference/rules.md)・[検証条件](../reference/validations.md)
+
 ## 6つに分ける
 
 | 種類 | 例 | 書く場所 |

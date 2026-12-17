@@ -13,6 +13,17 @@ CLI は、VS Code 拡張の外でソースファイルを検証したり、レ�
 
 自分の `.vspec.md` や `.vspec.project.md` に対して CLI を使うだけなら、このリポジトリを clone する必要はありません。
 
+## 0.8.0 で完了案内を評価する
+
+Node.js 22 以上を用意し、[作例フォルダー](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) をリポジトリ外の空の作業ディレクトリに `08-contracts` という名前でコピーします。開発用の CLI が選ばれないよう、コピー先の親ディレクトリで実行します。
+
+```sh
+npx @markvspec/cli@0.8.0 validate "08-contracts/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.8.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/receipt-email.json
+```
+
+[Receipt](../../../examples/showcase/receipt.html) の `first` に番号が `null` の完了情報を渡します。`results.notice.value` は `email`、`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。JSON をコピーして `number` キーを削除すると、必須の値が未供給になり `invalid` になります。
+
 ## 書ける構文
 
 <!-- markvspec-coverage:external-input.cli-commands -->

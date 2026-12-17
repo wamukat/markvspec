@@ -2,6 +2,16 @@
 
 Elements describe UI parts by meaning. Prefer type, label, value, variant, tone, and action over visual implementation details.
 
+## Choose display values in 0.8.0
+
+In [Decisions](../../../examples/showcase/decisions.html), `E-Name` uses `label: ${model.profile.caption}` for the caption and `value: ${model.profile.name}` for the input value. `E-Message` uses `text: ${rule.notice}` for its body. To change just the label, trace the supplier of `caption`.
+
+- Use a single reference as the entire value. Omit `source` when the origin is clear. Keep translation and formatting metadata.
+- Preserve external template expressions in `src` until you know their meaning. A `sample` illustrates the display and cannot supply a missing input.
+- Setting `value` does not submit edits. Describe the destination and request parameters in [Actions](./actions.md).
+
+[Display property reference](../reference/elements.md)
+
 ## Concept
 
 An element describes what appears on the screen and what that UI part means to the user. MarkVSpec is not a place for design tokens or CSS. Prefer UI roles such as Heading, Text, Input, Button, Banner, Toast, and Link over colors, font sizes, or class names.

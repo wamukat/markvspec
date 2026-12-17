@@ -4,6 +4,12 @@
 
 Validations は入力値の検証契約と error 表示を扱います。入力欄そのものの metadata は `## Elements`、検証ルールと message は `## Field Validations`、画面や業務の判断条件は [Business Rules](rules.md) に分けます。
 
+## 0.8.0 の検証条件
+
+[Decisions](../../../examples/showcase/decisions.html) の `## Validations` では `target: E-Name` で対象を、`when: confirm AND ${rule.field} = required` で検査する条件を指定します。`check` は検査内容、`message` は失敗時の文言です。`visible when` とは別に条件を記述します。
+
+[入口の入力検査](../../../examples/showcase/listing.html) は `validation: V-Page` から `target: ${entry.page}` を参照する検証へ結びます。[送信するキーの条件](./actions.md) は `send when` に書きます。
+
 ## 境界
 
 | 判定対象 | 書く場所 |

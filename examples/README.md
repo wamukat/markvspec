@@ -12,6 +12,7 @@ Examples are organized by the screen pattern you want to copy. Start with
 - [Decisions](08-contracts/decisions.vspec.md) connects entry parameters to named business decisions.
 - Follow [enrollment](08-contracts/enroll.vspec.md), [review](08-contracts/review.vspec.md) and [receipt](08-contracts/receipt.vspec.md) to trace values between screens.
 - [Listing](08-contracts/listing.vspec.md) shows incoming parameter validation. [Catalog](08-contracts/catalog.vspec.md) separates the initial response from subsequent requests.
+- Evaluate [Receipt](08-contracts/receipt.vspec.md) with [the email snapshot](08-contracts/receipt-email.json) using the [CLI walkthrough](../docs/en/reference/cli.md).
 - [Preferences](08-contracts/preferences.vspec.md) sends selected values conditionally.
 
 ## Form And Validation

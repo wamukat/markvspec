@@ -685,101 +685,106 @@ examples:
     title: Listing
     kind: screen
     stage: content-display
-    summary: Listing contract and preview.
+    summary: Default missing keys, trim strings and check page bounds before and after correction.
     showcase: true
     learningPath: false
     teaches:
-      - Listing
+      - Entry Points
     docs:
       guide:
-        - markdown-model
-      reference:
         - actions
+      reference:
+        - validations
       recipes: []
-    next: []
+    next:
+      - examples/08-contracts/catalog.vspec.md
 
   - path: examples/08-contracts/catalog.vspec.md
     title: Catalog
     kind: screen
     stage: content-display
-    summary: Catalog contract and preview.
+    summary: Check access on page.load and fetch content only after the first allowed response.
     showcase: true
     learningPath: false
     teaches:
-      - Catalog
+      - Initial display
     docs:
       guide:
-        - markdown-model
+        - actions
       reference:
         - actions
       recipes: []
-    next: []
+    next:
+      - examples/08-contracts/preferences.vspec.md
 
   - path: examples/08-contracts/decisions.vspec.md
     title: Decisions
     kind: screen
     stage: content-display
-    summary: Decisions contract and preview.
+    summary: Use one field policy for both visibility and required validation.
     showcase: true
     learningPath: false
     teaches:
-      - Decisions
+      - Business Rules
     docs:
       guide:
-        - markdown-model
+        - validation
       reference:
-        - actions
+        - rules
       recipes: []
-    next: []
+    next:
+      - examples/08-contracts/enroll.vspec.md
 
   - path: examples/08-contracts/enroll.vspec.md
     title: Enroll
     kind: screen
     stage: content-display
-    summary: Enroll contract and preview.
+    summary: Save a registration draft and restore a rejected attempt when returning.
     showcase: true
     learningPath: false
     teaches:
-      - Enroll
+      - Save a draft
     docs:
       guide:
-        - markdown-model
+        - actions
       reference:
         - actions
       recipes: []
-    next: []
+    next:
+      - examples/08-contracts/review.vspec.md
 
   - path: examples/08-contracts/review.vspec.md
     title: Review
     kind: screen
     stage: content-display
-    summary: Review contract and preview.
+    summary: Restore the draft and publish separate outcomes for rejection and success.
     showcase: true
     learningPath: false
     teaches:
-      - Review
+      - Restore and discard
     docs:
       guide:
-        - markdown-model
+        - actions
       reference:
         - actions
       recipes: []
-    next: []
+    next:
+      - examples/08-contracts/receipt.vspec.md
 
   - path: examples/08-contracts/receipt.vspec.md
     title: Receipt
     kind: screen
     stage: content-display
-    summary: Receipt contract and preview.
+    summary: Consume the completion data and select login or email instructions from the supplied fields.
     showcase: true
     learningPath: false
     teaches:
-      - Receipt
+      - Consume once
     docs:
       guide:
-        - markdown-model
+        - elements
       reference:
-        - actions
+        - cli
       recipes: []
     next: []
 
@@ -787,14 +792,14 @@ examples:
     title: Preferences
     kind: screen
     stage: content-display
-    summary: Preferences contract and preview.
+    summary: Send the selected flag only for checked rows while preserving every row ID.
     showcase: true
     learningPath: false
     teaches:
-      - Preferences
+      - Conditional parameters
     docs:
       guide:
-        - markdown-model
+        - actions
       reference:
         - actions
       recipes: []

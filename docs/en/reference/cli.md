@@ -13,6 +13,17 @@ The usual path is still:
 
 You do not need to clone this repository to use the CLI against your own `.vspec.md` or `.vspec.project.md` files.
 
+## Evaluate a receipt in 0.8.0
+
+Use Node.js 22 or later. Copy the [example folder](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) into an empty directory outside the repository as `08-contracts`. Run these commands from its parent directory so npx selects the published CLI.
+
+```sh
+npx @markvspec/cli@0.8.0 validate "08-contracts/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.8.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/receipt-email.json
+```
+
+The `first` case in [Receipt](../../../examples/showcase/receipt.html) receives an explicit `null` number. Expect `email` in `results.notice.value`, `true` in `results.showError.value` and an empty `transfer.handoffs` after consumption. Delete the `number` key in a copy of the JSON and evaluate that copy. The missing required input produces `invalid`.
+
 ## Syntax You Can Write
 
 <!-- markvspec-coverage:external-input.cli-commands -->
