@@ -66,6 +66,24 @@ class Acceptance(unittest.TestCase):
         context.aggregate(last,votes,[first])
         self.assertIn('要確認 初版比動機適用変更',last['flags'])
 
+    def test_mixed_to_exempt(self):
+        votes=[dict(scores=[3,None,3],motivation=['na','問','辞書']) for _ in ROLES]
+        votes[0]=dict(scores=[3,3,3],motivation=['pass','問','導入'])
+        previous=[]
+        for _ in range(2):
+            mixed=dict(flags=[])
+            context.aggregate(mixed,votes,previous)
+            self.assertEqual(context.columns(mixed)[1],'適用割れ')
+            self.assertFalse(any('適用変更' in f for f in mixed['flags']))
+            previous.append(mixed)
+        votes[0]=votes[1]
+        latest=dict(flags=[])
+        context.aggregate(latest,votes,previous)
+        self.assertEqual(context.columns(latest)[1],'該当なし')
+        for baseline in ('初版比','前版比'):
+            for check in ('連続性','動機'):
+                self.assertIn('要確認 '+baseline+check+'適用変更',latest['flags'])
+
     def test_split(self):
         for lang in ('ja','en'):
             d=self.sample(lang,['6c47b64','0c9c0a2'],'guide/document-structure')

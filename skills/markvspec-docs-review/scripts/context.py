@@ -103,6 +103,17 @@ def check_vote(row, kind):
         raise ValueError('invalid motivation evidence')
 
 
+def applicability(score, axis, flags):
+    if score is not None:
+        return '適用'
+    return '適用割れ' if any(f.endswith(axis+'適用割れ') for f in flags) else '該当なし'
+
+
+def motivation_scope(statuses):
+    # A pass and a failure are both applicable. Only na is exempt.
+    return {status!='na' for status in statuses}
+
+
 def aggregate(record, rows, previous):
     scores = []
     alerts = []
@@ -124,7 +135,8 @@ def aggregate(record, rows, previous):
         for label, prior in comparisons:
             old = prior['structure'][i]
             prefix = label+axis
-            if (old is None)!=(scores[-1] is None):
+            current = applicability(scores[-1],axis,alerts)
+            if applicability(old,axis,prior['flags'])!=current:
                 alerts.append(prefix+'適用変更')
             elif old is not None and scores[-1]<old:
                 alerts.append(prefix+'低下')
@@ -134,7 +146,7 @@ def aggregate(record, rows, previous):
     if 'na' in statuses and len(statuses)>1:
         alerts.append('動機適用割れ')
     for label, prior in comparisons:
-        if ('na' in statuses)!=('na' in prior['motivation'].split('/')):
+        if motivation_scope(statuses)!=motivation_scope(prior['motivation'].split('/')):
             alerts.append(label+'動機適用変更')
     record['structure'] = scores
     record['motivation'] = '/'.join(sorted(statuses))
@@ -184,8 +196,8 @@ def apply(data, results, folder=None):
 def columns(record):
     if 'structure' not in record:
         return []
-    values = [str(v) if v is not None else ('適用割れ' if any('連続性適用割れ' in s for s in record['flags']) else '該当なし')
-              for v in record['structure']]
+    values = [str(v) if v is not None else applicability(v,axis,record['flags'])
+              for axis,v in zip(LABELS,record['structure'])]
     return values+[record['motivation']]
 
 
