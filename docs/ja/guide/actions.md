@@ -52,11 +52,9 @@ Error Codes の `ERR-EMAIL-ALREADY-REGISTERED` は、エラー一覧だけでも
 VS Code プレビュー、静的 HTML、PDF のワイヤーフレームで、次のシナリオを比較します。
 メール欄の下に出る文言を確認してください。仕様表には他の結果も掲載されます。
 
-| シナリオ | メール欄のエラー | 参照元 |
-| --- | --- | --- |
-| `idle-validation-error` | メールアドレスの入力が必須 | `A-SubmitRequest.P1.invalid` → `V-SubmitRequest.messages` |
-| `idle-duplicate-email` | メールアドレスが登録済み | `A-HandleSubmitResponse.P1.business-rule-violation` → `R-EmailMustBeUnique.messages` |
-| `idle`、`idle-submit-error`、`idle-submit-response-error` | どちらも表示しない | 入力欄へのメッセージ指定なし |
+- **入力漏れ**（`idle-validation-error`）では、`A-SubmitRequest.P1.invalid` が `V-SubmitRequest.messages` を参照します。
+- **登録済み**（`idle-duplicate-email`）では、`A-HandleSubmitResponse.P1.business-rule-violation` が `R-EmailMustBeUnique.messages` を参照します。
+- `idle`、`idle-submit-error`、`idle-submit-response-error` では、メール欄にどちらのメッセージも表示しません。
 
 Action Details の `A-HandleSubmitResponse` → `409 duplicate email` で
 `E-EmailInput.error` と `R-EmailMustBeUnique.messages` を確認し、

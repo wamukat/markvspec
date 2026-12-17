@@ -55,11 +55,9 @@ Update the row when either changes.
 Compare the wireframes in VS Code preview, static HTML and PDF. Check the
 message under the email field. The specification tables also list other outcomes.
 
-| Scenario | Email field error | Source |
-| --- | --- | --- |
-| `idle-validation-error` | Email is required | `A-SubmitRequest.P1.invalid` → `V-SubmitRequest.messages` |
-| `idle-duplicate-email` | Email is already registered | `A-HandleSubmitResponse.P1.business-rule-violation` → `R-EmailMustBeUnique.messages` |
-| `idle`, `idle-submit-error`, `idle-submit-response-error` | Neither message | No field message specified |
+- **Missing email** (`idle-validation-error`). `A-SubmitRequest.P1.invalid` reads `V-SubmitRequest.messages`.
+- **Already registered** (`idle-duplicate-email`). `A-HandleSubmitResponse.P1.business-rule-violation` reads `R-EmailMustBeUnique.messages`.
+- The email field shows neither message in `idle`, `idle-submit-error` or `idle-submit-response-error`.
 
 In Action Details, find `409 duplicate email` under
 `A-HandleSubmitResponse`. Match `E-EmailInput.error` and the rule in
