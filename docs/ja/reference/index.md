@@ -12,6 +12,7 @@
 - **画面と操作**　[Elements](elements.md) で表示値や入力欄の属性、[Actions](actions.md) で送信・応答・遷移を確認します。
 - **配置を決める**　[Layout](layout.md) で並べ方、グループ、親の表示条件を調べます。
 - **状態と表示例**　[States](sections.md#states) で初期状態を、[View Context](sections.md#view-context) で表示専用の値を定義します。[見本の値](sections.md#view-context-samples)を [Preview Scenarios](sections.md#preview-scenarios) で使えます。
+- **画面を開いたときの値**　[Entry Points](actions.md#entry-points) で受け取り方を、[Screen Data](actions.md#screen-data) で後から使う値の宣言を調べます。
 - **条件と記録**　[Validations](validations.md) は入力条件、[Business Rules](rules.md) は業務上の判断、[History](history.md) は設計書の変更履歴を扱います。
 - **実行と設定**　[CLI](cli.md) でコマンドを探し、[外部入力と設定](configuration.md)で設定の優先順位、[制限事項](limitations.md)で評価されない条件を確認します。
 

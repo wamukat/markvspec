@@ -10,6 +10,8 @@
 
 `display.message` で検証結果の文言を使う場合は `V-*.messages` を参照します。`display.element` を使う場合は、指定した要素の文言が表示されます。
 
+URL の値を検査する順序と保存の条件は[受信検証](actions.md#receiving-parameters)を参照してください。
+
 ## 境界
 
 | 判定対象 | 書く場所 |

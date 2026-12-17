@@ -10,6 +10,8 @@ Specify the input check separately from where its feedback appears. A `V-*` ID n
 
 Use `display.message` with `V-*.messages` for the validation’s wording. With `display.element`, the referenced element supplies the wording.
 
+For the order of checks on URL parameters and when values are stored, see [receiving parameters](actions.md#receiving-parameters).
+
 ## Boundary
 
 | If the check is about... | Put it in |
