@@ -8,7 +8,7 @@ A reviewer needs to see what changed on a screen and what stayed the same. MarkV
 
 ## Review a button change
 
-Suppose you rename `E-ContinueButton` in [Hello Screen](../../../examples/editor/hello-screen.html). Git shows the edit in two lines.
+Suppose you change the label of `E-ContinueButton` in [Hello Screen](../../../examples/editor/hello-screen.html). Git shows the edit in two lines.
 
 ```diff
 -- label: Continue

@@ -12,7 +12,8 @@ Choose a screen in the [example catalog](../../../examples/) to see the source b
 | Form and validation | [Login](../../../examples/showcase/login-basic.html) | You need required fields, submit, response cases, and error messages. |
 | Loading / empty / error | [Async Fetching](../../../examples/showcase/async-loading.html) | You need request states, empty results, and error display. |
 | Partial update | [Profile Home](../../../examples/showcase/profile-page-with-template.html) | An action result updates a target region of the screen. |
-| Navigation and overlays | [Action Menu](../../../examples/showcase/action-menu.html) | You need tabs, menus, dialogs, popovers, or toasts. |
+| Menus | [Action Menu](../../../examples/showcase/action-menu.html) | Choose an action from a menu. |
+| Tabs and notifications | [Tabs](../../../examples/showcase/tabs-settings.html) / [Toast](../../../examples/showcase/toast-feedback.html) | Compare tab changes and feedback after an action. |
 | Reuse and templates | [Account Shell](../../../examples/showcase/template-shell.html) | Multiple screens share a shell or slot. |
 | Project preview / document list | [Project Documents](../../../examples/project/account-project.html) | You need a `.vspec.project.md` source for project preview or `export document-list`. |
 
