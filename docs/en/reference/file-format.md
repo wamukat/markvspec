@@ -228,7 +228,7 @@ route: /hello
 - text: Hello MarkVSpec
 ```
 
-![Hello Screen file format example and rendered preview](../../assets/vscode-previews/hello-screen-vscode-preview.png)
+See [Preview](../start/preview.md) to compare a file with its rendered output.
 
 ## Notes
 

@@ -225,7 +225,7 @@ route: /hello
 - text: Hello MarkVSpec
 ```
 
-![Hello Screen のファイル形式例と描画プレビュー](../../assets/vscode-previews/hello-screen-vscode-preview.png)
+ファイルを開いて表示結果と見比べる手順は[プレビュー](../start/preview.md)にあります。
 
 ## 注意点
 

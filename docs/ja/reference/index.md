@@ -88,7 +88,7 @@ route: /hello
 - state: idle
 ```
 
-![Hello Screen の source と描画 preview](../../assets/vscode-previews/hello-screen-vscode-preview.png)
+実際に書き換えて試すには、[最初の画面](../start/first-screen.md)を開いてください。
 
 以下の public example link は showcase page を開きます。JavaScript が有効な場合、showcase は
 公開済み source から browser-generated design document を描画します。runtime failure 時は

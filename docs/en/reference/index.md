@@ -88,7 +88,7 @@ route: /hello
 - state: idle
 ```
 
-![Hello Screen source and rendered preview](../../assets/vscode-previews/hello-screen-vscode-preview.png)
+To try an edit, follow [First Screen](../start/first-screen.md).
 
 The public example links below open showcase pages. Showcase uses dynamic
 browser rendering as the primary preview when JavaScript is available: the

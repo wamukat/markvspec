@@ -63,7 +63,7 @@ MarkVSpec では、実装詳細ではなく意味を持つ DSL を書きます�
 - action: A-Submit
 ```
 
-![Source Kind Metadata の意味的な DSL プレビュー](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
+主な操作を示すには `variant: primary` を使います。指定できる値は[要素](./elements.md)を参照してください。
 
 ## 注意点
 
