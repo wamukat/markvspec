@@ -104,6 +104,8 @@
 [Login Basic](../../../examples/showcase/login-basic.html) と
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) を参照してください。
 
+`fields` に入力欄以外を含めると警告が出ます。未定義の要素や `submit` の未定義の操作はエラーです。指定した全項目が存在しても、子孫を含めて全項目をまとめるレイアウトが見つからない場合は警告が出ます。プレビューではグループを詳細にだけ表示します。[複合検証の対象](validations.md#targets)も確認してください。
+
 ## Events
 
 初回表示などをきっかけに呼び出す操作を `## Events` に書きます。操作の内容は `## Actions` に定義します。
@@ -270,6 +272,8 @@ parameter や hash fragment に使う Route Preview Data です。
 [Single Field Validation](../../../examples/showcase/single-field-validation.html) と
 [Login Basic](../../../examples/showcase/login-basic.html) を参照してください。
 
+[検証対象と診断](validations.md#targets)で、グループを参照する場合と入口の値を検証する場合を比較できます。
+
 ## Slots
 
 template 側で slot を宣言する場合は `## Slots`、page / partial 側で slot content を
@@ -312,6 +316,8 @@ viewport ごとの slot content は `## Slot: name: viewport` と書きます。
 ```
 
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) を参照してください。
+
+[Error Codes の必須属性と表示方法](rules.md#error-codes)で、操作側に別途書く内容を確認してください。
 
 ## History
 

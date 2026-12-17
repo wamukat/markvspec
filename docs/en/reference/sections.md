@@ -104,6 +104,8 @@ Use it for login, search, profile, and settings forms. See
 [Login Basic](../../../examples/showcase/login-basic.html) and
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
 
+A non-input in `fields` raises a warning. A missing element or an undefined `submit` action is an error. If all listed fields exist but no layout contains them all, including descendants, the validator warns and the preview shows the group only in details. See [cross-field targets](validations.md#targets).
+
 ## Events
 
 Use `## Events` to trigger an action on a lifecycle event such as page load. Define the action in `## Actions`.
@@ -272,6 +274,8 @@ the check depends on multiple inputs or a form group.
 See [Single Field Validation](../../../examples/showcase/single-field-validation.html)
 and [Login Basic](../../../examples/showcase/login-basic.html).
 
+Compare [validation targets and diagnostics](validations.md#targets) for groups and incoming parameters.
+
 ## Slots
 
 Use `## Slots` in a template to declare the slot. Use `## Slot: name` in a page
@@ -315,6 +319,8 @@ display style.
 ```
 
 See [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
+
+See [required error code properties and display modes](rules.md#error-codes) for what to repeat in the action.
 
 ## History
 
