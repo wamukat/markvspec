@@ -39,7 +39,7 @@ Declare a rule with the `### R-* Name` form.
 
 ### Common Properties
 
-In static HTML, look in the Business Rules text for `appliesTo`, `priority`, `when` and `effect`. These document intent. They neither schedule operations by priority nor disable inputs. In the preview, Rule Text favors `description` when present, and the Message column shows the effective wording.
+In static HTML, look in the Business Rules text for `appliesTo`, `priority`, `when` and `effect`. The [PDF Properties table](../start/export.md) also lists these four keys. They document intent. They neither schedule operations by priority nor disable inputs. In the preview, Rule Text favors `description` when present, and the Message column shows the effective wording.
 
 <!-- markvspec-generated:reference-rules:start -->
 This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
