@@ -1,4 +1,5 @@
 import {
+  previewElementStatus, previewLayoutStatus, ruleVisibility, scenarioRouteValues,
   isPreviewEvaluableCondition, layoutConditionValues, propertyString, stateScreenLayoutsForModel,
   type MarkVSpecParseResult as Spec, type RendererMessages, type StateScreenReadModel as View
 } from "@markvspec/core/browser";
@@ -17,7 +18,7 @@ function layoutConditions(layout: Layout): string[] {
   return [...layoutConditionValues(layout, "visible when"), ...layoutConditionValues(layout, "hidden when")];
 }
 
-function comparisonCell(layout: Layout, model: View, elements: Map<string, Spec["elements"][number]>,
+function comparisonCell(result: Spec, layout: Layout, model: View, elements: Map<string, Spec["elements"][number]>,
   layouts: Map<string, Layout>, messages: RendererMessages): string {
   const ids = model.renderedIds;
   const unknown = (conditions: string[]) => conditions.some(c =>
@@ -26,14 +27,20 @@ function comparisonCell(layout: Layout, model: View, elements: Map<string, Spec[
   if (unknown(layoutConditions(layout))) parts.push(messages.conditionNotEvaluated);
   if (!ids.layoutIds.has(layout.id)) return parts.join(" ") || "—";
 
-  const availability = (conditions: string[]) => {
-    if (!conditions.length) return "";
-    if (conditions.some(c => c === model.stateName || c === `state is ${model.stateName}`)) return messages.conditionDisabledShort;
-    if (conditions.every(c => model.stateNames.has(c.replace(/^state is /, "")))) return messages.conditionEnabledShort;
-    return conditions.join(" / ") + " " + messages.conditionNotEvaluated;
+  const options = {
+    modelValues: model.modelValues, viewValues: model.viewValues, routeValues: scenarioRouteValues(model.scenarioRoute),
+    ruleVisibility: ruleVisibility(result, model.stateName)
   };
-  const disabled = availability(layoutConditionValues(layout, "disabled when"));
-  if (disabled) parts.push(disabled);
+  const status = previewLayoutStatus(layout, model.stateName, model.stateNames, options);
+  const availability = [...layoutConditionValues(layout, "disabled when"), ...layoutConditionValues(layout, "enabled when")];
+  if (availability.length) parts.push(unknown(availability) ? messages.conditionNotEvaluated :
+    status.disabled ? messages.conditionDisabledShort : messages.conditionEnabledShort);
+  if (status.selected) parts.push("selected");
+  if (status.active) parts.push("active");
+  if (layout.partial?.id) {
+    const mapped = layout.partial.states[model.stateName ?? ""];
+    parts.push([layout.partial.id, mapped].filter(Boolean).join(" → "));
+  }
   for (const item of layout.items) {
     const id = item.type === "field" ? item.elementId : item.type === "contains" ? item.targetId : undefined;
     const element = id && elements.get(id);
@@ -43,8 +50,13 @@ function comparisonCell(layout: Layout, model: View, elements: Map<string, Spec[
         const group = layouts.get(parent.id);
         return group && unknown(layoutConditions(group));
       }));
-    const uncertain = conditionalParent || unknown([...element.visibleWhen, ...element.hiddenWhen]);
-    parts.push([propertyString(element, "marker"), element.id, availability(element.disabledWhen),
+    const uncertain = conditionalParent || unknown([...element.visibleWhen, ...element.hiddenWhen, ...element.disabledWhen,
+      ...element.openWhen, ...element.tabs.flatMap(item => item.activeWhen), ...element.accordionItems.flatMap(item => item.openWhen),
+      ...element.actionMenuItems.flatMap(item => item.disabledWhen)]);
+    const control = previewElementStatus(element, model.stateName, model.stateNames, options);
+    parts.push([propertyString(element, "marker"), element.id, control.disabled ? messages.conditionDisabledShort : "",
+      control.open ? messages.comparisonOpen : "", control.tab, control.accordion,
+      ...control.disabledItems.map(label => label + " " + messages.conditionDisabledShort),
       uncertain ? messages.conditionNotEvaluated : ""].filter(Boolean).join(" "));
   }
   return parts.join(" · ") || "—";
@@ -60,7 +72,7 @@ export function renderStateComparison(result: Spec, views: Viewport[], messages:
       stateScreenLayoutsForModel(result, model).map(layout => [layout.id, layout] as const)));
     const columns = [...layouts.values()].map(layout => ({
       heading: [propertyString(layout, "marker"), layout.name, layout.id].filter(Boolean).join(" · "),
-      cells: states.map(model => comparisonCell(layout, model, elements, layouts, messages))
+      cells: states.map(model => comparisonCell(result, layout, model, elements, layouts, messages))
     })).filter(column => new Set(column.cells).size > 1);
     const tables: string[] = [];
     // Repeat the state axis for each printable group. Keep a state index even with no changing placements.

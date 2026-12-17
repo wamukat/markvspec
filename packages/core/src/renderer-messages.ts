@@ -204,6 +204,7 @@ export type MessageKey =
   | "stateChanges"
   | "stateComparison"
   | "comparisonGuide"
+  | "comparisonOpen"
   | "stateFlow"
   | "stateTransitionAxisDescription"
   | "stateTransitionTableReference"
@@ -450,6 +451,7 @@ const en: Record<MessageKey, string> = {
   state: "State",
   stateChanges: "State Changes",
   stateComparison: "State comparison",
+  comparisonOpen: "open",
   comparisonGuide: "Changing placements in the default preview. — No listed elements. ↳ Scenario. See each view for display updates.",
   stateFlow: "State Flow",
   stateTransitionAxisDescription: "Rows are From states; columns are To states.",
@@ -698,6 +700,7 @@ const ja: Record<MessageKey, string> = {
   state: "状態",
   stateChanges: "状態変更",
   stateComparison: "状態比較",
+  comparisonOpen: "展開",
   comparisonGuide: "既定のプレビューで配置が変わる領域を示します。— は対象要素なし、↳ はシナリオです。display による更新は各ビューで確認できます。",
   stateFlow: "状態遷移図",
   stateTransitionAxisDescription: "行は From 状態、列は To 状態です。",

@@ -1577,3 +1577,16 @@ test("flowchart marks only proven failure paths and names the initial state", ()
     assert.ok(html.includes("S0 --&gt;|&quot;A1 / sent&quot;| S0"));
   }
 });
+
+test("comparison retains menu item conditions, enabled layouts and mapped partial states", () => {
+  const menu = readFileSync(resolve("../../examples/04-real-world-screens/action-menu.vspec.md"), "utf8");
+  const index = (source: string) => renderStaticDesignDocumentHtml(parseMarkVSpec(source))
+    .split('class="state-comparison"')[1].split("</table>")[0];
+  assert.match(index(menu), /E-RowActions open Disable disabled/);
+  assert.match(index(menu.replace("- stack", "- stack\n- enabled when: menu-open")), /disabled .*E-RowActions.*enabled .*E-RowActions/);
+  const profile = readFileSync(resolve("../../examples/05-reuse/profile-page-with-template.vspec.md"), "utf8");
+  const shell = readFileSync(resolve("../../examples/05-reuse/template-shell.vspec.md"), "utf8");
+  const page = composeMarkVSpecTemplate(parseMarkVSpec(shell), parseMarkVSpec(profile));
+  assert.match(renderStaticDesignDocumentHtml(page).split("</table>").find(table => table.includes("state-comparison")) ?? "",
+    /L-ProfileSummaryHost.*PRT-PROFILE-SUMMARY → loaded/);
+});

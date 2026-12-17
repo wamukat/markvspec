@@ -1203,3 +1203,11 @@ function escapeHtml(value: string): string {
 function sanitizeClassToken(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "custom";
 }
+
+export function previewLayoutStatus(layout: MarkVSpecLayoutGroup, state: string | undefined, states: Set<string>, options: MarkVSpecRenderOptions) {
+  return {
+    disabled: isLayoutDisabled(layout, state, states, options),
+    selected: isLayoutSelected(layout, state, states, options),
+    active: isLayoutActive(layout, state, states, options)
+  };
+}

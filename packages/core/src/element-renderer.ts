@@ -858,3 +858,18 @@ function decodedHtmlUrl(value: string): string {
 function sanitizeClassToken(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "custom";
 }
+
+// Keep the comparison index aligned with the wireframe, including item-level conditions.
+export function previewElementStatus(element: MarkVSpecElement, state: string | undefined, states: Set<string>, options: MarkVSpecRenderOptions) {
+  options = documentModelOptions(element, options);
+  const open = element.type === "Disclosure" ? isDisclosureOpen(element, state, states, options)
+    : element.type === "ActionMenu" && isActionMenuOpen(element, state, states, options);
+  return {
+    disabled: isElementDisabled(element, state, states, options),
+    open,
+    disabledItems: open ? element.actionMenuItems.filter(item =>
+      item.disabledWhen.some(condition => isActiveCondition(condition, state, states, options))).map(item => item.label) : [],
+    tab: resolveActiveTabItem(element.tabs, stringProperty(element, "active"), state, states, options)?.label,
+    accordion: resolveOpenAccordionItem(element.accordionItems, stringProperty(element, "open"), state, states, options)?.label
+  };
+}

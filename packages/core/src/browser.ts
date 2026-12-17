@@ -79,3 +79,6 @@ export function renderMarkVSpecHtmlWithInvalidation(
     fragments: invalidation.requiresFullRender ? [] : renderMarkVSpecHtmlFragments(result, invalidation.wireframeRenderKeys, options)
   };
 }
+export { previewLayoutStatus } from "./renderer.js";
+export { previewElementStatus } from "./element-renderer.js";
+export { ruleVisibility } from "./preview-condition.js";
