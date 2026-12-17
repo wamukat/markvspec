@@ -325,7 +325,9 @@ element and any valid states.
 - navigate: SCR-SETTINGS
 ```
 
-![Form Submit Flow actions preview](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
+**Find a branch.** In the action details for [Form Submit Flow](../../../examples/showcase/form-submit-flow.html), find `P1 Check validation` under `A-SubmitRequest`. The `invalid` branch corresponds to `- case: invalid`. It displays `V-SubmitRequest.messages` at `E-EmailInput.error` and stops. The `valid` branch continues.
+
+![P1 shows stop process for invalid and continue process for valid](../../assets/walkthrough/ref-invalid.png)
 
 <div id="declaring-screen-data"></div>
 

@@ -138,7 +138,9 @@ error message は `## Field Validations` の各 constraint に `message` とし�
     - message: Age must be between 13 and 120.
 ```
 
-![Single Field Validation の validation preview](../../assets/vscode-previews/single-field-validation-vscode-preview.png)
+英語の [Single Field Validation](../../../examples/showcase/single-field-validation.html) は、上の `V-AgeRange` に目印 `V3` と条件 `when: E-AgeInput.value is present` を加えた例です。表の `V3` 行で `Rules` の範囲と条件、`Properties` の対象とメッセージを照合してください。
+
+![V3 は E-AgeInput に値があるとき範囲を検査し、13～120 のメッセージを使う](../../assets/walkthrough/ref-field.png)
 
 <div id="080-の検証条件"></div>
 

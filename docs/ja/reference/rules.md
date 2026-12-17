@@ -80,7 +80,13 @@ Rule は `### R-* Name` の形で宣言します。
 - message: No matching results.
 ```
 
-![History And Errors の business rules preview](../../assets/vscode-previews/history-and-errors-vscode-preview.png)
+**業務ルールからエラーコードをたどる。** 英語の [History And Errors](../../../examples/showcase/history-and-errors.html) で `### R1:R-ACCOUNT-REQUIRED` の定義を探します。業務ルール表の `R1` は表示名と通知先メールアドレスを必須とします。
+
+![業務ルール表の R1 は保存前の必須項目、R2 は保存失敗時の扱いを示す](../../assets/walkthrough/ref-business.png)
+
+次に **Error Codes** の `ER1`（`ERR-ACCOUNT-REQUIRED`）を見ます。`business rule` が参照するのは ID の `R-ACCOUNT-REQUIRED` です。
+
+![ER1 は R-ACCOUNT-REQUIRED を参照し、表示先は E-ValidationMessage](../../assets/walkthrough/ref-errors.png)
 
 ## 名前付き判定結果
 

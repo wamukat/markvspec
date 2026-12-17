@@ -138,7 +138,9 @@ Write error messages as `message` rows under each `## Field Validations` constra
     - message: Age must be between 13 and 120.
 ```
 
-![Single Field Validation preview](../../assets/vscode-previews/single-field-validation-vscode-preview.png)
+[Single Field Validation](../../../examples/showcase/single-field-validation.html) adds marker `V3` and `when: E-AgeInput.value is present` to the `V-AgeRange` example above. Find `V3` in the table. Check the range constraint and condition under `Rules`, then the target and message under `Properties`.
+
+![V3 checks the range when E-AgeInput has a value and reports the 13 to 120 limit](../../assets/walkthrough/ref-field.png)
 
 <div id="validation-guards-in-080"></div>
 

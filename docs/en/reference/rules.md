@@ -80,7 +80,13 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 - message: No matching results.
 ```
 
-![History And Errors business rules preview](../../assets/vscode-previews/history-and-errors-vscode-preview.png)
+**Trace a rule to an error code.** In [History And Errors](../../../examples/showcase/history-and-errors.html), find the heading beginning with `### R1:R-ACCOUNT-REQUIRED`. Row `R1` in Business Rules requires both the display name and the notification email.
+
+![Business Rules lists required fields under R1 and save failure handling under R2](../../assets/walkthrough/ref-business.png)
+
+Next, find `ER1` (`ERR-ACCOUNT-REQUIRED`) in **Error Codes**. Its `business rule` property refers to the ID `R-ACCOUNT-REQUIRED`.
+
+![ER1 refers to R-ACCOUNT-REQUIRED and targets E-ValidationMessage](../../assets/walkthrough/ref-errors.png)
 
 ## Named decisions
 

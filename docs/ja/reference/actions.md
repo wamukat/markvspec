@@ -311,7 +311,9 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 - navigate: SCR-SETTINGS
 ```
 
-![Form Submit Flow の actions preview](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
+**分岐を探す。** 英語の [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の処理詳細で `A-SubmitRequest` の `P1 Check validation` を探します。`- case: invalid` に対応する `invalid` には、`E-EmailInput.error` に `V-SubmitRequest.messages` を表示して処理を止める指定があります。`valid` では次の処理に進みます。
+
+![P1 の invalid は stop process、valid は continue process](../../assets/walkthrough/ref-invalid.png)
 
 <div id="画面データの宣言"></div>
 
