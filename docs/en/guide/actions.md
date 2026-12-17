@@ -45,7 +45,7 @@ Keep steps in sequence when one needs the previous result. To fetch a profile an
 
 ## Where to write navigation and errors
 
-Switch to the registration example, [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
+Login displayed a `401` in the message area. For a `409` during registration, show the duplicate email error under the field to correct. Compare [receipt and outcomes](../reference/actions.md#receive-and-result) in [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
 Process P1 of `A-HandleSubmitResponse` handles registration. These two cases
 record what happens and use IDs to point to the rule and message.
 

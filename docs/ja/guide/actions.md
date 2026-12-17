@@ -43,7 +43,7 @@
 
 ## 遷移とエラーをどこに書くか
 
-ここからは別の作例です。[フォーム送信例](../../../examples/showcase/form-submit-flow.html) の
+ログインの `401` はメッセージ領域に表示しました。登録済みのメールアドレスを示す `409` なら、修正する欄の下に表示します。[受信と結果の書き分け](../reference/actions.md#receive-and-result)を確認し、[フォーム送信例](../../../examples/showcase/form-submit-flow.html) の
 `A-HandleSubmitResponse` の P1 から、登録成功とメールアドレス重複の分岐を抜粋します。
 分岐ごとに結果を書き、判定の理由と表示文言は ID で参照します。
 

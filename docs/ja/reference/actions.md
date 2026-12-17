@@ -6,7 +6,7 @@
 
 - **何をきっかけに動くか**　[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
 - **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
-- **結果をどこに反映するか**　[部分更新](#partial-update)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
+- **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[部分更新](#partial-update)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 
 ## 書ける構文
 
@@ -181,6 +181,50 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
     - userId: ${route.userId}
 ```
 
+#### 条件付き送信
+
+[選択例](../../../examples/showcase/preferences.html) の `request.params` では項目の直下に一つだけ条件を置けます。
+
+```markdown
+- interestList[].interestFlg: "1"
+  - send when: E-InterestCheckbox.checked
+- usageStatus: ${model.検索条件.利用状態}
+  - send when: ${model.検索条件.利用状態} != null
+```
+
+`evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスの nullable 引数、下位通信の省略は個別の契約です。
+
+`send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
+
+#### 多段の繰り返しキー
+
+[質問と選択肢の例](../../../examples/showcase/question-options.html) のように、`request.params` では `名前[].` を何段でも重ね、末尾に項目名を書けます。例えば `questions[].id` は質問ごと、`questions[].options[].id` はその質問の選択肢ごとの ID です。同じ工程でキーを重複させたり、同じ配列に `[]` と `[0]` などの明示添字を混在させたりするとエラーになります。
+
+`validate` は値と `send when` が参照する部品の `src` を親から順に照合します。`questions[].options[].selected` の条件に使う Checkbox は、例えば `${data.questions[].options[].selected}` を参照します。`questions[].choices[]` の部品は別の行に属します。
+
+`evaluate` の `rows` で添字を展開できるのは一段までです。実行対象の多段キーは定数でも元の形で残り、理由付きの `blocked` となります。要求の `ready` は `false` です。外側の行だけを渡しても部分的には展開しません。工程自体をスキップした場合は `skipped` です。
+
+### Receive and result
+
+[Login の送信と応答](../guide/actions.md)では、入力検証と HTTP 応答で受信元が変わります。
+
+| 置き場所 | Login での意味 |
+| --- | --- |
+| P1 の `receive` 配下の `validation: V-LoginForm.result` | 入力検証の判定。`invalid` なら送信を止める |
+| P2 直下の `result:` | 工程が生む結果の説明。子の `- login submission request` は要求を表す |
+| 応答処理の `receive` 配下の `response: A-SubmitLogin.P2.response` | 送信した操作と工程の参照。操作が未定義、または `P9` など存在しない工程を指定するとエラー |
+| 同じ工程の `case` 配下の `response: 401 invalid credentials` | 受け取った応答の分類 |
+
+検証の判定を読むときは `.result` を付けます。工程直下に `validation: V-LoginForm` と書くと警告、`validation: V-Missing.result` のように未定義の ID を書くとエラーです。下のように `receive` の下に書くと、現行の検証器はこの2つを診断しません。[検証の定義](./validations.md)と ID を照合してください。
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Check validation
+- receive:
+  - validation: V-LoginForm.result
+```
+
+登録時の `409` では `case: business-rule-violation` の下に [`business rule`](./rules.md#action-result-cases) と [`error code`](./rules.md#error-codes) を書きます。`business rule` を `receive` や `result` に入れると警告が出ます。
+
 ### Partial Update
 
 targeted display update は、結果 case の `display` で意味を書きます。これは
@@ -189,11 +233,14 @@ implementation-neutral な契約です。raw framework attributes ではなく�
 
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Apply profile response
+- receive:
+  - response: A-RefreshProfile.P1.response
 - case: success
-    - response: 200 profile partial
-    - display:
-      - target: L-ProfileSummaryHost
-      - partial: PRT-PROFILE-SUMMARY
+  - response: 200 profile partial
+  - state: idle
+  - display:
+    - target: L-ProfileSummaryHost
+    - partial: PRT-PROFILE-SUMMARY
 ```
 
 `display` の field は次のように使い分けます。
@@ -322,28 +369,6 @@ server だけ、または表示後の request だけなら境界を省略しま�
 
 `validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次の snapshot の `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
 
-### 条件付き送信
-
-[選択例](../../../examples/showcase/preferences.html) の `request.params` では項目の直下に一つだけ条件を置けます。
-
-```markdown
-- interestList[].interestFlg: "1"
-  - send when: E-InterestCheckbox.checked
-- usageStatus: ${model.検索条件.利用状態}
-  - send when: ${model.検索条件.利用状態} != null
-```
-
-`evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスの nullable 引数、下位通信の省略は個別の契約です。
-
-`send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
-
-### 多段の繰り返しキー
-
-[質問と選択肢の例](../../../examples/showcase/question-options.html) のように、`request.params` では `名前[].` を何段でも重ね、末尾に項目名を書けます。例えば `questions[].id` は質問ごと、`questions[].options[].id` はその質問の選択肢ごとの ID です。同じ工程でキーを重複させたり、同じ配列に `[]` と `[0]` などの明示添字を混在させたりするとエラーになります。
-
-`validate` は値と `send when` が参照する部品の `src` を親から順に照合します。`questions[].options[].selected` の条件に使う Checkbox は、例えば `${data.questions[].options[].selected}` を参照します。`questions[].choices[]` の部品は別の行に属します。
-
-`evaluate` の `rows` で添字を展開できるのは一段までです。実行対象の多段キーは定数でも元の形で残り、理由付きの `blocked` となります。要求の `ready` は `false` です。外側の行だけを渡しても部分的には展開しません。工程自体をスキップした場合は `skipped` です。
 ## 注意点
 
 - action の ID は `A-*` を使います。

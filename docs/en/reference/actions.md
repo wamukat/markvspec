@@ -6,7 +6,7 @@ A button’s `action` or a trigger in [`## Events`](./sections.md#events) calls 
 
 - **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [Entry Points](#entry-points) from [later requests](#initial-response-boundary).
 - **Request data.** Check [HTTP requests](#http-request), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
-- **Results.** Choose a [partial update](#partial-update), [Screen Data](#screen-data) or a [handoff](#case-specific-handoff).
+- **Results.** Check [receipt and outcomes](#receive-and-result). Choose a [partial update](#partial-update), [Screen Data](#screen-data) or a [handoff](#case-specific-handoff).
 
 ## Syntax You Can Write
 
@@ -188,6 +188,50 @@ For `${route.userId}` to resolve, declare `route: /users/:userId` in the screen�
     - userId: ${route.userId}
 ```
 
+#### Conditional sending
+
+In [Preferences](../../../examples/showcase/preferences.html), nest one guard directly below a `request.params` item.
+
+```markdown
+- interestList[].interestFlg: "1"
+  - send when: E-InterestCheckbox.checked
+- usageStatus: ${model.検索条件.利用状態}
+  - send when: ${model.検索条件.利用状態} != null
+```
+
+Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic. Supply obligations, entry defaults, browser URL updates, nullable service arguments and downstream omission have independent contracts.
+
+Compound guards such as `send when: E-InterestCheckbox.checked AND true` validate every control and row binding, but read only the same-row values needed after short-circuiting.
+
+#### Nested request keys
+
+In `request.params`, repeat `name[].` at any depth before the final field name. In [Question options](../../../examples/showcase/question-options.html), `questions[].id` identifies each question and `questions[].options[].id` identifies each option within that question. Within a step, use unique keys and avoid mixing `[]` with explicit indexes such as `[0]` on the same collection.
+
+`validate` checks the entire collection path in the `src` of controls used in values and `send when` conditions. For example, a Checkbox guarding `questions[].options[].selected` can use `${data.questions[].options[].selected}`. A control under `questions[].choices[]` belongs to a different row.
+
+`evaluate` expands only one level of indexes from `rows`. For an active step, nested keys retain their original names and report `blocked` with a reason, even for constant values. The request has `ready: false`. Supplying only the outer rows never results in partial expansion. Skipping the step still yields `skipped`.
+
+### Receive and result
+
+In the [Login walkthrough](../guide/actions.md), input validation and the HTTP response have different sources.
+
+| Location | Meaning in Login |
+| --- | --- |
+| `validation: V-LoginForm.result` under `receive` in P1 | Read the input check. Stop before sending if `invalid`. |
+| `result:` directly in P2 | Describe the step’s output. Its child `- login submission request` names the request. |
+| `response: A-SubmitLogin.P2.response` under `receive` in the handler | Identify the sending action and step. A missing action or a nonexistent marker such as `P9` is an error. |
+| `response: 401 invalid credentials` under a `case` in that step | Classify the response received. |
+
+Use `.result` to read a validation outcome. Directly under a step, `validation: V-LoginForm` triggers a warning and an undefined ID such as `validation: V-Missing.result` is an error. Under `receive` as below, the current validator reports neither issue. Compare the ID with the [validation declaration](./validations.md).
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Check validation
+- receive:
+  - validation: V-LoginForm.result
+```
+
+For a registration `409`, put the [`business rule`](./rules.md#action-result-cases) and [`error code`](./rules.md#error-codes) under `case: business-rule-violation`. Putting `business rule` under `receive` or `result` triggers a warning.
+
 ### Partial Update
 
 Describe targeted display updates with `display` inside a result case. This is
@@ -198,11 +242,14 @@ This is a `Process` snippet inside an action.
 
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Apply profile response
+- receive:
+  - response: A-RefreshProfile.P1.response
 - case: success
-    - response: 200 profile partial
-    - display:
-      - target: L-ProfileSummaryHost
-      - partial: PRT-PROFILE-SUMMARY
+  - response: 200 profile partial
+  - state: idle
+  - display:
+    - target: L-ProfileSummaryHost
+    - partial: PRT-PROFILE-SUMMARY
 ```
 
 Use `display` fields consistently:
@@ -332,28 +379,6 @@ Declare types, explicit nulls and conditional supply in [Screen Data](#screen-da
 
 Pass all participants to validate. For evaluate select `transferCase` such as `A-Go.P1.first` and copy the previous `transfer.handoffs` into the next snapshot's `handoffs`. Persistence, expiration, locking and external correctness remain outside this contract.
 
-### Conditional sending
-
-In [Preferences](../../../examples/showcase/preferences.html), nest one guard directly below a `request.params` item.
-
-```markdown
-- interestList[].interestFlg: "1"
-  - send when: E-InterestCheckbox.checked
-- usageStatus: ${model.検索条件.利用状態}
-  - send when: ${model.検索条件.利用状態} != null
-```
-
-Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic. Supply obligations, entry defaults, browser URL updates, nullable service arguments and downstream omission have independent contracts.
-
-Compound guards such as `send when: E-InterestCheckbox.checked AND true` validate every control and row binding, but read only the same-row values needed after short-circuiting.
-
-### Nested request keys
-
-In `request.params`, repeat `name[].` at any depth before the final field name. In [Question options](../../../examples/showcase/question-options.html), `questions[].id` identifies each question and `questions[].options[].id` identifies each option within that question. Within a step, use unique keys and avoid mixing `[]` with explicit indexes such as `[0]` on the same collection.
-
-`validate` checks the entire collection path in the `src` of controls used in values and `send when` conditions. For example, a Checkbox guarding `questions[].options[].selected` can use `${data.questions[].options[].selected}`. A control under `questions[].choices[]` belongs to a different row.
-
-`evaluate` expands only one level of indexes from `rows`. For an active step, nested keys retain their original names and report `blocked` with a reason, even for constant values. The request has `ready: false`. Supplying only the outer rows never results in partial expansion. Skipping the step still yields `skipped`.
 ## Notes
 
 - Use the `A-*` prefix for action IDs.
