@@ -56,17 +56,11 @@ Use the intended `SCR-*` ID to disambiguate.
 
 ## Export The Document List
 
-With Node.js and npm installed, run these commands from the repository root.
-
-If you copied only the example folder, open a terminal in the folder containing `account-project.vspec.project.md` and replace the first line with `dir=.`.
+Use Node.js 22 or later and npm. Open a terminal in the example folder containing `account-project.vspec.project.md` and run these commands.
 
 ```bash
-dir=examples/07-project-documents
-project="$dir/account-project.vspec.project.md"
-npx @markvspec/cli@latest export document-list \
-  "$project" --out markvspec-docs
-npx @markvspec/cli@latest export project-summary \
-  "$project" --out markvspec-docs
+npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export project-summary account-project.vspec.project.md --out markvspec-docs
 ```
 
 Choose the report in `markvspec-docs` that answers your question.

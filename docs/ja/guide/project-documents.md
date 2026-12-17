@@ -54,17 +54,11 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 
 ## 文書一覧を出力する
 
-Node.js と npm が使える環境で、リポジトリのルートから次のコマンドを実行します。
-
-作例フォルダーだけを用意した場合は、`account-project.vspec.project.md` があるフォルダーでターミナルを開き、最初の行を `dir=.` に置き換えます。
+Node.js 22 以上と npm を用意します。作例の `account-project.vspec.project.md` があるフォルダーでターミナルを開き、次のコマンドを実行します。
 
 ```bash
-dir=examples/07-project-documents
-project="$dir/account-project.vspec.project.md"
-npx @markvspec/cli@latest export document-list \
-  "$project" --out markvspec-docs
-npx @markvspec/cli@latest export project-summary \
-  "$project" --out markvspec-docs
+npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export project-summary account-project.vspec.project.md --out markvspec-docs
 ```
 
 `markvspec-docs` にできた2つのファイルを使い分けます。

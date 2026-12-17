@@ -41,7 +41,7 @@ CI では先に validate し、入力は明示します。
 
 ```bash
 npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-html
+npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 ```
 
 出力画面のラベルに独自メッセージファイルが必要な場合は `--messages <path>` を使います。

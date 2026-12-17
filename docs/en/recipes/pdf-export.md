@@ -41,7 +41,7 @@ For CI, validate first and choose explicit inputs:
 
 ```bash
 npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-html
+npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 ```
 
 Use `--messages <path>` when exported labels need a custom message file. See
