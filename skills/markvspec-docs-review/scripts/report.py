@@ -1,6 +1,7 @@
 """Build an offline, accessible report from score.py output."""
 from html import escape as esc
 from statistics import mean
+import context
 
 STYLE = """
 *{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;color:#17293a;background:#f5f7fa;margin:0}
@@ -58,6 +59,13 @@ def detail(data,k,r):
             if quote and quote not in answer:
                 html += '<blockquote><code>'+esc(quote)+'</code></blockquote>'
             html += '<br>'
+        if 'context' in data:
+            other = data['context']['votes'][role][r['context_id']]
+            html += '<ul>'
+            for label,n,why in zip(context.LABELS,other['scores'],other['why']):
+                mark = '該当なし' if n is None else str(n)+'/4'
+                html += f'<li>{label} {mark}　{esc(why)}</li>'
+            html += '<li>動機　'+esc('　'.join(other['motivation']))+'</li></ul>'
         html += '</details>'
     return html
 
@@ -78,8 +86,8 @@ def render(data):
         cols.extend([ref,'前版比'])
     out = ['<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
            '<title>MarkVSpec 文書評価</title><style>'+STYLE+'</style><main>',
-           '<header><small>MarkVSpec　/　文書評価 v2　/　'+esc(data['lang'])+'</small><h1>改稿で何が伝わるようになったか</h1>',
-           '<p>4人の AI 評価者に版名を伏せて採点しました。人間の理解度や実画面の視認性は未測定です。内容が同じ版は点数を引き継ぎます。</p><code>'+esc(versions)+'</code></header>']
+           '<header><small>MarkVSpec　/　文書評価 '+('v3' if 'context' in data else 'v2')+'　/　'+esc(data['lang'])+'</small><h1>改稿で何が伝わるようになったか</h1>',
+           '<p>4人の AI 評価者に版名を伏せて採点しました。人間の理解度や実画面の視認性は未測定です。同じ本文の読解と総合点は再利用します。</p><code>'+esc(versions)+'</code></header>']
     if data.get('notes'):
         out.append('<details><summary>比較した版と採点上の注意</summary>' + ''.join('<p>'+esc(note)+'</p>' for note in data['notes'])+'</details>')
     names = {p:esc(NAMES.get(p,p)) for p in pages}
@@ -103,7 +111,7 @@ def render(data):
             '<small>読解は全回答の正答率。ほかは5段階の評価（0〜4点）を百分率に換算。ページは等重みです。</small></section>',
             '<details><summary>採点方法と配点</summary>',
             table(['種別']+labels,[[esc(k)]+list(map(str,w)) for k,w in data['weights'].items()]),
-            '<code>'+esc(data['rubric'])+'</code></details>','<h2>ページ別の根拠</h2>']
+            '<code>'+esc(data.get('context',data)['rubric'])+'</code></details>','<h2>ページ別の根拠</h2>']
     for i,(p,rr) in enumerate(pages.items()):
         spec = data['tasks'][p]
         out += [f'<section id="p{i}"><h3>{names[p]}　<small>{esc(p)} / {esc(spec["type"])}</small></h3>',axes(rr)]
@@ -115,9 +123,12 @@ def render(data):
                 '<details><summary>原稿の機械集計</summary>',
                 table(['種類']+refs,[[esc(x)]+[str(r['counts'][x]) for r in rr] for x in rr[0]['counts']]),
                 '<small>Markdown と一部 HTML の出現数。構造図は専用クラスの有無を検出。総合点には直接加算しません。</small></details>']
+        if 'context' in data:
+            out += ['<h3>構成（各4点）と動機</h3>',
+                    table(['版']+context.LABELS+['動機'],[[ref]+context.columns(r) for ref,r in zip(refs,rr)])]
         seen = set()
         for ref,k,r in zip(refs,data['pages'][p],rr):
-            if k in seen:
+            if k in seen and 'context' not in data:
                 out.append(f'<p>{ref}　同じ原稿のため再採点なし　'+esc('・'.join(r['flags']))+'</p>')
                 continue
             seen.add(k)

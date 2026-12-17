@@ -116,7 +116,7 @@ def recalculate(key, sources, votes):
     return result
 
 
-def summarize(folder):
+def reading_report(folder):
     key = json.loads((folder/'key.json').read_text())
     require((folder/'rubric.md').read_text()==key['rubric'], 'rubric changed')
     blobs = sources_at(key['refs'],key['lang'],key['pages'])
@@ -134,6 +134,16 @@ def summarize(folder):
     return dict(**key,roles=ROLES,labels=AXES,votes=votes,results=result,
                 sha256={k:hashlib.sha256(src.encode()).hexdigest() for k,src in sources.items()},
                 orders={r:(folder/r/'order').read_text().splitlines() for r in ROLES})
+
+
+def summarize(folder):
+    import context
+    data = reading_report(folder)
+    path = folder/'context.json'
+    if path.exists() or data['rubric'].startswith('# 比較評価 v3'):
+        data['context'] = json.loads(path.read_text())
+        context.apply(data,data['results'],folder)
+    return data
 
 
 if __name__=='__main__':
