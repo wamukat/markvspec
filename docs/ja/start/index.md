@@ -94,6 +94,8 @@ MarkVSpec: Open Preview
 
 原稿の横にプレビューが開きます。「Hello MarkVSpec」、説明文、「Continue」の順に表示されれば成功です。ボタンの動作は同じ画面にとどまる設定です。
 
+ここまでできたら、[最初の画面](./first-screen.md)でボタンの文言を変えてみましょう。診断が出たら、[プレビューから原稿へ戻る手順](./preview.md#プレビューから原稿へ戻る)を確認します。
+
 ![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/start/vscode-preview-clean.png)
 
 ### Step 4: HTML / PDF を出力する

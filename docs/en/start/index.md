@@ -94,6 +94,8 @@ MarkVSpec: Open Preview
 
 In the preview beside the source, look for “Hello MarkVSpec”, a paragraph and a **Continue** button, in that order. The button is set to stay on this screen.
 
+Try changing the button label in [First Screen](./first-screen.md). If you see a diagnostic, [return to the source from the preview](./preview.md#return-to-the-source).
+
 ![VS Code showing hello.vspec.md beside the MarkVSpec preview](../../assets/start/vscode-preview-clean.png)
 
 ### Step 4: Export HTML / PDF

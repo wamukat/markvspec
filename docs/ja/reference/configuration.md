@@ -113,7 +113,7 @@ command syntax と入力は [CLI](cli.md) を参照してください。
 <!-- markvspec-coverage:external-input.vscode-commands -->
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
-拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている画面やプロジェクトと、参照先の辞書や部分画面を読み取ります。`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、`MarkVSpec: Refresh Preview` の使い分けは[プレビュー](../start/preview.md)を参照してください。
+拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている画面やプロジェクトと、参照先の辞書や部分画面を読み取ります。`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、`MarkVSpec: Refresh Preview` の使い分けは[VS Code コマンドの一覧](../start/preview.md#vs-code-コマンド)を参照してください。
 
 ## PDF Export Environment
 

@@ -135,7 +135,7 @@ and Command Palette commands such as `MarkVSpec: Open Preview`,
 `MarkVSpec: Format Structure`, `MarkVSpec: Export Static HTML`,
 `MarkVSpec: Export PDF`, and `MarkVSpec: Refresh Preview`.
 
-See [Preview](../start/preview.md) for the current command list.
+See the [VS Code command list](../start/preview.md#vs-code-commands).
 
 ## PDF Export Environment
 

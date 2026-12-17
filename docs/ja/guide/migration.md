@@ -17,7 +17,7 @@
 
 CLI と VS Code 拡張を 0.9.0 にそろえます。ログイン画面などを再出力し、状態ごとの比較表、遷移図、PDF の改ページを確認してください。
 
-`request.params` に `questions[].options[].id` などの[多段の繰り返しキー](../reference/actions.md#多段の繰り返しキー)がある場合は再検証してください。親と子の行を区別し、参照元のパス全体を検査します。`evaluate` が展開できるのは一段までです。実行対象の多段キーは `blocked` となり、要求は `ready: false` になります。
+`request.params` に `questions[].options[].id` などの[多段の繰り返しキー](../reference/actions.md#多段の繰り返しキー)がある場合は再検証してください。親と子の行を区別し、参照元のパス全体を検査します。[CLI の評価](../reference/cli.md#評価)で `evaluate` が展開できるのは一段までです。実行対象の多段キーは `blocked` となり、要求は `ready: false` になります。
 
 ## 変更の影響を判断する
 
@@ -143,7 +143,7 @@ markvspec validate review.vspec.md --fail-on-warnings
 `- From` を `#### From` に、`- Process P1: Prepare review` を
 `#### P1: Process Prepare review` に戻します。`- idle` と `- case: success` を
 行頭に移し、`- state: ready` はそのケースの子として2字下げます。
-ボタンの `action: A-Prepare` と処理の番号は維持します。[アクション](./actions.md)も参照してください。
+ボタンの `action: A-Prepare` と処理の番号は維持します。[アクション](./actions.md)の作例と、[From と Process の構文](../reference/actions.md#blocks)を参照してください。
 
 ```bash
 markvspec validate review.vspec.md --fail-on-warnings
@@ -183,7 +183,7 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 ### 1　表示の出所と供給を分ける
 
-移行前の `src: ${view.response.name}` が外部式ならそのまま残します。画面の値として扱うなら、[Actions](../reference/actions.md) の `#### Data` に `profile: object` を宣言し、source、scope、fields に供給元、有効範囲と `name: string` を記します。共有するときは同じリストを `## Screen Data` へ移し、元の宣言を削除します。
+移行前の `src: ${view.response.name}` が外部式ならそのまま残します。画面の値として扱うなら、[Action Data](../reference/actions.md#action-data) の `#### Data` に `profile: object` を宣言し、source、scope、fields に供給元、有効範囲と `name: string` を記します。共有するときは同じリストを `## Screen Data` へ移し、元の宣言を削除します。
 
 [移行後の入力例](../../../examples/showcase/decisions.html) は `value: ${model.profile.name}` と `label: ${model.profile.caption}` を別々に読みます。固定ラベルに翻訳指定があれば `kind: i18n` を残します。由来が一意なら `source` は省略できます。マスク、結合、コード変換は供給元で明示し、編集の保存は Action に記述します。表示用の `${view.selectedTab}` は View Context に宣言します。
 
@@ -191,7 +191,7 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 「番号あり、メールなしならログイン案内」のような説明を残し、[完了例](../../../examples/showcase/receipt.html) のように Inputs の `number: ${model.receipt.number}` を Results の `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` で読みます。
 
-真偽を map で login と email に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示 null ならメール情報は不要です。
+[名前付き判定結果](../reference/rules.md#名前付き判定結果)の真偽を map で login と email に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示 null ならメール情報は不要です。
 
 [登録](../../../examples/showcase/enroll.html) の draft と [確認](../../../examples/showcase/review.html) 失敗時の attempt を分けます。成功時だけ completion を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
 
@@ -201,7 +201,7 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 Entry Points の GET route が受信し target に格納します。`page.load` の server で認証し、許可した case にだけ `after initial display: A-Content` を置きます。後続の request と対応する receive、display は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。
 
-表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ /panel に送ります。成功応答まで現在の検索条件を保持します。初回応答後は `${entry.restoreInput}` を input や rule 経由でも再評価できません。
+表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ /panel に送ります。成功応答まで現在の検索条件を保持します。[初回応答の境界](../reference/actions.md#初回応答の境界)を過ぎると `${entry.restoreInput}` を input や rule 経由でも再評価できません。
 
 従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。従来の ASCII 中心の trim と NBSP、全角空白で比較してください。
 

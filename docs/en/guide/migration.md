@@ -18,7 +18,7 @@ For each path, [assess the impact](#assess-the-impact), run `validate --fail-on-
 
 Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks.
 
-Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
+Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. During [CLI evaluation](../reference/cli.md#evaluation), `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
 
 ## Assess the impact
 
@@ -151,7 +151,7 @@ Change `- From` back to `#### From` and `- Process P1: Prepare review` to
 `#### P1: Process Prepare review`. Move `- idle` and `- case: success` to the
 left margin. Indent `- state: ready` two spaces under its case. Keep
 `action: A-Prepare` on the button and preserve the process number.
-See [Actions](./actions.md).
+See the [Actions guide](./actions.md) and the [syntax for From and Process](../reference/actions.md#blocks).
 
 ```bash
 markvspec validate review.vspec.md --fail-on-warnings
@@ -195,13 +195,13 @@ Use the same version of the CLI and the VS Code extension. There is no legacy mo
 
 ### 1. Trace displayed values
 
-Keep `src: ${view.response.name}` if it describes an external expression. For screen data, declare `profile: object` under [Actions](../reference/actions.md) in `#### Data`, with source, scope and a `name: string` field. For shared declarations move the list to `## Screen Data` and remove the original.
+Keep `src: ${view.response.name}` if it describes an external expression. For screen data, declare `profile: object` under [Action Data](../reference/actions.md#action-data) in `#### Data`, with source, scope and a `name: string` field. For shared declarations move the list to `## Screen Data` and remove the original.
 
 [Decisions](../../../examples/showcase/decisions.html) reads `value: ${model.profile.name}` and `label: ${model.profile.caption}` independently. Keep `kind: i18n` for translated labels. Omit `source` when the origin is clear. Specify masking, concatenation and code conversions at the supplier. Save edits through an Action. Declare display choices like `${view.selectedTab}` in View Context.
 
 ### 2. Extract shared decisions from prose
 
-Keep the explanation “show login instructions for a number without email.” In [Receipt](../../../examples/showcase/receipt.html), Inputs gives `number: ${model.receipt.number}` a local name. Results uses `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` and maps true and false to login and email. Read `text: ${rule.notice}`. Prose and unavailable inputs remain unevaluated. Samples provide no evidence. An explicit null number requires no email fields.
+Keep the explanation “show login instructions for a number without email.” In [Receipt](../../../examples/showcase/receipt.html), Inputs gives `number: ${model.receipt.number}` a local name. [Named results](../reference/rules.md#named-decisions) use `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` and map true and false to login and email. Read `text: ${rule.notice}`. Prose and unavailable inputs remain unevaluated. Samples provide no evidence. An explicit null number requires no email fields.
 
 Keep the [enrollment](../../../examples/showcase/enroll.html) draft separate from a rejected [review](../../../examples/showcase/review.html) attempt. Save completion only on success. Consume it once, then redisplay without resubmission.
 
@@ -211,7 +211,7 @@ In [Catalog](../../../examples/showcase/catalog.html), remove the redundant requ
 
 Entry Points GET route accepts keys and stores explicit targets. Authenticate in the server step of `page.load`. Only the allowed case links to `after initial display: A-Content`. Retain the later request, matching receive and display. A child `partial.render` must not repeat the parent fetch. Expect zero additional requests on denial and one on a new authorized navigation.
 
-After display, `A-Filter` sends the selected status and page 1 to /panel. `A-Page` sends the accepted status and destination page. Keep the current search until the response succeeds. The original `${entry.restoreInput}` expires after the initial response even through input or rule aliases.
+After display, `A-Filter` sends the selected status and page 1 to /panel. `A-Page` sends the accepted status and destination page. Keep the current search until the response succeeds. The original `${entry.restoreInput}` expires after the [initial response](../reference/actions.md#initial-response-boundary) even through input or rule aliases.
 
 Split “default if empty” into `on missing` for absent keys and `on blank` for whitespace. Compare `trim: true` using Unicode White_Space against older ASCII trimming with NBSP and ideographic spaces.
 
