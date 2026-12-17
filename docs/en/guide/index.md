@@ -40,7 +40,11 @@ Under `E-Title`, replace `- label: Hello MarkVSpec` with this line.
 - label: Open house registration
 ```
 
-When the preview shows the new heading, make two more edits.
+Check **Live Preview**. Only the heading has changed. The button still says “Continue”.
+
+![The E-Title label in Markdown on the left appears as Open house registration in the preview on the right](../../assets/walkthrough/editor-title-en.png)
+
+Now edit the paragraph and button.
 
 - Under `E-Lead`, change the paragraph to `- text: Admission is free.`
 - Under `E-ContinueButton`, change the button label to `- label: Register`.

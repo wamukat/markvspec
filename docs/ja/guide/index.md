@@ -38,7 +38,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 
 ### 1. 見出しとボタンの文言を変える
 
-[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html)と、画面仕様を記述した Markdownとプレビューが表示されます。
+[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html)と、画面仕様を記述した Markdown とプレビューが表示されます。
 
 ファイルの `## Elements` を探します。ここで見出し、説明文、ボタンに表示する文字を指定します。
 
@@ -48,7 +48,11 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 - label: 見学会のお申し込み
 ```
 
-プレビューの見出しが「見学会のお申し込み」に変わったら、その下の説明文とボタンも書き換えます。
+**Live Preview** で、見出しだけが変わり、ボタンはまだ「Continue」と表示されることを確認します。
+
+![左の Markdown で E-Title の label に指定した「見学会のお申し込み」が右の見出しに反映される](../../assets/walkthrough/editor-title-ja.png)
+
+続けて、説明文とボタンも書き換えます。
 
 - `E-Lead` の説明文を `- text: 参加費は無料です。` にします。
 - `E-ContinueButton` のボタン名を `- label: 申し込む` にします。

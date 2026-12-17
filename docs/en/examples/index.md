@@ -29,6 +29,18 @@ Follow [enrollment](../../../examples/showcase/enroll.html), [review](../../../e
 
 ## Edit in the browser
 
+In the [Hello Screen viewer](../../../examples/showcase/hello-screen.html), look under `## Elements` in **Markdown source**. The heading has the ID `E-Title`.
+
+![Markdown sets the E-Title label to Hello MarkVSpec](../../assets/walkthrough/showcase-markdown.png)
+
+In **Dynamic Preview**, go to **State Views**. Below the `idle` wireframe, find **Display Content Spec**. Its `E-Title` row shows “Hello MarkVSpec”.
+
+![The E-Title row pairs label with Hello MarkVSpec](../../assets/walkthrough/showcase-id.png)
+
+To change that text, choose **Open editor** at the top of the example.
+
+![Open editor is to the left of View on GitHub](../../assets/walkthrough/showcase-open.png)
+
 [Open Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html).
 Change the `Hello MarkVSpec` label to see the initial wireframe update.
 Select a diagnostic location to jump to the affected line. The column marks

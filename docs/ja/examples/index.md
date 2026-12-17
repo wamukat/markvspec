@@ -29,6 +29,18 @@
 
 ## ブラウザで編集する
 
+[Hello Screen の閲覧画面](../../../examples/showcase/hello-screen.html)で、まず英語の作例を読みます。**Markdown source** の `## Elements` にある `E-Title` が見出しです。
+
+![Markdown で E-Title の label に Hello MarkVSpec と指定している](../../assets/walkthrough/showcase-markdown.png)
+
+**Dynamic Preview** の **State Views** で `idle` のワイヤーフレームの下にある **Display Content Spec** を見ます。同じ `E-Title` の行に「Hello MarkVSpec」があります。
+
+![表示内容仕様の E-Title の行に label と Hello MarkVSpec が並ぶ](../../assets/walkthrough/showcase-id.png)
+
+文言を試すには、作例の上部で **Open editor** を選びます。
+
+![編集画面を開く Open editor は View on GitHub の左にある](../../assets/walkthrough/showcase-open.png)
+
 [Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html) と、
 公開サンプルが読み込まれます。`Hello MarkVSpec` のラベルを編集して、初期状態の
 ワイヤーフレームを確認してください。診断の位置を選ぶと該当行を選択します。
