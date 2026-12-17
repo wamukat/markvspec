@@ -1,20 +1,43 @@
 # 更新履歴
 
-`## History Fields` と `## History` は、画面仕様書そのものにレビュー履歴を残し、
-preview、export、PDF で読めるようにするための section です。
+画面仕様書を渡した相手が、いつ、誰が、なぜ仕様を変えたかを確認できるようにします。ツールの更新手順は[互換性と移行](./migration.md)を参照してください。
 
-Git の commit history とは役割が違います。Git は source file がどう変わったかを
-追います。MarkVSpec の History は、レビュー対象の仕様 version、変更日、作成者、
-レビュー担当、変更理由を、仕様書の一部として読める状態にします。
+<div id="書く流れ"></div>
 
-## 書く流れ
+<div id="example"></div>
 
-1. 標準 field だけでは足りない場合、`## History Fields` で metadata の列を定義します。
-2. `## History` に revision entry を書きます。
-3. entry heading の `### <version>` が Version です。`version` を history field として
-   定義しません。
-4. entry heading の直後に metadata bullet を書きます。
-5. metadata bullet の後に、変更内容を Markdown prose として書きます。
+## 変更を1件記録する
+
+[History And Errors](../../../examples/showcase/history-and-errors.html) の原稿をコピーし、`## History` の末尾に次の抜粋を追加します。見出し `### 0.3` が仕様の版になるので、`version` という項目は不要です。
+
+```markdown markvspec-fragment section=history
+### 0.3
+
+- date: 2026-05-20
+- author: Docs Team
+- reason: Explain save failures.
+
+Clarified how to retry a failed save.
+```
+
+<div id="basic-info-と-preview"></div>
+
+## プレビューと出力で確認する
+
+VS Code の MarkVSpec 拡張で `MarkVSpec: Open Preview` を実行します。[CLI](../reference/cli.md) の `export html` と `export pdf` で同じ原稿を出力し、次の2か所を見比べます。
+
+1. 冒頭の基本情報には `Version` が `0.3`、`Date` が `2026-05-20`、`Author` が `Docs Team` と表示されます。PDF では最初のページの **Basic Info** にあります。
+2. 目次の前の **History** で、`0.3` の `Changes` に「Clarified how to retry a failed save.」と表示されます。一つ前の `0.2` の行には `DOC-118` と承認者 `QA Lead` が並びます。
+
+基本情報には原稿の最後の履歴を使います。一方、[文書一覧](./project-documents.md)の `Last Updated` は空でない日付の最大値です。日付として解釈できない値があると文字列順になり、不正な日付には診断が出ます。
+
+<div id="標準-field"></div>
+
+## 標準項目と追加の列
+
+標準項目は日付 `date`（`YYYY-MM-DD`）と作成者 `author` が必須で、確認者 `reviewer` と理由 `reason` は任意です。日付以外は文字列です。
+
+この作例では `## History Fields` でチケット番号と承認者の列を追加しています。標準項目と同じキーを指定すると、列名、必須かどうか、型を上書きします。次は追加列の定義の抜粋です。
 
 ```markdown markvspec-fragment section=history
 ## History Fields
@@ -28,41 +51,13 @@ Git の commit history とは役割が違います。Git は source file がど�
   label: Approved By
   required: false
   type: string
-
-## History
-
-### 0.2
-
-- date: 2026-05-15
-- author: Docs Team
-- reviewer: QA Lead
-- ticket: DOC-118
-- approvedBy: QA Lead
-- reason: Added release review metadata.
-
-Added custom History Fields so release reviewers can track ticket and approval
-metadata inside the generated design document.
 ```
 
-## 標準 field
+<div id="entry-body"></div>
 
-`## History Fields` を省略しても、次の field は有効な History field として扱われます。
+## 変更内容の書き方
 
-| Field | 必須 | Type | 用途 |
-| --- | --- | --- | --- |
-| `date` | yes | `date` | revision date。`YYYY-MM-DD` 形式 |
-| `author` | yes | `string` | revision の作成者または team |
-| `reviewer` | no | `string` | revision のレビュー担当者または team |
-| `reason` | no | `string` | revision の理由 |
-
-`ticket` や `approvedBy` のような custom field は、この標準 field に追加されます。
-custom field が標準 field と同じ key を使う場合、その field の label、required、type を
-上書きします。
-
-## entry body
-
-metadata bullet の後に書いた本文は Markdown prose として保持されます。追加の metadata
-ではなく、読者向けの変更内容として使います。
+項目の後に空行を入れ、変更内容を書きます。次の抜粋のように、本文には箇条書きも使えます。
 
 ```markdown markvspec-fragment section=history
 ### 1.0
@@ -77,31 +72,9 @@ Released the first reviewed account settings specification.
 - Added save failure handling.
 ```
 
-## Basic Info と preview
-
-preview と static export では、`## History` は `Version`、有効な field label、
-`Changes` を列に持つ table として表示されます。
-
-文書上部の Basic Info は、source order で最後に書かれた History entry から値を取ります。
-
-- `Version` は entry heading 由来です。
-- `Date` は entry の `date` metadata 由来です。
-- `Author` は entry の `author` metadata 由来です。
-
-project document-list export の `lastUpdated` は、空ではない `date` metadata value のうち
-最大の値を使います。parse できる値は date として並べ、parse できない値がある場合は
-文字列順に fallback します。無効な date value は diagnostic の対象です。
-
 ## いつ使うか
 
-release spec、承認 workflow、監査対象の画面、共有する product document のように、
-仕様書自体がレビュー成果物になる場合に History を追加します。短期の draft や探索用の
-screen では、Git history だけで十分なこともあります。
-
-## Example
-
-Error Codes、custom History Fields、History entries を含む完全な例は
-[History And Errors](../../../examples/showcase/history-and-errors.html) を参照してください。
+Git で原稿の差分を追えるだけで十分な下書きなら、履歴は省略できます。承認や監査のため、配布する設計書だけで変更理由を読めるようにしたいときに使います。
 
 ## 次に読む
 

@@ -3,6 +3,16 @@
 更新前に、対象の設計書と参照先、現在の診断、比較用の HTML を保存します。
 同じ設計書を新旧のツールで比較すれば、記法の変更とツールの版ずれを切り分けられます。
 
+## 利用中の版や症状から探す
+
+- **0.8.0 を使っている** → [0.9.0 の表示と繰り返しキーを確認する](#080-から-090-へ更新するとき)
+- **0.7.1 を使っている** → [0.8.0 への移行](#071-から-080-へ更新するとき)から順に確認する
+- **`legacy list-based` の警告が出る** → [旧 Action を見出しに直す](#旧-action-を移行する)
+- **CLI と VS Code で結果が違う** → [版を記録する](#使っている版を記録する) → [版の混在を解消する](#版が混在しているときの復旧)
+- **表示値や取得回数が変わった** → [データの保存先や判定、初回取得を見直す](#画面データと判定を移す)
+
+どの経路でも、[変更の影響](#変更の影響を判断する)を確認し、更新前と同じ原稿で `validate --fail-on-warnings` と出力の比較を行います。
+
 ## 0.8.0 から 0.9.0 へ更新するとき
 
 CLI と VS Code 拡張を 0.9.0 にそろえます。ログイン画面などを再出力し、状態ごとの比較表、遷移図、PDF の改ページを確認してください。
@@ -179,15 +189,25 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 ### 2　自然文から共有する判定だけを抽出する
 
-「番号あり、メールなしならログイン案内」のような説明を残し、[完了例](../../../examples/showcase/receipt.html) のように Inputs の `number: ${model.receipt.number}` を Results の `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` で読みます。真偽を map で login と email に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示 null ならメール情報は不要です。
+「番号あり、メールなしならログイン案内」のような説明を残し、[完了例](../../../examples/showcase/receipt.html) のように Inputs の `number: ${model.receipt.number}` を Results の `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` で読みます。
+
+真偽を map で login と email に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示 null ならメール情報は不要です。
 
 [登録](../../../examples/showcase/enroll.html) の draft と [確認](../../../examples/showcase/review.html) 失敗時の attempt を分けます。成功時だけ completion を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
 
 ### 3　初回 GET と追加取得を分ける
 
-[一覧例](../../../examples/showcase/catalog.html) では、開いた URL を再送していた request とその sent、古い receive を一緒に取り除きます。Entry Points の GET route が受信し target に格納します。`page.load` の server で認証し、許可した case にだけ `after initial display: A-Content` を置きます。後続の request と対応する receive、display は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ /panel に送ります。成功応答まで現在の検索条件を保持します。初回応答後は `${entry.restoreInput}` を input や rule 経由でも再評価できません。
+[一覧例](../../../examples/showcase/catalog.html) では、開いた URL を再送していた request とその sent、古い receive を一緒に取り除きます。
 
-従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。従来の ASCII 中心の trim と NBSP、全角空白で比較してください。ページは数字と範囲を検査し、整数化後 `replace` の `0: 1` で同型の完全一致だけを補正し、最終範囲を再検査します。0 をエラーにするかは契約で決めます。状態の null だけを `send when` で省略し、文字列 0 と 1 を残します。[選択例](../../../examples/showcase/preferences.html) の未選択行も ID と添字を維持します。
+Entry Points の GET route が受信し target に格納します。`page.load` の server で認証し、許可した case にだけ `after initial display: A-Content` を置きます。後続の request と対応する receive、display は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。
+
+表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ /panel に送ります。成功応答まで現在の検索条件を保持します。初回応答後は `${entry.restoreInput}` を input や rule 経由でも再評価できません。
+
+従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。従来の ASCII 中心の trim と NBSP、全角空白で比較してください。
+
+ページは数字と範囲を検査し、整数化後 `replace` の `0: 1` で同型の完全一致だけを補正し、最終範囲を再検査します。0 をエラーにするかは契約で決めます。
+
+状態の null だけを `send when` で省略し、文字列 0 と 1 を残します。[選択例](../../../examples/showcase/preferences.html) の未選択行も ID と添字を維持します。
 
 ### 4　比較する
 

@@ -1,22 +1,41 @@
 # History
 
-Use `## History Fields` and `## History` when the screen specification itself
-needs review history that is visible in preview, export, and document review.
+Give reviewers a record of who changed a screen specification, when and why. For tool upgrades, see [Compatibility and migration](./migration.md).
 
-History is different from Git commit history. Git explains how the source file
-changed. MarkVSpec History explains which version of the screen specification a
-reviewer should read, when it was changed, who authored it, and why the product
-meaning changed.
+<div id="authoring-flow"></div>
 
-## Authoring Flow
+<div id="example"></div>
 
-1. Define the metadata columns in `## History Fields` when the standard fields
-   are not enough.
-2. Write revision entries under `## History`.
-3. Use the entry heading `### <version>` as the version. Do not define
-   `version` as a history field.
-4. Put metadata bullets immediately after the entry heading.
-5. Write the change summary as Markdown prose after the metadata bullets.
+## Record one revision
+
+Copy the source of [History And Errors](../../../examples/showcase/history-and-errors.html). Append this excerpt at the end of `## History`. The heading `### 0.3` supplies the specification version, so leave out any separate `version` field.
+
+```markdown markvspec-fragment section=history
+### 0.3
+
+- date: 2026-05-20
+- author: Docs Team
+- reason: Explain save failures.
+
+Clarified how to retry a failed save.
+```
+
+<div id="basic-info-and-preview"></div>
+
+## Check the preview and exports
+
+Run `MarkVSpec: Open Preview` with the VS Code extension. Use the [CLI](../reference/cli.md) to run `export html` and `export pdf` on the same file. Compare two places.
+
+1. The opening fields show `Version` 0.3, `Date` 2026-05-20 and `Author` Docs Team. In the PDF, look under **Basic Info** on the first page.
+2. In **History** before the contents, read “Clarified how to retry a failed save.” under `Changes` for 0.3. Look for `DOC-118` and approver `QA Lead` on the 0.2 row.
+
+The opening fields use the last entry in source order. The [document list](./project-documents.md) uses the greatest nonempty date for `Last Updated`. If a date fails to parse, the comparison falls back to string order. Invalid dates produce diagnostics.
+
+## Standard Fields
+
+The required fields are `date` (`YYYY-MM-DD`) and `author`. The `reviewer` and `reason` fields are optional. All fields except the date are strings.
+
+This example uses `## History Fields` to add a ticket and an approver. Reusing a standard key overrides its label, requirement and type. Here are the two additional definitions.
 
 ```markdown markvspec-fragment section=history
 ## History Fields
@@ -30,42 +49,11 @@ meaning changed.
   label: Approved By
   required: false
   type: string
-
-## History
-
-### 0.2
-
-- date: 2026-05-15
-- author: Docs Team
-- reviewer: QA Lead
-- ticket: DOC-118
-- approvedBy: QA Lead
-- reason: Added release review metadata.
-
-Added custom History Fields so release reviewers can track ticket and approval
-metadata inside the generated design document.
 ```
-
-## Standard Fields
-
-Every document has these effective history fields, even when `## History Fields`
-is omitted.
-
-| Field | Required | Type | Use |
-| --- | --- | --- | --- |
-| `date` | yes | `date` | Revision date in `YYYY-MM-DD` format |
-| `author` | yes | `string` | Person or team that authored the revision |
-| `reviewer` | no | `string` | Person or team that reviewed the revision |
-| `reason` | no | `string` | Why the revision was made |
-
-Custom fields such as `ticket` or `approvedBy` are appended to these standard
-fields. If a custom field uses the same key as a standard field, it overrides
-that field's label, required flag, and type.
 
 ## Entry Body
 
-The body after the metadata bullets is kept as Markdown prose. Use it for a
-human-readable change summary, not as another metadata list.
+Leave a blank line after the fields and describe what changed. The body can include a list, as in this excerpt.
 
 ```markdown markvspec-fragment section=history
 ### 1.0
@@ -80,32 +68,9 @@ Released the first reviewed account settings specification.
 - Added save failure handling.
 ```
 
-## Basic Info And Preview
-
-Preview and static export show `## History` as a structured table with
-`Version`, each effective field label, and `Changes`.
-
-The document Basic Info uses the latest history entry in source order:
-
-- `Version` comes from the entry heading.
-- `Date` comes from the entry's `date` metadata.
-- `Author` comes from the entry's `author` metadata.
-
-Project document-list export uses the greatest non-empty `date` metadata value
-for `lastUpdated`. Parseable dates are sorted as dates; otherwise the exporter
-falls back to string ordering. Invalid date values still produce diagnostics.
-
 ## When To Add History
 
-Add History when the specification is reviewed as an artifact: release specs,
-approval workflows, compliance-sensitive screens, or shared product documents.
-For a quick draft or throwaway exploration, Git history is usually enough.
-
-## Example
-
-See [History And Errors](../../../examples/showcase/history-and-errors.html) for
-a complete screen that combines Error Codes, custom History Fields, and History
-entries.
+Git can be enough to track edits to a draft. Add a revision history when the distributed specification itself must explain the changes for approval or audit.
 
 ## Next Reading
 

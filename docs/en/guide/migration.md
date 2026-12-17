@@ -4,6 +4,16 @@ Before upgrading, save the source and its dependencies, current diagnostics and
 a reference HTML export. Compare the same files across versions to separate a
 syntax change from a tool mismatch.
 
+## Start with your version or symptom
+
+- **On 0.8.0?** [Check rendering and repeated keys in 0.9.0](#upgrade-from-080-to-090).
+- **On 0.7.1?** Start with [the upgrade to 0.8.0](#upgrade-from-071-to-080) and check each subsequent upgrade.
+- **Seeing a `legacy list-based` warning?** [Convert the action to headings](#migrate-a-legacy-action).
+- **CLI and VS Code disagree?** [Record the versions](#record-the-versions-in-use), then [resolve mixed versions](#recover-from-mixed-versions).
+- **Values or request counts changed?** [Review data, decisions and initial requests](#migrate-screen-data-and-decisions).
+
+For each path, [assess the impact](#assess-the-impact), run `validate --fail-on-warnings` on the same source and compare the outputs before and after the upgrade.
+
 ## Upgrade from 0.8.0 to 0.9.0
 
 Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks.
@@ -197,9 +207,17 @@ Keep the [enrollment](../../../examples/showcase/enroll.html) draft separate fro
 
 ### 3. Separate the initial GET from later requests
 
-In [Catalog](../../../examples/showcase/catalog.html), remove the redundant request to the current URL together with its sent case and stale receive. Entry Points GET route accepts keys and stores explicit targets. Authenticate in the server step of `page.load`. Only the allowed case links to `after initial display: A-Content`. Retain the later request, matching receive and display. A child `partial.render` must not repeat the parent fetch. Expect zero additional requests on denial and one on a new authorized navigation. After display, `A-Filter` sends the selected status and page 1 to /panel. `A-Page` sends the accepted status and destination page. Keep the current search until the response succeeds. The original `${entry.restoreInput}` expires after the initial response even through input or rule aliases.
+In [Catalog](../../../examples/showcase/catalog.html), remove the redundant request to the current URL together with its sent case and stale receive.
 
-Split “default if empty” into `on missing` for absent keys and `on blank` for whitespace. Compare `trim: true` using Unicode White_Space against older ASCII trimming with NBSP and ideographic spaces. Validate digits and range, convert to integer, use `0: 1` in `replace` for an exact same-type match and check final bounds. Decide separately whether zero is an error. Use `send when` to omit only null status and preserve strings 0 and 1. In [Preferences](../../../examples/showcase/preferences.html), unchecked rows retain IDs and indexes.
+Entry Points GET route accepts keys and stores explicit targets. Authenticate in the server step of `page.load`. Only the allowed case links to `after initial display: A-Content`. Retain the later request, matching receive and display. A child `partial.render` must not repeat the parent fetch. Expect zero additional requests on denial and one on a new authorized navigation.
+
+After display, `A-Filter` sends the selected status and page 1 to /panel. `A-Page` sends the accepted status and destination page. Keep the current search until the response succeeds. The original `${entry.restoreInput}` expires after the initial response even through input or rule aliases.
+
+Split “default if empty” into `on missing` for absent keys and `on blank` for whitespace. Compare `trim: true` using Unicode White_Space against older ASCII trimming with NBSP and ideographic spaces.
+
+Validate digits and range, convert to integer, use `0: 1` in `replace` for an exact same-type match and check final bounds. Decide separately whether zero is an error.
+
+Use `send when` to omit only null status and preserve strings 0 and 1. In [Preferences](../../../examples/showcase/preferences.html), unchecked rows retain IDs and indexes.
 
 ### 4. Compare outputs
 
