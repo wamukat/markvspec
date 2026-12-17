@@ -3251,7 +3251,9 @@ ${conditions}
     const wireframe = renderMarkVSpecHtml(result, { includeStyles: false });
     assert.ok(!wireframe.includes(note));
     for (const html of [renderDesignDocumentHtml(result, wireframe), renderStaticDesignDocumentHtml(result)]) {
-      const rows = (html.match(/<tr\b[\s\S]*?<\/tr>/g) ?? []).filter((row) => row.includes(note));
+      const comparison = html.match(/<div class="state-comparison"[^>]*>[\s\S]*?<\/table>/)?.[0] ?? "";
+      assert.ok(comparison.includes(note));
+      const rows = (html.slice(html.indexOf('class="doc-section state-views-section"')).match(/<tr\b[\s\S]*?<\/tr>/g) ?? []).filter((row) => row.includes(note));
       assert.equal(rows.length, 4); // Layout, form input, input label and text value.
       for (const row of rows) {
         assert.equal(row.split(note).length - 1, 2);

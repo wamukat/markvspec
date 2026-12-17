@@ -1,3 +1,6 @@
+import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
+import { renderStateComparison } from "./state-comparison.js";
+export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
 import { requests } from "@markvspec/core/browser";
 import { decisions } from "@markvspec/core/browser";
@@ -245,10 +248,13 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
   const documentResult = options.documentResult ?? result;
   const messages = options.messages ?? messagesForLocale(documentResult.screen.locale);
   const renderPartial = options.partials?.size ? partialRenderer(options.partials, messages) : undefined;
+  const views = buildViewportStateScreenReadModels(result, result, undefined, {
+    label: key => key === "default" ? messages.default : messages.viewport
+  });
   const sections: StaticDocumentSection[] = [
     { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
-    { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
+    { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) + renderStateComparison(result, views, messages, escapeHtml) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "state-transition-table", label: messages.actionTransitions, html: renderStaticActionTransitionsSection(documentResult, messages) },
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
@@ -259,7 +265,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
-    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial }) },
+    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial }, views) },
     { id: "action-details", label: messages.actionDetails, html: renderStaticActionDetailsSection(documentResult, messages) },
     { id: "form-groups", label: messages.formGroups, html: renderStaticFormGroupsSection(documentResult, messages) },
     { id: "validations", label: messages.validation, html: renderStaticValidationsSection(documentResult, messages) },

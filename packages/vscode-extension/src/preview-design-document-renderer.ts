@@ -11,6 +11,8 @@ import type {
 } from "@markvspec/core";
 import {
   renderDesignDocumentSections,
+  renderStateComparison,
+  escapeHtml,
   renderEntryPoints,
   renderInitialLinks,
   renderTransfers,
@@ -121,11 +123,13 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         return numbered.html;
       };
 
+      const views = documentViews(scope, support);
       return renderDesignDocumentSections([
         support.renderScreenSpec(scope.sourceResult),
         support.renderHistorySpec(detailsResult),
         support.renderInlineTableOfContents(detailsResult),
         numberedSection((number) => withSectionNumber(support.renderStatesSpec(detailsResult, scope.sourceResult), number, support)),
+        renderStateComparison(views.detailsResult, views.models, messages, escapeHtml),
         numberedSection((number) => withSectionNumber(support.renderStateFlowSpec(detailsResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderActionTransitionsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(renderEntryPoints(detailsResult, messages), number, support)),
@@ -136,7 +140,7 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         numberedSection((number) => withSectionNumber(renderScreenDataSection(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextSamplesSpec(detailsResult, scope.sourceResult), number, support)),
-        numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number), number, support)),
+        numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number, views), number, support)),
         numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderFormGroupsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult), number, support)),
@@ -149,6 +153,9 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
     },
     renderProjectDesignDocumentHtml(project: MarkVSpecProjectLoadResult, messages: RendererMessages = support.projectRendererMessagesForResult(project)): string {
       return renderProjectDesignDocumentHtmlBase(project, messages);
+    },
+    renderComparisonFragment(scope: DocumentScope): string {
+      return renderComparisonFragment(scope, support);
     },
     renderViewportStateScreensSpec(scope: DocumentScope, sectionNumber?: string): string {
       return renderViewportStateScreensSpec(scope, support, sectionNumber);
@@ -169,11 +176,12 @@ function withSectionNumber(html: string, sectionNumber: string, support: Preview
   return addDocumentSectionNumberHtml(html, sectionNumber, support.renderSectionNumber);
 }
 
-function renderViewportStateScreensSpec(
-  scope: DocumentScope,
-  support: PreviewDesignDocumentRenderingSupport,
-  sectionNumber?: string
-): string {
+function renderComparisonFragment(scope: DocumentScope, support: PreviewDesignDocumentRenderingSupport): string {
+  const views = documentViews(scope, support);
+  return renderStateComparison(views.detailsResult, views.models, support.rendererMessagesForResult(scope.sourceResult), escapeHtml);
+}
+
+function documentViews(scope: DocumentScope, support: PreviewDesignDocumentRenderingSupport) {
   const { specResult, wireframeResult, focus } = scope;
   // State tables describe the composed placements. Keep action details and prose screen-owned.
   const detailsResult = wireframeResult.screen.template && !focus ? {
@@ -188,8 +196,20 @@ function renderViewportStateScreensSpec(
   if (detailsResult !== specResult) {
     support.setRendererMessages(detailsResult, support.rendererMessagesForResult(wireframeResult));
   }
+  const models = buildViewportStateScreenReadModels(detailsResult, wireframeResult, focus, stateScreenReadModelOptions(detailsResult, support));
+  return { detailsResult, models };
+}
+
+function renderViewportStateScreensSpec(
+  scope: DocumentScope,
+  support: PreviewDesignDocumentRenderingSupport,
+  sectionNumber?: string,
+  views = documentViews(scope, support)
+): string {
+  const { wireframeResult } = scope;
+  const { detailsResult, models } = views;
   const renderContext = support.stateViewsRenderContext(detailsResult, scope.sourceResult);
-  const viewportSections = buildViewportStateScreenReadModels(detailsResult, wireframeResult, focus, stateScreenReadModelOptions(detailsResult, support))
+  const viewportSections = models
     .map((viewportModel, index) => {
       const viewportNumber = sectionNumber ? `${sectionNumber}.${index + 1}` : undefined;
       return renderStateViewportSection(

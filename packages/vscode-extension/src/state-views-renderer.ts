@@ -11,7 +11,7 @@ import {
   type MessageKey,
   type StateScreenReadModel
 } from "@markvspec/core";
-import { viewportPrintStyle } from "@markvspec/document-renderer";
+import { viewportPrintStyle, stateViewAnchor } from "@markvspec/document-renderer";
 import type { EntityReference } from "./entity-reference-presenter.js";
 import { markRepeatedMarkerCodeHtml } from "./preview-html-postprocess.js";
 import type { StateViewSpecTableRenderer } from "./state-view-spec-tables.js";
@@ -144,7 +144,7 @@ function renderStateScreenSpec(
   const stateViewTitleAttr = ` data-state-view-title="${format.escapeHtml(model.stateViewTitle)}"`;
   return `<section class="doc-section state-screen-section"${sectionNumberAttr}${stateViewTitleAttr} ${model.stateName ? `data-state="${format.escapeHtml(model.stateName)}"` : ""} ${viewportAttrs}>
     <section class="wireframe-print-section">
-      <h4 class="state-screen-heading">${numberedHeading}</h4>
+      <span id="${stateViewAnchor(result, model)}" class="state-view-anchor"></span><h4 class="state-screen-heading">${numberedHeading}</h4>
       ${messageHtml}
       ${scenarioOverviewHtml}
       ${renderStateScreenSubheading(context, format.label("wireframe"))}

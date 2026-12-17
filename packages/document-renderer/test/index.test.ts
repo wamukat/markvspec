@@ -1547,3 +1547,22 @@ test("form submit scenarios render only their own field message inside the email
     }
   }
 });
+
+test("comparison indexes only changing placements and points to each viewport and scenario", () => {
+  for (const file of ["04-real-world-screens/search-list", "04-real-world-screens/login-basic", "02-states/scenario-samples"]) {
+    const result = parseMarkVSpec(readFileSync(resolve("../../examples/" + file + ".vspec.md"), "utf8"));
+    const html = renderStaticDesignDocumentHtml(result);
+    const comparison = html.slice(html.indexOf('<div class="state-comparison"'), html.indexOf('<section class="doc-section state-flow-section"'));
+    const links = [...comparison.matchAll(/href="#(view-[^"]+)"/g)];
+    assert.ok(links.length >= result.states.length);
+    for (const [, target] of links) assert.equal(html.split(`id="${target}"`).length, 2);
+    if (file.endsWith("search-list")) {
+      assert.equal(links.length, 4);
+      assertOrder(comparison, ["L-SearchToolbar", "L-StatusArea", "L-Results", "L-Pagination"]);
+      assert.doesNotMatch(comparison, /L-Page/);
+      assert.match(comparison, /disabled.*E-LoadingSpinner/);
+    } else {
+      assert.match(comparison, /<small>↳ /);
+    }
+  }
+});

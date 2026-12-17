@@ -1,3 +1,4 @@
+import { stateViewAnchor } from "./state-comparison.js";
 import { buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
@@ -33,14 +34,13 @@ export interface StaticStateViewRenderingSupport {
 export function renderStateViewsSection(
   result: MarkVSpecParseResult,
   messages: RendererMessages,
-  support: StaticStateViewRenderingSupport
+  support: StaticStateViewRenderingSupport,
+  views: ReturnType<typeof buildViewportStateScreenReadModels>
 ): string {
   const sectionProse = result.sectionProse.filter((candidate) => candidate.kind === "PreviewScenarios");
   const overview = support.renderStaticEntityOverview(result, sectionProse.flatMap((candidate) => candidate.overview));
   const notes = support.renderStaticEntityNotes(result, sectionProse.flatMap((candidate) => candidate.notes));
-  const viewportSections = buildViewportStateScreenReadModels(result, result, undefined, {
-    label: (key) => key === "default" ? messages.default : messages.viewport
-  }).map((viewportModel) =>
+  const viewportSections = views.map((viewportModel) =>
     renderStateViewportSection(
       result,
       viewportModel.models,
@@ -112,7 +112,7 @@ function renderStateScreenSection(
 
   return `<section class="doc-section state-screen-section"${stateViewTitleAttr}${stateAttrs}${viewportAttrs}>
   <section class="wireframe-print-section">
-    <h4 class="state-screen-heading">${stateHeading}</h4>
+    <span id="${stateViewAnchor(result, model)}" class="state-view-anchor"></span><h4 class="state-screen-heading">${stateHeading}</h4>
     ${stateMessage}
     ${scenarioOverview}
     <h5 class="state-screen-subheading">${support.escapeHtml(messages.wireframe)}</h5>
