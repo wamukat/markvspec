@@ -11,6 +11,12 @@ Open **State Views** in [Login](../../../examples/showcase/login-basic.html). Bo
 - `idle-validation-error` shows “Enter both email and password.” for missing input.
 - `idle-auth-error` shows “The email address or password is incorrect.” after authentication fails.
 
+These rows from **mobile** in the English example show missing input first, then rejected credentials. Compare the element IDs and text while the state stays the same.
+
+![E-ValidationMessage displays Enter both email and password.](../../assets/walkthrough/login-missing.png)
+
+![E-AuthErrorBanner displays The email address or password is incorrect.](../../assets/walkthrough/login-denied.png)
+
 Here is the missing-input excerpt.
 
 ## Minimal Example

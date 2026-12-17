@@ -14,6 +14,10 @@ Use a **state** to describe what people see and what they can do at a particular
 
 Open **State Views** in [Login](../../../examples/showcase/login-basic.html) and use the same viewport for both states.
 
+In the English example, look under **mobile**. Compare the dark **Sign in** button in `idle` with the faded button and fields behind “Signing in...” in `authenticating`.
+
+![Idle form with Sign in below the email and password fields](../../assets/walkthrough/login-idle.png) ![The disabled form fades behind Signing in... during authentication](../../assets/walkthrough/login-wait.png)
+
 These are the state names from the `States` section of Login.
 
 ```markdown markvspec-fragment section=screen
@@ -37,8 +41,6 @@ List the states under `## States` and mark only the initial one with `*`. Name e
 
 [Async Fetching](../../../examples/showcase/async-loading.html) uses `fetching` while waiting, `empty` for zero results and `fetch-error` for a failure.
 
-![List states in the preview](../../assets/vscode-previews/async-loading-vscode-preview.png)
-
 <div id="example-connect-actions-to-states"></div>
 
 ## Connect an action to a state
@@ -51,6 +53,8 @@ This excerpt from `P2` of `A-SubmitLogin` shows what happens when the [login req
 ```
 
 The `sent` case moves the screen from `idle` to `authenticating` while it waits for a reply. The response determines whether sign-in succeeded. If missing input stops submission, use a [scenario](./scenarios.md) to see the error in `idle`.
+
+A failed authentication response (`401`) returns the form to `idle` for another attempt. The `idle-auth-error` scenario shows that same state with an error message.
 
 ## Keep alternative outcomes separate
 

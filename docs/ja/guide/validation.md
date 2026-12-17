@@ -10,6 +10,12 @@
 2. [送信操作](./actions.md)の `A-SubmitLogin.P1.invalid` は、`L-MessageArea` に `E-ValidationMessage` を表示して送信を止めます。
 3. **State Views** の `idle-validation-error` の **Display Content Spec** を見てください。ワイヤーフレームに「Message area」とだけ出る場合も、ここで文言を確認できます。表示する文言は要素の「Enter both email and password.」です。検証定義の `message`「Email and password are required.」とは異なります。
 
+英語の作例の **Check validation** で `invalid` をたどると、表示先と、送信前に処理を止める指示が分かります。次の表の行で、利用者に見せるメッセージを照合します。
+
+![入力漏れなら L-MessageArea に E-ValidationMessage を表示し、処理を停止](../../assets/walkthrough/login-invalid.png)
+
+![E-ValidationMessage の表示内容は Enter both email and password.](../../assets/walkthrough/login-missing.png)
+
 プレビューでは[シナリオ](./scenarios.md)で結果を指定しています。フォームへの入力を実際に検査するにはアプリ側の実装が必要です。
 
 <div id="6つに分ける"></div>
@@ -55,8 +61,6 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 ```
 
 プレビューやレビューでは、入力欄のメタデータと検証ルールが別々に読めます。`Element` は UI、`Validation` は判定とメッセージです。
-
-![Single Field Validation のプレビュー](../../assets/vscode-previews/single-field-validation-vscode-preview.png)
 
 ## クライアント複合項目チェック
 

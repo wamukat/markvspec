@@ -8,6 +8,10 @@
 
 [Login](../../../examples/showcase/login-basic.html) の **State Views** で、画面幅をそろえて入力中と送信後のフォームを見比べてください。
 
+英語の作例で **mobile** を選び、次の順に見ます。入力中（`idle`）の「Sign in」は濃い色です。認証中（`authenticating`）はボタンと入力欄が薄くなり、中央に「Signing in...」と表示されます。
+
+![入力中のフォーム。メールアドレスとパスワードの下に Sign in ボタンがある](../../assets/walkthrough/login-idle.png) ![認証中。フォーム全体が薄くなり、Signing in... が重なる](../../assets/walkthrough/login-wait.png)
+
 <div id="まずこれだけ"></div>
 
 Login の `States` から状態名を抜粋します。
@@ -31,8 +35,6 @@ Login の `States` から状態名を抜粋します。
 
 [一覧の読み込み](../../../examples/showcase/async-loading.html)では、取得中を `fetching`、結果が0件なら `empty`、失敗なら `fetch-error` と呼びます。
 
-![一覧の状態別プレビュー](../../assets/vscode-previews/async-loading-vscode-preview.png)
-
 ## アクションとつなぐ
 
 [ログイン要求の送信](./actions.md)を担当する `A-SubmitLogin` の `P2` から、送信できた場合の分岐を抜粋します。
@@ -43,6 +45,8 @@ Login の `States` から状態名を抜粋します。
 ```
 
 `sent` で `idle` から `authenticating` に移り、認証結果を待ちます。ログインに成功したかどうかは応答で決まります。入力漏れで送信を止めた場合は、`idle` のまま[シナリオ](./scenarios.md)でエラー表示を確認できます。
+
+認証に失敗した場合（`401`）は、もう一度入力できるように `idle` に戻ります。エラーが出ている `idle-auth-error` は、同じ状態にメッセージを加えた表示例です。
 
 ## 同時に見せない結果を分ける
 

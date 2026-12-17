@@ -10,6 +10,12 @@ In [Login](../../../examples/showcase/login-basic.html), find the message a user
 2. The [submit action](./actions.md) stops at `A-SubmitLogin.P1.invalid` and displays `E-ValidationMessage` in `L-MessageArea`.
 3. In **State Views**, find `idle-validation-error`. Read **Display Content Spec** even if the wireframe only labels the region “Message area”. The element supplies “Enter both email and password.” The validation definition has its own `message`, “Email and password are required.”
 
+Follow `invalid` in **Check validation** in the English example. Find the target and the instruction to stop before sending. Match the element ID to the message in the table row below.
+
+![On invalid input the step displays E-ValidationMessage in L-MessageArea and stops](../../assets/walkthrough/login-invalid.png)
+
+![E-ValidationMessage displays Enter both email and password.](../../assets/walkthrough/login-missing.png)
+
 The preview uses a [scenario](./scenarios.md) to show that outcome. The application must implement the check on live input.
 
 <div id="six-buckets"></div>
@@ -26,8 +32,6 @@ The preview uses a [scenario](./scenarios.md) to show that outcome. The applicat
 | Server business check | stock shortage, missing permission, contract restriction | `## Actions` response `case:` and `## Business Rules` |
 
 Business Rules are for product decisions. They are not the place for basic input shape such as required, format, min, max, or simple field comparison.
-
-![Single Field Validation preview](../../assets/vscode-previews/single-field-validation-vscode-preview.png)
 
 ## Client Single-field Checks
 
