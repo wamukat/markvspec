@@ -18,6 +18,8 @@ Write a screen specification in Markdown and see it take shape in the preview. N
 | Review variations and related screens | [Scenarios](./scenarios.md) · [Project documents](./project-documents.md) |
 | Maintain specifications | [History](./history.md) · [Migration](./migration.md) |
 
+For exact syntax, check [Layout](../reference/layout.md) for placement and [States](../reference/sections.md#states) for changes in visibility. To vary a sample within one state, pass [View Context](../reference/sections.md#view-context) values to [Preview Scenarios](../reference/sections.md#preview-scenarios).
+
 [Browse examples](../examples/index.md) · [Look up syntax](../reference/index.md) · [Find a recipe](../recipes/index.md)
 
 <div id="workshop"></div>

@@ -20,17 +20,13 @@
 
 ## よく見る組み合わせ
 
-- 最小構成の画面を書く　[File Format](file-format.md)、[Sections](sections.md)、[Elements](elements.md)
-- パーサーが認識する正式な構文を調べる　[Grammar](grammar.md)
-- フォームを作る　[Elements](elements.md)、[Validations](validations.md)、[Actions](actions.md)
-- フォームグループ、プレビューのシナリオ、スロット、エラーコードを定義する　[Sections](sections.md)
-- 更新履歴を書く　[History](history.md)、[Sections](sections.md)
-- HTTP リクエストを送る処理を書く　[Actions](actions.md)、[Business Rules](rules.md)、[IDs](ids.md)
-- 画面の一部を更新する処理を書く　[Actions](actions.md)、[Elements](elements.md)
-- 外部入力や表示ラベルを設定する　[外部入力と設定](configuration.md)、[File Format](file-format.md)、[CLI](cli.md)
-- 設計書を出力する　[CLI](cli.md)、[Limitations](limitations.md)
-
-<div id="080-のデータと条件を調べる"></div>
+- **共通枠に内容を入れる**　[Template](file-format.md#template) を参照し、[Slots と Slot](sections.md#slots) で挿入先と画面ごとの内容を対応付けます。
+- **フォームを検証する**　[Form Groups](sections.md#form-groups) に項目をまとめます。[Field Validations と Cross-field Validations](sections.md#field-and-cross-field-validations) の例と、[Validations の対象・既定値](validations.md#targets)を照合します。
+- **操作を開始する**　初回表示などの [Events](sections.md#events) から [Actions の工程](actions.md#blocks)へ進みます。[HTTP 送信](actions.md#http-request)と[応答](actions.md#receive-and-result)を分けます。
+- **部分画面を更新する**　[親子の状態対応](layout.md#partial-host)と、[応答後の更新先](actions.md#partial-update)を確認します。
+- **エラーの表示先を決める**　[Business Rules](rules.md) の文言と [Error Codes](rules.md#error-codes) の表示方法を照合します。
+- **履歴を書く**　[History Fields](history.md#history-fields) で列を決め、[History](history.md#history) に変更を記録します。
+- **設計書を配布する**　[CLI](cli.md) で出力し、[プレビュー・HTML・PDF の収録範囲](output.md)と[印刷時の制約](output.md#print)を確認します。表示ラベルは[辞書](configuration.md#renderer-message-files)で変更できます。
 
 ### データと条件を調べる
 
@@ -39,6 +35,8 @@
 - [判定結果の定義](./rules.md) を [表示値](./elements.md) と [検証条件](./validations.md) で共有し、[CLI の評価例](./cli.md) で確認します。
 
 ## 小さな例
+
+最小構成には[ファイル形式](file-format.md)、[節の順序](sections.md)、[要素](elements.md)を使います。
 
 ```markdown markvspec
 ---

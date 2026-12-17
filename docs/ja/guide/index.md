@@ -20,6 +20,8 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 | 表示例や複数の画面を確認する | [シナリオ](./scenarios.md)・[プロジェクト文書](./project-documents.md) |
 | 設計書を更新する | [更新履歴](./history.md)・[互換性と移行](./migration.md) |
 
+記法を確認するなら、並べ方は [Layout](../reference/layout.md)、表示を切り替える条件は [States](../reference/sections.md#states) を開きます。同じ状態で見本を変えるには [View Context](../reference/sections.md#view-context) の値を [Preview Scenarios](../reference/sections.md#preview-scenarios) に渡します。
+
 [作例を探す](../examples/index.md)　[記法を調べる](../reference/index.md)　[レシピを読む](../recipes/index.md)
 
 <div id="workshop"></div>

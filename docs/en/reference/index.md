@@ -20,17 +20,13 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 
 ## Common Lookups
 
-- Write the smallest useful screen: [File Format](file-format.md), [Sections](sections.md), [Elements](elements.md)
-- Look up the formal syntax the parser recognizes: [Grammar](grammar.md)
-- Write a form: [Elements](elements.md), [Validations](validations.md), [Actions](actions.md)
-- Write form groups, preview scenarios, slots, or error codes: [Sections](sections.md)
-- Write review history: [History](history.md), [Sections](sections.md)
-- Write an HTTP request: [Actions](actions.md), [Business Rules](rules.md), [IDs](ids.md)
-- Write a partial update: [Actions](actions.md), [Elements](elements.md)
-- Configure inputs and labels: [External Inputs And Configuration](configuration.md), [File Format](file-format.md), [CLI](cli.md)
-- Export output: [CLI](cli.md), [Limitations](limitations.md)
-
-<div id="data-and-conditions-in-080"></div>
+- **Fill a shared frame.** Reference a [template](file-format.md#template) and match [Slots and Slot](sections.md#slots) to content supplied by each screen.
+- **Check a form.** Collect fields in [Form Groups](sections.md#form-groups). Compare [Field Validations and Cross-field Validations](sections.md#field-and-cross-field-validations) with [Validations targets and defaults](validations.md#targets).
+- **Start an action.** Follow [Events](sections.md#events) such as page load into [Actions](actions.md#blocks). Separate an [HTTP request](actions.md#http-request) from the [response](actions.md#receive-and-result).
+- **Update part of a screen.** Match [host and child states](layout.md#partial-host) and check the [response target](actions.md#partial-update).
+- **Display an error.** Compare messages in [Business Rules](rules.md) with display modes in [Error Codes](rules.md#error-codes).
+- **Record changes.** Define columns in [History Fields](history.md#history-fields) and add entries to [History](history.md#history).
+- **Share a document.** Export with the [CLI](cli.md), compare [preview, HTML and PDF content](output.md) and check [print limits](output.md#print). Change labels in a [message file](configuration.md#renderer-message-files).
 
 ### Look up data and conditions
 
@@ -39,6 +35,8 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 - Share a [rule result](./rules.md) across [display properties](./elements.md) and [validation guards](./validations.md). Try the [CLI evaluation example](./cli.md).
 
 ## Small Example
+
+For a minimal screen, check [File Format](file-format.md), [section order](sections.md) and [Elements](elements.md).
 
 ```markdown markvspec
 ---
