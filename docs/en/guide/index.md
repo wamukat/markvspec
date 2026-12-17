@@ -14,10 +14,9 @@ Write a screen specification in Markdown and see it take shape in the preview. N
 | Arrange a screen | [Elements](./elements.md) · [Layout](./layout.md) |
 | Check and submit input | [Validation](./validation.md) · [Actions](./actions.md) |
 | Change what appears | [States](./states.md) · [Partial updates](./partial-updates.md) |
+| Reuse the `page` parameter from a URL | [Screen Data](./screen-data.md) · Trace `Entry Points` → `target` → `Screen Data` in [Listing](../../../examples/showcase/listing.html) |
 | Review variations and related screens | [Scenarios](./scenarios.md) · [Project documents](./project-documents.md) |
 | Maintain specifications | [History](./history.md) · [Migration](./migration.md) |
-
-**Use a page number from a URL.** In [Listing](../../../examples/showcase/listing.html), `Entry Points` receives `page`. Its `target` assigns the value to the page number declared in `Screen Data`. [Trace the value from the URL to the screen](./document-structure.md#choose-where-to-keep-data-and-for-how-long).
 
 [Browse examples](../examples/index.md) · [Look up syntax](../reference/index.md) · [Find a recipe](../recipes/index.md)
 

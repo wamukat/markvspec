@@ -1,0 +1,57 @@
+# Screen Data
+
+Suppose someone opens [Listing](../../../examples/showcase/listing.html) at `/listing?page=3`. A later action needs to know they’re on page 3. To make that possible, receive the page number from the URL and pass it to the screen’s search criteria.
+
+## Read the page number from the URL
+
+List the incoming parameters under `### GET route` in `## Entry Points`. These two parameters from Listing differ in how long the screen needs them.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Entry Points
+
+### GET route
+
+- params:
+  - page:
+    - target: ${model.検索条件.ページ番号}
+    - on missing: 1
+    - validation: V-Page
+    - replace:
+      - 0: 1
+  - restoreInput:
+    - type: boolean
+    - on missing: false
+```
+
+- **Keep the page number for later.** The `target` on `page` specifies where the value goes. If the URL omits `page`, as in `/listing`, `on missing: 1` supplies the first page. An empty value such as `?page=` fails validation.
+- **Use a flag only at startup.** Give `restoreInput` a type of `boolean`. It defaults to `false` when omitted. You can read `${entry.restoreInput}` only while receiving the parameters and initializing the screen.
+
+## Pass the page number to the search criteria
+
+Follow `target: ${model.検索条件.ページ番号}` to the declaration in `## Screen Data`. Listing uses the Japanese names `検索条件` for the search criteria and `ページ番号` for the page number.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Screen Data
+
+- 検索条件: object
+  - source: GET route
+  - scope: Listing
+  - fields:
+    - ページ番号: integer
+    - 順序: string
+    - 利用状態: string
+```
+
+Under `fields`, `ページ番号: integer` sets the type of the page number. The declaration identifies where the data comes from (`source: GET route`) and where you can use it (`scope: Listing`).
+
+**Declaring the field alone leaves it unset.** Once the screen accepts the parameters, `target` directs the value 3 to the page number field. Later actions can read it as `${model.検索条件.ページ番号}`. The declaration does not save the value beyond the life of the screen.
+
+## Separate action inputs from display choices
+
+Group values shared by several actions in `## Screen Data`. When a value belongs with a particular action, you can declare it alongside that action.
+
+In [Registration](../../../examples/showcase/screen-data.html), the `#### Data` subsection of `A-Send` in `## Actions` declares the form input (`登録入力`). The request reads the email address as `${model.登録入力.mailAddressPc}`. The line `scope: ready` specifies when the input is available. Moving the declaration to `## Screen Data` leaves both the reference and the scope unchanged.
+
+For a choice that only affects the display, such as which tab to show, declare `selectedTab` in `## View Context`. Refer to it as `${view.selectedTab}` in a visibility condition.
+
+Check [section order and reference scope](../reference/sections.md) and include only the sections your screen needs. Put [business decisions](./validation.md) in `## Business Rules` and requests or transfers between screens in [Actions](./actions.md).

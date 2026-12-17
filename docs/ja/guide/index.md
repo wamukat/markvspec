@@ -16,10 +16,9 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 | 画面に項目を並べる | [要素](./elements.md)・[レイアウト](./layout.md) |
 | 入力を確認して送信する | [バリデーション](./validation.md)・[アクション](./actions.md) |
 | 操作に応じて表示を変える | [状態](./states.md)・[部分更新](./partial-updates.md) |
+| URL のページ番号（`page`）を後で使う | [画面データ](./screen-data.md)・[一覧画面の作例](../../../examples/showcase/listing.html)で `Entry Points` → `target` → `Screen Data` を追う |
 | 表示例や複数の画面を確認する | [シナリオ](./scenarios.md)・[プロジェクト文書](./project-documents.md) |
 | 設計書を更新する | [更新履歴](./history.md)・[互換性と移行](./migration.md) |
-
-**URL のページ番号を画面で使うには**　[一覧画面の作例](../../../examples/showcase/listing.html)では、`Entry Points` で `page` を受け取り、`target` で `Screen Data` に宣言したページ番号に値を渡します。[受け取りから保存までを追う](./document-structure.md#データの保存先と有効範囲を決める)
 
 [作例を探す](../examples/index.md)　[記法を調べる](../reference/index.md)　[レシピを読む](../recipes/index.md)
 

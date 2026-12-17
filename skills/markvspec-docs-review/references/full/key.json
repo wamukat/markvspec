@@ -97,6 +97,13 @@
     "rows: []",
     "利用可能な操作や画面自体の変化"
   ],
+  "guide/screen-data": [
+    "Entry Points の page の target で Screen Data の 検索条件 の fields に宣言した ページ番号 を指定する",
+    "on missing: 1 で 1",
+    "boolean、${entry.restoreInput}、受信と初回処理だけ",
+    "Screen Data の 検索条件 に source: GET route と scope: Listing",
+    "A-Send の Data と View Context。登録入力は scope: ready で決まる"
+  ],
   "guide/states": [
     "## States と *",
     "- case: の下に - state: を本文から提示",

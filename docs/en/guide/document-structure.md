@@ -2,7 +2,7 @@
 
 Separate words that appear on screen from notes for reviewers. Open [Hello Screen](../../../examples/editor/hello-screen.html) and find `## Elements`.
 
-[Look up terms](#terms-title) · [Choose where to keep data](#choose-where-to-keep-data-and-for-how-long) · [Edit elements](./elements.md)
+[Look up terms](#terms-title) · [Choose where to keep data](./screen-data.md) · [Edit elements](./elements.md)
 
 <div id="map-title"></div>
 
@@ -123,13 +123,6 @@ Users can reset a forgotten password.
 ```
 
 <div id="where-data-belongs-in-080"></div>
+<div id="choose-where-to-keep-data-and-for-how-long"></div>
 
-## Choose where to keep data and for how long
-
-Trace the `page` parameter from the URL to screen data in [Listing](../../../examples/showcase/listing.html). Include only the sections the screen needs.
-
-1. Receive the URL parameter under `### GET route` in `## Entry Points`. This example defaults a missing page to 1. Give the entry-only flag `restoreInput` a type and read it as `${entry.restoreInput}` during initialization.
-2. To keep the page number for later use, set `target: ${model.検索条件.ページ番号}`. Declare `ページ番号: integer` under `fields` in `## Screen Data`. Record its origin and lifetime in `source` and `scope`. A declaration tied to one operation can also live in [Action Data](../../../examples/showcase/screen-data.html).
-3. Keep display choices such as the selected tab in `## View Context`. Put [decisions](./validation.md) in `## Business Rules` and requests or transfers in [Actions](./actions.md).
-
-See [section order and reference scope](../reference/sections.md).
+The guide to keeping a page number from a URL for later use has moved to [Screen Data](./screen-data.md).

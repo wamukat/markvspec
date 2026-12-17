@@ -54,6 +54,7 @@ export default defineConfig({
             { slug: 'guide' },
             { slug: 'guide/markdown-model' },
             { slug: 'guide/document-structure' },
+            { slug: 'guide/screen-data' },
             { slug: 'guide/states' },
             { slug: 'guide/layout' },
             { slug: 'guide/elements' },
