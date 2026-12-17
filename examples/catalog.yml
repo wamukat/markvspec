@@ -803,4 +803,22 @@ examples:
       reference:
         - actions
       recipes: []
+    next:
+      - examples/08-contracts/question-options.vspec.md
+
+  - path: examples/08-contracts/question-options.vspec.md
+    title: Question options
+    kind: screen
+    stage: content-display
+    summary: Keep each option under its question and check the row used by its send condition.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Nested request keys
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
     next: []

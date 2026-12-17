@@ -248,6 +248,7 @@ function applyProcessStepBullet(
       if (key === "send when" && value && currentNestedBlock === "request.params" &&
           last?.key.startsWith("request.params.") && !last.sendWhen && indent !== undefined && bullet.indent > indent) {
         last.sendWhen = value;
+        last.sendWhenLocation = bullet.location;
       } else {
         diagnostics.push({ severity: "error", message: "Only one send when condition may be nested under a request parameter.", line: bullet.location.line });
       }

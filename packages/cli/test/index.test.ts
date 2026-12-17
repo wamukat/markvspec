@@ -476,3 +476,31 @@ test("export project-summary writes a report even when a screen cannot be parsed
   assert.equal(await main(["export", "project-summary", dir, "--out", dir]), 1);
   assert.match(readFileSync(join(dir, "project-summary.md"), "utf8"), /Invalid YAML/u);
 });
+
+test("validate accepts nested keys and evaluate blocks unresolved nested rows", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-nested-"));
+  const originalLog = console.log;
+  const logs: string[] = [];
+  try {
+    console.log = message => { logs.push(String(message)); };
+    const file = "../../examples/08-contracts/question-options.vspec.md";
+    const snapshot = join(dir, "snapshot.json");
+    writeFileSync(snapshot, JSON.stringify({ rows: { questions: [{ "E-QuestionId": { value: 1 } }] } }));
+    assert.equal(await main(["validate", file, "--fail-on-warnings"]), 0);
+    assert.equal(await main(["evaluate", file, snapshot]), 0);
+    const [group] = JSON.parse(logs.at(-1)!).requests;
+    assert.equal(group.ready, false);
+    assert.equal(group.params[0].name, "questions[0].id");
+    assert.equal(group.params[1].name, "questions[].options[].id");
+    assert.equal(group.params[1].status, "blocked");
+    assert.match(group.params[1].reason, /Nested rows/);
+    const invalid = join(dir, "invalid.vspec.md");
+    writeFileSync(invalid, readFileSync(file, "utf8").replace("options[].id}", "choices[].id}"));
+    assert.equal(await main(["validate", invalid]), 1);
+    assert.match(logs.join("\n"), /Mismatched row source/);
+    assert.equal(await main(["evaluate", invalid]), 1);
+  } finally {
+    console.log = originalLog;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

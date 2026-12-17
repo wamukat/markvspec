@@ -257,3 +257,11 @@ Screen Data の `source: external Profile contract` は外部正本を示しま�
 `evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスの nullable 引数、下位通信の省略は個別の契約です。
 
 `send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
+
+### 多段の繰り返しキー
+
+[質問と選択肢の例](../../../examples/showcase/question-options.html) のように、`request.params` では `名前[].` を何段でも重ね、末尾に項目名を書けます。例えば `questions[].id` は質問ごと、`questions[].options[].id` はその質問の選択肢ごとの ID です。同じ工程でキーを重複させたり、同じ配列に `[]` と `[0]` などの明示添字を混在させたりするとエラーになります。
+
+`validate` は値と `send when` が参照する部品の `src` を親から順に照合します。`questions[].options[].selected` の条件に使う Checkbox は、例えば `${data.questions[].options[].selected}` を参照します。`questions[].choices[]` の部品は別の行に属します。
+
+`evaluate` の `rows` で添字を展開できるのは一段までです。実行対象の多段キーは定数でも元の形で残り、理由付きの `blocked` となります。要求の `ready` は `false` です。外側の行だけを渡しても部分的には展開しません。工程自体をスキップした場合は `skipped` です。

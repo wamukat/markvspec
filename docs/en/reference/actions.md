@@ -274,3 +274,11 @@ In [Preferences](../../../examples/showcase/preferences.html), nest one guard di
 Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic. Supply obligations, entry defaults, browser URL updates, nullable service arguments and downstream omission have independent contracts.
 
 Compound guards such as `send when: E-InterestCheckbox.checked AND true` validate every control and row binding, but read only the same-row values needed after short-circuiting.
+
+### Nested request keys
+
+In `request.params`, repeat `name[].` at any depth before the final field name. In [Question options](../../../examples/showcase/question-options.html), `questions[].id` identifies each question and `questions[].options[].id` identifies each option within that question. Within a step, use unique keys and avoid mixing `[]` with explicit indexes such as `[0]` on the same collection.
+
+`validate` checks the entire collection path in the `src` of controls used in values and `send when` conditions. For example, a Checkbox guarding `questions[].options[].selected` can use `${data.questions[].options[].selected}`. A control under `questions[].choices[]` belongs to a different row.
+
+`evaluate` expands only one level of indexes from `rows`. For an active step, nested keys retain their original names and report `blocked` with a reason, even for constant values. The request has `ready: false`. Supplying only the outer rows never results in partial expansion. Skipping the step still yields `skipped`.

@@ -76,3 +76,51 @@ test("compound send guards validate every control and read only necessary same-r
   assert.equal(requests(parse("true OR " + checked), undefined, { rows: missing })[0].ready, true);
   assert.equal(requests(parse("false OR " + checked), undefined, { rows: missing })[0].ready, false);
 });
+
+const questions = source("question-options");
+const nestedKey = "questions[].options[].id";
+
+test("nested requests keep their full keys even with outer rows or constant values", () => {
+  const context = { rows: { questions: [{ "E-QuestionId": { value: 3 } }, { "E-QuestionId": { value: 5 } }] } };
+  assert.deepEqual(parseMarkVSpec(form.replace("attrId}", "External ID}")).diagnostics, []);
+  const parsed = parseMarkVSpec(questions);
+  assert.deepEqual(parsed.diagnostics, []);
+  const [group] = requests(parsed, undefined, context);
+  assert.equal(group.ready, false);
+  assert.deepEqual(group.params.map(p => [p.name, p.status]), [
+    ["questions[0].id", "send"], ["questions[1].id", "send"], [nestedKey, "blocked"],
+    ["questions[].options[].label", "blocked"], ["questions[].options[].selected", "blocked"]
+  ]);
+  for (const name of ["groups[].members[].id", "a[].b[].c[].id"]) {
+    const constant = parseMarkVSpec(form.replace(/    - interestList\[\][\s\S]*?- case:/, '    - ' + name + ': "x"\n- case:'));
+    assert.deepEqual(constant.diagnostics, []);
+    const [request] = requests(constant);
+    assert.equal(request.ready, false);
+    assert.equal(request.params[0].name, name);
+    assert.equal(request.params[0].status, "blocked");
+    assert.match(request.params[0].reason, /Nested rows/);
+  }
+  const skipped = parseMarkVSpec(questions.replace("- request:", "- when: false\n- request:"));
+  assert.deepEqual(skipped.diagnostics, []);
+  assert.ok(requests(skipped)[0].params.every(p => p.status === "skipped"));
+});
+
+test("nested validation distinguishes key errors and checks the full source path on the offending line", () => {
+  const extra = (key: string) => questions.replace("- case:", '    - ' + key + ': "x"\n- case:');
+  const cases: [string, string, RegExp][] = [
+    [extra(nestedKey), nestedKey + ': "x"', /Duplicate request key/],
+    [extra("questions[][].id"), "questions[][].id", /Invalid repeated request key/],
+    [extra("questions[1].id"), "questions[1]", /Mixed explicit/],
+    [extra("questions[].options[0].id"), "options[0]", /Mixed explicit/],
+    [questions.replace("E-OptionId.value", "E-Missing.value"), "E-Missing.value", /Undeclared control/],
+    [questions.replace("data." + nestedKey, "data.questions[].choices[].id"), "E-OptionId.value", /Mismatched row/],
+    [questions.replace("options[].selected}", "choices[].selected}"), "send when:", /Mismatched row/],
+    [questions.replace("E-Selected.checked", "E-Missing.checked"), "send when:", /Undeclared control/]
+  ];
+  for (const [input, marker, message] of cases) {
+    const line = input.split("\n").findIndex(s => s.includes(marker)) + 1;
+    const parsed = parseMarkVSpec(input);
+    assert.ok(parsed.diagnostics.some(d => d.line === line && message.test(d.message)), marker);
+    assert.equal(requests(parsed)[0].ready, false);
+  }
+});

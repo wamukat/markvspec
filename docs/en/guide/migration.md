@@ -171,7 +171,7 @@ Save the original documents and exports. Run `markvspec validate "**/*.vspec.md"
 
 - When a primary GET and server processing appear together, check whether a second request is needed. Use `after initial display` only for work after the first response.
 - Nest at most one `send when` under each request parameter. Move incoming checks to Entry Points and Validations.
-- Multiple array levels in a request key make row mapping ambiguous. Review the request contract before flattening it to avoid losing parent and child relationships.
+- If 0.8.0 reported a duplicate for a nested key, validate again with a CLI that supports [nested request keys](../reference/actions.md#nested-request-keys). Preserve the parent and child paths. Nested parameters remain blocked during request evaluation.
 - Match partial state names to their parent mappings. Revalidate shared files and compare rendered states and request counts.
 
 ## Migrate screen data and decisions
