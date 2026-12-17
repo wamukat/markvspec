@@ -79,7 +79,7 @@ Added custom History Fields for release review.
 
 見出し直後の `- date: 2026-05-15` や `- ticket: DOC-118` が表の各列に入ります。未定義のキーも読み取りますが、警告が出ます。
 
-項目の並びが終わると、以降の文章や箇条書きは変更内容として `Changes` 列に表示されます。
+項目の並びが終わると、以降の文章や箇条書きは変更内容として `Changes` 列に Markdown として表示されます。
 
 ## Validation
 
