@@ -1,14 +1,16 @@
 # PDF Export
 
-## When To Use
+<div id="when-to-use"></div>
 
-Use this recipe when you need to export `.vspec.md` as HTML / PDF for review, sharing, attachments, or release notes. Keep the source in Git. Treat HTML as a browser-friendly review artifact and PDF as a fixed-layout distribution artifact.
+<div id="target-result"></div>
 
-If you use the VS Code extension, exporting HTML / PDF from the extension is the simplest path. Use the CLI for CI, scripts, or batch export.
+## Prepare a PDF for distribution
 
-## Target Result
+Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Install Chrome, Edge, Brave or Chromium for PDF generation.
 
-Keep one `.vspec.md` as the source of truth. Check it in VS Code preview, export HTML from the same source for browser review, and export PDF when you need a distributable fixed-layout artifact.
+1. Choose [VS Code](#export-from-vs-code) for a single screen or the [CLI](#export-from-the-cli) for repeatable exports.
+2. Export HTML and PDF from the same saved source. Run the CLI examples from the folder containing the file.
+3. Compare the heading and button in `hello.html` and `hello.pdf`. For screens with several states, check the right edge of tables and both sides of page breaks for clipped text.
 
 ## Export From VS Code
 
@@ -46,6 +48,14 @@ message files, output names, and PDF browser details.
 
 If you are working inside a checkout of the MarkVSpec repository, you can also pass paths under `examples/`. For normal product work, pass the `.vspec.md` file in your own workspace.
 
+## Verify
+
+- HTML export creates the target screen `.html`.
+- The HTML opens in a browser and shows readable title, states, wireframe, and actions.
+- PDF export has no obvious page break or text overflow problems.
+- For CI usage, command, output directory, and browser dependency are clear.
+- When sharing artifacts, include a link to the source `.vspec.md` when useful.
+
 ## Common Pitfalls
 
 - Checking only PDF makes layout issues harder to debug. Verify HTML export first.
@@ -67,11 +77,3 @@ If you are working inside a checkout of the MarkVSpec repository, you can also p
 - [CLI Reference](../reference/cli.md)
 - [File Format Reference](../reference/file-format.md)
 - [Limitations Reference](../reference/limitations.md)
-
-## Verify
-
-- HTML export creates the target screen `.html`.
-- The HTML opens in a browser and shows readable title, states, wireframe, and actions.
-- PDF export has no obvious page break or text overflow problems.
-- For CI usage, command, output directory, and browser dependency are clear.
-- When sharing artifacts, include a link to the source `.vspec.md` when useful.

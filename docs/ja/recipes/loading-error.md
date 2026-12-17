@@ -1,18 +1,25 @@
 # 読み込みとエラー
 
-## いつ使うか
+<div id="いつ使うか"></div>
 
-画面表示時や検索条件変更時にデータを読み込み、読み込み中、取得済み、空、エラーをユーザーに見せ分ける画面で使います。非同期処理を文章で説明するだけではなく、画面状態とアクション分岐に分けて書くことで、プレビューとレビューでユーザーに見える結果を判断しやすくします。
+<div id="完成イメージ"></div>
 
-## 完成イメージ
+## 0件と取得失敗を見分ける
 
-画面表示時にリクエストを開始します。待機中は読み込み中の状態を表示し、データがあれば取得済み、データがなければ空、リクエストが失敗したらエラーの状態を表示します。再試行ボタンがある場合は、同じ読み込みアクションを再実行できるようにします。
+[Async Fetching](../../../examples/showcase/async-loading.html) の **State Views** で `fetching`、`loaded`、`empty`、`fetch-error` を順に確認します。0件なら「No items are available.」、失敗なら「Items could not be loaded.」が表示されます。
+
+この作例は **Refresh** から取得します。画面を開いたときに読み込む場合は、次の例を使います。
+
+1. 新しい画面の本文に抜粋を入れ、`page.load` と再試行ボタンから `A-LoadItems` を呼びます。待機中は `loading`、失敗時は `error` です。
+2. `/items` と空・失敗時の文言を変更します。`loaded` の一覧は省略しているので、作例の `E-ItemsTable` などを定義し `Items` に加えてください。
+3. `empty` で空の案内だけが、`error` で失敗の案内だけが表示されることを確認します。
 
 ## 最小の書き方
 
 以下は画面本文の例です。新規 `.vspec.md` では、先頭メタデータと `# SCR-* ...` の下に置きます。
 
 ```markdown markvspec-fragment section=screen
+
 ## States
 
 - before-load+
@@ -56,6 +63,7 @@
 ### E-RetryButton Button
 
 - label: Retry
+- visible when: error
 - action: A-LoadItems
 
 ## Events
@@ -120,6 +128,14 @@
 - spinner のサイズやアニメーション時間は MarkVSpec の主目的ではありません。ユーザーに見える意味を `E-LoadingMessage` や `state: loading` で表します。
 - 応答の詳細を API 仕様のように書き込みすぎず、画面の分岐に必要な条件へ絞ります。
 
+## 確認方法
+
+- リクエスト前後の状態が読める。
+- loading、loaded、empty、error が別々に追える。
+- empty と failure が別 case になっている。
+- ユーザーに表示されるメッセージと再試行の置き場所が分かる。
+- 初期表示、再試行、検索条件変更などのトリガーが必要な分だけ書かれている。
+
 ## 関連サンプル
 
 - [Async Fetching](../../../examples/showcase/async-loading.html): リクエスト、読み込み中、取得済み、空、エラーの状態を一通り確認する例。
@@ -132,11 +148,3 @@
 - [要素リファレンス](../reference/elements.md)
 - [アクションリファレンス](../reference/actions.md)
 - [制限事項リファレンス](../reference/limitations.md)
-
-## 確認方法
-
-- リクエスト前後の状態が読める。
-- loading、loaded、empty、error が別々に追える。
-- empty と failure が別 case になっている。
-- ユーザーに表示されるメッセージと再試行の置き場所が分かる。
-- 初期表示、再試行、検索条件変更などのトリガーが必要な分だけ書かれている。

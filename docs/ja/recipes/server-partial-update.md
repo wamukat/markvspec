@@ -1,20 +1,25 @@
 # サーバー部分更新
 
-## いつ使うか
+<div id="いつ使うか"></div>
 
-Thymeleaf やサーバー生成 HTML partial を使い、画面全体ではなく一部の領域だけを更新したいときに使います。MarkVSpec には htmx の生の属性を書くのではなく、どのユーザー操作でリクエストが発生し、どの領域にどんな意味の内容が表示されるかを書きます。
+<div id="完成イメージ"></div>
 
-React、Vue、Svelte、SSR + fetch では、同じ `display` 構造を targeted display update の契約として読めます。state、store、view model、または取得した content が変わり、target 領域の表示が変わる、という意味です。サーバー生成 partial は実装例の一つであり、DSL の制限ではありません。
+## プロフィールの概要を更新する
 
-## 完成イメージ
+[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **Refresh profile** を例にします。成功時は概要欄が更新され、失敗時は元の名前に加えてエラーが表示されます。
 
-「Refresh profile」を押すと、成功時は `L-ProfileSummaryHost` に最新の概要が表示され、失敗時は `E-RefreshErrorBanner` が表示されます。
+1. `examples/05-reuse` の `profile-page-with-template.vspec.md` を、`template-shell.vspec.md` と `profile-summary.partial.vspec.md` と同じフォルダーに置き、親画面を VS Code で開きます。
+2. `A-RefreshProfile` の取得先を変更します。次の抜粋で `target` は更新先、`partial` はそこに表示する原稿の ID です。変更した ID は `references.partials` とレイアウトにも反映します。
+3. `MarkVSpec: Open Preview` で親の `idle` が子の `loaded` に対応し、`fetch-error` では「Profile summary could not be loaded.」が加わることを確認します。
+
+同じ指定はサーバーから HTML を返す方式でも、取得したデータで画面を描き直す方式でも使えます。
 
 ## Profile Home のアクション
 
 [部分更新ガイド](../guide/partial-updates.md) の状態対応と組み合わせて読みます。送信時と応答時の失敗はどちらも `fetch-error` に遷移します。
 
 ```markdown markvspec-skip reason=requires-partial-context
+
 ## Actions
 
 ### A1:A-RefreshProfile Refresh profile partial
@@ -74,6 +79,14 @@ React、Vue、Svelte、SSR + fetch では、同じ `display` 構造を targeted 
 - 生の HTML だけでは意味が読めません。partial 文書、要素、メッセージの意味を参照します。
 - 1つの `case:` で表す表示差し替え先は1つにします。独立した複数領域を差し替える場合は、別の process case または別 action に分け、target と表示内容の対応を明確にします。
 
+## 確認方法
+
+- リクエストメソッド、パス、必要なパラメータが分かる。
+- 更新対象が MarkVSpec のレイアウト ID で追える。
+- 差し替えられる内容が `partial`、`element`、`message` として読める。
+- success と failure のユーザーに見える結果が分かれている。
+- htmx などの実装属性ではなく、意味を持つアクション / 表示変更として読める。
+
 ## 関連サンプル
 
 - [Profile Home](../../../examples/showcase/profile-page-with-template.html): ホスト画面と partial 更新の例。
@@ -86,12 +99,3 @@ React、Vue、Svelte、SSR + fetch では、同じ `display` 構造を targeted 
 - [レイアウトガイド](../guide/layout.md)
 - [アクションリファレンス](../reference/actions.md)
 - [セクションリファレンス](../reference/sections.md)
-
-## 確認方法
-
-- リクエストメソッド、パス、必要なパラメータが分かる。
-- 更新対象が MarkVSpec のレイアウト ID で追える。
-- 差し替えられる内容が `partial`、`element`、`message` として読める。
-- success と failure のユーザーに見える結果が分かれている。
-- htmx などの実装属性ではなく、意味を持つアクション / 表示変更として読める。
-- レビュー担当者が、実装属性ではなく「意味を持つアクション / 表示変更」として動きを確認できる。

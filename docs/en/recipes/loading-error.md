@@ -1,12 +1,18 @@
 # Loading And Error
 
-## When To Use
+<div id="when-to-use"></div>
 
-Use this recipe for screens that load data on page load or filter change and need to distinguish loading, loaded, empty, and error states. Instead of explaining async behavior only in prose, write it as screen states and action cases so reviewers can see the user-visible result.
+<div id="target-result"></div>
 
-## Target Result
+## Distinguish an empty list from a failed request
 
-The screen starts a request when it loads. It shows a loading state while waiting, a loaded state when data arrives, an empty state when the response is valid but contains no data, and an error state when the request fails. If there is a Retry button, it runs the same load action again.
+In [Async Fetching](../../../examples/showcase/async-loading.html), compare `fetching`, `loaded`, `empty` and `fetch-error` under **State Views**. Zero rows give “No items are available.” A failure gives “Items could not be loaded.”
+
+That example starts with **Refresh**. For an automatic request when the screen opens, use the excerpt below.
+
+1. Add the excerpt to a new screen. Both `page.load` and the retry button call `A-LoadItems`. This version uses `loading` while waiting and `error` after failure.
+2. Adjust `/items` and the empty and error messages. The excerpt omits the list for `loaded`. Define a table such as `E-ItemsTable` from the example and add it to `Items`.
+3. Check that only the empty message appears in `empty` and only the failure message appears in `error`.
 
 ## Minimal Shape
 
@@ -14,6 +20,7 @@ This is a screen body example. In a new `.vspec.md` file, place it under the
 front matter and `# SCR-* ...` screen heading.
 
 ```markdown markvspec-fragment section=screen
+
 ## States
 
 - before-load+
@@ -57,6 +64,7 @@ front matter and `# SCR-* ...` screen heading.
 ### E-RetryButton Button
 
 - label: Retry
+- visible when: error
 - action: A-LoadItems
 
 ## Events
@@ -121,6 +129,14 @@ front matter and `# SCR-* ...` screen heading.
 - Spinner size and animation duration are not the main purpose of MarkVSpec. Express user-visible meaning with `E-LoadingMessage` and `state: loading`.
 - Do not turn response notes into a full API specification. Keep only the conditions needed for screen branching.
 
+## Verify
+
+- States before and after the request are readable.
+- Loading, loaded, empty, and error are separately traceable.
+- Empty and failure are separate cases.
+- Message and retry placement is clear to the reader.
+- Each required trigger is present, such as initial load, retry, or filter change.
+
 ## Related Example
 
 - [Async Fetching](../../../examples/showcase/async-loading.html): Request, loading, loaded, empty, and error states.
@@ -133,11 +149,3 @@ front matter and `# SCR-* ...` screen heading.
 - [Elements Reference](../reference/elements.md)
 - [Actions Reference](../reference/actions.md)
 - [Limitations Reference](../reference/limitations.md)
-
-## Verify
-
-- States before and after the request are readable.
-- Loading, loaded, empty, and error are separately traceable.
-- Empty and failure are separate cases.
-- Message and retry placement is clear to the reader.
-- Each required trigger is present, such as initial load, retry, or filter change.

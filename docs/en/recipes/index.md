@@ -1,25 +1,21 @@
 # Recipes
 
-Recipes are the goal-oriented entry point for common UI specification patterns.
+<div id="choose-by-goal"></div>
 
-MarkVSpec describes screen states, elements, actions, and outcomes semantically. It is not a place for implementation code or framework-specific attributes. When you are unsure where to start, open the closest recipe and begin from the minimal shape.
+## Choose a task
 
-## Choose By Goal
+- [Build a login form](./login-form.md) with different feedback for missing input, a failed request and rejected credentials.
+- [Handle loading and errors](./loading-error.md) so an empty list looks different from a failed request.
+- [Update part of a screen](./server-partial-update.md) to refresh just the profile summary.
+- [Export a PDF](./pdf-export.md) and check page breaks and tables before sharing it.
 
-| Goal | Recipe | Main Concepts |
-| --- | --- | --- |
-| Describe login, validation, and authentication request in one screen | [Login Form](./login-form.md) | `Elements`, `Business Rules`, `Actions`, `case:` |
-| Model initial loading, loading, empty, error, and success | [Loading And Error](./loading-error.md) | `States`, `page.load`, `case:` |
-| Specify a targeted display update | [Server Partial Update](./server-partial-update.md) | `request`, `display`, `target`, `partial` |
-| Share `.vspec.md` as HTML / PDF | [PDF Export](./pdf-export.md) | VS Code export, CLI export |
+<div id="reading-order"></div>
 
-## Reading Order
+<div id="how-to-use-recipes"></div>
 
-1. Pick the recipe that matches the screen goal.
-2. Do not blindly copy the `Minimal Shape`; replace IDs, labels, paths, and state names with your screen vocabulary.
-3. Check `Common Pitfalls` to avoid leaking implementation details or CSS into the spec.
-4. Open the related example to see the preview shape.
-5. Use the guide / reference only when you need more detail.
+## Adapt a recipe
+
+Copy the example and check its original preview. For an excerpt, supply the states and referenced definitions in the same screen or its dependencies. Update references when renaming IDs, then adjust paths and wording. Compare the state, display target and destination of each `case` with the preview.
 
 ## Browse By Example
 
@@ -36,11 +32,3 @@ MarkVSpec describes screen states, elements, actions, and outcomes semantically.
 - [Partial Updates Guide](../guide/partial-updates.md): Framework-neutral targeted display update model.
 - [CLI Reference](../reference/cli.md): validation, HTML/PDF export, and project `document-list` export.
 - [Reference](../reference/index.md): Sections, IDs, elements, and rules.
-
-## How To Use Recipes
-
-- Write at screen-specification level. Do not write implementation code, CSS classes, or raw framework attributes.
-- Use `SCR-*`, `L-*`, `E-*`, `A-*`, and `R-*` IDs so screens, layouts, elements, actions, and rules are traceable.
-- Put behavior that changes state under `Actions` and `case:` entries.
-- Make the user-visible result explicit with `state`, `update`, `display`, or `navigate`.
-- Keep one `.vspec.md` as the source of truth for preview and export.

@@ -1,124 +1,47 @@
 # ログインフォーム
 
-ログイン画面を書くときの最小パターンです。入力フィールド、送信ボタン、送信リクエスト、成功時の遷移、失敗時のメッセージを1つの画面仕様にまとめます。
+[Login の作例](../../../examples/showcase/login-basic.html)から原稿をコピーします。メールアドレスとパスワードを送信し、失敗の原因に応じてフォームの上にメッセージを出す画面です。
 
 ## 完成イメージ
 
-- `idle`: email、password、Sign in ボタン。
-- `submitting`: 送信中の状態。
-- `auth-error`: 認証エラーメッセージ。
-- `required` などの入力メタデータは入力要素に書く。
-- 明示的なエラーメッセージが必要な検証は `## Field Validations` に書く。
-- locked account などの業務判断は `## Business Rules` に分ける。
+入力中は `idle`、応答待ちは `authenticating` です。成功時は `SCR-HOME` に進みます。失敗時は `idle` で入力をやり直せます。
 
-[Login example をプレビューで見る](../../../examples/showcase/login-basic.html)
+<div id="dsl"></div>
 
-## DSL
+<div id="ここを見る"></div>
 
-```markdown markvspec-skip reason=requires-validation-context
-## States
+## 送信先とメッセージを変える
 
-- idle*
-- submitting
-- auth-error
+1. `E-SignInButton` から `A-SubmitLogin` をたどります。`P1` は `V-LoginForm.result` を受け取り、入力漏れなら送信を止めます。
+2. `P2` の `POST /login` を自分の送信先に合わせます。次は送信部分の抜粋です。項目名を変える場合は `params` の参照もそろえます。
 
-## Layout: mobile
-
-### L-Page Login page
-
-- stack
-- gap: md
-
-#### Items
-
-- E-EmailInput
-- E-PasswordInput
-- E-SignInButton
-- L-MessageArea
-
-### L-MessageArea Message area
-
-- stack
-- gap: sm
-
-## Elements
-
-### E-EmailInput Input
-
-- label: Email
-- required
-
-### E-PasswordInput Input
-
-- label: Password
-- type: password
-- required
-
-### E-SignInButton Button
-
-- label: Sign in
-- variant: primary
-- action: A-SubmitLogin
-
-### E-AuthError Banner
-
-- tone: danger
-- text: Sign-in failed. Please try again.
-
-## Actions
-
-### A-SubmitLogin Submit login
-
-#### From
-- idle
-- auth-error
-#### P1: Process Send login request
+```markdown markvspec-skip reason=requires-actions-context
 - request:
-    - POST /login
-    - params:
-      - email: E-EmailInput.value
-      - password: E-PasswordInput.value
-- case: sent
-    - state: submitting
-
-### A-HandleLoginResponse Handle login response
-
-#### From
-- submitting
-#### P1: Process Apply login response
-- receive:
-    - response: A-SubmitLogin.P1.response
-- case: success
-    - navigate: SCR-DASHBOARD
-- case: failure
-    - state: auth-error
-    - display:
-      - target: L-MessageArea
-      - element: E-AuthError
+  - method: POST
+  - path: /login
+  - params:
+    - email: E-EmailInput.value
+    - password: E-PasswordInput.value
+    - rememberMe: E-RememberMe.value
 ```
 
-## ここを見る
+3. `A-HandleLoginResponse` の `200` の遷移先を変更します。`401` のときは `L-MessageArea` に出す `E-AuthErrorBanner` の `text` を変更します。
 
-- ボタンが何を起こすか: `E-SignInButton` の `action`。
-- 入力フィールドのメタデータ: `E-EmailInput` / `E-PasswordInput` の `required`。
-- 送信先: `request:` の下に書く `POST /login`。
-- 送信する値: `params`。
-- 成功時: `case: success`。
-- 失敗時: `case: failure`。
-- 失敗時は `display.target` の領域に `display.element` で指定したバナーを表示します。
+## 確認方法
+
+**State Views** で次のシナリオを比較し、各表示の **Display Content Spec** で文言を確認します。プレビューから実際のログイン要求は送信されません。
+
+- `idle-validation-error` は入力漏れ。`E-ValidationMessage` を確認します。
+- `idle-request-error` は送信失敗。`E-RequestErrorBanner` を確認します。
+- `idle-auth-error` は認証失敗。変更した `E-AuthErrorBanner` の文言がここに出ます。
 
 ## よくある間違い
 
-- `action: submit` だけで終わらせる。
-- required や format を文章だけで説明する。
-- 明示的なエラーメッセージが必要な検証を `## Field Validations` に書かない。
-- 単なる required を `## Business Rules` に置く。
-- success / failure を文章だけで説明する。
-- CSS class やボタン色を書く。
-- API の内部仕様を書きすぎる。
+`sent` は送信が済んだ段階です。認証結果は `A-SubmitLogin.P2.response` で受け取ります。単独の入力欄に出すエラーは[単項目検証の作例](../../../examples/showcase/single-field-validation.html)を参照してください。アカウントの利用制限などの業務判断は `## Business Rules` に分けます。
 
 ## 詳細
 
+- [要素リファレンス](../reference/elements.md)
 - [アクションガイド](../guide/actions.md)
 - [バリデーションガイド](../guide/validation.md)
 - [バリデーションリファレンス](../reference/validations.md)

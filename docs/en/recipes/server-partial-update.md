@@ -1,26 +1,25 @@
 # Server Partial Update
 
-## When To Use
+<div id="when-to-use"></div>
 
-Use this recipe when a server-rendered HTML partial, such as a Thymeleaf
-fragment, updates one region of the screen instead of replacing the full page.
-Do not write raw framework attributes in MarkVSpec. Describe which user action
-sends the request and which region shows which meaningful content.
+<div id="target-result"></div>
 
-For React, Vue, Svelte, or SSR + fetch, read the same `display` structure as a
-targeted display update contract: state, store, view model, or fetched content
-changes the target region. The server-rendered partial is one implementation
-example, not a DSL limit.
+## Refresh the profile summary
 
-## Target Result
+Start with **Refresh profile** in [Profile Home](../../../examples/showcase/profile-page-with-template.html). Success updates the summary. Failure adds an error while keeping the name visible.
 
-Selecting Refresh profile updates `L-ProfileSummaryHost` on success. On failure the screen shows `E-RefreshErrorBanner`.
+1. Keep `profile-page-with-template.vspec.md`, `template-shell.vspec.md` and `profile-summary.partial.vspec.md` together from `examples/05-reuse`. Open the parent screen in VS Code.
+2. Adapt the endpoint in `A-RefreshProfile`. In the excerpt below, `target` identifies the region and `partial` identifies the document to show. Keep renamed IDs in sync with `references.partials` and the layout.
+3. Run `MarkVSpec: Open Preview`. Check that the parent’s `idle` selects the child’s `loaded` and that `fetch-error` adds “Profile summary could not be loaded.”
+
+The same specification works for server-rendered HTML and for a view redrawn from fresh data.
 
 ## Actions in Profile Home
 
 Read these actions with the [host state mapping](../guide/partial-updates.md). Both a failed request and a failed response lead to `fetch-error`.
 
 ```markdown markvspec-skip reason=requires-partial-context
+
 ## Actions
 
 ### A1:A-RefreshProfile Refresh profile partial
@@ -80,6 +79,14 @@ Read these actions with the [host state mapping](../guide/partial-updates.md). B
 - Raw HTML is too vague. Reference the partial document, element, or message meaning.
 - One `case:` describes one display target. If a user-visible result needs several independent replacements, split them into separate process cases or separate actions so each target/content pair stays explicit.
 
+## Verify
+
+- Request method, path, and required parameters are visible.
+- The update target is traceable through a MarkVSpec layout ID.
+- Replacement content is described through `partial`, `element`, or `message`.
+- Success and failure have separate user-visible results.
+- The spec reads as semantic action / display change, not as htmx or framework attributes.
+
 ## Related Example
 
 - [Profile Home](../../../examples/showcase/profile-page-with-template.html): Host screen with partial refresh behavior.
@@ -92,12 +99,3 @@ Read these actions with the [host state mapping](../guide/partial-updates.md). B
 - [Layout Guide](../guide/layout.md)
 - [Actions Reference](../reference/actions.md)
 - [Sections Reference](../reference/sections.md)
-
-## Verify
-
-- Request method, path, and required parameters are visible.
-- The update target is traceable through a MarkVSpec layout ID.
-- Replacement content is described through `partial`, `element`, or `message`.
-- Success and failure have separate user-visible results.
-- The spec reads as semantic action / display change, not as htmx or framework attributes.
-- Reviewers can check the behavior as a `semantic action/display change`, not as implementation attributes.
