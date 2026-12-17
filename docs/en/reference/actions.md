@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.actions -->
 
-A button’s `action` or a trigger in `## Events` calls an action. Define its starting conditions and outcomes in `## Actions`.
+A button’s `action` or a trigger in [`## Events`](./sections.md#events) calls an action. Define its starting conditions and outcomes in `## Actions`.
 
 - **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [Entry Points](#entry-points) from [later requests](#initial-response-boundary).
 - **Request data.** Check [HTTP requests](#http-request), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
@@ -63,6 +63,58 @@ These are heading snippets only.
 ```
 
 ### Blocks
+
+List allowed starting states under `#### From`. Split work into steps starting with `#### P1: Process ...`. Reusing `P1` within an action is an error. A missing trigger (`action.missingTrigger`) or an unrecognized one (`action.invalidTrigger`) triggers a warning. Check the element’s `action`, [Events](./sections.md#events) or receipt of a sending step’s response.
+
+- Use `request` for an HTTP request, `server` for a service call within an incoming request and `sync` for a synchronous calculation. For example, nest `- calculate()` under `sync:`. See [Sync Diagnostics](./grammar.md#sync-diagnostics) for entries without values.
+- Combining `request` and `sync` in one step triggers a warning. Separate calculation and dispatch.
+- A step can contain immediate effects alone, such as `state`. Direct effects mixed with execution details or with result classification (`receive`, `result` or `case`) trigger warnings. Move conditional effects into their `case`.
+- A `case` with `response` in a step that receives no response triggers a warning. Use `description` for explanations such as request sent.
+
+#### Case and Otherwise
+
+In [Login validation](../guide/actions.md), `invalid` ends the action with `stop` and `valid` advances to the next step with `continue`. If used, put just one directive last, directly under `case`. Using both, adding `state` after `stop` or wrapping the directive in `Effects` triggers warnings.
+
+Use a step’s `case` for a named outcome and `#### Otherwise` for the action’s fallback. This excerpt belongs inside an action. Both `stop` and `continue` trigger warnings in Otherwise.
+
+```markdown markvspec-skip reason=requires-action-heading
+#### P1: Process Open settings
+- case: allowed
+  - navigate: SCR-SETTINGS
+
+#### Otherwise
+- state: idle
+```
+
+#### Process conditions
+
+A false `when: E-RememberMe.checked` directly under a step makes `evaluate` skip the entire request. With `skip when: E-RememberMe.checked`, true skips it. An unknown guard blocks the request. A false [`send when`](#conditional-sending) omits only its key.
+
+#### Parallel and Resolve
+
+Give independent steps the same `parallel` name. Begin the collecting step’s name with `Resolve` and set `resolve` to a group in that action. A missing group reference is an error. Using `stop`, `state` or `navigate` in a parallel step’s `case` triggers a warning. Use `continue` and decide the final transition after collection.
+
+```markdown markvspec-skip reason=requires-action-heading
+#### P1: Process Read profile
+- parallel: load
+- sync:
+  - loadProfile()
+- case: ok
+  - description: ready
+  - continue
+
+#### P2: Process Read points
+- parallel: load
+- sync:
+  - loadPoints()
+
+#### P3: Process Resolve load
+- resolve: load
+- case: ready
+  - state: idle
+```
+
+[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) uses `group: initial-load`, which acts like `parallel` in ordinary steps. In steps starting with `Resolve`, `group` acts like `resolve`. The example decides the transition in a separate action receiving both responses. Preview does not run the calls in parallel.
 
 [Data under an action](#action-data) follows the [Screen Data](#screen-data) declaration rules.
 
@@ -266,11 +318,11 @@ Repeated `input`, `final` or `one of` clauses in a check must all hold at their 
 
 ## Initial response boundary
 
-In [Catalog](../../../examples/showcase/catalog.html), page.load starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from [`before-load+`](./sections.md#states) to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
+In [Catalog](../../../examples/showcase/catalog.html), [page.load](./sections.md#events) starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from [`before-load+`](./sections.md#states) to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
 
 Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action. In evaluate, `{"query":"","branch":"P1.allowed"}` starts /content once. P1.denied or discarded=true starts none. Unspecified branches remain unknown. The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.
 
-Starting an action does not guarantee dispatch. False `when` or true `skip when` skips a request. An unknown guard blocks it. Only ready requests appear in `initialization.requests`. Even with initial phase selected, request guards and values use a fresh post-display evaluation without entry values or cached initial decisions.
+Starting an action does not guarantee dispatch. Check the [process conditions](#process-conditions). False `when` or true `skip when` skips a request. An unknown guard blocks it. Only ready requests appear in `initialization.requests`. Even with initial phase selected, request guards and values use a fresh post-display evaluation without entry values or cached initial decisions.
 
 ## Case-specific handoff
 

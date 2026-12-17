@@ -73,7 +73,7 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-outcome_item = bullet , key_value | bullet , flow_directive ;
+outcome_item = bullet , key_value ;
 request_item = bullet , http_method , inline_text
              | bullet , "params:" , { bullet , key_value }
              | bullet , key_value ;
@@ -434,6 +434,8 @@ Undefined slot definition properties do not enter the render model and receive w
 
 ## Action Grammar
 
+In a [process branch](./actions.md#case-and-otherwise), only one of stop and continue may appear, last in the case. Neither applies to Otherwise. Start the collecting step’s name with Resolve for [parallel steps](./actions.md#parallel-and-resolve).
+
 ```ebnf
 actions_section = h2 , "Actions" , { action_entity | section_prose } ;
 action_entity = action_heading , { action_item | entity_prose } ;
@@ -456,7 +458,7 @@ when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
-process_case = bullet , "case:" , name , { outcome_item | flow_directive } ;
+process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
 immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;
 ```

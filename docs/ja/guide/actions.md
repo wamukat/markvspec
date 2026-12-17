@@ -39,6 +39,8 @@
 
 操作の起点はボタンの `action`、初回表示などの起点は `## Events` に書きます。`#### From` で開始できる状態を絞り、`#### P1: Process ...` に処理を書きます。送信は `request`、受け取りは `receive`、結果ごとの処理は `case` に分けます。
 
+前の結果が必要なら工程を順に並べます。プロフィールとポイントを別々に取得し、両方を見て表示を決めるなら、[並列工程と集約](../reference/actions.md#parallel-and-resolve)を参照してください。
+
 ## 遷移とエラーをどこに書くか
 
 ここからは別の作例です。[フォーム送信例](../../../examples/showcase/form-submit-flow.html) の

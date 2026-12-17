@@ -41,6 +41,8 @@ With missing input, `stop` ends the action. In **State Views**, find `idle-valid
 
 Use `action` on a button or `## Events` for triggers such as page load. List allowed starting states under `#### From`. Describe the work under `#### P1: Process ...`. Use `request` to send, `receive` to read a result and `case` for each outcome.
 
+Keep steps in sequence when one needs the previous result. To fetch a profile and points independently and decide what to show once both arrive, see [parallel steps and resolution](../reference/actions.md#parallel-and-resolve).
+
 ## Where to write navigation and errors
 
 Switch to the registration example, [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).

@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.actions -->
 
-ボタンの `action` や `## Events` から処理を呼び出し、`## Actions` に開始条件と結果を書きます。
+ボタンの `action` や [`## Events`](./sections.md#events) から処理を呼び出し、`## Actions` に開始条件と結果を書きます。
 
 - **何をきっかけに動くか**　[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
 - **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
@@ -61,6 +61,58 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 ```
 
 ### Blocks
+
+`#### From` に開始できる状態を列挙し、`#### P1: Process ...` から工程を分けます。同じ操作内で `P1` を再利用するとエラーです。起点がない操作（`action.missingTrigger`）や判別できない起点（`action.invalidTrigger`）には警告が出ます。要素の `action`、[Events](./sections.md#events)、送信工程からの応答受信を確認してください。
+
+- HTTP 送信は `request`、受けた要求内のサービス呼び出しは `server`、同期計算は例えば `sync:` の下に `- calculate()` と書きます。値のない項目の扱いは [Sync Diagnostics](./grammar.md#sync-diagnostics) を参照してください。
+- `request` と `sync` を同じ工程に置くと警告が出ます。計算と送信を別の工程にしてください。
+- `state` などの即時効果だけなら工程直下に書けます。実行内容、または `receive`・`result`・`case` による結果の分類と直下の効果を混ぜると警告が出ます。結果に応じた効果は該当する `case` に移してください。
+- 応答を受信しない工程で `case` に `response` を置くと警告が出ます。送信済みなどの説明には `description` を使います。
+
+#### Case and Otherwise
+
+[Login の入力検証](../guide/actions.md)では、`invalid` は `stop` で終了し、`valid` は `continue` で次の工程に進みます。指定する場合は `case` 直下の最後に一方だけを書きます。両方を書く、`stop` の後に `state` を置く、`Effects` で囲むと警告が出ます。
+
+個別の結果は工程の `case` に、操作全体のそれ以外の結果は `#### Otherwise` に書きます。次は操作内の抜粋です。Otherwise に `stop` や `continue` を置くと警告が出ます。
+
+```markdown markvspec-skip reason=requires-action-heading
+#### P1: Process Open settings
+- case: allowed
+  - navigate: SCR-SETTINGS
+
+#### Otherwise
+- state: idle
+```
+
+#### Process conditions
+
+工程直下の `when: E-RememberMe.checked` が偽なら、`evaluate` は要求全体をスキップします。`skip when: E-RememberMe.checked` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#条件付き送信) は偽でもそのキーだけを省きます。
+
+#### Parallel and Resolve
+
+独立した工程に同じ `parallel` 名を付けます。集約する工程の名前を `Resolve` で始め、同じ操作内のグループ名を `resolve` に指定します。存在しない名前はエラーです。並列工程の `case` に `stop`、`state`、`navigate` を書くと警告が出ます。`continue` で進み、集約後に遷移先を決めてください。
+
+```markdown markvspec-skip reason=requires-action-heading
+#### P1: Process Read profile
+- parallel: load
+- sync:
+  - loadProfile()
+- case: ok
+  - description: ready
+  - continue
+
+#### P2: Process Read points
+- parallel: load
+- sync:
+  - loadPoints()
+
+#### P3: Process Resolve load
+- resolve: load
+- case: ready
+  - state: idle
+```
+
+[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) の `group: initial-load` は通常工程で `parallel` と同じ扱いです。`Resolve` で始まる工程では `group` は `resolve` に相当します。作例では別の操作で2件の応答を受けて遷移を決めます。プレビューは並列実行しません。
 
 操作の直下に置く [Data](#action-data) には、[Screen Data](#screen-data) と同じ宣言規則を使います。
 
@@ -256,11 +308,11 @@ core の `readScreenData("完了情報.number", snapshot)` はスナップショ
 
 ## 初回応答の境界
 
-[Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、page.load が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
+[Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
 
 server だけ、または表示後の request だけなら境界を省略します。静的画面に Action は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に /content を1回、P1.denied または discarded が true なら0回です。未指定の分岐は未評価です。追加応答は親の receive と display、同じ要求内での子の処理は partial.render と server が担当します。更新では再起動せず再読込で新しい初期化を始めます。
 
-後続の起動と要求の送信は区別します。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が initial でも、送信条件と送信値は表示後の時点で再評価し、元の entry や初期処理の判定キャッシュを引き継ぎません。
+[工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が initial でも、送信条件と送信値は表示後の時点で再評価し、元の entry や初期処理の判定キャッシュを引き継ぎません。
 
 ## ケースごとの画面間データ
 
