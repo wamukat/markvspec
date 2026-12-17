@@ -19,6 +19,8 @@
 - `templates/account-shell.vspec.md` は共通の枠組みです。
 - `partials/account-summary.partial.vspec.md` は `references.partials` から参照される部分画面です。
 
+索引の `SCR-ACCOUNT-DASHBOARD` と画面原稿の `template.id` が同じ共通枠 `TPL-ACCOUNT-SHELL` を指すか確認します。枠が違う場合は、まず画面原稿の `template.src` をたどります。[索引の記入例と優先順](../reference/file-format.md#プロジェクトファイル)も参照してください。
+
 ## プロジェクトをプレビューする
 
 VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を開いて `MarkVSpec: Open Preview` を実行します。
@@ -26,6 +28,8 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 1. タイトルと注記を読み、画面一覧に2件、テンプレート一覧に1件あることを確認します。
 2. 遷移図で **Account Dashboard** から **Account Settings** への矢印をたどります。
 3. 遷移表で **A1 Open settings** を探し、診断欄に参照先のエラーがないか確認します。
+
+遷移を共有するには索引から VS Code の `MarkVSpec: Export Static HTML` を実行します。画面本文も一緒に渡すには `MarkVSpec: Export PDF` を選びます。[出力別の収録範囲](../reference/file-format.md#project-outputs)で CLI との違いを確認できます。
 
 ## URL で指定した遷移先を確認する
 

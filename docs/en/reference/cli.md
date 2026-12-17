@@ -73,6 +73,8 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 
 Generate static HTML for preview and sharing.
 
+See [project outputs](file-format.md#project-outputs) to check which exports include screen specifications and transition diagrams.
+
 ### Export PDF
 
 ```bash

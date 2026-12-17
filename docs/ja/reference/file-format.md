@@ -13,7 +13,7 @@
 
 上の3種類は `.vspec.md` を使います。`.partial.vspec.md` は部分画面を見分けるためのファイル名です。[プロジェクトファイル](#プロジェクトファイル)は `.vspec.project.md` に画面とテンプレートの参照をまとめます。
 
-[冒頭の必須項目](#front-matter) · [本文の構造](#本文) · [出力しないメモ](#authoring-comments)
+[冒頭の必須項目](#front-matter) · [本文の構造](#本文) · [出力しないメモ](#authoring-comments) · [プロジェクトの収録範囲](#project-outputs) · [診断](#diagnostics)
 
 ## 書ける構文
 
@@ -25,6 +25,8 @@ title: ログイン
 route: /login
 locale: ja
 ---
+
+# SCR-LOGIN ログイン
 
 ## States
 
@@ -49,7 +51,7 @@ Front Matter は文書全体のメタデータだけを書きます。
 | --- | --- | --- |
 | `id` | yes | `SCR-*`、または文書タイプに合う安定した ID |
 | `type` | yes | `screen`、`template`、`partial`、`project` |
-| `title` | yes | 人が読む画面名 |
+| `title` | yes | 人が読む文書名 |
 | `route` | no | 画面の URL パス |
 | `locale` | no | `ja`、`en` などの言語 |
 | `messages` | no | renderer message file の path。MarkVSpec file からの相対 path |
@@ -86,6 +88,8 @@ title: Account Project
 screens:
   - id: SCR-LOGIN
     path: screens/login.vspec.md
+    title: Login
+    template: TPL-ACCOUNT-SHELL
 templates:
   - id: TPL-ACCOUNT-SHELL
     path: templates/account-shell.vspec.md
@@ -100,12 +104,24 @@ templates:
 ナビゲーションと共通シェルの変更を同じ場所で確認します。
 ```
 
-プロジェクトプレビューではプロジェクト概要と `## Notes` が表示され、画面 / テンプレート一覧や遷移図と一緒にプロジェクトの意図を確認できます。HTML/PDF 出力でもプロジェクトファイルを指定でき、列挙された画面を読み込んで1つの成果物にまとめます。CLI の [document-list 出力](./cli.md) は一覧性を優先するため、プロジェクト文書の長い概要やメモ本文は含めません。
+索引には対象を明示します。フォルダー内の原稿は自動で追加されません。
 
-project file の entry は Front Matter に書きます。`screens:` と `templates:` の各 entry
-には `path` を含めます。安定した一覧 label や screen/template の関係が必要な場合は、
-entry に `id`、`title`、`template` も書けます。project file は directory を自動 scan
-しません。
+- `screens` は1件以上が必須です。`templates` は省略できます。どちらも各項目に参照先の `id` と索引からの相対パス `path` を書きます。項目の必須値の欠落、同じ一覧内の ID の重複、画面が0件の索引はエラーです。
+- 項目の `title` は任意です。プロジェクトの一覧や PDF の目次にある画面名には、原稿にタイトルがないときに使われます。原稿の必須項目 `title` のエラーは残ります。
+- 画面の項目には共通枠の ID を `template` で指定できます。画面原稿に `template.id` があればその ID が優先されます。`template.src` があればそのパスから読み込みます。
+
+#### Project Outputs
+
+プロジェクトファイルを指定したときの収録範囲です。「一覧」は画面とテンプレート、「遷移」は画面間の遷移を指します。
+
+| 機能 | 概要・注記 | 一覧 | 遷移図・遷移表 | 画面本文 |
+| --- | --- | --- | --- | --- |
+| VS Code プレビュー・静的 HTML | あり | あり | 両方 | なし |
+| CLI `export html` | なし | なし | なし | あり |
+| VS Code・CLI の PDF | あり | あり | 両方 | あり |
+| CLI `export document-list` | なし | あり | なし | なし |
+
+[プロジェクト文書の作例](../guide/project-documents.md)で、共通枠の参照と出力を確認できます。
 
 関連:
 
@@ -116,7 +132,7 @@ entry に `id`、`title`、`template` も書けます。project file は directo
 
 ### 本文
 
-本文は Markdown 見出しと箇条書きで書きます。
+画面の本文は `# SCR-LOGIN ログイン` のように、Front Matter と同じ ID と名称を並べた見出しで始めます。
 
 - `##` は最上位セクション。
 - `###` は対象の宣言。
@@ -125,6 +141,17 @@ entry に `id`、`title`、`template` も書けます。project file は directo
 - `###` の対象見出しは `### ID Name` または `### marker:ID Name` で書けます。
 
 JSON は作成用フォーマットではありません。ツールの内部表現や出力結果として使われることはありますが、利用者がソースとして書く形式ではありません。
+
+[文書構造の図](../guide/document-structure.md#原稿と図を見比べる)のように、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
+
+- 最初の `##` までが文書の説明、`## Elements` から最初の定義までが節の説明です。
+- `### E-Email Input` のような定義では、箇条書きの前がその項目の説明、後の文章がその項目だけの補足（Entity Notes）です。
+- 最後の定義の後に `### Section Notes` を置くと、そこから節全体の補足になります。`## Notes` は独立した自由記述の節です。
+
+### Diagnostics
+
+- **警告**　YAML 全体がなければ、冒頭に `---` で囲んだ Front Matter を追加します。節順の警告では、[推奨順](sections.md)に合わせて、例えば `## States` を `## Elements` より前に移します。
+- **エラー**　`id`、`type`、`title` の不足を Front Matter に補います。YAML 全体がない場合は上の警告と同時に出ます。
 
 ### Authoring Comments
 
@@ -175,6 +202,8 @@ type: screen
 title: Hello Screen
 route: /hello
 ---
+
+# SCR-HELLO Hello Screen
 
 ## Elements
 

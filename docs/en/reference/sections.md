@@ -10,6 +10,7 @@ A `##` section tells the parser how to read the headings and bullets that follow
 - **References.** Check [scope](#reference-declarations-and-scope) to see which values survive a process step.
 
 See [Layout](./layout.md) for placement rules. The table after the excerpt gives the recommended order. Include only the sections you need.
+For ordering warnings and missing fields, see [file diagnostics](./file-format.md#diagnostics).
 
 ## Syntax You Can Write
 

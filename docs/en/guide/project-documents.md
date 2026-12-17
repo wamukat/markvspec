@@ -19,6 +19,8 @@ The browser editor handles one screen at a time. For a local review, keep the re
 - `templates/account-shell.vspec.md` supplies the shared frame.
 - `references.partials` points to `partials/account-summary.partial.vspec.md`.
 
+Check that the `SCR-ACCOUNT-DASHBOARD` entry and the screen’s `template.id` point to the same frame, `TPL-ACCOUNT-SHELL`. If you see a different frame, follow the screen’s `template.src` first. See the [index example and precedence rules](../reference/file-format.md#project-files).
+
 ## Preview The Project
 
 Install the MarkVSpec extension in VS Code. Open `account-project.vspec.project.md` and run `MarkVSpec: Open Preview`.
@@ -26,6 +28,8 @@ Install the MarkVSpec extension in VS Code. Open `account-project.vspec.project.
 1. Read the title and notes. Check the lists for two screens and one template.
 2. Follow the arrow from **Account Dashboard** to **Account Settings** in the graph.
 3. Find **A1 Open settings** in the transition table and check the diagnostics for unresolved references.
+
+To share the transitions, run `MarkVSpec: Export Static HTML` on the index in VS Code. Choose `MarkVSpec: Export PDF` to include the screen specifications as well. [Compare project outputs](../reference/file-format.md#project-outputs) for the CLI options.
 
 ## Follow a transition by URL
 

@@ -13,7 +13,7 @@ Use one `.vspec.md` file per screen. Choose the document type by the role it pla
 
 The first three use `.vspec.md`. The name `.partial.vspec.md` helps identify a partial. A [project file](#project-files) lists screen and template references in a `.vspec.project.md` file.
 
-[Required fields](#front-matter) · [Document body](#body) · [Comments omitted from output](#authoring-comments)
+[Required fields](#front-matter) · [Document body](#body) · [Comments omitted from output](#authoring-comments) · [Project outputs](#project-outputs) · [Diagnostics](#diagnostics)
 
 ## Syntax You Can Write
 
@@ -25,6 +25,8 @@ title: Login
 route: /login
 locale: en
 ---
+
+# SCR-LOGIN Login
 
 ## States
 
@@ -49,7 +51,7 @@ Front Matter contains document-level metadata only.
 | --- | --- | --- |
 | `id` | yes | `SCR-*`, or a stable ID that matches the document type |
 | `type` | yes | `screen`, `template`, `partial`, or `project` |
-| `title` | yes | Human-readable screen name |
+| `title` | yes | Human-readable document title |
 | `route` | no | URL path for a screen |
 | `locale` | no | Locale such as `ja` or `en` |
 | `messages` | no | Renderer message file path, resolved relative to the MarkVSpec file |
@@ -88,6 +90,8 @@ title: Account Project
 screens:
   - id: SCR-LOGIN
     path: screens/login.vspec.md
+    title: Login
+    template: TPL-ACCOUNT-SHELL
 templates:
   - id: TPL-ACCOUNT-SHELL
     path: templates/account-shell.vspec.md
@@ -102,12 +106,24 @@ Use this project to review the account screens together.
 Keep navigation and shared shell changes visible in one place.
 ```
 
-Project preview renders the project lead and `## Notes` so reviewers can read the project intent beside the screen/template list and transition graph. HTML/PDF export can also accept a project file; it loads the listed screens and packages those screen specifications into one artifact. CLI [document-list export](./cli.md) intentionally keeps the output compact and does not include long project lead / notes prose.
+The index lists files explicitly. It does not scan directories.
 
-Project file entries are written in Front Matter. Each `screens:` or
-`templates:` entry should include `path`; `id`, `title`, and `template` are also
-recognized on entries when you need stable inventory labels or a screen/template
-relationship. Project files do not scan directories automatically.
+- Include at least one entry in `screens`. The `templates` list is optional. In both lists, give each entry the referenced document’s `id` and a `path` relative to the index. A missing required field, a duplicate ID within either list or an index with no screens produces an error.
+- An entry’s optional `title` supplies the title in project lists and screen entries in the PDF table of contents when the source lacks one. The source still reports an error for its missing `title`.
+- A screen entry can specify a shared frame by ID in `template`. The screen source’s `template.id` takes precedence when present. If the source specifies `template.src`, MarkVSpec loads the template from that path.
+
+#### Project Outputs
+
+When the input is a project file, the lists cover screens and templates. The diagram and table show transitions between screens.
+
+| Feature | Overview and notes | Lists | Transition diagram and table | Screen bodies |
+| --- | --- | --- | --- | --- |
+| VS Code preview and static HTML | Yes | Yes | Both | No |
+| CLI `export html` | No | No | Neither | Yes |
+| VS Code and CLI PDF | Yes | Yes | Both | Yes |
+| CLI `export document-list` | No | Yes | Neither | No |
+
+See the [project example](../guide/project-documents.md) to check the shared frame and outputs.
 
 Related:
 
@@ -119,7 +135,7 @@ Related:
 
 ### Body
 
-Write the body with Markdown headings and bullets.
+Start the screen body with a heading such as `# SCR-LOGIN Login`. Use the same ID and title as in Front Matter.
 
 - `##` is a top-level section.
 - `###` declares an object.
@@ -128,6 +144,17 @@ Write the body with Markdown headings and bullets.
 - A `###` object heading may be `### ID Name` or `### marker:ID Name`.
 
 JSON is not the authoring format. Tools may use JSON internally or in exports, but users do not write JSON as the source format.
+
+The [document structure diagram](../guide/document-structure.md#match-the-diagram-to-the-source) shows how the design document places a lead before its subject and notes after it.
+
+- Prose before the first `##` introduces the document. Prose between `## Elements` and the first definition introduces the section.
+- In a definition such as `### E-Email Input`, prose before the bullets introduces that item. Prose after the bullets belongs to that item alone (Entity Notes).
+- After the last definition, use `### Section Notes` to start notes about the whole section. Use `## Notes` for an independent free-form section.
+
+### Diagnostics
+
+- **Warning** — If the entire YAML block is missing, add Front Matter between `---` lines at the top. For a section order warning, follow the [recommended order](sections.md). For example, move `## States` before `## Elements`.
+- **Error** — Supply any missing `id`, `type` or `title` in Front Matter. If the entire block is missing, these errors accompany the warning.
 
 ### Authoring Comments
 
@@ -179,6 +206,8 @@ type: screen
 title: Hello Screen
 route: /hello
 ---
+
+# SCR-HELLO Hello Screen
 
 ## Elements
 

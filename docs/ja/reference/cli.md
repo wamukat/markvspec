@@ -71,6 +71,8 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 
 プレビューと共有に使える静的 HTML を出力します。
 
+プロジェクトの画面本文と遷移図のどちらを配布できるかは、[出力別の収録範囲](file-format.md#project-outputs)で確認できます。
+
 ### PDF 出力
 
 ```bash
