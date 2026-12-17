@@ -229,3 +229,5 @@ npm run audit:authoring
 ```
 
 Diagnostics を確認し、CLI の display が email、showError が true、消費後の handoffs が空であることを確認します。入力を渡していない拡張 Preview、HTML、PDF の ready では Transfers の consume、Display references の未評価理由、State Views の親条件を照合します。外部仕様の内容と実通信は別途確認します。
+
+同じ入力で結果が違う場合は、[CLI の評価例](../reference/cli.md#評価)で入力項目と終了値を照合します。

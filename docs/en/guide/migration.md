@@ -239,3 +239,5 @@ npm run audit:authoring
 ```
 
 Check Diagnostics. Expect email in display, true for showError and empty handoffs after consumption. In the extension preview, HTML and PDF without a snapshot, check consume in Transfers, unknown reasons in Display references and ancestor conditions in State Views for ready. Verify external contracts and live traffic separately.
+
+If identical inputs give different results, check the fields and exit status against the [CLI evaluation example](../reference/cli.md#evaluation).

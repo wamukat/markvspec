@@ -63,6 +63,7 @@ npx @markvspec/cli@latest diagnose input requirements.md
 Print an AI design input readiness report as JSON. Use this before asking AI to
 create or revise MarkVSpec source from a planning document. The command exits
 non-zero when the report is `high-risk`.
+With multiple paths, e.g. `diagnose input brief.md notes.md`, the JSON on standard output contains a `reports` array in input order. Exit status is 1 if any report is `high-risk`, otherwise 0.
 
 ### Export HTML
 
@@ -74,6 +75,7 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 Generate static HTML for preview and sharing.
 
 See [project outputs](file-format.md#project-outputs) to check which exports include screen specifications and transition diagrams.
+Each input produces one HTML file. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
 
 ### Export PDF
 
@@ -83,6 +85,7 @@ npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 ```
 
 PDF export needs a Chrome-compatible browser.
+The CLI reads saved files on disk and produces one PDF per input. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
 
 ### Export Document List
 
@@ -112,6 +115,7 @@ not copied into `document-list.md`.
 
 See [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 for a project preview source that also produces a document-list inventory.
+One index produces one `document-list.md`. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
 
 ### Export Project Summary
 
@@ -146,6 +150,7 @@ all screens using it. A missing partial file produces a reference error.
 
 Duplicate screen IDs and parse errors fail the command after writing the report.
 Duplicate routes generate warnings. Add `--fail-on-warnings` to fail on them too.
+The report is written to `project-summary.md`. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise. Warnings alone also return 1 with `--fail-on-warnings`.
 
 ## Small Example
 
@@ -159,6 +164,8 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
+All export commands require `--out <dir>` (short form `-o <dir>`). For example, `export html hello.vspec.md -o out` writes `out/hello.html`.
+
 - `validate`, `export html`, and `export pdf` accept a file, directory, or glob.
 - If no input is passed, the CLI scans the current directory for `.vspec.md` and `.vspec.project.md` files. Prefer an explicit file or glob in scripts.
 - Directory and glob expansion skips `.git` and `node_modules`.
@@ -169,6 +176,16 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 - If two inputs would write the same output name, export fails instead of overwriting one file with another.
 
 ## Evaluation
+
+`evaluate <screen> [snapshot.json]` reads one screen and prints JSON to standard output. Omitting the snapshot supplies `{}`. An evaluation with `status: invalid` exits with 1. Other results, including `unknown` for insufficient information, exit with 0. With [Listing](../../../examples/showcase/listing.html), `{}` leaves the query unknown, `{"query":""}` selects page 1 by default and `{"query":"page="}` is invalid.
+
+| Snapshot input | Output to inspect |
+| --- | --- |
+| [Entry point](actions.md#entry-points) `point` and `query` | Received values in `input`. Initial `branch` and `discarded` affect `initialization` |
+| `model`, `state`, `phase`, `rule` | [Decisions](rules.md) in `results`, `visibility` and `validations` |
+| `view` and [element](elements.md) `edits` | Values and reasons for unknowns in `display` |
+| `elements` and repeated `rows` | Outgoing data in `requests` |
+| [Transfer](actions.md#navigation) `transferCase` and `handoffs` | Applied changes and remaining values in `transfer` |
 
 `markvspec evaluate screen.vspec.md snapshot.json` accepts JSON such as `{"query":"page=00&sortJoken=1"}`. Omitted query means unknown, empty query means no keys. The default point is GET route. Evaluation performs no network requests.
 

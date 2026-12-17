@@ -54,7 +54,7 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。原稿のディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
 3. 原稿のあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
 
-CLI の単体 HTML 出力では実行ディレクトリまで探します。原稿がその外にある場合は原稿のディレクトリだけです。プロジェクト HTML では索引のあるディレクトリだけを探し、ワークスペース内でのプレビューではそのルートまで探します。
+CLI の単体 HTML 出力では実行ディレクトリまで探します。原稿がその外にある場合は原稿のディレクトリだけです。CLI のプロジェクト HTML と PDF では入力ファイルのディレクトリだけを探し、ワークスペース内でのプレビューではそのルートまで探します。
 
 ### 辞書が一部しか反映されないとき
 
@@ -97,14 +97,13 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。原�
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-CLI の validation / export は source file、directory、glob を受け取ります。主な option は
-次の通りです。
+入力の展開方法は[CLI の入出力](cli.md#入力と出力)を参照してください。`export document-list` はプロジェクト索引1件だけを受け取ります。
 
 | Option | 意味 |
 | --- | --- |
-| `--out <dir>` | export command の出力 directory。 |
+| `--out <dir>` / `-o <dir>` | 全 export で必須の出力先。 |
 | `--messages <path>` | HTML/PDF export で明示的に使う renderer message file。 |
-| `--fail-on-warnings` | `validate` で warning も失敗扱いにする。 |
+| `--fail-on-warnings` | `validate` と `export project-summary` で警告も失敗扱いにする。 |
 | `--version` / `-v` | インストール済み CLI version を表示する。 |
 
 command syntax と入力は [CLI](cli.md) を参照してください。

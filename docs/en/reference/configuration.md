@@ -69,7 +69,7 @@ Open `out/hello.html` and find “Canvas”. If it is missing, check the diction
 2. [Front Matter](file-format.md#front-matter) `messages: ./file.yml`. Use a relative path inside the source directory. The CLI warns and drops absolute paths and paths outside this directory, so it can still discover a default file.
 3. Search from the source directory upwards and use the first file found. In each directory try `markvspec.messages.<locale>.yml`, then the same name with `.yaml` and `.json`, followed by `markvspec.messages.yml`, `.yaml` and `.json`. A nearby generic file wins over a locale-specific file in a parent directory.
 
-For single-screen CLI HTML export the search stops at the working directory, or stays in the source directory if the file is outside that tree. Project HTML export searches only the index directory. Preview inside a workspace searches up to the workspace root.
+For single-screen CLI HTML export the search stops at the working directory, or stays in the source directory if the file is outside that tree. CLI project HTML and all CLI PDF exports search only the input file’s directory. Preview inside a workspace searches up to the workspace root.
 
 ### Troubleshoot partial overrides
 
@@ -112,14 +112,13 @@ These retired keys are silently ignored. `pdfExportNotes`, `printNoteBrowser`, `
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-The CLI accepts source files, directories, or globs for validation and export.
-Important options include:
+See [CLI inputs and outputs](cli.md#inputs-and-outputs) for file expansion. `export document-list` takes exactly one project index.
 
 | Option | Meaning |
 | --- | --- |
-| `--out <dir>` | Output directory for export commands. |
+| `--out <dir>` / `-o <dir>` | Required output directory for every export. |
 | `--messages <path>` | Explicit renderer message file for HTML/PDF export. |
-| `--fail-on-warnings` | Make `validate` fail on warnings as well as errors. |
+| `--fail-on-warnings` | Make `validate` and `export project-summary` fail on warnings as well as errors. |
 | `--version` / `-v` | Print the installed CLI version. |
 
 See [CLI](cli.md) for command syntax and inputs.

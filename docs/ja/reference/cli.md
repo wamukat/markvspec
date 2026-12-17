@@ -61,6 +61,7 @@ npx @markvspec/cli@latest diagnose input requirements.md
 
 AI に MarkVSpec ソースの作成や修正を依頼する前に、元になる企画文書の準備状況を
 JSON レポートとして出力します。レポートが `high-risk` の場合は 0 以外の終了コードになります。
+`diagnose input brief.md notes.md` のように複数指定すると、標準出力の JSON は各レポートを入力順に並べた `reports` 配列を持ちます。1件でも `high-risk` なら終了値は 1、それ以外は 0 です。
 
 ### HTML 出力
 
@@ -72,6 +73,7 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 プレビューと共有に使える静的 HTML を出力します。
 
 プロジェクトの画面本文と遷移図のどちらを配布できるかは、[出力別の収録範囲](file-format.md#project-outputs)で確認できます。
+入力ごとに HTML を1件出力します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 ### PDF 出力
 
@@ -81,6 +83,7 @@ npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 ```
 
 PDF 出力には Chrome 互換ブラウザが必要です。
+CLI はディスクに保存した原稿を読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 ### 文書一覧出力
 
@@ -110,6 +113,7 @@ npx @markvspec/cli@latest export document-list examples/07-project-documents/acc
 project preview と document-list の両方に使えるソース例は
 [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 を参照してください。
+索引1件から `document-list.md` を作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 ### プロジェクトサマリ出力
 
@@ -142,6 +146,7 @@ URL から画面 ID を特定する条件は[プロジェクト文書](../guide/
 
 画面 ID の重複や解析エラーがある場合は出力後に異常終了します。ルート重複は警告です。
 `--fail-on-warnings` を付けると警告でも異常終了します。
+集計結果は `project-summary.md` にまとまります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
 
 ## 小さな例
 
@@ -155,6 +160,8 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
+全 export で出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html hello.vspec.md -o out` は `out/hello.html` を作ります。
+
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
 - 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトでは明示的なファイルや glob を指定してください。
 - ディレクトリ / glob の展開では `.git` と `node_modules` を除外します。
@@ -165,6 +172,16 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 - 複数の入力が同じ出力名になる場合は、片方を上書きせず出力を失敗させます。
 
 ## 評価
+
+`evaluate <screen> [snapshot.json]` は画面1件を読み、JSON を標準出力に返します。スナップショットを省略すると `{}` です。評価結果の `status` が `invalid` なら終了値は 1、情報不足の `unknown` を含む他の結果は 0 です。例えば [Listing](../../../examples/showcase/listing.html) で `{}` は受信内容が不明、`{"query":""}` は既定の1ページ目、`{"query":"page="}` は不正値です。
+
+| スナップショットの入力 | 照合する出力 |
+| --- | --- |
+| [入口](actions.md#entry-points)の `point`、`query` | `input` の受信結果。初回処理の `branch`、`discarded` は `initialization` に反映 |
+| `model`、`state`、`phase`、`rule` | [判定](rules.md)の `results`、`visibility`、`validations` |
+| `view`、[要素](elements.md)の `edits` | `display` の表示値と未評価の理由 |
+| `elements`、繰り返しの `rows` | `requests` の送信内容 |
+| [受け渡し](actions.md#navigation)の `transferCase`、`handoffs` | `transfer` の反映結果と消費後の値 |
 
 `markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。query 省略は情報不足、空文字はキーなしです。point の既定は GET route です。通信は行いません。
 
