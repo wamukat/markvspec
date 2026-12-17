@@ -269,3 +269,17 @@ test("PDF distinguishes absent path from unreadable files per declaration in eit
     });
   }
 });
+
+test("PDF distinguishes indented message properties from children of messages", () => {
+  const file = example("01-basics/hello-screen.vspec");
+  for (const indent of ["", " "]) {
+    const source = readFileSync(file, "utf8") + "\n## Business Rules\n\n### R2:R-Save Save\n\n" +
+      " - message: KEEP_SINGLE_VALUE **bold** ![x](image.png)\n" +
+      indent + "- messages:\n" + indent + "  - KeepPlural\n" + indent + "  - message: ChildOnly";
+    const { html, diagnostics } = renderPdfSource(file, { source });
+    assert.equal(diagnostics.length, 0);
+    const row = html.split("<tr>").find(row => row.includes("KeepPlural"))!.split("</tr>")[0];
+    assert.ok(row.includes("KEEP_SINGLE_VALUE **bold** ![x](image.png)"));
+    for (const value of ["KeepPlural", "ChildOnly"]) assert.equal(row.split(value).length, 2);
+  }
+});

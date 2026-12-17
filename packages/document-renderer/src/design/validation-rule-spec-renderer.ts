@@ -367,16 +367,23 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         prose = [];
       };
       let messageKey: string | undefined;
+      let contentColumn = Infinity;
       for (const line of rule.bodyLines) {
-        const item = line.match(/^(?:[-*+]|\d+[.)])\s+(.+)$/u);
-        if (item) messageKey = item[1].match(/^(messages?)\s*:/u)?.[1];
+        // A sibling marker may be indented. Markers at or beyond the parent's
+        // content column are children, even when their text starts with "message:".
+        const item = line.match(/^( *)(?:[-*+]|\d+[.)])\s+(.+)$/u);
+        const root = item && item[1].length < contentColumn;
+        if (root) {
+          contentColumn = line.length - item[2].length;
+          messageKey = item[2].match(/^(messages?)\s*:/u)?.[1];
+        }
         if (!messageKey) {
           prose.push(line);
         } else if (plural && messageKey === "message") {
           // Parsed properties have already lost Markdown syntax. Never interpret
           // a shadowed value as HTML, an image or a link.
           flush();
-          parts.push(`<div>${text(item?.[1] ?? line)}</div>`);
+          parts.push(`<div>${text(root ? item[2] : line)}</div>`);
         }
       }
       flush();
