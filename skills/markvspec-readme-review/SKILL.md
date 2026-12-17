@@ -34,7 +34,7 @@ Before rewriting, inspect the current project state:
 - `packages/vscode-extension/package.json`
 - `examples/01-basics/hello-screen.vspec.md`
 - one real-world example under `examples/04-real-world-screens/`
-- `docs/ja/user/example-gallery.md` and `docs/en/README.md` when links or
+- `docs/ja/examples/index.md` and `docs/en/README.md` when links or
   documentation routes are being changed
 
 Use external README examples only for structure and readability patterns. Do not
