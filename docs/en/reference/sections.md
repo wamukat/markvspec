@@ -114,9 +114,12 @@ Use `## Events` to trigger an action on a lifecycle event such as page load. Def
 - page.load: A-LoadPreferences
 ```
 
-Use it for initial load, partial initialization, or data refresh triggered by
-the screen lifecycle. See
-[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html).
+Both supported names refer to [Actions](./actions.md#blocks) in the same document.
+
+- **Initial page load.** In [Catalog](../../../examples/showcase/catalog.html), `page.load: A-Prepare` checks access in P1 from `before-load+`. Check the [state](#states) marked with `+`, its inclusion in From and a transition to the initial state. Omissions can trigger warnings. An [initial response boundary](./actions.md#initial-response-boundary) can also fail its own checks.
+- **Partial rendering.** During a refresh requested by [Profile Home](../../../examples/showcase/profile-page-with-template.html), the [child document](../../../examples/showcase/profile-summary.partial.html) uses `- partial.render: A-BuildProfileSummary` under Events. Its P1 calls a service from `fetching`. The parent does not repeat initialization.
+
+A missing action, an unsupported event like `page.blur` or a user operation like `E-Save.click` is an error. An unsupported name without a dot such as `blur` triggers a warning. Move clicks to the element’s `action`. See [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) for multiple calls.
 
 ## View Context
 
