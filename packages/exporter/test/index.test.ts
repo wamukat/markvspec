@@ -1356,7 +1356,7 @@ test("project contents link to the corresponding screen's own sections", () => {
     const body = part.split("</article>")[0];
     const toc = body.match(/<nav class="toc-inline"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
     assert.ok(toc.includes(`href="#screen-${i}-states"`));
-    for (const [, id] of toc.matchAll(/href="#([^"]+)"/g)) {
+    for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) {
       assert.ok(id.startsWith(`screen-${i}-`));
       assert.ok(body.includes(`id="${id}"`), id);
     }

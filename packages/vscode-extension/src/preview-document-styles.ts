@@ -266,6 +266,7 @@ body.hide-marker-layout .mm-marker-layout{display:none}
 body.hide-marker-layout .mm-marker-form-group{display:none}
 body.hide-marker-element .mm-marker-element{display:none}
 body.hide-marker-action .mm-marker-action{display:none}
+@media screen and (width < 760px){body.toc-open .toc{display:block;z-index:20;max-width:calc(100vw - 32px)}}
 @media (min-width:760px){
     .content{padding-right:252px}
     body.toc-collapsed .content{padding-right:0}
@@ -466,6 +467,7 @@ ${baseWireframeViewportCss()}
 .mermaid-source-toggle{background:#fff;border:1px solid #cbd5e1;border-radius:5px;color:#334155;cursor:pointer;font-size:11px;font-weight:650;line-height:1;padding:5px 8px;position:absolute;right:8px;top:8px;z-index:1}
 .mermaid-source-toggle:hover{background:#f8fafc;color:#111827}
 .mermaid-source-toggle:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+@media screen and (width < 760px){body.toc-open .toc{display:block;z-index:20;max-width:calc(100vw - 32px)}}
 @media (min-width:760px){
     .content{padding-right:252px}
     body.toc-collapsed .content{padding-right:0}

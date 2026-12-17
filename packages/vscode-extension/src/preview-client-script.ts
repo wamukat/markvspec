@@ -290,14 +290,6 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         bar.ownerDocument.addEventListener("click", event => {
           if (event.target.closest("[data-restore-repeated]")) restoreRepeatedContent();
         });
-        const toggle = document.querySelector("[data-toc-toggle]");
-        if (!toggle) return;
-        toggle.addEventListener("click", () => {
-          if (window.innerWidth >= 760 || document.body.classList.contains("toc-collapsed")) return;
-          const entry = document.querySelector(".toc-inline .is-active > a") || document.querySelector(".toc-inline a");
-          entry?.focus();
-          entry?.scrollIntoView({block:"center"});
-        });
       }
 
       function initRepeatedContentToggle() {
@@ -1077,10 +1069,29 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           return;
         }
 
-        const state = previewState();
-        setTableOfContentsCollapsed(Boolean(state.tocCollapsed), false);
+        const wide = window.matchMedia("(min-width:760px)");
+        let wideCollapsed = Boolean(previewState().tocCollapsed);
+        const sync = () => {
+          document.body.classList.remove("toc-open");
+          setTableOfContentsCollapsed(wide.matches ? wideCollapsed : true, false);
+        };
+        sync();
+        wide.addEventListener("change", sync);
         toggle.addEventListener("click", () => {
-          setTableOfContentsCollapsed(window.innerWidth >= 760 && !document.body.classList.contains("toc-collapsed"), true);
+          const collapsed = !document.body.classList.contains("toc-collapsed");
+          if (wide.matches) wideCollapsed = collapsed;
+          document.body.classList.toggle("toc-open", !wide.matches && !collapsed);
+          setTableOfContentsCollapsed(collapsed, wide.matches);
+          if (!wide.matches && !collapsed) document.querySelector(".toc a")?.focus();
+        });
+        document.addEventListener("click", event => {
+          if (!wide.matches && event.target.closest(".toc a")) sync();
+        });
+        document.addEventListener("keydown", event => {
+          if (event.key === "Escape" && document.body.classList.contains("toc-open")) {
+            sync();
+            toggle.focus();
+          }
         });
       }
 

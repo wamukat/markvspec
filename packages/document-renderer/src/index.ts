@@ -275,21 +275,19 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "error-codes", label: messages.errorCodes, html: renderStaticErrorCodesSection(documentResult, messages) },
     { id: "notes", label: messages.notes, html: renderStaticNotesSection(documentResult, messages) },
   ];
-  if (options.projectScreenIndex !== undefined) {
-    for (const section of sections) {
-      const scoped = `screen-${Number(options.projectScreenIndex)}-${section.id}`;
-      section.html = section.html.replace(` id="${section.id}"`, ` id="${scoped}"`);
-      section.id = scoped;
-    }
-  }
   const screenSections = sections.slice(0, 2);
   const detailSections = sections.slice(2);
 
-  return renderDesignDocumentSections([
+  const html = renderDesignDocumentSections([
     ...screenSections.map((section) => section.html),
     renderStaticTableOfContents(sections, messages),
     ...detailSections.map((section) => section.html)
   ]);
+  if (options.projectScreenIndex === undefined) return html;
+  // Scope generated targets and their local references together, including reference chips.
+  const ids = new Set(Array.from(html.matchAll(/ id="([^"]+)"/gu), match => match[1]));
+  return html.replace(/ (id="|href="#)([^"]+)"/gu, (token, attribute: string, id: string) =>
+    ids.has(id) ? ` ${attribute}screen-${Number(options.projectScreenIndex)}-${id}"` : token);
 }
 
 function documentOverviewLabel(result: MarkVSpecParseResult, messages: RendererMessages): string {

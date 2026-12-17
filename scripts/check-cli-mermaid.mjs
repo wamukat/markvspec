@@ -14,7 +14,7 @@ function measureLabels() {
     const svg = document.querySelector(".state-flow-section .mermaid-render svg");
     if (!svg) return;
     observer.disconnect();
-    const boxes = Array.from(svg.querySelectorAll("g.edgeLabel"), label => label.getBoundingClientRect()).filter(box => box.width && box.height);
+    const boxes = Array.from(svg.querySelectorAll("g.edgeLabel"), label => label.textContent.trim() && label.getBoundingClientRect()).filter(box => box && box.width && box.height);
     const visible = boxes.every(box => box.width > 0 && box.height > 0);
     const overlap = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
