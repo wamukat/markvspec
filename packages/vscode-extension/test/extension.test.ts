@@ -451,15 +451,15 @@ test("renders generated design document sections without launching VS Code", () 
     /<nav class="toc-inline"/,
     numberedHeadingPattern(2, "States"),
     numberedHeadingPattern(2, "State Flow"),
+    numberedHeadingPattern(2, "State Transitions"),
     numberedHeadingPattern(2, "State Views"),
     numberedHeadingPattern(3, "Viewport mobile<span class=\"state-badge\">Default</span>"),
-    new RegExp(`<h4 class="state-screen-heading">\\s*<span class="section-number">3\\.1\\.1\\.</span>\\s*State: ${docLabel("idle", "state", "state-label")}<span class="state-badge">initial</span></h4>`),
+    new RegExp(`<h4 class="state-screen-heading">\\s*<span class="section-number">4\\.1\\.1\\.</span>\\s*State: ${docLabel("idle", "state", "state-label")}<span class="state-badge">initial</span></h4>`),
     numberedHeadingPattern(2, "Action Details"),
     numberedHeadingPattern(2, "Validations"),
     numberedHeadingPattern(2, "Business Rules"),
     numberedHeadingPattern(2, "Error Codes"),
     numberedHeadingPattern(2, "Screen Transitions"),
-    numberedHeadingPattern(2, "State Transitions"),
     numberedHeadingPattern(2, "Diagnostics")
   ]);
   assert.doesNotMatch(html, /<h2>Free-form Sections<\/h2>/);
@@ -478,13 +478,13 @@ test("renders generated design document sections without launching VS Code", () 
   assert.match(statesTable, new RegExp(`<td>${docLabel("idle", "state")}</td><td>yes</td>`));
   assert.match(statesTable, new RegExp(`<td>${docLabel("authenticating", "state")}</td><td>-</td>`));
   assert.doesNotMatch(statesTable, /<td>no<\/td>/);
-  assert.match(html, /<section class="doc-section state-views-section" data-section-number="3">/);
+  assert.match(html, /<section class="doc-section state-views-section" data-section-number="4">/);
   assert.match(html, numberedHeadingPattern(2, "State Views"));
-  assert.match(html, /<section class="state-viewport-section"(?=[^>]*\bdata-section-number="3\.1")(?=[^>]*\bdata-viewport="mobile")[^>]*>\s*<h3>\s*<span class="section-number">3\.1\.<\/span>\s*Viewport mobile<span class="state-badge">Default<\/span><\/h3>/);
-  assert.match(html, /<section class="doc-section state-screen-section" data-section-number="3\.1\.1" data-state-view-title="idle" data-state="idle" data-viewport="mobile" style="--markvspec-viewport-width:390px;--markvspec-print-scale:1">/);
-  assert.match(html, new RegExp(`<h4 class="state-screen-heading">\\s*<span class="section-number">3\\.1\\.1\\.</span>\\s*State: ${docLabel("idle", "state", "state-label")}<span class="state-badge">initial</span></h4>`));
-  assert.match(html, /<section class="doc-section state-screen-section" data-section-number="3\.2\.1" data-state-view-title="idle" data-state="idle" data-viewport="desktop" style="--markvspec-viewport-width:960px;--markvspec-print-scale:1">/);
-  assert.match(html, /<section class="state-viewport-section"(?=[^>]*\bdata-section-number="3\.2")(?=[^>]*\bdata-viewport="desktop")[^>]*>\s*<h3>\s*<span class="section-number">3\.2\.<\/span>\s*Viewport desktop<\/h3>/);
+  assert.match(html, /<section class="state-viewport-section"(?=[^>]*\bdata-section-number="4\.1")(?=[^>]*\bdata-viewport="mobile")[^>]*>\s*<h3>\s*<span class="section-number">4\.1\.<\/span>\s*Viewport mobile<span class="state-badge">Default<\/span><\/h3>/);
+  assert.match(html, /<section class="doc-section state-screen-section" data-section-number="4\.1\.1" data-state-view-title="idle" data-state="idle" data-viewport="mobile" style="--markvspec-viewport-width:390px;--markvspec-print-scale:1">/);
+  assert.match(html, new RegExp(`<h4 class="state-screen-heading">\\s*<span class="section-number">4\\.1\\.1\\.</span>\\s*State: ${docLabel("idle", "state", "state-label")}<span class="state-badge">initial</span></h4>`));
+  assert.match(html, /<section class="doc-section state-screen-section" data-section-number="4\.2\.1" data-state-view-title="idle" data-state="idle" data-viewport="desktop" style="--markvspec-viewport-width:960px;--markvspec-print-scale:1">/);
+  assert.match(html, /<section class="state-viewport-section"(?=[^>]*\bdata-section-number="4\.2")(?=[^>]*\bdata-viewport="desktop")[^>]*>\s*<h3>\s*<span class="section-number">4\.2\.<\/span>\s*Viewport desktop<\/h3>/);
   assert.match(html, /<h5 class="state-screen-subheading">Wireframe<\/h5>/);
   assert.match(html, /<h5 class="state-screen-subheading">Elements<\/h5>/);
   assert.match(html, /<h5 class="state-screen-subheading">Actions<\/h5>/);
@@ -548,9 +548,9 @@ test("renders generated design document sections without launching VS Code", () 
   assert.match(submitActionDetail, new RegExp(`<strong>${docLabel("send-failed", "result")}</strong>[\\s\\S]*effect set state ${docLabel("idle", "state")}`));
   assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("success", "result")}</strong>[\\s\\S]*response 200 authenticated[\\s\\S]*effect navigate to ${documentRef("SCR-HOME")}`));
   assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*response 401 invalid credentials[\\s\\S]*effect set state ${docLabel("idle", "state")}`));
-  assert.match(html, /stateDiagram-v2\n  direction TB/);
+  assert.match(html, /flowchart TB/);
   assert.doesNotMatch(html, /Handle login response \/ success \/ navigate/);
-  assert.match(html, /Handle login response \/ failure/);
+  assert.match(html, /A2 \/ failure/);
   assert.match(html, new RegExp(`${actionBadge("A1", "A-SubmitLogin")}[\\s\\S]*Submit login[\\s\\S]*${docLabel("idle", "state")}[\\s\\S]*${docLabel("sent", "result")}[\\s\\S]*${docLabel("authenticating", "state")}`));
   assert.match(html, new RegExp(`<td>${docLabel("A-SubmitLogin.P2.response", "trigger")}</td><td>${refActionChip("A2", "A-HandleLoginResponse", "Handle login response")}<ul class="spec-list"><li>Case: ${docLabel("success", "result")}</li></ul></td><td>${docLabel("authenticating", "state")}</td><td>screen ${documentRef("SCR-HOME")}</td><td>-</td>`));
   assert.match(html, new RegExp(`<td>${detailElementRef("8", "E-ForgotPasswordLink")}\\.click</td><td>${refActionChip("A3", "A-ForgotPassword", "Open password reset")}</td><td>${docLabel("idle", "state")}</td><td>screen ${documentRef("SCR-PASSWORD-RESET")}</td><td>-</td>`));
@@ -1180,7 +1180,7 @@ default-state: loaded
 
   const sectionMatches = [...html.matchAll(/<section class="doc-section state-screen-section"[^>]*\bdata-state="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(sectionMatches.slice(0, 5), ["initializing", "loading", "loaded", "load-error", "ready"]);
-  assert.match(html, new RegExp(`<h4 class="state-screen-heading">\\s*<span class="section-number">3\\.1\\.1\\.</span>\\s*State: ${docLabel("initializing", "state", "state-label")}<span class="state-badge">initial</span></h4>`));
+  assert.match(html, new RegExp(`<h4 class="state-screen-heading">\\s*<span class="section-number">4\\.1\\.1\\.</span>\\s*State: ${docLabel("initializing", "state", "state-label")}<span class="state-badge">initial</span></h4>`));
 
   const initializingSection = stateSection(html, "initializing");
   assert.match(initializingSection, /<aside class="system-events-box">\s*<h6 class="state-screen-detail-heading">System Events<\/h6>/);
@@ -4136,7 +4136,7 @@ States section notes for the matrix.
 `;
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
-  const section = docSectionByHeading(html, "State Transitions", "Diagnostics");
+  const section = docSectionByHeading(html, "State Transitions").split('</section>')[0];
   const stateFlowSection = html.match(/<section class="doc-section state-flow-section"[^>]*>[\s\S]*?(?=<section class="doc-section state-views-section")/)?.[0] ?? "";
 
   assert.match(stateFlowSection, /<div class="state-flow-diagram">\s*<a class="state-flow-table-link" href="#state-transition-table" aria-label="See State Transitions for details\." title="See State Transitions for details\."><span class="state-flow-table-link-icon" aria-hidden="true"><\/span><span class="state-flow-table-link-label">See State Transitions for details\.<\/span><\/a>\s*<pre class="mermaid-source" data-mermaid-source>[\s\S]*<div class="mermaid-placeholder" data-mermaid-placeholder>Rendering Mermaid diagram\.\.\.<\/div>/);
@@ -4163,7 +4163,7 @@ test("renders lifecycle origin chains for response-triggered state transitions",
   const responseAction = result.actions.find((action) => action.id === "A-HandleAccountResponse");
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const stateFlow = html.match(/<section class="doc-section state-flow-section"[^>]*>[\s\S]*?(?=<section class="doc-section state-views-section")/)?.[0] ?? "";
-  const stateTransitions = docSectionByHeading(html, "State Transitions", "Diagnostics");
+  const stateTransitions = docSectionByHeading(html, "State Transitions").split('</section>')[0].split('<div class="spec-table-wrap">').at(-1) ?? "";
   const actionDetails = docSectionByHeading(html, "Action Details", "Form Groups");
 
   assert.match(stateFlow, /<h2><span class="section-number">\d+\.<\/span> State Flow<\/h2>/);
@@ -4242,7 +4242,7 @@ title: Multi Page Load
 `);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const stateFlow = html.match(/<section class="doc-section state-flow-section"[^>]*>[\s\S]*?(?=<section class="doc-section state-views-section")/)?.[0] ?? "";
-  const stateTransitions = docSectionByHeading(html, "State Transitions", "Diagnostics");
+  const stateTransitions = docSectionByHeading(html, "State Transitions").split('</section>')[0].split('<div class="spec-table-wrap">').at(-1) ?? "";
 
   assert.deepEqual(result.actions.find((action) => action.id === "A-LoadAccount")?.transitions.map((transition) => [transition.from, transition.result, transition.to]), [
     ["before-load", "sent", "initializing"]
@@ -4342,7 +4342,7 @@ title: Screen Transitions
 `;
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
-  const section = docSectionByHeading(html, "Screen Transitions", "State Transitions");
+  const section = docSectionByHeading(html, "Screen Transitions", "Diagnostics");
 
   assert.match(section, /<th>Trigger<\/th><th>Action<\/th><th>From<\/th><th>To<\/th><th>Params<\/th>/);
   assert.doesNotMatch(section, /<th>Name<\/th>|<th>Result<\/th>|<th>Case<\/th>|<th>Target Type<\/th>|<th>Target<\/th>/);
@@ -4357,18 +4357,29 @@ title: Screen Transitions
 test("Preview and export separate labels at bidirectional junctions without losing state transitions", () => {
   const example = readFileSync("../../examples/02-states/async-loading.vspec.md", "utf8");
   const result = parseMarkVSpec(example);
-  const expected = [
-    "stateDiagram-v2", "  direction LR",
-    ...["idle", "fetching", "loaded", "empty", "fetch-error"].map((name, i) => `  state &quot;${name}&quot; as S${i}`),
-    ...[0, 2, 3, 4].map(i => `  S${i} --&gt; S1: A1 Refresh items / sent`),
-    ...[0, 2, 3].map(i => `  S${i} --&gt; S4: A1 Refresh items / send-failed`),
-    "  S1 --&gt; S2: A2 Handle items response / success",
-    "  S1 --&gt; S3: A2 Handle items response / empty",
-    "  S1 --&gt; S4: A2 Handle items response / failure"
-  ].join("\n");
   for (const html of [renderDesignDocumentHtml(result, ""), renderStaticDesignDocumentHtml(result)]) {
-    assert.equal(html.match(/<code class="language-mermaid">([\s\S]*?)<\/code>/u)?.[1], expected);
+    const diagram = html.match(/<code class="language-mermaid">([\s\S]*?)<\/code>/u)?.[1] ?? "";
+    assert.match(diagram, /^flowchart LR/);
+    assert.match(diagram, /★ idle/);
+    assert.equal(diagram.match(/A1 \/ sent/g)?.length, 4);
+    assert.equal(diagram.match(/A1 \/ send-failed/g)?.length, 4);
+    assert.match(diagram, /S4 -\.-&gt;.*send-failed.* S4/);
+    assert.match(diagram, /linkStyle .*stroke:/);
   }
+});
+
+test("search-list flow routes expand to every authored state transition", () => {
+  const result = parseMarkVSpec(readFileSync("../../examples/04-real-world-screens/search-list.vspec.md", "utf8"));
+  const html = renderDesignDocumentHtml(result, "");
+  const diagram = html.match(/<code class="language-mermaid">([\s\S]*?)<\/code>/u)?.[1] ?? "";
+  const edges = [...diagram.matchAll(/S(\d+) -\.?-?&gt;\|&quot;(.+?) \/ (.+?)&quot;\| S(\d+)/g)];
+  const expanded = edges.flatMap(([, from, markers, outcome, to]) => markers.split(", ").map(marker =>
+    [result.states[Number(from)].name, marker, outcome, result.states[Number(to)].name].join("/")));
+  assert.equal(result.states.length, 4);
+  assert.equal(edges.length, 9);
+  assert.equal(expanded.length, 19);
+  assert.deepEqual(expanded.sort(), result.actions.flatMap(action => action.transitions.map(t =>
+    [t.from, action.properties.marker, t.result, t.to].join("/"))).sort());
 });
 
 test("aggregates duplicate state-flow edges in Mermaid source", () => {
@@ -4445,17 +4456,14 @@ title: State Flow Aggregate
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const mermaidSource = html.match(/<pre class="mermaid-source" data-mermaid-source><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/)?.[1] ?? "";
 
-  assert.match(mermaidSource, /^stateDiagram-v2\n  direction TB/u);
+  assert.match(mermaidSource, /^flowchart TB/u);
   assert.ok(renderStaticDesignDocumentHtml(result).includes(mermaidSource));
-  assert.equal([...mermaidSource.matchAll(/S0 --&gt; \[\*\]:/g)].length, 0);
-  assert.equal([...mermaidSource.matchAll(/S1 --&gt; S0:/g)].length, 1);
-  assert.equal([...mermaidSource.matchAll(/S1 --&gt; S2:/g)].length, 1);
-  assert.doesNotMatch(mermaidSource, /--&gt; \[\*\]/);
-  assert.match(mermaidSource, /S1 --&gt; S0: A2 Poll response \/ success, A3 Refresh response \/ success/);
-  assert.match(mermaidSource, /S1 --&gt; S2: A2 Poll response \/ failure, A3 Refresh response \/ failure, A4 Duplicate, failure/);
-  assert.doesNotMatch(mermaidSource, /S1 --&gt; S1:/);
-  assert.doesNotMatch(mermaidSource, /S\d+ --&gt; [^\n]*;/);
-  assert.equal([...mermaidSource.matchAll(/A4 Duplicate, failure/g)].length, 1);
+  assert.doesNotMatch(mermaidSource, /SCR-DONE|A5/);
+  assert.match(mermaidSource, /S1 --&gt;.*A2, A3 \/ success.* S0/);
+  assert.match(mermaidSource, /S1 -\.-&gt;.*A2, A3 \/ failure.* S2/);
+  assert.match(mermaidSource, /S1 --&gt;.*A4.* S2/);
+  assert.match(mermaidSource, /S1 --&gt;.*A6.* S1/);
+  assert.equal([...mermaidSource.matchAll(/A4/g)].length, 1);
 });
 
 test("renders input form spec without validation columns", () => {
@@ -7672,7 +7680,7 @@ Error Codes section notes.
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const states = docSectionByHeading(html, "States", "State Flow");
-  const stateTransitions = docSectionByHeading(html, "State Transitions", "Diagnostics");
+  const stateTransitions = docSectionByHeading(html, "State Transitions").split('</section>')[0].split('<div class="spec-table-wrap">').at(-1) ?? "";
   const formGroups = docSectionByHeading(html, "Form Groups", "Validations");
   const validations = docSectionByHeading(html, "Validations", "Business Rules");
   const rules = docSectionByHeading(html, "Business Rules", "Error Codes");

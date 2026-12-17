@@ -199,6 +199,8 @@ ${baseWireframeViewportCss()}
 .note-content{background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.5;margin:0;overflow:auto;padding:10px;white-space:pre-wrap}
 .spec-empty{color:#6b7280;font-size:12px}
 .spec-reference{font-size:12px;margin:0 0 10px}
+.transition-by-source{display:none}
+@media screen and (max-width:640px){.transition-by-source{display:block}.transition-by-source summary{cursor:pointer;padding:8px}.transition-by-source ul{padding-inline-start:16px}}
 .state-flow-diagram{position:relative}
 .state-flow-diagram,.state-flow-diagram .mermaid-block,.state-flow-diagram .mermaid-placeholder,.state-flow-diagram .mermaid-render{min-height:260px}
 .state-flow-table-link{align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:5px;box-shadow:0 2px 8px rgba(15,23,42,.12);color:#334155;display:inline-flex;height:28px;justify-content:center;left:8px;position:absolute;text-decoration:none;top:8px;width:28px;z-index:2}

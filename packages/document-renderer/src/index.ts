@@ -250,6 +250,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
     { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
+    { id: "state-transition-table", label: messages.actionTransitions, html: renderStaticActionTransitionsSection(documentResult, messages) },
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },
     { id: "initial-links", label: "After initial display", html: renderInitialLinks(documentResult, messages) },
     { id: "transfers", label: "Transfers", html: renderTransfers(documentResult, messages) },
@@ -265,7 +266,6 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "business-rules", label: messages.businessRules, html: renderStaticBusinessRulesSection(documentResult, messages) },
     { id: "error-codes", label: messages.errorCodes, html: renderStaticErrorCodesSection(documentResult, messages) },
     { id: "notes", label: messages.notes, html: renderStaticNotesSection(documentResult, messages) },
-    { id: "state-transition-table", label: messages.actionTransitions, html: renderStaticActionTransitionsSection(documentResult, messages) }
   ];
   const screenSections = sections.slice(0, 2);
   const detailSections = sections.slice(2);
@@ -972,48 +972,55 @@ export function renderMermaidStateDiagram(result: MarkVSpecParseResult): string 
     return "";
   }
 
-  const lines: string[] = [];
+  const lines = ["flowchart TB"];
+  const initial = new Set(result.states.filter(state => state.initial).map(state => state.name));
   for (const name of nodeNames) {
-    lines.push(`  state "${staticMermaidLabel(name)}" as ${aliases.get(name)}`);
+    const start = initial.has(name);
+    lines.push(`  ${aliases.get(name)}(["${start ? "★ " : ""}${flowLabel(name)}"])${start ? ":::initial" : ""}`);
   }
+  lines.push("  classDef initial fill:#e8f2ff,stroke:#1557a5,stroke-width:3px,color:#142942");
+  lines.push("  classDef default fill:#f4f7fb,stroke:#506783,color:#142942");
 
-  const edgeGroups = new Map<string, { from: string; to: string; labels: string[]; seenLabels: Set<string> }>();
+  const routes = new Map<string, { from: string; to: string; outcome?: string; actions: Set<string> }>();
   for (const action of result.actions) {
     for (const transition of action.transitions) {
       const from = aliases.get(transition.from);
       const to = aliases.get(transition.to);
-      if (!from || !to || transition.from === transition.to || isStaticTerminalTransitionTarget(transition.to)) {
-        continue;
-      }
-
-      const key = `${from}\u0000${to}`;
-      const group = edgeGroups.get(key) ?? { from, to, labels: [], seenLabels: new Set<string>() };
-      const transitionLabel = staticActionTransitionLabel(action, transition.result, transition.to);
-      if (!group.seenLabels.has(transitionLabel)) {
-        group.labels.push(transitionLabel);
-        group.seenLabels.add(transitionLabel);
-      }
-      edgeGroups.set(key, group);
+      if (!from || !to || isStaticTerminalTransitionTarget(transition.to)) continue;
+      const outcome = transition.result;
+      const key = JSON.stringify([from, to, outcome]);
+      const route = routes.get(key) ?? { from, to, outcome, actions: new Set<string>() };
+      route.actions.add(corePropertyString(action, "marker") || action.id);
+      routes.set(key, route);
     }
   }
 
-  // In a top-down diagram, several return paths at a junction can put
-  // wide labels side by side on the same rank. Stack those paths vertically.
-  const bidirectional = new Set<string>();
-  let direction = "TB";
-  for (const { from, to } of edgeGroups.values()) {
-    if (!edgeGroups.has(`${to}\u0000${from}`)) continue;
-    if (bidirectional.has(from)) {
-      direction = "LR";
-      break;
-    }
-    bidirectional.add(from);
+  // Horizontal ranks separate opposing labels at multi-way junctions.
+  const targets = new Map<string, Set<string>>();
+  for (const { from, to } of routes.values()) {
+    if (from === to) continue;
+    const destinations = targets.get(from) ?? new Set<string>();
+    destinations.add(to);
+    targets.set(from, destinations);
   }
+  if ([...targets].some(([from, destinations]) =>
+    [...destinations].filter(to => targets.get(to)?.has(from)).length > 1
+  )) lines[0] = "flowchart LR";
 
-  for (const group of edgeGroups.values()) {
-    lines.push(`  ${group.from} --> ${group.to}: ${staticMermaidLabel(group.labels.join(", "))}`);
+  const failed: number[] = [];
+  for (const [index, { from, to, outcome, actions }] of [...routes.values()].entries()) {
+    const failure = /^(failure|failed|send-failed|validation-error|validation-failed|business-rule-violation|error)$/i.test(outcome ?? "");
+    const label = [[...actions].join(", "), outcome].filter(Boolean).join(" / ");
+    lines.push(`  ${from} ${failure ? "-.->" : "-->"}|"${flowLabel(label)}"| ${to}`);
+    if (failure) failed.push(index);
   }
-  return ["stateDiagram-v2", `  direction ${direction}`, ...lines].join("\n");
+  if (failed.length) lines.push(`  linkStyle ${failed.join(",")} stroke:#ac3026,stroke-width:2px,color:#95261d`);
+  return lines.join("\n");
+}
+
+// Mermaid decodes numeric entities after parsing the flowchart grammar.
+function flowLabel(value: string): string {
+  return value.replace(/["#&<>|`%;\\]/gu, char => `#${char.codePointAt(0)};`).replace(/[\r\n]/g, " ");
 }
 
 function collectStaticStateFlowNodes(result: MarkVSpecParseResult): string[] {
@@ -1027,21 +1034,6 @@ function collectStaticStateFlowNodes(result: MarkVSpecParseResult): string[] {
     }
   }
   return [...names];
-}
-
-function staticActionTransitionLabel(
-  action: MarkVSpecParseResult["actions"][number],
-  resultName: string | undefined,
-  target: string
-): string {
-  const actionLabel = [corePropertyString(action, "marker"), action.name].filter(Boolean).join(" ");
-  const lifecycleLabel = isStaticDocumentLifecycleTrigger(action.triggeredBy) ? `${action.triggeredBy} / ${actionLabel}` : actionLabel;
-  const resultLabel = resultName ? `${lifecycleLabel} / ${resultName}` : lifecycleLabel;
-  return isStaticTerminalTransitionTarget(target) ? `${resultLabel} / navigate` : resultLabel;
-}
-
-function staticMermaidLabel(value: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll("\"", "\\\"").replaceAll("\n", " ").replaceAll(";", ",");
 }
 
 function renderStaticActionTransitionSource(

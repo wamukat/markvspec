@@ -100,6 +100,7 @@ export type MessageKey =
   | "marker"
   | "markerVisibility"
   | "mermaidHideSource"
+  | "mermaidUnavailable"
   | "mermaidRenderFailed"
   | "mermaidRendering"
   | "mermaidShowSource"
@@ -344,6 +345,7 @@ const en: Record<MessageKey, string> = {
   marker: "Marker",
   markerVisibility: "Marker visibility",
   mermaidHideSource: "Hide source",
+  mermaidUnavailable: "Mermaid is unavailable.",
   mermaidRenderFailed: "Unable to render Mermaid diagram.",
   mermaidRendering: "Rendering Mermaid diagram...",
   mermaidShowSource: "Show source",
@@ -589,6 +591,7 @@ const ja: Record<MessageKey, string> = {
   marker: "番号",
   markerVisibility: "マーカー表示",
   mermaidHideSource: "ソースを隠す",
+  mermaidUnavailable: "Mermaid を読み込めませんでした。",
   mermaidRenderFailed: "Mermaid 図を描画できませんでした。",
   mermaidRendering: "Mermaid 図を描画しています...",
   mermaidShowSource: "ソースを表示",

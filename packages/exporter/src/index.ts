@@ -227,7 +227,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
       renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale, sourcePath)
     ].join("\n");
     return {
-      html: standaloneHtml(title, content, {
+      html: standaloneHtml(title, content, resolvedMessages.messages, {
         locale: resolvedMessages.locale,
         messageSourcePath: resolvedMessages.sourcePath
       }),
@@ -263,7 +263,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
     renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale, sourcePath)
   ].join("\n");
   return {
-    html: standaloneHtml(title, content, {
+    html: standaloneHtml(title, content, resolvedMessages.messages, {
       locale: resolvedMessages.locale,
       messageSourcePath: resolvedMessages.sourcePath
     }),
@@ -833,6 +833,7 @@ function globRegex(pattern: string): RegExp {
 function standaloneHtml(
   title: string,
   content: string,
+  messages: RendererMessages,
   options: { locale?: string; messageSourcePath?: string } = {}
 ): string {
   const messageMetadata = options.messageSourcePath
@@ -840,8 +841,8 @@ function standaloneHtml(
     : "";
   const needsMermaid = content.includes("data-mermaid-source");
   const mermaidScript = needsMermaid ? readMermaidScript() : undefined;
-  const mermaidStyles = mermaidScript ? `\n      ${standaloneMermaidCss()}` : "";
-  const mermaidRuntime = mermaidScript ? `\n    <script>\n${mermaidScript}\n    </script>\n    <script>\n${standaloneMermaidRuntime()}\n    </script>` : "";
+  const mermaidStyles = needsMermaid ? `\n      ${standaloneMermaidCss()}` : "";
+  const mermaidRuntime = needsMermaid ? `\n    <script>\n${mermaidScript ?? ""}\n    </script>\n    <script>\n${standaloneMermaidRuntime(messages)}\n    </script>` : "";
   return `<!doctype html>
 <html lang="${escapeHtml(options.locale ?? "en")}">
   <head>
@@ -1017,14 +1018,16 @@ function standaloneMermaidCss(): string {
       .state-flow-section .mermaid-block, .state-flow-section .mermaid-placeholder, .state-flow-section .mermaid-render { min-height: 260px; }`;
 }
 
-function standaloneMermaidRuntime(): string {
+function standaloneMermaidRuntime(labels: RendererMessages): string {
+  const serialized = JSON.stringify({
+    showSource: labels.mermaidShowSource,
+    hideSource: labels.mermaidHideSource,
+    rendering: labels.mermaidRendering,
+    renderFailed: labels.mermaidRenderFailed,
+    unavailable: labels.mermaidUnavailable
+  }).replaceAll("<", "\\u003c");
   return `(() => {
-      const messages = {
-        showSource: "Show source",
-        hideSource: "Hide source",
-        rendering: "Rendering Mermaid diagram...",
-        renderFailed: "Unable to render Mermaid diagram."
-      };
+      const messages = ${serialized};
 
       function prepareBlock(block) {
         const wrapper = document.createElement("div");
@@ -1054,6 +1057,7 @@ function standaloneMermaidRuntime(): string {
 
       function showSource(item) {
         item.wrapper.classList.add("is-source-visible");
+        item.placeholder.style.display = "flex";
         item.toggle.textContent = messages.hideSource;
         item.toggle.setAttribute("aria-label", messages.hideSource);
       }
@@ -1068,7 +1072,7 @@ function standaloneMermaidRuntime(): string {
         const items = blocks.map(prepareBlock);
         if (!window.mermaid) {
           for (const item of items) {
-            item.placeholder.textContent = messages.renderFailed;
+            item.placeholder.textContent = messages.unavailable;
             showSource(item);
           }
           return;

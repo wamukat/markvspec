@@ -103,7 +103,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         });
         if (!window.mermaid) {
           prepared.forEach((item) => {
-            item.placeholder.textContent = markvspecMessages.mermaidRenderFailed;
+            item.placeholder.textContent = markvspecMessages.mermaidUnavailable;
           });
           return;
         }

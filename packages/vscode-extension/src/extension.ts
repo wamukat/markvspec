@@ -2851,6 +2851,13 @@ function renderActionTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>, 
 
   return `<section class="doc-section" id="state-transition-table">
     <h2>${label(result, "actionTransitions")}</h2>
+    <div class="transition-by-source">${matrixStateNames.map(from => {
+      const entries = matrixStateNames.flatMap(to => {
+        const events = cellEvents.get(transitionMatrixKey(from, to));
+        return events ? [`<li>→ ${renderStateLabel(to)} ${renderTransitionMatrixCell(events)}</li>`] : [];
+      });
+      return entries.length ? `<details><summary>${label(result, "from")} ${renderStateLabel(from)}</summary><ul>${entries.join("")}</ul></details>` : "";
+    }).join("")}</div>
     ${renderSectionOverview(markdownResult, sectionProse)}
     ${renderTransitionMatrixTable(result, matrixStateNames, rows)}
     ${renderStateTransitionNotes(result, sectionProse, markdownResult)}

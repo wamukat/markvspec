@@ -108,6 +108,7 @@ export function previewClientMessages(
   | "contentsError"
   | "contentsLoading"
   | "mermaidHideSource"
+  | "mermaidUnavailable"
   | "mermaidRenderFailed"
   | "mermaidRendering"
   | "mermaidShowSource"
@@ -126,6 +127,7 @@ export function previewClientMessages(
     contentsError: messages.contentsError,
     contentsLoading: messages.contentsLoading,
     mermaidHideSource: messages.mermaidHideSource,
+    mermaidUnavailable: messages.mermaidUnavailable,
     mermaidRenderFailed: messages.mermaidRenderFailed,
     mermaidRendering: messages.mermaidRendering,
     mermaidShowSource: messages.mermaidShowSource,

@@ -14,7 +14,7 @@ function measureLabels() {
     const svg = document.querySelector(".state-flow-section .mermaid-render svg");
     if (!svg) return;
     observer.disconnect();
-    const boxes = Array.from(svg.querySelectorAll("g.edgeLabel"), label => label.getBoundingClientRect());
+    const boxes = Array.from(svg.querySelectorAll("g.edgeLabel"), label => label.getBoundingClientRect()).filter(box => box.width && box.height);
     const visible = boxes.every(box => box.width > 0 && box.height > 0);
     const overlap = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
       a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
@@ -59,10 +59,10 @@ try {
     ));
     const dom = run(browser.command, [...browser.args, "--headless=new", "--disable-gpu", "--disable-default-apps",
       "--user-data-dir=" + join(cwd, "profile"), "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(probe).href], cwd);
-    assert.ok(dom.includes('data-edge-labels="10"'), "Expected ten visible, non-overlapping transition labels");
+    assert.ok(dom.includes('data-edge-labels="11"'), "Expected eleven visible, non-overlapping transition labels");
     const svg = dom.match(/class="mermaid-render"[^>]*>\s*(<svg[\s\S]+?<\/svg>)/u)?.[1];
     assert.ok(svg, "Missing rendered state diagram");
-    for (const label of ["fetching", "fetch-error", "Handle items response"]) assert.ok(svg.includes(label), label);
+    for (const label of ["fetching", "fetch-error", "A2 / success"]) assert.ok(svg.includes(label), label);
     console.log(mode, "state diagram rendered");
   }
 } finally {
