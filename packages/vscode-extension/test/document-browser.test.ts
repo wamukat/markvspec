@@ -97,3 +97,24 @@ test("display updates and ordinary fields link to the definition in their own vi
     }
   });
 });
+
+test("comparison links lead to the same scenario as the display marker definition", t => {
+  checkDocument(t, "04-real-world-screens/login-basic", () => {
+    const regions = document.querySelectorAll(".state-comparison table");
+    if (regions.length !== 2) throw Error("Missing mobile or desktop comparison");
+    for (const [index, region] of regions.entries()) {
+      const link = Array.from(region.querySelectorAll("a")).find(a => a.textContent === "idle-auth-error");
+      if (!link?.getClientRects().length) throw Error("Missing scenario link");
+      const view = document.getElementById(link.hash.slice(1))?.closest(".state-screen-section");
+      if (view?.getAttribute("data-viewport") !== ["mobile", "desktop"][index] ||
+        view.getAttribute("data-state-view-title") !== "idle / idle-auth-error")
+        throw Error("Comparison targets another view");
+      const banner = Array.from(view.querySelectorAll<HTMLElement>(".wireframe-section .mm-marker-element"))
+        .find(marker => marker.textContent === "9");
+      banner?.click();
+      if (document.activeElement?.closest(".state-screen-section") !== view ||
+        !document.activeElement?.querySelector('[data-mm-ref-id="E-AuthErrorBanner"]'))
+        throw Error("Lost definition after comparison link");
+    }
+  });
+});
