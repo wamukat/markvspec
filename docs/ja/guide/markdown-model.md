@@ -1,6 +1,8 @@
 # Markdownモデル
 
-見出しが一つだけの画面を作ります。[Hello Screen](../../../examples/editor/hello-screen.html) をブラウザで開き、原稿全体を次の内容に置き換えてください。元の編集を残す場合は先に **Download** で保存します。
+見出しの位置を変えずに「Hello」を「Welcome」に直すには、どこを編集すればよいでしょうか。Markdown の見出しで要素を定義し、その下の箇条書きで文言を決めます。配置は別の箇条書きで要素の ID を参照するので、文言だけを変更できます。
+
+[Hello Screen](../../../examples/editor/hello-screen.html) をブラウザで開き、原稿全体を次の内容に置き換えてください。元の編集を残す場合は先に **Download** で保存します。
 
 ## 最小例
 
@@ -44,6 +46,8 @@ locale: en
 2. `## Layout: mobile` の `Items` に表示したい要素の ID を並べます。
 3. `## Elements` で同じ ID を見つけてください。`### 1:E-Title Heading` が見出しを定義し、箇条書きがその階層と文言を決めます。
 
+`1:E-Title` の `1` は図と表を照合する[マーカー](../reference/ids.md#マーカー付き見出し)です。`Items` には `E-Title` だけを書きます。
+
 **Reset** で元の作例に戻すと、説明文とボタンも表示されます。次の図は元の作例を VS Code で開いたところです。
 
 ![Hello Screen のソースと描画プレビュー](../../assets/vscode-previews/hello-screen-vscode-preview.png)
@@ -61,6 +65,7 @@ locale: en
 ## 次に読むもの
 
 - [文書構造](./document-structure.md)
+- [節の推奨順](../reference/sections.md#書ける構文)と[見出しの文法](../reference/grammar.md#entity-headings)
 - [状態](./states.md)
 - [レイアウト](./layout.md)
 

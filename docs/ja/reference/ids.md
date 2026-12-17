@@ -48,6 +48,17 @@
 ### E-SignInButton Button
 ```
 
+### 図と表で同じ要素を探す
+
+[Markdown モデルの最小例](../guide/markdown-model.md#最小例)を VS Code のプレビューか HTML で開きます。英語表示の「Display Content Spec」（表示内容仕様）で、`Hello` の行の先頭セルを見ます。
+
+| 原稿の見出し | 図の目印 | 表の Marker/ID セル | Items の参照 |
+| --- | --- | --- | --- |
+| `### 1:E-Title Heading` | `1` | `1` と `E-Title` | `- E-Title` |
+| `### E-Title Heading` | `E-Title` | `E-Title` と `E-Title` | `- E-Title` |
+
+セル内の枠で囲まれた表示が参照チップです。この例では、先頭が図の目印、次が要素 ID です。マーカーを省くと目印にも ID を使うので、同じ ID が二つ並んでも参照先は一つです。HTML でこのリンクを開くと、同じ設計書の状態別表示（State Views）に移ります。
+
 ## 書ける構文
 
 画面原稿から参照関係だけを抜き出した例です。

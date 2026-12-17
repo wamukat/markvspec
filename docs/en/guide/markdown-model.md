@@ -1,6 +1,8 @@
 # Markdown Model
 
-Build a screen with a single heading. Open [Hello Screen](../../../examples/editor/hello-screen.html) in your browser and replace the entire source with the file below. Use **Download** first if you want to keep any edits.
+How do you change “Hello” to “Welcome” without moving the heading? A Markdown heading declares the element, and the bullets below it set its wording. A separate list places the element by ID, so you can edit the words and leave the layout alone.
+
+Open [Hello Screen](../../../examples/editor/hello-screen.html) in your browser and replace the entire source with the file below. Use **Download** first if you want to keep any edits.
 
 ## Minimal Example
 
@@ -44,6 +46,8 @@ You should see just “Hello”. Change `- text: Hello` to `- text: Welcome`. �
 2. Under `## Layout: mobile`, the `Items` list names each element to display.
 3. Look up the same ID in `## Elements`. The heading `### 1:E-Title Heading` declares the element. Its bullets set the level and wording.
 
+In `1:E-Title`, the [marker](../reference/ids.md#marker-prefixed-headings) `1` helps you match the wireframe to its tables. Only `E-Title` goes in `Items`.
+
 Choose **Reset** to restore the paragraph and button. The image shows the original example in VS Code.
 
 ![Hello Screen source and rendered preview](../../assets/vscode-previews/hello-screen-vscode-preview.png)
@@ -61,6 +65,7 @@ Choose **Reset** to restore the paragraph and button. The image shows the origin
 ## Next Reading
 
 - [Document Structure](./document-structure.md)
+- [Recommended section order](../reference/sections.md#syntax-you-can-write) and [heading syntax](../reference/grammar.md#entity-headings)
 - [States](./states.md)
 - [Layout](./layout.md)
 

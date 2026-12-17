@@ -50,6 +50,17 @@ You can omit the marker when you do not need preview labels:
 ### E-SignInButton Button
 ```
 
+### Match a wireframe element to its table row
+
+Open the [minimal Markdown example](../guide/markdown-model.md#minimal-example) in the VS Code preview or an HTML export. Find the row for `Hello` in **Display Content Spec** and read its first cell.
+
+| Source heading | Wireframe marker | Marker/ID cell | Items reference |
+| --- | --- | --- | --- |
+| `### 1:E-Title Heading` | `1` | `1` and `E-Title` | `- E-Title` |
+| `### E-Title Heading` | `E-Title` | `E-Title` and `E-Title` | `- E-Title` |
+
+The outlined reference chip in this cell shows the wireframe marker followed by the element ID. If you omit the marker, the ID takes its place. Both copies of the ID refer to the same element. In HTML this link opens **State Views** in the same document.
+
 ## Syntax You Can Write
 
 This excerpt shows the references within a screen.
