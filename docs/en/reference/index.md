@@ -28,6 +28,8 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 - **Record changes.** Define columns in [History Fields](history.md#history-fields) and add entries to [History](history.md#history).
 - **Share a document.** Export with the [CLI](cli.md), compare [preview, HTML and PDF content](output.md) and check [print limits](output.md#print). Change labels in a [message file](configuration.md#renderer-message-files).
 
+<div id="data-and-conditions-in-080"></div>
+
 ### Look up data and conditions
 
 - Choose between `${entry.*}`, `${model.*}`, `${view.*}`, `${input.*}` and `${rule.*}` in [sections and scope](./sections.md).
