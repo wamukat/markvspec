@@ -1,12 +1,16 @@
 # States
 
-Compare the form before and after a sign-in request. Open **State Views** in [Login](../../../examples/showcase/login-basic.html) and use the same viewport for both states.
+You click **Sign in** and the server takes a few seconds to reply. Can you click again? How do you know the request is in progress? A single sketch of the form before submission leaves both questions open.
+
+Use a **state** to describe what people see and what they can do at a particular point on the same screen. Compare the form during entry and while it waits for a reply. You might spot a conflict in the design, such as a progress message alongside a button that still lets you submit again. A different email address alone needs no new state if the display and interaction rules stay the same.
 
 <div id="concept"></div>
 
 <div id="minimal-example"></div>
 
-## Compare the sign-in button
+## Compare the form before and after submission
+
+Open **State Views** in [Login](../../../examples/showcase/login-basic.html) and use the same viewport for both states.
 
 These are the state names from the `States` section of Login.
 
