@@ -2,9 +2,18 @@
 
 <!-- markvspec-coverage:reference.page.limitations -->
 
-MarkVSpec is a text-first screen specification format. It is not a visual design tool or a replacement for implementation code.
+If the preview differs from the running application, first check which conditions the tools can evaluate.
 
-## Syntax You Can Write
+## Find the symptom
+
+- **An empty field still appears to allow submission.** Compare `idle` and `authenticating` in [Login](../../../examples/showcase/login-basic.html). The preview applies the named state. Verify conditions marked as unevaluated, such as empty inputs, in the application.
+- **A visible value does not settle a decision.** [Scenario samples](../guide/scenarios.md) illustrate a view. Supply inputs to [CLI evaluation](cli.md#evaluation), which sends no network requests.
+- **Validation passes but the request has `ready: false`.** Validation checks [nested request keys](actions.md#nested-request-keys). Evaluation expands only one level. Check the affected parameter’s `reason`.
+- **Tools report different warnings.** [Check the versions and recovery steps](../guide/migration.md).
+
+<div id="syntax-you-can-write"></div>
+
+## Express the purpose of a control
 
 Write semantic DSL instead of implementation details.
 
@@ -23,7 +32,7 @@ Write semantic DSL instead of implementation details.
 | --- | --- | --- |
 | Raw color | Depends on design tokens or implementation themes | Semantic intent such as `tone: danger` |
 | CSS class | Implementation detail, not a stable specification contract | Element type, variant, and tone |
-| Raw width/height/pixel values | Depends on layout implementation | Meaning such as `stack`, `row`, `gap`, and `align`. For input width, use `width: short`, `medium`, `long`, or `full` |
+| Raw width/height/pixel values | Depends on layout implementation | Meaning such as `stack`, `row`, `gap`, and `align` |
 | JSON source | Not the authoring format | Markdown headings and bullets |
 | Markdown table as source | Not the canonical parsed structure | Headings, bullets, and subsections |
 | Component implementation | The primary model is screen-first | Screens, layout groups, elements, and actions |

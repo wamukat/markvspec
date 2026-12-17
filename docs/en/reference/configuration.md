@@ -2,12 +2,11 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-MarkVSpec has a small set of external inputs. Most behavior comes from the
-`.vspec.md` source itself; configuration is used only for document metadata,
-project composition, renderer labels, command options, and export environment.
+Choose a setting by how far the change should reach.
 
-This page lists the inputs that can change how tools read, preview, validate, or
-export a MarkVSpec document.
+- **One document.** Set the locale or dictionary in [front matter](#front-matter). List related screens in a [project file](#project-files).
+- **One export.** The [CLI option](#cli-options) `--messages` takes precedence over the document’s `messages` field and nearby default files.
+- **One environment.** Check [VS Code](#vs-code-extension-settings) and the [PDF environment](#pdf-export-environment) when output differs between machines.
 
 ## Input Summary
 
@@ -53,10 +52,18 @@ and export behavior.
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-Renderer messages customize labels in generated previews and exports. Use them
-for localized or product-specific output labels.
+To change the wireframe heading to “Canvas”, save the following as `labels.yml` beside your document. Button labels still come from the screen source.
 
-Message resolution order is:
+```yaml
+messages:
+  wireframe: Canvas
+```
+
+```bash
+npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels.yml
+```
+
+Open `out/hello.html` and find “Canvas”. If it is missing, check the dictionary paths in the following order.
 
 1. CLI `--messages <path>`.
 2. Front Matter `messages: ./file.yml`.

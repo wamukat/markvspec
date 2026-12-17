@@ -2,12 +2,11 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-MarkVSpec が外部から受け取る入力は限られています。多くの挙動は `.vspec.md`
-source 自体から決まります。設定は、文書メタデータ、project 構成、renderer label、
-command option、export 環境のために使います。
+設定を変えるときは、変更を反映させたい範囲から指定場所を選びます。
 
-このページでは、MarkVSpec 文書の読み取り、preview、validation、export に影響する
-外部入力を整理します。
+- **1つの原稿**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
+- **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。原稿の `messages` や近くの既定ファイルより優先されます。
+- **環境ごとの違い**　[VS Code](#vs-code-extension-settings) と [PDF 出力環境](#pdf-export-environment)を確認します。
 
 ## 入力の一覧
 
@@ -24,37 +23,32 @@ command option、export 環境のために使います。
 
 <!-- markvspec-coverage:external-input.front-matter-fields -->
 
-YAML Front Matter は `.vspec.md` file の document-level input です。代表的な
-field は `id`、`type`、`title`、`route`、`locale` です。
-
-element property、action behavior、layout item、rule、validation detail は
-Markdown body に書きます。Front Matter は document-level metadata と file-level
-reference のためだけに使います。
-
-現在の Front Matter field と source の形は [ファイル形式](file-format.md) を参照してください。
+`.vspec.md` の冒頭には、`id`、`type`、`title`、`route`、`locale` など文書全体の情報と、ほかのファイルへの参照を書きます。要素、配置、操作、検証、業務ルールは本文に書きます。詳しくは[ファイル形式](file-format.md)を参照してください。
 
 ## Project Files
 
 <!-- markvspec-coverage:external-input.project-file-fields -->
 
-`.vspec.project.md` は関連する screen file と template file を列挙します。project
-preview は、project overview、notes、screen list、template list、transition、
-diagnostics を表示するために使います。CLI の `export document-list` command も、
-project file を単一入力として使います。
+`.vspec.project.md` に、対象の画面とテンプレートを列挙します。フォルダー内のファイルは自動で追加されません。プレビューでは概要、注記、画面とテンプレートの一覧、遷移、診断を確認できます。
 
-project file は任意 directory を自動 scan しません。project に含める file を明示的に
-列挙します。
-
-project file の例と export 挙動は [ファイル形式](file-format.md) と [CLI](cli.md) を参照してください。
+[ファイル形式](file-format.md)に原稿の例があります。[CLI](cli.md) の `export document-list` にはプロジェクトファイルを1つ指定します。
 
 ## Renderer Message Files
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-Renderer messages は、生成 preview / export の label を差し替えるための入力です。
-localized label や product-specific label が必要な場合に使います。
+例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として原稿の横に保存します。ボタンの文言は原稿に残ります。
 
-message file の解決順は次の通りです。
+```yaml
+messages:
+  wireframe: Canvas
+```
+
+```bash
+npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels.yml
+```
+
+`out/hello.html` で「Canvas」を確認します。反映されない場合は、次の優先順で辞書の場所を確認してください。
 
 1. CLI `--messages <path>`。
 2. Front Matter `messages: ./file.yml`。
@@ -62,12 +56,7 @@ message file の解決順は次の通りです。
    `markvspec.messages.<locale>.yaml`、`markvspec.messages.<locale>.json`、
    `markvspec.messages.yml`、`markvspec.messages.yaml`、`markvspec.messages.json`。
 
-renderer message file が存在しない、invalid、または許可された場所の外にある場合、
-MarkVSpec は built-in label に fallback し、warning を出します。file に未対応 key
-または string ではない message key が含まれる場合、その key だけを無視し、同じ file
-内の valid な override は使い、warning を出します。
-
-command 例と正確な export 挙動は [CLI](cli.md#表示メッセージ) を参照してください。
+指定した辞書が見つからない、形式が不正、または許可された範囲外にある場合は、警告が出て組み込みのラベルが使われます。未対応のキーや文字列以外の値が含まれる場合は、該当する項目だけが無視され、有効な指定は反映されます。詳しくは [CLI](cli.md#表示メッセージ) を参照してください。
 
 ## CLI Options
 
@@ -90,23 +79,11 @@ command syntax と入力は [CLI](cli.md) を参照してください。
 <!-- markvspec-coverage:external-input.vscode-commands -->
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
-VS Code extension は、現時点では VS Code Settings に MarkVSpec 固有の user setting を
-提供していません。ユーザーが与える主な入力は、開いている `.vspec.md` または
-`.vspec.project.md`、参照される message file、参照される partial file、そして
-`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、
-`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、
-`MarkVSpec: Refresh Preview` などの Command Palette command です。
-
-現在の command list は [Preview](../start/preview.md) を参照してください。
+拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている画面やプロジェクトと、参照先の辞書や部分画面を読み取ります。`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、`MarkVSpec: Refresh Preview` の使い分けは[プレビュー](../start/preview.md)を参照してください。
 
 ## PDF Export Environment
 
-PDF export には Chrome-compatible browser が必要です。CLI と extension は OS に応じて
-Chrome、Edge、Brave、Chromium を探します。これは MarkVSpec source syntax ではなく、
-実行環境への依存です。
-
-PDF export が失敗する場合は、まず HTML export を行い、生成 HTML を確認してから
-browser-specific な page break、font、print 挙動を調べます。
+CLI と VS Code 拡張は、OS に応じて Chrome、Edge、Brave、Chromium を探します。PDF 出力に失敗した場合は、まず HTML を出力して原稿を確認します。HTML が正しく表示される場合は、ブラウザの有無やフォント、印刷時の改ページを調べてください。
 
 ## 注意点
 

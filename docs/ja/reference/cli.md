@@ -2,16 +2,21 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-CLI は、VS Code 拡張の外でソースファイルを検証したり、レビュー用の成果物を出力したいときに使います。
+自分の原稿を検証・出力するには Node.js 22 以上と npm を用意します。原稿のあるフォルダーで実行してください。`examples/` から始まるパスを使う例はリポジトリのルートが基準です。
 
-基本の流れは次のままです。
+| 目的 | コマンド | 結果 |
+| --- | --- | --- |
+| 版を調べる | [`--version`](#バージョン) | CLI の版 |
+| 原稿を確認する | [`validate`](#検証) | エラーと警告 |
+| 企画文書を調べる | [`diagnose input`](#入力診断) | 入力情報の不足 |
+| 入力に応じた結果を見る | [`evaluate`](#評価) | 判定や送信内容の JSON |
+| 設計書を配布する | [`export html`](#html-出力)・[`export pdf`](#pdf-出力) | HTML または PDF |
+| 対象ファイルを確認する | [`export document-list`](#文書一覧出力) | `document-list.md` |
+| 遷移と診断を確認する | [`export project-summary`](#プロジェクトサマリ出力) | `project-summary.md` |
 
-1. VS Code で `hello.vspec.md` を書く。
-2. `MarkVSpec: Open Preview` で確認する。
-3. 1画面を共有するだけなら VS Code から出力する。
-4. CI、スクリプト、複数ファイルの一括出力、プロジェクト文書一覧では CLI を使う。
+`validate` はエラーがなければ終了コード 0 を返します。警告だけでも失敗させるには `--fail-on-warnings` を付けます。例えば、部分画面の状態名を誤記した場合は警告が出て、通常は 0、指定時は 1 になります。
 
-自分の `.vspec.md` や `.vspec.project.md` に対して CLI を使うだけなら、このリポジトリを clone する必要はありません。
+[表示ラベルを変える](#表示メッセージ) · [PDF の実行環境](#pdf-環境) · [VS Code から出力する](../start/export.md)
 
 ## 書ける構文
 

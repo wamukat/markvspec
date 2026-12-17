@@ -2,16 +2,21 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-Use the CLI when you want to validate a source file or export review artifacts outside the VS Code extension.
+Use Node.js 22 or later and npm. Run the commands from your document folder. Paths beginning with `examples/` assume the repository root.
 
-The usual path is still:
+| Task | Command | Output |
+| --- | --- | --- |
+| Check the version | [`--version`](#version) | CLI version |
+| Check a specification | [`validate`](#validate) | Errors and warnings |
+| Inspect requirements | [`diagnose input`](#diagnose-input) | Missing inputs |
+| Evaluate sample input | [`evaluate`](#evaluation) | Decisions and requests as JSON |
+| Share a specification | [`export html`](#export-html) or [`export pdf`](#export-pdf) | HTML or PDF |
+| List files in scope | [`export document-list`](#export-document-list) | `document-list.md` |
+| Review transitions and diagnostics | [`export project-summary`](#export-project-summary) | `project-summary.md` |
 
-1. write `hello.vspec.md` in VS Code;
-2. check it with `MarkVSpec: Open Preview`;
-3. export from VS Code when you are sharing one screen;
-4. use the CLI for CI, scripts, batch export, or project document lists.
+By default `validate` exits with code 0 when there are no errors. Add `--fail-on-warnings` to fail on warnings too. For example, a misspelled partial state that only produces a warning gives exit code 0 by default and 1 with the flag.
 
-You do not need to clone this repository to use the CLI against your own `.vspec.md` or `.vspec.project.md` files.
+[Change output labels](#renderer-messages) · [PDF environment](#pdf-environment) · [Export from VS Code](../start/export.md)
 
 ## Syntax You Can Write
 
