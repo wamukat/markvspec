@@ -1,0 +1,4 @@
+interface:
+  display_name: "MarkVSpec 文書の比較評価"
+  short_description: "同じ読解課題と評価軸で改稿前後の理解しやすさと欠落を比較する"
+  default_prompt: "$markvspec-docs-review で指定した版の理解しやすさを採点し、改善点と退行を示してください。"
