@@ -10,7 +10,7 @@ Start with **Refresh profile** in [Profile Home](../../../examples/showcase/prof
 
 1. Keep `profile-page-with-template.vspec.md`, `template-shell.vspec.md` and `profile-summary.partial.vspec.md` together from `examples/05-reuse`. Open the parent screen in VS Code.
 2. Adapt the endpoint in `A-RefreshProfile`. In the excerpt below, `target` identifies the region and `partial` identifies the document to show. Keep renamed IDs in sync with `references.partials` and the layout.
-3. Run `MarkVSpec: Open Preview`. Check that the parent’s `idle` selects the child’s `loaded` and that `fetch-error` adds “Profile summary could not be loaded.”
+3. Run `MarkVSpec: Open Preview`. Check that the parent’s `idle` selects the child’s `loaded`. In `fetch-error`, look for “Profile summary could not be loaded.” in the child and “Profile summary could not be refreshed.” in the parent.
 
 The same specification works for server-rendered HTML and for a view redrawn from fresh data.
 
@@ -19,7 +19,6 @@ The same specification works for server-rendered HTML and for a view redrawn fro
 Read these actions with the [host state mapping](../guide/partial-updates.md). Both a failed request and a failed response lead to `fetch-error`.
 
 ```markdown markvspec-skip reason=requires-partial-context
-
 ## Actions
 
 ### A1:A-RefreshProfile Refresh profile partial

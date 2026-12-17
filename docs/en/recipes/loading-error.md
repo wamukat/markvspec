@@ -12,7 +12,7 @@ That example starts with **Refresh**. For an automatic request when the screen o
 
 1. Add the excerpt to a new screen. Both `page.load` and the retry button call `A-LoadItems`. This version uses `loading` while waiting and `error` after failure.
 2. Adjust `/items` and the empty and error messages. The excerpt omits the list for `loaded`. Define a table such as `E-ItemsTable` from the example and add it to `Items`.
-3. Check that only the empty message appears in `empty` and only the failure message appears in `error`.
+3. In `empty`, check for “No items yet”. Switch to `error` and check that “Could not load items” replaces it and the Retry button appears.
 
 ## Minimal Shape
 
@@ -20,7 +20,6 @@ This is a screen body example. In a new `.vspec.md` file, place it under the
 front matter and `# SCR-* ...` screen heading.
 
 ```markdown markvspec-fragment section=screen
-
 ## States
 
 - before-load+

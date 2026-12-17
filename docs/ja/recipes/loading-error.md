@@ -12,14 +12,13 @@
 
 1. 新しい画面の本文に抜粋を入れ、`page.load` と再試行ボタンから `A-LoadItems` を呼びます。待機中は `loading`、失敗時は `error` です。
 2. `/items` と空・失敗時の文言を変更します。`loaded` の一覧は省略しているので、作例の `E-ItemsTable` などを定義し `Items` に加えてください。
-3. `empty` で空の案内だけが、`error` で失敗の案内だけが表示されることを確認します。
+3. `empty` では「No items yet」が表示されます。`error` に切り替えると、案内が「Could not load items」に変わり、Retry ボタンが表示されます。
 
 ## 最小の書き方
 
 以下は画面本文の例です。新規 `.vspec.md` では、先頭メタデータと `# SCR-* ...` の下に置きます。
 
 ```markdown markvspec-fragment section=screen
-
 ## States
 
 - before-load+
