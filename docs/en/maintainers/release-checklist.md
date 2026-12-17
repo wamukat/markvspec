@@ -196,8 +196,15 @@ Pushing `v0.8.0` or manually dispatching Release publishes to npm, Marketplace a
 7. Run `<tmp>/node_modules/.bin/markvspec export html examples/04-real-world-screens/login-basic.vspec.md --out <dir>`.
 8. In an environment with a compatible PDF browser, run
    `<tmp>/node_modules/.bin/markvspec export pdf examples/04-real-world-screens/login-basic.vspec.md --out <dir>`.
-9. Run `npm publish -w @markvspec/cli --access public` only after the matching
-   VSIX smoke test and version checks are complete.
+9. After the VSIX smoke test and version checks, publish through `release.yml`.
+   Both npm and Marketplace use GitHub Actions OIDC. Before pushing the next
+   tag, check the [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/)
+   for `@markvspec/cli`. Set owner `wamukat`, repository `markvspec`, workflow
+   `release.yml`, leave Environment empty and allow `npm publish`. Create a new
+   configuration only when ready to publish within two days. Verify the same
+   repository and workflow in Marketplace under publisher `wamukat`.
+   If npm succeeded and Marketplace failed, run Release manually from `main`
+   with the original tag. An existing npm tarball must match byte for byte.
 10. After publishing, run
     `npx @markvspec/cli@latest validate examples/04-real-world-screens/login-basic.vspec.md`
     to confirm the registry package works.

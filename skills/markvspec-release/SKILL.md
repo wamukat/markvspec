@@ -116,7 +116,13 @@ only after confirming with the user.
 
 ## GitHub Actions Release
 
-The release workflow is tag-driven. After pushing the tag:
+Before pushing a tag, verify GitHub Actions trusted publishing for npm
+`@markvspec/cli` and Marketplace publisher `wamukat`. Both use owner `wamukat`,
+repository `markvspec`, workflow `release.yml` and no environment. For the first
+npm OIDC release, configure the publisher just before tagging, allow `npm publish`
+and complete the first publish within two days. Check package repository casing.
+
+After pushing the tag:
 
 ```bash
 gh run list --repo wamukat/markvspec --workflow Release --limit 5
@@ -124,14 +130,12 @@ gh run watch <run-id> --repo wamukat/markvspec --exit-status
 gh run view <run-id> --repo wamukat/markvspec --log-failed
 ```
 
-If publishing fails:
-
-- npm publish requires `NPM_TOKEN` in GitHub repository secrets.
-- VS Code Marketplace publish requires `VSCE_PAT` in GitHub repository secrets.
-- The workflow validates that the tag version matches package metadata.
-
-Inspect failed job names and messages. Do not expose token values. If a secret
-is missing, tell the user which secret name is required.
+If publishing fails, inspect the failed step and trusted publisher settings.
+Do not print credentials. If npm succeeded but Marketplace failed, dispatch
+`release.yml` from `main` with the original tag as the `tag` input. The workflow
+checks out that tag and compares the npm tarball before skipping npm publication.
+Never move an already published tag. If only GitHub Release failed, rerun just
+the failed job to avoid republishing the extension.
 
 ## Post-Release Issue Cleanup
 

@@ -192,8 +192,15 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
 7. 代表 example で `<tmp>/node_modules/.bin/markvspec export html examples/04-real-world-screens/login-basic.vspec.md --out <dir>` を実行する。
 8. PDF 出力可能なブラウザがある環境で
    `<tmp>/node_modules/.bin/markvspec export pdf examples/04-real-world-screens/login-basic.vspec.md --out <dir>` を実行する。
-9. `npm publish -w @markvspec/cli --access public` は VSIX smoke test と同じ version
-   確認が終わってから実行する。
+9. VSIX のスモークテストとバージョン確認後、`release.yml` から公開する。
+   npm と Marketplace は GitHub Actions の OIDC を使う。次のタグを push する前に、
+   `@markvspec/cli` の [npm Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)
+   を確認する。Owner は `wamukat`、Repository は `markvspec`、Workflow は
+   `release.yml`、Environment は空欄とし、`npm publish` を許可する。
+   新規登録は初回公開を2日以内に完了できるタイミングで行う。
+   Marketplace の発行者 `wamukat` でも同じリポジトリとワークフローを確認する。
+   npm 公開後に Marketplace で失敗した場合は `main` から元のタグを指定して
+   Release を手動実行する。npm 公開済みの tarball とバイト単位で一致した場合に続行する。
 10. publish 後に `npx @markvspec/cli@latest validate examples/04-real-world-screens/login-basic.vspec.md`
     を実行し、registry から取得した package が動くことを確認する。
 
