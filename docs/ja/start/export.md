@@ -56,7 +56,11 @@ PDF 出力には Chrome 互換ブラウザが必要です。環境にブラウ�
 PDF 出力は、issue、仕様レビュー、非エンジニア向け共有など、固定された見た目で渡したい場合に使います。
 生成物はソースの代わりではありません。正本は `.vspec.md` のままにし、HTML / PDF は共有用成果物として扱います。
 
-[設計書の掲載順](../reference/output.md#contents)に沿って、[状態別ビュー](../reference/output.md#views)でプレビューと同じ状態やシナリオを確認します。プロジェクトでは各画面の後に[診断](../reference/output.md#diagnostics)がまとまります。配布前の比較は [PDF 出力の手順](../recipes/pdf-export.md)を参照してください。
+### PDF を配る前に確認する
+
+1. [設計書の掲載順](../reference/output.md#contents)に沿って[状態別ビュー](../reference/output.md#views)を開き、プレビューと同じ状態やシナリオを比べます。
+2. 図が出ないときは[遷移表](../reference/output.md#transitions)で行き先を確認します。プロジェクトの[診断](../reference/output.md#diagnostics)は各画面の後にまとまります。
+3. [リンク・画像・改ページ](../reference/output.md#print)を点検します。出力に差があれば [PDF 出力の手順](../recipes/pdf-export.md)で条件をそろえます。
 
 ## 出力前に見ること
 

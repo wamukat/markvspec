@@ -1,6 +1,8 @@
 # アクション
 
-「Sign in」を押した後、いつ送信し、どこで認証結果を受け取るのでしょうか。[Login](../../../examples/showcase/login-basic.html) の原稿で `E-SignInButton` の `action: A-SubmitLogin` から順にたどります。プレビューでは処理の定義と表示結果を確認できます。実際の認証要求は送りません。
+「Sign in」を押しても、入力漏れがあれば送信を止めます。送信できても、パスワードが違えばログインできません。送信と応答を別々のアクションに分けると、いつ認証中の表示に切り替え、どの結果でホーム画面へ進むかを決められます。
+
+[Login](../../../examples/showcase/login-basic.html) の原稿で `E-SignInButton` の `action: A-SubmitLogin` から順にたどります。プレビューでは処理の定義と表示結果を確認できます。実際の認証要求は送りません。
 
 <div id="まずこれだけ"></div>
 

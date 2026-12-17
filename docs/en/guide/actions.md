@@ -1,6 +1,8 @@
 # Actions
 
-When does **Sign in** send a request, and where does the reply go? In the source for [Login](../../../examples/showcase/login-basic.html), start at `action: A-SubmitLogin` on `E-SignInButton`. The preview shows the flow and its outcomes without sending credentials.
+A missing password should stop **Sign in** before it sends anything. A wrong password can reach the server and still be rejected. Separating the request from the response lets you decide when to show a progress indicator and which reply should open the home screen.
+
+In the source for [Login](../../../examples/showcase/login-basic.html), start at `action: A-SubmitLogin` on `E-SignInButton`. The preview shows the flow and its outcomes without sending credentials.
 
 <div id="concept"></div>
 

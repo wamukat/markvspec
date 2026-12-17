@@ -61,7 +61,11 @@ or non-engineering stakeholders. The exported file is not the source of truth.
 Keep `.vspec.md` as the canonical source and treat HTML / PDF as shareable
 artifacts.
 
-Follow the [document order](../reference/output.md#contents) to find the [state views](../reference/output.md#views) and compare the same state and scenario as in preview. Project PDFs collect [diagnostics](../reference/output.md#diagnostics) after the screens. Follow the [PDF recipe](../recipes/pdf-export.md) before distributing the file.
+### Check a PDF before sharing
+
+1. Follow the [document order](../reference/output.md#contents) to find the [state views](../reference/output.md#views). Compare the same state and scenario as in preview.
+2. If a diagram is missing, confirm destinations in the [transition table](../reference/output.md#transitions). Project PDFs collect [diagnostics](../reference/output.md#diagnostics) after the screens.
+3. Check [links, images and page breaks](../reference/output.md#print). If outputs differ, follow the [PDF recipe](../recipes/pdf-export.md) to reproduce the same conditions.
 
 ## Before Exporting
 

@@ -47,7 +47,14 @@
 
 ## Template を使う画面の読み方
 
-[Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) で、モバイルとデスクトップの見出しを比べます。共通枠の中に「Mobile overview」と「Desktop overview」がそれぞれ出ていれば、同じ挿入先に別の内容が入っています。見つからない場合は、[合成後の表](../reference/layout.md#composition)で親の条件と ID をたどります。VS Code で同じ行が後の状態に見当たらなければ、既出項目を表示します。
+[Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) で、共通枠の同じ位置に何が入るか比べます。
+
+| ビューポート | 使われる見出し | 表示結果 |
+| --- | --- | --- |
+| `mobile` | `## Slot: content` | Mobile overview |
+| `desktop` | `## Slot: content: desktop` | Desktop overview |
+
+見出しが出なければ、[合成後の表](../reference/layout.md#composition)で親の条件と ID をたどります。枠は同じでも見出しが違う場合は、[Slot の選択順](../reference/sections.md#slots)を確認します。VS Code で同じ行が後の状態に見当たらなければ、既出項目を表示します。
 
 ## 配置による表示条件の読み方
 

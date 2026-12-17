@@ -47,7 +47,14 @@ This example defines a login form as one layout group and fixes the order of the
 
 ## Reading a screen that uses a template
 
-Compare the mobile and desktop headings in [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html). “Mobile overview” and “Desktop overview” occupy the same slot in the frame. If one is missing, trace the parent conditions and IDs in the [composed tables](../reference/layout.md#composition). In VS Code, show repeated content to see rows hidden in later states.
+Open [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) and compare what fills the same slot in each viewport.
+
+| Viewport | Source heading | Displayed text |
+| --- | --- | --- |
+| `mobile` | `## Slot: content` | Mobile overview |
+| `desktop` | `## Slot: content: desktop` | Desktop overview |
+
+If a heading is missing, trace parent conditions and IDs in the [composed tables](../reference/layout.md#composition). If the frame appears with the wrong heading, check [slot selection](../reference/sections.md#slots). In VS Code, show repeated content to see rows hidden in later states.
 
 ## Reading visibility conditions by placement
 
