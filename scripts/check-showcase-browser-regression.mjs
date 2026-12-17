@@ -364,8 +364,8 @@ function inspectShowcaseScript() {
       ['validations', 'business-rules'],
       ['business-rules', 'error-codes'],
       ['error-codes', 'notes'],
-      ['notes', 'state-transition-table'],
-      ['state-views', 'state-transition-table']
+      ['state-flow', 'state-transition-table'],
+      ['state-transition-table', 'state-views']
     ];
     return expectations.every(([before, after]) => {
       const beforeIndex = order.indexOf(before);

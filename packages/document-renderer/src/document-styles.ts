@@ -95,6 +95,7 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .wireframe-print-section{margin-bottom:6pt}
   .document .spec-table{font-size:9.5pt}
   .document .spec-table thead{display:table-header-group}
+  .document .spec-table .print-context th{background:white;color:#08647a;border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}
   .document .spec-table tr,.document .wireframe-print-section{break-inside:avoid}
   .document .spec-table :is(th,td){overflow-wrap:anywhere}
   .document .state-comparison th,.document .state-comparison td{font-size:9pt}
@@ -112,11 +113,38 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
 // Reserve space within the 182 mm printable height for state and wireframe headings.
 export function wireframePrintScript(): string {
   return `window.addEventListener("beforeprint", () => {
+    for (const article of document.querySelectorAll("article.document")) {
+      const chapters = Array.from(article.querySelectorAll(":scope > .doc-section, :scope > .state-comparison"));
+      const views = article.querySelector(".state-views-section");
+      if (!views) continue;
+      const viewports = Array.from(views.querySelectorAll(".state-viewport-section"));
+      viewports.forEach((viewport, v) => {
+        const states = viewport.querySelectorAll(":scope > .state-screen-section");
+        states.forEach((state, s) => {
+          const number = state.dataset.sectionNumber || [chapters.indexOf(views) + 1, v + 1, s + 1].join(".");
+          const id = state.querySelector(".mm-wireframe")?.dataset.screen;
+          const label = [id, number, state.dataset.viewport, state.dataset.stateViewTitle].filter(Boolean).join("  /  ");
+          for (const head of state.querySelectorAll("table.spec-table > thead")) {
+            if (head.closest(".wireframe-section") || head.querySelector(".print-context") || !head.rows.length) continue;
+            const span = Array.from(head.rows[0].cells).reduce((n, cell) => n + cell.colSpan, 0);
+            const row = head.insertRow(0);
+            row.className = "print-context";
+            const cell = document.createElement("th");
+            cell.colSpan = span;
+            cell.textContent = label;
+            row.appendChild(cell);
+          }
+        });
+      });
+    }
     const frames = Array.from(document.querySelectorAll(".wireframe-section"));
     const heights = frames.map(frame => frame.querySelector(".mm-wireframe")?.offsetHeight || 0);
     frames.forEach((frame, index) => {
       const scale = Math.min(1, 550 / Math.max(1, heights[index]));
       frame.style.setProperty("--sheet-scale", String(scale));
     });
+  });
+  window.addEventListener("afterprint", () => {
+    document.querySelectorAll("thead > tr.print-context").forEach(row => row.remove());
   });`;
 }

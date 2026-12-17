@@ -992,7 +992,6 @@ function standaloneHtml(
         .wireframe-section .mm-element-table th,
         .wireframe-section .mm-element-table td { box-sizing: border-box !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
       }
-      ${documentDesignCss(false, options.documentId)}
     </style>
   </body>
 </html>`;
