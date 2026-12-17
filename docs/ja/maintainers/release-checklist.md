@@ -108,6 +108,8 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
 
 ## リリースチェックリスト
 
+- [ ] タグ作成前に[利用者向け文書の編集方針](./documentation-editorial-policy.md)に沿って前回タグとの差分と版を含む見出しを確認する。日英の学習順・内容・目次・作例リンクの確認結果と、版を残した理由をリリース検証記録に残す。
+
 - [ ] clean checkout から `npm install` が完了する。
 - [ ] `git diff --check` が通る。
 - [ ] `npm run typecheck` が通る。

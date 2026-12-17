@@ -67,6 +67,8 @@ The README release-state check must pass before tagging.
 
 ## Release Verification
 
+Before tagging, apply the editorial policy in [English](../../docs/en/maintainers/documentation-editorial-policy.md) or [Japanese](../../docs/ja/maintainers/documentation-editorial-policy.md). Compare both languages against the previous release, search for versioned headings and review the learning order. Check generated navigation and example links. Include findings and reasons for exceptions in the release verification record and final report.
+
 Run the release check before creating a tag:
 
 ```bash
