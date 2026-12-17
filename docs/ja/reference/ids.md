@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.ids -->
 
-`### 5:E-SignInButton Button` の `5` はプレビュー上の目印、`E-SignInButton` はMarkdown で参照する ID です。ボタン名や番号を変更しても、`Items` には `- E-SignInButton` と書きます。
+`### 5:E-SignInButton Button` の `5` はプレビュー上の目印、`E-SignInButton` は Markdown で参照する ID です。ボタン名や番号を変更しても、`Items` には `- E-SignInButton` と書きます。
 
 同じ対象には同じ ID を使い続けます。やむを得ず変更するときは、配置・操作・検証からの参照も一緒に変更してください。
 
