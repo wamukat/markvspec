@@ -50,7 +50,14 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   :focus-visible,.document tr:focus,.document tr:target{outline:2px solid #1260b7;outline-offset:-2px}
   .document tr:focus{background:#e8f3ff!important}
   .state-comparison .spec-table th[scope=row]{position:sticky;left:0;z-index:1}
-  .state-comparison .spec-table{min-width:38rem}
+  .state-comparison{container-type:inline-size}
+  /* Use the available document width, including when the contents panel is open. */
+  @container (width < 38rem){
+    .state-comparison .spec-table,.state-comparison :is(tbody,tr,th[scope=row],td){display:block;width:auto;min-width:0}
+    .state-comparison .spec-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    .state-comparison .spec-table th[scope=row]{position:static;border-top:2px solid var(--doc-muted)}
+    .state-comparison .spec-table td::before{content:attr(data-region);display:block;color:var(--doc-muted);font-weight:650;margin-bottom:3px}
+  }
   .document .mermaid-render svg{display:block;margin-inline:auto}
   .document .state-flow-section .mermaid-render:has(.edgeLabel){padding-top:42px}
   .document .state-flow-section .mermaid-render svg:has(.edgeLabel:nth-child(n+6)){min-width:780px}
@@ -79,8 +86,6 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .spec-table :is(td,th){padding:6px}
   .document .spec-table:not(.state-transition-matrix,.state-comparison table){min-width:30rem}
   .document .state-transition-matrix{min-width:36rem}
-  .document .state-comparison .spec-table{min-width:44rem}
-  .document .state-comparison th[scope=row]{width:7rem}
   .document .spec-table-wrap{overflow-x:auto}
   .document .screen-title,main>h1{font-size:24px}
 }

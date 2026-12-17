@@ -85,7 +85,7 @@ export function renderStateComparison(result: Spec, views: Viewport[], messages:
           .map(m => `<small>↳ ${link(m, m.title)}</small>`).join("");
         const badge = state.initial ? `<span class="state-badge">★ ${escape(messages.initial)}</span>` : "";
         return `<tr><th scope="row">${link(state, state.stateName!)}${badge}${examples}</th>` +
-          group.map(column => `<td>${escape(column.cells[index])}</td>`).join("") + "</tr>";
+          group.map(column => `<td data-region="${escape(column.heading)}">${escape(column.cells[index])}</td>`).join("") + "</tr>";
       });
       tables.push(`<div class="spec-table-wrap" tabindex="0"><table class="spec-table"><thead><tr><th scope="col">${escape(messages.state)}</th>` +
         group.map(column => `<th scope="col">${escape(column.heading)}</th>`).join("") +
