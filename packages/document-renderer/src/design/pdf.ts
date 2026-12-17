@@ -1,0 +1,77 @@
+import type { RendererMessages } from "@markvspec/core";
+import { documentDesignCss, escapeHtml, wireframePrintScript } from "../index.js";
+import { renderScreenPreviewStyles } from "./preview-document-styles.js";
+import { renderPreviewPrintWireframeOverrideStyle } from "./preview-styles.js";
+
+export function renderPdfHtml(body: string, id: string, locale: string, messages: RendererMessages, mermaidScript?: string): string {
+  const nonce = crypto.randomUUID();
+  return `<!doctype html><html lang="${escapeHtml(locale)}"><head><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'">
+    <title>${escapeHtml(id)}</title><style>
+    ${renderScreenPreviewStyles()}
+    ${documentDesignCss(false, id)}
+    .mm-spinner-symbol { animation:none!important }
+    .display-update-arrow { margin-inline:0.4em }
+    @media print {
+      .pdf-screen .document { padding:0 }
+      .document .state-view-anchor { display:block; height:0 }
+      .pdf-chapter { font-weight:700; border-top:1px solid #9daebb }
+      .toc-inline { break-inside:auto; page-break-inside:auto }
+      .pdf-screen { break-before:page }
+      .toc-inline .toc-list { display:block; columns:2 }
+      .toc-inline .toc-list li { break-inside:avoid }
+      .toc-inline .toc-list a { white-space:normal; overflow-wrap:anywhere; overflow:visible }
+      .toc-inline .toc-list .pdf-state { padding-left:18px }
+      .pdf-screen .toc-inline { display:none }
+      .document img { max-width:100%; max-height:135mm; object-fit:contain }
+      .mermaid-render svg { max-width:100%; max-height:145mm }
+      .document .spec-table td { overflow-wrap:anywhere }
+    }
+    </style></head><body>
+    <main class="content"><section class="preview">${body}</section></main>
+    ${renderPreviewPrintWireframeOverrideStyle({ includePartialPreviewClamp: true })}
+    <script nonce="${nonce}">${wireframePrintScript()}</script>
+    <script nonce="${nonce}">${mermaidScript ?? ""}</script>
+    <script nonce="${nonce}">
+    const toc = document.querySelector("[data-toc-list]");
+    toc?.replaceChildren();
+    for (const [index, section] of document.querySelectorAll(".document > .doc-section, .document > .state-comparison, .state-viewport-section, .state-screen-section, .pdf-screen").entries()) {
+      const heading = section.querySelector("h2,h3,h4");
+      if (!heading || !toc) continue;
+      section.id ||= "pdf-section-" + index;
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "#" + section.id;
+      link.textContent = section.dataset.title || Array.from(heading.childNodes, node => node.textContent.trim()).filter(Boolean).join(" ");
+      if (section.matches(".pdf-screen")) item.className = "pdf-chapter";
+      if (section.matches(".state-screen-section")) item.className = "pdf-state";
+      item.append(link);
+      toc.append(item);
+    }
+
+    async function preparePrint() {
+      const blocks = Array.from(document.querySelectorAll("[data-mermaid-source]"));
+      const diagrams = blocks.map(block => {
+        const node = document.createElement("div");
+        node.className = "mermaid-render";
+        node.textContent = block.dataset.failure;
+        if (block.nextElementSibling?.matches("[data-mermaid-placeholder]")) block.nextElementSibling.remove();
+        block.replaceWith(node);
+        return { node, source: block.textContent };
+      });
+      await Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode().catch(() => image.replaceWith(image.alt + " (" + image.dataset.path + ")")))]);
+      if (!window.mermaid) return;
+      window.mermaid.initialize({ startOnLoad:false, securityLevel:"strict", theme:"default", deterministicIds:true, handDrawnSeed:42, suppressErrorRendering:true });
+      for (const [index, diagram] of diagrams.entries()) {
+        try {
+          diagram.node.innerHTML = (await window.mermaid.render("pdfDiagram" + index, diagram.source)).svg;
+        } catch { /* Keep the localized reason and the adjacent tables. */ }
+      }
+      await document.fonts.ready;
+    }
+    for (const block of document.querySelectorAll("[data-mermaid-source]")) {
+      block.dataset.failure = window.mermaid ? ${JSON.stringify(messages.mermaidRenderFailed).replaceAll("<","\\u003c")} : ${JSON.stringify(messages.mermaidUnavailable).replaceAll("<","\\u003c")};
+    }
+    preparePrint();
+    </script></body></html>`;
+}

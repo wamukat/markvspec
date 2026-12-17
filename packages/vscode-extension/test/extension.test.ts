@@ -40,7 +40,7 @@ import {
   renderStandaloneProjectHtml
 } from "../src/extension.js";
 import { MarkVSpecDiagnosticsController, vscodeDiagnosticSeverityForMarkVSpec } from "../src/diagnostics.js";
-import { renderEntityNotes, renderInlineMarkdown } from "../src/markdown-renderer.js";
+import { renderEntityNotes, renderInlineMarkdown } from "@markvspec/document-renderer/design/markdown-renderer";
 import {
   escapeRegExp,
   stateSection,

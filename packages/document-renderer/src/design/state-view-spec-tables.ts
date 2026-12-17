@@ -1,4 +1,4 @@
-import { escapeHtml, renderPlacementConditions } from "@markvspec/document-renderer";
+import { escapeHtml, renderPlacementConditions } from "../index.js";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
 import {
   consecutiveRowspans,

@@ -11,7 +11,7 @@ import {
   type MessageKey,
   type StateScreenReadModel
 } from "@markvspec/core";
-import { viewportPrintStyle, stateViewAnchor } from "@markvspec/document-renderer";
+import { viewportPrintStyle, stateViewAnchor } from "../index.js";
 import type { EntityReference } from "./entity-reference-presenter.js";
 import { markRepeatedMarkerCodeHtml } from "./preview-html-postprocess.js";
 import type { StateViewSpecTableRenderer } from "./state-view-spec-tables.js";

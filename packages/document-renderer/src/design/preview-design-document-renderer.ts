@@ -11,6 +11,7 @@ import type {
 } from "@markvspec/core";
 import {
   renderDesignDocumentSections,
+  renderTransitionDetails,
   renderStateComparison,
   escapeHtml,
   renderEntryPoints,
@@ -19,7 +20,7 @@ import {
   renderSending,
   renderReferences,
   renderScreenDataSection
-} from "@markvspec/document-renderer";
+} from "../index.js";
 import { createDocumentScope } from "./document-scope.js";
 import type { DocumentScope } from "./document-scope.js";
 import {
@@ -31,6 +32,7 @@ import {
   addDocumentSectionNumberHtml,
   numberDocumentSectionsHtml
 } from "./preview-html-postprocess.js";
+import { renderAdditionalProperties } from "./properties.js";
 import { renderProjectDesignDocumentHtml as renderProjectDesignDocumentHtmlBase } from "./project-preview-document.js";
 import {
   renderStateScreenReadModel,
@@ -42,6 +44,7 @@ import type { StateViewsRenderContext } from "./state-views-renderer.js";
 type ParsedMarkVSpec = MarkVSpecParseResult;
 
 export interface DesignDocumentOptions {
+  pdf?: boolean;
   focus?: FocusScope;
   messages?: RendererMessages;
   documentResult?: ParsedMarkVSpec;
@@ -59,7 +62,7 @@ export interface PreviewDesignDocumentRenderingSupport {
   renderStateFlowSpec(result: ParsedMarkVSpec): string;
   renderViewContextsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderViewContextSamplesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
-  renderActionDetailsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
+  renderActionDetailsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderFormGroupsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderValidationRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
@@ -132,6 +135,10 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         renderStateComparison(views.detailsResult, views.models, messages, escapeHtml),
         numberedSection((number) => withSectionNumber(support.renderStateFlowSpec(detailsResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderActionTransitionsSpec(detailsResult, scope.sourceResult), number, support)),
+        options.pdf ? numberedSection(number => {
+          const table = renderTransitionDetails(detailsResult, messages);
+          return table ? withSectionNumber(`<section class="doc-section transition-details"><h2>${escapeHtml(messages.actionTransitions)} · ${escapeHtml(messages.case)}</h2>${table}</section>`, number, support) : "";
+        }) : "",
         numberedSection((number) => withSectionNumber(renderEntryPoints(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(renderInitialLinks(detailsResult, messages), number, support)),
         numberedSection((number) => withSectionNumber(renderTransfers(detailsResult, messages), number, support)),
@@ -141,14 +148,15 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         numberedSection((number) => withSectionNumber(support.renderViewContextsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextSamplesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number, views), number, support)),
-        numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult), number, support)),
+        numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderFormGroupsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderRulesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderErrorCodesSpec(detailsResult, scope.sourceResult), number, support)),
+        options.pdf ? numberedSection(number => withSectionNumber(renderAdditionalProperties(detailsResult, messages), number, support)) : "",
         numberedSections(support.renderNotesSpec(detailsResult)),
         numberedSection((number) => withSectionNumber(support.renderScreenTransitionsSpec(detailsResult), number, support)),
-        numberedSection((number) => withSectionNumber(support.renderDiagnosticsSpec(detailsResult), number, support))
+        numberedSection((number) => withSectionNumber(support.renderDiagnosticsSpec(options.pdf ? result : detailsResult), number, support))
       ]);
     },
     renderProjectDesignDocumentHtml(project: MarkVSpecProjectLoadResult, messages: RendererMessages = support.projectRendererMessagesForResult(project)): string {

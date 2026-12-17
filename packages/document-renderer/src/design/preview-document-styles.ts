@@ -5,7 +5,7 @@ import {
   printWireframeViewportCss,
   standardPrintPolicyCss,
   wireframePrintSectionCss
-} from "@markvspec/document-renderer";
+} from "../index.js";
 
 function previewScrollbarCss(): string {
   return `*{scrollbar-color:#9ca3af #f3f4f6;scrollbar-width:thin}

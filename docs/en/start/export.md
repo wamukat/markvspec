@@ -32,16 +32,27 @@ who do not need to read Markdown.
 
 Static HTML includes the structured specification that reviewers need outside VS Code: states, layout, elements, actions, Form Groups, Business Rules, Validations, Error Codes, custom Notes, and section/entity lead or notes prose. Treat it as a review artifact generated from the `.vspec.md` source, not as a separate document to edit.
 
-For a project file, HTML/PDF export loads the listed screens and writes one
-shareable output that contains those screen specifications. It is different from
-project preview: project preview explains the project overview, notes,
-screen/template list, and transition graph; project export packages the loaded
-screens for sharing.
+For a project, CLI HTML collects the loaded screen specifications. VS Code Static HTML shows the project overview, notes, lists and transition graph.
 
 For a compact inventory of screens, templates, and referenced partials in a
 project file, use CLI `export document-list`. See [CLI reference](../reference/cli.md).
 
 ## PDF
+
+VS Code **Export PDF** and CLI `export pdf` use the same print layout. Save the
+document, its references and message files before comparing outputs. VS Code
+uses open editor text, including unsaved changes, without saving it. The CLI
+reads files on disk. Use the same locale, dictionary, accessible resources,
+browser version and fonts. For a custom dictionary, set a relative `messages`
+path beside the source and pass that file to the CLI with `--messages`.
+
+The state definitions, comparison, diagram, transition matrix and individual
+transitions precede the state views. Check each scenario's wireframe alongside
+its display updates. The Properties table maps markers to IDs and lists
+additional attributes. Project PDFs include the overview, notes, lists and
+transitions, followed by screen documents in declaration order and diagnostics.
+A missing diagram leaves the transition tables available. Local images should
+be kept beside the source. Unavailable images fall back to their text and path.
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf

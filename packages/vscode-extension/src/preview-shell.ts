@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import type { RendererMessages } from "@markvspec/core";
-import { escapeHtml } from "./design-document-renderer.js";
+import { escapeHtml } from "@markvspec/document-renderer/design/design-document-renderer";
 
 export function defaultExportHtmlBaseName(filePath: string): string {
   const fileName = basename(filePath);
@@ -165,9 +165,7 @@ export function previewBodyClasses(visibleMarkers: { layout: boolean; element: b
   ].filter(Boolean).join(" ");
 }
 
-export function renderTableOfContentsList(messages: Pick<RendererMessages, "contentsLoading">): string {
-  return `<ol class="toc-list" data-toc-list aria-busy="true" aria-live="polite"><li class="toc-status is-loading" data-toc-status>${escapeHtml(messages.contentsLoading)}</li></ol>`;
-}
+export { renderTableOfContentsList } from "@markvspec/document-renderer/design/document";
 
 function markerVisibilityClasses(visibleMarkers: { layout: boolean; element: boolean; action: boolean }): string {
   return [

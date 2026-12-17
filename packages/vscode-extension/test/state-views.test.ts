@@ -11,7 +11,7 @@ import {
   STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS
 } from "@markvspec/core";
 import { renderDesignDocumentHtml } from "../src/extension.js";
-import { renderStateScreenReadModel, type StateViewsRenderContext } from "../src/state-views-renderer.js";
+import { renderStateScreenReadModel, type StateViewsRenderContext } from "@markvspec/document-renderer/design/state-views-renderer";
 import {
   escapeRegExp,
   stateSection,

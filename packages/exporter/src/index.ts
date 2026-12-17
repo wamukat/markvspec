@@ -1,3 +1,4 @@
+import { resolveFrontMatterMessagesPath, readTextFile, isMarkVSpecProjectPath } from "./inputs.js";
 import { transferDiagnostics } from "@markvspec/core";
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -29,6 +30,8 @@ import type { MarkVSpecProjectScreen } from "@markvspec/core";
 
 import { loadPartialPreviewsForScreen } from "./partial-loader.js";
 export * from "./partial-loader.js";
+import { renderPdfSource } from "./pdf.js";
+export { renderPdfSource };
 export { exportMarkVSpecProjectSummary } from "./project-summary.js";
 
 const require = createRequire(import.meta.url);
@@ -166,7 +169,7 @@ export async function exportMarkVSpecPdfFiles(
     const baseName = defaultExportHtmlBaseName(sourcePath);
     const htmlPath = join(tempDir, `${baseName}.pdf-source.html`);
     const outputPath = outputPaths.get(sourcePath) ?? join(outDir, `${baseName}.pdf`);
-    const { html, diagnostics, messageSourcePath, locale } = renderStandaloneHtmlForFile(sourcePath, options);
+    const { html, diagnostics, messageSourcePath, locale } = renderPdfSource(sourcePath, { ...options, mermaidScript: readMermaidScript() });
     writeFileSync(htmlPath, html, "utf8");
     await exportPdfFromHtmlWithFallback(htmlPath, outputPath, browsers);
     results.push({ sourcePath, outputPath, diagnostics, messageSourcePath, locale });
@@ -1183,49 +1186,8 @@ function markVSpecDiagnosticsForRendererMessages(resolvedMessages: ResolvedRende
   }));
 }
 
-function resolveFrontMatterMessagesPath(sourcePath: string, frontMatterPath: string | undefined): { path?: string; diagnostics: MarkVSpecDiagnostic[] } {
-  if (!frontMatterPath) {
-    return { diagnostics: [] };
-  }
-  if (isAbsolute(frontMatterPath)) {
-    return {
-      diagnostics: [{
-        severity: "warning",
-        message: `Renderer message file in front matter must be relative to the MarkVSpec file: ${frontMatterPath}.`,
-        line: 1
-      }]
-    };
-  }
-
-  const sourceDir = dirname(resolve(sourcePath));
-  const resolvedPath = resolve(sourceDir, frontMatterPath);
-  if (!isPathWithin(resolvedPath, sourceDir)) {
-    return {
-      diagnostics: [{
-        severity: "warning",
-        message: `Renderer message file in front matter is outside the MarkVSpec file directory: ${frontMatterPath}.`,
-        line: 1
-      }]
-    };
-  }
-
-  return { path: frontMatterPath, diagnostics: [] };
-}
-
-function readTextFile(path: string): string | undefined {
-  try {
-    return readFileSync(path, "utf8");
-  } catch {
-    return undefined;
-  }
-}
-
 function isMarkVSpecFilePath(path: string): boolean {
   return path.endsWith(".vspec.md") || path.endsWith(".vspec.project.md");
-}
-
-function isMarkVSpecProjectPath(path: string): boolean {
-  return path.endsWith(".vspec.project.md") || basename(path) === "vspec.project.md";
 }
 
 function hasGlob(value: string): boolean {
@@ -1234,13 +1196,6 @@ function hasGlob(value: string): boolean {
 
 function normalizePath(path: string): string {
   return path.replace(/\\/gu, "/");
-}
-
-function isPathWithin(path: string, root: string): boolean {
-  const absolutePath = resolve(path);
-  const absoluteRoot = resolve(root);
-  const relativePath = relative(absoluteRoot, absolutePath);
-  return relativePath === "" || Boolean(relativePath && !relativePath.startsWith("..") && !isAbsolute(relativePath));
 }
 
 function isPathCommand(command: string): boolean {

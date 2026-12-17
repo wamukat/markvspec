@@ -54,6 +54,12 @@ export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExport
       return;
     }
 
+    if (document.isDirty) {
+      const proceed = await vscode.window.showInformationMessage(
+        "Export the current editor text, including unsaved changes?", { modal: true }, "Export"
+      );
+      if (proceed !== "Export") return;
+    }
     const defaultUri = vscode.Uri.file(join(dirname(document.uri.fsPath), `${defaultExportHtmlBaseName(document.uri.fsPath)}.pdf`));
     const targetUri = await vscode.window.showSaveDialog({
       defaultUri,
@@ -73,14 +79,14 @@ export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExport
       return;
     }
 
-    const html = options.renderPdfSourceHtml(document, options.readMermaidScript());
-    const htmlUri = vscode.Uri.joinPath(
-      options.context.globalStorageUri,
-      `${defaultExportHtmlBaseName(document.uri.fsPath)}.pdf-source.html`
-    );
-    await vscode.workspace.fs.createDirectory(options.context.globalStorageUri);
-    await vscode.workspace.fs.writeFile(htmlUri, Buffer.from(html, "utf8"));
     try {
+      const html = options.renderPdfSourceHtml(document, options.readMermaidScript());
+      const htmlUri = vscode.Uri.joinPath(
+        options.context.globalStorageUri,
+        `${defaultExportHtmlBaseName(document.uri.fsPath)}.pdf-source.html`
+      );
+      await vscode.workspace.fs.createDirectory(options.context.globalStorageUri);
+      await vscode.workspace.fs.writeFile(htmlUri, Buffer.from(html, "utf8"));
       await pdfExport.exportPdfFromHtmlWithFallback(htmlUri.fsPath, targetUri.fsPath, browsers);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

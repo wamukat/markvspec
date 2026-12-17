@@ -10,7 +10,7 @@ import { isDocumentRefId, renderDocumentRefId } from "./entity-reference-present
 import { renderEntityNotes, renderEntityOverview } from "./markdown-renderer.js";
 import { renderPreviewIcon } from "./preview-icons.js";
 
-export function renderProjectDesignDocumentHtml(project: MarkVSpecProjectLoadResult, messages: RendererMessages = messagesForLocale(undefined)): string {
+export function renderProjectDesignDocumentHtml(project: MarkVSpecProjectLoadResult, messages: RendererMessages = messagesForLocale(undefined), chapters?: string): string {
   const graph = buildProjectTransitionGraph(project);
   const diagram = renderProjectTransitionMermaid(graph);
   return `<article class="document">
@@ -23,6 +23,7 @@ export function renderProjectDesignDocumentHtml(project: MarkVSpecProjectLoadRes
       <pre class="mermaid-source" data-mermaid-source><code class="language-mermaid">${escapeHtml(diagram)}</code></pre>
     </section>
     ${renderProjectTransitionsSpec(graph, messages)}
+    ${chapters ?? ""}
     ${renderProjectDiagnosticsSpec(project, messages)}
   </article>`;
 }

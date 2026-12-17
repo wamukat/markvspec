@@ -402,7 +402,7 @@ type Validation = MarkVSpecParseResult["validations"][number];
 
 // The parser accumulates both top-level and constraint messages in one property.
 // A new top-level bullet ends the previous constraint, even after the last rule.
-export function mixedValidationDetails(validation: Validation) {
+export function mixedValidationDetails(validation: Validation): { commonMessages: string[]; ruleMessages: Map<Validation["rules"][number], string[]> } | undefined {
   const { properties, rules, bullets } = validation;
   if (!rules.length || ![properties.check].flat().some(Boolean)) return undefined;
 
@@ -744,6 +744,11 @@ function renderStaticStateFlowSection(result: MarkVSpecParseResult, messages: Re
 }
 
 function renderStaticActionTransitionsSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
+  const table = renderTransitionDetails(result, messages);
+  return table ? `<section class="doc-section" id="state-transition-table"><h2>${escapeHtml(messages.actionTransitions)}</h2>${renderStaticStateMessagesBox(result, messages)}${table}</section>` : "";
+}
+
+export function renderTransitionDetails(result: MarkVSpecParseResult, messages: RendererMessages): string {
   const rows = [
     ...result.actions.flatMap((action) => action.transitions
     .filter((transition) => !isStaticTerminalTransitionTarget(transition.to))
@@ -757,7 +762,7 @@ function renderStaticActionTransitionsSection(result: MarkVSpecParseResult, mess
   if (rows.length === 0) {
     return "";
   }
-  return `<section class="doc-section" id="state-transition-table"><h2>${escapeHtml(messages.actionTransitions)}</h2>${renderStaticStateMessagesBox(result, messages)}${renderTable([messages.from, messages.to, messages.case, messages.triggeredBy], rows)}</section>`;
+  return renderTable([messages.from, messages.to, messages.case, messages.triggeredBy], rows);
 }
 
 function renderStaticStateMessagesBox(result: MarkVSpecParseResult, messages: RendererMessages): string {

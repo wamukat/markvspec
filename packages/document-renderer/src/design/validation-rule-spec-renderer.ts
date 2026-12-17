@@ -10,7 +10,7 @@ import {
   validationTargets as validationDomainTargets
 } from "@markvspec/core";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
-import { mixedValidationDetails, renderRuleResults } from "@markvspec/document-renderer";
+import { mixedValidationDetails, renderRuleResults } from "../index.js";
 import { rawStringProperty, rowspanPrefixCells, text } from "./design-document-renderer.js";
 import type { TableCell } from "./design-document-renderer.js";
 import { trimNoteLines } from "./markdown-renderer.js";

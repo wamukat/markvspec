@@ -9,12 +9,8 @@ import {
   type MarkVSpecParseResult
 } from "@markvspec/core";
 
-export interface DocumentReferenceInfo {
-  path?: string;
-  displayPath?: string;
-  title?: string;
-  status?: string;
-}
+import { isPartialId, type DocumentReferenceInfo } from "@markvspec/document-renderer/design/references";
+export { isPartialId, type DocumentReferenceInfo } from "@markvspec/document-renderer/design/references";
 
 interface PartialPreviewLoadOptions {
   sourcePath: string;
@@ -266,8 +262,4 @@ function partialFileCandidates(directory: string): string[] {
   } catch {
     return [];
   }
-}
-
-export function isPartialId(value: string): boolean {
-  return /^PRT-[\p{L}\p{N}-]+$/u.test(value);
 }

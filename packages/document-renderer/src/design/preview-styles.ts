@@ -1,4 +1,4 @@
-import { printWireframeViewportCss } from "@markvspec/document-renderer";
+import { printWireframeViewportCss } from "../index.js";
 
 export function renderPreviewPrintWireframeOverrideStyle(options: { includePartialPreviewClamp?: boolean } = {}): string {
   const partialPreviewClamp = options.includePartialPreviewClamp

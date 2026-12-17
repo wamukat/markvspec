@@ -8,5 +8,5 @@ export {
   rowspanPrefixCells,
   stringProperty,
   text
-} from "@markvspec/document-renderer";
-export type { TableCell } from "@markvspec/document-renderer";
+} from "../index.js";
+export type { TableCell } from "../index.js";

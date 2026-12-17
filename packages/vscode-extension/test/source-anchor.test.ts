@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseMarkVSpec, renderMarkVSpecHtml } from "@markvspec/core";
 import { renderDesignDocumentHtml } from "../src/extension.js";
-import { sourceAnchorTargetForLine } from "../src/source-anchor.js";
+import { sourceAnchorTargetForLine } from "@markvspec/document-renderer/design/source-anchor";
 
 test("adds stable source anchors to representative preview blocks", () => {
   const source = `---

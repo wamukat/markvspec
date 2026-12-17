@@ -1,4 +1,5 @@
-import { isPartialId, partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "@markvspec/exporter";
+import { isPartialId } from "./references.js";
+import { partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "../index.js";
 import { pathToFileURL } from "node:url";
 import {
   allResolvedLayoutGroups,

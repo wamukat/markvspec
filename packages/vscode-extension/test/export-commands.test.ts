@@ -167,3 +167,14 @@ function textDocument(path: string): vscode.TextDocument {
     uri: vscode.Uri.file(path)
   } as vscode.TextDocument;
 }
+
+test("cancelling the unsaved PDF prompt leaves the editor and output untouched", async () => {
+  vscodeMock.reset();
+  const document = Object.assign(textDocument("/workspace/dirty.vspec.md"), { isDirty: true });
+  vscodeMock.activeTextEditor = { document };
+  registerExports({ renderPdfSourceHtml: () => assert.fail("unexpected export") });
+  await command("markvspec.exportPdf")();
+  assert.equal(vscodeMock.saveDialogCalls.length, 0);
+  assert.equal(vscodeMock.writtenFiles.length, 0);
+  assert.equal(document.isDirty, true);
+});
