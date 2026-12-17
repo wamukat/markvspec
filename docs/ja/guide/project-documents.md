@@ -38,6 +38,7 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 `route: /account/settings` に一致する画面が1つなら、遷移図では同じ画面につながります。
 [CLI](../reference/cli.md) の `export project-summary` では遷移表の `Target` に画面 ID、
 `Navigate` に元の指定が残ります。
+候補が複数ある場合は[遷移先の照合規則](../reference/actions.md#navigation)を確認します。
 
 照合するのは単一の `/` で始まるパスです。両側のクエリとフラグメントを除き、
 大文字・小文字や末尾の `/` まで一致する必要があります。`/members/42` から

@@ -39,6 +39,7 @@ still links to that screen when only one project screen matches
 `route: /account/settings`. In the [CLI](../reference/cli.md) report from
 `export project-summary`, compare the screen ID in `Target` with the original
 destination in `Navigate`.
+For multiple candidates, see [destination matching](../reference/actions.md#navigation).
 
 Only paths starting with a single `/` participate. After removing queries and
 fragments from both sides, the paths must match exactly, including case and
