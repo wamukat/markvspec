@@ -5,7 +5,7 @@
 - [HTML](#html) はブラウザで設計書を読み、状態や動作を確認するときに使います。
 - [PDF](#pdf) はページ単位で配布・印刷するときに使います。対応ブラウザが必要です。
 
-VS Code では保存先を選びます。CLI の例は `hello.vspec.md` のあるフォルダーで実行し、`markvspec-html/hello.html` と `markvspec-pdf/hello.pdf` を開きます。どちらも見出しとボタンが最新の原稿と一致するか確かめます。
+VS Code では保存先を選びます。CLI の例は `hello.vspec.md` のあるフォルダーで実行し、`markvspec-html/hello.html` と `markvspec-pdf/hello.pdf` を開きます。どちらも見出しとボタンが最新のファイルと一致するか確かめます。
 
 ## VS Code
 
@@ -43,9 +43,9 @@ HTML 出力は、ブラウザで開ける軽い成果物が必要なときに使
 ## PDF
 
 VS Code の **Export PDF** と CLI の `export pdf` は同じ印刷レイアウトを使います。
-VS Code は開いている原稿や参照先の編集中の内容を使い、自動保存しません。CLI はディスク上のファイルを読みます。
-比較するときは原稿・参照先・辞書を保存し、言語、読込可能な範囲、ブラウザーの版、フォントを揃えてください。
-辞書を指定する場合は原稿と同じディレクトリに置き、原稿の `messages` に相対パスを、CLI の `--messages` に同じファイルを指定します。
+VS Code は開いているファイルや参照先の編集中の内容を使い、自動保存しません。CLI はディスク上のファイルを読みます。
+比較するときはファイル・参照先・辞書を保存し、言語、読込可能な範囲、ブラウザーの版、フォントを揃えてください。
+辞書を指定する場合はファイルと同じディレクトリに置き、ファイルの `messages` に相対パスを、CLI の `--messages` に同じファイルを指定します。
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
@@ -54,7 +54,7 @@ npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
 PDF 出力には Chrome 互換ブラウザが必要です。環境にブラウザが見つからない場合は、HTML 出力を使って内容を確認してください。
 
 PDF 出力は、issue、仕様レビュー、非エンジニア向け共有など、固定された見た目で渡したい場合に使います。
-生成物はソースの代わりではありません。正本は `.vspec.md` のままにし、HTML / PDF は共有用成果物として扱います。
+内容を直すときは `.vspec.md` ファイルを編集し、共有用の HTML や PDF をもう一度出力します。
 
 ### PDF を配る前に確認する
 

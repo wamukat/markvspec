@@ -5,7 +5,7 @@
 `## Business Rules` に、権限、在庫、契約状態などで決まる業務上の判断を記述します。必須入力や形式、項目同士の単純な比較は[入力検証](validations.md)に書きます。
 
 - **同じ判定を複数の場所で使う**　[名前付き判定結果](#名前付き判定結果)と[入力・対応表](#inputs式対応表)を参照します。
-- **サーバーが判断する**　[応答ケース](#action-result-cases)からルールを参照します。画面の利用者に出すエラーと[原稿の診断](#validator-diagnostics-との違い)は別です。
+- **サーバーが判断する**　[応答ケース](#action-result-cases)からルールを参照します。画面の利用者に出すエラーと[仕様書の診断](#validator-diagnostics-との違い)は別です。
 
 [Decisions](../../../examples/showcase/decisions.html) では `R-Field` が名前欄を必須・任意・非表示に分類します。`E-Name` と `V-Name` が同じ `${rule.field}` を参照するので、任意の場合は表示しながら必須チェックを省けます。判定に必要な値が未供給なら、サンプル表示だけで結果を確定できません。
 
@@ -141,7 +141,7 @@ Template・Partial はそれぞれの文書内で解決します。Results 表�
 - `message: This email address is already registered.` に一覧用の文言を書きます。
 - `display` は `inline`、`form`、`global`、`banner`、`toast`、`dialog`、`none` のいずれかです。それ以外の値は警告です。`none` でも残りの3項目は必要です。
 
-この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別の原稿で `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../guide/actions.md)も参照してください。
+この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../guide/actions.md)も参照してください。
 
 ## Action Result Cases
 

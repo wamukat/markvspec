@@ -1,6 +1,6 @@
 # Reference
 
-書きたい内容から記法を探せます。画面を一から組み立てるときは[ガイド](../guide/index.md)、既存の原稿で警告が出たときは[移行ガイド](../guide/migration.md)を開いてください。
+書きたい内容から記法を探せます。画面を一から組み立てるときは[ガイド](../guide/index.md)、既存の仕様書で警告が出たときは[移行ガイド](../guide/migration.md)を開いてください。
 
 <div id="使い方"></div>
 
@@ -8,7 +8,7 @@
 
 ## 目的から記法を引く
 
-- **原稿の形**　[ファイル形式](file-format.md)で文書の種類を選び、[Sections](sections.md) で節の順番、[ID](ids.md) で接頭辞とマーカー、[Grammar](grammar.md) で文法規則を調べます。
+- **ファイルの構造**　[ファイル形式](file-format.md)で文書の種類を選び、[Sections](sections.md) で節の順番、[ID](ids.md) で接頭辞とマーカー、[Grammar](grammar.md) で文法規則を調べます。
 - **画面と操作**　[Elements](elements.md) で表示値や入力欄の属性、[Actions](actions.md) で送信・応答・遷移を確認します。
 - **配置を決める**　[Layout](layout.md) で並べ方、グループ、親の表示条件を調べます。
 - **状態と表示例**　[States](sections.md#states) で初期状態を、[View Context](sections.md#view-context) で表示専用の値を定義します。[見本の値](sections.md#view-context-samples)を [Preview Scenarios](sections.md#preview-scenarios) で使えます。

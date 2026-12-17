@@ -4,8 +4,8 @@
 
 設定を変えるときは、変更を反映させたい範囲から指定場所を選びます。
 
-- **1つの原稿**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
-- **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。原稿の `messages` や近くの既定ファイルより優先されます。
+- **1つのファイル**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
+- **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。
 - **環境ごとの違い**　[VS Code](#vs-code-extension-settings) と [PDF 出力環境](#pdf-export-environment)を確認します。
 
 ## 入力の一覧
@@ -31,13 +31,13 @@
 
 `.vspec.project.md` に、対象の画面とテンプレートを列挙します。フォルダー内のファイルは自動で追加されません。プレビューでは概要、注記、画面とテンプレートの一覧、遷移、診断を確認できます。
 
-[ファイル形式](file-format.md#プロジェクトファイル)に原稿の例があります。[CLI](cli.md#文書一覧出力) の `export document-list` にはプロジェクトファイルを1つ指定します。
+[ファイル形式](file-format.md#プロジェクトファイル)にファイルの例があります。[CLI](cli.md#文書一覧出力) の `export document-list` にはプロジェクトファイルを1つ指定します。
 
 ## Renderer Message Files
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として原稿の横に保存します。ボタンの文言は原稿に残ります。
+例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` としてファイルと同じフォルダーに保存します。ボタンの文言はファイルに残ります。
 
 ```yaml
 messages:
@@ -51,10 +51,10 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 `out/hello.html` で「Canvas」を確認します。反映されない場合は、次の優先順で辞書の場所を確認してください。
 
 1. CLI の `--messages <path>`。相対パスの起点はコマンドの実行ディレクトリです。
-2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。原稿のディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
-3. 原稿のあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
+2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。ファイルのディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
+3. ファイルのあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
 
-CLI の単体 HTML 出力では実行ディレクトリまで探します。原稿がその外にある場合は原稿のディレクトリだけです。CLI のプロジェクト HTML と PDF では入力ファイルのディレクトリだけを探し、ワークスペース内でのプレビューではそのルートまで探します。
+CLI の単体 HTML 出力では実行ディレクトリまで探します。ファイルがその外にある場合はファイルのディレクトリだけです。CLI のプロジェクト HTML と PDF では入力ファイルのディレクトリだけを探し、ワークスペース内でのプレビューではそのルートまで探します。
 
 ### 辞書が一部しか反映されないとき
 
@@ -62,7 +62,7 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。原�
 | --- | --- |
 | 既定ファイルなし | 警告なしで組み込みのラベルを使用 |
 | 選んだファイルが読めない、構文が不正、または `messages` がオブジェクトでない | 警告して組み込みに戻る。次の辞書は読まない |
-| 辞書の `locale` が原稿と異なる | 警告するが有効な項目を適用 |
+| 辞書の `locale` がファイルと異なる | 警告するが有効な項目を適用 |
 | 未知のキーや文字列以外の値 | 該当項目だけを警告して無視。例えば `action: 42` があっても `wireframe: Canvas` は有効 |
 
 <details>
@@ -117,7 +117,7 @@ command syntax と入力は [CLI](cli.md) を参照してください。
 
 ## PDF Export Environment
 
-CLI と VS Code 拡張は、OS に応じて Chrome、Edge、Brave、Chromium を探します。PDF 出力に失敗した場合は、まず HTML を出力して原稿を確認します。HTML が正しく表示される場合は、ブラウザの有無やフォント、印刷時の改ページを調べてください。
+CLI と VS Code 拡張は、OS に応じて Chrome、Edge、Brave、Chromium を探します。PDF 出力に失敗した場合は、まず HTML を出力してファイルを確認します。HTML が正しく表示される場合は、ブラウザの有無やフォント、印刷時の改ページを調べてください。
 
 ## 注意点
 

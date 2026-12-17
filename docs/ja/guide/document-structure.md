@@ -6,11 +6,13 @@
 
 <div id="map-title"></div>
 
-## 原稿と図を見比べる
+<div id="原稿と図を見比べる"></div>
+
+## Markdown と図を見比べる
 
 文書の構造が見えるように、ログイン画面を簡略化した例です。枠の内側は、外側の項目に属します。青い枠は要素をまとめた節、緑の枠はメールアドレスの入力欄、オレンジの枠はプレビューに使う指定です。
 
-<figure class="document-structure-visual" aria-label="ログイン画面の原稿と各部分の役割">
+<figure class="document-structure-visual" aria-label="ログイン画面の仕様書と各部分の役割">
   <div class="ds-header"><strong>Document Header</strong><code>---<br>id: SCR-LOGIN<br>type: screen<br>title: Login<br>---<br># SCR-LOGIN Login</code></div>
   <div class="ds-prose"><strong>Document Lead</strong><code>登録済みのアカウントでログインする。</code></div>
   <div class="ds-section"><strong>Section</strong><code>## Elements</code>
@@ -26,7 +28,7 @@
 </figure>
 
 <details id="source-title">
-<summary>図の原稿を Markdown で見る</summary>
+<summary>図に対応する Markdown を見る</summary>
 
 ```markdown markvspec
 ---

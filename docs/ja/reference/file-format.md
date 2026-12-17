@@ -61,7 +61,7 @@ Front Matter は文書全体のメタデータだけを書きます。
 
 Front Matter には要素の項目、アクション、レイアウト項目は書きません。それらは Markdown 本文に書きます。
 
-ラベル辞書の `messages` は原稿のディレクトリ内を相対パスで指定します。絶対パスや範囲外の指定は警告の対象です。[辞書の探索順と不正値の扱い](configuration.md#renderer-message-files)を確認してください。
+ラベル辞書の `messages` はファイルのディレクトリ内を相対パスで指定します。絶対パスや範囲外の指定は警告の対象です。[辞書の探索順と不正値の扱い](configuration.md#renderer-message-files)を確認してください。
 
 screen または template が `PRT-*` partial document を参照する場合は
 `references.partials` を使います。`display.partial` や layout の `partial.id` が Front
@@ -73,7 +73,7 @@ Matter で宣言されていない partial ID を参照すると、missing diagn
 
 ### Template
 
-画面の Front Matter で、使う共通枠の ID と原稿の相対パスを対にします。索引の `templates` はプロジェクト全体の一覧です。
+画面の Front Matter で、使う共通枠の ID とファイルの相対パスを対にします。索引の `templates` はプロジェクト全体の一覧です。
 
 ```yaml
 template:
@@ -116,11 +116,11 @@ templates:
 ナビゲーションと共通シェルの変更を同じ場所で確認します。
 ```
 
-索引には対象を明示します。フォルダー内の原稿は自動で追加されません。
+索引には対象を明示します。フォルダー内のファイルは自動で追加されません。
 
 - `screens` は1件以上が必須です。`templates` は省略できます。どちらも各項目に参照先の `id` と索引からの相対パス `path` を書きます。項目の必須値の欠落、同じ一覧内の ID の重複、画面が0件の索引はエラーです。
-- 項目の `title` は任意です。プロジェクトの一覧や PDF の目次にある画面名には、原稿にタイトルがないときに使われます。原稿の必須項目 `title` のエラーは残ります。
-- 画面の項目には共通枠の ID を `template` で指定できます。画面原稿に `template.id` があればその ID が優先されます。`template.src` があればそのパスから読み込みます。
+- 項目の `title` は任意です。プロジェクトの一覧や PDF の目次にある画面名には、ファイルにタイトルがないときに使われます。ファイルの必須項目 `title` のエラーは残ります。
+- 画面の項目には共通枠の ID を `template` で指定できます。画面ファイルに `template.id` があればその ID が優先されます。`template.src` があればそのパスから読み込みます。
 
 #### Project Outputs
 
@@ -154,7 +154,7 @@ templates:
 
 JSON は作成用フォーマットではありません。ツールの内部表現や出力結果として使われることはありますが、利用者がソースとして書く形式ではありません。
 
-[文書構造の図](../guide/document-structure.md#原稿と図を見比べる)のように、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
+[文書構造の図](../guide/document-structure.md#Markdown と図を見比べる)のように、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
 
 - 最初の `##` までが文書の説明、`## Elements` から最初の定義までが節の説明です。
 - `### E-Email Input` のような定義では、箇条書きの前がその項目の説明、後の文章がその項目だけの補足（Entity Notes）です。
@@ -232,7 +232,7 @@ route: /hello
 - ファイル拡張子は `.vspec.md` を使います。
 - 画面をまたぐ仕様は、複数の画面ファイルに分けます。
 - Front Matter は YAML ですが、本文を YAML や JSON に寄せないでください。
-- Markdown table は説明用には使えますが、正本にはしません。
+- 要素やルールは見出しと箇条書きで定義します。Markdown の表は補足説明に使えます。
 - `type: partial` は再利用する partial 文書や画面断片を表す場合に使います。
   実装がサーバー生成 HTML partial の場合も、この形式で表せます。
 - `type: project` は、関連する画面とテンプレートを列挙する `.vspec.project.md` にだけ使います。

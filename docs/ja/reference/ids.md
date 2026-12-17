@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.ids -->
 
-`### 5:E-SignInButton Button` の `5` はプレビュー上の目印、`E-SignInButton` は原稿から参照する ID です。ボタン名や番号を変更しても、`Items` には `- E-SignInButton` と書きます。
+`### 5:E-SignInButton Button` の `5` はプレビュー上の目印、`E-SignInButton` はMarkdown で参照する ID です。ボタン名や番号を変更しても、`Items` には `- E-SignInButton` と書きます。
 
 同じ対象には同じ ID を使い続けます。やむを得ず変更するときは、配置・操作・検証からの参照も一緒に変更してください。
 
@@ -52,7 +52,7 @@
 
 [Markdown モデルの最小例](../guide/markdown-model.md#最小例)を VS Code のプレビューか HTML で開きます。英語表示の「Display Content Spec」（表示内容仕様）で、`Hello` の行の先頭セルを見ます。
 
-| 原稿の見出し | 図の目印 | 表の Marker/ID セル | Items の参照 |
+| Markdown の見出し | 図の目印 | 表の Marker/ID セル | Items の参照 |
 | --- | --- | --- | --- |
 | `### 1:E-Title Heading` | `1` | `1` と `E-Title` | `- E-Title` |
 | `### E-Title Heading` | `E-Title` | `E-Title` と `E-Title` | `- E-Title` |
@@ -61,7 +61,7 @@
 
 ## 書ける構文
 
-画面原稿から参照関係だけを抜き出した例です。
+画面ファイルから参照関係だけを抜き出した例です。
 
 ```markdown markvspec-skip reason=requires-validation-context
 ---

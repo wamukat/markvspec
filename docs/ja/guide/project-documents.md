@@ -1,6 +1,6 @@
 # プロジェクト文書
 
-ダッシュボードから設定画面への遷移をたどり、レビューに必要なファイルがそろっているか確認します。[プロジェクトの作例](../../../examples/project/account-project.html)で、原稿と出力例を読めます。
+ダッシュボードから設定画面への遷移をたどり、レビューに必要なファイルがそろっているか確認します。[プロジェクトの作例](../../../examples/project/account-project.html)で、ファイルと出力例を読めます。
 
 | 確認したいこと | 使う機能 | 見る場所 |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | レビュー対象の画面、テンプレート、参照する部分画面がそろっているか | 索引を指定して `export document-list` を実行 | `document-list.md` のファイル一覧 |
 | 画面間の遷移や参照の問題をまとめて調べたい | `export project-summary` を実行 | `project-summary.md` の **Transitions** と **Diagnostics** |
 
-[出力例](#文書一覧を出力する)では、同じ範囲を比べるために両コマンドに索引を渡します。`export project-summary` にディレクトリを渡すと、その中の原稿を自動で集めるため、索引にない画面も調べられます。
+[出力例](#文書一覧を出力する)では、同じ範囲を比べるために両コマンドに索引を渡します。`export project-summary` にディレクトリを渡すと、その中のファイルを自動で集めるため、索引にない画面も調べられます。
 
 ## コピーできる例
 
@@ -19,7 +19,7 @@
 - `templates/account-shell.vspec.md` は共通の枠組みです。
 - `partials/account-summary.partial.vspec.md` は `references.partials` から参照される部分画面です。
 
-索引の `SCR-ACCOUNT-DASHBOARD` と画面原稿の `template.id` が同じ共通枠 `TPL-ACCOUNT-SHELL` を指すか確認します。枠が違う場合は、まず画面原稿の `template.src` をたどります。[索引の記入例と優先順](../reference/file-format.md#プロジェクトファイル)も参照してください。
+索引の `SCR-ACCOUNT-DASHBOARD` と画面ファイルの `template.id` が同じ共通枠 `TPL-ACCOUNT-SHELL` を指すか確認します。枠が違う場合は、まず画面ファイルの `template.src` をたどります。[索引の記入例と優先順](../reference/file-format.md#プロジェクトファイル)も参照してください。
 
 ## プロジェクトをプレビューする
 

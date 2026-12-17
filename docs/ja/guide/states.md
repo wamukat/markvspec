@@ -22,7 +22,7 @@ Login の `States` から状態名を抜粋します。
 - `idle*` が初期状態です。フォームに認証中の制限はかかりません。
 - `authenticating` では「Signing in...」が現れ、「Sign in」ボタンを含むフォーム全体が無効になります。
 
-原稿で `L-LoginForm` の `disabled when: authenticating` と、進行表示 `L-AuthProgress` の `visible when: authenticating` を探します。ボタンには空欄のときの条件もあります。プレビューは空欄かどうかを判定しないので、`idle` の見た目だけで送信できるとは判断できません。
+ファイルで `L-LoginForm` の `disabled when: authenticating` と、進行表示 `L-AuthProgress` の `visible when: authenticating` を探します。ボタンには空欄のときの条件もあります。プレビューは空欄かどうかを判定しないので、`idle` の見た目だけで送信できるとは判断できません。
 フォームを無効にしたときにボタンも押せなくなる理由は、[親レイアウトの条件](../reference/layout.md#conditions)で確認できます。
 
 ## 名前の付け方

@@ -11,7 +11,7 @@
 - `idle-validation-error` は入力漏れで「Enter both email and password.」と表示します。
 - `idle-auth-error` は認証に失敗し「The email address or password is incorrect.」と表示します。
 
-次は入力漏れの表示に使う原稿の抜粋です。
+次は入力漏れの表示に使うMarkdown の抜粋です。
 
 ## 最小例
 

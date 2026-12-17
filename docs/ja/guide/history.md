@@ -8,7 +8,7 @@
 
 ## 変更を1件記録する
 
-[History And Errors](../../../examples/showcase/history-and-errors.html) の原稿をコピーし、`## History` の末尾に次の抜粋を追加します。見出し `### 0.3` が仕様の版になるので、`version` という項目は不要です。
+[History And Errors](../../../examples/showcase/history-and-errors.html) の Markdown をコピーし、`## History` の末尾に次の抜粋を追加します。見出し `### 0.3` が仕様の版になるので、`version` という項目は不要です。
 
 ```markdown markvspec-fragment section=history
 ### 0.3
@@ -24,12 +24,12 @@ Clarified how to retry a failed save.
 
 ## プレビューと出力で確認する
 
-VS Code の MarkVSpec 拡張で `MarkVSpec: Open Preview` を実行します。[CLI](../reference/cli.md) の `export html` と `export pdf` で同じ原稿を出力し、次の2か所を見比べます。
+VS Code の MarkVSpec 拡張で `MarkVSpec: Open Preview` を実行します。[CLI](../reference/cli.md) の `export html` と `export pdf` で同じファイルを出力し、次の2か所を見比べます。
 
 1. 冒頭の基本情報には `Version` が `0.3`、`Date` が `2026-05-20`、`Author` が `Docs Team` と表示されます。PDF では最初のページの **Basic Info** にあります。
 2. 目次の前の **History** で、`0.3` の `Changes` に「Clarified how to retry a failed save.」と表示されます。一つ前の `0.2` の行には `DOC-118` と承認者 `QA Lead` が並びます。
 
-基本情報には原稿の最後の履歴を使います。一方、[文書一覧](./project-documents.md)の `Last Updated` は空でない日付の最大値です。日付として解釈できない値があると文字列順になり、不正な日付には診断が出ます。
+基本情報にはファイルの最後の履歴を使います。一方、[文書一覧](./project-documents.md)の `Last Updated` は空でない日付の最大値です。日付として解釈できない値があると文字列順になり、不正な日付には診断が出ます。
 
 <div id="標準-field"></div>
 
@@ -74,7 +74,7 @@ Released the first reviewed account settings specification.
 
 ## いつ使うか
 
-Git で原稿の差分を追えるだけで十分な下書きなら、履歴は省略できます。承認や監査のため、配布する設計書だけで変更理由を読めるようにしたいときに使います。
+Git でファイルの差分を追えるだけで十分な下書きなら、履歴は省略できます。承認や監査のため、配布する設計書だけで変更理由を読めるようにしたいときに使います。
 
 ## 次に読む
 

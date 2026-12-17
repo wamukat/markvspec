@@ -78,7 +78,7 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 | `Tabs` | 1画面内で排他的に切り替える panel。 | `active`, `items` |
 | `ActionMenu` | row や item に紐づく context action。 | `open`, `open when`, `placement`, `items` |
 
-既存の原稿で次の属性を調べるときは、型ごとに値を確認します。一覧にない文字列は警告の対象です。
+既存の仕様書で次の属性を調べるときは、型ごとに値を確認します。一覧にない文字列は警告の対象です。
 
 - `Button` · `size` — `small`, `medium`, `large`
 - `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
@@ -115,7 +115,7 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 
 表に `width` がある10型で使える目安は `short`、`medium`、`long`、`full` です。[検索欄の例](../../../examples/showcase/event-triggers.html)は `width: medium` です。
 
-- `Input` に `width: 240px` を指定すると警告、`Button` に `width: medium` を指定すると拡張属性として情報診断が出ます。値はいずれも保持されますが、幅には反映されません。[寸法の制限](limitations.md#既存原稿の入力幅を読み解く)も参照してください。
+- `Input` に `width: 240px` を指定すると警告、`Button` に `width: medium` を指定すると拡張属性として情報診断が出ます。値はいずれも保持されますが、幅には反映されません。[寸法の制限](limitations.md#既存ファイルの入力幅を読み解く)も参照してください。
 - 未知の型（例 `Widget`）には警告が出ます。[Grammar の診断と出力](grammar.md#structured-item-classification)で、出力に残る拡張属性と原文だけに残る記述を区別できます。
 
 ### Common Properties
@@ -174,7 +174,7 @@ Element type 固有の item property は以下の context で定義します。
 
 ### Display Content Spec
 
-「表示内容仕様」から原稿に戻るときは、マーカーと ID で要素見出しを探します。
+「表示内容仕様」から編集箇所に戻るときは、マーカーと ID で要素見出しを探します。
 
 - **表示箇所・表示内容**　`label`、`text`、`value` などの属性名とその値を照合します。一つの要素でも表示箇所ごとに行が分かれます。
 - **書式・取得元**　`format` と、各値の `kind`・`source` を確認します。省略時の判定順は[表示参照](#表示参照)を参照してください。

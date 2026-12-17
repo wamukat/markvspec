@@ -6,7 +6,7 @@
 
 ## Viewport
 
-`## Layout: mobile` や `## Layout: desktop` と書きます。末尾の名前で配置を区別します。CSS のブレークポイントは設定されません。プレビューは指定に一致するビューポートを選び、一致しなければ原稿で最初にグループがあるものを選びます。`mobile`、`desktop` の順に定義して `tablet` を指定すると `mobile` を表示します。
+`## Layout: mobile` や `## Layout: desktop` と書きます。末尾の名前で配置を区別します。CSS のブレークポイントは設定されません。プレビューは指定に一致するビューポートを選び、一致しなければファイルで最初にグループがあるものを選びます。`mobile`、`desktop` の順に定義して `tablet` を指定すると `mobile` を表示します。
 
 `## Layout` だけでも節として認識されますが、`layout.missingViewport` の警告が出ます。配下の正しい形式のグループ見出しごとに `layout.groupIgnoredWithoutViewport` が出て、次の節までのグループとその項目はすべて無視されます。節見出しにビューポートを補ってください。
 

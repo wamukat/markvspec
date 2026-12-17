@@ -121,7 +121,7 @@
 対応する名前は次の2つです。呼び出し先は同じ文書の [Actions](./actions.md#blocks) に定義します。
 
 - **画面の初回表示**　[Catalog](../../../examples/showcase/catalog.html) の `page.load: A-Prepare` は、表示前の `before-load+` から P1 でアクセス権を確認します。`+` 付きの[状態](#states)、呼び出し先の From へのその状態の記載、初期状態への遷移を確認してください。欠落は警告の対象です。[初回応答の境界](./actions.md#初回応答の境界)を使う場合は境界自体のエラーにも注意してください。
-- **部分画面の描画**　[Profile Home](../../../examples/showcase/profile-page-with-template.html) の更新要求に対し、[子の原稿](../../../examples/showcase/profile-summary.partial.html) の Events に `- partial.render: A-BuildProfileSummary` と書きます。子は `fetching` から P1 のサービスを呼びます。親の初回処理は繰り返しません。
+- **部分画面の描画**　[Profile Home](../../../examples/showcase/profile-page-with-template.html) の更新要求に対し、[部分画面の仕様書](../../../examples/showcase/profile-summary.partial.html) の Events に `- partial.render: A-BuildProfileSummary` と書きます。子は `fetching` から P1 のサービスを呼びます。親の初回処理は繰り返しません。
 
 未定義の操作、非対応の `page.blur`、ユーザー操作の `E-Save.click` はエラーです。`blur` のようにドットのない非対応名は警告です。クリックは要素の `action` に移します。複数の処理を始める例は [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) を参照してください。
 

@@ -38,9 +38,9 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 
 ### 1. 見出しとボタンの文言を変える
 
-[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html)と、画面の仕様を書いた原稿とプレビューが表示されます。
+[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html)と、画面仕様を記述した Markdownとプレビューが表示されます。
 
-原稿の `## Elements` を探します。ここで見出し、説明文、ボタンに表示する文字を指定します。
+ファイルの `## Elements` を探します。ここで見出し、説明文、ボタンに表示する文字を指定します。
 
 まず、`E-Title` の `- label: Hello MarkVSpec` を次のように書き換えます。
 
@@ -57,7 +57,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 
 ### 2. 参加費の案内をボタンの下に移す
 
-原稿を上にスクロールして、`## Layout: mobile` の中にある `#### Items` を探してください。ここに並ぶ `E-Title` などの名前は、先ほど編集した要素の ID です。
+編集欄を上にスクロールして、`## Layout: mobile` の中にある `#### Items` を探してください。ここに並ぶ `E-Title` などの名前は、先ほど編集した要素の ID です。
 
 `- E-Lead` の行を `- E-ContinueButton` の下に移します。
 
@@ -73,7 +73,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 
 今回編集したのは、**何を表示するか**を決める `Elements` と、**どの順に並べるか**を決める `Layout` の `Items` です。
 
-ページを閉じる前に **Download** を選ぶと、原稿を `hello-screen.vspec.md` として保存できます。**Reset** を選ぶと、編集内容が消えて最初の作例に戻ります。
+ページを閉じる前に **Download** を選ぶと、ファイルを `hello-screen.vspec.md` として保存できます。**Reset** を選ぶと、編集内容が消えて最初の作例に戻ります。
 
 <div id="080-で入力から表示までを追う"></div>
 <div id="入力から表示までを追う"></div>

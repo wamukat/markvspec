@@ -2,12 +2,12 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-自分の原稿を検証・出力するには Node.js 22 以上と npm を用意します。原稿のあるフォルダーで実行してください。`examples/` から始まるパスを使う例はリポジトリのルートが基準です。
+自分の画面仕様書を検証・出力するには Node.js 22 以上と npm を用意します。特に指定がなければ、対象ファイルのあるフォルダーで実行します。`examples/` から始まるパスを使う例はリポジトリのルートが基準です。
 
 | 目的 | コマンド | 結果 |
 | --- | --- | --- |
 | 版を調べる | [`--version`](#バージョン) | CLI の版 |
-| 原稿を確認する | [`validate`](#検証) | エラーと警告 |
+| 仕様書を検証する | [`validate`](#検証) | エラーと警告 |
 | 企画文書を調べる | [`diagnose input`](#入力診断) | 入力情報の不足 |
 | 入力に応じた結果を見る | [`evaluate`](#評価) | 判定や送信内容の JSON |
 | 設計書を配布する | [`export html`](#html-出力)・[`export pdf`](#pdf-出力) | HTML または PDF |
@@ -85,7 +85,7 @@ npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 ```
 
 PDF 出力には Chrome 互換ブラウザが必要です。
-CLI はディスクに保存した原稿を読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
 
@@ -195,7 +195,11 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 ### 完了画面の案内を評価する
 
-以下の例では結果を再現できるように CLI の版を固定しています。Node.js 22 以上を用意し、[作例フォルダー](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) をリポジトリ外の空の作業ディレクトリに `08-contracts` という名前でコピーします。開発用の CLI が選ばれないよう、コピー先の親ディレクトリで実行します。
+この例では CLI の版を固定して、同じ結果を再現できるようにします。
+
+1. 空のフォルダーを作ります。
+2. [作例フォルダー](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) を `08-contracts` という名前で、その中にコピーします。
+3. 手順1で作ったフォルダーでターミナルを開きます。`08-contracts/receipt.vspec.md` が見える位置で、次のコマンドを実行します。
 
 ```sh
 npx @markvspec/cli@0.9.0 validate "08-contracts/*.vspec.md" --fail-on-warnings

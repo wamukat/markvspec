@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-Use Node.js 22 or later and npm. Run the commands from your document folder. Paths beginning with `examples/` assume the repository root.
+Use Node.js 22 or later and npm. Unless an example specifies a different folder, run the commands from your document folder. Paths beginning with `examples/` assume the repository root.
 
 | Task | Command | Output |
 | --- | --- | --- |
@@ -199,7 +199,11 @@ All export commands require `--out <dir>` (short form `-o <dir>`). For example, 
 
 ### Evaluate the instructions on a receipt
 
-The commands pin the CLI version so you can reproduce the results. Use Node.js 22 or later. Copy the [example folder](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) into an empty directory outside the repository as `08-contracts`. Run these commands from its parent directory so npx selects the published CLI.
+This example pins the CLI version so you can reproduce the results.
+
+1. Create an empty folder.
+2. Copy the [example folder](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) into it as `08-contracts`.
+3. Open a terminal in the folder you created in step 1. Run the following commands from there, with the screen file at `08-contracts/receipt.vspec.md`.
 
 ```sh
 npx @markvspec/cli@0.9.0 validate "08-contracts/*.vspec.md" --fail-on-warnings

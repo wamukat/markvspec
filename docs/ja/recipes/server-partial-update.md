@@ -9,7 +9,7 @@
 [Profile Home](../../../examples/showcase/profile-page-with-template.html) の **Refresh profile** を例にします。成功時は概要欄が更新され、失敗時は元の名前に加えてエラーが表示されます。
 
 1. `examples/05-reuse` の `profile-page-with-template.vspec.md` を、`template-shell.vspec.md` と `profile-summary.partial.vspec.md` と同じフォルダーに置き、親画面を VS Code で開きます。
-2. `A-RefreshProfile` の取得先を変更します。次の抜粋で `target` は更新先、`partial` はそこに表示する原稿の ID です。変更した ID は `references.partials` とレイアウトにも反映します。
+2. `A-RefreshProfile` の取得先を変更します。次の抜粋で `target` は更新先、`partial` はそこに表示する部分画面の ID です。変更した ID は `references.partials` とレイアウトにも反映します。
 3. `MarkVSpec: Open Preview` で親の `idle` が子の `loaded` に対応することを確認します。`fetch-error` では、子に「Profile summary could not be loaded.」、親に「Profile summary could not be refreshed.」が表示されます。
 
 同じ指定はサーバーから HTML を返す方式でも、取得したデータで画面を描き直す方式でも使えます。

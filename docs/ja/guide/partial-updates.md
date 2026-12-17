@@ -67,7 +67,7 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 
 `request` で取得する内容を指定し、結果ごとの `case` に `display` を書きます。更新先の `target` に加えて、次のうち一つを指定します。
 
-- `partial` は別の原稿で定義した部分画面の ID です。
+- `partial` は別のファイルで定義した部分画面の ID です。
 - `element` は画面内で定義した要素の ID です。
 - `message` は[検証や業務ルール](./validation.md)の `V-*.messages` または `R-*.messages` を参照します。文言を直接書くと警告が出ます。
 
