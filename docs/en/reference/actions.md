@@ -4,9 +4,9 @@
 
 A button’s `action` or a trigger in `## Events` calls an action. Define its starting conditions and outcomes in `## Actions`.
 
-- **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [incoming values](#entry-points) from [later requests](#initial-response-boundary).
+- **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [Entry Points](#entry-points) from [later requests](#initial-response-boundary).
 - **Request data.** Check [HTTP requests](#http-request), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
-- **Results.** Choose a [partial update](#partial-update), [screen data](#declaring-screen-data) or a [handoff](#case-specific-handoff).
+- **Results.** Choose a [partial update](#partial-update), [Screen Data](#screen-data) or a [handoff](#case-specific-handoff).
 
 ## Syntax You Can Write
 
@@ -63,6 +63,8 @@ These are heading snippets only.
 ```
 
 ### Blocks
+
+[Data under an action](#action-data) follows the [Screen Data](#screen-data) declaration rules.
 
 <!-- markvspec-generated:reference-actions:start -->
 This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
@@ -189,43 +191,82 @@ element and any valid states.
 
 ![Form Submit Flow actions preview](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
 
-## Declaring screen data
+<div id="declaring-screen-data"></div>
 
-Start under the Action heading. To share the declaration, move the same bullets to `## Screen Data` after Actions.
+## Screen Data
+
+Declare values shared across actions in `## Screen Data` after Actions. For data associated with one action, you can also use [Action Data](#action-data). Both locations follow the same rules.
+
+- Root names are unique per document. Types are `string`, `integer`, `boolean` and `object`. Both `source` (provider) and `scope` (availability) are required descriptions.
+- Under `fields` of an `object`, declare only direct children used by this screen. Cite an external authority with `source: external Profile contract`. Embedded identifiers need no new declarations. External fields that cannot be verified at the source of a handoff yield an `info` diagnostic.
+- Duplicate declarations, undeclared `${model.customer}` and unknown children such as `${model.登録入力.typo}` are errors. Templates and partials resolve their own names.
+
+### Action Data
+
+In [Registration](../../../examples/showcase/screen-data.html), the form input declaration sits directly under `### A-Send Submit registration`.
 
 ```markdown markvspec-skip reason=requires-action-heading
 #### Data
 
 - 登録入力: object
   - source: Registration form
-  - scope: While editing
+  - scope: ready
   - fields:
     - mailAddressPc: string
     - consent: boolean
 ```
 
-In `request.params`, `email: ${model.登録入力.mailAddressPc}` reads the same string in either location.
-Root names are unique per document. Types are `string`, `integer`, `boolean` and `object`.
-Describe the provider in `source` and availability in `scope`. Both are required.
-Cite external contracts in the source and list only direct children used by this screen under `fields` for objects.
-Duplicate declarations, undeclared `${model.customer}` and unknown children such as `${model.登録入力.typo}` are errors. Templates and partials resolve their own names.
+In `request.params`, `email: ${model.登録入力.mailAddressPc}` reads a string. Moving the bullets to [Screen Data](#screen-data) preserves the reference and `scope: ready`. Compare the shared search criteria in the [Screen Data guide](../guide/screen-data.md).
+
+### Null and conditional supply
+
+These fields from `## Screen Data` in [Receipt](../../../examples/showcase/receipt.html) are checked during a [handoff](#case-specific-handoff).
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Screen Data
+
+- receipt: object
+  - source: Registration outcome
+  - scope: Until first completion display
+  - fields:
+    - number: string?
+    - mail: boolean
+      - required when: ${model.receipt.number} != null
+```
+
+A trailing `?` on a direct field type allows explicit `null`. Omitting `number` is an error. The `required when` condition compares an unconditional sibling to `null` using `!=`. You can omit `mail` when `number` is null and must supply it when `number` is a string. Supplied values are always type-checked.
+
+### Preview and value lookup
 
 Declarations supply no values. Action `model:` effects, View Context selections and external `src` expressions retain their separate roles.
 The Screen Data table links definition and use line numbers with an arrow. Preview marks unavailable information as unevaluated.
 In core, `readScreenData("完了情報.number", snapshot)` returns `unknown` without a snapshot, `missing` for an absent field and `supplied` for explicit values including null, false and zero. Screen Data has no `optional` property.
-[Registration and completion example](../../../examples/showcase/screen-data.html)
 
 ## Entry Points
 
-Place [Entry Points](../../../examples/showcase/listing.html) between Form Groups and Events when receiving parameters. `### GET route` uses the screen route. Other headings accept GET or POST and a path. No request is sent. Under `params:` choose a typed model target or a local scalar type (string, integer, boolean). Only the latter exposes a read-only, unambiguous `${entry.restoreInput}` during initialization. Link `validation: V-Page` to a validation targeting `${entry.page}`.
+Place `## Entry Points` between Form Groups and Events to receive parameters as in [Listing](../../../examples/showcase/listing.html). No request is sent. Omit the section if the screen receives no parameters.
 
-Classify decoded keys once. Use `on missing` for absence and `on blank` for empty or Unicode White_Space-only strings. Double-quote string constants. Defaults and explicit null go directly to final checks. Explicit string `trim: true` removes that whitespace at both ends. Parse ASCII digits as safe integers and true/false as booleans. In `check: digits, input 0..2147483647, final 1..2147483647`, input precedes one exact same-type `replace:` mapping such as `0: 1`. No chaining. Apply final limits or `nullable, one of 0|1` and commit all targets only on success.
+- **Headings** accept only GET and POST. `### GET route` requires `route` in front matter. For an explicit path, use `### GET /listing` or `### POST /search`.
+- **Duplicates** are checked by method and resolved path. With `route: /listing`, declaring both `### GET route` and `### GET /listing` produces an `entry.invalid` error. Duplicate keys or targets within one entry are also errors.
+
+Choose exactly one option per key under `params:`. Supported types are `string`, `integer` and `boolean`.
+
+- `target: ${model.検索条件.ページ番号}` takes its type from [Screen Data](#screen-data) and stores the value for later use.
+- `type: boolean` declares a value local to the entry. You can read `${entry.restoreInput}` during initialization. It expires at the [initial response boundary](#initial-response-boundary). Writes and ambiguous references are errors.
+
+### Receiving parameters
+
+For `page` in the [Screen Data guide](../guide/screen-data.md), link `validation: V-Page` to `target: ${entry.page}` in [Validations](./validations.md#validation-targets-and-conditions).
+
+1. Classify decoded keys once. Use `on missing` for absence and `on blank` for empty or Unicode White_Space-only strings. Double-quote string constants. Defaults and explicit null go directly to final checks.
+2. Explicit string `trim: true` removes that whitespace at both ends. Parse ASCII digits as safe integers and true/false as booleans. In `check: digits, input 0..2147483647, final 1..2147483647`, `input` sets the input range.
+3. Apply at most one exact same-type `replace:` mapping such as `0: 1`. No chaining. Check the final range or a constraint such as `nullable, one of 0|1` (null or one of the two strings). Store targets only if every parameter passes.
 
 Repeated `input`, `final` or `one of` clauses in a check must all hold at their respective stage, regardless of order. Defaults and replacement outputs must satisfy every final constraint.
 
 ## Initial response boundary
 
-In [Catalog](../../../examples/showcase/catalog.html), page.load starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from before-load+ to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
+In [Catalog](../../../examples/showcase/catalog.html), page.load starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from [`before-load+`](./sections.md#states) to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
 
 Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action. In evaluate, `{"query":"","branch":"P1.allowed"}` starts /content once. P1.denied or discarded=true starts none. Unspecified branches remain unknown. The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.
 
@@ -235,7 +276,7 @@ Starting an action does not guarantee dispatch. False `when` or true `skip when`
 
 Validate [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) together. Within a case, `save: completion = ${model.receipt}` publishes a root under the screen, action, process, case and public name. `restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` copies it to the receiving model. Use consume to remove after reading or discard with just the public path. Operations follow source order. Returning uses draft, rejection uses attempt. Redisplay never resubmits.
 
-Use `source: external Profile contract` to cite an external authority without repeating embedded identifiers. Direct fields accept `string?` for explicit null and a nested `required when: ${model.receipt.number} != null` to require supply only when an unconditional sibling is non-null. Always type-check supplied values. Unverified external fields yield info.
+Declare types, explicit nulls and conditional supply in [Screen Data](#screen-data).
 
 Pass all participants to validate. For evaluate select `transferCase` such as `A-Go.P1.first` and copy the previous `transfer.handoffs` into the next snapshot's `handoffs`. Persistence, expiration, locking and external correctness remain outside this contract.
 

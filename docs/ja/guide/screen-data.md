@@ -4,7 +4,7 @@
 
 ## URL からページ番号を受け取る
 
-`## Entry Points` の `### GET route` に、画面を開いたときに受け取る値を書きます。Listing の `params` から、使う期間が違う 2 項目を抜き出しました。
+Listing の Front Matter には `route: /listing` があります。[`## Entry Points`](../reference/actions.md#entry-points) の `### GET route` に、画面を開いたときに受け取る値を書きます。`params` から、使う期間が違う 2 項目を抜き出しました。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Entry Points
@@ -25,6 +25,8 @@
 
 - **後でも使うページ番号**は、`page` の `target` で渡し先を指定します。`/listing` のように `page` を省くと、`on missing: 1` が適用されます。`?page=` のように値が空の場合は検証エラーです。
 - **初回だけ使うフラグ**は、`restoreInput` に `type: boolean` を指定します。省略時は `false` です。`${entry.restoreInput}` を読めるのは受信時と初回処理中だけです。
+
+`?page=0` では、`V-Page` が入力値として 0 を許し、`replace` が 1 に置き換えます。このため、最終検査の「1 以上」を満たします。[受信検証と補完の順序](../reference/actions.md#receiving-parameters)も確認してください。
 
 ## ページ番号を検索条件に渡す
 
@@ -48,10 +50,10 @@
 
 ## 操作に必要な値と表示だけに使う値を分ける
 
-複数の操作で共有する値は `## Screen Data` にまとめます。特定の操作で使う値は、その操作の近くに宣言できます。
+複数の操作で共有する値は [`## Screen Data`](../reference/actions.md#screen-data) にまとめます。特定の操作で使う値は、その操作の近くに宣言できます。
 
-[登録画面（Registration）](../../../examples/showcase/screen-data.html)では、`## Actions` の `A-Send` 直下にある `#### Data` に `登録入力` を宣言し、送信時に `${model.登録入力.mailAddressPc}` を読みます。登録入力を使う範囲は `scope: ready` で示します。宣言を `## Screen Data` に移しても、参照方法と有効範囲は変わりません。
+[登録画面（Registration）](../../../examples/showcase/screen-data.html)では、`## Actions` の `A-Send` 直下にある [`#### Data`](../reference/actions.md#action-data) に `登録入力` を宣言し、送信時に `${model.登録入力.mailAddressPc}` を読みます。登録入力を使う範囲は `scope: ready` で示します。宣言を `## Screen Data` に移しても、参照方法と有効範囲は変わりません。
 
-一方、表示するタブの選択だけを記録する場合は、`## View Context` に `selectedTab` を宣言し、表示条件から `${view.selectedTab}` を参照します。
+一方、表示するタブの選択だけを記録する場合は、[`## View Context`](../reference/sections.md#view-context) に `selectedTab` を宣言し、表示条件から `${view.selectedTab}` を参照します。 [View Context Samples](../reference/sections.md#view-context-samples) で選択を切り替えたときの表示を比較できます。
 
 画面に必要な節だけを[節の推奨順と参照範囲](../reference/sections.md)に沿って追加してください。[業務判定](./validation.md)は `## Business Rules`、通信や画面間の値の受け渡しは [Actions](./actions.md) に書きます。

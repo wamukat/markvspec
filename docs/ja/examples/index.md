@@ -17,6 +17,10 @@
 | 再利用とテンプレート | [Account Shell](../../../examples/showcase/template-shell.html) | 複数画面でシェルや slot を共有する。 |
 | プロジェクトプレビュー / 文書一覧 | [Project Documents](../../../examples/project/account-project.html) | project preview や `export document-list` の入力になる `.vspec.project.md` が必要。 |
 
+### 画面内で値を追う
+
+[Listing](../../../examples/showcase/listing.html) で URL の `page` を受け取る [Entry Points](../reference/actions.md#entry-points) から、格納先の [Screen Data](../reference/actions.md#screen-data) へ進みます。[Registration](../../../examples/showcase/screen-data.html) の操作直下にある `Data` と宣言場所を比べるには、ガイドの[画面データ](../guide/screen-data.md)を参照してください。
+
 <div id="080-の画面データと業務判定"></div>
 
 ### 画面をまたぐデータの流れを追う

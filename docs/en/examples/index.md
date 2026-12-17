@@ -17,6 +17,10 @@ Choose a screen in the [example catalog](../../../examples/) to see the source b
 | Reuse and templates | [Account Shell](../../../examples/showcase/template-shell.html) | Multiple screens share a shell or slot. |
 | Project preview / document list | [Project Documents](../../../examples/project/account-project.html) | You need a `.vspec.project.md` source for project preview or `export document-list`. |
 
+### Trace a value within a screen
+
+In [Listing](../../../examples/showcase/listing.html), follow `page` from the URL through [Entry Points](../reference/actions.md#entry-points) to its target in [Screen Data](../reference/actions.md#screen-data). The [Screen Data guide](../guide/screen-data.md) compares that shared declaration with `Data` under an action in [Registration](../../../examples/showcase/screen-data.html).
+
 <div id="screen-data-and-decisions-in-080"></div>
 
 ### Trace data across screens

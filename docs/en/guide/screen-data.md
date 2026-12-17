@@ -4,7 +4,7 @@ Suppose someone opens [Listing](../../../examples/showcase/listing.html) at `/li
 
 ## Read the page number from the URL
 
-List the incoming parameters under `### GET route` in `## Entry Points`. These two parameters from Listing differ in how long the screen needs them.
+Listing declares `route: /listing` in its front matter. List the incoming parameters under `### GET route` in [`## Entry Points`](../reference/actions.md#entry-points). These two parameters differ in how long the screen needs them.
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Entry Points
@@ -25,6 +25,8 @@ List the incoming parameters under `### GET route` in `## Entry Points`. These t
 
 - **Keep the page number for later.** The `target` on `page` specifies where the value goes. If the URL omits `page`, as in `/listing`, `on missing: 1` supplies the first page. An empty value such as `?page=` fails validation.
 - **Use a flag only at startup.** Give `restoreInput` a type of `boolean`. It defaults to `false` when omitted. You can read `${entry.restoreInput}` only while receiving the parameters and initializing the screen.
+
+Try `?page=0`. The input check in `V-Page` accepts 0, then `replace` changes it to 1. The result passes the final check for a value of at least 1. See [the order of checks and defaults](../reference/actions.md#receiving-parameters).
 
 ## Pass the page number to the search criteria
 
@@ -48,10 +50,10 @@ Under `fields`, `ページ番号: integer` sets the type of the page number. The
 
 ## Separate action inputs from display choices
 
-Group values shared by several actions in `## Screen Data`. When a value belongs with a particular action, you can declare it alongside that action.
+Group values shared by several actions in [`## Screen Data`](../reference/actions.md#screen-data). When a value belongs with a particular action, you can declare it alongside that action.
 
-In [Registration](../../../examples/showcase/screen-data.html), the `#### Data` subsection of `A-Send` in `## Actions` declares the form input (`登録入力`). The request reads the email address as `${model.登録入力.mailAddressPc}`. The line `scope: ready` specifies when the input is available. Moving the declaration to `## Screen Data` leaves both the reference and the scope unchanged.
+In [Registration](../../../examples/showcase/screen-data.html), the [`#### Data`](../reference/actions.md#action-data) subsection of `A-Send` in `## Actions` declares the form input (`登録入力`). The request reads the email address as `${model.登録入力.mailAddressPc}`. The line `scope: ready` specifies when the input is available. Moving the declaration to `## Screen Data` leaves both the reference and the scope unchanged.
 
-For a choice that only affects the display, such as which tab to show, declare `selectedTab` in `## View Context`. Refer to it as `${view.selectedTab}` in a visibility condition.
+For a choice that only affects the display, such as which tab to show, declare `selectedTab` in [`## View Context`](../reference/sections.md#view-context). Refer to it as `${view.selectedTab}` in a visibility condition. Use [View Context Samples](../reference/sections.md#view-context-samples) to compare the display for different selections.
 
 Check [section order and reference scope](../reference/sections.md) and include only the sections your screen needs. Put [business decisions](./validation.md) in `## Business Rules` and requests or transfers between screens in [Actions](./actions.md).
