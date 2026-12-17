@@ -288,7 +288,11 @@ or partial to provide content for that slot.
 
 - required
 - default: E-EmptySlotMessage
+```
 
+In each template layout, such as `## Layout: mobile`, put `- slot: content` under the destination group’s `#### Items`. Supply the content in the [screen that references the frame](file-format.md#template).
+
+```markdown markvspec-skip reason=requires-cross-section-context
 ## Slot: content
 
 ### L-AccountContent Account content
@@ -301,6 +305,8 @@ or partial to provide content for that slot.
 Use `## Slot: name: viewport` for viewport-specific slot content. See
 [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html)
 and [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html).
+
+For the same name, an exact viewport match wins, followed by content without a viewport. Duplicate name and viewport pairs trigger a warning. Responsive Slot Page shows “Desktop overview” on `desktop` and the unqualified “Mobile overview” on `mobile`. If neither matches, the frame can supply a `default` element as in [Default Slot Page](../../../examples/showcase/default-slot-page.html). Check placement in the [composed tables](layout.md#composition).
 
 ## Error Codes
 

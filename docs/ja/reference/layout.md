@@ -114,3 +114,35 @@
 - **強調**　`selected when` の成立で枠の色が変わり、`active when` の成立で内側に線が付きます。表示・有効化の判定は変わりません。
 
 `visible when: user has permission` のように評価できない自由文は、他の制約がなければ表示したままです。同じ自由文では `hidden when` や `disabled when` は成立せず、`enabled when` の判定からも除外されます。確実に試すには `saving` など宣言した[状態](../guide/states.md)の名前を使います。
+
+## Composition
+
+VS Code と HTML・PDF 出力では、選択した状態とビューポートに合わせて、Template の共通枠と画面の Slot の内容を合成します。
+状態別ビューの「レイアウト」表には、Slot 内のグループに加え、表示される共通枠のグループも載ります。
+Slot をまたぐ親の表示条件も、この表で ID を手がかりに確認できます。
+
+「入力フォーム仕様」には、共通枠と画面の両方から表示対象の入力欄を載せます。
+「表示内容仕様」には表示値やラベルを載せるため、ラベルのある入力欄は両方の表に現れます。
+特定の状態だけで表示されるテキストは、その状態の表で確認できます。
+VS Code で後続の状態に同じ行が見当たらないときは、既出項目を表示してください。
+基本情報と履歴は画面自身のものです。共通枠の変更履歴は Template を開いて確認します。
+
+[Slot の選択順](sections.md#slots)と[共通枠を使う実習](../guide/layout.md)を参照してください。
+
+## Partial Host
+
+[Profile Home](../../../examples/showcase/profile-page-with-template.html) の `L-ProfileSummaryHost` は [Front Matter](file-format.md#template) で参照した部分画面を配置します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### L2:L-ProfileSummaryHost Profile summary host
+
+- stack
+- partial:
+  - id: PRT-PROFILE-SUMMARY
+  - states:
+    - idle: loaded
+    - fetching: fetching
+    - fetch-error: fetch-error
+```
+
+左が親、右が子の状態です。親が `idle` なら子は `loaded` です。同名でも明示します。子を `typo` と書くと対応行に警告が出ます。有効な対応がなければ子の `default-state`、初期印 `*`、先頭の状態の順に選びます。子の状態と同名の基準シナリオがあれば、そのサンプルも反映します。[部分更新の実習](../guide/partial-updates.md)で応答の更新先と比べてください。

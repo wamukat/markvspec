@@ -72,6 +72,21 @@ See [Partial Updates](../guide/partial-updates.md) for mapping host states
 to partial states with `partial.states`. [Project Documents](../guide/project-documents.md)
 explains when a `navigate` destination matches a screen's `route`.
 
+### Template
+
+Pair the shared frame ID with its relative source path in the screen’s Front Matter. The project index lists templates separately under `templates`.
+
+```yaml
+template:
+  id: TPL-MYPAGE-SHELL
+  src: ./template-shell.vspec.md
+references:
+  partials:
+    PRT-PROFILE-SUMMARY: ./profile-summary.partial.vspec.md
+```
+
+Fill the frame with [slot content](sections.md#slots). An undeclared ID in [host](layout.md#partial-host) `partial.id` or response `display.partial` is an error. Add it to `references.partials`.
+
 ### Project Files
 
 <!-- markvspec-coverage:external-input.project-file-fields -->

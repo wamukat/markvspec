@@ -286,7 +286,11 @@ template 側で slot を宣言する場合は `## Slots`、page / partial 側で
 
 - required
 - default: E-EmptySlotMessage
+```
 
+テンプレート側の各 `## Layout: mobile` などで、挿入先の `#### Items` に `- slot: content` を置きます。次に、[共通枠を参照する画面](file-format.md#template)側で中身を指定します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
 ## Slot: content
 
 ### L-AccountContent Account content
@@ -299,6 +303,8 @@ template 側で slot を宣言する場合は `## Slots`、page / partial 側で
 viewport ごとの slot content は `## Slot: name: viewport` と書きます。
 [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html) と
 [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) を参照してください。
+
+同じ名前では、表示中のビューポートに一致する指定、ビューポートなしの指定の順に選びます。同名・同じビューポートの重複は警告です。Responsive Slot Page の `desktop` では「Desktop overview」、`mobile` では指定なしの「Mobile overview」が出ます。どちらもなければ、[Default Slot Page](../../../examples/showcase/default-slot-page.html) のように共通枠の `default` が参照する要素を表示します。[合成後の表](layout.md#composition)で配置を確認できます。
 
 ## Error Codes
 

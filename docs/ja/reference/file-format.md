@@ -71,6 +71,21 @@ Matter で宣言されていない partial ID を参照すると、missing diagn
 `partial.states` を参照してください。`route` と `navigate` の照合範囲は
 [プロジェクト文書](../guide/project-documents.md)で確認できます。
 
+### Template
+
+画面の Front Matter で、使う共通枠の ID と原稿の相対パスを対にします。索引の `templates` はプロジェクト全体の一覧です。
+
+```yaml
+template:
+  id: TPL-MYPAGE-SHELL
+  src: ./template-shell.vspec.md
+references:
+  partials:
+    PRT-PROFILE-SUMMARY: ./profile-summary.partial.vspec.md
+```
+
+共通枠には [Slot の内容](sections.md#slots)を渡します。[部分画面の配置先](layout.md#partial-host)の `partial.id` や応答の `display.partial` に使う ID が `references.partials` にないとエラーです。
+
 ### プロジェクトファイル
 
 <!-- markvspec-coverage:external-input.project-file-fields -->

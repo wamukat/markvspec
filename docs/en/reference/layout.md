@@ -114,3 +114,37 @@ For a normal wireframe, the preview checks each group on the path to the element
 - **Emphasis.** A matching `selected when` changes the border and `active when` adds an inner outline. Neither condition enables or reveals a group.
 
 Free text such as `visible when: user has permission` leaves the group visible unless another restriction hides it. The same unevaluated text cannot trigger `hidden when` or `disabled when` and is excluded from the `enabled when` test. Use a declared [state](../guide/states.md) such as `saving` for a reproducible check.
+
+## Composition
+
+In State Views, VS Code and HTML/PDF exports use the template shell with the
+screen’s slot content for the selected state and viewport. The **Layouts**
+table includes the visible shell groups as well as the slot groups. Use
+their IDs to look up the parent conditions, even across a slot boundary.
+
+**Input Form Spec** includes visible controls from both documents.
+**Display Content Spec** includes their display values and labels, so an
+input with a label can appear in both tables. Text that is visible only in
+one state appears in that state's table. In VS Code, show repeated content
+to inspect unchanged rows in later states. Basic Info and History describe
+the screen itself. Open the template to read its revision history.
+
+See [slot selection](sections.md#slots) and [reading a composed screen](../guide/layout.md).
+
+## Partial Host
+
+In [Profile Home](../../../examples/showcase/profile-page-with-template.html), `L-ProfileSummaryHost` embeds the partial declared in [Front Matter](file-format.md#template).
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### L2:L-ProfileSummaryHost Profile summary host
+
+- stack
+- partial:
+  - id: PRT-PROFILE-SUMMARY
+  - states:
+    - idle: loaded
+    - fetching: fetching
+    - fetch-error: fetch-error
+```
+
+Map each parent state on the left to a child state on the right, even for identical names. Parent `idle` selects child `loaded`. A child name such as `typo` triggers a warning on the mapping line. Without a valid mapping the child falls back to its `default-state`, then the initial state marked `*`, then its first state. A baseline scenario named after the selected child state supplies sample values. Compare this with the response target in [Partial Updates](../guide/partial-updates.md).
