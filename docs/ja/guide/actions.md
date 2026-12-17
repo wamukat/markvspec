@@ -12,6 +12,14 @@
 2. **送信する。** `P2` は `POST /login` にメールアドレス、パスワード、ログイン保持の選択を送ります。`send-failed` なら `idle` に戻ります。`sent` で[認証中](./states.md)に移っても、まだログインは確定していません。
 3. **応答を読む。** `A-HandleLoginResponse` の `P1` が `A-SubmitLogin.P2.response` を受け取ります。`200` なら `SCR-HOME` へ進み、`401` なら `idle` に戻って `L-MessageArea` に `E-AuthErrorBanner` を表示します。
 
+英語の作例で **Sign in** の横にある **A1** を手がかりに、処理の詳細を見ます。**P1 Check validation** の `invalid` は **stop process** で終わります。
+
+![入力漏れなら L-MessageArea に E-ValidationMessage を表示し、処理を停止](../../assets/walkthrough/login-invalid.png)
+
+入力がそろっていれば、**P2 Submit login** の `sent` から **A2** の **P1 Handle response** に進みます。ホームへの移動が書かれているのは、応答を受け取る側です。
+
+![Submit login の sent は authenticating に進み、send-failed は idle に戻る](../../assets/walkthrough/login-submit.png) ![Handle response は 200 でホームへ進み、401 でエラーを表示する](../../assets/walkthrough/login-response.png)
+
 ### 入力漏れがあれば送信を止める
 
 [Login のファイル](../../../examples/showcase/login-basic.html)から、`A-SubmitLogin` の最初の処理を抜粋します。`receive` で受け取るのは入力検証の結果です。

@@ -8,6 +8,10 @@ Copy the source from [Login](../../../examples/showcase/login-basic.html). The f
 
 The screen starts in `idle` and waits for a response in `authenticating`. A successful response takes the user to `SCR-HOME`. After a failure the user can try again in `idle`.
 
+In the English example, find **Message area** above the fields in the **mobile** form. This is where errors appear.
+
+![Idle form with Sign in below the email and password fields](../../assets/walkthrough/login-idle.png)
+
 <div id="minimal-shape"></div>
 
 <div id="authoring-notes"></div>
@@ -36,6 +40,10 @@ Compare these scenarios in **State Views**. Read the wording in **Display Conten
 - `idle-validation-error` shows `E-ValidationMessage` for missing input.
 - `idle-request-error` shows `E-RequestErrorBanner` when sending fails.
 - `idle-auth-error` shows your updated `E-AuthErrorBanner` when authentication fails.
+
+For example, set `text` to “Check your email and password, then try again.” and save. Even if the wireframe just says “Message area”, the following row in **Display Content Spec** shows the change.
+
+![The updated E-AuthErrorBanner asks the user to try again](../../assets/walkthrough/login-retry.png)
 
 ## Common Pitfalls
 

@@ -6,6 +6,10 @@
 
 入力中は `idle`、応答待ちは `authenticating` です。成功時は `SCR-HOME` に進みます。失敗時は `idle` で入力をやり直せます。
 
+英語の作例で **mobile** のフォームを見てください。入力欄の上の **Message area** が、エラーを表示する場所です。
+
+![入力中のフォーム。メールアドレスとパスワードの下に Sign in ボタンがある](../../assets/walkthrough/login-idle.png)
+
 <div id="dsl"></div>
 
 <div id="ここを見る"></div>
@@ -34,6 +38,10 @@
 - `idle-validation-error` は入力漏れ。`E-ValidationMessage` を確認します。
 - `idle-request-error` は送信失敗。`E-RequestErrorBanner` を確認します。
 - `idle-auth-error` は認証失敗。変更した `E-AuthErrorBanner` の文言がここに出ます。
+
+例えば `text` を「Check your email and password, then try again.」に変えて保存します。ワイヤーフレームに「Message area」とだけ出る場合も、**Display Content Spec** の次の行で変更を確認できます。
+
+![文言変更後の E-AuthErrorBanner に再入力を促すメッセージが表示される](../../assets/walkthrough/login-retry.png)
 
 ## よくある間違い
 

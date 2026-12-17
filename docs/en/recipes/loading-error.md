@@ -8,6 +8,10 @@
 
 In [Async Fetching](../../../examples/showcase/async-loading.html), compare `fetching`, `loaded`, `empty` and `fetch-error` under **State Views**. Zero rows give “No items are available.” A failure gives “Items could not be loaded.”
 
+Compare the **mobile** views in the English example. The empty message sits below the status area. The error appears inside it.
+
+![The empty view shows No items are available.](../../assets/walkthrough/async-empty.png) ![The failed request shows Items could not be loaded.](../../assets/walkthrough/async-error.png)
+
 That example starts with **Refresh**. For an automatic request when the screen opens, use the excerpt below.
 
 1. Add the excerpt to a new screen. Both `page.load` and the retry button call `A-LoadItems`. This version uses `loading` while waiting and `error` after failure.

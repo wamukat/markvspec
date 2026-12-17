@@ -8,6 +8,10 @@
 
 [Async Fetching](../../../examples/showcase/async-loading.html) の **State Views** で `fetching`、`loaded`、`empty`、`fetch-error` を順に確認します。0件なら「No items are available.」、失敗なら「Items could not be loaded.」が表示されます。
 
+英語の作例の **mobile** で、0件と取得失敗を順に比べます。0件の案内はステータス欄の下、エラーは欄の中に出ます。
+
+![ステータス欄の下に No items are available. と表示される](../../assets/walkthrough/async-empty.png) ![取得に失敗すると Items could not be loaded. と表示される](../../assets/walkthrough/async-error.png)
+
 この作例は **Refresh** から取得します。画面を開いたときに読み込む場合は、次の例を使います。
 
 1. 新しい画面の本文に抜粋を入れ、`page.load` と再試行ボタンから `A-LoadItems` を呼びます。待機中は `loading`、失敗時は `error` です。
