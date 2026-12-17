@@ -1,50 +1,29 @@
 # Concepts
 
-This section explains the product ideas behind MarkVSpec.
+A reviewer needs to see what changed on a screen and what stayed the same. MarkVSpec keeps one Markdown source per screen and uses it for the preview and the specification you share.
 
-MarkVSpec is a Markdown-first format for screen specifications. It is designed
-for product work where a screen should be easy to read, review, version, preview,
-and edit with AI assistance.
+<div id="text-first-not-visual-first"></div>
 
-## Text-first, Not Visual-first
+<div id="ai-friendly-and-git-friendly"></div>
 
-Modern UI design tools usually start from a canvas. MarkVSpec starts from text.
-That choice makes the source suitable for:
+## Review a button change
 
-- pull request reviews and line diffs
-- Git history and local-first workflows
-- AI edits that can preserve structure
-- lightweight authoring in VS Code
-- low-fidelity preview and export from the same source
+Suppose you rename `E-ContinueButton` in [Hello Screen](../../../examples/editor/hello-screen.html). Git shows the edit in two lines.
 
-The preview matters because Markdown is readable, but it is not a visual design
-surface. The VS Code preview gives immediate feedback while the Markdown remains
-the canonical source.
+```diff
+-- label: Continue
++- label: Next
+```
 
-## Screen-first Authoring
+The preview shows **Next**. The source still points to `action: A-Continue`, which stays on the same screen. A reviewer can now ask whether the button should take the user somewhere else.
 
-MarkVSpec is screen-first. One `.vspec.md` file usually describes one screen,
-and the primary authoring model stays screen-oriented so product, design, and
-engineering reviewers can discuss behavior in one place.
+When asking an AI assistant to make the edit, name the ID and property. Check the diff for unintended changes and the preview for the visible result.
 
-Screen-first does not mean shared parts cannot be reused. Keep the screen as the
-main specification, then add a `type: template` document when screens share a
-shell, or a `type: partial` document when a server response replaces part of the
-screen. At the specification stage, first collect the visible screen, states,
-main actions, and server interaction in the screen file, then split only the
-reuse or partial-update surface that needs its own document.
+<div id="screen-first-authoring"></div>
 
-## What MarkVSpec Is Not
+## Why one file per screen?
 
-MarkVSpec is not:
-
-- a pixel-perfect design tool
-- a replacement for CSS, HTML, or framework components
-- a place to define API schemas or database schemas
-- a wrapper for copying implementation attributes into a document
-
-MarkVSpec covers information that belongs in a screen specification: what is on
-the screen, which states exist, and what happens when the user acts.
+Keeping fields, states, actions and outcomes in one `.vspec.md` gives designers, developers and product owners a shared place to review a flow. A shared frame can live in a `type: template` file. A region that updates independently can use a `type: partial` file.
 
 ## Semantic UI Specs
 
@@ -58,19 +37,13 @@ MarkVSpec describes intent instead of raw CSS or framework attributes.
 This keeps the document useful across implementation stacks while still being
 structured enough for validation and rendering.
 
-## AI-friendly And Git-friendly
+<div id="what-markvspec-is-not"></div>
 
-MarkVSpec source is plain text. That makes it practical for both AI assistance
-and Git review:
+## When to use it
 
-- Reviewers can read line-level diffs in pull requests.
-- AI tools can use Markdown headings and IDs to edit a bounded section.
-- The source stays canonical instead of a generated preview or export.
-- A local folder and VS Code are enough for authoring and preview.
+MarkVSpec suits teams that review screen states and failure paths in Git before implementation. Work locally in VS Code, explain decisions in prose and use headings and bullets for conditions the preview needs to interpret.
 
-AI-friendly does not mean prose-only. If everything is vague prose, preview and
-validation become weak. Keep both human-readable explanation and tool-readable
-structured body.
+Use a design tool for precise styling. Keep CSS, framework attributes, API and database schemas, and the code that performs network requests in their respective designs and implementations.
 
 ## Read Next
 

@@ -1,29 +1,8 @@
 # Examples
 
-Use examples as screen patterns you can copy into your own `.vspec.md` file.
-Open a showcase to compare the source with the design document generated in your browser. If rendering fails, use the diagnostics and source links.
+Choose a screen in the [example catalog](../../../examples/) to see the source beside the generated specification. Find an element ID in the source, then check **State Views** to see when it appears. If rendering fails, follow the diagnostics and source links.
 
-## Edit in the browser
-
-[Open Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html).
-Change the `Hello MarkVSpec` label to see the initial wireframe update.
-Select a diagnostic location to jump to the affected line. The column marks
-its first non-space character. Reset restores the original example.
-
-Use Copy or Download to keep your changes. Edits live only on this page and
-disappear on reload. Sharing the URL shares the original example.
-If loading fails, use Retry.
-
-Editing requires JavaScript. Source and showcase links remain available
-without it. Use the editor for single-screen drafts and the
-[VS Code extension](../start/index.md) for templates, partials, projects and HTML/PDF export.
-
-- [Example catalog](../../../examples/)
-- [Hello Screen showcase](../../../examples/showcase/hello-screen.html)
-- [Login showcase](../../../examples/showcase/login-basic.html)
-- [Form Submit Flow showcase](../../../examples/showcase/form-submit-flow.html)
-- [Profile Home showcase](../../../examples/showcase/profile-page-with-template.html)
-- [Project documents example](../../../examples/project/account-project.html)
+[Edit in the browser](#edit-in-the-browser) to try a wording change or [copy the files](#how-to-copy-an-example) for a multi-file project.
 
 ## Choose By Task
 
@@ -43,14 +22,26 @@ without it. Use the editor for single-screen drafts and the
 
 Follow [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) to see when each screen saves and consumes data. [Catalog](../../../examples/showcase/catalog.html) separates the first response from a later request. See the [migration guide](../guide/migration.md) for existing documents.
 
-## Recommended Order
+## Edit in the browser
 
-1. `Hello Screen`: learn the smallest file shape.
-2. `Login`: copy a real form flow with validation and response cases.
-3. `Async Fetching`: model loading, empty, and error states.
-4. `Search List`: combine filters, results, paging, and replacement.
-5. `Profile Home`: see template composition and partial refresh.
-6. `Project Documents`: open a project index and export a document list.
+[Open Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html).
+Change the `Hello MarkVSpec` label to see the initial wireframe update.
+Select a diagnostic location to jump to the affected line. The column marks
+its first non-space character. Reset restores the original example.
+
+Use Copy or Download to keep your changes. Edits live only on this page and
+disappear on reload. Sharing the URL shares the original example.
+If loading fails, use Retry.
+
+Editing requires JavaScript. Source and showcase links remain available
+without it. Use the editor for single-screen drafts and the
+[VS Code extension](../start/index.md) for templates, partials, projects and HTML/PDF export.
+
+<div id="recommended-order"></div>
+
+## Compare related examples
+
+Compare a missing address with a duplicate address in [Form Submit Flow](../../../examples/showcase/form-submit-flow.html). For filters, pagination and result updates in one screen, open [Search List](../../../examples/showcase/search-list.html).
 
 ## How To Copy An Example
 

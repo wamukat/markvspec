@@ -1,28 +1,8 @@
 # サンプル
 
-サンプル一覧から、原稿とブラウザで生成した設計書を並べて確認できます。生成に失敗した場合は、診断と原稿へのリンクを表示します。
+[作例一覧](../../../examples/)で画面を選ぶと、原稿と設計書が並びます。まず原稿の要素 ID を探し、設計書の **State Views** で同じ要素がどの状態に現れるかを見比べてください。表示に失敗したときは診断と原稿へのリンクを確認します。
 
-## ブラウザで編集する
-
-[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html) と、
-公開サンプルが読み込まれます。`Hello MarkVSpec` のラベルを編集して、初期状態の
-ワイヤーフレームを確認してください。診断の位置を選ぶと該当行を選択します。
-列はその行の最初の空白以外の文字を指します。Reset は元のサンプルに戻します。
-
-Copy でコピーするか Download でファイルを保存してください。編集はこのページ内だけで、
-再読み込みすると失われます。URL を共有しても相手に届くのは元のサンプルです。
-読み込みに失敗した場合は Retry で再試行できます。
-
-編集には JavaScript が必要です。無効な場合も元のファイルやサンプルへのリンクを利用できます。
-単一画面の試作に使い、テンプレート、部分画面、プロジェクトの編集や HTML/PDF 出力には
-[VS Code 拡張](../start/index.md) を使います。
-
-- [サンプルカタログ](../../../examples/)
-- [Hello Screen サンプル](../../../examples/showcase/hello-screen.html)
-- [Login サンプル](../../../examples/showcase/login-basic.html)
-- [Form Submit Flow サンプル](../../../examples/showcase/form-submit-flow.html)
-- [Profile Home サンプル](../../../examples/showcase/profile-page-with-template.html)
-- [プロジェクト文書サンプル](../../../examples/project/account-project.html)
+文言を変えて試すなら[ブラウザで編集](#ブラウザで編集する)、複数ファイルを使うなら[自分の画面に使う](#自分の画面に使う)へ進みます。
 
 ## 目的で選ぶ
 
@@ -42,14 +22,26 @@ Copy でコピーするか Download でファイルを保存してください�
 
 [入力](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) の順に、値を保存し、次の画面で使い終えるまでを確認できます。[一覧](../../../examples/showcase/catalog.html) では初回応答と追加取得を区別します。既存の設計書には[移行ガイド](../guide/migration.md)を使ってください。
 
-## おすすめ順
+## ブラウザで編集する
 
-1. `Hello Screen`: 最小ファイルの形をつかむ。
-2. `Login`: バリデーションと応答ごとの分岐を含むフォームの流れを写す。
-3. `Async Fetching`: 読み込み、空、エラーの状態を書く。
-4. `Search List`: フィルター、結果、ページング、差し替えを組み合わせる。
-5. `Profile Home`: テンプレート構成と partial 更新を見る。
-6. `Project Documents`: project index を開き、document list を出力する。
+[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html) と、
+公開サンプルが読み込まれます。`Hello MarkVSpec` のラベルを編集して、初期状態の
+ワイヤーフレームを確認してください。診断の位置を選ぶと該当行を選択します。
+列はその行の最初の空白以外の文字を指します。Reset は元のサンプルに戻します。
+
+Copy でコピーするか Download でファイルを保存してください。編集はこのページ内だけで、
+再読み込みすると失われます。URL を共有しても相手に届くのは元のサンプルです。
+読み込みに失敗した場合は Retry で再試行できます。
+
+編集には JavaScript が必要です。無効な場合も元のファイルやサンプルへのリンクを利用できます。
+単一画面の試作に使い、テンプレート、部分画面、プロジェクトの編集や HTML/PDF 出力には
+[VS Code 拡張](../start/index.md) を使います。
+
+<div id="おすすめ順"></div>
+
+## 作例を組み合わせて読む
+
+[フォーム送信](../../../examples/showcase/form-submit-flow.html)では、入力漏れとメールの重複を比較できます。[検索一覧](../../../examples/showcase/search-list.html)では、検索条件、ページ送り、結果の差し替えを一緒に確認できます。
 
 ## 自分の画面に使う
 

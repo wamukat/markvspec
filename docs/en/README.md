@@ -1,19 +1,12 @@
 # MarkVSpec English Documentation
 
-This page is the entry point for the English documentation.
-
-If you are trying MarkVSpec for the first time, start with [Start](start/).
-If you need exact syntax, use [Reference](reference/).
-
-For changes to existing specifications, see the [migration guide](guide/migration/).
-
 ## Documentation
 
-- Try it first: [Start](start/)
-- Learn the basics in order: [Guide](guide/)
-- Browse by example: [Examples](examples/)
-- Find a task-oriented pattern: [Recipes](recipes/)
-- Look up exact syntax: [Reference](reference/)
-- Read positioning and concepts: [Concepts](concepts/)
+- **Try it out.** [Build a registration screen in your browser](guide/#workshop) or [create a file in VS Code](start/).
+- **Adapt an existing screen.** Compare source and output in [Examples](examples/). Follow a [recipe](recipes/) for a login form or a partial update.
+- **Write a specification.** Learn how the pieces fit together in the [Guide](guide/). Look up a property or constraint in the [Reference](reference/).
+- **Update an existing file.** Find your version or warning in the [migration guide](guide/migration/).
 
-For Japanese documentation, see [Japanese Documentation](../ja/).
+Considering MarkVSpec for your team? [Concepts](concepts/) explains which decisions belong in a screen specification and which belong in the implementation.
+
+[日本語ドキュメント](../ja/)
