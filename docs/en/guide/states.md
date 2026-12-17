@@ -8,6 +8,8 @@ Use a **state** to describe what people see and what they can do at a particular
 
 <div id="minimal-example"></div>
 
+<div id="compare-the-sign-in-button"></div>
+
 ## Compare the form before and after submission
 
 Open **State Views** in [Login](../../../examples/showcase/login-basic.html) and use the same viewport for both states.
