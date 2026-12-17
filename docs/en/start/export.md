@@ -50,22 +50,6 @@ reads files on disk. Use the same locale, dictionary, accessible resources,
 browser version and fonts. For a custom dictionary, set a relative `messages`
 path beside the source and pass that file to the CLI with `--messages`.
 
-The state definitions, comparison, diagram, transition matrix and individual
-transitions precede the state views. Check each scenario's wireframe alongside
-its display updates. The Properties table maps markers to IDs and lists
-additional attributes. Project PDFs include the overview, notes, lists and
-transitions, followed by screen documents in declaration order and diagnostics.
-A missing diagram leaves the transition tables available. Local images should
-be kept beside the source. Unavailable images fall back to their text and path.
-
-In PDFs, relative Markdown links appear as the label and the original path.
-They are plain text because PDF viewers could otherwise open a file relative to
-a temporary or output directory. Internal links and HTTPS URLs remain clickable.
-For wireframe links, the specification table retains relative paths and screen IDs without opening them as files.
-The Message column shows the effective business rule messages. If both
-`messages` and `message` are present, the original singular entry also appears
-in the rule text.
-
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
 ```
@@ -76,6 +60,8 @@ Use PDF export when you need a fixed artifact for issues, specification reviews,
 or non-engineering stakeholders. The exported file is not the source of truth.
 Keep `.vspec.md` as the canonical source and treat HTML / PDF as shareable
 artifacts.
+
+Follow the [document order](../reference/output.md#contents) to find the [state views](../reference/output.md#views) and compare the same state and scenario as in preview. Project PDFs collect [diagnostics](../reference/output.md#diagnostics) after the screens. Follow the [PDF recipe](../recipes/pdf-export.md) before distributing the file.
 
 ## Before Exporting
 

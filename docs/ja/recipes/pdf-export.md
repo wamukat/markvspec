@@ -48,6 +48,10 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 
 MarkVSpec リポジトリを checkout している場合は `examples/` 配下のパスも渡せます。通常の利用では、自分の作業ディレクトリにある `.vspec.md` を指定してください。
 
+## 配布前に原稿と環境をそろえる
+
+VS Code は未保存の編集内容も使います。CLI と比べる前に原稿・参照先・辞書を保存します。同じ言語、読込可能な範囲、ブラウザーの版、フォントで再出力し、[リンク・画像・改ページ](../reference/output.md#print)を確認します。相対リンクは印字されたパスを照合し、画像が代替テキストとパスになったら原稿から画像を読めるか確認します。図が出なければ[遷移表](../reference/output.md#transitions)で起点と行き先を追います。
+
 ## 確認方法
 
 - HTML 出力が対象画面の `.html` を作る。

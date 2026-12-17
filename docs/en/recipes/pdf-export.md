@@ -48,6 +48,10 @@ message files, output names, and PDF browser details.
 
 If you are working inside a checkout of the MarkVSpec repository, you can also pass paths under `examples/`. For normal product work, pass the `.vspec.md` file in your own workspace.
 
+## Match the source and environment before distribution
+
+VS Code uses unsaved edits. Save the source, references and dictionary before comparing with CLI output. Export again with the same locale, accessible resources, browser version and fonts. Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions).
+
 ## Verify
 
 - HTML export creates the target screen `.html`.

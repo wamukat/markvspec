@@ -1,0 +1,73 @@
+# Preview, HTML and PDF output
+
+<!-- markvspec-coverage:reference.page.output -->
+
+To find the state after a login request, read the transition table. To see where a validation error appears, open a state view. The [Login example](../../../examples/showcase/login-basic.html) shows how to match the same items across preview, static HTML from the CLI and PDF.
+
+<div id="contents"></div>
+
+## Document order
+
+1. The screen overview and basic information come first, followed by revision history and the table of contents. The history table lists each version in `## History`. It is omitted if there are no entries. See [History](history.md) for the date selection rules for basic information and document lists.
+2. State definitions and comparisons precede the [diagram and transition tables](#transitions). Look for data definitions and display samples before the [state views](#views) when supplied.
+3. Action details, [form groups](#inputs), [validations, business rules and error codes](#rules) follow the state views. The tables reflect the corresponding declarations. For example, without validations or section prose, CLI static HTML omits the validation section and PDF shows “None.” under Validations. Custom notes appear when supplied.
+
+A [project](../guide/project-documents.md) PDF starts with the overview, notes, lists and screen transitions. Each screen starts on a new page in declaration order. Diagnostics come last. CLI HTML also includes the loaded screens. VS Code Static HTML for a project shows the overview, notes, lists, transition diagram and table.
+
+<div id="diagnostics"></div>
+
+## Reading diagnostics
+
+CLI HTML ends with a diagnostics table only when there are findings. Read the **severity, location and message** in each row. A line number alone points into the input. For `partials/banner.vspec.md:12`, resolve the path relative to the input directory and open line 12 of the referenced file. If the line number is absent, use the path or message to locate the issue.
+
+| Severity | Exit status for [CLI validation](cli.md#validate) and export |
+| --- | --- |
+| `error` | 1 even if the file was generated |
+| `warning` | Warnings alone normally return 0. With `--fail-on-warnings`, `validate` and `export project-summary` return 1 for warnings |
+| `info` | Information alone returns 0 even with that flag |
+
+<div id="transitions"></div>
+
+## State comparison, diagram and transitions
+
+Compare `idle` and `authenticating` in the same viewport to see the form become disabled and the progress indicator appear. Trace what caused the change as follows.
+
+- Find the arrow from `idle` to `authenticating` in the diagram.
+- In the preview and PDF matrix, the row is the source and the column is the destination. The cell identifies action `A1` and case `sent`.
+- In PDF and CLI static HTML, match the same source, destination, case and action in one transition detail row. Use this table even if the diagram fails to render.
+
+The [action example](../guide/actions.md) separates dispatch from response handling. The `sent` case records dispatch. For navigation to another screen on successful authentication, read the response action details.
+
+<div id="views"></div>
+
+## State views and scenarios
+
+Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. Check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
+
+For unexpected results, check the visibility and disabled conditions on the [element](elements.md#display-references) and its parent layouts, then the values in [View Context Samples](sections.md#view-context-samples) and [Preview Scenarios](sections.md#preview-scenarios). When conditions remain unevaluated, the wireframe alone cannot establish runtime visibility or availability.
+
+<div id="inputs"></div>
+
+## Form groups and input specifications
+
+In [Form Groups](sections.md#form-groups), `F1` (`F-LoginForm`) lists email, password and the remember-device checkbox, plus submit action `A1`. In the state view’s input table, find marker `5` for `E-PasswordInput`. Check its type, required flag, value, source, spec (`type: password`) and condition. The PDF Properties table maps markers to IDs and lists attributes without dedicated columns.
+
+[Validation](validations.md) `V1` targets the whole group but checks only inputs `3` and `5`. The required flag alone cannot tell you which fields are checked together.
+
+<div id="rules"></div>
+
+## Validations, business rules and error codes
+
+- For declared [validations](validations.md), compare the target, inputs, check, condition and message. In CLI static HTML, also inspect the Properties column.
+- Follow the rule ID to the decision in [Business Rules](rules.md). If a rule declares both `messages` and `message`, preview and PDF show the effective `messages` value in the Message column and the original singular `message` entry in the rule text.
+- For declared [Error Codes](sections.md#error-codes), check the matching code’s business rule, display target, message and display method. The [diagnostics table](#diagnostics) covers issues with the source itself.
+
+<div id="print"></div>
+
+## PDF links, images and page breaks
+
+- Relative Markdown links print as labels and original paths. They are plain text to avoid opening files relative to a temporary or output directory. Internal links and HTTPS URLs remain clickable. Wireframe links also leave relative paths and screen IDs in the specification table without opening them as files.
+- Keep images beside the source file. Unavailable images appear as alternative text and a path.
+- The print layout uses A4 landscape, with page breaks before history and after the table of contents. It tries to keep table rows and wireframes together, but content taller than a page can split. Check the right edge of tables and both sides of page breaks before distribution.
+
+[Get started with export](../start/export.md) · [Compare HTML and PDF from the same source](../recipes/pdf-export.md)
