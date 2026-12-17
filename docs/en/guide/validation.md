@@ -4,20 +4,6 @@ Validation explains what input is accepted and how errors appear.
 
 Start by separating where the decision is made and what it checks.
 
-## Keep visibility and required checks in sync in 0.8.0
-
-In [Decisions](../../../examples/showcase/decisions.html), `R-Field` defines `field` under `#### Results` with `from: ${model.profile.code}` and a `map`. Compare `visible when: ${rule.field} != hidden` on `E-Name` with `when: confirm AND ${rule.field} = required` on `V-Name`.
-
-| code | field | Name input | Required check in confirm |
-| --- | --- | --- | --- |
-| `"0"` | required | Visible | Run |
-| `"1"` | optional | Visible | Skip |
-| `"2"` or `"3"` | hidden | Hidden | Skip |
-
-Here `optional` is an enum member defined by this screen. If the code is missing, check the unevaluated reason in Preview before deciding whether to hide the field.
-
-In `R-Restore`, `#### Inputs` defines `hasErrors: ${model.profile.errors}`. Read it as `${input.hasErrors}` in the same rule’s Results. Keep the rationale in prose and express the test as a structured condition. See [rules](../reference/rules.md) and [validation guards](../reference/validations.md).
-
 ## Six Buckets
 
 | Kind | Examples | Write it in |
@@ -160,6 +146,22 @@ Validation is incomplete if the user-visible display is missing.
 - Error state: `state: input-error` or `state: submit-error`
 
 For a separate message, define a `Text`, `Paragraph` or `Banner` element with `tone: danger` in `## Elements`.
+
+<div id="keep-visibility-and-required-checks-in-sync-in-080"></div>
+
+## Share a decision between visibility and validation
+
+In [Decisions](../../../examples/showcase/decisions.html), `R-Field` defines `field` under `#### Results` with `from: ${model.profile.code}` and a `map`. Compare `visible when: ${rule.field} != hidden` on `E-Name` with `when: confirm AND ${rule.field} = required` on `V-Name`.
+
+| code | field | Name input | Required check in confirm |
+| --- | --- | --- | --- |
+| `"0"` | required | Visible | Run |
+| `"1"` | optional | Visible | Skip |
+| `"2"` or `"3"` | hidden | Hidden | Skip |
+
+Here `optional` is an enum member defined by this screen. If the code is missing, check the unevaluated reason in Preview before deciding whether to hide the field.
+
+In `R-Restore`, `#### Inputs` defines `hasErrors: ${model.profile.errors}`. Read it as `${input.hasErrors}` in the same rule’s Results. Keep the rationale in prose and express the test as a structured condition. See [rules](../reference/rules.md) and [validation guards](../reference/validations.md).
 
 ## When Unsure
 

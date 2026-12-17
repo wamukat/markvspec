@@ -2,23 +2,6 @@
 
 Actions describe what happens when users interact with a screen or when the screen loads. Splitting callers, processes, and result cases makes UI and API behavior easier to review.
 
-For older `- From` and `- Process P1` bullets, compare the diagnostics in the [migration example](./migration.md).
-
-## Separate incoming and outgoing values in 0.8.0
-
-Open [Catalog](../../../examples/showcase/catalog.html) and count the requests as you follow the flow.
-
-1. Read the incoming values in `GET route` under `## Entry Points`. Use `on missing` for an absent key and `on blank` for empty or whitespace-only input. In [Listing](../../../examples/showcase/listing.html), an absent page defaults to 1. A supplied 0 passes the input check and becomes 1 through `replace`.
-2. Under `## Events`, `page.load: A-Prepare` starts an access check in `server`. The main GET has already arrived. Sending it again as a `request` would duplicate it.
-3. Put `after initial display: A-Content` only on the allowed branch. Expect one extra fetch after the initial response if allowed and none if denied. Partial updates do not repeat initialization.
-4. For an outgoing request in [Preferences](../../../examples/showcase/preferences.html), nest `send when: E-InterestCheckbox.checked` under `interestList[].interestFlg: "1"`. An unchecked row still sends its ID and name and omits just the flag key.
-
-## Pass values between screens
-
-In [Enroll](../../../examples/showcase/enroll.html), `next` runs `save: draft = ${model.draft}`. In [Review](../../../examples/showcase/review.html), `read` uses `restore: SCR-ENROLL.A-Go.P1.next.draft = ${model.draft}` to read the draft and keep it available. On success, save the completion data and `discard` the draft. Once `first` in [Receipt](../../../examples/showcase/receipt.html) runs `consume`, the same data cannot be consumed again.
-
-Validate the related documents together. Verify storage and expiry in the application. See [requests and transfers](../reference/actions.md).
-
 ## Concept
 
 An action describes one flow: where it is called from, what work runs, and how the screen changes as a result. Connect button and link clicks with `action: A-*` on the element. Put lifecycle events such as page load under `## Events`.
@@ -154,6 +137,23 @@ In Action Details, find `409 duplicate email` under
 The `cases` entry `A-HandleSubmitResponse.P1.business-rule-violation` selects an
 outcome. A case reference cannot insert the value of `navigate` into other prose.
 
+<div id="separate-incoming-and-outgoing-values-in-080"></div>
+
+## Separate incoming and outgoing values
+
+Open [Catalog](../../../examples/showcase/catalog.html) and count the requests as you follow the flow.
+
+1. Read the incoming values in `GET route` under `## Entry Points`. Use `on missing` for an absent key and `on blank` for empty or whitespace-only input. In [Listing](../../../examples/showcase/listing.html), an absent page defaults to 1. A supplied 0 passes the input check and becomes 1 through `replace`.
+2. Under `## Events`, `page.load: A-Prepare` starts an access check in `server`. The main GET has already arrived. Sending it again as a `request` would duplicate it.
+3. Put `after initial display: A-Content` only on the allowed branch. Expect one extra fetch after the initial response if allowed and none if denied. Partial updates do not repeat initialization.
+4. For an outgoing request in [Preferences](../../../examples/showcase/preferences.html), nest `send when: E-InterestCheckbox.checked` under `interestList[].interestFlg: "1"`. An unchecked row still sends its ID and name and omits just the flag key.
+
+## Pass values between screens
+
+In [Enroll](../../../examples/showcase/enroll.html), `next` runs `save: draft = ${model.draft}`. In [Review](../../../examples/showcase/review.html), `read` uses `restore: SCR-ENROLL.A-Go.P1.next.draft = ${model.draft}` to read the draft and keep it available. On success, save the completion data and `discard` the draft. Once `first` in [Receipt](../../../examples/showcase/receipt.html) runs `consume`, the same data cannot be consumed again.
+
+Validate the related documents together. Verify storage and expiry in the application. See [requests and transfers](../reference/actions.md).
+
 ## Next Reading
 
 - [States](./states.md)
@@ -161,3 +161,5 @@ outcome. A case reference cannot insert the value of `navigate` into other prose
 - [Partial Updates](./partial-updates.md)
 - [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
 - [Reference](../reference/index.md)
+
+For older `- From` and `- Process P1` bullets, compare the diagnostics in the [migration example](./migration.md).

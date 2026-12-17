@@ -4,23 +4,6 @@ Action は「操作したら何が起きるか」を書く場所です。
 
 ボタンやリンクには `action: A-*` を付けます。`## Actions` には、そのアクションが状態を変えるのか、リクエストを送るのか、別画面へ移るのかを書きます。
 
-旧記法の `- From` や `- Process P1` を見つけたら、[移行例](./migration.md)で修正前後の診断を比較できます。
-
-## 0.8.0 で受信と送信を分ける
-
-[Catalog](../../../examples/showcase/catalog.html) を開き、次の順に通信回数を数えてみてください。
-
-1. `## Entry Points` の `GET route` でアクセス時の値を受け取ります。`on missing` はキーがない場合、`on blank` は空文字や空白だけの場合です。[Listing](../../../examples/showcase/listing.html) ではページ番号は未指定なら 1、入力された 0 は検査後に `replace` で 1 にします。
-2. `## Events` の `page.load: A-Prepare` から `server` でアクセス権を確認します。すでに受けた主 GET を `request` で再送しません。
-3. 許可した分岐だけに `after initial display: A-Content` を置きます。初回応答後の追加取得は許可時に1回、拒否時は0回です。部分更新で初回処理を繰り返しません。
-4. [Preferences](../../../examples/showcase/preferences.html) の送信側では、`interestList[].interestFlg: "1"` の直下に `send when: E-InterestCheckbox.checked` を置きます。未選択の行でも ID と名前は送り、フラグのキーだけを省きます。
-
-## 画面をまたいで値を渡す
-
-[Enroll](../../../examples/showcase/enroll.html) の `next` で `save: draft = ${model.draft}` を実行します。[Review](../../../examples/showcase/review.html) の `read` は `restore: SCR-ENROLL.A-Go.P1.next.draft = ${model.draft}` で元の値を残して読みます。成功時には完了情報を保存し、`discard` で下書きを破棄します。[Receipt](../../../examples/showcase/receipt.html) の `first` で `consume` すると、同じ情報はもう消費できません。
-
-関連文書をまとめて検証し、保存先や有効期限は実装側とも照合してください。[受信・送信・受け渡しの仕様](../reference/actions.md)
-
 ## まずこれだけ
 
 以下は要素と `## Actions` の抜粋です。完全な画面ファイルでは、`## States`、
@@ -138,9 +121,28 @@ Error Codes で同じルールと対象を持つ ER1 の文言を読みます。
 `cases` で参照する `A-HandleSubmitResponse.P1.business-rule-violation` は結果の指定です。
 その指定から `navigate` の値を別の説明文に展開する記法はありません。
 
+<div id="080-で受信と送信を分ける"></div>
+
+## 受信と送信を分ける
+
+[Catalog](../../../examples/showcase/catalog.html) を開き、次の順に通信回数を数えてみてください。
+
+1. `## Entry Points` の `GET route` でアクセス時の値を受け取ります。`on missing` はキーがない場合、`on blank` は空文字や空白だけの場合です。[Listing](../../../examples/showcase/listing.html) ではページ番号は未指定なら 1、入力された 0 は検査後に `replace` で 1 にします。
+2. `## Events` の `page.load: A-Prepare` から `server` でアクセス権を確認します。すでに受けた主 GET を `request` で再送しません。
+3. 許可した分岐だけに `after initial display: A-Content` を置きます。初回応答後の追加取得は許可時に1回、拒否時は0回です。部分更新で初回処理を繰り返しません。
+4. [Preferences](../../../examples/showcase/preferences.html) の送信側では、`interestList[].interestFlg: "1"` の直下に `send when: E-InterestCheckbox.checked` を置きます。未選択の行でも ID と名前は送り、フラグのキーだけを省きます。
+
+## 画面をまたいで値を渡す
+
+[Enroll](../../../examples/showcase/enroll.html) の `next` で `save: draft = ${model.draft}` を実行します。[Review](../../../examples/showcase/review.html) の `read` は `restore: SCR-ENROLL.A-Go.P1.next.draft = ${model.draft}` で元の値を残して読みます。成功時には完了情報を保存し、`discard` で下書きを破棄します。[Receipt](../../../examples/showcase/receipt.html) の `first` で `consume` すると、同じ情報はもう消費できません。
+
+関連文書をまとめて検証し、保存先や有効期限は実装側とも照合してください。[受信・送信・受け渡しの仕様](../reference/actions.md)
+
 ## 見る例
 
 - [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
 - [Display Updates](../../../examples/showcase/display-effects.html)
 - [シナリオ](./scenarios.md)
 - [アクションリファレンス](../reference/actions.md)
+
+旧記法の `- From` や `- Process P1` を見つけたら、[移行例](./migration.md)で修正前後の診断を比較できます。

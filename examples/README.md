@@ -7,14 +7,6 @@ Examples are organized by the screen pattern you want to copy. Start with
 
 - `01-basics/hello-screen.vspec.md`: the smallest screen that still previews in VS Code.
 
-## Screen Data And Decisions In 0.8.0
-
-- [Decisions](08-contracts/decisions.vspec.md) connects entry parameters to named business decisions.
-- Follow [enrollment](08-contracts/enroll.vspec.md), [review](08-contracts/review.vspec.md) and [receipt](08-contracts/receipt.vspec.md) to trace values between screens.
-- [Listing](08-contracts/listing.vspec.md) shows incoming parameter validation. [Catalog](08-contracts/catalog.vspec.md) separates the initial response from subsequent requests.
-- Evaluate [Receipt](08-contracts/receipt.vspec.md) with [the email snapshot](08-contracts/receipt-email.json) using the [CLI walkthrough](../docs/en/reference/cli.md).
-- [Preferences](08-contracts/preferences.vspec.md) sends selected values conditionally.
-
 ## Form And Validation
 
 - `03-actions/form-submit-flow.vspec.md`: submit, request, response cases, and field feedback.
@@ -28,6 +20,16 @@ Examples are organized by the screen pattern you want to copy. Start with
 - `03-actions/parallel-initial-load.vspec.md`: parallel initial requests and final state selection.
 - `04-real-world-screens/search-list.vspec.md`: filters, results, paging, empty state, error state, and replacement.
 - `02-states/scenario-samples.vspec.md`: Scenario Preview Data variations for the same state.
+
+<div id="screen-data-and-decisions-in-080"></div>
+
+## Trace Screen Data And Decisions
+
+- [Decisions](08-contracts/decisions.vspec.md) connects entry parameters to named business decisions.
+- Follow [enrollment](08-contracts/enroll.vspec.md), [review](08-contracts/review.vspec.md) and [receipt](08-contracts/receipt.vspec.md) to trace values between screens.
+- [Listing](08-contracts/listing.vspec.md) shows incoming parameter validation. [Catalog](08-contracts/catalog.vspec.md) separates the initial response from subsequent requests.
+- Evaluate [Receipt](08-contracts/receipt.vspec.md) with [the email snapshot](08-contracts/receipt-email.json) using the [CLI walkthrough](../docs/en/reference/cli.md).
+- [Preferences](08-contracts/preferences.vspec.md) sends selected values conditionally.
 
 ## Partial Updates
 

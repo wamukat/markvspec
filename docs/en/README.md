@@ -5,7 +5,7 @@ This page is the entry point for the English documentation.
 If you are trying MarkVSpec for the first time, start with [Start](start/).
 If you need exact syntax, use [Reference](reference/).
 
-**Updating to 0.9.0**　See the [migration guide](guide/migration/) for nested request validation and PDF changes.
+For changes to existing specifications, see the [migration guide](guide/migration/).
 
 ## Documentation
 

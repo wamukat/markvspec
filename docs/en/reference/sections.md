@@ -4,18 +4,6 @@
 
 Sections are top-level headings in the `.vspec.md` body. MarkVSpec uses the section name to decide how to read the objects that follow.
 
-## Reference scope in 0.8.0
-
-| Reference | Declaration | Scope |
-| --- | --- | --- |
-| `${entry.restoreInput}` | Entry Points params | Entry and initialization. Use a target to retain a value after the initial response |
-| `${model.profile.name}` | Screen Data or Action Data | Declared scope, with origin recorded in source |
-| `${view.selectedTab}` | View Context | Display selection |
-| `${input.hasErrors}` | Business Rule Inputs | Results of the same rule |
-| `${rule.field}` | Business Rule Results | Unique name within the document. Check for collisions after composition |
-
-External template expressions in `src` have separate semantics. See [Decisions](../../../examples/showcase/decisions.html) and [rule evaluation](./rules.md).
-
 ## Syntax You Can Write
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -247,6 +235,20 @@ under `## History`.
 
 Use it for specification files that need review history. See
 [History And Errors](../../../examples/showcase/history-and-errors.html).
+
+<div id="reference-scope-in-080"></div>
+
+## Reference declarations and scope
+
+| Reference | Declaration | Scope |
+| --- | --- | --- |
+| `${entry.restoreInput}` | Entry Points params | Entry and initialization. Use a target to retain a value after the initial response |
+| `${model.profile.name}` | Screen Data or Action Data | Declared scope, with origin recorded in source |
+| `${view.selectedTab}` | View Context | Display selection |
+| `${input.hasErrors}` | Business Rule Inputs | Results of the same rule |
+| `${rule.field}` | Business Rule Results | Unique name within the document. Check for collisions after composition |
+
+External template expressions in `src` have separate semantics. See [Decisions](../../../examples/showcase/decisions.html) and [rule evaluation](./rules.md).
 
 ## Small Example
 

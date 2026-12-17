@@ -1,14 +1,7 @@
 # Examples
 
 Use examples as screen patterns you can copy into your own `.vspec.md` file.
-The example catalog links to showcase pages where the published source and the
-dynamic browser-generated design document preview are shown together. Runtime
-failures show diagnostics plus source/raw links instead of falling back to a
-pre-generated example HTML artifact.
-
-## Screen data and decisions in 0.8.0
-
-Follow [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) to see when each screen saves and consumes data. [Catalog](../../../examples/showcase/catalog.html) separates the first response from a later request. See the [migration guide](../guide/migration.md) for existing documents.
+Open a showcase to compare the source with the design document generated in your browser. If rendering fails, use the diagnostics and source links.
 
 ## Edit in the browser
 
@@ -43,6 +36,12 @@ without it. Use the editor for single-screen drafts and the
 | Navigation and overlays | [Action Menu](../../../examples/showcase/action-menu.html) | You need tabs, menus, dialogs, popovers, or toasts. |
 | Reuse and templates | [Account Shell](../../../examples/showcase/template-shell.html) | Multiple screens share a shell or slot. |
 | Project preview / document list | [Project Documents](../../../examples/project/account-project.html) | You need a `.vspec.project.md` source for project preview or `export document-list`. |
+
+<div id="screen-data-and-decisions-in-080"></div>
+
+### Trace data across screens
+
+Follow [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) to see when each screen saves and consumes data. [Catalog](../../../examples/showcase/catalog.html) separates the first response from a later request. See the [migration guide](../guide/migration.md) for existing documents.
 
 ## Recommended Order
 

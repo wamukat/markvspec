@@ -4,12 +4,6 @@
 
 Validations cover validation contracts and error display. Put input metadata in `## Elements`, validation rules and messages in `## Field Validations`, and screen or business decisions in [Business Rules](rules.md).
 
-## Validation guards in 0.8.0
-
-In `## Validations` in [Decisions](../../../examples/showcase/decisions.html), `target: E-Name` identifies the field and `when: confirm AND ${rule.field} = required` selects when to check it. Use `check` for the test and `message` for the failure text. Specify visibility independently with `visible when`.
-
-In [Listing](../../../examples/showcase/listing.html), `validation: V-Page` connects the incoming parameter to a check targeting `${entry.page}`. Use `send when` for [outgoing key selection](./actions.md).
-
 ## Boundary
 
 | If the check is about... | Put it in |
@@ -124,6 +118,14 @@ Write error messages as `message` rows under each `## Field Validations` constra
 ```
 
 ![Single Field Validation preview](../../assets/vscode-previews/single-field-validation-vscode-preview.png)
+
+<div id="validation-guards-in-080"></div>
+
+## Validation targets and conditions
+
+In `## Validations` in [Decisions](../../../examples/showcase/decisions.html), `target: E-Name` identifies the field and `when: confirm AND ${rule.field} = required` selects when to check it. Use `check` for the test and `message` for the failure text. Specify visibility independently with `visible when`.
+
+In [Listing](../../../examples/showcase/listing.html), `validation: V-Page` connects the incoming parameter to a check targeting `${entry.page}`. Use `send when` for [outgoing key selection](./actions.md).
 
 ## Notes
 

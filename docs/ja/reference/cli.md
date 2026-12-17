@@ -13,17 +13,6 @@ CLI は、VS Code 拡張の外でソースファイルを検証したり、レ�
 
 自分の `.vspec.md` や `.vspec.project.md` に対して CLI を使うだけなら、このリポジトリを clone する必要はありません。
 
-## 0.9.0 で完了案内を評価する
-
-Node.js 22 以上を用意し、[作例フォルダー](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) をリポジトリ外の空の作業ディレクトリに `08-contracts` という名前でコピーします。開発用の CLI が選ばれないよう、コピー先の親ディレクトリで実行します。
-
-```sh
-npx @markvspec/cli@0.9.0 validate "08-contracts/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@0.9.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/receipt-email.json
-```
-
-[Receipt](../../../examples/showcase/receipt.html) の `first` に番号が `null` の完了情報を渡します。`results.notice.value` は `email`、`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。JSON をコピーして `number` キーを削除すると、必須の値が未供給になり `invalid` になります。
-
 ## 書ける構文
 
 <!-- markvspec-coverage:external-input.cli-commands -->
@@ -168,6 +157,23 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 - `vspec.project.md` は `vspec.project.html` / `vspec.project.pdf` になります。
 - 複数の入力が同じ出力名になる場合は、片方を上書きせず出力を失敗させます。
 
+## 評価
+
+`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。query 省略は情報不足、空文字はキーなしです。point の既定は GET route です。通信は行いません。
+
+<div id="090-で完了案内を評価する"></div>
+
+### 完了画面の案内を評価する
+
+以下の例では結果を再現できるように CLI の版を固定しています。Node.js 22 以上を用意し、[作例フォルダー](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) をリポジトリ外の空の作業ディレクトリに `08-contracts` という名前でコピーします。開発用の CLI が選ばれないよう、コピー先の親ディレクトリで実行します。
+
+```sh
+npx @markvspec/cli@0.9.0 validate "08-contracts/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.9.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/receipt-email.json
+```
+
+[Receipt](../../../examples/showcase/receipt.html) の `first` に番号が `null` の完了情報を渡します。`results.notice.value` は `email`、`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。JSON をコピーして `number` キーを削除すると、必須の値が未供給になり `invalid` になります。
+
 ## 表示メッセージ
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
@@ -207,7 +213,3 @@ Edge、Brave、Chromium を探します。CI では先にどれかを入れて�
 - [セクション](./sections.md)
 - [制限事項](./limitations.md)
 - [Hello Screen](../../../examples/showcase/hello-screen.html)
-
-## 評価
-
-`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。query 省略は情報不足、空文字はキーなしです。point の既定は GET route です。通信は行いません。

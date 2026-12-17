@@ -4,18 +4,6 @@
 
 Sections は `.vspec.md` の本文を分割する top-level heading です。MarkVSpec は section 名から、後続の object をどう読むかを判断します。
 
-## 0.8.0 の参照範囲
-
-| 参照例 | 定義元 | 使用範囲 |
-| --- | --- | --- |
-| `${entry.restoreInput}` | Entry Points の params | 受信と初回処理。初回応答後に必要なら target を使う |
-| `${model.profile.name}` | Screen Data または Actions の Data | 宣言した scope 内。供給元は source で示す |
-| `${view.selectedTab}` | View Context | 表示用の選択状態 |
-| `${input.hasErrors}` | Business Rules の Inputs | 同じルールの Results 内 |
-| `${rule.field}` | Business Rules の Results | 文書内で一意の名前。合成時も重複を確認 |
-
-`src` 内の外部テンプレート式と区別します。[実例](../../../examples/showcase/decisions.html)・[判定の評価範囲](./rules.md)
-
 ## 書ける構文
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -243,6 +231,20 @@ history entry の field を定義する場合は `## History Fields`、revision 
 
 review history を仕様 file に残す場合に使います。
 [History And Errors](../../../examples/showcase/history-and-errors.html) を参照してください。
+
+<div id="080-の参照範囲"></div>
+
+## 参照式の定義元と使用範囲
+
+| 参照例 | 定義元 | 使用範囲 |
+| --- | --- | --- |
+| `${entry.restoreInput}` | Entry Points の params | 受信と初回処理。初回応答後に必要なら target を使う |
+| `${model.profile.name}` | Screen Data または Actions の Data | 宣言した scope 内。供給元は source で示す |
+| `${view.selectedTab}` | View Context | 表示用の選択状態 |
+| `${input.hasErrors}` | Business Rules の Inputs | 同じルールの Results 内 |
+| `${rule.field}` | Business Rules の Results | 文書内で一意の名前。合成時も重複を確認 |
+
+`src` 内の外部テンプレート式と区別します。[実例](../../../examples/showcase/decisions.html)・[判定の評価範囲](./rules.md)
 
 ## 小さな例
 

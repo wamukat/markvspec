@@ -2,10 +2,6 @@
 
 サンプル一覧から、原稿とブラウザで生成した設計書を並べて確認できます。生成に失敗した場合は、診断と原稿へのリンクを表示します。
 
-## 0.8.0 の画面データと業務判定
-
-[入力](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) の順に、値を保存し、次の画面で使い終えるまでを確認できます。[一覧](../../../examples/showcase/catalog.html) では初回応答と追加取得を区別します。既存の設計書には[移行ガイド](../guide/migration.md)を使ってください。
-
 ## ブラウザで編集する
 
 [Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html) と、
@@ -39,6 +35,12 @@ Copy でコピーするか Download でファイルを保存してください�
 | ナビゲーションと重ね合わせ表示 | [Action Menu](../../../examples/showcase/action-menu.html) | タブ、メニュー、ダイアログ、ポップオーバー、トーストを扱う。 |
 | 再利用とテンプレート | [Account Shell](../../../examples/showcase/template-shell.html) | 複数画面でシェルや slot を共有する。 |
 | プロジェクトプレビュー / 文書一覧 | [Project Documents](../../../examples/project/account-project.html) | project preview や `export document-list` の入力になる `.vspec.project.md` が必要。 |
+
+<div id="080-の画面データと業務判定"></div>
+
+### 画面をまたぐデータの流れを追う
+
+[入力](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) の順に、値を保存し、次の画面で使い終えるまでを確認できます。[一覧](../../../examples/showcase/catalog.html) では初回応答と追加取得を区別します。既存の設計書には[移行ガイド](../guide/migration.md)を使ってください。
 
 ## おすすめ順
 

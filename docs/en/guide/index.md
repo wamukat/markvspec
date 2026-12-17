@@ -1,14 +1,42 @@
 # Guide
 
-Use this section to learn how to write `.vspec.md` files as an OSS user. MarkVSpec is a text-first UI specification format, so you do not need to model the whole screen at once. Start with Markdown, then add screen states, layout, elements, actions, and validation step by step.
+Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). In `E-Title`, change `label: Hello MarkVSpec` to `label: Welcome`. Watch the heading change in the preview.
 
-Detailed syntax belongs in [Reference](../reference/index.md). Guide pages stay focused on authoring concepts, minimal examples, and common patterns. The intended workflow is to write the source, check it in VS Code preview, and export HTML/PDF from the same source when needed.
+Define headings and buttons in `## Elements`. List their IDs under `Items` in `## Layout` to set their order on screen. [Markdown Model](./markdown-model.md) shows a minimal file you can use in VS Code.
 
-Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) and check the wireframe and diagnostics as you type.
+## Reading Order
 
-See [Compatibility and migration](./migration.md) for legacy action diagnostics and tool version mismatches.
+1. Start with [Markdown Model](./markdown-model.md) and [Document Structure](./document-structure.md) to see how headings and bullets separate screen definitions from notes.
+2. Define an initial [state](./states.md), then build the screen with [Layout](./layout.md) and [Elements](./elements.md).
+3. Connect user interactions to outcomes in [Actions](./actions.md). Describe input constraints and errors in [Validation](./validation.md).
+4. Try an error case with [Scenarios](./scenarios.md). See [Partial Updates](./partial-updates.md) to change just one region.
+5. Connect screens with [Project Documents](./project-documents.md) and record revisions in [History](./history.md).
 
-## Trace an input to the screen in 0.8.0
+## How To Use This Guide
+
+Create the minimal example from [Markdown Model](./markdown-model.md) as a `.vspec.md` file and confirm it appears in VS Code preview. Then add state, layout, element, and action sections for your real screen. When you are unsure, write a short prose note first, then add the structured MarkVSpec section below it.
+
+In [Hello Screen](../../../examples/showcase/hello-screen.html), find `action: A-Continue` on the Continue button. Look for the same ID under `## Actions` to find what happens when the button is pressed.
+
+## Examples
+
+Compare each source with its generated design document. The browser needs JavaScript to render the preview. If rendering fails, follow the diagnostics and source links.
+
+- [Hello Screen](../../../examples/showcase/hello-screen.html)
+- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
+- [Async Fetching](../../../examples/showcase/async-loading.html)
+- [Scenario Preview Data](../../../examples/showcase/scenario-samples.html)
+- [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html)
+- [History And Errors](../../../examples/showcase/history-and-errors.html)
+
+Project-level examples use a `.vspec.project.md` file instead of a single
+screen showcase:
+
+- [Project Documents](../../../examples/project/account-project.html): project preview source and `export document-list` inventory example.
+
+<div id="trace-an-input-to-the-screen-in-080"></div>
+
+## Trace an input to the screen
 
 A registration form needs to decide whether to show a name field and whether to require it on confirmation. Compute the policy once. In [Decisions](../../../examples/showcase/decisions.html), find the same `field` result in `E-Name` and `V-Name`.
 
@@ -21,44 +49,8 @@ A registration form needs to decide whether to show a name field and whether to 
 
 [Evaluate a receipt with the CLI](../reference/cli.md) to see how the instructions change with the input.
 
-## Reading Order
-
-1. [Markdown Model](./markdown-model.md): Learn the basic `.vspec.md` structure. Start with metadata, headings, and bullets.
-2. [Document Structure](./document-structure.md): Learn where prose and structured DSL content belong. This keeps human-readable notes and parser-readable structure from blurring together.
-3. [States](./states.md): Name the screen states. This makes state-specific previews and reviews easier.
-4. [Layout](./layout.md): Build the screen skeleton with layout groups and items. Write UI meaning and order, not CSS.
-5. [Elements](./elements.md): Describe UI elements such as Heading, Input, and Button. Prefer role, label, and action over visual detail.
-6. [Actions](./actions.md): Connect triggers, processes, and cases. This makes API behavior, navigation, and state changes reviewable.
-7. [Validation](./validation.md): Capture input constraints and error behavior in the source. Separate field rules from business rules.
-8. [Scenarios](./scenarios.md): Name reviewable preview cases such as validation errors, empty data, toast/dialog results, and direct links.
-9. [Partial Updates](./partial-updates.md): Describe targeted display updates as intent. Write the request and update semantics, not raw framework attributes.
-10. [Project Documents](./project-documents.md): Review multiple screens through a `.vspec.project.md` file and export a document list.
-11. [History](./history.md): Add review history that appears in preview, export, and the document Basic Info.
-
-## How To Use This Guide
-
-Create the minimal example from [Markdown Model](./markdown-model.md) as a `.vspec.md` file and confirm it appears in VS Code preview. Then add state, layout, element, and action sections for your real screen. When you are unsure, write a short prose note first, then add the structured MarkVSpec section below it.
-
-MarkVSpec source is plain text. It works well with Git diff reviews, AI edits, and HTML/PDF export from the same source. Each Guide page helps you start small while staying aligned with that text-first workflow.
-
-## Examples
-
-These links open showcase pages. In a JavaScript-enabled browser, the preview is
-rendered dynamically from the published `.vspec.md` source as the generated
-design document. Runtime failures show diagnostics and source/raw links instead
-of a pre-generated example HTML fallback.
-
-- [Hello Screen](../../../examples/showcase/hello-screen.html)
-- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
-- [Scenario Preview Data](../../../examples/showcase/scenario-samples.html)
-- [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html)
-- [History And Errors](../../../examples/showcase/history-and-errors.html)
-
-Project-level examples use a `.vspec.project.md` file instead of a single
-screen showcase:
-
-- [Project Documents](../../../examples/project/account-project.html): project preview source and `export document-list` inventory example.
-
 ## Next Reading
 
 - [Reference](../reference/index.md)
+
+See [Compatibility and migration](./migration.md) for legacy action diagnostics and tool version mismatches.
