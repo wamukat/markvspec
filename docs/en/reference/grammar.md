@@ -36,6 +36,7 @@ name = name_char , { name_char } ;
 
 screen_id = "SCR-" , name ;
 layout_id = "L-" , name ;
+panel_id = "P-" , name ;
 element_id = "E-" , name ;
 action_id = "A-" , name ;
 rule_id = "R-" , name ;
@@ -44,7 +45,7 @@ form_group_id = "F-" , name ;
 partial_id = "PRT-" , name ;
 template_id = "TPL-" , name ;
 error_code = "ERR-" , name ;
-object_id = screen_id | layout_id | element_id | action_id | rule_id
+object_id = screen_id | layout_id | panel_id | element_id | action_id | rule_id
           | validation_id | form_group_id | partial_id | template_id | error_code ;
 
 marker = name ;
@@ -80,6 +81,8 @@ sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
 ```
+
+Use `panel_id` only for placement in Layout or Slot group headings and child references under `Items`. Use `layout_id` for a marker or an action `target`. See [Layout groups](layout.md#groups).
 
 ## Document
 
@@ -243,6 +246,8 @@ This section is generated from `packages/core/src/grammar-definition.ts`. Defini
 Element type-specific properties are handled from `elementTypeRegistry` together with this grammar definition. Undefined properties are preserved extension items and receive information diagnostics.
 
 ### Layout Metadata Properties
+
+Write these keys before `#### Items`. A [layout mode](layout.md#modes) occupies its own bullet. See [property values](layout.md#properties), [parent and child conditions](layout.md#conditions) and [warnings for missing viewports](layout.md#viewport).
 
 - `active when`
 - `align`

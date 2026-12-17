@@ -1,5 +1,7 @@
 # レイアウト
 
+文言を変えずにボタンだけを移すには、レイアウトの `Items` で ID を並べ替えます。
+
 ## ボタンを説明文の上に移す
 
 [Hello Screen](../../../examples/editor/hello-screen.html) で `## Layout: mobile` の `#### Items` を探します。`- E-ContinueButton` を `- E-Title` と `- E-Lead` の間に移してください。
@@ -29,7 +31,7 @@
 - "Submit": E-SignInButton
 ```
 
-この例では、ログインフォームを 1 つのレイアウトグループとして定義し、フォーム内の順序を `Items` で固定しています。これだけでプレビューは「何がどの順で並ぶか」を表現できます。
+この例では、ログインフォームを 1 つのレイアウトグループとして定義し、フォーム内の順序を `Items` で固定しています。ラベルは要素 ID に付けます。下位グループは ID だけで置きます。[Items の書式](../reference/layout.md#items)と[配置モードの既定値](../reference/layout.md#modes)を参照してください。
 
 ![Responsive Profile のレイアウトプレビュー](../../assets/vscode-previews/responsive-profile-vscode-preview.png)
 
@@ -41,7 +43,7 @@
 - 画面の大きな領域から先に書く。例: `L-Page`、`L-Header`、`L-Main`、`L-Aside`。
 - 入れ子が深くなりすぎる場合は、ユーザーが認識するまとまりだけをグループにする。
 - responsive の指定は CSS breakpoints ではなく、`mobile`、`desktop` などのレイアウト意図として書く。
-- 同じ要素を複数グループに置かない。状態ごとの見せ分けが必要な場合は状態条件を説明する。
+- 同じ要素の複数配置はなるべく避ける。状態ごとの見せ分けが必要な場合は状態条件を説明する。
 
 ## Template を使う画面の読み方
 
@@ -65,7 +67,9 @@ VS Code で後続の状態に同じ行が見当たらないときは、既出項
 
 同じ要素が複数箇所にあるときは、そのビューポートと状態で表示される配置ごとに、
 異なる条件の組み合わせを別の行に示します。「レイアウト」内の「常に」は、
-その配置に親の表示条件がないという意味です。入力の有効条件は要素側で確認します。
+その配置に親の表示条件がないという意味です。
+
+たとえば編集時だけフォームを表示するには、`L-Form` の `#### Items` より前に `- visible when: editing` と書きます。入力できない場合は、要素自身と親の両方を確認します。[親子の表示・無効化条件](../reference/layout.md#conditions)で判定順を確認できます。
 
 ## 見た目だけを整える P-* パネル
 
@@ -94,8 +98,7 @@ VS Code で後続の状態に同じ行が見当たらないときは、既出項
 ```
 
 `L-*` はレビュー対象になる意味のあるレイアウトです。`P-*` は枠やマーカーを出さず、
-子要素の並びだけを調整します。表示条件、無効化、部分更新の差し替え先、アクションの
-`target` が必要な場合は `P-*` ではなく `L-*` を使います。
+子要素の並びだけを調整します。フォーム全体を非表示にするなら `L-ProfileForm` に条件を書きます。[パネルで使えない指定](../reference/layout.md#groups)も確認してください。
 
 [Presentation Panel](../../../examples/showcase/presentation-panel.html) で、
 `P-NameFields` が余計な枠やレイアウトマーカーを出さずに2項目を並べる様子を確認できます。
@@ -112,9 +115,9 @@ VS Code で後続の状態に同じ行が見当たらないときは、既出項
 
 #### Items
 
-- "Header": L-Header
-- "Content": L-Content
-- "Status": L-MessageArea
+- L-Header
+- L-Content
+- L-MessageArea
 
 ### L-Header Header
 
@@ -135,6 +138,12 @@ VS Code で後続の状態に同じ行が見当たらないときは、既出項
 
 - "Name": E-NameInput
 - "Email": E-EmailInput
+
+### L-MessageArea Status
+
+#### Items
+
+- E-Status
 ```
 
 大きな `L-Page` から始め、ヘッダー、本文、メッセージ領域に分けています。実装上の CSS grid や class 名ではなく、画面を読むための構造を残します。
@@ -144,4 +153,5 @@ VS Code で後続の状態に同じ行が見当たらないときは、既出項
 - [要素](./elements.md)
 - [状態](./states.md)
 - [Responsive Profile](../../../examples/showcase/responsive-profile.html)
+- [レイアウトの仕様と警告](../reference/layout.md)
 - [リファレンス](../reference/index.md)

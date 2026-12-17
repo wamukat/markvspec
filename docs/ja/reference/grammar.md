@@ -36,6 +36,7 @@ name = name_char , { name_char } ;
 
 screen_id = "SCR-" , name ;
 layout_id = "L-" , name ;
+panel_id = "P-" , name ;
 element_id = "E-" , name ;
 action_id = "A-" , name ;
 rule_id = "R-" , name ;
@@ -44,7 +45,7 @@ form_group_id = "F-" , name ;
 partial_id = "PRT-" , name ;
 template_id = "TPL-" , name ;
 error_code = "ERR-" , name ;
-object_id = screen_id | layout_id | element_id | action_id | rule_id
+object_id = screen_id | layout_id | panel_id | element_id | action_id | rule_id
           | validation_id | form_group_id | partial_id | template_id | error_code ;
 
 marker = name ;
@@ -80,6 +81,8 @@ sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
 ```
+
+`panel_id` は配置専用です。Layout や Slot のグループ見出しと `Items` の子参照に使えます。マーカーや操作の `target` が必要な領域には `layout_id` を使います。[グループの使い分け](layout.md#groups)を参照してください。
 
 ## Document
 
@@ -243,6 +246,8 @@ marker prefix は任意です。preview や generated reference views に短い 
 Element type 固有 property は `elementTypeRegistry` とこの grammar definition から扱います。未定義 property は保持される extension item として information diagnostic の対象です。
 
 ### Layout Metadata Properties
+
+次のキーは `#### Items` より前に書きます。[配置モード](layout.md#modes)は単独の箇条書きです。[属性の値](layout.md#properties)、[親子の条件](layout.md#conditions)、[ビューポートの省略による警告](layout.md#viewport)も参照してください。
 
 - `active when`
 - `align`

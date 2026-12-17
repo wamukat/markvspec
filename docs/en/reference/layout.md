@@ -1,0 +1,116 @@
+# Layout
+
+<!-- markvspec-coverage:reference.page.layout -->
+
+If a control is missing, check the [viewport](#viewport), its [placement](#items) and its [parents’ conditions](#conditions). To practice reordering, [move a button in Hello Screen](../guide/layout.md#move-a-button-above-a-paragraph).
+
+## Viewport
+
+Write `## Layout: mobile` or `## Layout: desktop`. The suffix names a layout and sets no CSS breakpoint. The preview selects the requested viewport if available, otherwise the first viewport with a group in source order. Requesting `tablet` when only `mobile` and then `desktop` are defined selects `mobile`.
+
+A bare `## Layout` is recognized as a section but raises `layout.missingViewport`. Each valid group heading beneath it raises `layout.groupIgnoredWithoutViewport`. All groups and their items up to the next section are ignored. Add the viewport to the section heading.
+
+## Groups
+
+In `### L1:L-LoginForm Login form`, `L1` is an optional preview marker. Refer to the group as `L-LoginForm` in `Items`. See [IDs and markers](ids.md#marker-prefixed-headings).
+
+- `### L-Form` defines a meaningful region. Use it for visibility and enablement conditions, action targets and [partial hosts](../guide/partial-updates.md).
+- `### P-NameFields` only arranges children. It has no frame or layout marker. A marker is ignored with a warning. Hosting a partial, targeting this panel in an action or using `visible when`, `hidden when`, `disabled when` or `enabled when` on it is an error. See [two fields on one row](../guide/layout.md#p--presentation-panels).
+
+## Items
+
+Write the mode and properties before `#### Items`. Under it, list children in display order without indentation. To nest groups, reference another group in the same viewport.
+
+```markdown markvspec-skip reason=requires-element-definitions
+## Layout: mobile
+
+### L-Form
+
+- stack
+- gap: sm
+
+#### Items
+
+- "Email": E-Email
+- L-Actions
+
+### L-Actions
+
+- row
+- align: center
+- justify: end
+
+#### Items
+
+- E-Save
+```
+
+| Item | Meaning |
+| --- | --- |
+| `- E-Save` | Place an element by ID. |
+| `- "Email": E-Email` | Label an element at this placement. Only `E-*` takes this form. |
+| `- L-Actions`, `- P-NameFields` | Place a group or panel by ID alone. Replace `- "Actions": L-Actions` with `- L-Actions` to fix a field mapping warning. |
+| `- slot: content` | In a template, place the named slot for screen content. |
+
+A bare `- Save` raises `layout.unsupportedItemsEntry`. Use `- E-Save` under `#### Items` and define the element. A missing target is an error. If rendering encounters a cycle such as `L-A → L-B → L-A`, it shows `Layout cycle skipped: L-A` at the repeated group. Remove the back reference.
+
+Prefer one placement per element. For multiple visible placements, State Views lists distinct combinations of ancestor visibility conditions separately. See [reading conditions by placement](../guide/layout.md#reading-visibility-conditions-by-placement).
+
+## Modes
+
+Use one standalone bullet. Omitting it gives `stack`. An unknown mode such as `- carousel` raises `Unknown layout kind`. Replace it with a supported mode.
+
+| Bullet | Standard preview |
+| --- | --- |
+| `- stack` | Vertical, one item after another |
+| `- row` | Horizontal, wrapping as needed |
+| `- grid` | Two columns for labels and fields |
+| `- inline` | Compact horizontal group within a line |
+
+## Properties
+
+These values describe the built-in preview styles. Validation does not enforce this list. For example, `gap: huge` has no matching gap style even if validation passes.
+
+| Key | Values and effect |
+| --- | --- |
+| `gap` | `xs`, `sm`, `md`, `lg`, `xl` increase spacing between children. |
+| `align` | `start`, `center`, `end`, `stretch` align items across the direction of a row or stack. In a row, `align: center` centers vertically. |
+| `justify` | `center`, `end`, `between`, `around` distribute space along a row or stack. In a row, `justify: end` moves items to the horizontal end. |
+| `overlay` | `area` covers the enclosing positioned area. `screen` covers the viewport. |
+| `variant` | `navigation` gives a stack an `sm` gap unless a supported gap is set. |
+| `columns` | Recognized metadata. Even with `columns: 3`, the standard grid stays at two columns. |
+| `purpose`, `description` | Document intent without changing the arrangement. |
+
+See [Grammar](grammar.md#layout-metadata-properties) for all keys. Unknown keys are preserved with an informational diagnostic.
+
+## Conditions
+
+For a normal wireframe, the preview checks each group on the path to the element. Here the screen declares `editing`, `saving` and `closed`.
+
+```markdown markvspec-skip reason=requires-layout-context
+### L-Form
+
+- visible when: editing
+- visible when: saving
+- hidden when: closed
+- disabled when: saving
+
+#### Items
+
+- L-Actions
+
+### L-Actions
+
+- enabled when: editing
+- enabled when: saving
+
+#### Items
+
+- E-Save
+```
+
+- **Visibility.** If a group has `visible when` entries, any one match suffices. Any matching `hidden when` overrides them. A hidden parent hides its descendants even if a child matches. In `closed`, the button disappears.
+- **Enablement.** Among evaluable `enabled when` entries, at least one must match if any exist. A matching `disabled when` takes priority. In `editing` the button is enabled if the element allows it. In `saving`, the parent disables it even though `L-Actions` matches.
+- **Emphasis.** A matching `selected when` changes the border and `active when` adds an inner outline. Neither condition enables or reveals a group.
+
+Free text such as `visible when: user has permission` leaves the group visible unless another restriction hides it. The same unevaluated text cannot trigger `hidden when` or `disabled when` and is excluded from the `enabled when` test. Use a declared [state](../guide/states.md) such as `saving` for a reproducible check.

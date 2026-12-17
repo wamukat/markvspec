@@ -61,6 +61,7 @@ name = name_char , { name_char } ;
 
 screen_id = "SCR-" , name ;
 layout_id = "L-" , name ;
+panel_id = "P-" , name ;
 element_id = "E-" , name ;
 action_id = "A-" , name ;
 rule_id = "R-" , name ;
@@ -69,7 +70,7 @@ form_group_id = "F-" , name ;
 partial_id = "PRT-" , name ;
 template_id = "TPL-" , name ;
 error_code = "ERR-" , name ;
-object_id = screen_id | layout_id | element_id | action_id | rule_id
+object_id = screen_id | layout_id | panel_id | element_id | action_id | rule_id
           | validation_id | form_group_id | partial_id | template_id | error_code ;
 
 marker = name ;
@@ -105,6 +106,10 @@ sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
 \`\`\`
+
+${ja
+    ? "\`panel_id\` は配置専用です。Layout や Slot のグループ見出しと \`Items\` の子参照に使えます。マーカーや操作の \`target\` が必要な領域には \`layout_id\` を使います。[グループの使い分け](layout.md#groups)を参照してください。"
+    : "Use \`panel_id\` only for placement in Layout or Slot group headings and child references under \`Items\`. Use \`layout_id\` for a marker or an action \`target\`. See [Layout groups](layout.md#groups)."}
 
 ## Document
 
@@ -170,6 +175,10 @@ ${ja
     : "Element type-specific properties are handled from `elementTypeRegistry` together with this grammar definition. Undefined properties are preserved extension items and receive information diagnostics."}
 
 ### Layout Metadata Properties
+
+${ja
+    ? "次のキーは \`#### Items\` より前に書きます。[配置モード](layout.md#modes)は単独の箇条書きです。[属性の値](layout.md#properties)、[親子の条件](layout.md#conditions)、[ビューポートの省略による警告](layout.md#viewport)も参照してください。"
+    : "Write these keys before \`#### Items\`. A [layout mode](layout.md#modes) occupies its own bullet. See [property values](layout.md#properties), [parent and child conditions](layout.md#conditions) and [warnings for missing viewports](layout.md#viewport)."}
 
 ${keyList(layoutGroupMetadataPropertyKeys)}
 
