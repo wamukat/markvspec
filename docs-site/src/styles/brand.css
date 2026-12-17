@@ -16,3 +16,50 @@
   --sl-color-accent: #809bff;
   --sl-color-accent-high: var(--brand-on-dark);
 }
+
+/* The nested source map is shared by both document structure guides. */
+.sl-markdown-content .document-structure-visual {
+  margin-inline: 0;
+  line-height: 1.5;
+  font-size: .9rem;
+}
+
+.document-structure-visual .ds-header { --zone: #788699; }
+.document-structure-visual .ds-prose { --zone: #9872cf; }
+.document-structure-visual .ds-section { --zone: #458bea; }
+.document-structure-visual .ds-entity { --zone: #2fa471; }
+.document-structure-visual .ds-body { --zone: #e08a32; }
+.document-structure-visual .ds-free { --zone: #8365d7; }
+
+.document-structure-visual div {
+  background: color-mix(in srgb, var(--zone) 11%, var(--sl-color-bg));
+  border-inline-start: .25rem solid var(--zone);
+  padding: .55rem .75rem;
+  margin-top: .35rem;
+  overflow-wrap: anywhere;
+}
+
+.document-structure-visual :is(strong, code) {
+  display: block;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--sl-color-white);
+}
+
+.document-structure-visual code {
+  font-size: .85rem;
+  white-space: normal;
+}
+
+@media (min-width: 52rem) {
+  .document-structure-visual div {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    column-gap: .5rem;
+  }
+
+  .document-structure-visual div div {
+    grid-column: 1 / -1;
+  }
+}
