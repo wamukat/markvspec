@@ -288,6 +288,10 @@ preview が判断しづらくなります。
 `evaluate` の JSON または描画の `snapshot` に `model`、`rule`、`view` を渡します。`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。未評価なら明示した `initial value` を初期表示に使えます。参照の未評価は表に残し、シナリオや `sample` で置換しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。
 
 通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、default サンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
+英語の [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) では、**Display Content Spec** の `4`（`E-DisplayName`）に注目してください。`value` 行の `Content` 列には値の例 `Morgan Lee` と取得元 `${data.member.displayName}` が並びます。右の `Source` 列は `kind: data` の分類です。
+
+![4 のラベルは i18n、値 Morgan Lee の取得元の分類は data](../../assets/walkthrough/ref-origin.png)
+
 ## 小さな例
 
 ```markdown markvspec-fragment section=screen
@@ -303,8 +307,6 @@ preview が判断しづらくなります。
 - label: Create account
 - href: /signup
 ```
-
-![Source Kind Metadata の elements preview](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
 
 ## 注意点
 

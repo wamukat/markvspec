@@ -383,7 +383,9 @@ External template expressions in `src` have separate semantics. See [Decisions](
 - Should the resend action be visible before 30 seconds?
 ```
 
-![Hello Screen sections and rendered preview](../../assets/vscode-previews/hello-screen-sections-vscode-preview.png)
+**Find a layout in the output.** In [Hello Screen](../../../examples/showcase/hello-screen.html), look up `## Layout: mobile` in the **Layouts** table under **State Views**. Section order can differ. Match the three IDs in the `Items` list for `L1` to the Markdown.
+
+![Items for L1 lists E-Title, E-Lead and E-ContinueButton in order](../../assets/walkthrough/ref-placement.png)
 
 ## Notes
 

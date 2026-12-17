@@ -93,6 +93,14 @@ title: Login
 ### A1:A-SubmitLogin Submit login
 ```
 
+In the HTML output for a screen using these definitions, `5` beside the button comes from `### 5:E-SignInButton Button`. The `A1` marker belongs to the action.
+
+![Sign in button with element marker 5 and action marker A1](../../assets/walkthrough/ref-sign-in.png)
+
+Find `5` in **Display Content Spec**. The ID beside it, `E-SignInButton`, is the one to list in `Items`.
+
+![Marker/ID pairs 5 with E-SignInButton on the Sign in row](../../assets/walkthrough/ref-markers.png)
+
 ## Small Example
 
 ```markdown markvspec-skip reason=requires-elements-context
@@ -105,8 +113,6 @@ title: Login
 #### P1: Process Toggle remembered state
 - state: idle
 ```
-
-![Hello Screen preview with stable IDs](../../assets/vscode-previews/hello-screen-ids-vscode-preview.png)
 
 ## Notes
 

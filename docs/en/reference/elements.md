@@ -287,6 +287,10 @@ A label can also use `${model.profile.caption}`. Origin precedence in the displa
 Supply `model`, `rule` and `view` in the `evaluate` JSON or render `snapshot`. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. An explicit `initial value` can initialize a control while the table still reports an unknown reference. Scenarios and samples cannot replace it. Inspect Display references for reasons and check parent visibility separately.
 
 The wireframe and state specifications evaluate `${rule.*}` visibility on both parent layouts and elements. Unresolved conditions stay marked as unevaluated. Display references distinguish `${view.*}` values in precedence order: supplied, default sample (sample), then declaration fallback (default).
+In [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html), find marker `4` (`E-DisplayName`) in **Display Content Spec**. On the `value` row, `Content` shows the example value `Morgan Lee` and its source `${data.member.displayName}`. The separate `Source` column gives the category from `kind: data`.
+
+![For marker 4, the label is classified as i18n and the value Morgan Lee as data](../../assets/walkthrough/ref-origin.png)
+
 ## Small Example
 
 ```markdown markvspec-fragment section=screen
@@ -302,8 +306,6 @@ The wireframe and state specifications evaluate `${rule.*}` visibility on both p
 - label: Create account
 - href: /signup
 ```
-
-![Source Kind Metadata elements preview](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
 
 ## Notes
 

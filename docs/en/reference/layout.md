@@ -115,6 +115,14 @@ For a normal wireframe, the preview checks each group on the path to the element
 
 Free text such as `visible when: user has permission` leaves the group visible unless another restriction hides it. The same unevaluated text cannot trigger `hidden when` or `disabled when` and is excluded from the `enabled when` test. Use a declared [state](../guide/states.md) such as `saving` for a reproducible check.
 
+In the **Layouts** table for this example, trace `E-Save` through `L-Actions` to `L-Form` in the `Setting/Items` column. Check the parent’s `hidden: closed` in the next column.
+
+![L-Form is hidden in closed. Its child L-Actions contains E-Save](../../assets/walkthrough/ref-conditions.png)
+
+In **State comparison**, both columns show a dash for `closed`.
+
+![E-Save appears in editing and saving. Dashes replace both groups in closed](../../assets/walkthrough/ref-visibility.png)
+
 ## Composition
 
 In State Views, VS Code and HTML/PDF exports use the template shell with the

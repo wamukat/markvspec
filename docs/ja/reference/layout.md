@@ -115,6 +115,14 @@
 
 `visible when: user has permission` のように評価できない自由文は、他の制約がなければ表示したままです。同じ自由文では `hidden when` や `disabled when` は成立せず、`enabled when` の判定からも除外されます。確実に試すには `saving` など宣言した[状態](../guide/states.md)の名前を使います。
 
+この例の英語の HTML 出力では、**Layouts** の `Setting/Items` 列で `E-Save` から `L-Actions`、`L-Form` へと親をたどります。右の `Condition` 列で、親の `hidden: closed` を確認できます。
+
+![L-Form は closed で非表示。子の L-Actions に E-Save がある](../../assets/walkthrough/ref-conditions.png)
+
+**State comparison** の `closed` 行では、親も子も「—」です。
+
+![editing と saving には E-Save があり、closed では親と子の両列がダッシュになる](../../assets/walkthrough/ref-visibility.png)
+
 ## Composition
 
 VS Code と HTML・PDF 出力では、選択した状態とビューポートに合わせて、Template の共通枠と画面の Slot の内容を合成します。

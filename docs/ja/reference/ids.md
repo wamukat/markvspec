@@ -91,6 +91,14 @@ title: Login
 ### A1:A-SubmitLogin Submit login
 ```
 
+この例を含む英語の画面仕様書を HTML に出力したものです。ボタン横の `5` は `### 5:E-SignInButton Button` の目印で、`A1` は操作の目印です。
+
+![Sign in ボタンの右に要素の目印 5 と操作の目印 A1](../../assets/walkthrough/ref-sign-in.png)
+
+**Display Content Spec** で `5` の行を見ると、`Items` に書く ID は `E-SignInButton` だと分かります。
+
+![Marker/ID 列の 5 と E-SignInButton が同じ Sign in を指す](../../assets/walkthrough/ref-markers.png)
+
 ## 小さな例
 
 ```markdown markvspec-skip reason=requires-elements-context
@@ -103,8 +111,6 @@ title: Login
 #### P1: Process Toggle remembered state
 - state: idle
 ```
-
-![Hello Screen の ID 付きプレビュー](../../assets/vscode-previews/hello-screen-ids-vscode-preview.png)
 
 ## 注意点
 

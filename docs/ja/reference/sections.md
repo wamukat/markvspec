@@ -380,7 +380,9 @@ review history を仕様 file に残す場合に使います。
 - Should the resend action be visible before 30 seconds?
 ```
 
-![Hello Screen の section 構成と描画 preview](../../assets/vscode-previews/hello-screen-sections-vscode-preview.png)
+**出力で配置を探す。** [Hello Screen](../../../examples/showcase/hello-screen.html) の `## Layout: mobile` は、英語の **State Views** にある **Layouts** 表で確認できます。節の順序に頼らず、`L1` の `Items` にある3つの ID を Markdown と見比べます。
+
+![L1 の Items は E-Title、E-Lead、E-ContinueButton の順](../../assets/walkthrough/ref-placement.png)
 
 ## 注意点
 
