@@ -11,11 +11,11 @@
 次の図は見出しの定義だけを抜き出し、各行の役割を右に添えたものです。
 
 ```text
-## Elements                 ← 節
-└─ ### 1:E-Title Heading    ← 要素
-   ├─ - level: 1            ← 階層
+## Elements               ← 節
+└─ ### 1:E-Title Heading  ← 要素
+   ├─ - level: 1          ← 階層
    └─ - label: Hello MarkVSpec
-                            ↑ 画面の文言
+                    ↑ 画面の文言
 ```
 
 `label` を書き換えると画面の見出しが変わります。変更の理由は `### 1:E-Title Heading` と箇条書きの間に一段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
@@ -51,7 +51,7 @@
 
 ## データの保存先と有効範囲を決める
 
-[一覧画面](../../../examples/showcase/listing.html) の `page` を例に、入口から表示までを追います。文書には必要な節だけを追加します。
+[一覧画面](../../../examples/showcase/listing.html) の `page` を例に、URL から受け取ったページ番号の保存先を確かめます。文書には必要な節だけを追加します。
 
 1. `## Entry Points` の `### GET route` で URL の `page` を受け取ります。この例ではキーがなければ 1 です。初回処理だけで使う `restoreInput` は型を指定し、`${entry.restoreInput}` で読みます。
 2. 後から使うページ番号は `target: ${model.検索条件.ページ番号}` で保存先を指定します。`## Screen Data` の `fields` に `ページ番号: integer` を宣言します。`source` と `scope` に取得元と有効範囲を書きます。単一の処理で宣言する場合は [Actions の Data](../../../examples/showcase/screen-data.html) も使えます。

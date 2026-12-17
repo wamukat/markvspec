@@ -11,11 +11,11 @@ Separate words that appear on screen from notes for reviewers. Open [Hello Scree
 This diagram annotates the heading definition from the example.
 
 ```text
-## Elements                 ← section
-└─ ### 1:E-Title Heading    ← element
-   ├─ - level: 1            ← level
+## Elements               ← section
+└─ ### 1:E-Title Heading  ← element
+   ├─ - level: 1          ← level
    └─ - label: Hello MarkVSpec
-                            ↑ screen text
+                    ↑ screen text
 ```
 
 Edit `label` to change the heading on screen. To explain why you changed it, add a paragraph between `### 1:E-Title Heading` and its bullets. Reviewers can read the explanation without changing the screen text.
@@ -51,7 +51,7 @@ Put `<!-- Check wording -->` on a line of its own. Preview and export omit the e
 
 ## Choose where to keep data and for how long
 
-Follow `page` in [Listing](../../../examples/showcase/listing.html). Include only the sections the screen needs.
+Trace the `page` parameter from the URL to screen data in [Listing](../../../examples/showcase/listing.html). Include only the sections the screen needs.
 
 1. Receive the URL parameter under `### GET route` in `## Entry Points`. This example defaults a missing page to 1. Give the entry-only flag `restoreInput` a type and read it as `${entry.restoreInput}` during initialization.
 2. To keep the page number for later use, set `target: ${model.検索条件.ページ番号}`. Declare `ページ番号: integer` under `fields` in `## Screen Data`. Record its origin and lifetime in `source` and `scope`. A declaration tied to one operation can also live in [Action Data](../../../examples/showcase/screen-data.html).
