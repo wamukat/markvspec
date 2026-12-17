@@ -130,6 +130,8 @@ Template・Partial はそれぞれの文書内で解決します。Results 表�
 
 `map` を使う場合は結果宣言に一つだけ置きます。空の表、同じ入力キーの重複、結果型にない出力値はエラーです。キーは JSON の文字列・数値・真偽値・null です。`"0"` と `0` は別の入力です。異なる入力を同じ出力に対応させることはできます。Results 表の入力欄で `from`、別名の参照先、対応表を確認します。
 
+[設計書の表で規則と文言を照合する](output.md#rules)
+
 ## Error Codes
 
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の `ER1` はマーカー、`ERR-EMAIL-ALREADY-REGISTERED` は操作や検証から参照するコードです。`## Error Codes` の各定義には次の4項目が必須です。どれかが欠けるとエラーになります。

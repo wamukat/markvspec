@@ -77,6 +77,8 @@ Generate static HTML for preview and sharing.
 See [project outputs](file-format.md#project-outputs) to check which exports include screen specifications and transition diagrams.
 Each input produces one HTML file. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
 
+Check the [diagnostics table](output.md#diagnostics) for the referenced file and line.
+
 ### Export PDF
 
 ```bash
@@ -86,6 +88,8 @@ npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 
 PDF export needs a Chrome-compatible browser.
 The CLI reads saved files on disk and produces one PDF per input. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
+
+Before sharing, check [links, image alternatives and page breaks](output.md#print).
 
 ### Export Document List
 

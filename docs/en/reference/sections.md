@@ -106,6 +106,8 @@ Use it for login, search, profile, and settings forms. See
 
 A non-input in `fields` raises a warning. A missing element or an undefined `submit` action is an error. If all listed fields exist but no layout contains them all, including descendants, the validator warns and the preview shows the group only in details. See [cross-field targets](validations.md#targets).
 
+[Match groups to fields in the output](output.md#inputs)
+
 ## Events
 
 Use `## Events` to trigger an action on a lifecycle event such as page load. Define the action in `## Actions`.

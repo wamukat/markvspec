@@ -132,6 +132,8 @@ In [Decisions](../../../examples/showcase/decisions.html), `${rule.field} = requ
 
 If you use `map`, supply one per result declaration. Empty maps, duplicate input keys and outputs outside the result type are errors. Keys are JSON strings, numbers, booleans or null. The inputs `"0"` and `0` are distinct. Different inputs can share an output. Check the Input column in Results for `from`, alias bindings and mappings.
 
+[Compare rules and messages in the output](output.md#rules)
+
 ## Error Codes
 
 In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html), `ER1` is a marker. Actions and validations refer to the code `ERR-EMAIL-ALREADY-REGISTERED`. Each definition in `## Error Codes` requires all four properties below. Omitting any one is an error.

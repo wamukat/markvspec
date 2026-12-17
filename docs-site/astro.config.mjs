@@ -86,6 +86,7 @@ export default defineConfig({
             { slug: 'reference/history' },
             { slug: 'reference/configuration' },
             { slug: 'reference/cli' },
+            { slug: 'reference/output' },
             { slug: 'reference/limitations' },
           ],
         },

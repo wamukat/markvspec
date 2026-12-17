@@ -75,6 +75,8 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 プロジェクトの画面本文と遷移図のどちらを配布できるかは、[出力別の収録範囲](file-format.md#project-outputs)で確認できます。
 入力ごとに HTML を1件出力します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
+参照先のファイルと行番号は[診断表](output.md#diagnostics)で確認できます。
+
 ### PDF 出力
 
 ```bash
@@ -84,6 +86,8 @@ npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
 
 PDF 出力には Chrome 互換ブラウザが必要です。
 CLI はディスクに保存した原稿を読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+
+配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
 
 ### 文書一覧出力
 
