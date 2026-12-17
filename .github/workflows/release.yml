@@ -7,51 +7,51 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to validate, such as v0.4.0"
+        description: "Release tag to publish from main, such as v0.8.0"
         required: true
         type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release MarkVSpec
+  build:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - name: Validate release tag
+        id: version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.tag) }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
-          registry-url: "https://registry.npmjs.org"
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Resolve release version
-        id: version
-        shell: bash
+      - name: Check tagged version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          set -euo pipefail
-          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
-          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
-          EXPECTED_TAG="v${PACKAGE_VERSION}"
-          if [ "${TAG}" != "${EXPECTED_TAG}" ]; then
-            echo "Tag ${TAG} does not match package version ${PACKAGE_VERSION}." >&2
-            exit 1
-          fi
-          echo "version=${PACKAGE_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          test "$(node -p "require('./package.json').version")" = "$VERSION"
+          git rev-parse HEAD
+
+      - run: npm ci
 
       - name: Prepare PDF verification
         run: |
@@ -71,22 +71,75 @@ jobs:
       - name: Pack CLI
         run: npm pack -w @markvspec/cli --pack-destination dist
 
-      - name: Publish CLI to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish -w @markvspec/cli --access public
-
-      - name: Publish VS Code extension
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx vsce publish --packagePath "dist/markvspec-${{ steps.version.outputs.version }}.vsix"
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: MarkVSpec ${{ steps.version.outputs.version }}
-          generate_release_notes: true
-          files: |
+          name: packages
+          if-no-files-found: error
+          path: |
             dist/markvspec-${{ steps.version.outputs.version }}.vsix
             dist/markvspec-cli-${{ steps.version.outputs.version }}.tgz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install trusted publishing tools
+        run: |
+          npm install --global --ignore-scripts npm@11.16.0
+          npm install --global --ignore-scripts @vscode/vsce@4.1.1
+          npm --version
+          vsce --version
+
+      - name: Verify existing CLI or publish via npm OIDC
+        run: |
+          set -euo pipefail
+          test -s "dist/markvspec-$VERSION.vsix"
+          file="markvspec-cli-$VERSION.tgz"
+          test -s "dist/$file"
+          url="https://registry.npmjs.org/@markvspec/cli/-/cli-$VERSION.tgz"
+          status=$(curl -sSL --retry 3 -o "$RUNNER_TEMP/registry.tgz" -w '%{http_code}' "$url")
+          if [[ "$status" == 200 ]]; then
+            cmp "dist/$file" "$RUNNER_TEMP/registry.tgz"
+            echo "Identical CLI already on npm, skipping publish"
+          elif [[ "$status" == 404 && "$VERSION" != 0.8.0 ]]; then
+            npm publish "./dist/$file" --access public
+          else
+            echo "Cannot verify npm package (HTTP $status)" >&2
+            exit 1
+          fi
+
+      - name: Publish VS Code extension via Marketplace OIDC
+        run: vsce publish --oidc --packagePath "dist/markvspec-$VERSION.vsix"
+
+  release:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "MarkVSpec $VERSION" --generate-notes \
+            "dist/markvspec-$VERSION.vsix" "dist/markvspec-cli-$VERSION.tgz"
