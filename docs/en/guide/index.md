@@ -33,7 +33,7 @@ Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-scr
 
 Under `E-Title`, replace `- label: Hello MarkVSpec` with this line.
 
-```markdown
+```markdown markvspec-skip reason=requires-elements-context
 - label: Open house registration
 ```
 

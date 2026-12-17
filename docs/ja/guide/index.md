@@ -41,7 +41,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 
 まず、`E-Title` の `- label: Hello MarkVSpec` を次のように書き換えます。
 
-```markdown
+```markdown markvspec-skip reason=requires-elements-context
 - label: 見学会のお申し込み
 ```
 
