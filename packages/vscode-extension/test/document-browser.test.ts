@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test, { type TestContext } from "node:test";
+import { pathToFileURL } from "node:url";
+import { parseMarkVSpec } from "@markvspec/core";
+import { resolvePdfBrowserCommands } from "@markvspec/exporter";
+import { renderStandaloneHtml } from "../src/extension.js";
+
+// A frame avoids Chrome's minimum window width. Run each probe inside the real
+// standalone document so it exercises production CSS and initialization.
+function checkDocument(t: TestContext, example: string, probe: () => void) {
+  const source = readFileSync("../../examples/" + example + ".vspec.md", "utf8");
+  const html = renderStandaloneHtml(parseMarkVSpec(source), undefined);
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-document-"));
+  try {
+    const path = join(dir, "test.html");
+    const script = `addEventListener("load", () => {
+      try { (${probe.toString()})(); parent.postMessage("pass", "*"); }
+      catch (error) { parent.postMessage(String(error), "*"); }
+    })`;
+    writeFileSync(join(dir, "document.html"), html.replace("</body>", () => `<script>${script}</script></body>`));
+    writeFileSync(path, `<body><script>onmessage = e => document.body.textContent = e.data</script>
+      <iframe width="390" height="844" src="document.html"></iframe>`);
+    for (const browser of resolvePdfBrowserCommands(process.platform)) {
+      const result = spawnSync(browser.command, [...browser.args, "--headless=new", "--disable-gpu",
+        "--user-data-dir=" + join(dir, "profile"), "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(path).href],
+      { encoding: "utf8", timeout: 30000 });
+      if ((result.error as NodeJS.ErrnoException)?.code === "ENOENT") continue;
+      assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+      assert.match(result.stdout, /<body>pass<\/body>/);
+      return;
+    }
+    t.skip("Requires a Chrome-compatible browser");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("narrow state comparison keeps every region and value clear of the state column", t => {
+  checkDocument(t, "02-states/scenario-samples", () => {
+    const table = document.querySelector<HTMLTableElement>(".state-comparison table")!;
+    const wrap = table.parentElement!;
+    const headers = table.tHead!.rows[0].cells;
+    if (headers.length !== 3 || !table.querySelector("small a")) throw Error("Missing comparison columns or scenarios");
+    for (const offset of [0, wrap.scrollWidth / 2, wrap.scrollWidth]) {
+      wrap.scrollLeft = offset;
+      for (const row of table.tBodies[0].rows) {
+        const state = row.cells[0].getBoundingClientRect();
+        for (const cell of Array.from(row.cells).slice(1)) {
+          const box = cell.getBoundingClientRect();
+          if (box.top < state.bottom && box.left < state.right && box.right > state.left)
+            throw Error("State covers " + cell.innerText);
+          if (!box.height || cell.scrollWidth > cell.clientWidth || box.right > wrap.getBoundingClientRect().right + 1)
+            throw Error("Clipped value " + cell.innerText);
+          if (cell.dataset.region !== headers[cell.cellIndex].textContent || getComputedStyle(cell, "::before").content === "none")
+            throw Error("Missing region heading");
+        }
+      }
+    }
+  });
+});
