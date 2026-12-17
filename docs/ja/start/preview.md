@@ -103,12 +103,12 @@ project preview、project export、`document-list` は用途が違います。
 | 機能 | 使いどころ | 出力 |
 | --- | --- | --- |
 | Project preview | VS Code 内で project intent、screen/template list、transition graph、diagnostics を読みたい。 | live preview webview |
-| Project HTML/PDF export | 列挙された画面仕様を1つの共有用成果物にまとめたい。 | 読み込んだ screen design document を含む HTML または PDF |
-| `export document-list` | screen、template、参照 partial の compact inventory が必要。 | `document-list.md` の Markdown table |
+| VS Code の Static HTML | プロジェクトの全体像を共有したい。 | 概要、メモ、一覧、遷移図と遷移表 |
+| CLI の HTML / PDF | 一覧にある画面の仕様も共有したい。 | 各画面の仕様を含む HTML または PDF |
+| `export document-list` | 画面、テンプレート、参照する部分仕様を一覧にしたい。 | `document-list.md` |
+| `export project-summary` | ディレクトリ内の原稿をまとめて調べたい。 | `project-summary.md` |
 
-プロジェクトプレビューは、workspace 内の全 screen から project summary を自動生成する
-機能ではありません。全 screen design file から summary が必要な場合は、先に project
-index を作るか、その機能が利用可能になった後は専用の project summary workflow を使います。
+プロジェクトプレビューに表示される範囲はプロジェクト索引で決まります。ディレクトリ全体を調べるには [CLI](../reference/cli.md) を使います。
 
 ## VS Code コマンド
 

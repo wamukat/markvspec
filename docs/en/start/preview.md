@@ -103,13 +103,12 @@ Project preview, project export, and `document-list` have different purposes:
 | Feature | Use When | Output |
 | --- | --- | --- |
 | Project preview | You need to read project intent, screen/template lists, transition graph, and diagnostics inside VS Code. | Live preview webview. |
-| Project HTML/PDF export | You need one shareable artifact that packages the listed screen specifications. | HTML or PDF containing loaded screen design documents. |
-| `export document-list` | You need a compact inventory of screens, templates, and referenced partials. | Markdown table at `document-list.md`. |
+| VS Code Static HTML | Share the project overview. | Overview, notes, lists, transition diagram and table. |
+| CLI HTML / PDF | Share the specifications for the listed screens too. | HTML or PDF including the loaded screen documents. |
+| `export document-list` | List screens, templates and referenced partials. | `document-list.md` |
+| `export project-summary` | Inspect the source documents in a directory. | `project-summary.md` |
 
-Project preview is not a replacement for a generated project summary over every
-screen in a workspace. If you need a summary from all screen design files, create
-or generate a project index first, or use a dedicated project summary workflow
-when one is available.
+The project index determines what appears in the preview. Use the [CLI](../reference/cli.md) to inspect a whole directory.
 
 ## VS Code Commands
 
