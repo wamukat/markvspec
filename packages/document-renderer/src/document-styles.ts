@@ -86,6 +86,7 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
 }
 @media print{
   @page{size:A4 landscape;margin:14mm;@bottom-left{content:"${runningId}";font:9pt monospace;color:#506278}@bottom-right{content:counter(page) " / " counter(pages);font:9pt system-ui;color:#506278}}
+  main.content{padding:0;max-width:none}
   .document .screen-title,main>h1{font-size:18pt}
   .document .state-view-anchor{display:none}
   .document .state-screen-heading,.document .wireframe-print-section h5{margin:0 0 4pt;padding-bottom:2pt}
@@ -101,6 +102,8 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .state-comparison th,.document .state-comparison td{font-size:9pt}
   .document .mermaid-render svg{max-width:100%;max-height:150mm;width:auto!important;height:auto!important;display:block;margin:auto}
   .document .mermaid-render{break-inside:avoid;overflow:visible}
+  .document .state-flow-section :is(.mermaid-block,.mermaid-render,.state-flow-diagram){min-height:0!important}
+  .document .state-comparison{break-inside:avoid}
   .document .mermaid-source-toggle,.document .state-flow-table-link,.doc-position,.repeated-guide{display:none!important}
   .document .mm-marker{box-shadow:none!important}
   .document .mm-marker.mm-marker-form-group{border-left:4px double currentColor!important}
@@ -140,7 +143,8 @@ export function wireframePrintScript(): string {
     const frames = Array.from(document.querySelectorAll(".wireframe-section"));
     const heights = frames.map(frame => frame.querySelector(".mm-wireframe")?.offsetHeight || 0);
     frames.forEach((frame, index) => {
-      const scale = Math.min(1, 550 / Math.max(1, heights[index]));
+      const first = frame.closest(".state-screen-section") === frame.closest(".state-viewport-section")?.querySelector(".state-screen-section");
+      const scale = Math.min(1, (first ? 450 : 520) / Math.max(1, heights[index]));
       frame.style.setProperty("--sheet-scale", String(scale));
     });
   });

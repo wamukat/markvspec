@@ -149,3 +149,15 @@ test("reveals and selects source locations from preview jump messages", async ()
   });
   assert.deepEqual(mock.warningMessages, ["MarkVSpec source location is unavailable for this preview item."]);
 });
+
+test("definition links are rebuilt inside their state after incremental replacements", () => {
+  for (const target of ["standalone", "webview"] as const) {
+    const script = renderPreviewClientScript({
+      target, messages: clientMessages, defaultPositionKey: "file.vspec.md",
+      mermaidRenderIdPrefix: "diagram-", updateTimeoutMs: 1000
+    });
+    assert.match(script, /for \(const view of document.querySelectorAll\("\.state-screen-section"\)\)/);
+    assert.match(script, /item.target.replaceWith\(item.replacement\);\s*}\s*initDefinitionLinks\(\)/);
+    assert.match(script, /if \(!row.getClientRects\(\).length\) restoreRepeatedContent\(\)/);
+  }
+});
