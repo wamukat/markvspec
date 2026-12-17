@@ -9,11 +9,28 @@ A new reader should be able to use the current release without knowing its histo
 | When would I use this, and why? | [Guide](../guide/index.md) | Start with a problem a newcomer can recognize. Compare choices, show a minimal action and explain what to check in the preview. |
 | Where does this syntax apply and what does it do? | [Reference](../reference/index.md) | Organize entries by name. Include syntax, meaning, scope, accepted values, defaults, restrictions, diagnostics and effects on output where applicable. |
 | How do I combine features to build this screen? | [Recipes](../recipes/index.md) | Give reproducible steps and checks for the finished screen. |
-| Which example fits my screen? | [Examples](../examples/index.md) | Use case, steps to try and details to compare in the source and design document |
+| Which example fits my screen? | [Examples](../examples/index.md) | Use case, steps to try and details to compare in the Markdown and preview |
 | How do I update existing files? | [Migration guide](../guide/migration.md) | Affected versions, impact, edits and steps to verify the result |
 | What changed in this release? | [Release notes](./release-notes-0.9.0.md) | Changes by version with links to details and migration steps |
 
 Extend the relevant section first. Add a section only if a distinct question remains. Keep prerequisites, constraints, outcomes and example destinations consistent across Japanese and English. Phrase each explanation naturally in its language.
+
+## Name what readers edit and what they check
+
+Use *screen specification* for the document under review, the file name for what to open, and *Markdown* for the text to edit. Call the live view the *preview*. Name the exported HTML or PDF when discussing distribution. Use *documentation* for usage instructions, or name the guide or reference page directly.
+
+When translating *source* into Japanese, choose the term that fits the task, such as 画面仕様書, the `.vspec.md` file, or the Markdown text. Avoid 原稿 and 正本 for these concepts. Use ドキュメント for usage instructions.
+
+- To explain where to edit, write “Edit the `.vspec.md` file and export the PDF again.”
+- To explain syntax, write “Define elements and rules with headings and bullets. Use tables for supplementary explanations.”
+
+After editing or translating and before publishing, run this check from the repository root.
+
+```sh
+git grep -nE '正本|原稿' -- docs/ja README.ja.md scripts
+```
+
+Check prose, headings, link text and image descriptions, including new files. For generated pages, edit the generator. Preserve anchors for published links, exact UI quotations and explanations of the terms themselves. Record the reason for each exception during review.
 
 ## Connect the guide and reference
 
