@@ -10,6 +10,27 @@
 2. **送信する。** `P2` は `POST /login` にメールアドレス、パスワード、ログイン保持の選択を送ります。`send-failed` なら `idle` に戻ります。`sent` で[認証中](./states.md)に移っても、まだログインは確定していません。
 3. **応答を読む。** `A-HandleLoginResponse` の `P1` が `A-SubmitLogin.P2.response` を受け取ります。`200` なら `SCR-HOME` へ進み、`401` なら `idle` に戻って `L-MessageArea` に `E-AuthErrorBanner` を表示します。
 
+### 入力漏れがあれば送信を止める
+
+[Login の原稿](../../../examples/showcase/login-basic.html)から、`A-SubmitLogin` の最初の処理を抜粋します。`receive` で受け取るのは入力検証の結果です。
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Check validation
+- receive:
+  - validation: V-LoginForm.result
+- case: invalid
+  - description: required field missing
+  - display:
+    - target: L-MessageArea
+    - element: E-ValidationMessage
+  - stop
+- case: valid
+  - description: all required fields are valid
+  - continue
+```
+
+入力漏れのときは `stop` で処理が終わります。**State Views** の `idle-validation-error` で、`L-MessageArea` に表示する文言を **Display Content Spec** で確認できます。`continue` を通ったときだけ、次の `P2` がログイン要求を送ります。
+
 <div id="書く判断"></div>
 
 <div id="よく使う形"></div>
@@ -20,7 +41,7 @@
 
 ## 遷移とエラーをどこに書くか
 
-[フォーム送信例](../../../examples/showcase/form-submit-flow.html) の
+ここからは別の作例です。[フォーム送信例](../../../examples/showcase/form-submit-flow.html) の
 `A-HandleSubmitResponse` の P1 から、登録成功とメールアドレス重複の分岐を抜粋します。
 分岐ごとに結果を書き、判定の理由と表示文言は ID で参照します。
 

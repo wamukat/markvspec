@@ -14,6 +14,27 @@ When does **Sign in** send a request, and where does the reply go? In the source
 2. **Submit.** Step `P2` sends the email, password and remember-me choice to `POST /login`. A `send-failed` result returns to `idle`. The `sent` case starts [authentication](./states.md). The user is still waiting for a decision.
 3. **Read the reply.** In `A-HandleLoginResponse`, step `P1` receives `A-SubmitLogin.P2.response`. A `200` response navigates to `SCR-HOME`. A `401` response returns to `idle` and displays `E-AuthErrorBanner` in `L-MessageArea`.
 
+### Stop before sending an incomplete form
+
+This excerpt from [Login](../../../examples/showcase/login-basic.html) shows the first step of `A-SubmitLogin`. Here `receive` reads the validation result.
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Check validation
+- receive:
+  - validation: V-LoginForm.result
+- case: invalid
+  - description: required field missing
+  - display:
+    - target: L-MessageArea
+    - element: E-ValidationMessage
+  - stop
+- case: valid
+  - description: all required fields are valid
+  - continue
+```
+
+With missing input, `stop` ends the action. In **State Views**, find `idle-validation-error` and check **Display Content Spec** for the message in `L-MessageArea`. Only `continue` lets `P2` send the login request.
+
 <div id="common-patterns"></div>
 
 ## Write your own flow
@@ -22,8 +43,8 @@ Use `action` on a button or `## Events` for triggers such as page load. List all
 
 ## Where to write navigation and errors
 
-In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html),
-process P1 of `A-HandleSubmitResponse` handles registration. These two cases
+Switch to the registration example, [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
+Process P1 of `A-HandleSubmitResponse` handles registration. These two cases
 record what happens and use IDs to point to the rule and message.
 
 ```markdown markvspec-skip reason=requires-actions-context
