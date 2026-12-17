@@ -2,6 +2,14 @@
 
 Trace a dashboard link to the settings screen and check that the review includes every file it needs. See the source and output in the [project example](../../../examples/project/account-project.html).
 
+| What do you need to check? | Tool | Where to look |
+| --- | --- | --- |
+| Can users reach settings from the dashboard? | Open the project index with `MarkVSpec: Open Preview` | The arrow in the diagram and **A1 Open settings** in the transition table |
+| Does the review cover the screens, templates and referenced partials? | Run `export document-list` on the index | File inventory in `document-list.md` |
+| Which transitions or references need attention? | Run `export project-summary` | **Transitions** and **Diagnostics** in `project-summary.md` |
+
+The [export example](#export-the-document-list) passes the same index to both commands to compare the same set of files. Give `export project-summary` a directory to collect documents automatically, including screens outside the index.
+
 ## Copyable Example
 
 The browser editor handles one screen at a time. For a local review, keep the repository’s entire `examples/07-project-documents` directory together.
