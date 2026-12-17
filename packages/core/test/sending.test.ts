@@ -110,7 +110,8 @@ test("nested validation distinguishes key errors and checks the full source path
   const cases: [string, string, RegExp][] = [
     [extra(nestedKey), nestedKey + ': "x"', /Duplicate request key/],
     [extra("questions[][].id"), "questions[][].id", /Invalid repeated request key/],
-    [extra("questions[1].id"), "questions[1]", /Mixed explicit/],
+    [questions.replace(/    - questions\[\][\s\S]*?- case:/,
+      '    - questions[1].id: "x"\n    - questions[].options[].id: "y"\n- case:'), "questions[1]", /Mixed explicit/],
     [extra("questions[].options[0].id"), "options[0]", /Mixed explicit/],
     [questions.replace("E-OptionId.value", "E-Missing.value"), "E-Missing.value", /Undeclared control/],
     [questions.replace("data." + nestedKey, "data.questions[].choices[].id"), "E-OptionId.value", /Mismatched row/],
