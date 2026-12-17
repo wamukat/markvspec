@@ -5,10 +5,11 @@
 `##` で始まる節の名前によって、その下の見出しと箇条書きの意味が決まります。例えば `## Elements` にボタンを定義し、`## Layout: mobile` の `Items` にその ID を書くと、モバイル用の配置にボタンが入ります。
 
 - **配置と表示**　[状態](#states)で画面の違いを表し、[スロット](#slots)に共通の枠に入れる内容を指定します。[シナリオ](#preview-scenarios)は確認用の表示例です。
+- **表示例**　[View Context](#view-context) で表示用の値を宣言し、[サンプル](#view-context-samples)に名前を付けます。
 - **入力と操作**　[フォーム](#form-groups)で対象をまとめ、[検証](#field-and-cross-field-validations)で条件を指定します。初回表示などのきっかけは[イベント](#events)に書きます。
 - **値の参照**　[定義元と使用範囲](#参照式の定義元と使用範囲)で、処理中だけ使える値と後から参照できる値を区別します。
 
-次の抜粋の下に、節の推奨順を掲載しています。必要な節だけを使ってください。
+[Layout の配置規則](./layout.md)も参照してください。次の抜粋の下に、節の推奨順を掲載しています。必要な節だけを使ってください。
 
 ## 書ける構文
 
@@ -65,24 +66,27 @@
 `## Notes` と `## Open Questions` は structured render model に入る recognized section ではなく、手書き prose として扱います。
 <!-- markvspec-generated:reference-sections:end -->
 
-### States
-
-state は `## States` の下に bullet で書きます。初期状態を明示したい場合は、
-1つの state にだけ `*` を付けます。
-
-```markdown markvspec-skip reason=requires-cross-section-context
 ## States
 
-- idle*
-- loading
+`## States` の箇条書きで、状態名の末尾に印を付けます。操作の `case:`、[表示条件](./layout.md#conditions)、プレビューからは印を外した名前で参照します。
+
+```markdown markvspec-fragment section=screen
+## States
+
+- before-load+
+- loading*
+- idle
 - error
 ```
 
-action case、element の表示条件、preview note からは同じ state 名を参照します。
+- **初期状態**　初めに表示する状態1つに `*` を付けます。状態を宣言して印がないと警告が出て、初期表示前を除く先頭の状態を使います。複数の状態に付けても警告が出ます。
+- **初期表示前**　[イベント](#events)に `page.load` がある場合は、表示前の起点1つに `+` を付けます。省略すると警告が出ます。`page.load` がなければ省略できます。複数の `+` は警告になり、起点の検査には最初の1つだけを使います。
 
-### Form Groups
+この例では `page.load` が呼ぶ操作の `From` に `before-load` を含め、そこから `loading` へ遷移させます。どちらが欠けても警告が出ます。[状態を分ける判断](../guide/states.md)も参照してください。
 
-複数 input をまとめて validation / submit する場合は `## Form Groups` を使います。
+## Form Groups
+
+複数の入力をまとめて検証・送信する場合は `## Form Groups` を使います。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Form Groups
@@ -95,13 +99,13 @@ action case、element の表示条件、preview note からは同じ state 名�
 - submit: A-SubmitLogin
 ```
 
-login、search、profile、settings form で使います。
+ログイン、検索、プロフィール、設定などのフォームに使えます。
 [Login Basic](../../../examples/showcase/login-basic.html) と
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) を参照してください。
 
-### Events
+## Events
 
-element click ではなく lifecycle から action を呼ぶ場合は `## Events` を使います。
+初回表示などをきっかけに呼び出す操作を `## Events` に書きます。操作の内容は `## Actions` に定義します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Events
@@ -109,13 +113,99 @@ element click ではなく lifecycle から action を呼ぶ場合は `## Events
 - page.load: A-LoadPreferences
 ```
 
-initial load、partial initialization、screen lifecycle による data refresh で使います。
+初回表示、部分画面の初期化、データの再読み込みなどに使います。
 [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) を参照してください。
 
-### Preview Scenarios
+## View Context
 
-画面全体を複製せず、review したい preview 状態に名前を付ける場合は
-`## Preview Scenarios` を使います。
+`## View Context` に `### 名前` で表示用の値を宣言し、条件から `${view.名前}` で参照します。操作で使う値との区別は[画面データ](../guide/screen-data.md)を参照してください。
+
+- `type:` と、候補を1つ以上並べた `values:` が必須です。欠けるとエラーになります。
+- `type: boolean` は `true` と `false` だけを許します。タブ名などは `type: enum` にします。候補が `true` と `false` の2種類だけの `enum` は警告になります。
+- 候補の末尾に `*` を付けると既定値になります。省略すると先頭を使います。同じ宣言で複数に付けるとエラーです。
+
+## View Context Samples
+
+`### サンプル名` の下に `- ${view.名前}: 値` を書き、追加シナリオの `view:` にサンプル名を指定します。未宣言の名前、候補にない値、存在しないサンプルへの参照はいずれもエラーです。
+
+次の画面の **State Views** では、`idle` と `idle-help` は同じ状態です。`idle-help` だけが `help-open` を選ぶため、手順が表示されます。
+
+```markdown markvspec
+---
+id: SCR-HELP
+type: screen
+title: Help
+---
+
+# SCR-HELP Help
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Title
+- E-Help
+
+## Elements
+
+### E-Title Text
+
+- value: Sign in
+
+### E-Help Text
+
+- value: Enter your email.
+- visible when: ${view.open}
+
+## View Context
+
+### open
+
+- type: boolean
+- values:
+  - false*
+  - true
+
+## View Context Samples
+
+### help-open
+
+- ${view.open}: true
+
+## Preview Scenarios
+
+### idle-help
+
+- state: idle
+- view: help-open
+```
+
+`view:` を省略した場合、プレビューは `default` という名前のサンプルがあれば使います。選んだサンプルにない値は宣言の既定値を使います。
+
+## Preview Scenarios
+
+[同じ状態の表示を比べる](../guide/scenarios.md)ときは、`###` の名前で基準と追加を区別します。シナリオは操作を実行しません。
+
+- **基準データ**　状態と同名の見出し（例 `### idle`）で `state:` を省略します。`samples:` と `route:` だけを指定でき、表示は増えません。同名の `state: idle` を繰り返すと警告、別の状態を指定するとエラーです。
+- **追加の表示**　状態と異なる名前（例 `### idle-help`）にし、`state:` に既存の状態を書きます。省略や未定義の状態はエラーです。基準の値を引き継ぎ、指定したサンプルやルートの値を上書きできます。
+
+追加の表示には次の指定も使えます。
+
+- `before:` は指定した状態またはシナリオの前に表示します。自分自身や未定義の名前はエラーです。
+- `cases:` には `操作ID.処理マーカー.case名` を並べます。参照先がなければエラーです。分岐が同じ画面内の状態へ遷移するとき、その遷移先と `state:` が違うと警告が出ます。
+- `view:` は [View Context Samples](#view-context-samples) の名前です。
+
+基準と追加のどちらでも、`samples:` に存在しない要素 ID を書くとエラーです。`Table` と `List` には `rows:`、それ以外には単一の値を使います。逆にすると警告が出ます。
+
+次の例では基準のメールアドレスを追加の表示で上書きし、エラーの分岐を選びます。`route:` の例は画面のルートに `:token` がある場合です。
 
 Preview Data は、MarkVSpec が preview/export に渡す表示用データ全体の総称です。
 Element の scalar 表示値、Element の `sample rows:`、Preview Scenario の
@@ -123,6 +213,11 @@ Element の scalar 表示値、Element の `sample rows:`、Preview Scenario の
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Preview Scenarios
+
+### idle
+
+- samples:
+  - E-EmailInput: alex@example.com
 
 ### idle-validation-error
 
@@ -142,10 +237,9 @@ parameter や hash fragment に使う Route Preview Data です。
 [Scenario Preview Data](../../../examples/showcase/scenario-samples.html) と
 [Display Effects](../../../examples/showcase/display-effects.html) を参照してください。
 
-### Field And Cross-Field Validations
+## Field And Cross-Field Validations
 
-1つの input の制約は `## Field Validations`、複数 input または form group に
-またがる check は `## Cross-field Validations` に書きます。
+1つの入力の制約は `## Field Validations`、複数の入力やフォームグループにまたがる検証は `## Cross-field Validations` に書きます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Field Validations
@@ -171,7 +265,7 @@ parameter や hash fragment に使う Route Preview Data です。
 [Single Field Validation](../../../examples/showcase/single-field-validation.html) と
 [Login Basic](../../../examples/showcase/login-basic.html) を参照してください。
 
-### Slots
+## Slots
 
 template 側で slot を宣言する場合は `## Slots`、page / partial 側で slot content を
 渡す場合は `## Slot: name` を使います。
@@ -197,7 +291,7 @@ viewport ごとの slot content は `## Slot: name: viewport` と書きます。
 [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html) と
 [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) を参照してください。
 
-### Error Codes
+## Error Codes
 
 同じ error に stable code、表示先、表示形式を持たせたい場合は `## Error Codes` を使います。
 
@@ -214,7 +308,7 @@ viewport ごとの slot content は `## Slot: name: viewport` と書きます。
 
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) を参照してください。
 
-### History
+## History
 
 history entry の field を定義する場合は `## History Fields`、revision entry は
 `## History` に書きます。

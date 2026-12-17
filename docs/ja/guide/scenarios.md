@@ -1,6 +1,6 @@
 # シナリオ
 
-同じ状態でエラー文やデータだけを変えて確認するには、`## Preview Scenarios` に表示例を用意します。
+認証中のように操作できる範囲が変わる場合は[状態](./states.md)を分けます。同じ状態でエラー文やデータだけを変えて確認するには、`## Preview Scenarios` に表示例を用意します。
 
 <div id="使う場面"></div>
 
@@ -11,7 +11,7 @@
 - `idle-validation-error` は入力漏れで「Enter both email and password.」と表示します。
 - `idle-auth-error` は認証に失敗し「The email address or password is incorrect.」と表示します。
 
-認証中のように操作できる範囲が変わる場合は[状態](./states.md)を分けます。次は入力漏れの表示に使う原稿の抜粋です。
+次は入力漏れの表示に使う原稿の抜粋です。
 
 ## 最小例
 
@@ -39,7 +39,7 @@
 | 表示したい Action の case 結果。バリデーション表示も Action の case として参照する | `cases:` |
 | 要素ごとのプレビュー値 | `samples:` |
 | ルートパラメータやハッシュ | `route:` |
-| 表示文脈のサンプル | `view:` |
+| [表示文脈のサンプル](../reference/sections.md#view-context-samples) | `view:` |
 | このシナリオをその前に表示したい状態またはシナリオ | `before:` |
 
 Preview Scenarios はプレビューデータです。新しい画面、状態、アクションを作るものではありません。
@@ -80,6 +80,8 @@ Preview Scenarios はプレビューデータです。新しい画面、状態�
   - E-Users:
     - rows: []
 ```
+
+通常の `loaded` に Alice が残り、`loaded-empty` だけが空になることを確認します。表示が増えないときは、[基準データと追加シナリオの規則](../reference/sections.md#preview-scenarios)で名前と `state:` を確認してください。
 
 ## サンプル値
 
@@ -125,5 +127,5 @@ Preview Scenarios はプレビューデータです。新しい画面、状態�
 - [状態](./states.md)
 - [アクション](./actions.md)
 - [バリデーション](./validation.md)
-- [Preview Scenarios リファレンス](../reference/sections.md)
+- [Preview Scenarios リファレンス](../reference/sections.md#preview-scenarios)
 - [Scenario Preview Data Example](../../../examples/showcase/scenario-samples.html)

@@ -61,7 +61,7 @@ Login の `States` から状態名を抜粋します。
 サンプル値や業務ルールの文章から、どの分岐を選ぶかは自動判定されません。
 
 独立した URL で開く利用明細は別の画面ファイルに分け、`navigate` で移動します。
-一時的にヘルプを開くだけなら View Context、同じ状態で券番号だけを変えるなら
+一時的にヘルプを開くだけなら [View Context](../reference/sections.md#view-context)、同じ状態で券番号だけを変えるなら
 [シナリオ](./scenarios.md) を使います。
 
 ## 表示条件の注記を読む
@@ -80,4 +80,4 @@ Login の `States` から状態名を抜粋します。
 - [Async Fetching](../../../examples/showcase/async-loading.html)
 - [シナリオ](./scenarios.md)
 - [読み込みとエラー](../recipes/loading-error.md)
-- [セクションリファレンス](../reference/sections.md)
+- [初期状態の `*` と初期表示前の `+`](../reference/sections.md#states)

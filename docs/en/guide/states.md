@@ -69,7 +69,7 @@ Check each of the four wireframes separately. Under `## Preview Scenarios`, the
 cannot infer which branch applies from sample values or business rule prose.
 
 Give an independently addressable receipt its own screen file and use `navigate`
-to reach it. Use View Context for temporary UI such as an open help panel and
+to reach it. Use [View Context](../reference/sections.md#view-context) for temporary UI such as an open help panel and
 [scenarios](./scenarios.md) to vary the pass number within one state.
 
 ## Read visibility notes
@@ -91,4 +91,5 @@ the business rule in the description.
 - [Actions](./actions.md)
 - [Scenarios](./scenarios.md)
 - [Async Fetching](../../../examples/showcase/async-loading.html)
+- [Initial `*` and pre-initial `+` markers](../reference/sections.md#states)
 - [Reference](../reference/index.md)

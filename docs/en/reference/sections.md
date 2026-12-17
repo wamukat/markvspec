@@ -5,10 +5,11 @@
 A `##` section tells the parser how to read the headings and bullets that follow. For example, define a button in `## Elements` and list its ID in `Items` under `## Layout: mobile` to place it on the mobile screen.
 
 - **Placement and display.** Use [states](#states) for changes in the screen, [slots](#slots) for content inside a shared frame and [scenarios](#preview-scenarios) for review cases.
+- **Display choices.** Declare values in [View Context](#view-context) and name a [sample](#view-context-samples) for review.
 - **Input and actions.** Group fields in [forms](#form-groups), define [checks](#field-and-cross-field-validations) and use [events](#events) for triggers such as page load.
 - **References.** Check [scope](#reference-declarations-and-scope) to see which values survive a process step.
 
-The table after the excerpt gives the recommended order. Include only the sections you need.
+See [Layout](./layout.md) for placement rules. The table after the excerpt gives the recommended order. Include only the sections you need.
 
 ## Syntax You Can Write
 
@@ -65,23 +66,25 @@ Recommended section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elemen
 `## Notes` and `## Open Questions` are not recognized sections in the structured render model; they remain hand-written prose.
 <!-- markvspec-generated:reference-sections:end -->
 
-### States
-
-Write states as bullets under `## States`. Add `*` to exactly one state when you
-want to mark the initial state explicitly.
-
-```markdown markvspec-skip reason=requires-cross-section-context
 ## States
 
-- idle*
-- loading
+List state names under `## States`. Append markers only in the declaration. Use the plain names in action cases, [visibility conditions](./layout.md#conditions) and previews.
+
+```markdown markvspec-fragment section=screen
+## States
+
+- before-load+
+- loading*
+- idle
 - error
 ```
 
-Use the same state names from action cases, element visibility, and preview
-notes.
+- **Initial state.** Mark one state with `*` for the first display. If you declare states but omit the marker, validation warns and the first state other than the pre-initial state becomes initial. Marking multiple states also triggers a warning.
+- **Pre-initial state.** For a [`page.load` event](#events), mark the starting point before display with `+`. Omitting it triggers a warning only if you use `page.load`. Marking multiple states with `+` triggers a warning and only the first counts for entry checks.
 
-### Form Groups
+Here the action called by `page.load` should include `before-load` in `From` and transition from there to `loading`. Each omission triggers a warning. See [when to split states](../guide/states.md).
+
+## Form Groups
 
 Use `## Form Groups` when several inputs are validated or submitted together.
 
@@ -100,9 +103,9 @@ Use it for login, search, profile, and settings forms. See
 [Login Basic](../../../examples/showcase/login-basic.html) and
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
 
-### Events
+## Events
 
-Use `## Events` for lifecycle events that are not clicked from an element.
+Use `## Events` to trigger an action on a lifecycle event such as page load. Define the action in `## Actions`.
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Events
@@ -114,10 +117,96 @@ Use it for initial load, partial initialization, or data refresh triggered by
 the screen lifecycle. See
 [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html).
 
-### Preview Scenarios
+## View Context
 
-Use `## Preview Scenarios` to name reviewable preview states without duplicating
-the whole screen.
+Declare a display choice as `### name` under `## View Context`. Use `${view.name}` in conditions. See [Screen Data](../guide/screen-data.md) to distinguish display choices from action inputs.
+
+- Both `type:` and a `values:` list with at least one option are required. Omitting either is an error.
+- `type: boolean` accepts only `true` and `false`. Use `type: enum` for choices such as tab names. An enum with just the two options `true` and `false` triggers a warning.
+- Append `*` to the default option. Without it the first option is the default. Marking multiple options in one declaration is an error.
+
+## View Context Samples
+
+Under `### sample-name`, write `- ${view.name}: value`. Set `view:` in an additional scenario to the sample name. An undeclared name, a value outside the list or a reference to a missing sample is an error.
+
+In **State Views** for this screen, `idle` and `idle-help` share one state. Only `idle-help` selects `help-open`, so only that view shows the instructions.
+
+```markdown markvspec
+---
+id: SCR-HELP
+type: screen
+title: Help
+---
+
+# SCR-HELP Help
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Title
+- E-Help
+
+## Elements
+
+### E-Title Text
+
+- value: Sign in
+
+### E-Help Text
+
+- value: Enter your email.
+- visible when: ${view.open}
+
+## View Context
+
+### open
+
+- type: boolean
+- values:
+  - false*
+  - true
+
+## View Context Samples
+
+### help-open
+
+- ${view.open}: true
+
+## Preview Scenarios
+
+### idle-help
+
+- state: idle
+- view: help-open
+```
+
+If you omit `view:`, the preview uses the sample named `default` if present. Choices absent from the selected sample use their declared defaults.
+
+## Preview Scenarios
+
+When [comparing views of one state](../guide/scenarios.md), use the `###` name to distinguish baseline data from an additional view. Scenarios do not execute actions.
+
+- **Baseline data.** Match the state name (for example, `### idle`) and omit `state:`. Only `samples:` and `route:` are allowed. This adds no view. Repeating `state: idle` triggers a warning. Naming a different state is an error.
+- **Additional view.** Choose a name distinct from all states (for example, `### idle-help`). Set `state:` to an existing state. Omitting it or naming an unknown state is an error. The view inherits baseline data and can override sample and route values.
+
+Additional views also support these keys.
+
+- `before:` places this view before the named state or scenario. A self-reference or unknown target is an error.
+- `cases:` lists references of the form `ActionID.process-marker.case-name`. A missing target is an error. If a case transitions to another state on this screen, a mismatch between its destination and `state:` triggers a warning.
+- `view:` names a [View Context sample](#view-context-samples).
+
+In either form, a missing element ID referenced by `samples:` is an error. Use `rows:` for `Table` and `List` and a scalar value for other elements. Reversing these triggers a warning.
+
+For example, the baseline below supplies the email address. The additional view overrides it and selects an error case. The route sample assumes a screen route with a `:token` parameter.
 
 Preview Data is the umbrella term for values that MarkVSpec passes to
 preview/export rendering. It includes scalar Element display values, Element
@@ -126,6 +215,11 @@ preview/export rendering. It includes scalar Element display values, Element
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Preview Scenarios
+
+### idle
+
+- samples:
+  - E-EmailInput: alex@example.com
 
 ### idle-validation-error
 
@@ -145,7 +239,7 @@ states. `samples:` is Scenario Preview Data for Element-specific values.
 See [Scenario Preview Data](../../../examples/showcase/scenario-samples.html)
 and [Display Effects](../../../examples/showcase/display-effects.html).
 
-### Field And Cross-Field Validations
+## Field And Cross-Field Validations
 
 Use `## Field Validations` for one input. Use `## Cross-field Validations` when
 the check depends on multiple inputs or a form group.
@@ -174,7 +268,7 @@ the check depends on multiple inputs or a form group.
 See [Single Field Validation](../../../examples/showcase/single-field-validation.html)
 and [Login Basic](../../../examples/showcase/login-basic.html).
 
-### Slots
+## Slots
 
 Use `## Slots` in a template to declare the slot. Use `## Slot: name` in a page
 or partial to provide content for that slot.
@@ -200,7 +294,7 @@ Use `## Slot: name: viewport` for viewport-specific slot content. See
 [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html)
 and [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html).
 
-### Error Codes
+## Error Codes
 
 Use `## Error Codes` when the same error needs a stable code, target, and
 display style.
@@ -218,7 +312,7 @@ display style.
 
 See [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
 
-### History
+## History
 
 Use `## History Fields` to define structured fields, then write release entries
 under `## History`.

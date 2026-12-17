@@ -1,6 +1,6 @@
 # Scenarios
 
-Use `## Preview Scenarios` to compare messages or data while keeping the screen in the same state.
+Use a separate [state](./states.md) when available operations change, as they do during authentication. Use `## Preview Scenarios` to compare messages or data while keeping the screen in the same state.
 
 <div id="when-to-use"></div>
 
@@ -11,7 +11,7 @@ Open **State Views** in [Login](../../../examples/showcase/login-basic.html). Bo
 - `idle-validation-error` shows “Enter both email and password.” for missing input.
 - `idle-auth-error` shows “The email address or password is incorrect.” after authentication fails.
 
-Use a separate [state](./states.md) when available operations change, as they do during authentication. Here is the missing-input excerpt.
+Here is the missing-input excerpt.
 
 ## Minimal Example
 
@@ -39,7 +39,7 @@ Switch to [Scenario Preview Data](../../../examples/showcase/scenario-samples.ht
 | Which Action case result to show, including validation-related cases | `cases:` |
 | Element-specific preview values | `samples:` |
 | Route parameters or hash fragments | `route:` |
-| View Context sample to apply | `view:` |
+| [View Context sample](../reference/sections.md#view-context-samples) to apply | `view:` |
 | State or scenario that this scenario should appear before | `before:` |
 
 Preview Scenarios are preview data. They do not create a new screen, new state,
@@ -83,6 +83,8 @@ distinct name and write `state:`.
   - E-Users:
     - rows: []
 ```
+
+Check that Alice remains in the regular `loaded` view and only `loaded-empty` has no rows. If the extra view is missing, check the name and `state:` against the [baseline and scenario rules](../reference/sections.md#preview-scenarios).
 
 ## Sample Values
 
@@ -129,5 +131,5 @@ screen `route:`.
 - [States](./states.md)
 - [Actions](./actions.md)
 - [Validation](./validation.md)
-- [Preview Scenarios Reference](../reference/sections.md)
+- [Preview Scenarios Reference](../reference/sections.md#preview-scenarios)
 - [Scenario Preview Data Example](../../../examples/showcase/scenario-samples.html)
