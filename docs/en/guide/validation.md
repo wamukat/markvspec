@@ -1,17 +1,24 @@
 # Validation
 
-Validation explains what input is accepted and how errors appear.
+In [Login](../../../examples/showcase/login-basic.html), find the message a user sees when either the email or password is missing.
 
-Start by separating where the decision is made and what it checks.
+## Check the missing-input message
 
-## Six Buckets
+1. Under `## Cross-field Validations`, `V-LoginForm` requires both inputs.
+2. The [submit action](./actions.md) stops at `A-SubmitLogin.P1.invalid` and displays `E-ValidationMessage` in `L-MessageArea`.
+3. In **State Views**, find `idle-validation-error`. Read **Display Content Spec** even if the wireframe only labels the region “Message area”. The element supplies “Enter both email and password.” The validation definition has its own `message`, “Email and password are required.”
+
+The preview uses a [scenario](./scenarios.md) to show that outcome. The application must implement the check on live input.
+
+<div id="six-buckets"></div>
+
+## Choose where to write a check
 
 | Kind | Examples | Write it in |
 | --- | --- | --- |
 | Client single-field check | required, email format, text length, numeric range | `## Field Validations` |
 | Input metadata | type, placeholder, min/max, browser-facing input hints | `## Elements` on the input |
 | Client cross-field check | password confirmation, start date <= end date | `## Cross-field Validations` |
-| Client product rule | age gate, plan restriction before submit | `## Business Rules` |
 | Pre-submit decision | plan restriction before submit, other screen-level checks | `## Business Rules` or a pre-submit action |
 | Server field check | duplicate email, unknown product code | `## Actions` response `case:` with the affected field |
 | Server business check | stock shortage, missing permission, contract restriction | `## Actions` response `case:` and `## Business Rules` |

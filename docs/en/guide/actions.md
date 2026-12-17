@@ -1,94 +1,24 @@
 # Actions
 
-Actions describe what happens when users interact with a screen or when the screen loads. Splitting callers, processes, and result cases makes UI and API behavior easier to review.
+When does **Sign in** send a request, and where does the reply go? In the source for [Login](../../../examples/showcase/login-basic.html), start at `action: A-SubmitLogin` on `E-SignInButton`. The preview shows the flow and its outcomes without sending credentials.
 
-## Concept
+<div id="concept"></div>
 
-An action describes one flow: where it is called from, what work runs, and how the screen changes as a result. Connect button and link clicks with `action: A-*` on the element. Put lifecycle events such as page load under `## Events`.
+<div id="minimal-example"></div>
 
-Put the work under `#### Pn: Process ...`. For an HTTP request, use `request:`;
-for screen-local calculation or validation, use `sync:` or `receive:`. Use
-`server:` only for a server-side service call that is not the HTTP request
-itself. Put result branches under the process as `case:` entries, such as
-success, failure, empty, and validation-error, then describe state changes,
-navigation, display updates, or messages for each case.
+<div id="example-form-submit"></div>
 
-## Minimal Example
+## Follow a request and its response
 
-This is an `## Actions` snippet. A complete screen file also defines the states,
-layout, elements, and the button that calls the action.
+1. **Check input.** `A-SubmitLogin` starts in `idle`. Step `P1` reads [the result of `V-LoginForm`](./validation.md). The `invalid` case displays a message and stops. The `valid` case continues to `P2`.
+2. **Submit.** Step `P2` sends the email, password and remember-me choice to `POST /login`. A `send-failed` result returns to `idle`. The `sent` case starts [authentication](./states.md). The user is still waiting for a decision.
+3. **Read the reply.** In `A-HandleLoginResponse`, step `P1` receives `A-SubmitLogin.P2.response`. A `200` response navigates to `SCR-HOME`. A `401` response returns to `idle` and displays `E-AuthErrorBanner` in `L-MessageArea`.
 
-```markdown markvspec-skip reason=requires-state-action-definitions
-## Actions
+<div id="common-patterns"></div>
 
-### A-SubmitRequest Submit request
+## Write your own flow
 
-#### From
-- idle
-#### P1: Process Submit subscription
-- case: sent
-    - state: submitting
-```
-
-The button connection lives on `E-SubmitButton` with `action: A-SubmitRequest`. This example records the request start flow that needs review without depending on implementation function names.
-
-## Common Patterns
-
-- Connect user events with `action: A-*` on elements and lifecycle events with `## Events`.
-- Put requests, calculations, and response handling in `#### Pn: Process ...`.
-- Put success, failure, empty, and other branches under the relevant process as `case:`.
-- Reference element values as request parameters, such as `email: E-EmailInput.value`.
-- If work starts a loading view, put `state: loading` under the sending process `case: sent`.
-- Split navigation, state changes, partial updates, and messages by result case.
-- Do not overload one action with unrelated responsibilities. If the user operation is different, create a separate action.
-
-## Example: Form Submit
-
-This snippet focuses on action flow. The complete screen also defines the
-referenced states, elements, layout groups, and validation result.
-
-```markdown markvspec-skip reason=requires-validation-context
-## Actions
-
-### A-SubmitRequest Submit request
-
-#### From
-- idle
-#### P1: Process Check validation
-- receive:
-    - validation: V-SubmitRequest.result
-- case: invalid
-    - display:
-      - target: E-EmailInput.error
-      - message: V-SubmitRequest.messages
-    - stop
-#### P2: Process Submit subscription
-- case: sent
-    - state: submitting
-
-### A-HandleSubmitResponse Handle submit response
-
-#### From
-- submitting
-#### P1: Process Handle server response
-- receive:
-    - response: A-SubmitRequest.P2.response
-- case: success
-    - navigate: SCR-THANK-YOU
-- case: failure
-    - state: idle
-    - display:
-      - target: L-MessageArea
-      - element: E-SubmitError
-```
-
-This keeps validation, request start, response handling, and result-specific UI changes in one place. In VS Code preview, you can switch states and verify which case creates which UI.
-
-![Form Submit Flow action preview](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
-
-Use [Scenarios](./scenarios.md) when you want to pin a named preview case to one
-of these action results, such as `A-SubmitRequest.P1.invalid` or a toast shown
-after success.
+Use `action` on a button or `## Events` for triggers such as page load. List allowed starting states under `#### From`. Describe the work under `#### P1: Process ...`. Use `request` to send, `receive` to read a result and `case` for each outcome.
 
 ## Where to write navigation and errors
 

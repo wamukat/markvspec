@@ -1,39 +1,35 @@
 # Scenarios
 
-Use Preview Scenarios when one screen needs several reviewable preview cases.
-Do not copy the whole screen just to show an error, empty state, toast, dialog,
-or direct link.
+Use `## Preview Scenarios` to compare messages or data while keeping the screen in the same state.
 
-## When To Use
+<div id="when-to-use"></div>
 
-- Show a validation error without rewriting the screen.
-- Show empty, error, or loading data for the same state.
-- Show a toast, dialog, or message caused by an action result.
-- Show a direct link with route parameters or a hash fragment.
-- Give reviewers named cases they can discuss in preview and exported HTML.
+## Compare two sign-in errors
 
-States name the display modes of the screen. Preview Scenarios name concrete
-review cases inside those states.
+Open **State Views** in [Login](../../../examples/showcase/login-basic.html). Both of these scenarios use `idle`. Check **Display Content Spec** below each wireframe for the wording.
+
+- `idle-validation-error` shows “Enter both email and password.” for missing input.
+- `idle-auth-error` shows “The email address or password is incorrect.” after authentication fails.
+
+Use a separate [state](./states.md) when available operations change, as they do during authentication. Here is the missing-input excerpt.
 
 ## Minimal Example
 
 ```markdown markvspec-skip reason=requires-preview-context
 ## Preview Scenarios
 
-### invalid-email
+### idle-validation-error
 
 - state: idle
 - cases:
   - A-SubmitLogin.P1.invalid
-- samples:
-  - E-EmailInput: invalid@example
-- route:
-  - token: expired
 ```
 
-This scenario says: show the `idle` state, apply the invalid submit case, fill
-the email input with preview data, and render the route as if `token=expired`
-was present.
+The `cases` list selects a branch of the [submit action](./actions.md) without sending a request.
+
+## Change the data in one state
+
+Switch to [Scenario Preview Data](../../../examples/showcase/scenario-samples.html). Compare Sam Carter with no rows in `loaded-empty-account` to Alex Rivera with two rows in `loaded-renewal-risk`. Both stay in `loaded` and use `samples` to replace names and rows.
 
 ## What Goes Where
 

@@ -1,10 +1,18 @@
 # バリデーション
 
-バリデーションは「入力を受け付けてよいか」と「エラーをどう見せるか」を書くための章です。
+[Login](../../../examples/showcase/login-basic.html) で、メールアドレスかパスワードが空のとき、どこに何を表示するか確認します。
 
-まず、判定場所と対象を分けて考えます。
+## 入力漏れのメッセージを確認する
 
-## 6つに分ける
+1. `## Cross-field Validations` の `V-LoginForm` は、両方の入力がそろっているか確認します。
+2. [送信操作](./actions.md)の `A-SubmitLogin.P1.invalid` は、`L-MessageArea` に `E-ValidationMessage` を表示して送信を止めます。
+3. **State Views** の `idle-validation-error` の **Display Content Spec** を見てください。ワイヤーフレームに「Message area」とだけ出る場合も、ここで文言を確認できます。表示する文言は要素の「Enter both email and password.」です。検証定義の `message`「Email and password are required.」とは異なります。
+
+プレビューでは[シナリオ](./scenarios.md)で結果を指定しています。フォームへの入力を実際に検査するにはアプリ側の実装が必要です。
+
+<div id="6つに分ける"></div>
+
+## 条件を書く場所を選ぶ
 
 | 種類 | 例 | 書く場所 |
 | --- | --- | --- |

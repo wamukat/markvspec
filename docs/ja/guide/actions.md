@@ -1,79 +1,22 @@
 # アクション
 
-Action は「操作したら何が起きるか」を書く場所です。
+「Sign in」を押した後、いつ送信し、どこで認証結果を受け取るのでしょうか。[Login](../../../examples/showcase/login-basic.html) の原稿で `E-SignInButton` の `action: A-SubmitLogin` から順にたどります。プレビューでは処理の定義と表示結果を確認できます。実際の認証要求は送りません。
 
-ボタンやリンクには `action: A-*` を付けます。`## Actions` には、そのアクションが状態を変えるのか、リクエストを送るのか、別画面へ移るのかを書きます。
+<div id="まずこれだけ"></div>
 
-## まずこれだけ
+## 送信と応答をたどる
 
-以下は要素と `## Actions` の抜粋です。完全な画面ファイルでは、`## States`、
-`## Layout`、入力要素、バリデーション定義も同じ `.vspec.md` に置きます。
+1. **入力を確認する。** `A-SubmitLogin` は `idle` で始まります。`P1` で [`V-LoginForm` の判定](./validation.md)を受け取り、`invalid` ならメッセージを表示して停止します。`valid` なら `P2` に進みます。
+2. **送信する。** `P2` は `POST /login` にメールアドレス、パスワード、ログイン保持の選択を送ります。`send-failed` なら `idle` に戻ります。`sent` で[認証中](./states.md)に移っても、まだログインは確定していません。
+3. **応答を読む。** `A-HandleLoginResponse` の `P1` が `A-SubmitLogin.P2.response` を受け取ります。`200` なら `SCR-HOME` へ進み、`401` なら `idle` に戻って `L-MessageArea` に `E-AuthErrorBanner` を表示します。
 
-```markdown markvspec-skip reason=requires-state-action-definitions
-### E-SubmitButton Button
+<div id="書く判断"></div>
 
-- label: Submit
-- action: A-SubmitRequest
+<div id="よく使う形"></div>
 
-## Actions
+## 自分の画面に書くとき
 
-### A-SubmitRequest Submit request
-
-#### From
-- idle
-#### P1: Process Check validation
-- receive:
-    - validation: V-SubmitRequest.result
-- case: invalid
-    - display:
-      - target: E-EmailInput.error
-      - message: V-SubmitRequest.messages
-    - stop
-#### P2: Process Submit subscription
-- case: sent
-    - state: submitting
-```
-
-プレビューでは、`Submit` ボタンと `A-SubmitRequest` のつながり、バリデーションエラーの表示差し替え、`idle` から `submitting` への変化を確認できます。
-
-![Form Submit Flow のアクションプレビュー](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
-
-## 書く判断
-
-- ボタンからアクションを呼ぶ: 要素の `action: A-*`。
-- 画面読み込みでアクションを呼ぶ: `## Events`。
-- アクションが有効な状態を絞る: `From`。
-- HTTP リクエストを書く: `#### Pn: Process ...` の `request:`。
-- 結果で分岐する: `case:`。
-- 表示を差し替える: `display`。
-- 画面を移動する: `navigate`。
-
-## よく使う形
-
-以下はサーバー応答を受け取るアクションの抜粋です。`submitting` 状態、
-`L-MessageArea`、`E-SubmitError` は同じ画面内で定義済みのものとして読んでください。
-
-```markdown markvspec-skip reason=requires-actions-context
-### A-HandleSubmitResponse Handle submit response
-
-#### From
-- submitting
-#### P1: Process Handle server response
-- receive:
-    - response: A-SubmitRequest.P2.response
-- case: success
-    - navigate: SCR-THANK-YOU
-- case: failure
-    - state: idle
-    - display:
-      - target: L-MessageArea
-      - element: E-SubmitError
-```
-
-ここで重要なのは、実装関数名ではなく「ユーザーに見える結果」が読めることです。
-
-`A-SubmitRequest.P1.invalid` や成功トーストのようなアクション結果を名前付きプレビューケース
-として固定したい場合は、[シナリオ](./scenarios.md) を使います。
+操作の起点はボタンの `action`、初回表示などの起点は `## Events` に書きます。`#### From` で開始できる状態を絞り、`#### P1: Process ...` に処理を書きます。送信は `request`、受け取りは `receive`、結果ごとの処理は `case` に分けます。
 
 ## 遷移とエラーをどこに書くか
 

@@ -1,37 +1,35 @@
 # シナリオ
 
-Preview Scenarios は、1つの画面に複数のレビュー用プレビューケースを付けるために使います。
-エラー、空表示、トースト、ダイアログ、直接リンクを見せるためだけに、画面仕様全体を複製しないでください。
+同じ状態でエラー文やデータだけを変えて確認するには、`## Preview Scenarios` に表示例を用意します。
 
-## 使う場面
+<div id="使う場面"></div>
 
-- バリデーションエラーを、画面全体を書き直さずに見せる。
-- 同じ状態の空表示、エラー、読み込み中データを見せる。
-- アクション結果で出るトースト、ダイアログ、メッセージを見せる。
-- ルートパラメータやハッシュ付きの直接リンクを見せる。
-- プレビューや HTML 出力でレビューしやすい名前付きケースを作る。
+## ログイン画面のエラーを比べる
 
-State は画面の表示モードに名前を付けるものです。Preview Scenarios は、その状態の中で
-レビューしたい具体的な表示ケースに名前を付けるものです。
+[Login](../../../examples/showcase/login-basic.html) の **State Views** で、次の2つを見比べます。どちらも `idle` です。ワイヤーフレームの下にある **Display Content Spec** で文言を確認します。
+
+- `idle-validation-error` は入力漏れで「Enter both email and password.」と表示します。
+- `idle-auth-error` は認証に失敗し「The email address or password is incorrect.」と表示します。
+
+認証中のように操作できる範囲が変わる場合は[状態](./states.md)を分けます。次は入力漏れの表示に使う原稿の抜粋です。
 
 ## 最小例
 
 ```markdown markvspec-skip reason=requires-preview-context
 ## Preview Scenarios
 
-### invalid-email
+### idle-validation-error
 
 - state: idle
 - cases:
   - A-SubmitLogin.P1.invalid
-- samples:
-  - E-EmailInput: invalid@example
-- route:
-  - token: expired
 ```
 
-このシナリオは、`idle` 状態を表示し、送信失敗ケースを適用し、
-メール入力にプレビューデータを入れ、`token=expired` があるルートとして表示する、という意味です。
+`cases` で[送信操作](./actions.md)の分岐を選びます。通信は発生しません。
+
+## 同じ状態でデータを変える
+
+別の作例 [Scenario Preview Data](../../../examples/showcase/scenario-samples.html) に移ります。`loaded-empty-account` は Sam Carter で表は0行、`loaded-renewal-risk` は Alex Rivera で表は2行です。どちらも `loaded` のまま、`samples` で名前や行を差し替えています。
 
 ## どこに何を書くか
 

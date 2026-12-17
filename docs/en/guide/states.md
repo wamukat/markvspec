@@ -1,70 +1,31 @@
 # States
 
-States name the display modes a screen can be in. Use names such as loading, empty, error, and success so reviewers can see how the UI changes.
+Compare the form before and after a sign-in request. Open **State Views** in [Login](../../../examples/showcase/login-basic.html) and use the same viewport for both states.
 
-## Concept
+<div id="concept"></div>
 
-A screen can be one screen while still having many display states. Initial, loading, input error, submitting, saved, and empty-result views should be named as states so reviews can stay clear about which version of the UI is being discussed.
+<div id="minimal-example"></div>
 
-Use state names from the user's point of view, not implementation booleans. Prefer `loading` over `isLoading`, and `auth-error` over `hasError`. Good state names are easy to reference from layout notes, elements, and action cases.
+## Compare the sign-in button
 
-## Minimal Example
+- `idle*` marks the initial state. The form has no authentication lock.
+- In `authenticating`, “Signing in...” appears and the entire form, including **Sign in**, is disabled.
 
-This is only the `## States` section. In a full screen file, place it under the
-front matter and `# SCR-* ...` heading.
+Find `disabled when: authenticating` on `L-LoginForm` and `visible when: authenticating` on `L-AuthProgress`. The button also has empty-field conditions. The preview leaves those unevaluated, so the button’s appearance in `idle` alone cannot tell you whether you can submit.
 
-```markdown markvspec-fragment section=screen
-## States
+<div id="common-patterns"></div>
 
-- idle*
-- loading
-- error
-```
+## Name the states
 
-This minimal example defines the normal, loading, and error states. The `*`
-marks `idle` as the initial state. Even before you describe visual differences,
-these names can be used as action results and preview targets.
+List the states under `## States` and mark only the initial one with `*`. For example, [Async Fetching](../../../examples/showcase/async-loading.html) uses `fetching` while waiting, `empty` for zero results and `fetch-error` for a failure.
 
-![Async Fetching state preview](../../assets/vscode-previews/async-loading-vscode-preview.png)
+![List states in the preview](../../assets/vscode-previews/async-loading-vscode-preview.png)
 
-## Common Patterns
+<div id="example-connect-actions-to-states"></div>
 
-- Use short state names that are meaningful in the screen.
-- Write states as bullets under `## States`; use `*` on one state for the initial state.
-- Reference states from layout, elements, and action cases.
-- For async work, align action cases with resulting states.
-- Start with common names such as `idle`, `loading`, `empty`, `error`, and `success`, then specialize only when needed, such as `auth-error` or `permission-denied`.
-- For in-flight API requests, use names such as `submitting` or `refreshing` so the user-facing wait state is clear.
-- Avoid duplicating the whole screen for every state. Put state-specific differences near the layout, element, message, or action case that changes.
-- When you only need named review cases for one state, use [Scenarios](./scenarios.md) instead of creating extra states.
-- To add sample data to a state's normal preview, create a scenario with the same name as the state and omit `state:`.
+## Connect an action to a state
 
-## Example: Connect Actions To States
-
-The following snippet belongs inside `## Actions`; `idle`, `loading`, `success`,
-`empty`, and `error` are states already defined in `## States`.
-
-```markdown markvspec-skip reason=requires-state-action-definitions
-## Actions
-
-### A-LoadOrders Load orders
-
-#### From
-- idle
-#### P1: Process Request orders
-- request:
-    - GET /orders
-- case: sent
-    - state: loading
-- case: success
-    - state: success
-- case: empty
-    - state: empty
-- case: failure
-    - state: error
-```
-
-Write state changes under `case:` entries inside `#### Pn: Process ...`. This makes it easy to trace which operation creates each state in both preview and review.
+Back in Login, find `A-SubmitLogin` in the [submission flow](./actions.md). The `sent` case in `P2` switches to `authenticating`. Use a [scenario](./scenarios.md) to review missing input while staying in `idle`.
 
 ## Keep alternative outcomes separate
 
