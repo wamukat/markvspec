@@ -15,7 +15,9 @@
 
 ## Adapt a recipe
 
-Copy the example and check its original preview. For an excerpt, supply the states and referenced definitions in the same screen or its dependencies. Update references when renaming IDs, then adjust paths and wording. Compare the state, display target and destination of each `case` with the preview.
+1. Copy the example and check its original preview. For an excerpt, include the states and definitions it references.
+2. Edit and save the screen’s `.vspec.md` file. Keep links to templates and partials intact and update references if you rename an ID.
+3. Refresh the preview and [export HTML or PDF](../start/export.md) from that same saved file. Compare the state, display target and destination for each `case`. If anything needs correcting, edit the source and export again.
 
 ## Browse By Example
 
