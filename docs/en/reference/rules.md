@@ -2,9 +2,12 @@
 
 <!-- markvspec-coverage:reference.page.rules -->
 
-`## Business Rules` describes business rules and screen-specific decisions. Keep it separate from input validation, tool diagnostics, and implementation-level if statements.
+Use `## Business Rules` for policy decisions such as permissions, inventory and contract status. Use [Validations](validations.md) for required fields, formats and simple field comparisons.
 
-Use Business Rules when the decision depends on product meaning: permissions, account status, plan restrictions, stock, or a business decision that reads multiple values. Do not use this section for basic input shape such as required, format, min, max, or simple field comparison. Use [Validations](./validations.md) for those checks.
+- **Reuse a decision.** See [named results](#named-decisions) and [inputs and mappings](#inputs-expressions-and-mappings).
+- **Handle a server decision.** Refer to the rule in a [response case](#action-result-cases). Distinguish user feedback from [source diagnostics](#difference-from-validator-diagnostics).
+
+In [Decisions](../../../examples/showcase/decisions.html), `R-Field` classifies the name field as required, optional or hidden. Both `E-Name` and `V-Name` read `${rule.field}`, so an optional field stays visible without a required check. A preview sample cannot establish a result when the decision lacks input.
 
 ## Syntax You Can Write
 
@@ -77,48 +80,6 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 
 ![History And Errors business rules preview](../../assets/vscode-previews/history-and-errors-vscode-preview.png)
 
-## Action Result Cases
-
-When an action result is a business rule violation, put `business rule:` under
-`case: business-rule-violation`. Other case names with `business rule:` are
-reported as non-canonical.
-
-```markdown markvspec-skip reason=requires-rule-error-context
-## Actions
-
-### A-Submit Submit
-
-#### P1: Process Submit request
-- case: business-rule-violation
-    - business rule: R-EmailMustBeUnique
-    - error code: ERR-EMAIL-ALREADY-REGISTERED
-    - display:
-      - target: E-EmailInput.error
-      - message: R-EmailMustBeUnique.messages
-```
-
-## Difference From Validator Diagnostics
-
-Validator Diagnostics are tool output from parser / validator checks. `## Business Rules` is author-written specification content for screen decisions.
-
-## Notes
-
-- Put required fields, formats, and ranges in [Validations](./validations.md).
-- Put simple multi-field comparisons in [Validations](./validations.md) as `## Cross-field Validations`.
-- Put server response errors in [Actions](./actions.md) response `case:` entries with `display`.
-- Put request/response branches in `case:` entries under [Actions](./actions.md).
-- `## Business Rules` is human-authored specification content. It is not where Validator Diagnostics are written.
-- Use stable IDs such as `E-*` and `A-*` when a rule refers to elements or actions.
-- Write conditions that matter to the screen specification, not CSS or implementation branches.
-
-## Related Pages
-
-- [Actions](./actions.md)
-- [Validations](./validations.md)
-- [IDs](./ids.md)
-- [Limitations](./limitations.md)
-- [Account Settings](../../../examples/showcase/history-and-errors.html)
-
 ## Named decisions
 
 Add `#### Results` after descriptions and messages inside a rule such as `### R-Fields Field policy`.
@@ -164,3 +125,44 @@ Optional `#### Inputs` maps aliases to acquired model or entry paths. In the [de
 With `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}`, evaluate returns true for restore. Entry access expires for display (default) and confirm. State and phase are independent. Results, visibility and validation guards share the same snapshot.
 
 Only declared enum members of the left result may appear unquoted on the right. Quote strings and use `${input.name}` for local aliases on either side.
+## Action Result Cases
+
+When an action result is a business rule violation, put `business rule:` under
+`case: business-rule-violation`. Other case names with `business rule:` are
+reported as non-canonical.
+
+```markdown markvspec-skip reason=requires-rule-error-context
+## Actions
+
+### A-Submit Submit
+
+#### P1: Process Submit request
+- case: business-rule-violation
+    - business rule: R-EmailMustBeUnique
+    - error code: ERR-EMAIL-ALREADY-REGISTERED
+    - display:
+      - target: E-EmailInput.error
+      - message: R-EmailMustBeUnique.messages
+```
+
+## Difference From Validator Diagnostics
+
+Validator Diagnostics are tool output from parser / validator checks. `## Business Rules` is author-written specification content for screen decisions.
+
+## Notes
+
+- Put required fields, formats, and ranges in [Validations](./validations.md).
+- Put simple multi-field comparisons in [Validations](./validations.md) as `## Cross-field Validations`.
+- Put server response errors in [Actions](./actions.md) response `case:` entries with `display`.
+- Put request/response branches in `case:` entries under [Actions](./actions.md).
+- `## Business Rules` is human-authored specification content. It is not where Validator Diagnostics are written.
+- Use stable IDs such as `E-*` and `A-*` when a rule refers to elements or actions.
+- Write conditions that matter to the screen specification, not CSS or implementation branches.
+
+## Related Pages
+
+- [Actions](./actions.md)
+- [Validations](./validations.md)
+- [IDs](./ids.md)
+- [Limitations](./limitations.md)
+- [Account Settings](../../../examples/showcase/history-and-errors.html)

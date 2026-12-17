@@ -2,7 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.validations -->
 
-Validations cover validation contracts and error display. Put input metadata in `## Elements`, validation rules and messages in `## Field Validations`, and screen or business decisions in [Business Rules](rules.md).
+Specify the input check separately from where its feedback appears. A `V-*` ID names the check.
+
+- **One field.** Choose a [constraint](#common-constraints) and define its [error message](#error-messages).
+- **Several fields.** In [Login](../../../examples/showcase/login-basic.html), `V-LoginForm` checks both email and password. The `A-SubmitLogin.P1.invalid` case shows `E-ValidationMessage` in `L-MessageArea`.
+- **Conditional checks.** Set the [target and condition](#validation-targets-and-conditions). Define permissions or contract restrictions in [Business Rules](rules.md).
+
+Use `display.message` with `V-*.messages` for the validation’s wording. With `display.element`, the referenced element supplies the wording.
 
 ## Boundary
 
@@ -11,7 +17,7 @@ Validations cover validation contracts and error display. Put input metadata in 
 | Required input metadata | The `Input` element `required` or `input rule` |
 | Format, length, range, or pattern metadata | The `Input` element `input rule`, or `NumberInput` `min` / `max` / `step` |
 | Validation rules and user-facing messages | `## Field Validations` |
-| Comparing multiple fields | `## Cross-field Validations`, `## Business Rules`, or a pre-submit action |
+| Compare two input values | `## Cross-field Validations` |
 | A server response for one field | `## Actions` `case:` with `display` targeting the field error |
 | A product decision such as permission, stock, or contract state | `## Business Rules`, then the server response `case:` |
 

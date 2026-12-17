@@ -2,9 +2,12 @@
 
 <!-- markvspec-coverage:reference.page.rules -->
 
-`## Business Rules` は business rule や画面固有の判断条件を書く section です。入力形式の validation、tool が出す diagnostics、実装コードの if 文とは分けて扱います。
+`## Business Rules` に、権限、在庫、契約状態などで決まる業務上の判断を記述します。必須入力や形式、項目同士の単純な比較は[入力検証](validations.md)に書きます。
 
-権限、account status、plan 制約、在庫、日付の関係、複数 field の関係など、product meaning によって決まる条件を書く場所です。required、format、min、max のような入力値そのものの形はここに置きません。
+- **同じ判定を複数の場所で使う**　[名前付き判定結果](#名前付き判定結果)と[入力・対応表](#inputs式対応表)を参照します。
+- **サーバーが判断する**　[応答ケース](#action-result-cases)からルールを参照します。画面の利用者に出すエラーと[原稿の診断](#validator-diagnostics-との違い)は別です。
+
+[Decisions](../../../examples/showcase/decisions.html) では `R-Field` が名前欄を必須・任意・非表示に分類します。`E-Name` と `V-Name` が同じ `${rule.field}` を参照するので、任意の場合は表示しながら必須チェックを省けます。判定に必要な値が未供給なら、サンプル表示だけで結果を確定できません。
 
 ## 書ける構文
 
@@ -77,48 +80,6 @@ Rule は `### R-* Name` の形で宣言します。
 
 ![History And Errors の business rules preview](../../assets/vscode-previews/history-and-errors-vscode-preview.png)
 
-## Action Result Cases
-
-action result が business rule 違反を表す場合は、`business rule:` を
-`case: business-rule-violation` の下に書きます。その他の case 名で
-`business rule:` を使うと non-canonical として報告されます。
-
-```markdown markvspec-skip reason=requires-rule-error-context
-## Actions
-
-### A-Submit Submit
-
-#### P1: Process Submit request
-- case: business-rule-violation
-    - business rule: R-EmailMustBeUnique
-    - error code: ERR-EMAIL-ALREADY-REGISTERED
-    - display:
-      - target: E-EmailInput.error
-      - message: R-EmailMustBeUnique.messages
-```
-
-## Validator Diagnostics との違い
-
-Validator Diagnostics は parser / validator が source の不足や矛盾を見つけて出す tool output です。`## Business Rules` は author が画面仕様として書く判断条件です。
-
-## 注意点
-
-- field の必須、format、range は [Validations](validations.md) に書きます。
-- 単純な複数 field の比較は、`## Cross-field Validations` として [Validations](validations.md) に書きます。
-- server response による error は [Actions](actions.md) の response `case:` と `display` に書きます。
-- action の request/response 分岐は [Actions](actions.md) の `case:` に書きます。
-- `## Business Rules` は人が読む仕様です。Validator Diagnostics の出力先ではありません。
-- rule から element や action を参照するときは `E-*`、`A-*` などの stable ID を使います。
-- CSS や implementation branch の詳細ではなく、画面仕様として意味のある条件を書きます。
-
-## 関連ページ
-
-- [Actions](actions.md)
-- [Validations](validations.md)
-- [IDs](ids.md)
-- [Limitations](limitations.md)
-- [Account Settings](../../../examples/showcase/history-and-errors.html)
-
 ## 名前付き判定結果
 
 `### R-Fields Field policy` などのルール内で、説明やメッセージの後に `#### Results` を置きます。
@@ -162,3 +123,44 @@ Template・Partial はそれぞれの文書内で解決します。Results 表�
 `from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺で裸名を定数として使えるのは左辺の宣言済み列挙値に限ります。文字列は二重引用符で囲み、局所別名は右辺でも `${input.hasErrors}` と書きます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
 
 `evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。display（既定）や confirm で再評価する際に入口は読めません。状態と phase は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。
+## Action Result Cases
+
+action result が business rule 違反を表す場合は、`business rule:` を
+`case: business-rule-violation` の下に書きます。その他の case 名で
+`business rule:` を使うと non-canonical として報告されます。
+
+```markdown markvspec-skip reason=requires-rule-error-context
+## Actions
+
+### A-Submit Submit
+
+#### P1: Process Submit request
+- case: business-rule-violation
+    - business rule: R-EmailMustBeUnique
+    - error code: ERR-EMAIL-ALREADY-REGISTERED
+    - display:
+      - target: E-EmailInput.error
+      - message: R-EmailMustBeUnique.messages
+```
+
+## Validator Diagnostics との違い
+
+Validator Diagnostics は parser / validator が source の不足や矛盾を見つけて出す tool output です。`## Business Rules` は author が画面仕様として書く判断条件です。
+
+## 注意点
+
+- field の必須、format、range は [Validations](validations.md) に書きます。
+- 単純な複数 field の比較は、`## Cross-field Validations` として [Validations](validations.md) に書きます。
+- server response による error は [Actions](actions.md) の response `case:` と `display` に書きます。
+- action の request/response 分岐は [Actions](actions.md) の `case:` に書きます。
+- `## Business Rules` は人が読む仕様です。Validator Diagnostics の出力先ではありません。
+- rule から element や action を参照するときは `E-*`、`A-*` などの stable ID を使います。
+- CSS や implementation branch の詳細ではなく、画面仕様として意味のある条件を書きます。
+
+## 関連ページ
+
+- [Actions](actions.md)
+- [Validations](validations.md)
+- [IDs](ids.md)
+- [Limitations](limitations.md)
+- [Account Settings](../../../examples/showcase/history-and-errors.html)

@@ -2,13 +2,11 @@
 
 <!-- markvspec-coverage:reference.page.history -->
 
-History covers two canonical sections:
+Record specification revisions in `## History`. Use the English section names even in Japanese documents. For a walkthrough, see [Record a revision](../guide/history.md).
 
-- `## History Fields`: defines metadata fields for history entries.
-- `## History`: defines revision entries.
-
-The canonical section headings are exactly `## History Fields` and `## History`.
-The current parser does not define Japanese aliases for these headings.
+- **Record a change.** In [History](#history), `### 0.2` supplies the version. The [standard fields](#standard-fields) require `date` and `author` by default. The body after the fields appears under `Changes`.
+- **Add a column.** Define the key and label in [History Fields](#history-fields). The [example](#example) uses `ticket` to show `DOC-118` under `Ticket`.
+- **Compare dates.** Check the [rendering rules](#rendering). Basic Info uses the final entry in source order. The document list uses the greatest nonempty date. Invalid dates trigger [diagnostics](#validation).
 
 ## History Fields
 

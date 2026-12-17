@@ -2,7 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.validations -->
 
-Validations は入力値の検証契約と error 表示を扱います。入力欄そのものの metadata は `## Elements`、検証ルールと message は `## Field Validations`、画面や業務の判断条件は [Business Rules](rules.md) に分けます。
+入力値を受け付ける条件と、失敗したときの表示先を分けて指定します。`V-*` は検証の ID です。
+
+- **入力欄が一つ**　[制約一覧](#common-constraints)で条件を選び、[エラー文](#error-messages)を設定します。
+- **複数の入力欄**　[Login](../../../examples/showcase/login-basic.html) の `V-LoginForm` はメールとパスワードの両方を検査します。`A-SubmitLogin.P1.invalid` は `L-MessageArea` に要素 `E-ValidationMessage` を表示します。
+- **条件によって検査を省く**　[検証対象と実行条件](#検証対象と実行条件)を指定します。権限や契約などの判断は[業務ルール](rules.md)で定義します。
+
+`display.message` で検証結果の文言を使う場合は `V-*.messages` を参照します。`display.element` を使う場合は、指定した要素の文言が表示されます。
 
 ## 境界
 
@@ -11,7 +17,7 @@ Validations は入力値の検証契約と error 表示を扱います。入力�
 | 入力欄の required 表示 | `Input` element の `required` または `input rule` |
 | 入力欄の format、length、range、pattern metadata | `Input` element の `input rule`、または `NumberInput` の `min` / `max` / `step` |
 | 検証ルールと user-visible な error message | `## Field Validations` |
-| 複数 field の比較 | `## Cross-field Validations`、`## Business Rules`、または submit 前 action |
+| 複数項目の比較 | `## Cross-field Validations` |
 | server response で決まる field error | `## Actions` の `case:` と field error への `display` |
 | 権限、在庫、契約状態などの業務判断 | `## Business Rules` と server response の `case:` |
 

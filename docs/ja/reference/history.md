@@ -2,18 +2,15 @@
 
 <!-- markvspec-coverage:reference.page.history -->
 
-History は 2 つの canonical section で構成されます。
+`## History` に設計書の変更を記録します。見出しは日本語の原稿でも英語表記を使います。初めて追加するときは[更新履歴の手順](../guide/history.md)を参照してください。
 
-- `## History Fields`: History entry の metadata field を定義します。
-- `## History`: revision entry を定義します。
-
-canonical section heading は `## History Fields` と `## History` です。現行 parser は
-これらの heading に対する日本語 alias を定義していません。
+- **変更を記録する**　[履歴](#history)の `### 0.2` が版、[標準項目](#標準-field)の `date` と `author` が既定の必須項目です。項目の後の本文が `Changes` 列になります。
+- **列を追加する**　[History Fields](#history-fields) でキーと列名を定義します。[作例](#example)の `ticket` は `Ticket` 列に `DOC-118` を表示します。
+- **日付が違う**　[出力の規則](#rendering)を確認します。基本情報は原稿の最後の履歴、文書一覧は空でない日付の最大値を使います。不正な日付は[診断](#validation)の対象です。
 
 ## History Fields
 
-`## History Fields` は任意です。標準 field の label、required、type を変えたい場合、
-または document 固有の metadata field を追加したい場合に使います。
+標準項目だけを使う場合は `## History Fields` を省略できます。項目を追加したり、列名・必須条件・型を変更したりするときに定義します。次はチケット番号の列を追加する例です。
 
 ```markdown markvspec-fragment section=history
 ## History Fields
@@ -24,30 +21,23 @@ canonical section heading は `## History Fields` と `## History` です。現�
   type: string
 ```
 
-### field bullet
+<div id="field-bullet"></div>
 
-top-level bullet 1 つが field key 1 つを定義します。
+### 列の定義
 
-| Syntax | 意味 |
-| --- | --- |
-| `- ticket` | field key `ticket` を定義する |
-| `label: Ticket` | preview/export table で使う表示 label |
-| `required: true` | entry にこの field が必要 |
-| `type: date` | field value は `YYYY-MM-DD` |
+最上位の箇条書きにキーを書きます。上の例では `ticket` が原稿で使うキー、`Ticket` が設計書に表示される列名です。各キーの下に次の属性を指定できます。
 
-field property:
-
-| Property | 必須 | Values | Default |
+| 属性 | 必須 | 値 | 既定値 |
 | --- | --- | --- | --- |
-| `label` | no | text | field key |
+| `label` | no | text | 項目のキー |
 | `required` | no | `true` またはそれ以外 | `false` |
 | `type` | no | `string`, `date` | `string` |
 
-history field 配下の未知 property は output に表現されません。
+未対応の属性は出力に反映されません。
 
-### 標準 field
+<div id="標準-field"></div>
 
-有効な History Fields は、常に次の標準 field から始まります。
+### 標準項目
 
 | Field | Label | Required | Type |
 | --- | --- | --- | --- |
@@ -56,13 +46,11 @@ history field 配下の未知 property は output に表現されません。
 | `reviewer` | `Reviewer` | no | `string` |
 | `reason` | `Reason` | no | `string` |
 
-custom field は key で merge されます。custom field が標準 field と同じ key を使う場合、
-その標準 field definition を置き換えます。
+標準項目と同じキーを定義すると、その項目の定義を置き換えます。
 
 ## History
 
-`## History` には revision entry を書きます。`### <version>` heading 1 つが entry 1 つを
-作り、heading text が entry の `Version` になります。
+`### <version>` ごとに履歴を1件記録します。次の例では `0.2` が版、`DOC-118` が追加した列の値です。
 
 ```markdown markvspec-fragment section=history
 ## History Fields
@@ -85,59 +73,38 @@ custom field は key で merge されます。custom field が標準 field と�
 Added custom History Fields for release review.
 ```
 
-### entry metadata
+<div id="entry-metadata"></div>
 
-metadata bullet として読まれるのは、entry heading の直後から entry body が始まる前までです。
+### 項目と変更本文の境目
 
-| Syntax | 意味 |
-| --- | --- |
-| `### 0.2` | entry version。History Field ではない |
-| `- date: 2026-05-15` | `date` field の metadata value |
-| `- ticket: DOC-118` | custom `ticket` field の metadata value |
+見出し直後の `- date: 2026-05-15` や `- ticket: DOC-118` が表の各列に入ります。未定義のキーも読み取りますが、警告が出ます。
 
-entry metadata の field key は `## History Fields` で定義されるため、構文上は任意 key を
-受け取ります。未定義 key は parser が保持しますが、warning diagnostic になります。
-
-最初の non-metadata body line 以降は entry body です。entry body は `Changes` 列に
-Markdown として表示されます。
+項目の並びが終わると、以降の文章や箇条書きは変更内容として `Changes` 列に表示されます。
 
 ## Validation
 
-validator は次を確認します。
+原稿の診断では、次の条件を確認します。
 
 | Case | Severity | Message shape |
 | --- | --- | --- |
-| custom field key の重複 | error | duplicate history field |
-| 未知の field `type` | warning | use `string` or `date` |
-| required field の欠落 | error | `History <version> is missing required field <key>.` |
-| 未定義 entry metadata field | warning | `History <version> uses undefined field <key>.` |
-| `date` field が `YYYY-MM-DD` ではない | warning | `History <version> field <key> must be a date in YYYY-MM-DD format.` |
+| 追加したキーの重複 | error | duplicate history field |
+| 未対応の `type` | warning | use `string` or `date` |
+| 必須項目の欠落 | error | `History <version> is missing required field <key>.` |
+| 未定義の項目 | warning | `History <version> uses undefined field <key>.` |
+| 日付が `YYYY-MM-DD` ではない | warning | `History <version> field <key> must be a date in YYYY-MM-DD format.` |
 
-`date` validation は、custom field を含む有効 field のうち `type: date` の field に適用されます。
+`type: date` の項目は、追加列も含めて `YYYY-MM-DD` 形式で検査します。
 
 ## Rendering
 
-preview と static export は History を table として表示します。
+プレビュー、HTML、PDF では、`Version` と `Changes` の間に各項目の列が並びます。
 
-- `Version`
-- 有効な History Field label
-- `Changes`
-
-文書上部の Basic Info は、source order で最後に書かれた History entry から値を取ります。
-
-- `Version`: entry heading text
-- `Date`: entry の `date` field
-- `Author`: entry の `author` field
-
-project `document-list` export の `lastUpdated` は、source order ではなく、空ではない
-`date` metadata value のうち最大の値を使います。parse できる値は date として並べ、
-parse できない値がある場合は文字列順に fallback します。無効な date value は diagnostic
-の対象です。
+- **文書冒頭の基本情報**は、原稿の最後に書いた履歴から版、日付、作成者を取得します。
+- **[文書一覧](cli.md#文書一覧出力)**の `Last Updated` は空でない日付の最大値です。日付として解釈できない値が含まれる場合は文字列順で比較し、無効な日付には診断が出ます。
 
 ## Generated Grammar
 
-生成される grammar page は、canonical section order に `History Fields` と `History` を
-含め、History entry field key を represented extension として扱います。
+文法上の節の順序と、履歴で独自の項目を定義できる範囲は次のページで確認できます。
 
 - [Grammar](grammar.md)
 - [Sections](sections.md)
