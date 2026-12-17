@@ -37,7 +37,7 @@
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` としてファイルと同じフォルダーに保存します。ボタンの文言はファイルに残ります。
+例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。
 
 ```yaml
 messages:

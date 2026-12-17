@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-Use Node.js 22 or later and npm. Unless an example specifies a different folder, run the commands from your document folder. Paths beginning with `examples/` assume the repository root.
+Use Node.js 22 or later and npm. Unless an example specifies a different folder, run the commands from your document folder. Replace the sample paths with your own file names.
 
 | Task | Command | Output |
 | --- | --- | --- |
@@ -94,8 +94,7 @@ Before sharing, check [links, image alternatives and page breaks](output.md#prin
 ### Export Document List
 
 ```bash
-npx @markvspec/cli@latest export document-list path/to/markvspec.project.md --out markvspec-docs
-npx @markvspec/cli@latest export document-list examples/07-project-documents/account-project.vspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
 ```
 
 Generate `<out>/document-list.md` from one project index file. The input is a
@@ -124,7 +123,7 @@ One index produces one `document-list.md`. Standard output lists diagnostics and
 ### Export Project Summary
 
 ```bash
-npx @markvspec/cli@latest export project-summary examples/07-project-documents --out reports
+npx @markvspec/cli@latest export project-summary . --out reports
 npx @markvspec/cli@latest export project-summary "screens/**/*.vspec.md" --out reports
 npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
 ```
@@ -199,15 +198,18 @@ All export commands require `--out <dir>` (short form `-o <dir>`). For example, 
 
 ### Evaluate the instructions on a receipt
 
-This example pins the CLI version so you can reproduce the results.
+Check which instructions appear on the receipt after the enrollment and review screens pass their data to it.
 
-1. Create an empty folder.
-2. Copy the [example folder](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) into it as `08-contracts`.
-3. Open a terminal in the folder you created in step 1. Run the following commands from there, with the screen file at `08-contracts/receipt.vspec.md`.
+Create a `receipt` folder in your working folder. Save these four files inside it, keeping their names.
+
+- **Screen specifications** — [enroll.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/enroll.vspec.md), [review.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/review.vspec.md), [receipt.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/receipt.vspec.md). Validation checks handoffs across all three screens.
+- **Input** — [receipt-email.json](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/receipt-email.json) supplies the values for the receipt.
+
+Open a terminal in your working folder. The first command checks all three screens. The second evaluates the receipt with the sample input. Both use the same CLI version as the example.
 
 ```sh
-npx @markvspec/cli@0.9.0 validate "08-contracts/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@0.9.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/receipt-email.json
+npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
 ```
 
 The `first` case in [Receipt](../../../examples/showcase/receipt.html) receives an explicit `null` number. Expect `email` in `results.notice.value`, `true` in `results.showError.value` and an empty `transfer.handoffs` after consumption. Delete the `number` key in a copy of the JSON and evaluate that copy. The missing required input produces `invalid`.
@@ -229,7 +231,7 @@ Install a [supported browser](configuration.md#pdf-export-environment) for headl
 - `--out` is the output directory. Manage existing artifacts according to your environment.
 - `export document-list` accepts exactly one project index file and writes `<out>/document-list.md`.
 - When the VS Code extension can export HTML/PDF, extension export is usually simpler for individual work.
-- Paths under `examples/` assume you have checked out the MarkVSpec repository. For your own work, pass the path to the `.vspec.md` file in your workspace.
+
 
 ## Related Pages
 

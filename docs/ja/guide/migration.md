@@ -211,18 +211,17 @@ Entry Points の GET route が受信し target に格納します。`page.load` 
 
 ### 4　比較する
 
-同じ checkout の CLI と拡張をビルドし、下の JSON を `snapshot.json` として実行します。
+[完了画面の作例](../reference/cli.md#完了画面の案内を評価する)にある4ファイルを `receipt` フォルダーに保存します。以前の手順で作った同名の画面とは別のファイルです。作業フォルダーから、作例と同じ版の CLI で次を実行します。PDF の出力には[対応ブラウザー](../reference/configuration.md#pdf-出力環境)が必要です。
 
 ```sh
-cli=packages/cli/dist/index.js
-spec=examples/08-contracts
-node "$cli" validate "$spec/*.vspec.md" --fail-on-warnings
-node "$cli" export project-summary "$spec" --out out/contracts --fail-on-warnings
-node "$cli" export html "$spec/receipt.vspec.md" --out out/contracts
-node "$cli" export pdf "$spec/receipt.vspec.md" --out out/contracts
-node "$cli" evaluate "$spec/receipt.vspec.md" snapshot.json
-npm run audit:authoring
+npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.9.0 export project-summary receipt --out reports --fail-on-warnings
+npx @markvspec/cli@0.9.0 export html receipt/receipt.vspec.md --out reports
+npx @markvspec/cli@0.9.0 export pdf receipt/receipt.vspec.md --out reports
+npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
 ```
+
+入力データ `receipt-email.json` の内容です。
 
 ```json
 {"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}

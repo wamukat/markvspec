@@ -221,18 +221,17 @@ Use `send when` to omit only null status and preserve strings 0 and 1. In [Prefe
 
 ### 4. Compare outputs
 
-Build the CLI and extension from the same checkout. Save this JSON as `snapshot.json` before running the commands.
+Save the four files from the [receipt example](../reference/cli.md#evaluate-the-instructions-on-a-receipt) in a `receipt` folder. Keep these separate from the earlier screen with the same name. From your working folder, run the commands with the CLI version used in the example. PDF export requires a [supported browser](../reference/configuration.md#pdf-export-environment).
 
 ```sh
-cli=packages/cli/dist/index.js
-spec=examples/08-contracts
-node "$cli" validate "$spec/*.vspec.md" --fail-on-warnings
-node "$cli" export project-summary "$spec" --out out/contracts --fail-on-warnings
-node "$cli" export html "$spec/receipt.vspec.md" --out out/contracts
-node "$cli" export pdf "$spec/receipt.vspec.md" --out out/contracts
-node "$cli" evaluate "$spec/receipt.vspec.md" snapshot.json
-npm run audit:authoring
+npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.9.0 export project-summary receipt --out reports --fail-on-warnings
+npx @markvspec/cli@0.9.0 export html receipt/receipt.vspec.md --out reports
+npx @markvspec/cli@0.9.0 export pdf receipt/receipt.vspec.md --out reports
+npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
 ```
+
+The input file `receipt-email.json` contains the following data.
 
 ```json
 {"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}

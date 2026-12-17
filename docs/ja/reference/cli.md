@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-自分の画面仕様書を検証・出力するには Node.js 22 以上と npm を用意します。特に指定がなければ、対象ファイルのあるフォルダーで実行します。`examples/` から始まるパスを使う例はリポジトリのルートが基準です。
+自分の画面仕様書を検証・出力するには Node.js 22 以上と npm を用意します。特に指定がなければ、対象ファイルのあるフォルダーで実行します。以下のファイル名は、自分の画面仕様書に合わせて読み替えてください。
 
 | 目的 | コマンド | 結果 |
 | --- | --- | --- |
@@ -92,8 +92,7 @@ CLI はディスクに保存したファイルを読み、入力ごとに PDF �
 ### 文書一覧出力
 
 ```bash
-npx @markvspec/cli@latest export document-list path/to/markvspec.project.md --out markvspec-docs
-npx @markvspec/cli@latest export document-list examples/07-project-documents/account-project.vspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
 ```
 
 1つのプロジェクトインデックスファイルから `<out>/document-list.md` を生成します。入力は
@@ -122,7 +121,7 @@ project preview と document-list の両方に使えるソース例は
 ### プロジェクトサマリ出力
 
 ```bash
-npx @markvspec/cli@latest export project-summary examples/07-project-documents --out reports
+npx @markvspec/cli@latest export project-summary . --out reports
 npx @markvspec/cli@latest export project-summary "screens/**/*.vspec.md" --out reports
 npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
 ```
@@ -195,15 +194,18 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 ### 完了画面の案内を評価する
 
-この例では CLI の版を固定して、同じ結果を再現できるようにします。
+申込画面から確認画面を経て完了画面に渡った値で、どの案内が表示されるかを調べます。
 
-1. 空のフォルダーを作ります。
-2. [作例フォルダー](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts) を `08-contracts` という名前で、その中にコピーします。
-3. 手順1で作ったフォルダーでターミナルを開きます。`08-contracts/receipt.vspec.md` が見える位置で、次のコマンドを実行します。
+作業フォルダーに `receipt` フォルダーを作り、次の4ファイルを名前を変えずに保存します。
+
+- **画面仕様書**　[enroll.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/enroll.vspec.md)、[review.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/review.vspec.md)、[receipt.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/receipt.vspec.md)。画面間の受け渡しを検証するため、3画面とも必要です。
+- **入力データ**　[receipt-email.json](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/receipt-email.json)。完了画面に渡す値が入っています。
+
+作業フォルダーでターミナルを開き、次のコマンドを実行します。1行目は3画面をまとめて検証し、2行目は入力データを使って完了画面を評価します。作例と同じ版の CLI を指定しています。
 
 ```sh
-npx @markvspec/cli@0.9.0 validate "08-contracts/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@0.9.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/receipt-email.json
+npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
 ```
 
 [Receipt](../../../examples/showcase/receipt.html) の `first` に番号が `null` の完了情報を渡します。`results.notice.value` は `email`、`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。JSON をコピーして `number` キーを削除すると、必須の値が未供給になり `invalid` になります。
@@ -225,7 +227,7 @@ CI でもヘッドレス実行用に[対応ブラウザー](configuration.md#pdf
 - `--out` は出力先ディレクトリです。既存成果物の扱いは実行環境の運用に合わせて管理してください。
 - `export document-list` はプロジェクトインデックスファイルを1つだけ受け取り、`<out>/document-list.md` を書き出します。
 - VS Code 拡張から HTML/PDF を出力できる場合、個人作業では拡張の出力の方が簡単です。
-- `examples/` 配下のパスは MarkVSpec リポジトリを checkout している前提です。自分の作業では、作業ディレクトリ内の `.vspec.md` パスを渡してください。
+
 
 ## 関連ページ
 
