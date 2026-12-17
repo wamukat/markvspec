@@ -233,7 +233,7 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
 
 ## README preview screenshot 更新手順
 
-日英 README にはログイン例の VS Code 操作を収録した `assets/MarkVSpec.gif` を使う。Start の静止画は `hello.vspec.md` の原稿を左、プレビューを右に置き、実際の VS Code 画面を `docs/assets/start/vscode-preview-clean.png` に保存する。更新後は両方を開き、原稿、ツールバー、ワイヤーフレームと本文の対応を確認する。
+日英 README にはログイン例の VS Code 操作を収録した `assets/MarkVSpec.gif` を使う。Start の静止画は `hello.vspec.md` の編集欄を左、プレビューを右に置き、実際の VS Code 画面を `docs/assets/start/vscode-preview-clean.png` に保存する。更新後は両方を開き、Markdown の記述、ツールバー、ワイヤーフレームと本文の対応を確認する。
 
 Extension Development Host で直接スモークする場合は、拡張を build してから次の
 コマンドを使う。

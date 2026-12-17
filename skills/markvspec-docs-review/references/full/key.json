@@ -18,11 +18,11 @@
     "editor/hello-screen.html 等",
     "Download と Reset",
     "プロジェクトかテンプレート利用例へのリンク",
-    "再試行や再読込、原稿の退避など本文の対処例"
+    "再試行や再読込、編集内容の退避など本文の対処例"
   ],
   "guide/actions": [
     "送信完了と応答成功は別。送信処理の参照 A-SubmitRequest.P2.response または A-SubmitLogin.P2.response などを提示",
-    "- receive: の下に - validation: V-SubmitRequest.result 等を示す。原稿の2段が必要",
+    "- receive: の下に - validation: V-SubmitRequest.result 等を示す。記述例の2段が必要",
     "- stop",
     "R-EmailMustBeUnique.messages と E-EmailInput.error",
     "save と restore で Enroll から Review に draft 等。渡す値と流れを特定"
@@ -74,7 +74,7 @@
     "バージョンを揃えて再確認",
     "Process 見出しの例",
     "遷移図、状態比較、PDF等の具体例",
-    "原稿と診断または出力"
+    "ファイルと診断または出力"
   ],
   "guide/partial-updates": [
     "target と partial",
@@ -252,7 +252,7 @@
     "CLI は画面仕様を収録、VS Code は概要と遷移等"
   ],
   "start/first-screen": [
-    "手順か最小原稿へのリンク",
+    "手順か最小例へのリンク",
     "MarkVSpec: Open Preview",
     "Layout と Elements",
     "label の変更例",
@@ -262,7 +262,7 @@
     "hello.vspec.md と MarkVSpec: Open Preview",
     "Marketplace かインストールコマンド",
     "SCR-HELLO と idle",
-    "同一の掲載原稿に front matter と Heading",
+    "同一の掲載例に front matter と Heading",
     "オンライン編集または演習へのリンク"
   ],
   "start/preview": [

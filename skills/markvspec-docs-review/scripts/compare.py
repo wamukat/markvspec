@@ -108,7 +108,7 @@ def render(root,reports,gaps):
            .grid tr:hover td{background:#eff8f9} .grid td:first-child a{font-weight:600}
            @media print{.grid{max-height:none}.tools{display:none}section{break-inside:auto}}
            </style><main><header><small>MarkVSpec　 /　 DOCUMENTATION REVIEW　 /　 """+('v3' if modern else 'v2')+"""</small>
-           <h1>日英の比較評価</h1><p>総合点と、読者が本文から答えられる課題を比較します。4人の AI 評価者による原稿の評価です。実際の読者の理解度や画面表示は別途確認が必要です。</p>
+           <h1>日英の比較評価</h1><p>総合点と、読者が本文から答えられる課題を比較します。4人の AI 評価者による文書の評価です。実際の読者の理解度や画面表示は別途確認が必要です。</p>
            <a href="ja/index.html">日本語の採点根拠</a>　<a href="en/index.html">英語の採点根拠</a>　<a href="pages.csv">全件の CSV</a></header>"""]
     if 'additions' in common:
         new_rows = []

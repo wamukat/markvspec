@@ -1,7 +1,7 @@
 {
  "guide/index":["Layout の Items で ID を並べ替える","E-Title の label","validation.md","Download","Entry Points と Screen Data"],
  "guide/document-structure":["Entity Lead を定義見出しとプロパティの間に置く","### Section Notes","HTML コメントを段落とは独立した行かブロックに置く","Email の label または type とその直後の入力固有の補足文。抽象説明だけは不可","Document Header と Document Lead"],
- "guide/actions":["送信完了と応答成功は別。送信処理の参照 A-SubmitRequest.P2.response または A-SubmitLogin.P2.response などを提示","- receive: の下に - validation: V-SubmitRequest.result 等を示す。原稿の2段が必要","- stop","R-EmailMustBeUnique.messages と E-EmailInput.error","save と restore で Enroll から Review に draft 等。渡す値と流れを特定"],
+ "guide/actions":["送信完了と応答成功は別。送信処理の参照 A-SubmitRequest.P2.response または A-SubmitLogin.P2.response などを提示","- receive: の下に - validation: V-SubmitRequest.result 等を示す。記述例の2段が必要","- stop","R-EmailMustBeUnique.messages と E-EmailInput.error","save と restore で Enroll から Review に draft 等。渡す値と流れを特定"],
  "guide/states":["## States と *","- case: の下に - state: を本文から提示","排他的な結果を別状態に分け、条件で表示を切り替える","empty と error または fetch-error","disabled when: authenticating"],
  "recipes/login-form":["POST /login","A-SubmitLogin.P1.response と SCR-DASHBOARD または A-SubmitLogin.P2.response と SCR-HOME。資料内の組み合わせに限る","L-MessageArea と E-AuthError または E-AuthErrorBanner","idle-validation-error、idle-request-error、idle-auth-error","E-EmailInput.value と E-PasswordInput.value"],
  "reference/index":["sections.md と ids.md","validations.md と rules.md","grammar.md と limitations.md","E-Continue と A-Continue","configuration.md"]

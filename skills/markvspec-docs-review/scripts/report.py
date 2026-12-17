@@ -120,7 +120,7 @@ def render(data):
                       [['正答数']+[str(r['passed'])+'/5' for r in rr]]),
                 '<ol>'+''.join('<li>'+esc(t)+'</li>' for t in spec['tasks'])+'</ol>',
                 '<details><summary>解答の基準</summary><ol>'+''.join('<li>'+esc(t)+'</li>' for t in data['criteria'][p])+'</ol></details>',
-                '<details><summary>原稿の機械集計</summary>',
+                '<details><summary>文書の機械集計</summary>',
                 table(['種類']+refs,[[esc(x)]+[str(r['counts'][x]) for r in rr] for x in rr[0]['counts']]),
                 '<small>Markdown と一部 HTML の出現数。構造図は専用クラスの有無を検出。総合点には直接加算しません。</small></details>']
         if 'context' in data:
@@ -129,7 +129,7 @@ def render(data):
         seen = set()
         for ref,k,r in zip(refs,data['pages'][p],rr):
             if k in seen and 'context' not in data:
-                out.append(f'<p>{ref}　同じ原稿のため再採点なし　'+esc('・'.join(r['flags']))+'</p>')
+                out.append(f'<p>{ref}　同じ文書のため再採点なし　'+esc('・'.join(r['flags']))+'</p>')
                 continue
             seen.add(k)
             flags = '・'.join(r['flags']) or '警告なし'

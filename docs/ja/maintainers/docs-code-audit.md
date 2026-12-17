@@ -1,6 +1,6 @@
 # Docs Code Audit
 
-`npm run audit:docs-code` は、ドキュメント正本に載せた MarkVSpec 例示を検証します。
+`npm run audit:docs-code` は、ドキュメントに掲載した MarkVSpec の記述例を検証します。
 対象は `docs/`、`README.md`、`README.ja.md` です。`docs-site/src/content/docs/`
 は生成物なので監査対象にしません。
 

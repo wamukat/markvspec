@@ -62,7 +62,7 @@ A 100-point MarkVSpec README should:
 9. Keep Japanese README prose natural and consistent.
 10. Avoid unexplained internal vocabulary.
 11. Avoid half-translated phrases such as "Markdown source" or "static HTML
-    preview" in Japanese prose; use natural Japanese such as "Markdown 原稿" and
+    preview" in Japanese prose; use natural Japanese such as "Markdown の記述" and
     "HTML 表示" unless quoting a command or official product label.
 12. Avoid terms like "安定 ID" and "marker" unless the README first explains who
     uses them and why the reader needs to care. Prefer "画面部品の名前" for
@@ -130,7 +130,7 @@ Use natural product Japanese:
 
 - Prefer "Markdown で画面仕様を書く" over literal translations.
 - Prefer "表示例" or "HTML 表示" over "static HTML preview" in Japanese prose.
-- Prefer "Markdown 原稿" over "Markdown source".
+- Use "画面仕様書" for the specification, "Markdown の記述" for its contents, and the file name for editing instructions.
 - Prefer "画面部品の名前" over "安定 ID" in introductory explanations.
 - Explain the actor when saying "参照する": who refers to what, and for what
   task.
