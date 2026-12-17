@@ -1,12 +1,6 @@
 # Markdownモデル
 
-MarkVSpec は Markdown を正本にします。YAML Front Matter は文書全体のメタデータ、Markdown 見出しは画面内の対象、箇条書きは項目や振る舞いを表します。
-
-## 考え方
-
-`.vspec.md` は、人が読む画面仕様とツールが読む構造を同じ Markdown に置くための形式です。Front Matter には画面 ID、タイトル、役割、言語などの文書全体の情報を書きます。本文では `#` に画面名、`##` に States、Layout、Elements、Actions などの主要セクション、`###` に個別の対象を置きます。
-
-重要なのは、Markdown を自由なメモとして使いながらも、構造化したい部分は見出しと箇条書きで安定させることです。これにより VS Code プレビューが読み取りやすくなり、Git diff でも「何が変わったか」が見えやすくなります。AI に修正を依頼するときも、対象セクションや ID を指定できます。
+見出しが一つだけの画面を作ります。[Hello Screen](../../../examples/editor/hello-screen.html) をブラウザで開き、原稿全体を次の内容に置き換えてください。元の編集を残す場合は先に **Download** で保存します。
 
 ## 最小例
 
@@ -42,7 +36,15 @@ locale: en
 - text: Hello
 ```
 
-この例は、画面 ID とタイトルをメタデータとして持ち、`States`、`Layout`、`Elements` の 3 セクションだけでプレビュー可能な最小の画面を表します。最初はこのサイズで作り、プレビューが出ることを確認してからアクションやバリデーションを追加すると、問題の切り分けが簡単です。
+「Hello」だけが表示されます。`- text: Hello` を `- text: Welcome` に変えると、同じ位置に「Welcome」と表示されます。VS Code で試す場合は全文を `hello.vspec.md` に保存し、拡張機能の `MarkVSpec: Open Preview` を実行します。
+
+## 考え方
+
+1. 先頭の `---` で囲んだ部分に画面の ID やタイトルを書きます。
+2. `## Layout: mobile` の `Items` に表示したい要素の ID を並べます。
+3. `## Elements` で同じ ID を見つけてください。`### 1:E-Title Heading` が見出しを定義し、箇条書きがその階層と文言を決めます。
+
+**Reset** で元の作例に戻すと、説明文とボタンも表示されます。次の図は元の作例を VS Code で開いたところです。
 
 ![Hello Screen のソースと描画プレビュー](../../assets/vscode-previews/hello-screen-vscode-preview.png)
 

@@ -1,12 +1,17 @@
 # Elements
 
-Elements describe UI parts by meaning. Prefer type, label, value, variant, tone, and action over visual implementation details.
+## Rename a heading and a button
+
+Open [Hello Screen](../../../examples/editor/hello-screen.html) and edit two lines under `## Elements`.
+
+1. Set the `label` of `E-Title` to `Open house registration`. Only the heading changes.
+2. Set the `label` of `E-ContinueButton` to `Register`. The new button label appears below the paragraph.
+
+Keep the IDs and `action` unchanged. To move the button, edit the [layout](./layout.md).
 
 ## Concept
 
-An element describes what appears on the screen and what that UI part means to the user. MarkVSpec is not a place for design tokens or CSS. Prefer UI roles such as Heading, Text, Input, Button, Banner, Toast, and Link over colors, font sizes, or class names.
-
-In low-fidelity preview, element type, label, value, variant, tone, and action provide the cues needed to understand the screen. In Git diffs, you can see meaningful changes such as a button label changing, an action connection moving, or an error message being added.
+Types such as `Heading` and `Button` describe roles. Leave colors and fonts to the implementation. The next excerpt shows a heading and a button from a separate sign-in screen.
 
 ## Minimal Example
 

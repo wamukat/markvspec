@@ -1,12 +1,6 @@
 # Markdown Model
 
-MarkVSpec uses Markdown as the source of truth. YAML Front Matter holds document metadata, Markdown headings declare screen objects, and bullets describe properties and behavior.
-
-## Concept
-
-A `.vspec.md` file keeps the human-readable screen specification and the tool-readable structure in the same Markdown document. Front Matter stores document-level information such as screen ID, title, role, and locale. In the body, `#` names the screen, `##` creates major sections such as States, Layout, Elements, and Actions, and `###` declares individual objects.
-
-The key is to use Markdown freely for notes while keeping structured parts stable with headings and bullets. This gives VS Code preview a predictable source, keeps Git diffs readable, and makes AI edits easier because you can point to a section or ID.
+Build a screen with a single heading. Open [Hello Screen](../../../examples/editor/hello-screen.html) in your browser and replace the entire source with the file below. Use **Download** first if you want to keep any edits.
 
 ## Minimal Example
 
@@ -42,7 +36,15 @@ locale: en
 - text: Hello
 ```
 
-This example has screen metadata and only three sections: `States`, `Layout`, and `Elements`. That is enough to start rendering a preview. Start this small, confirm the preview works, then add actions and validation so problems are easy to isolate.
+You should see just “Hello”. Change `- text: Hello` to `- text: Welcome`. “Welcome” takes its place. To try this in VS Code, save the file as `hello.vspec.md` and run the extension’s `MarkVSpec: Open Preview` command.
+
+## Concept
+
+1. The block between the opening `---` lines gives the screen an ID and a title.
+2. Under `## Layout: mobile`, the `Items` list names each element to display.
+3. Look up the same ID in `## Elements`. The heading `### 1:E-Title Heading` declares the element. Its bullets set the level and wording.
+
+Choose **Reset** to restore the paragraph and button. The image shows the original example in VS Code.
 
 ![Hello Screen source and rendered preview](../../assets/vscode-previews/hello-screen-vscode-preview.png)
 

@@ -1,12 +1,16 @@
 # Layout
 
-Layout describes screen structure and order. Prefer meaningful groups, direction, gap, and items over low-level CSS details.
+## Move a button above a paragraph
+
+In [Hello Screen](../../../examples/editor/hello-screen.html), find `#### Items` under `## Layout: mobile`. Move `- E-ContinueButton` between `- E-Title` and `- E-Lead`.
+
+The heading now comes first, followed by the button and the paragraph. The button still says “Continue” because you left `## Elements` alone. To rename it, see [Elements](./elements.md).
 
 ## Concept
 
-The Layout section describes how the screen should be read as UI groups. Its purpose is not pixel-perfect placement. It gives preview, AI edits, and reviews a stable skeleton of the screen.
-
 Use `L-*` layout groups for meaningful units such as forms, headers, lists, detail areas, and message areas. Use `stack` for vertical groups, `row` for horizontal groups, `grid` for grid-like groups, and `inline` for compact inline groups, then use `Items` to state which elements or subgroups belong inside the group.
+
+The next excerpt shows just the layout of a separate login form.
 
 ## Minimal Example
 
