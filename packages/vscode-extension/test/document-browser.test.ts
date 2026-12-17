@@ -27,7 +27,7 @@ function checkDocument(t: TestContext, example: string, probe: () => void) {
     for (const browser of resolvePdfBrowserCommands(process.platform)) {
       const result = spawnSync(browser.command, [...browser.args, "--headless=new", "--disable-gpu",
         "--user-data-dir=" + join(dir, "profile"), "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(path).href],
-      { encoding: "utf8", timeout: 30000 });
+      { encoding: "utf8", timeout: 90000 });
       if ((result.error as NodeJS.ErrnoException)?.code === "ENOENT") continue;
       assert.equal(result.status, 0, result.error?.message ?? result.stderr);
       assert.match(result.stdout, /<body>pass<\/body>/);
@@ -57,6 +57,41 @@ test("narrow state comparison keeps every region and value clear of the state co
             throw Error("Clipped value " + cell.innerText);
           if (cell.dataset.region !== headers[cell.cellIndex].textContent || getComputedStyle(cell, "::before").content === "none")
             throw Error("Missing region heading");
+        }
+      }
+    }
+  });
+});
+
+test("display updates and ordinary fields link to the definition in their own view", t => {
+  checkDocument(t, "04-real-world-screens/login-basic", () => {
+    const toggle = document.querySelector<HTMLInputElement>("[data-repeated-toggle]")!;
+    for (const viewport of ["mobile", "desktop"]) {
+      for (const [scenario, number, id] of [
+        ["idle-validation-error", "4", "E-ValidationMessage"],
+        ["idle-auth-error", "9", "E-AuthErrorBanner"],
+        ["idle-request-error", "10", "E-RequestErrorBanner"],
+        ["", "3", "E-EmailInput"]
+      ]) {
+        const title = scenario ? "idle / " + scenario : "idle";
+        const view = document.querySelector(`.state-screen-section[data-viewport="${viewport}"][data-state-view-title="${title}"]`)!;
+        for (const repeated of [false, true]) {
+          for (const keyboard of [false, true]) {
+            if (toggle.checked !== repeated) toggle.click();
+            const marker = Array.from(view.querySelectorAll<HTMLElement>(".wireframe-section .mm-marker-element"))
+              .find(item => item.textContent === number);
+            const label = viewport + " " + title + " #" + number;
+            if (!marker?.getClientRects().length || marker.tabIndex !== 0 || marker.getAttribute("role") !== "link")
+              throw Error("Missing accessible marker " + label);
+            marker.focus();
+            if (document.activeElement !== marker) throw Error("Cannot focus " + label);
+            if (keyboard) marker.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+            else marker.click();
+            const target = document.activeElement as Element;
+            if (!target.matches("tr") || !target.getClientRects().length || target.closest(".state-screen-section") !== view ||
+              target.querySelector("td:first-child [data-mm-ref-id]")?.getAttribute("data-mm-ref-id") !== id)
+              throw Error("Wrong definition for " + label);
+          }
         }
       }
     }

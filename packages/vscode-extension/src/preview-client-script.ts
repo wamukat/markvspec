@@ -240,7 +240,8 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
             if (!definitions.has(id)) definitions.set(id, ref.closest("tr"));
           }
           for (const marker of view.querySelectorAll(".wireframe-section .mm-marker")) {
-            if (marker.closest("a, .mm-partial-preview")) continue;
+            // Inline display replacements share the partial styling but belong to this view.
+            if (marker.closest("a, [data-mm-partial-id]")) continue;
             const category = marker.dataset.mmMarkerCategory;
             let row;
             if (category === "form-group") {
