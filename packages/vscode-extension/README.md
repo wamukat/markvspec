@@ -8,13 +8,21 @@ MarkVSpec provides live preview, diagnostics, and syntax highlighting for
 Open a `.vspec.md` file, then open the preview from one of these entry points:
 
 - Run `MarkVSpec: Open Preview` from the Command Palette.
-- Click the preview icon in the editor title.
+- Click **Open Preview** at the top right of the editor. Look for a magnifying glass over a split window, just before the HTML and PDF icons.
 - Right-click the file in Explorer and select `Open Preview`.
 
-The preview updates as the document changes. Parser diagnostics are also
-published to VS Code Problems for `.vspec.md` files. The preview toolbar
-shows the rendered file path so the current target is visible when switching
-between MarkVSpec files.
+![Open Preview is the first icon here, followed by HTML and PDF export](assets/preview-tools.png)
+
+Try [Hello Screen](https://wamukat.github.io/markvspec/en/start/#hello-source).
+Keep the Markdown on the left. In the preview on the right, find **State Views → mobile → idle**.
+Change the button label from `Continue` to `Next` and watch the wireframe update.
+
+![The Continue label in hello.vspec.md matches the button in the preview](assets/preview-hello.png)
+
+[Open the screenshot at full size](https://raw.githubusercontent.com/wamukat/MarkVSpec/main/packages/vscode-extension/assets/preview-hello.png)
+
+If the preview does not update, check the **Problems** panel for diagnostics
+and run `MarkVSpec: Refresh Preview` from the Command Palette.
 
 Use `MarkVSpec: Export Static HTML` to write a standalone HTML file for the
 active MarkVSpec document. Use `MarkVSpec: Export PDF` when you need a PDF.

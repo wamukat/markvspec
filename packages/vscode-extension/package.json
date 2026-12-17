@@ -6,6 +6,9 @@
   "publisher": "wamukat",
   "icon": "assets/markvspec-icon.png",
   "type": "module",
+  "vsce": {
+    "baseImagesUrl": "https://raw.githubusercontent.com/wamukat/MarkVSpec/main/packages/vscode-extension/"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
