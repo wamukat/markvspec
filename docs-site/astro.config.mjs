@@ -12,6 +12,7 @@ export default defineConfig({
         src: './src/assets/markvspec-icon.svg',
       },
       customCss: ['./src/styles/brand.css'],
+      head: [{ tag: 'script', attrs: { src: '/markvspec/preview-images.js', defer: true } }],
       favicon: '/favicon.svg',
       defaultLocale: 'ja',
       locales: {

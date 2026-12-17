@@ -63,3 +63,33 @@
     grid-column: 1 / -1;
   }
 }
+
+.sl-markdown-content .preview-image {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  cursor: zoom-in;
+}
+
+.sl-markdown-content .preview-image img {
+  height: auto;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: .4rem;
+}
+
+.sl-markdown-content .preview-image:is(:hover, :focus-visible) img {
+  border-color: var(--sl-color-text-accent);
+}
+
+/* Only group screenshots deliberately placed together in one paragraph. */
+.sl-markdown-content p:has(> .preview-image + .preview-image) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.sl-markdown-content p > .preview-image + .preview-image {
+  margin-block-start: 0;
+}
