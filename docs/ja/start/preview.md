@@ -84,25 +84,19 @@ MarkVSpec: Open Preview
 
 プロジェクトプレビューには次が表示されます。
 
-- project file の ID、title、lead text。
-- `## Notes` とその他 note section の project notes。
-- template list と load status。
-- screen list。screen ID、title、route、path を確認できます。
-- 列挙された screen の `navigate:` target から作られる project transition diagram。
-- action、source state、result、target type、target を確認できる transition table。
-- missing file、duplicate screen ID、route collision、missing navigation target などの
-  project-level diagnostics。
+- プロジェクトの ID、タイトル、冒頭の説明。
+- `## Notes` などの節に書いたメモ。
+- テンプレートの一覧と読み込み状況。
+- 画面の一覧。各画面の ID、タイトル、ルート、ファイルのパスを確認できます。
+- 各画面の `navigate:` から作る画面遷移図。
+- アクション、遷移元の状態、処理結果、遷移先の種類と名前を示す遷移表。
+- ファイルの欠落、画面 ID の重複、ルートの競合、遷移先の不明といった問題の診断結果。
 
-プロジェクト全体の確認、つまり screen inventory、project notes、画面間 navigation、
-diagnostics にはプロジェクトプレビューを使います。画面の wireframe、state views、
-element details、action details など画面内の詳細を確認したい場合は、各 `.vspec.md` の
-画面仕様を開きます。
-
-project preview、project export、`document-list` は用途が違います。
+個別の画面を詳しく見るには、その画面の `.vspec.md` を開きます。状態ごとのワイヤーフレームや、要素とアクションの詳細を確認できます。
 
 | 機能 | 使いどころ | 出力 |
 | --- | --- | --- |
-| Project preview | VS Code 内で project intent、screen/template list、transition graph、diagnostics を読みたい。 | live preview webview |
+| Project preview | VS Code でプロジェクトの目的、画面とテンプレートの一覧、遷移図、診断結果を確認したい。 | プレビュー画面 |
 | VS Code の Static HTML | プロジェクトの全体像を共有したい。 | 概要、メモ、一覧、遷移図と遷移表 |
 | CLI の HTML / PDF | 一覧にある画面の仕様も共有したい。 | 各画面の仕様を含む HTML または PDF |
 | `export document-list` | 画面、テンプレート、参照する部分仕様を一覧にしたい。 | `document-list.md` |
