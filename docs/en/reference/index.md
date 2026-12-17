@@ -10,6 +10,7 @@ Find syntax by what you want to describe. For a first screen, start with the [Gu
 
 - **Structure a file.** Choose a [file format](file-format.md), check [section order](sections.md), distinguish [IDs and markers](ids.md) or find a rule in the [grammar](grammar.md).
 - **Describe a screen.** Look up display values and input properties in [Elements](elements.md). Find requests, responses and navigation in [Actions](actions.md).
+- **Arrange a screen.** Check layout modes, groups and parent visibility in [Layout](layout.md).
 - **Check conditions and record changes.** Use [Validations](validations.md) for input checks, [Business Rules](rules.md) for policy decisions and [History](history.md) for revisions.
 - **Run the tools.** Find commands in [CLI](cli.md), precedence in [Configuration](configuration.md) and evaluation boundaries in [Limitations](limitations.md).
 

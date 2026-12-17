@@ -10,6 +10,7 @@
 
 - **原稿の形**　[ファイル形式](file-format.md)で文書の種類を選び、[Sections](sections.md) で節の順番、[ID](ids.md) で接頭辞とマーカー、[Grammar](grammar.md) で文法規則を調べます。
 - **画面と操作**　[Elements](elements.md) で表示値や入力欄の属性、[Actions](actions.md) で送信・応答・遷移を確認します。
+- **配置を決める**　[Layout](layout.md) で並べ方、グループ、親の表示条件を調べます。
 - **条件と記録**　[Validations](validations.md) は入力条件、[Business Rules](rules.md) は業務上の判断、[History](history.md) は設計書の変更履歴を扱います。
 - **実行と設定**　[CLI](cli.md) でコマンドを探し、[外部入力と設定](configuration.md)で設定の優先順位、[制限事項](limitations.md)で評価されない条件を確認します。
 

@@ -271,5 +271,12 @@
     "Problems またはファイルと行に移動",
     ".vspec.project.md",
     "project-summary と project-summary.md"
+  ],
+  "reference/layout": [
+    "## Layout: mobile",
+    "stack, row, grid, inline と既定の stack",
+    "- \"ラベル\": E-* に対して - L-* の直接参照",
+    "L-* と P-*",
+    "親が非表示なら子も表示されない"
   ]
 }

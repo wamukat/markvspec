@@ -79,6 +79,7 @@ export default defineConfig({
             { slug: 'reference/sections' },
             { slug: 'reference/ids' },
             { slug: 'reference/elements' },
+            { slug: 'reference/layout' },
             { slug: 'reference/actions' },
             { slug: 'reference/validations' },
             { slug: 'reference/rules' },
