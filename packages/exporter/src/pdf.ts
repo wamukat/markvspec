@@ -136,7 +136,7 @@ export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
       const content = sourceResult && resolvedPath && result
         ? chapter(sourceResult, resolvedPath, result)
           .replace(/ (id="|href="#)([^"]+)"/gu, (_, attr, id) => ` ${attr}${prefix}${id}"`)
-        : `<h2>${title}</h2><p>${escapeHtml(index.path ?? "")} · ${escapeHtml(loadDiagnostic?.message ?? messages.missing)}</p>`;
+        : `<h2>${title}</h2><p>${index.path ? escapeHtml(index.path) + " · " : ""}${escapeHtml(loadDiagnostic?.message ?? messages.missing)}</p>`;
       return `<section class="pdf-screen" data-title="${title}">${content}</section>`;
     }).join("");
     const overview = renderProjectDesignDocumentHtml({

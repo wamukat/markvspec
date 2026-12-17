@@ -204,3 +204,68 @@ test("PDF associates unreadable project chapters by declaration, independent of 
     });
   }
 });
+
+test("PDF field validation keeps contract messages separate from ordered constraints", () => {
+  const file = example("03-actions/single-field-validation.vspec");
+  const original = readFileSync(file, "utf8");
+  for (const check of ["", "- check: Common check\n"]) {
+    for (const mode of ["common", "individual", "both"]) {
+      const common = mode === "individual" ? "" : "- message: COMMON_FIELD_KEEP\n";
+      const child = mode === "common" ? "" : "    - message: Username is required.\n";
+      const source = original.replace(/- constraints:[\s\S]*?(?=### V-EmailRules)/u, check + common +
+        "- constraints:\n  - required:\n    - when: idle\n" + child +
+        "    - error code: ERR-FIRST\n  - length: element\n    - when: saving\n    - error code: ERR-SECOND\n\n");
+      const html = renderPdfSource(file, { source }).html;
+      const table = html.split("Client Field Validations</h3>")[1].split("</tbody>")[0];
+      const rows = table.split("<tr>").map(row => row.split("</tr>")[0].replace(/<[^>]+>/gu, " ").trim());
+      const first = rows.findIndex(row => /required.*idle.*ERR-FIRST/u.test(row));
+      assert.ok(first > 0);
+      assert.match(rows[first + 1], /length.*saving.*ERR-SECOND/u);
+      assert.equal(rows[first].includes("Username is required."), mode !== "common");
+      assert.equal(table.split("COMMON_FIELD_KEEP").length - 1, common ? 1 : 0);
+      if (common) assert.match(rows[first - 1], /Username rules.*COMMON_FIELD_KEEP/u);
+      if (check) assert.ok(rows[first - 1].includes("Common check"));
+    }
+  }
+});
+
+test("PDF preserves literal shadowed message markup without activating it", () => {
+  const file = example("01-basics/hello-screen.vspec");
+  const literal = "KEEP_SINGLE_VALUE <tag> **bold** [link](guide.md) ![x](image.png) & > ?";
+  const source = readFileSync(file, "utf8") + "\n## Business Rules\n\n### R2:R-Save Save\n\n" +
+    "- description: Before\n- message: " + literal + "\n- After\n- messages:\n  - KeepPlural\n  - AlsoPlural";
+  const row = renderPdfSource(file, { source }).html.split("<tr>").find(row => row.includes("KeepPlural"))!.split("</tr>")[0];
+  assert.ok(row.includes("KEEP_SINGLE_VALUE &lt;tag&gt; **bold** [link](guide.md) ![x](image.png) &amp; &gt; ?"));
+  assert.doesNotMatch(row, /<img|href="guide|<tag>|<strong>bold/u);
+  assert.match(row, /Before.*KEEP_SINGLE_VALUE.*After.*KeepPlural.*AlsoPlural/su);
+  assert.equal(row.split("KEEP_SINGLE_VALUE").length, 2);
+});
+
+test("PDF retains unheaded Business Rules prose in the body, separate from diagnostics", () => {
+  const file = example("01-basics/hello-screen.vspec");
+  const source = readFileSync(file, "utf8") + "\n## Business Rules\n\n- message: FreeLiteral\n- messages:\n  - FreeSecond\n- The rest stays.";
+  const { html, diagnostics } = renderPdfSource(file, { source });
+  assert.equal(diagnostics.filter(d => d.severity === "warning").length, 1);
+  const row = html.split("<tr>").find(row => row.includes("The rest stays."))!.split("</tr>")[0];
+  assert.match(row, /message: FreeLiteral.*messages:.*<ul[^>]*>.*FreeSecond.*The rest stays\./su);
+  assert.equal(row.split("<td").length, 3);
+});
+
+test("PDF distinguishes absent path from unreadable files per declaration in either order", () => {
+  const file = example("07-project-documents/absent.vspec.project");
+  const entries = ["A", "HELLO", "AB", "NOPATH"];
+  for (const ids of [entries, [...entries].reverse()]) {
+    const screens = ids.map(id => "  - id: SCR-" + id + (id === "NOPATH" ? "" : "\n    path: " + id.toLowerCase() + ".vspec.md"));
+    const source = "---\nid: PRJ-MISSING\ntype: project\ntitle: Missing\nscreens:\n" + screens.join("\n") + "\n---\n\n# PRJ-MISSING Missing";
+    const { html, diagnostics } = renderPdfSource(file, { source, readFile: path => path.endsWith("hello.vspec.md")
+      ? "\uFEFF" + readFileSync(example("01-basics/hello-screen.vspec"), "utf8") : undefined });
+    const chapters = html.split('<section class="pdf-screen"').slice(1);
+    assert.equal(diagnostics.length, 3);
+    ids.forEach((id, i) => {
+      const reason = id === "NOPATH" ? "Project screen SCR-NOPATH is missing required field: path."
+        : id === "HELLO" ? "/hello" : "Project screen SCR-" + id + " file not found: " + id.toLowerCase() + ".vspec.md.";
+      assert.ok(chapters[i].split("</section>")[0].includes(reason), reason);
+      if (id !== "HELLO") assert.equal(diagnostics.filter(d => d.message === reason).length, 1);
+    });
+  }
+});

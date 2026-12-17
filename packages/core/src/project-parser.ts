@@ -330,6 +330,14 @@ function validateProjectIndex(
   validateProjectEntries(screens, "screen", diagnostics);
 }
 
+export function missingProjectPathDiagnostic(screen: MarkVSpecProjectScreen, kind: "screen" | "template"): MarkVSpecDiagnostic {
+  return {
+    severity: "error",
+    message: `Project ${kind} ${screen.id ?? "entry"} is missing required field: path.`,
+    line: screen.location.line
+  };
+}
+
 function validateProjectEntries(
   entries: MarkVSpecProjectScreen[],
   kind: "screen" | "template",
@@ -346,11 +354,7 @@ function validateProjectEntries(
     }
 
     if (!screen.path) {
-      diagnostics.push({
-        severity: "error",
-        message: `Project ${kind} ${screen.id ?? "entry"} is missing required field: path.`,
-        line: screen.location.line
-      });
+      diagnostics.push(missingProjectPathDiagnostic(screen, kind));
     }
 
     if (!screen.id) {

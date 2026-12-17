@@ -4,7 +4,7 @@ import { parseMarkVSpec } from "./parser.js";
 import { processStepDetail as processStepDetailFromReadModel } from "./action-process-read-model.js";
 import { elementIdPattern, layoutIdPattern } from "./ids.js";
 import { projectRouteLookup } from "./project-graph.js";
-import { parseMarkVSpecProject } from "./project-parser.js";
+import { missingProjectPathDiagnostic, parseMarkVSpecProject } from "./project-parser.js";
 import type {
   MarkVSpecAction,
   MarkVSpecActionOutcome,
@@ -55,6 +55,8 @@ export function loadMarkVSpecProject(
     loadedScreens.push(loaded);
 
     if (!resolvedPath) {
+      // The parser has already emitted this diagnostic for the whole project.
+      loaded.loadDiagnostic = missingProjectPathDiagnostic(indexedScreen, "screen");
       continue;
     }
     addProjectDocumentNode(documentGraph, {

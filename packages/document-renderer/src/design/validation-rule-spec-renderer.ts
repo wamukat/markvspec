@@ -110,8 +110,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         ...(showNotes ? [support.label(result, "notes")] : [])
       ];
     const rows = validations.flatMap(validation => {
-      const separateRules = pdf && scope === "cross-field";
-      const mixed = mixedValidationDetails(validation, separateRules);
+      const mixed = mixedValidationDetails(validation, pdf);
       if (!mixed) {
         const renderRows = scope === "field" ? renderFieldValidationRows : renderCrossFieldValidationRows;
         return renderRows(result, [validation], showOverview, showNotes, markdownResult);
@@ -133,7 +132,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
             renderValidationRuleEntry(result, validation, rule),
             renderValidationValues(result, children.flatMap(p => p?.key === "when" ? [p.value] : [])),
             renderValidationValues(result, mixed.ruleMessages.get(rule) ?? []),
-            separateRules ? codes.map(text).join("<br>") : renderValidationValues(result, codes)
+            pdf ? codes.map(text).join("<br>") : renderValidationValues(result, codes)
           ];
         })
       ];
@@ -356,15 +355,32 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     // Keep the author's interleaved descriptions and prose together. Messages
     // in the Message column are the effective ones. Keep shadowed message: in the text.
     if (pdf && rule.bodyLines?.length) {
-      let inMessages = false;
-      const lines = rule.bodyLines.filter(line => {
-        if (/^[-*+]\s/u.test(line)) inMessages = /^[-*+]\s+messages?\s*:/u.test(line);
-        return !inMessages;
-      });
-      const original = businessRulePropertyValues(rule, "messages").some(Boolean)
-        ? businessRulePropertyValues(rule, "message").map(value => `<div>message: ${text(value)}</div>`).join("")
-        : "";
-      return support.renderMarkdownSectionContent(result, lines) + original;
+      const plural = businessRulePropertyValues(rule, "messages").some(Boolean);
+      // A heading-less list has no message properties. Its keys are prose.
+      if (!plural && rule.properties.message === undefined) {
+        return support.renderMarkdownSectionContent(result, rule.bodyLines);
+      }
+      const parts: string[] = [];
+      let prose: string[] = [];
+      const flush = () => {
+        if (prose.length) parts.push(support.renderMarkdownSectionContent(result, prose));
+        prose = [];
+      };
+      let messageKey: string | undefined;
+      for (const line of rule.bodyLines) {
+        const item = line.match(/^(?:[-*+]|\d+[.)])\s+(.+)$/u);
+        if (item) messageKey = item[1].match(/^(messages?)\s*:/u)?.[1];
+        if (!messageKey) {
+          prose.push(line);
+        } else if (plural && messageKey === "message") {
+          // Parsed properties have already lost Markdown syntax. Never interpret
+          // a shadowed value as HTML, an image or a link.
+          flush();
+          parts.push(`<div>${text(item?.[1] ?? line)}</div>`);
+        }
+      }
+      flush();
+      return parts.join("");
     }
     const descriptions = businessRulePropertyValues(rule, "description");
     if (descriptions.length > 0) {
