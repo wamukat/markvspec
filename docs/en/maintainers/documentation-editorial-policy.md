@@ -41,6 +41,14 @@ Name ordinary headings after the task or subject. Updating the number alone leav
 
 For a new page, compare the previous path to the same goal. If none existed, record an initial score and mark the change as unavailable. For deletions, moves, splits and merges, map old destinations to new ones and verify that readers can still complete the same tasks. Check the counterpart even for a single-language edit.
 
+### Check structure and motivation separately
+
+In v3, freeze all four reviewers’ answers based on the text alone. Then supply the navigation and related page information from the same revision without identifying the revision. Score topic coherence, continuity between sections and placement separately from 0 to 4. Keep these scores outside the existing eight dimensions worth 100 points. Recheck placement when navigation or related pages change, even if the text stays the same. Compare only results obtained under the same criteria.
+
+For guides, ask what problem a beginner faces and what the concept helps them decide. Record the answer and its evidence from the introduction before the first syntax lesson. For indexes and reference entries, focus on finding the right entry. Explain whether the motivation question applies.
+
+Require independent review for a mean below 3, a decline from the first or preceding revision, a spread of at least 2 points, disagreement or changes in applicability, or any failed motivation check. Record why a check does not apply. Hold acceptance for missing evidence or unresolved findings regardless of the overall score.
+
 ## Before tagging
 
 Run these commands at the repository root. Set the variable to the previous public tag. The diff compares the working tree with that tag. The searches cover tracked files and a historical example respectively.
