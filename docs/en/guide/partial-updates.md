@@ -8,6 +8,8 @@ Refresh a profile and the summary changes on the same screen. In [Profile Home](
 
 To try it locally, keep the repository’s `examples/05-reuse` directory and its references together. In VS Code with the MarkVSpec extension, open `profile-page-with-template.vspec.md` and run `MarkVSpec: Open Preview`. The single-screen browser editor cannot compose these files.
 
+To replace only the summary, specify the target and content in [`display`](../reference/actions.md#partial-update) and check the [host mapping](../reference/layout.md#partial-host). To open a different screen, use [`navigate`](../reference/actions.md#navigation). To record a fragment name or assignments, see [`update`, `model` and `view`](../reference/actions.md#update-model-and-view).
+
 ## Minimal Example
 
 This excerpt from Profile Home handles the response to `A-RefreshProfile`.
@@ -103,4 +105,5 @@ In `display`, give the `target` and exactly one of `partial`, `element` or
 - [Layout](./layout.md)
 - [Profile Home](../../../examples/showcase/profile-page-with-template.html)
 - [Profile Summary Partial](../../../examples/showcase/profile-summary.partial.html)
+- [Display targets and diagnostics](../reference/actions.md#partial-update)
 - [Reference](../reference/index.md)

@@ -6,7 +6,7 @@ A button’s `action` or a trigger in [`## Events`](./sections.md#events) calls 
 
 - **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [Entry Points](#entry-points) from [later requests](#initial-response-boundary).
 - **Request data.** Check [HTTP requests](#http-request), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
-- **Results.** Check [receipt and outcomes](#receive-and-result). Choose a [partial update](#partial-update), [Screen Data](#screen-data) or a [handoff](#case-specific-handoff).
+- **Results.** Check [receipt and outcomes](#receive-and-result). Choose [navigation](#navigation), [updates and assignments](#update-model-and-view), a [partial update](#partial-update), [Screen Data](#screen-data) or a [handoff](#case-specific-handoff).
 
 ## Syntax You Can Write
 
@@ -232,7 +232,28 @@ Use `.result` to read a validation outcome. Directly under a step, `validation: 
 
 For a registration `409`, put the [`business rule`](./rules.md#action-result-cases) and [`error code`](./rules.md#error-codes) under `case: business-rule-violation`. Putting `business rule` under `receive` or `result` triggers a warning.
 
+### Navigation
+
+Use `state: idle` to change state on the current screen. Use `navigate: SCR-HOME` for another screen or a path like `navigate: /signin` in [Catalog](../../../examples/showcase/catalog.html).
+
+Put navigation arguments in `params` under the same `case`. Substituting `E-Missing.value` below causes a missing source error if that element is undefined. Use [`request.params`](#http-request) for a request payload and a [handoff](#case-specific-handoff) to save values for another screen.
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: selected
+  - navigate: SCR-DETAIL
+  - params:
+    - id: E-Id.value
+```
+
+In [project reports](../guide/project-documents.md), inspect Transitions from `export project-summary`. Navigate retains the source value and Target shows the resolution.
+
+1. A screen ID identifies the screen directly. Only paths beginning with a single `/` participate in `route` matching. Absolute URLs and `//host/path` stay external.
+2. Strip the query and fragment on both sides. Match exactly, including case and trailing slashes. `/account/settings?tab=name#test` matches `/account/settings`. Neither `/account/settings/` nor `/Account/settings` matches it. `/members/42` does not match `/members/:memberId`.
+3. A unique match links to the screen. Zero or multiple matches stay `external`. For multiple matches, choose the intended ID from the warning in Diagnostics and use it in `navigate`.
+
 ### Partial Update
+
+A presentation panel `P-*` or FormGroup `F-*` as `display.target` is an error. Give the target region an `L-*` ID. Using `.error` on a non-input element such as `E-SignInButton.error` triggers a warning. For parent and child state mapping, see [Partial Host](./layout.md#partial-host).
 
 Describe targeted display updates with `display` inside a result case. This is
 an implementation-neutral contract: write the user-visible result, not raw
@@ -275,6 +296,22 @@ The same `display` block can be read through different implementation models:
 | Thymeleaf / htmx | A server-rendered partial or response content becomes visible in the target region. |
 | React / Vue / Svelte | State, store, or component data changes and the target component subtree re-renders. |
 | SSR + fetch | A fetch result updates the view model or HTML for the target region. |
+
+### Update, model and view
+
+Use [`display`](#partial-update) to specify what the user sees. To record a target and fragment name, group them under `update`. This example assumes a layout `L-MessageArea`, an integer Screen Data value `count` and a boolean View Context `busy`.
+
+```markdown markvspec-skip reason=requires-action-heading
+#### P1: Process Apply immediate effect
+- update:
+  - target: L-MessageArea
+  - mode: replace
+  - fragment: notice
+- model: ${model.count} = 1
+- view: ${view.busy} = false
+```
+
+The HTML action details show `update L-MessageArea`, `mode replace` and `fragment notice`. Modes other than `replace` trigger a warning. Each assignment uses its corresponding namespace, `model` or `view`. The parsed step’s `sideEffects` array retains both assignments as strings. Preview neither fetches the fragment nor executes the assignments.
 
 ## Small Example
 
@@ -374,6 +411,10 @@ Starting an action does not guarantee dispatch. Check the [process conditions](#
 ## Case-specific handoff
 
 Validate [enrollment](../../../examples/showcase/enroll.html), [review](../../../examples/showcase/review.html) and [receipt](../../../examples/showcase/receipt.html) together. Within a case, `save: completion = ${model.receipt}` publishes a root under the screen, action, process, case and public name. `restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` copies it to the receiving model. Use consume to remove after reading or discard with just the public path. Operations follow source order. Returning uses draft, rejection uses attempt. Redisplay never resubmits.
+
+- Exactly one source screen and one `save` at the public path must exist. Duplicate screen IDs or a missing publication cause errors.
+- Match the root type and every receiving field’s type. Receiving `number: string?` as `string` or `mail: boolean` as `string` is an error. If the sender supplies `mail` under `required when`, the receiver must use the same condition after substituting the receiving root name. Demanding it unconditionally is an error.
+- A field missing at the source is an error. An unverifiable field in an external declaration such as `source: external Profile contract` yields `info`.
 
 Declare types, explicit nulls and conditional supply in [Screen Data](#screen-data).
 

@@ -6,7 +6,7 @@
 
 - **何をきっかけに動くか**　[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
 - **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
-- **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[部分更新](#partial-update)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
+- **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[遷移](#navigation)、[部分更新](#partial-update)、[更新と代入](#update-model-and-view)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 
 ## 書ける構文
 
@@ -225,7 +225,28 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
 
 登録時の `409` では `case: business-rule-violation` の下に [`business rule`](./rules.md#action-result-cases) と [`error code`](./rules.md#error-codes) を書きます。`business rule` を `receive` や `result` に入れると警告が出ます。
 
+### Navigation
+
+`state: idle` は同じ画面の状態を変えます。別画面へ進むときは `navigate: SCR-HOME`、パスで指定するなら [Catalog](../../../examples/showcase/catalog.html) の `navigate: /signin` のように書きます。
+
+遷移の引数は同じ `case` の `params` に書きます。下の例で `E-Missing.value` を指定し、その要素がなければ参照元のエラーです。要求に送る値は [`request.params`](#http-request)、画面をまたいで保存しておく値は[画面間の受け渡し](#ケースごとの画面間データ)を使います。
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: selected
+  - navigate: SCR-DETAIL
+  - params:
+    - id: E-Id.value
+```
+
+[プロジェクト集計](../guide/project-documents.md)では `export project-summary` の Transitions の Navigate に原文、Target に照合結果が出ます。
+
+1. 画面 ID は直接指定できます。URL は先頭の `/` が1つのパスだけを `route` と照合します。絶対 URL や `//host/path` は外部扱いです。
+2. 両方からクエリとフラグメントを除き、大小文字と末尾の `/` を区別して完全一致で比較します。`/account/settings?tab=name#test` は `/account/settings` に一致します。`/account/settings/` や `/Account/settings` は一致せず、`/members/42` も `/members/:memberId` に一致しません。
+3. 一致が1件ならその画面を、0件または複数なら外部（`external`）を示します。複数なら Diagnostics の警告に並ぶ候補から意図した ID を選び、`navigate` に指定してください。
+
 ### Partial Update
+
+`display.target` に表示用パネル `P-*` や FormGroup `F-*` を指定するとエラーです。対象領域に `L-*` を付けます。ボタンの `E-SignInButton.error` など入力部品以外の `.error` は警告です。部分画面を埋め込むときの親子の状態対応は [Partial Host](./layout.md#partial-host) を参照してください。
 
 targeted display update は、結果 case の `display` で意味を書きます。これは
 implementation-neutral な契約です。raw framework attributes ではなく、ユーザーに
@@ -264,6 +285,22 @@ MarkVSpec の ID と semantic message で、ユーザーに見える content の
 | Thymeleaf / htmx | server-rendered partial または response content が target 領域に表示される。 |
 | React / Vue / Svelte | state、store、component data が変わり、target の component subtree が再描画される。 |
 | SSR + fetch | fetch の結果で view model または HTML が更新され、target 領域の表示が変わる。 |
+
+### Update, model and view
+
+利用者に何を見せるかは [`display`](#partial-update) に書きます。更新先と断片名を記録する場合は `update` にまとめます。次は `L-MessageArea`、整数の Screen Data `count`、真偽値の View Context `busy` を宣言した画面内の例です。
+
+```markdown markvspec-skip reason=requires-action-heading
+#### P1: Process Apply immediate effect
+- update:
+  - target: L-MessageArea
+  - mode: replace
+  - fragment: notice
+- model: ${model.count} = 1
+- view: ${view.busy} = false
+```
+
+HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment notice` が並びます。`replace` 以外のモードは警告です。`model` と `view` はそれぞれ対応する名前空間への代入を記述します。解析結果の工程の `sideEffects` には上記2行の内容が文字列で残ります。プレビューで断片を取得したり、代入を実行して値を変えたりはしません。
 
 ## 小さな例
 
@@ -364,6 +401,10 @@ server だけ、または表示後の request だけなら境界を省略しま�
 ## ケースごとの画面間データ
 
 [登録](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) をまとめて検証します。case 内の `save: completion = ${model.receipt}` は画面、Action、Process、case、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。case の上から順に適用します。戻る場合の draft と失敗時の attempt は別情報です。再表示は登録処理を実行しません。
+
+- 公開元の画面とそのパスの `save` はそれぞれ1件必要です。画面 ID が重複する、または公開が見つからないとエラーです。
+- ルート型と受け取る各項目の型を一致させます。例として、送信側の `number: string?` を `string` で受ける、`mail: boolean` を `string` で受けるとエラーです。送信側の `mail` に `required when` があれば、受取側でもルート名を読み替えた同じ条件が必要です。無条件で要求するとエラーです。
+- 送信側に受取項目がなければエラーです。ただし `source: external Profile contract` のような外部定義で確認できない項目は `info` です。
 
 受け渡す値の型、明示的な null、条件付きの供給は [Screen Data](#screen-data) に宣言します。
 

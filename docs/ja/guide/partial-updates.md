@@ -8,6 +8,8 @@
 
 手元で試すには、リポジトリの `examples/05-reuse` を参照先ごと用意します。VS Code の MarkVSpec 拡張で `profile-page-with-template.vspec.md` を開き、`MarkVSpec: Open Preview` を実行します。単一画面用のブラウザエディターでは、この親子の組み合わせを確認できません。
 
+今の画面で概要だけを差し替えるなら [`display`](../reference/actions.md#partial-update) に表示先と内容を書き、[親子の状態](../reference/layout.md#partial-host)を確認します。別の画面を開くなら [`navigate`](../reference/actions.md#navigation) を使います。断片名や値への代入も仕様に残す場合は [`update`、`model`、`view`](../reference/actions.md#update-model-and-view) を参照してください。
+
 ## まずこれだけ
 
 Profile Home の `## Actions` から、`A-RefreshProfile` の応答を受け取る箇所を抜粋します。
@@ -86,4 +88,5 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 - [サーバー部分更新](../recipes/server-partial-update.md)
 - [アクション](./actions.md)
 - [レイアウト](./layout.md)
+- [表示先と診断](../reference/actions.md#partial-update)
 - [リファレンス](../reference/index.md)
