@@ -2,8 +2,18 @@
 
 <!-- markvspec-coverage:reference.page.file-format -->
 
-A `.vspec.md` file is the MarkVSpec authoring source. One file normally describes one screen, template, or partial.
-A `.vspec.project.md` file describes a project index that points to screen and template files.
+Use one `.vspec.md` file per screen. Choose the document type by the role it plays.
+
+| Purpose | `type` | Example ID |
+| --- | --- | --- |
+| Screen | `screen` | `SCR-LOGIN` |
+| Shared frame | `template` | `TPL-ACCOUNT-SHELL` |
+| Replaceable region | `partial` | `PRT-ACCOUNT-SUMMARY` |
+| Screen inventory | `project` | `PRJ-ACCOUNT-PORTAL` |
+
+The first three use `.vspec.md`. The name `.partial.vspec.md` helps identify a partial. A [project file](#project-files) lists screen and template references in a `.vspec.project.md` file.
+
+[Required fields](#front-matter) · [Document body](#body) · [Comments omitted from output](#authoring-comments)
 
 ## Syntax You Can Write
 

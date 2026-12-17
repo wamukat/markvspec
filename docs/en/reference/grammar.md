@@ -2,17 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.grammar -->
 
-This page defines the canonical MarkVSpec grammar used as the reference for
-parser, validator, diagnostics, documentation, and examples.
+MarkVSpec reads headings, lists, tables and paragraphs after Markdown parsing. Heading levels, section titles, list text and nesting determine their meaning. Markdown handles indentation, line wrapping and inline formatting.
 
-MarkVSpec is Markdown-first. The grammar below starts after a CommonMark-style
-Markdown parser has already identified headings, bullet lists, tables, and
-paragraphs. Raw indentation, line wrapping, and inline Markdown formatting are
-Markdown concerns; MarkVSpec semantics are derived from the resulting heading
-levels, section titles, list item text, and nesting.
+- **Read an ID.** Find `element_id` under [lexical tokens](#lexical-tokens). The sequence `"E-" , name` means a fixed prefix followed by a name. See [IDs and markers](ids.md) for examples.
+- **Place a section.** Follow [document](#document) to [recognized sections](#recognized-sections) and compare the [recommended order](sections.md).
+- **Check a process.** Compare [action grammar](#action-grammar) with [action examples](actions.md). For syntax that parses with a warning, check [non-canonical forms](#non-canonical-forms) and [semantic constraints](#semantic-constraints).
 
-This page is generated from `packages/core/src/grammar-definition.ts`. Do not
-hand-edit it; update the grammar definition and regenerate the docs.
+This reference for parsing and validation is generated from `packages/core/src/grammar-definition.ts` and the documentation generator.
 
 ## EBNF Notation
 

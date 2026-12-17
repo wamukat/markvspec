@@ -2,37 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.ids -->
 
-IDs are stable names for referring to objects. Keep IDs stable when display labels or copy change.
+In `### 5:E-SignInButton Button`, `5` is the preview marker and `E-SignInButton` is the ID. Write `- E-SignInButton` in `Items` even if you change the wording or renumber the marker.
 
-## Syntax You Can Write
-
-```markdown markvspec-skip reason=requires-validation-context
----
-id: SCR-LOGIN
-type: screen
-title: Login
----
-
-## Layout: mobile
-
-### L-LoginForm Login form
-
-#### Items
-
-- E-EmailInput
-- E-SignInButton
-
-## Elements
-
-### 5:E-SignInButton Button
-
-- label: Sign in
-- action: A-SubmitLogin
-
-## Actions
-
-### A1:A-SubmitLogin Submit login
-```
+Keep the ID stable. If you must rename it, update layout, action and validation references together.
 
 ## Prefixes
 
@@ -44,6 +16,11 @@ title: Login
 | `E-*` | Element | `E-EmailInput` |
 | `A-*` | Action | `A-SubmitLogin` |
 | `R-*` | Rule | `R-CanSubmit` |
+| `TPL-*` | Template | `TPL-ACCOUNT-SHELL` |
+| `PRT-*` | Partial | `PRT-ACCOUNT-SUMMARY` |
+| `F-*` | Form group | `F-LoginForm` |
+| `V-*` | Validation | `V-LoginForm` |
+| `ERR-*` | Error code | `ERR-SAVE` |
 
 `P-*` can be used inside `Items`, but it is not a semantic layout ID. Preview
 does not show layout chrome or layout markers for it; it only arranges child
@@ -71,6 +48,38 @@ You can omit the marker when you do not need preview labels:
 
 ```markdown markvspec-fragment section=elements
 ### E-SignInButton Button
+```
+
+## Syntax You Can Write
+
+This excerpt shows the references within a screen.
+
+```markdown markvspec-skip reason=requires-validation-context
+---
+id: SCR-LOGIN
+type: screen
+title: Login
+---
+
+## Layout: mobile
+
+### L-LoginForm Login form
+
+#### Items
+
+- E-EmailInput
+- E-SignInButton
+
+## Elements
+
+### 5:E-SignInButton Button
+
+- label: Sign in
+- action: A-SubmitLogin
+
+## Actions
+
+### A1:A-SubmitLogin Submit login
 ```
 
 ## Small Example

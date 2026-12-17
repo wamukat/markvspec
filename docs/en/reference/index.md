@@ -1,44 +1,19 @@
 # Reference
 
-Use Reference to look up exact MarkVSpec syntax.
+Find syntax by what you want to describe. For a first screen, start with the [Guide](../guide/index.md). For warnings in older files, see [Migration](../guide/migration.md).
 
-Learning-oriented explanations live in [Guide](../guide/index.md). Reference is for checking what each section can contain and how each property should be written while authoring a `.vspec.md` file.
+<div id="how-to-use-this-reference"></div>
 
-Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) and check the wireframe and diagnostics as you type.
+<div id="reference-pages"></div>
 
-To assess whether existing screens need edits, see [Compatibility and migration](../guide/migration.md).
+## Look up syntax by task
 
-## How To Use This Reference
+- **Structure a file.** Choose a [file format](file-format.md), check [section order](sections.md), distinguish [IDs and markers](ids.md) or find a rule in the [grammar](grammar.md).
+- **Describe a screen.** Look up display values and input properties in [Elements](elements.md). Find requests, responses and navigation in [Actions](actions.md).
+- **Check conditions and record changes.** Use [Validations](validations.md) for input checks, [Business Rules](rules.md) for policy decisions and [History](history.md) for revisions.
+- **Run the tools.** Find commands in [CLI](cli.md), precedence in [Configuration](configuration.md) and evaluation boundaries in [Limitations](limitations.md).
 
-- Check the shape of a source file: [File Format](file-format.md)
-- Check sections such as `## Layout: mobile`, `## Form Groups`, and `## Preview Scenarios`: [Sections](sections.md)
-- Check the canonical parser-facing syntax: [Grammar](grammar.md)
-- Check UI element types and properties: [Elements](elements.md)
-- Check clicks, requests, state changes, and partial updates: [Actions](actions.md)
-- Check input constraints and error display: [Validations](validations.md)
-- Check screen-specific decisions: [Business Rules](rules.md)
-- Check review history fields and entries: [History](history.md)
-- Check ID prefixes and references: [IDs](ids.md)
-- Check external inputs and configuration: [External Inputs And Configuration](configuration.md)
-- Check CLI validation, HTML/PDF export, and project document-list export: [CLI](cli.md)
-- Check what MarkVSpec intentionally does not model: [Limitations](limitations.md)
-
-## Reference Pages
-
-| Page | Covers |
-| --- | --- |
-| [File Format](file-format.md) | `.vspec.md`, Front Matter, document type, and body shape |
-| [Grammar](grammar.md) | Canonical EBNF, semantic constraints, and non-canonical forms |
-| [Sections](sections.md) | Recognized sections, including layout, events, form groups, validations, slots, error codes, and history |
-| [Elements](elements.md) | Elements such as `Heading`, `Paragraph`, `Text`, `Input`, and `Button` |
-| [Actions](actions.md) | `action: A-*`, `## Events`, `#### Pn: Process`, `request`, `receive`, `case:`, and `display` |
-| [Validations](validations.md) | `## Field Validations`, `constraints`, and validation messages |
-| [Business Rules](rules.md) | Business rules and screen-specific conditions in `## Business Rules` |
-| [History](history.md) | `## History Fields`, `## History`, entry metadata, and rendering behavior |
-| [IDs](ids.md) | How to use `SCR-*`, `L-*`, `E-*`, `A-*`, and `R-*` |
-| [External Inputs And Configuration](configuration.md) | Front Matter, project files, renderer messages, CLI options, VS Code settings status, and PDF browser dependency |
-| [CLI](cli.md) | `validate`, HTML/PDF export, and project `document-list` export |
-| [Limitations](limitations.md) | Markdown tables, JSON, visual design, and implementation details |
+Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) to check diagnostics and rendering.
 
 ## Common Lookups
 

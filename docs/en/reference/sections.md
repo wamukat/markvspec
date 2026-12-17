@@ -2,7 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.sections -->
 
-Sections are top-level headings in the `.vspec.md` body. MarkVSpec uses the section name to decide how to read the objects that follow.
+A `##` section tells the parser how to read the headings and bullets that follow. For example, define a button in `## Elements` and list its ID in `Items` under `## Layout: mobile` to place it on the mobile screen.
+
+- **Placement and display.** Use [states](#states) for changes in the screen, [slots](#slots) for content inside a shared frame and [scenarios](#preview-scenarios) for review cases.
+- **Input and actions.** Group fields in [forms](#form-groups), define [checks](#field-and-cross-field-validations) and use [events](#events) for triggers such as page load.
+- **References.** Check [scope](#reference-declarations-and-scope) to see which values survive a process step.
+
+The table after the excerpt gives the recommended order. Include only the sections you need.
 
 ## Syntax You Can Write
 

@@ -2,9 +2,55 @@
 
 <!-- markvspec-coverage:reference.page.ids -->
 
-ID は対象を安定して参照するための名前です。表示ラベルや文言が変わっても、ID はできるだけ変えないようにします。
+`### 5:E-SignInButton Button` の `5` はプレビュー上の目印、`E-SignInButton` は原稿から参照する ID です。ボタン名や番号を変更しても、`Items` には `- E-SignInButton` と書きます。
+
+同じ対象には同じ ID を使い続けます。やむを得ず変更するときは、配置・操作・検証からの参照も一緒に変更してください。
+
+## 接頭辞
+
+| 接頭辞 | 対象 | 例 |
+| --- | --- | --- |
+| `SCR-*` | 画面 | `SCR-LOGIN` |
+| `L-*` | レイアウトグループ | `L-LoginForm` |
+| `P-*` | 表示調整用パネル | `P-NameFields` |
+| `E-*` | 要素 | `E-EmailInput` |
+| `A-*` | アクション | `A-SubmitLogin` |
+| `R-*` | ルール | `R-CanSubmit` |
+| `TPL-*` | テンプレート | `TPL-ACCOUNT-SHELL` |
+| `PRT-*` | 部分画面 | `PRT-ACCOUNT-SUMMARY` |
+| `F-*` | フォームグループ | `F-LoginForm` |
+| `V-*` | 入力検証 | `V-LoginForm` |
+| `ERR-*` | エラーコード | `ERR-SAVE` |
+
+`P-*` は `Items` に置けますが、意味を持つレイアウト ID ではありません。
+プレビューでは枠やレイアウトマーカーを出さず、子要素の並びだけを調整します。
+`target`、表示条件、無効化、partial host が必要な領域には `L-*` を使います。
+
+## マーカー付き見出し
+
+対象見出しには、プレビュー用マーカーを ID の前に付けられます。
+
+```markdown markvspec-skip reason=requires-elements-context
+### 5:E-SignInButton Button
+
+### A1:A-SubmitLogin Submit login
+
+### L1:L-LoginForm Login form
+```
+
+`:` より前がプレビューに表示されるマーカーです。安定した ID は `:` より後ろです。
+`Items`、`action`、`target`、`navigate` などの参照では、マーカーではなく ID を使います。
+`P-*` はマーカーを付けず、`### P-NameFields Name fields` のように書きます。
+
+プレビュー用マーカーが不要な場合は、省略できます。
+
+```markdown markvspec-fragment section=elements
+### E-SignInButton Button
+```
 
 ## 書ける構文
+
+画面原稿から参照関係だけを抜き出した例です。
 
 ```markdown markvspec-skip reason=requires-validation-context
 ---
@@ -32,43 +78,6 @@ title: Login
 ## Actions
 
 ### A1:A-SubmitLogin Submit login
-```
-
-## 接頭辞
-
-| 接頭辞 | 対象 | 例 |
-| --- | --- | --- |
-| `SCR-*` | 画面 | `SCR-LOGIN` |
-| `L-*` | レイアウトグループ | `L-LoginForm` |
-| `P-*` | 表示調整用パネル | `P-NameFields` |
-| `E-*` | 要素 | `E-EmailInput` |
-| `A-*` | アクション | `A-SubmitLogin` |
-| `R-*` | ルール | `R-CanSubmit` |
-
-`P-*` は `Items` に置けますが、意味を持つレイアウト ID ではありません。
-プレビューでは枠やレイアウトマーカーを出さず、子要素の並びだけを調整します。
-`target`、表示条件、無効化、partial host が必要な領域には `L-*` を使います。
-
-## マーカー付き見出し
-
-対象見出しには、プレビュー用マーカーを ID の前に付けられます。
-
-```markdown markvspec-skip reason=requires-elements-context
-### 5:E-SignInButton Button
-
-### A1:A-SubmitLogin Submit login
-
-### L1:L-LoginForm Login form
-```
-
-`:` より前がプレビューに表示されるマーカーです。安定した ID は `:` より後ろです。
-`Items`、`action`、`target`、`navigate` などの参照では、マーカーではなく ID を使います。
-`P-*` はマーカーを付けず、`### P-NameFields Name fields` のように書きます。
-
-プレビュー用マーカーが不要な場合は、省略できます。
-
-```markdown markvspec-fragment section=elements
-### E-SignInButton Button
 ```
 
 ## 小さな例

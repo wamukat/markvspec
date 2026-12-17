@@ -2,8 +2,18 @@
 
 <!-- markvspec-coverage:reference.page.file-format -->
 
-`.vspec.md` は MarkVSpec の作成元です。1ファイルは原則として1つの画面、テンプレート、partial を表します。
-`.vspec.project.md` は、複数の画面ファイルやテンプレートファイルを参照するプロジェクトインデックスを表します。
+1つの画面を記述する場合は `.vspec.md` を作ります。共通部分を分けたいときや、複数の画面をまとめて確認したいときは、次の表で文書の種類を選びます。
+
+| 用途 | `type` | ID の例 |
+| --- | --- | --- |
+| 画面 | `screen` | `SCR-LOGIN` |
+| 共通の枠 | `template` | `TPL-ACCOUNT-SHELL` |
+| 差し替える領域 | `partial` | `PRT-ACCOUNT-SUMMARY` |
+| 複数画面の一覧 | `project` | `PRJ-ACCOUNT-PORTAL` |
+
+上の3種類は `.vspec.md` を使います。`.partial.vspec.md` は部分画面を見分けるためのファイル名です。[プロジェクトファイル](#プロジェクトファイル)は `.vspec.project.md` に画面とテンプレートの参照をまとめます。
+
+[冒頭の必須項目](#front-matter) · [本文の構造](#本文) · [出力しないメモ](#authoring-comments)
 
 ## 書ける構文
 

@@ -2,17 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.grammar -->
 
-このページは、parser、validator、diagnostics、documentation、examples の基準にする
-MarkVSpec の canonical grammar を定義します。
+MarkVSpec は Markdown を見出し、リスト、表、段落に分けてから、見出しの深さ、節名、箇条書きの内容と入れ子を解釈します。字下げや改行、行内の装飾は Markdown の規則に従います。
 
-MarkVSpec は Markdown-first です。以下の grammar は、CommonMark 相当の Markdown
-parser が headings、bullet lists、tables、paragraphs を識別した後の段階から始まり
-ます。生の indentation、line wrapping、inline Markdown formatting は Markdown の
-責務であり、MarkVSpec の意味は heading level、section title、list item text、list
-nesting から読み取ります。
+- **ID を読む**　[字句](#lexical-tokens)で `element_id` を探します。`"E-" , name` は、固定の接頭辞に名前が続く形です。[ID とマーカー](ids.md)に使用例があります。
+- **節の位置を調べる**　[文書](#document)から[認識される節](#recognized-sections)へ進み、[節の推奨順](sections.md)と照合します。
+- **処理を調べる**　[アクションの文法](#action-grammar)と[使用例](actions.md)を見比べます。解析できても警告が出る場合は[旧記法などの扱い](#non-canonical-forms)と[意味上の制約](#semantic-constraints)を確認します。
 
-このページは `packages/core/src/grammar-definition.ts` から生成されます。手編集
-ではなく、grammar definition を更新して再生成します。
+このページは解析と検証の基準です。文法定義 `packages/core/src/grammar-definition.ts` と生成スクリプトから作成します。
 
 ## EBNF Notation
 
