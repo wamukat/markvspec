@@ -6,7 +6,31 @@
 
 [Hello Screen](../../../examples/editor/hello-screen.html) で `## Layout: mobile` の `#### Items` を探します。`- E-ContinueButton` を `- E-Title` と `- E-Lead` の間に移してください。
 
-見出し、ボタン、説明文の順に変わります。`## Elements` を編集していないので、ボタンの文言は「Continue」のままです。文言を変えるには[要素](./elements.md)を開いてください。
+**移動前**　英語の作例では、説明文の下に「Continue」があります。縦に積む `stack` では、上から順に `Items` の ID と対応します。
+
+```markdown markvspec-skip reason=requires-element-definitions
+#### Items
+
+- E-Title
+- E-Lead
+- E-ContinueButton
+```
+
+![見出し、説明文、Continue ボタンの順に並ぶ](../../assets/walkthrough/hello-default.png)
+
+**移動後**　`E-ContinueButton` の行だけを移すと、ボタンが見出しのすぐ下に来ます。
+
+```markdown markvspec-skip reason=requires-element-definitions
+#### Items
+
+- E-Title
+- E-ContinueButton
+- E-Lead
+```
+
+![見出し、Continue ボタン、説明文の順に並ぶ](../../assets/walkthrough/hello-moved.png)
+
+`## Elements` を編集していないので、ボタン名は「Continue」のままです。[最初の画面](../start/first-screen.md)で編集したファイルなら「Next」のままです。文言を変えるには[要素](./elements.md)を開いてください。
 
 ## 考え方
 
@@ -32,8 +56,6 @@
 ```
 
 この例では、ログインフォームを 1 つのレイアウトグループとして定義し、フォーム内の順序を `Items` で固定しています。ラベルは要素 ID に付けます。下位グループは ID だけで置きます。[Items の書式](../reference/layout.md#items)と[配置モードの既定値](../reference/layout.md#modes)を参照してください。
-
-![Responsive Profile のレイアウトプレビュー](../../assets/vscode-previews/responsive-profile-vscode-preview.png)
 
 ## よくある書き方
 

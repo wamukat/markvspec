@@ -6,7 +6,31 @@ To move a button and keep its wording, reorder the IDs in the layout’s `Items`
 
 In [Hello Screen](../../../examples/editor/hello-screen.html), find `#### Items` under `## Layout: mobile`. Move `- E-ContinueButton` between `- E-Title` and `- E-Lead`.
 
-The heading now comes first, followed by the button and the paragraph. The button still says “Continue” because you left `## Elements` alone. To rename it, see [Elements](./elements.md).
+**Before moving the button.** In a vertical `stack`, read the IDs in `Items` from top to bottom. The paragraph comes before “Continue”.
+
+```markdown markvspec-skip reason=requires-element-definitions
+#### Items
+
+- E-Title
+- E-Lead
+- E-ContinueButton
+```
+
+![The heading, paragraph and Continue button in that order](../../assets/walkthrough/hello-default.png)
+
+**After moving the button.** Moving only the `E-ContinueButton` line puts the button directly below the heading.
+
+```markdown markvspec-skip reason=requires-element-definitions
+#### Items
+
+- E-Title
+- E-ContinueButton
+- E-Lead
+```
+
+![The heading, Continue button and paragraph in that order](../../assets/walkthrough/hello-moved.png)
+
+You left `## Elements` alone, so the button still says “Continue”. If you’re editing your file from [First Screen](../start/first-screen.md), it still says “Next”. To rename it, see [Elements](./elements.md).
 
 ## Concept
 
@@ -32,8 +56,6 @@ The next excerpt shows just the layout of a separate login form.
 ```
 
 This example defines a login form as one layout group and fixes the order of the fields with `Items`. Attach labels to element IDs. List a subgroup by ID alone. See [Items syntax](../reference/layout.md#items) and [layout defaults](../reference/layout.md#modes).
-
-![Responsive Profile layout preview](../../assets/vscode-previews/responsive-profile-vscode-preview.png)
 
 ## Common Patterns
 

@@ -6,8 +6,14 @@ When adapting a welcome screen for registration, you might want to rename the bu
 
 Open [Hello Screen](../../../examples/editor/hello-screen.html) and edit two lines under `## Elements`.
 
+Start with the original “Hello MarkVSpec” heading and “Continue” button.
+
+![Before editing, the Hello MarkVSpec heading appears above the paragraph and Continue button](../../assets/walkthrough/hello-default.png)
+
 1. Set the `label` of `E-Title` to `Open house registration`. Only the heading changes.
 2. Set the `label` of `E-ContinueButton` to `Register`. The new button label appears below the paragraph.
+
+![Open house registration and Register replace the original labels while the paragraph stays the same](../../assets/walkthrough/hello-labels-en.png)
 
 Keep the IDs and `action` unchanged. To move the button, edit the [layout](./layout.md).
 
@@ -99,8 +105,6 @@ look at the first state that showed it.
 ```
 
 Input metadata stays on `E-EmailInput`, while validation rules belong in `## Field Validations`. The error banner uses `tone: danger` and a state condition. This lets preview and review show which UI part matters in each state.
-
-![Source Kind Metadata elements preview](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
 
 ## Next Reading
 

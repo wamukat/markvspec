@@ -38,7 +38,17 @@ locale: en
 - text: Hello
 ```
 
-「Hello」だけが表示されます。`- text: Hello` を `- text: Welcome` に変えると、同じ位置に「Welcome」と表示されます。VS Code で試す場合は全文を `hello.vspec.md` に保存し、拡張機能の `MarkVSpec: Open Preview` を実行します。
+英語の最小例で、`E-Title` の最後の行とプレビューを見比べます。
+
+**変更前**　`- text: Hello` だけが見出しの文言を指定しています。
+
+![見出しに Hello だけが表示される](../../assets/walkthrough/minimal-hello.png)
+
+**変更後**　同じ行を `- text: Welcome` に書き換えます。見出しの位置は変わりません。
+
+![同じ位置の見出しが Welcome に変わる](../../assets/walkthrough/minimal-welcome.png)
+
+VS Code で試す場合は全文を `hello.vspec.md` に保存し、拡張機能の `MarkVSpec: Open Preview` を実行します。
 
 ## 考え方
 
@@ -48,9 +58,7 @@ locale: en
 
 `1:E-Title` の `1` は図と表を照合する[マーカー](../reference/ids.md#マーカー付き見出し)です。`Items` には `E-Title` だけを書きます。
 
-**Reset** で元の作例に戻すと、説明文とボタンも表示されます。次の図は元の作例を VS Code で開いたところです。
-
-![Hello Screen のソースと描画プレビュー](../../assets/vscode-previews/hello-screen-vscode-preview.png)
+**Reset** で元の作例に戻すと、説明文とボタンも表示されます。
 
 ## よくある書き方
 

@@ -6,8 +6,14 @@
 
 [Hello Screen](../../../examples/editor/hello-screen.html) を開き、`## Elements` で次の2行を書き換えます。
 
+英語の作例では、最初に「Hello MarkVSpec」と「Continue」が表示されます。
+
+![変更前の英語の見出しと、説明文の下の Continue ボタン](../../assets/walkthrough/hello-default.png)
+
 1. `E-Title` の `label` を `見学会のお申し込み` にします。見出しだけが変わります。
 2. `E-ContinueButton` の `label` を `申し込む` にします。説明文の下に「申し込む」と表示されます。
+
+![見出しが「見学会のお申し込み」に、ボタンが「申し込む」に変わり、英語の説明文はそのまま](../../assets/walkthrough/hello-labels-ja.png)
 
 要素の ID と `action` はそのままです。ボタンの位置は[レイアウト](./layout.md)で変えられます。
 
@@ -98,8 +104,6 @@
 ```
 
 入力欄のメタデータは `E-EmailInput` に置き、検証ルールは `## Field Validations` に分けます。エラーバナーは `tone: danger` と状態条件で表します。これによりプレビューでも仕様レビューでも、どの部品がどの状態で意味を持つかを確認できます。
-
-![Source Kind Metadata の要素プレビュー](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
 
 ## 次に読むもの
 

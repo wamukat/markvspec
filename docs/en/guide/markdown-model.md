@@ -38,7 +38,17 @@ locale: en
 - text: Hello
 ```
 
-You should see just “Hello”. Change `- text: Hello` to `- text: Welcome`. “Welcome” takes its place. To try this in VS Code, save the file as `hello.vspec.md` and run the extension’s `MarkVSpec: Open Preview` command.
+Compare the last line under `E-Title` with the preview of this minimal example.
+
+**Before editing.** The line `- text: Hello` sets the heading text.
+
+![The only heading reads Hello](../../assets/walkthrough/minimal-hello.png)
+
+**After editing.** Replace that line with `- text: Welcome`. The heading stays in place.
+
+![The heading reads Welcome in the same position](../../assets/walkthrough/minimal-welcome.png)
+
+To try this in VS Code, save the file as `hello.vspec.md` and run the extension’s `MarkVSpec: Open Preview` command.
 
 ## Concept
 
@@ -48,9 +58,7 @@ You should see just “Hello”. Change `- text: Hello` to `- text: Welcome`. �
 
 In `1:E-Title`, the [marker](../reference/ids.md#marker-prefixed-headings) `1` helps you match the wireframe to its tables. Only `E-Title` goes in `Items`.
 
-Choose **Reset** to restore the paragraph and button. The image shows the original example in VS Code.
-
-![Hello Screen source and rendered preview](../../assets/vscode-previews/hello-screen-vscode-preview.png)
+Choose **Reset** to restore the paragraph and button.
 
 ## Common Patterns
 
