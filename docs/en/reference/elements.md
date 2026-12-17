@@ -78,6 +78,12 @@ These keys supplement the [common properties](#common-properties). A dash means 
 | `Tabs` | Mutually exclusive panels inside one screen. | `active`, `items` |
 | `ActionMenu` | Contextual actions for a row or item. | `open`, `open when`, `placement`, `items` |
 
+When reading an existing document, check these values by element type. Other strings trigger warnings.
+
+- `Button` · `size` — `small`, `medium`, `large`
+- `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
+- `Toast` · `duration` — `short`, `medium`, `long`, `manual`
+
 ### Other Showcase Types
 
 Use a specialized type to express a distinction. For example, date entry and date selection share the same keys. Both render as an HTML date input in the preview.

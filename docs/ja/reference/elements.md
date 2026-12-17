@@ -78,6 +78,12 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 | `Tabs` | 1画面内で排他的に切り替える panel。 | `active`, `items` |
 | `ActionMenu` | row や item に紐づく context action。 | `open`, `open when`, `placement`, `items` |
 
+既存の原稿で次の属性を調べるときは、型ごとに値を確認します。一覧にない文字列は警告の対象です。
+
+- `Button` · `size` — `small`, `medium`, `large`
+- `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
+- `Toast` · `duration` — `short`, `medium`, `long`, `manual`
+
 <div id="その他の-showcase-type"></div>
 
 ### Other Showcase Types
