@@ -92,7 +92,7 @@ A false `when: idle` directly under a step makes `evaluate` skip the entire requ
 
 #### Parallel and Resolve
 
-Give independent steps the same `parallel` name. Begin the collecting step’s name with `Resolve` and set `resolve` to a group in that action. A missing group reference is an error. Using `stop`, `state` or `navigate` in a parallel step’s `case` triggers a warning. Use `continue` and decide the final transition after collection.
+Give independent steps the same `parallel` name. Begin the collecting step’s name with `Resolve` and set `resolve` to a group in that action. Naming a group that does not exist is an error. Using `stop`, `state` or `navigate` in a parallel step’s `case` triggers a warning. Use `continue` and decide the final transition after collection.
 
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Read profile

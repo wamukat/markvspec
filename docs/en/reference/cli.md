@@ -156,6 +156,8 @@ Duplicate screen IDs and parse errors fail the command after writing the report.
 Duplicate routes generate warnings. Add `--fail-on-warnings` to fail on them too.
 The report is written to `project-summary.md`. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise. Warnings alone also return 1 with `--fail-on-warnings`.
 
+If Transitions shows an unexpected destination, check [screen ID and URL matching](actions.md#navigation) and look for ambiguous routes in Diagnostics.
+
 ## Small Example
 
 ```bash
@@ -189,7 +191,7 @@ All export commands require `--out <dir>` (short form `-o <dir>`). For example, 
 | `model`, `state`, `phase`, `rule` | [Decisions](rules.md) in `results`, `visibility` and `validations` |
 | `view` and [element](elements.md) `edits` | Values and reasons for unknowns in `display` |
 | `elements` and repeated `rows` | Outgoing data in `requests` |
-| [Transfer](actions.md#navigation) `transferCase` and `handoffs` | Applied changes and remaining values in `transfer` |
+| [Transfer](actions.md#case-specific-handoff) `transferCase` and `handoffs` | Applied changes and remaining values in `transfer` |
 
 `markvspec evaluate screen.vspec.md snapshot.json` accepts JSON such as `{"query":"page=00&sortJoken=1"}`. Omitted query means unknown, empty query means no keys. The default point is GET route. Evaluation performs no network requests.
 

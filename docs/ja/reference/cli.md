@@ -152,6 +152,8 @@ URL から画面 ID を特定する条件は[プロジェクト文書](../guide/
 `--fail-on-warnings` を付けると警告でも異常終了します。
 集計結果は `project-summary.md` にまとまります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
 
+Transitions の行き先が想定と異なる場合は、[画面 ID と URL の照合規則](actions.md#navigation)を確認し、Diagnostics で重複候補を調べます。
+
 ## 小さな例
 
 ```bash
@@ -185,7 +187,7 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 | `model`、`state`、`phase`、`rule` | [判定](rules.md)の `results`、`visibility`、`validations` |
 | `view`、[要素](elements.md)の `edits` | `display` の表示値と未評価の理由 |
 | `elements`、繰り返しの `rows` | `requests` の送信内容 |
-| [受け渡し](actions.md#navigation)の `transferCase`、`handoffs` | `transfer` の反映結果と消費後の値 |
+| [受け渡し](actions.md#ケースごとの画面間データ)の `transferCase`、`handoffs` | `transfer` の反映結果と消費後の値 |
 
 `markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。query 省略は情報不足、空文字はキーなしです。point の既定は GET route です。通信は行いません。
 
