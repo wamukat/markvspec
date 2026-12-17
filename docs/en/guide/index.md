@@ -1,56 +1,82 @@
 # Guide
 
-Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). In `E-Title`, change `label: Hello MarkVSpec` to `label: Welcome`. Watch the heading change in the preview.
+Write a screen specification in Markdown and see it take shape in the preview. New to MarkVSpec? [Build an open house registration screen](#workshop) in your browser.
 
-Define headings and buttons in `## Elements`. List their IDs under `Items` in `## Layout` to set their order on screen. [Markdown Model](./markdown-model.md) shows a minimal file you can use in VS Code.
+<div id="reading-order"></div>
+<div id="how-to-use-this-guide"></div>
+<div id="next-reading"></div>
 
-## Reading Order
+## Find a task
 
-1. Start with [Markdown Model](./markdown-model.md) and [Document Structure](./document-structure.md) to see how headings and bullets separate screen definitions from notes.
-2. Define an initial [state](./states.md), then build the screen with [Layout](./layout.md) and [Elements](./elements.md).
-3. Connect user interactions to outcomes in [Actions](./actions.md). Describe input constraints and errors in [Validation](./validation.md).
-4. Try an error case with [Scenarios](./scenarios.md). See [Partial Updates](./partial-updates.md) to change just one region.
-5. Connect screens with [Project Documents](./project-documents.md) and record revisions in [History](./history.md).
+| I want to… | Guides |
+| --- | --- |
+| Write my first file | [Markdown model](./markdown-model.md) · [Document structure](./document-structure.md) |
+| Arrange a screen | [Elements](./elements.md) · [Layout](./layout.md) |
+| Check and submit input | [Validation](./validation.md) · [Actions](./actions.md) |
+| Change what appears | [States](./states.md) · [Partial updates](./partial-updates.md) |
+| Review variations and related screens | [Scenarios](./scenarios.md) · [Project documents](./project-documents.md) |
+| Maintain specifications | [History](./history.md) · [Migration](./migration.md) |
 
-## How To Use This Guide
+[Browse examples](../examples/index.md) · [Look up syntax](../reference/index.md) · [Find a recipe](../recipes/index.md)
 
-Create the minimal example from [Markdown Model](./markdown-model.md) as a `.vspec.md` file and confirm it appears in VS Code preview. Then add state, layout, element, and action sections for your real screen. When you are unsure, write a short prose note first, then add the structured MarkVSpec section below it.
+<div id="workshop"></div>
 
-In [Hello Screen](../../../examples/showcase/hello-screen.html), find `action: A-Continue` on the Continue button. Look for the same ID under `## Actions` to find what happens when the button is pressed.
+## Build an open house registration screen
 
-## Examples
+By the end, the registration button will sit just above a note about admission.
 
-Compare each source with its generated design document. The browser needs JavaScript to render the preview. If rendering fails, follow the diagnostics and source links.
+![Open house registration heading, followed by a Register button and the note “Admission is free.”](../../assets/open-house-en.png)
 
-- [Hello Screen](../../../examples/showcase/hello-screen.html)
-- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
-- [Async Fetching](../../../examples/showcase/async-loading.html)
-- [Scenario Preview Data](../../../examples/showcase/scenario-samples.html)
-- [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html)
-- [History And Errors](../../../examples/showcase/history-and-errors.html)
+### 1. Change the heading, note and button
 
-Project-level examples use a `.vspec.project.md` file instead of a single
-screen showcase:
+Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). Find `## Elements` in the source. This section controls what each item says.
 
-- [Project Documents](../../../examples/project/account-project.html): project preview source and `export document-list` inventory example.
+Under `E-Title`, replace `- label: Hello MarkVSpec` with this line.
+
+```markdown
+- label: Open house registration
+```
+
+When the preview shows the new heading, make two more edits.
+
+- Under `E-Lead`, change the paragraph to `- text: Admission is free.`
+- Under `E-ContinueButton`, change the button label to `- label: Register`.
+
+The note still appears **above** the button. Let's move it.
+
+### 2. Move the note below the button
+
+Scroll up to `#### Items` in `## Layout: mobile`. The IDs here refer to the elements you just edited. Move the line `- E-Lead` below `- E-ContinueButton`. This part of your file should now look like this.
+
+```markdown markvspec-skip reason=requires-element-definitions
+#### Items
+
+- E-Title
+- E-ContinueButton
+- E-Lead
+```
+
+Check that “Admission is free.” appears below **Register**. The button doesn’t submit a registration yet.
+
+You changed the wording in `Elements` and the order in the layout’s `Items` list. Choose **Download** to save your source as `hello-screen.vspec.md` before closing the page. **Reset** discards your edits and restores the original example.
 
 <div id="trace-an-input-to-the-screen-in-080"></div>
+<div id="trace-an-input-to-the-screen"></div>
+<div id="examples"></div>
 
-## Trace an input to the screen
+## Extend the registration screen
 
-A registration form needs to decide whether to show a name field and whether to require it on confirmation. Compute the policy once. In [Decisions](../../../examples/showcase/decisions.html), find the same `field` result in `E-Name` and `V-Name`.
+- **Add a name field.** In [Decisions](../../../examples/showcase/decisions.html), an optional field stays visible even when you can leave it blank. [Compare the visibility and validation conditions](./validation.md#share-a-decision-between-visibility-and-validation).
+- **Submit the form.** Follow [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) from the button through validation to the result.
+- **Disable the button during submission.** See how [Login](../../../examples/showcase/login-basic.html) prevents another submission while authentication is in progress.
 
-| Design question | Where to write it | Try it |
-| --- | --- | --- |
-| What arrives and how long is it available? | [Entry Points and Screen Data](./document-structure.md) | [Incoming page number](../../../examples/showcase/listing.html) |
-| Which value appears? | [Element value, text and label](./elements.md) | [Name and caption](../../../examples/showcase/decisions.html) |
-| When is a field visible or required? | [Business Rule Inputs and Results](./validation.md) | [Shared decisions](../../../examples/showcase/rule-results.html) |
-| When do we fetch data and what do we send? | [Events and Actions](./actions.md) | [Initial display](../../../examples/showcase/catalog.html) and [row submission](../../../examples/showcase/preferences.html) |
+<details>
+<summary>More examples by task</summary>
 
-[Evaluate a receipt with the CLI](../reference/cli.md) to see how the instructions change with the input.
+- [Hello Screen](../../../examples/showcase/hello-screen.html) · [Loading](../../../examples/showcase/async-loading.html) · [Sample data](../../../examples/showcase/scenario-samples.html)
+- [Partial updates](../../../examples/showcase/profile-page-with-template.html) · [History](../../../examples/showcase/history-and-errors.html) · [Multiple screens](../../../examples/project/account-project.html)
+- [Incoming page number](../../../examples/showcase/listing.html) · [Shared decisions](../../../examples/showcase/rule-results.html)
+- [Initial display](../../../examples/showcase/catalog.html) · [Row submission](../../../examples/showcase/preferences.html)
+- [Evaluate a receipt with the CLI](../reference/cli.md)
 
-## Next Reading
-
-- [Reference](../reference/index.md)
-
-See [Compatibility and migration](./migration.md) for legacy action diagnostics and tool version mismatches.
+</details>

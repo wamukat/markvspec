@@ -1,84 +1,95 @@
 # ガイド
 
-[Hello Screen を Online Live Editor で開き](../../../examples/editor/hello-screen.html)、`E-Title` の `label: Hello MarkVSpec` を `label: ようこそ` に変えてみましょう。プレビューで見出しの文字が変わります。
+MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確かめます。
 
-`## Elements` で見出しやボタンを定義し、`## Layout` の `Items` にその ID を並べると、画面上の表示順が決まります。[Markdown モデル](./markdown-model.md)に、ファイル全体の最小例があります。
+初めての方は、[見学会の申し込み画面を作ってみましょう](#workshop)。ブラウザだけで、画面の文言や並び順を変えられます。
 
-![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/start/vscode-preview-clean.png)
+<div id="読み方"></div>
 
-## まず覚えること
+<div id="詳細を引く"></div>
 
-1. [文書構造](./document-structure.md)で、説明文とプレビューに使う項目の置き場所を確認します。
-2. [状態](./states.md)に初期状態を一つ書き、[レイアウト](./layout.md)と[要素](./elements.md)で画面を組み立てます。
-3. [アクション](./actions.md)で操作と結果を結び、[バリデーション](./validation.md)で入力の条件とエラー表示を決めます。
-4. [シナリオ](./scenarios.md)で入力エラーなどの表示を試し、画面の一部だけを変える場合は[部分更新](./partial-updates.md)を確認します。
-5. 複数画面の関係は[プロジェクト文書](./project-documents.md)に、仕様の変更は[更新履歴](./history.md)に残せます。
+## 目的から探す
 
-## 読み方
+| やりたいこと | 読むページ |
+| --- | --- |
+| 最初のファイルを書く | [Markdown の基本](./markdown-model.md)・[文書構造](./document-structure.md) |
+| 画面に項目を並べる | [要素](./elements.md)・[レイアウト](./layout.md) |
+| 入力を確認して送信する | [バリデーション](./validation.md)・[アクション](./actions.md) |
+| 操作に応じて表示を変える | [状態](./states.md)・[部分更新](./partial-updates.md) |
+| 表示例や複数の画面を確認する | [シナリオ](./scenarios.md)・[プロジェクト文書](./project-documents.md) |
+| 設計書を更新する | [更新履歴](./history.md)・[互換性と移行](./migration.md) |
 
-1. ソースを見る。
-2. プレビューで結果を見る。
-3. 足りない状態、要素、アクションを足す。
-4. 詳細が必要になったらリファレンスを引く。
+[作例を探す](../examples/index.md)　[記法を調べる](../reference/index.md)　[レシピを読む](../recipes/index.md)
 
-## 最小の流れ
+<div id="workshop"></div>
 
-```markdown markvspec-fragment section=screen
-## States
+<div id="まず覚えること"></div>
 
-- idle*
+<div id="最小の流れ"></div>
 
-## Elements
+## 見学会の申し込み画面を作る
 
-### E-Continue Button
+完成すると、「申し込む」ボタンの下に参加費の案内が表示されます。
 
-- label: Continue
-- action: A-Continue
+![「見学会のお申し込み」という見出しの下に「申し込む」ボタンがあり、その下に「参加費は無料です。」と表示された画面](../../assets/open-house-ja.png)
 
-## Actions
+### 1. 見出しとボタンの文言を変える
 
-### A-Continue Continue
+[Online Live Editor で Hello Screen を開く](../../../examples/editor/hello-screen.html)と、画面の仕様を書いた原稿とプレビューが表示されます。
 
-#### P1: Process Navigate
+原稿の `## Elements` を探します。ここで見出し、説明文、ボタンに表示する文字を指定します。
 
-- state: idle
+まず、`E-Title` の `- label: Hello MarkVSpec` を次のように書き換えます。
+
+```markdown
+- label: 見学会のお申し込み
 ```
 
-この抜粋では、ボタンの `action` と処理の見出しを同じ ID で結びます。
+プレビューの見出しが「見学会のお申し込み」に変わったら、その下の説明文とボタンも書き換えます。
 
-## 見て理解する
+- `E-Lead` の説明文を `- text: 参加費は無料です。` にします。
+- `E-ContinueButton` のボタン名を `- label: 申し込む` にします。
 
-作例を開き、原稿と設計書を見比べてください。ブラウザでの生成には JavaScript が必要です。生成に失敗すると、診断と原稿へのリンクが表示されます。
+いまは「参加費は無料です。」がボタンの**上**にあります。完成例と同じ位置に移してみましょう。
 
-- [Hello Screen](../../../examples/showcase/hello-screen.html): 最小構成。
-- [Form Submit Flow](../../../examples/showcase/form-submit-flow.html): フォーム送信とエラー表示。
-- [Async Fetching](../../../examples/showcase/async-loading.html): 読み込み中 / 空表示 / エラー。
-- [Scenario Preview Data](../../../examples/showcase/scenario-samples.html): 同じ画面の確認パターン。
-- [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html): 部分更新。
-- [History And Errors](../../../examples/showcase/history-and-errors.html): Error Codes と更新履歴。
+### 2. 参加費の案内をボタンの下に移す
 
-複数画面をまとめるには `.vspec.project.md` を使います。
+原稿を上にスクロールして、`## Layout: mobile` の中にある `#### Items` を探してください。ここに並ぶ `E-Title` などの名前は、先ほど編集した要素の ID です。
 
-- [Project Documents](../../../examples/project/account-project.html): プロジェクトの原稿と `export document-list` で出力した一覧。
+`- E-Lead` の行を `- E-ContinueButton` の下に移します。
+
+```markdown markvspec-skip reason=requires-element-definitions
+#### Items
+
+- E-Title
+- E-ContinueButton
+- E-Lead
+```
+
+「申し込む」ボタンの下に「参加費は無料です。」と表示されれば完成です。ボタンを押したときに申し込みを送る処理は、まだ書いていません。
+
+今回編集したのは、**何を表示するか**を決める `Elements` と、**どの順に並べるか**を決める `Layout` の `Items` です。
+
+ページを閉じる前に **Download** を選ぶと、原稿を `hello-screen.vspec.md` として保存できます。**Reset** を選ぶと、編集内容が消えて最初の作例に戻ります。
 
 <div id="080-で入力から表示までを追う"></div>
+<div id="入力から表示までを追う"></div>
 
-## 入力から表示までを追う
+<div id="見て理解する"></div>
 
-たとえば会員登録で「名前欄を表示するか」「確認時に必須か」を決めるときは、項目の区分を一度判定し、両方で使います。[Decisions の設計書](../../../examples/showcase/decisions.html) を開き、`E-Name` と `V-Name` が同じ `field` を参照していることを確認してください。
+## 申し込み画面に機能を足すなら
 
-| 設計で決めること | 書く場所 | 試す作例 |
-| --- | --- | --- |
-| どの値を受け取り、いつまで使うか | [Entry Points と Screen Data](./document-structure.md) | [一覧のページ番号](../../../examples/showcase/listing.html) |
-| どの値を表示するか | [Elements の value・text・label](./elements.md) | [名前欄とラベル](../../../examples/showcase/decisions.html) |
-| どの条件で表示・検証するか | [Business Rules の Inputs と Results](./validation.md) | [判定の共有](../../../examples/showcase/rule-results.html) |
-| いつ取得し、何を送るか | [Events と Actions](./actions.md) | [初回表示](../../../examples/showcase/catalog.html)・[行ごとの送信](../../../examples/showcase/preferences.html) |
+- **名前欄を追加する**　[会員登録の作例](../../../examples/showcase/decisions.html)で、入力が任意のときに名前欄を表示し、空欄でも先に進める仕組みを確認できます。[表示と必須チェックの条件](./validation.md#表示と必須チェックに同じ判定を使う)を見比べてください。
+- **申し込みを送信する**　[フォーム送信の作例](../../../examples/showcase/form-submit-flow.html)で、ボタンを押してから入力を検査し、結果を表示するまでを追えます。
+- **送信中はボタンを無効にする**　[ログイン画面の作例](../../../examples/showcase/login-basic.html)で、認証中にボタンを押せなくする方法を確認できます。
 
-[完了画面を CLI で評価](../reference/cli.md)すると、入力の変更で案内が切り替わることを確かめられます。
+<details>
+<summary>ほかの作例を目的から探す</summary>
 
-## 詳細を引く
+- [最初の画面](../../../examples/showcase/hello-screen.html)・[読み込み中](../../../examples/showcase/async-loading.html)・[データの切り替え](../../../examples/showcase/scenario-samples.html)
+- [部分更新](../../../examples/showcase/profile-page-with-template.html)・[更新履歴](../../../examples/showcase/history-and-errors.html)・[複数画面](../../../examples/project/account-project.html)
+- [ページ番号の受け取り](../../../examples/showcase/listing.html)・[判定の共有](../../../examples/showcase/rule-results.html)
+- [初回表示](../../../examples/showcase/catalog.html)・[行ごとの送信](../../../examples/showcase/preferences.html)
+- [CLI で完了画面を評価する](../reference/cli.md)
 
-- [リファレンス](../reference/index.md): 正確な構文。
-- [レシピ](../recipes/index.md): よくある画面パターン。
-
-旧 Action の診断やツールの版ずれは[互換性と移行](./migration.md)で確認できます。
+</details>
