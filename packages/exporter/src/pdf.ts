@@ -48,11 +48,12 @@ function diagnosticPaths(diagnostics: MarkVSpecDiagnostic[], sourcePath: string,
 }
 
 export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
-  const source = options.source ?? readFileSync(sourcePath, "utf8");
+  // VS Code removes the UTF-8 signature when decoding a saved document.
+  const source = (options.source ?? readFileSync(sourcePath, "utf8")).replace(/^\uFEFF/u, "");
   const { workspaceRoot } = options;
   function readFile(path: string) {
     try {
-      return (options.readFile ?? readTextFile)(path);
+      return (options.readFile ?? readTextFile)(path)?.replace(/^\uFEFF/u, "");
     } catch {
       return undefined;
     }
@@ -129,13 +130,13 @@ export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
 
   let body: string;
   if (project) {
-    const chapters = project.screens.map(({ index, sourceResult, result, resolvedPath }, i) => {
+    const chapters = project.screens.map(({ index, sourceResult, result, resolvedPath, loadDiagnostic }, i) => {
       const title = escapeHtml([index.id, result?.screen.title ?? index.title].filter(Boolean).join(" · "));
       const prefix = "screen-" + i + "-";
       const content = sourceResult && resolvedPath && result
         ? chapter(sourceResult, resolvedPath, result)
           .replace(/ (id="|href="#)([^"]+)"/gu, (_, attr, id) => ` ${attr}${prefix}${id}"`)
-        : `<h2>${title}</h2><p>${escapeHtml(index.path ?? "")} · ${escapeHtml(diagnostics.find(d => d.message.includes(index.id ?? ""))?.message ?? messages.missing)}</p>`;
+        : `<h2>${title}</h2><p>${escapeHtml(index.path ?? "")} · ${escapeHtml(loadDiagnostic?.message ?? messages.missing)}</p>`;
       return `<section class="pdf-screen" data-title="${title}">${content}</section>`;
     }).join("");
     const overview = renderProjectDesignDocumentHtml({
@@ -145,6 +146,11 @@ export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
     }, messages, chapters);
     body = `<nav class="toc-inline"><div class="toc-title">${escapeHtml(messages.contents)}</div>${renderTableOfContentsList(messages)}</nav>` + images(overview, sourcePath, options);
   } else body = chapter(single!, sourcePath);
+  // Chromium resolves relative Markdown links against the temporary HTML file.
+  // Preserve the escaped label and path without creating a machine-specific file action.
+  body = body.replace(/<a href="([^"]*)"(?: title="[^"]*")?>(.*?)<\/a>/gsu,
+    (anchor, href: string, label: string) => /^(?:#|https?:\/\/|mailto:|tel:)/iu.test(href)
+      ? anchor : `${label} (<code>${href}</code>)`);
   return {
     html: renderPdfHtml(body, meta.id ?? basename(sourcePath), locale, messages, options.mermaidScript),
     diagnostics, locale, messageSourcePath: resolved.sourcePath

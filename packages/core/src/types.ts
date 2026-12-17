@@ -683,6 +683,7 @@ export interface MarkVSpecProjectParseResult {
 }
 
 export interface MarkVSpecLoadedProjectScreen {
+  loadDiagnostic?: MarkVSpecDiagnostic;
   index: MarkVSpecProjectScreen;
   resolvedPath?: string;
   result?: MarkVSpecParseResult;

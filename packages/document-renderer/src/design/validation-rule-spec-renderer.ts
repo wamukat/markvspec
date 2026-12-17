@@ -42,7 +42,7 @@ export interface ValidationRuleSpecRenderingSupport {
 }
 
 export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRenderingSupport) {
-  const renderValidationRulesSpec = (result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec = result): string => {
+  const renderValidationRulesSpec = (result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec = result, pdf = false): string => {
     const sectionProse = support.sectionProseForKind(result, "Validations");
     const validationSectionProse = [
       ...sectionProse,
@@ -64,7 +64,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     }
     const content = groups
       .map((group) => group.rules.length > 0
-        ? renderValidationRuleGroup(result, support.label(result, group.key), group.key.includes("CrossField") ? "cross-field" : "field", group.rules, markdownResult)
+        ? renderValidationRuleGroup(result, support.label(result, group.key), group.key.includes("CrossField") ? "cross-field" : "field", group.rules, markdownResult, pdf)
         : "")
       .filter(Boolean)
       .join("");
@@ -82,7 +82,8 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     heading: string,
     scope: "field" | "cross-field",
     validations: ParsedMarkVSpec["validations"],
-    markdownResult: ParsedMarkVSpec = result
+    markdownResult: ParsedMarkVSpec,
+    pdf: boolean
   ): string => {
     const showOverview = validations.some((validation) => (validation.overview?.length ?? 0) > 0);
     const showNotes = validations.some((validation) => (validation.notes?.length ?? 0) > 0);
@@ -109,19 +110,23 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         ...(showNotes ? [support.label(result, "notes")] : [])
       ];
     const rows = validations.flatMap(validation => {
-      const mixed = mixedValidationDetails(validation);
+      const separateRules = pdf && scope === "cross-field";
+      const mixed = mixedValidationDetails(validation, separateRules);
       if (!mixed) {
         const renderRows = scope === "field" ? renderFieldValidationRows : renderCrossFieldValidationRows;
         return renderRows(result, [validation], showOverview, showNotes, markdownResult);
       }
 
+      const common = [
+        renderValidationProperty(result, validation, "check"),
+        renderValidationProperty(result, validation, "when"),
+        renderValidationValues(result, mixed.commonMessages),
+        renderValidationValues(result, validationErrorCodes(validation))
+      ];
+      // A contract-level message belongs to the validation, not to its first rule.
+      if (separateRules && !common[0] && common.some(Boolean)) common[0] = text(validation.id);
       const entries = [
-        [
-          renderValidationProperty(result, validation, "check"),
-          renderValidationProperty(result, validation, "when"),
-          renderValidationValues(result, mixed.commonMessages),
-          renderValidationValues(result, validationErrorCodes(validation))
-        ],
+        ...(common.some(Boolean) ? [common] : []),
         ...validation.rules.map(rule => {
           const children = rule.targets.map(validationRuleChildProperty);
           return [
@@ -349,11 +354,14 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
 
   const renderRuleText = (result: ParsedMarkVSpec, rule: ParsedBusinessRule, pdf: boolean): string => {
     // Keep the author's interleaved descriptions and prose together. Messages
-    // already have their own column, including the children of messages:.
+    // in the Message column are the effective ones. Keep shadowed message: in the text.
     if (pdf && rule.bodyLines?.length) {
+      const plural = businessRulePropertyValues(rule, "messages").some(Boolean);
       let inMessages = false;
       const lines = rule.bodyLines.filter(line => {
-        if (/^[-*+]\s/u.test(line)) inMessages = /^[-*+]\s+messages?\s*:/u.test(line);
+        if (/^[-*+]\s/u.test(line)) {
+          inMessages = plural ? /^[-*+]\s+messages\s*:/u.test(line) : /^[-*+]\s+message\s*:/u.test(line);
+        }
         return !inMessages;
       });
       return support.renderMarkdownSectionContent(result, lines);

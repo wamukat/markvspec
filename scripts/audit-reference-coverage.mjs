@@ -668,7 +668,7 @@ function stableRendererOutputClusters() {
       signals: [
         { source: "packages/document-renderer/src/index.ts", value: "message:marker" },
         { source: "packages/document-renderer/src/index.ts", value: "message:id" },
-        { source: "packages/vscode-extension/src/preview-html-postprocess.ts", value: "class:mm-id mm-marker mm-marker-(layout|element|action)" }
+        { source: "packages/document-renderer/src/design/preview-html-postprocess.ts", value: "class:mm-id mm-marker mm-marker-(layout|element|action)" }
       ]
     },
     {
@@ -725,8 +725,8 @@ function stableRendererOutputClusters() {
         normalizeMatrixCell("Project preview overview、notes、templates、screens、transitions")
       ],
       signals: [
-        { source: "packages/vscode-extension/src/project-preview-document.ts", value: "function:renderProjectDesignDocumentHtml" },
-        { source: "packages/vscode-extension/src/project-preview-document.ts", value: "class:doc-section project-notes-section" }
+        { source: "packages/document-renderer/src/design/project-preview-document.ts", value: "function:renderProjectDesignDocumentHtml" },
+        { source: "packages/document-renderer/src/design/project-preview-document.ts", value: "class:doc-section project-notes-section" }
       ]
     },
     {
@@ -1278,9 +1278,9 @@ async function rendererOutputFeatures() {
     "packages/document-renderer/src/static-state-view-renderer.ts",
     "packages/exporter/src/index.ts",
     "packages/core/src/renderer-message-loader.ts",
-    "packages/vscode-extension/src/project-preview-document.ts",
-    "packages/vscode-extension/src/preview-design-document-renderer.ts",
-    "packages/vscode-extension/src/preview-html-postprocess.ts"
+    "packages/document-renderer/src/design/project-preview-document.ts",
+    "packages/document-renderer/src/design/preview-design-document-renderer.ts",
+    "packages/document-renderer/src/design/preview-html-postprocess.ts"
   ];
   const features = [];
   for (const filePath of sources) {
@@ -1769,14 +1769,14 @@ function rendererReportOnlyClusterForFeature(feature) {
       reason: "Stable export diagnostics/document-list clusters cover primary outputs; runtime UI and helper behavior remain manual."
     };
   }
-  if (feature.source === "packages/vscode-extension/src/project-preview-document.ts") {
+  if (feature.source === "packages/document-renderer/src/design/project-preview-document.ts") {
     return {
       id: "project-preview-details",
       label: "Project preview tables, diagnostics, and note details",
       reason: "Stable project preview cluster covers the main document; table/detail quality remains artifact/manual review."
     };
   }
-  if (feature.source === "packages/vscode-extension/src/preview-design-document-renderer.ts" || feature.source === "packages/vscode-extension/src/preview-html-postprocess.ts") {
+  if (feature.source === "packages/document-renderer/src/design/preview-design-document-renderer.ts" || feature.source === "packages/document-renderer/src/design/preview-html-postprocess.ts") {
     return {
       id: "vscode-preview-postprocess",
       label: "VS Code preview render-key and HTML postprocess behavior",

@@ -64,7 +64,7 @@ export interface PreviewDesignDocumentRenderingSupport {
   renderViewContextSamplesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderActionDetailsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderFormGroupsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
-  renderValidationRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
+  renderValidationRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderErrorCodesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderNotesSpec(result: ParsedMarkVSpec): string;
@@ -153,7 +153,7 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number, views, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderFormGroupsSpec(detailsResult, scope.sourceResult), number, support)),
-        numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult), number, support)),
+        numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderRulesSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderErrorCodesSpec(detailsResult, scope.sourceResult), number, support)),
         options.pdf ? numberedSection(number => withSectionNumber(renderAdditionalProperties(detailsResult, messages), number, support)) : "",

@@ -129,3 +129,75 @@ OnlySummary
   assert.ok(html.includes("nohere.yml"));
   assert.ok(!html.includes(resolve("../../examples")));
 });
+
+test("PDF keeps cross-field conditions and codes on their own rule rows", () => {
+  const file = example("06-structured-sections/history-and-errors.vspec");
+  const source = readFileSync(file, "utf8").replace(/- check: display name[^\n]+\n- error code: ERR-ACCOUNT-REQUIRED/u, `- rules:
+  - required:
+    - when: idle
+    - error code: ERR-FIRST
+  - format:
+    - when: saving
+    - error code: ERR-SECOND`);
+  const rows = renderPdfSource(file, { source }).html.split("<tr>").map(row => row.split("</tr>")[0].replace(/<[^>]+>/gu, " "));
+  const first = rows.findIndex(row => /required.*idle.*ERR-FIRST/u.test(row));
+  assert.ok(first >= 0);
+  assert.match(rows[first + 1], /format.*saving.*ERR-SECOND/u);
+  assert.doesNotMatch(rows[first], /ERR-SECOND/u);
+});
+
+test("PDF distinguishes effective business messages from the original singular property", () => {
+  const file = example("01-basics/hello-screen.vspec");
+  for (const [properties, effective] of [
+    ["- message: KeepSingle", "KeepSingle"],
+    ["- messages:\n  - KeepPlural", "KeepPlural"],
+    ["- message: KeepSingle\n- messages:\n  - KeepPlural", "KeepPlural"]
+  ]) {
+    const source = readFileSync(file, "utf8") + "\n## Business Rules\n\n### R2:R-Save Save\n\n- description: Original\n" + properties;
+    const html = renderPdfSource(file, { source }).html;
+    const row = html.split("<tr>").map(part => part.split("</tr>")[0]).find(part => part.includes("Original"));
+    assert.ok(row);
+    assert.ok(row.split("<td").at(-1)?.includes(effective));
+    if (properties.includes("KeepSingle") && effective === "KeepPlural") assert.match(row, /message: KeepSingle.*KeepPlural/su);
+  }
+});
+
+test("PDF makes relative links readable without a file destination and keeps HTTPS", () => {
+  const file = example("01-basics/hello-screen.vspec");
+  const source = readFileSync(file, "utf8") + "\n## Notes\n\n[Local guide](guide.md) [Web](https://example.com/) ![Missing](missing.png)";
+  const html = renderPdfSource(file, { source }).html;
+  assert.match(html, /Local guide.*guide\.md/su);
+  assert.doesNotMatch(html, /href="guide\.md"/u);
+  assert.match(html, /href="https:\/\/example.com\/"/u);
+  assert.match(html, /Missing \(missing.png\)/u);
+});
+
+test("PDF ignores only the initial BOM in documents and referenced screens", () => {
+  const file = example("01-basics/hello-screen.vspec");
+  const source = readFileSync(file, "utf8") + "\n## Notes\n\nA\uFEFFB";
+  // Compare the document independently of the per-render CSP nonce.
+  const body = (html: string) => html.split("<main")[1].split("</main>")[0];
+  const plain = body(renderPdfSource(file, { source }).html);
+  assert.ok(plain.includes("A\uFEFFB"));
+  assert.equal(body(renderPdfSource(file, { source: "\uFEFF" + source }).html), plain);
+  const project = example("07-project-documents/account-project.vspec.project");
+  const bom = renderPdfSource(project, { readFile: path => "\uFEFF" + readFileSync(path, "utf8") });
+  assert.equal(body(bom.html), body(renderPdfSource(project).html));
+});
+
+test("PDF associates unreadable project chapters by declaration, independent of ID prefixes", () => {
+  const file = example("07-project-documents/absent.vspec.project");
+  const ids = ["AB", "A"];
+  for (const order of [ids, [...ids].reverse()]) {
+    const screens = order.map(id => "  - id: SCR-" + id + "\n    path: " + id.toLowerCase() + ".vspec.md").join("\n");
+    const source = "---\nid: PRJ-MISSING\ntype: project\ntitle: Missing\nscreens:\n" + screens + "\n---\n\n# PRJ-MISSING Missing";
+    const result = renderPdfSource(file, { source, readFile: () => undefined });
+    const chapters = result.html.split('<section class="pdf-screen"').slice(1);
+    assert.equal(chapters.length, 2);
+    order.forEach((id, i) => {
+      const reason = "Project screen SCR-" + id + " file not found: " + id.toLowerCase() + ".vspec.md.";
+      assert.ok(chapters[i].split("</section>")[0].includes(reason));
+      assert.ok(result.diagnostics.some(d => d.message === reason));
+    });
+  }
+});

@@ -402,9 +402,9 @@ type Validation = MarkVSpecParseResult["validations"][number];
 
 // The parser accumulates both top-level and constraint messages in one property.
 // A new top-level bullet ends the previous constraint, even after the last rule.
-export function mixedValidationDetails(validation: Validation): { commonMessages: string[]; ruleMessages: Map<Validation["rules"][number], string[]> } | undefined {
+export function mixedValidationDetails(validation: Validation, includeRulesOnly = false): { commonMessages: string[]; ruleMessages: Map<Validation["rules"][number], string[]> } | undefined {
   const { properties, rules, bullets } = validation;
-  if (!rules.length || ![properties.check].flat().some(Boolean)) return undefined;
+  if (!rules.length || (!includeRulesOnly && ![properties.check].flat().some(Boolean))) return undefined;
 
   const commonMessages: string[] = [];
   const ruleMessages = new Map<Validation["rules"][number], string[]>();

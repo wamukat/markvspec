@@ -72,21 +72,23 @@ export function loadMarkVSpecProject(
     }
 
     if (!isProjectReferenceAllowed(resolvedPath, options.workspaceRoot, options.realpath)) {
-      diagnostics.push({
+      loaded.loadDiagnostic = {
         severity: "error",
         message: `Project screen ${indexedScreen.id ?? "entry"} is outside the workspace: ${indexedScreen.path}.`,
         line: firstScreenPropertyLine(indexedScreen, "path")
-      });
+      };
+      diagnostics.push(loaded.loadDiagnostic);
       continue;
     }
 
     const screenSource = options.readFile(resolvedPath);
     if (screenSource === undefined) {
-      diagnostics.push({
+      loaded.loadDiagnostic = {
         severity: "error",
         message: `Project screen ${indexedScreen.id ?? "entry"} file not found: ${indexedScreen.path}.`,
         line: firstScreenPropertyLine(indexedScreen, "path")
-      });
+      };
+      diagnostics.push(loaded.loadDiagnostic);
       continue;
     }
 
