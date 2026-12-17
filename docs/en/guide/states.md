@@ -27,6 +27,7 @@ These are the state names from the `States` section of Login.
 - In `authenticating`, “Signing in...” appears and the entire form, including **Sign in**, is disabled.
 
 Find `disabled when: authenticating` on `L-LoginForm` and `visible when: authenticating` on `L-AuthProgress`. The button also has empty-field conditions. The preview leaves those unevaluated, so the button’s appearance in `idle` alone cannot tell you whether you can submit.
+See [conditions on parent layouts](../reference/layout.md#conditions) for why disabling the form also disables its button.
 
 <div id="common-patterns"></div>
 
