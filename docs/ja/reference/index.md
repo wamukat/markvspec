@@ -17,15 +17,15 @@
 
 ## よく見る組み合わせ
 
-- 最小の screen を書く: [File Format](file-format.md)、[Sections](sections.md)、[Elements](elements.md)
-- parser-facing canonical syntax を確認する: [Grammar](grammar.md)
-- form を書く: [Elements](elements.md)、[Validations](validations.md)、[Actions](actions.md)
-- form group、preview scenario、slot、error code を書く: [Sections](sections.md)
-- 更新履歴を書く: [History](history.md)、[Sections](sections.md)
-- HTTP request を書く: [Actions](actions.md)、[Business Rules](rules.md)、[IDs](ids.md)
-- partial update を書く: [Actions](actions.md)、[Elements](elements.md)
-- 入力や label を設定する: [外部入力と設定](configuration.md)、[File Format](file-format.md)、[CLI](cli.md)
-- export する: [CLI](cli.md)、[Limitations](limitations.md)
+- 最小構成の画面を書く　[File Format](file-format.md)、[Sections](sections.md)、[Elements](elements.md)
+- パーサーが認識する正式な構文を調べる　[Grammar](grammar.md)
+- フォームを作る　[Elements](elements.md)、[Validations](validations.md)、[Actions](actions.md)
+- フォームグループ、プレビューのシナリオ、スロット、エラーコードを定義する　[Sections](sections.md)
+- 更新履歴を書く　[History](history.md)、[Sections](sections.md)
+- HTTP リクエストを送る処理を書く　[Actions](actions.md)、[Business Rules](rules.md)、[IDs](ids.md)
+- 画面の一部を更新する処理を書く　[Actions](actions.md)、[Elements](elements.md)
+- 外部入力や表示ラベルを設定する　[外部入力と設定](configuration.md)、[File Format](file-format.md)、[CLI](cli.md)
+- 設計書を出力する　[CLI](cli.md)、[Limitations](limitations.md)
 
 <div id="080-のデータと条件を調べる"></div>
 

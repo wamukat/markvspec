@@ -18,7 +18,7 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 ## Common Lookups
 
 - Write the smallest useful screen: [File Format](file-format.md), [Sections](sections.md), [Elements](elements.md)
-- Check parser-facing canonical syntax: [Grammar](grammar.md)
+- Look up the formal syntax the parser recognizes: [Grammar](grammar.md)
 - Write a form: [Elements](elements.md), [Validations](validations.md), [Actions](actions.md)
 - Write form groups, preview scenarios, slots, or error codes: [Sections](sections.md)
 - Write review history: [History](history.md), [Sections](sections.md)
