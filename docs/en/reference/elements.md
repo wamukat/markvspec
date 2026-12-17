@@ -80,7 +80,7 @@ These keys supplement the [common properties](#common-properties). A dash means 
 
 ### Other Showcase Types
 
-Use a specialized type to express a distinction. For example, date entry and date selection share the same keys. The preview does not provide an interactive calendar.
+Use a specialized type to express a distinction. For example, date entry and date selection share the same keys. Both render as an HTML date input in the preview.
 
 | Type | Use | Type-specific keys |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ Use the marker and ID to find the element heading in the source.
 - **Format and Source** — Check `format` and the property’s `kind` and `source`. See [display references](#display-references) for fallback order.
 - **Condition** — Check the element’s `visible when` and other conditions along with placement conditions on parent layouts.
 
-Element `description` appears in the screen element summary’s Description column. Check the [PDF Properties table](../start/export.md) for properties without dedicated columns. Return to [editing elements](../guide/elements.md).
+Element `description` appears in the screen element summary’s Description column. The [PDF Properties table](../start/export.md) lists properties without dedicated columns for form groups, validations, business rules and error codes. It excludes element extensions. Return to [editing elements](../guide/elements.md).
 
 ### Element Source Metadata
 
