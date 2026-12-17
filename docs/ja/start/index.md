@@ -92,22 +92,22 @@ locale: ja
 MarkVSpec: Open Preview
 ```
 
-エディターの横にプレビューが開きます。「Hello MarkVSpec」、説明文、「Continue」の順に表示されれば成功です。ボタンの動作は同じ画面にとどまる設定です。
+左の Markdown に対応するプレビューが右に開きます。「状態ビュー」で mobile の idle を探します。「Hello MarkVSpec」、説明文、「Continue」の順に表示されれば成功です。ボタンの動作は同じ画面にとどまる設定です。
 
 ここまでできたら、[最初の画面](./first-screen.md)でボタンの文言を変えてみましょう。診断が出たら、[プレビューから編集箇所に戻る手順](./preview.md#プレビューから編集箇所に戻る)を確認します。
 
-![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/start/vscode-preview-clean.png)
+![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/walkthrough/hello-ja.png)
 
 ### Step 4: HTML / PDF を出力する
 
-必要なら VS Code のコマンドパレットから HTML / PDF を出力します。
+共有するときは F1 を押し、コマンドパレットで `MarkVSpec: Export` と入力します。[出力](./export.md)で HTML と PDF の違いを確認できます。
 
 ```text
 MarkVSpec: Export Static HTML
 MarkVSpec: Export PDF
 ```
 
-![VS Code コマンドパレットで MarkVSpec の HTML / PDF 出力コマンドを表示している画面](../../assets/start/vscode-export-command.png)
+![VS Code コマンドパレットで MarkVSpec の HTML / PDF 出力コマンドを表示している画面](../../assets/walkthrough/export-commands.png)
 
 CLI で出力したい場合は、同じファイルを指定します。詳しいオプションは [CLI](../reference/cli.md) を参照してください。
 

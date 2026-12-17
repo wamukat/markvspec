@@ -6,7 +6,12 @@
 
 1. VS Code で空のフォルダーを開き、[Hello Screen の全文](./index.md#hello-source)を `hello.vspec.md` に保存します。MarkVSpec 拡張が必要です。
 2. コマンドパレットから `MarkVSpec: Open Preview` を実行します。
-3. `## Elements` にある `E-ContinueButton` の `- label: Continue` を `- label: Next` に変えて保存します。
+
+`## Elements` にある `E-ContinueButton` の `- label: Continue` を `- label: Next` に変えて保存します。
+
+**変更前と変更後**　ボタンの横の2つの ID を見比べます。
+
+![Continue の横に E-ContinueButton と A-Continue](../../assets/walkthrough/continue.png) ![文言は Next に変わり、2つの ID は同じ](../../assets/walkthrough/next.png)
 
 ボタンだけが「Next」に変わります。`action: A-Continue` は同じなので、押した後の状態は `idle` のままです。
 

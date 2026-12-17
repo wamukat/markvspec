@@ -92,22 +92,22 @@ Run this from the Command Palette.
 MarkVSpec: Open Preview
 ```
 
-In the preview beside the source, look for “Hello MarkVSpec”, a paragraph and a **Continue** button, in that order. The button is set to stay on this screen.
+The Markdown is on the left. On the right, find **State Views → mobile → idle**. Look for “Hello MarkVSpec”, a paragraph and a **Continue** button, in that order. The button is set to stay on this screen.
 
 Try changing the button label in [First Screen](./first-screen.md). If you see a diagnostic, [return to the source from the preview](./preview.md#return-to-the-source).
 
-![VS Code showing hello.vspec.md beside the MarkVSpec preview](../../assets/start/vscode-preview-clean.png)
+![VS Code showing hello.vspec.md beside the MarkVSpec preview](../../assets/walkthrough/hello-en.png)
 
 ### Step 4: Export HTML / PDF
 
-Export HTML / PDF from the VS Code Command Palette when you need shareable output.
+To share the screen, press F1 and type `MarkVSpec: Export` in the Command Palette. See [Export](./export.md) to choose between HTML and PDF.
 
 ```text
 MarkVSpec: Export Static HTML
 MarkVSpec: Export PDF
 ```
 
-![VS Code Command Palette showing MarkVSpec HTML and PDF export commands](../../assets/start/vscode-export-command.png)
+![VS Code Command Palette showing MarkVSpec HTML and PDF export commands](../../assets/walkthrough/export-commands.png)
 
 If you prefer the CLI, pass the same file. See [CLI reference](../reference/cli.md) for options.
 

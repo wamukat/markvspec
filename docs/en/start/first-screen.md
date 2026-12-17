@@ -6,7 +6,12 @@ Rename a button to see how the specification separates its wording from its beha
 
 1. With the MarkVSpec extension installed, open an empty folder in VS Code. Save the [complete Hello Screen example](./index.md#hello-source) as `hello.vspec.md`.
 2. Run `MarkVSpec: Open Preview` from the Command Palette.
-3. Under `## Elements`, find `E-ContinueButton`. Replace `- label: Continue` with `- label: Next` and save.
+
+Under `## Elements`, find `E-ContinueButton`. Replace `- label: Continue` with `- label: Next` and save.
+
+**Before and after** — Compare the two IDs beside the button.
+
+![Continue beside E-ContinueButton and A-Continue](../../assets/walkthrough/continue.png) ![Next beside the same two IDs](../../assets/walkthrough/next.png)
 
 Only the button label changes. Its `action: A-Continue` still leaves the screen in `idle`.
 

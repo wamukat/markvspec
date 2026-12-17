@@ -1,6 +1,6 @@
 # Preview
 
-Compare the [first screen](./first-screen.md) with the specification generated from it.
+Check the label you changed in [First Screen](./first-screen.md), then jump from the preview to the line that defines the heading.
 
 ## Open Preview
 
@@ -10,19 +10,43 @@ Compare the [first screen](./first-screen.md) with the specification generated f
 
 <div id="step-3-run-the-preview-command"></div>
 
-1. Open `hello.vspec.md` in VS Code and run `MarkVSpec: Open Preview` from the Command Palette.
-2. Find `idle` in the state views and check the heading and button. Edit an element’s `label` to see the preview change.
-3. If the preview stays the same, run `MarkVSpec: Refresh Preview`. If you see a diagnostic, follow the steps below.
+Open `hello.vspec.md` in VS Code. Press **F1** to open the Command Palette and choose `MarkVSpec: Open Preview`.
+
+![MarkVSpec: Open Preview selected in the Command Palette](../../assets/walkthrough/open-command.png)
+
+On the right, find **State Views → mobile → idle**. Check the button below “Hello MarkVSpec”. Changing its `label` from “Continue” to “Next” on the left updates the button on the right.
+
+![The label in the editor and the preview button both read Next](../../assets/walkthrough/next-en.png)
+
+If nothing changes, save the file and run `MarkVSpec: Refresh Preview`.
 
 ## Return to the source
 
-1. Hover over `E-Title` in the element table for the current state. When you see “Double-click or press Enter to jump to source”, double-click the item or focus it and press Enter. VS Code selects `### E-Title Heading` in the source.
-2. If the preview reports errors or warnings, click the count at the top. When there are highlighted items, the preview scrolls to the first one for that severity. If a preview error lists a **Line** button, click it to open that line. A layout row may take you to the parent layout, so check the ID it references too.
-3. You cannot jump from locations without a jump hint, such as the State Flow heading, or from items marked “Source location unavailable”. Select a diagnostic in the VS Code **Problems** panel to open the reported file and line. If there is no diagnostic, search the source for the ID.
+To edit the heading, find **Element Summary** below the wireframe.
+
+![E-Title in the first row of the Marker/ID column](../../assets/walkthrough/jump-en.png)
+
+Hover over `E-Title` in the element table for the current state. When you see “Double-click or press Enter to jump to source”, double-click the item or focus it and press Enter. VS Code selects `### E-Title Heading` in the source.
+
+![Selected heading definition above the label in the editor](../../assets/walkthrough/heading.png)
+
+You cannot jump from locations without a jump hint, such as the State Flow heading, or from items marked “Source location unavailable”. Select a diagnostic in the VS Code **Problems** panel to open the reported file and line. If there is no diagnostic, search the source for the ID.
+
+### Locate a warning
+
+Change `## Layout: mobile` to `## Layout` and save. The orange count at the top shows the number of warnings.
+
+![Preview toolbar with two warnings](../../assets/walkthrough/warnings-en.png)
+
+If the preview reports errors or warnings, click the count at the top. When there are highlighted items, the preview scrolls to the first one for that severity. If a preview error lists a **Line** button, click it to open that line. A layout row may take you to the parent layout, so check the ID it references too.
 
 ### Check Quick Fix suggestions
 
-Open **Quick Fix** on the flagged line. For example, change `## Layout: mobile` in Hello Screen to `## Layout`. A warning asks for a viewport. This file has no other viewport to infer from, so restore `## Layout: mobile` by hand.
+Open **Quick Fix** on the flagged line. A warning asks for a viewport. This file has no other viewport to infer from, so restore `## Layout: mobile` by hand.
+
+Save to clear the warning count.
+
+![Toolbar after restoring the viewport, with no warnings](../../assets/walkthrough/restored-en.png)
 
 The following MarkVSpec fixes match English diagnostic messages. They exclude project indexes (`.vspec.project.md`). With `locale: ja`, the viewport and missing trigger messages appear in Japanese, so correct those two by hand. The direct child message stays in English and still offers a fix.
 
