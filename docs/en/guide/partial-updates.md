@@ -6,7 +6,13 @@ Refresh a profile and the summary changes on the same screen. In [Profile Home](
 - In `fetching`, the partial also uses `fetching`. The name stays visible.
 - In `fetch-error`, “Profile summary could not be loaded.” appears alongside the profile.
 
-To try it locally, keep the repository’s `examples/05-reuse` directory and its references together. In VS Code with the MarkVSpec extension, open `profile-page-with-template.vspec.md` and run `MarkVSpec: Open Preview`. The single-screen browser editor cannot compose these files.
+The columns stack on narrow screens. In the English example, read the arrow in **L2** for each parent state to find the partial state. Check **State Views** to see whether the name stays visible.
+
+![The parent states idle, fetching and fetch-error map to loaded, fetching and fetch-error](../../assets/walkthrough/profile-comparison.png)
+
+![The loaded summary shows Jane Doe, role and email](../../assets/walkthrough/profile-loaded.png) ![Profile summary could not be loaded. appears under the same details](../../assets/walkthrough/profile-failure.png)
+
+To try it locally, keep the repository’s [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse) directory and its references together. In VS Code with the MarkVSpec extension, open `profile-page-with-template.vspec.md` and run `MarkVSpec: Open Preview`. The single-screen browser editor cannot compose these files.
 
 To replace only the summary, specify the target and content in [`display`](../reference/actions.md#partial-update) and check the [host mapping](../reference/layout.md#partial-host). To open a different screen, use [`navigate`](../reference/actions.md#navigation). To record a fragment name or assignments, see [`update`, `model` and `view`](../reference/actions.md#update-model-and-view).
 
@@ -33,8 +39,6 @@ On success, the screen returns to `idle` and updates `L-ProfileSummaryHost`.
     - partial: PRT-PROFILE-SUMMARY
   - stop
 ```
-
-![Profile Home partial update preview](../../assets/vscode-previews/profile-page-with-template-vscode-preview.png)
 
 ## Map a host state to a partial state
 

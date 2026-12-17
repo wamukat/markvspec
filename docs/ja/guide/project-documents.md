@@ -12,7 +12,7 @@
 
 ## コピーできる例
 
-単一画面用のブラウザエディターでは複数のファイルを参照できません。手元で試すときはリポジトリの `examples/07-project-documents` をフォルダーごと用意し、次の構成を保ちます。
+単一画面用のブラウザエディターでは複数のファイルを参照できません。手元で試すときはリポジトリの [`examples/07-project-documents`](https://github.com/wamukat/markvspec/tree/main/examples/07-project-documents) をフォルダーごと用意し、次の構成を保ちます。
 
 - `account-project.vspec.project.md` に、対象の画面とテンプレートを列挙します。
 - `screens/` に `account-dashboard.vspec.md` と `account-settings.vspec.md` を置きます。
@@ -28,6 +28,12 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 1. タイトルと注記を読み、画面一覧に2件、テンプレート一覧に1件あることを確認します。
 2. 遷移図で **Account Dashboard** から **Account Settings** への矢印をたどります。
 3. 遷移表で **A1 Open settings** を探し、診断欄に参照先のエラーがないか確認します。
+
+英語のプロジェクト作例では、上の矢印が設定画面へ向かいます。遷移表の先頭行の **Target** は `SCR-ACCOUNT-SETTINGS` です。個別の画面の配置を確認するときは、その画面の `.vspec.md` を開きます。
+
+![A1 Open settings は Account Dashboard から Account Settings へ向かう](../../assets/walkthrough/account-flow.png)
+
+![遷移表の先頭行は A1 Open settings の selected で設定画面に移動する](../../assets/walkthrough/account-actions.png)
 
 遷移を共有するには索引から VS Code の `MarkVSpec: Export Static HTML` を実行します。画面本文も一緒に渡すには `MarkVSpec: Export PDF` を選びます。[出力別の収録範囲](../reference/file-format.md#project-outputs)で CLI との違いを確認できます。
 
@@ -49,6 +55,8 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 ## 文書一覧を出力する
 
 Node.js と npm が使える環境で、リポジトリのルートから次のコマンドを実行します。
+
+作例フォルダーだけを用意した場合は、`account-project.vspec.project.md` があるフォルダーでターミナルを開き、最初の行を `dir=.` に置き換えます。
 
 ```bash
 dir=examples/07-project-documents

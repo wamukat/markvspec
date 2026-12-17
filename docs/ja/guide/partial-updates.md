@@ -1,12 +1,18 @@
 # 部分更新
 
-プロフィールを再取得すると、同じ画面のまま概要欄が更新されます。[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **State comparison** で `L-ProfileSummaryHost` の列を探し、**State Views** と見比べてください。
+プロフィールを再取得すると、同じ画面のまま概要欄が更新されます。[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **State comparison** で `L-ProfileSummaryHost` の項目を探し、**State Views** と見比べてください。
 
 - `idle` では部分画面の `loaded` が選ばれ、「Jane Doe」と表示されます。
 - `fetching` では部分画面も `fetching` です。名前は表示されたままです。
 - `fetch-error` では「Profile summary could not be loaded.」が加わります。
 
-手元で試すには、リポジトリの `examples/05-reuse` を参照先ごと用意します。VS Code の MarkVSpec 拡張で `profile-page-with-template.vspec.md` を開き、`MarkVSpec: Open Preview` を実行します。単一画面用のブラウザエディターでは、この親子の組み合わせを確認できません。
+英語の作例で表示幅が狭いときは、表の各列が縦に並びます。親の状態ごとに **L2** の矢印の先が部分画面の状態です。**State Views** では、概要欄に名前が残っているかを確認します。
+
+![親の idle、fetching、fetch-error が子の loaded、fetching、fetch-error に対応する](../../assets/walkthrough/profile-comparison.png)
+
+![取得済みの概要に Jane Doe と役職、メールアドレスが並ぶ](../../assets/walkthrough/profile-loaded.png) ![同じ概要の下に Profile summary could not be loaded. が加わる](../../assets/walkthrough/profile-failure.png)
+
+手元で試すには、リポジトリの [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse) を参照先ごと用意します。VS Code の MarkVSpec 拡張で `profile-page-with-template.vspec.md` を開き、`MarkVSpec: Open Preview` を実行します。単一画面用のブラウザエディターでは、この親子の組み合わせを確認できません。
 
 今の画面で概要だけを差し替えるなら [`display`](../reference/actions.md#partial-update) に表示先と内容を書き、[親子の状態](../reference/layout.md#partial-host)を確認します。別の画面を開くなら [`navigate`](../reference/actions.md#navigation) を使います。断片名や値への代入も仕様に残す場合は [`update`、`model`、`view`](../reference/actions.md#update-model-and-view) を参照してください。
 
@@ -31,8 +37,6 @@ Profile Home の `## Actions` から、`A-RefreshProfile` の応答を受け取�
     - partial: PRT-PROFILE-SUMMARY
   - stop
 ```
-
-![Profile Home の部分更新プレビュー](../../assets/vscode-previews/profile-page-with-template-vscode-preview.png)
 
 ## 親画面と部分画面の状態を対応付ける
 

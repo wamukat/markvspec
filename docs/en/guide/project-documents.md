@@ -12,7 +12,7 @@ The [export example](#export-the-document-list) passes the same index to both co
 
 ## Copyable Example
 
-The browser editor handles one screen at a time. For a local review, keep the repository’s entire `examples/07-project-documents` directory together.
+The browser editor handles one screen at a time. For a local review, keep the repository’s entire [`examples/07-project-documents`](https://github.com/wamukat/markvspec/tree/main/examples/07-project-documents) directory together.
 
 - `account-project.vspec.project.md` lists the screens and templates in scope.
 - `screens/` contains `account-dashboard.vspec.md` and `account-settings.vspec.md`.
@@ -28,6 +28,12 @@ Install the MarkVSpec extension in VS Code. Open `account-project.vspec.project.
 1. Read the title and notes. Check the lists for two screens and one template.
 2. Follow the arrow from **Account Dashboard** to **Account Settings** in the graph.
 3. Find **A1 Open settings** in the transition table and check the diagnostics for unresolved references.
+
+In the English project example, the top arrow leads to settings. The first row lists `SCR-ACCOUNT-SETTINGS` under **Target**. Open the individual screen’s `.vspec.md` to check its layout.
+
+![A1 Open settings leads from Account Dashboard to Account Settings](../../assets/walkthrough/account-flow.png)
+
+![The first row links the selected result of A1 Open settings to the settings screen](../../assets/walkthrough/account-actions.png)
 
 To share the transitions, run `MarkVSpec: Export Static HTML` on the index in VS Code. Choose `MarkVSpec: Export PDF` to include the screen specifications as well. [Compare project outputs](../reference/file-format.md#project-outputs) for the CLI options.
 
@@ -51,6 +57,8 @@ Use the intended `SCR-*` ID to disambiguate.
 ## Export The Document List
 
 With Node.js and npm installed, run these commands from the repository root.
+
+If you copied only the example folder, open a terminal in the folder containing `account-project.vspec.project.md` and replace the first line with `dir=.`.
 
 ```bash
 dir=examples/07-project-documents

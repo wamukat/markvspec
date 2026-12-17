@@ -8,9 +8,13 @@
 
 [Profile Home](../../../examples/showcase/profile-page-with-template.html) の **Refresh profile** を例にします。成功時は概要欄が更新され、失敗時は元の名前に加えてエラーが表示されます。
 
-1. `examples/05-reuse` の `profile-page-with-template.vspec.md` を、`template-shell.vspec.md` と `profile-summary.partial.vspec.md` と同じフォルダーに置き、親画面を VS Code で開きます。
+1. [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse) の `profile-page-with-template.vspec.md` を、`template-shell.vspec.md` と `profile-summary.partial.vspec.md` と同じフォルダーに置き、親画面を VS Code で開きます。
 2. `A-RefreshProfile` の取得先を変更します。次の抜粋で `target` は更新先、`partial` はそこに表示する部分画面の ID です。変更した ID は `references.partials` とレイアウトにも反映します。
 3. `MarkVSpec: Open Preview` で親の `idle` が子の `loaded` に対応することを確認します。`fetch-error` では、子に「Profile summary could not be loaded.」、親に「Profile summary could not be refreshed.」が表示されます。
+
+英語の作例から、更新先の概要欄だけを抜き出しました。通常時と取得失敗時で、名前が残ったまま下にエラーが加わることを見比べます。プレビューは実際の取得要求を送りません。
+
+![取得済みの概要に Jane Doe と役職、メールアドレスが並ぶ](../../assets/walkthrough/profile-loaded.png) ![同じ概要の下に Profile summary could not be loaded. が加わる](../../assets/walkthrough/profile-failure.png)
 
 同じ指定はサーバーから HTML を返す方式でも、取得したデータで画面を描き直す方式でも使えます。
 

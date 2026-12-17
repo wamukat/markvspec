@@ -8,9 +8,13 @@
 
 Start with **Refresh profile** in [Profile Home](../../../examples/showcase/profile-page-with-template.html). Success updates the summary. Failure adds an error while keeping the name visible.
 
-1. Keep `profile-page-with-template.vspec.md`, `template-shell.vspec.md` and `profile-summary.partial.vspec.md` together from `examples/05-reuse`. Open the parent screen in VS Code.
+1. Keep `profile-page-with-template.vspec.md`, `template-shell.vspec.md` and `profile-summary.partial.vspec.md` together from [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse). Open the parent screen in VS Code.
 2. Adapt the endpoint in `A-RefreshProfile`. In the excerpt below, `target` identifies the region and `partial` identifies the document to show. Keep renamed IDs in sync with `references.partials` and the layout.
 3. Run `MarkVSpec: Open Preview`. Check that the parent’s `idle` selects the child’s `loaded`. In `fetch-error`, look for “Profile summary could not be loaded.” in the child and “Profile summary could not be refreshed.” in the parent.
+
+Compare the same summary in the English example before refresh and after failure. The name stays visible and an error appears below it. The preview does not send a live request.
+
+![The loaded summary shows Jane Doe, role and email](../../assets/walkthrough/profile-loaded.png) ![Profile summary could not be loaded. appears under the same details](../../assets/walkthrough/profile-failure.png)
 
 The same specification works for server-rendered HTML and for a view redrawn from fresh data.
 
