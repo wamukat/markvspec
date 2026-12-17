@@ -185,25 +185,11 @@ npx @markvspec/cli@0.9.0 evaluate 08-contracts/receipt.vspec.md 08-contracts/rec
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-`export html` と `export pdf` は `--messages <path>` を受け取ります。出力画面のラベルを
-言語やプロダクトに合わせたい場合に使います。
-
-メッセージファイルの解決順は次の通りです。
-
-1. 明示した `--messages <path>`。
-2. Front Matter の `messages: ./file.yml`。
-3. ソース近くの `markvspec.messages.<locale>.yml`、`.yaml`、`.json`、または `markvspec.messages.yml`、`.yaml`、`.json`。
-
-Front Matter の `messages` は MarkVSpec ファイルからの相対パスで、同じディレクトリの内側に
-置く必要があります。メッセージファイルが不正、または許可範囲外の場合は組み込みラベルに戻し、
-警告を出します。
+HTML と PDF では `--messages <path>` で出力ラベルを変更できます。標準出力の `messages:` で使用したファイルを確認し、意図したラベルが出ない場合は[辞書の探索順と対応キー](configuration.md#renderer-message-files)を確認します。
 
 ## PDF 環境
 
-PDF 出力は Chrome 互換ブラウザをヘッドレスで起動します。CLI は OS に応じて Chrome、
-Edge、Brave、Chromium を探します。CI では先にどれかを入れてください。PDF 出力が
-失敗する場合は、まず HTML 出力を確認してから、ブラウザ固有の改ページやフォントを
-切り分けます。
+CI でもヘッドレス実行用に[対応ブラウザー](configuration.md#pdf-export-environment)をインストールしてください。
 
 ## 注意点
 

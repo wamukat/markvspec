@@ -189,25 +189,11 @@ The `first` case in [Receipt](../../../examples/showcase/receipt.html) receives 
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-`export html` and `export pdf` accept `--messages <path>` when you need custom
-renderer labels. This is mainly for localized or product-specific export labels.
-
-Message resolution is:
-
-1. explicit `--messages <path>`;
-2. front matter `messages: ./file.yml`;
-3. default `markvspec.messages.<locale>.yml`, `.yaml`, `.json`, or `markvspec.messages.yml`, `.yaml`, `.json` near the source.
-
-Front matter `messages` must be relative to the MarkVSpec file and stay inside
-that file's directory. If a message file is invalid or outside the allowed area,
-the export falls back to built-in labels and reports a warning.
+Use `--messages <path>` to override HTML and PDF labels. Check the selected file on the `messages:` line in standard output. For missing labels see [lookup order and supported keys](configuration.md#renderer-message-files).
 
 ## PDF Environment
 
-PDF export runs a Chrome-compatible browser in headless mode. The CLI looks for
-Chrome, Edge, Brave, or Chromium depending on the operating system. In CI, install
-one of those browsers first. If PDF export fails, export HTML and inspect that
-output before debugging browser-specific page breaks or fonts.
+Install a [supported browser](configuration.md#pdf-export-environment) for headless export, including on CI.
 
 ## Notes
 

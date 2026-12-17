@@ -31,7 +31,7 @@
 
 `.vspec.project.md` に、対象の画面とテンプレートを列挙します。フォルダー内のファイルは自動で追加されません。プレビューでは概要、注記、画面とテンプレートの一覧、遷移、診断を確認できます。
 
-[ファイル形式](file-format.md)に原稿の例があります。[CLI](cli.md) の `export document-list` にはプロジェクトファイルを1つ指定します。
+[ファイル形式](file-format.md#プロジェクトファイル)に原稿の例があります。[CLI](cli.md#文書一覧出力) の `export document-list` にはプロジェクトファイルを1つ指定します。
 
 ## Renderer Message Files
 
@@ -50,13 +50,48 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 
 `out/hello.html` で「Canvas」を確認します。反映されない場合は、次の優先順で辞書の場所を確認してください。
 
-1. CLI `--messages <path>`。
-2. Front Matter `messages: ./file.yml`。
-3. source 近傍の default file: `markvspec.messages.<locale>.yml`、
-   `markvspec.messages.<locale>.yaml`、`markvspec.messages.<locale>.json`、
-   `markvspec.messages.yml`、`markvspec.messages.yaml`、`markvspec.messages.json`。
+1. CLI の `--messages <path>`。相対パスの起点はコマンドの実行ディレクトリです。
+2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。原稿のディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
+3. 原稿のあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
 
-指定した辞書が見つからない、形式が不正、または許可された範囲外にある場合は、警告が出て組み込みのラベルが使われます。未対応のキーや文字列以外の値が含まれる場合は、警告が出て該当する項目だけが無視され、有効な指定は反映されます。詳しくは [CLI](cli.md#表示メッセージ) を参照してください。
+CLI の単体 HTML 出力では実行ディレクトリまで探します。原稿がその外にある場合は原稿のディレクトリだけです。プロジェクト HTML では索引のあるディレクトリだけを探し、ワークスペース内でのプレビューではそのルートまで探します。
+
+### 辞書が一部しか反映されないとき
+
+| [CLI の出力](cli.md#表示メッセージ)で確認すること | ラベルの結果 |
+| --- | --- |
+| 既定ファイルなし | 警告なしで組み込みのラベルを使用 |
+| 選んだファイルが読めない、構文が不正、または `messages` がオブジェクトでない | 警告して組み込みに戻る。次の辞書は読まない |
+| 辞書の `locale` が原稿と異なる | 警告するが有効な項目を適用 |
+| 未知のキーや文字列以外の値 | 該当項目だけを警告して無視。例えば `action: 42` があっても `wireframe: Canvas` は有効 |
+
+<details>
+<summary>対応キー一覧（アルファベット順）</summary>
+
+- **A**　`action`, `actionDetails`, `actionTransitions`, `actionable`, `actions`, `all`, `always`, `any`, `author`, `autoUpdate`, `autoUpdatePreview`, `availability`
+- **B**　`basicInfo`, `businessRule`, `businessRules`
+- **C**　`case`, `check`, `clientCrossFieldValidations`, `clientFieldValidations`, `columns`, `comparisonGuide`, `comparisonOpen`, `comparisonSelected`, `condition`, `conditionAnd`, `conditionDisabledShort`, `conditionEnabledShort`, `conditionHiddenShort`, `conditionNot`, `conditionNotEvaluated`, `conditionOr`, `conditionVisibleShort`, `conditionWhenShort`, `conditions`, `constraints`, `content`, `contents`, `contentsEmpty`, `contentsError`, `contentsLoading`, `controlledActiveInThisState`, `controlledBy`, `controlledContent`, `controlledInactiveInThisState`
+- **D**　`date`, `default`, `defaultValue`, `definitionContent`, `definitionDefinitions`, `description`, `diagnostics`, `disabledWhen`, `display`, `displayCondition`, `displayContentSpec`, `displayLayoutOnlyChanged`, `displayLocation`, `displayReceives`, `displaySource`, `displayUpdates`, `displayValue`, `displayedAt`, `displayedMessages`
+- **E**　`element`, `elementSummary`, `elements`, `embeddedPreview`, `enabledWhen`, `error`, `errorCode`, `errorCodes`
+- **F**　`feedback`, `field`, `fields`, `formControls`, `formGroups`, `format`, `fragmentContent`, `freeFormSections`, `from`
+- **H**　`hideContents`, `history`
+- **I**　`id`, `initial`, `initialValueSource`, `input`, `inputFormSpec`, `inputRequired`, `inputSpec`, `inputs`, `items`
+- **K**　`kind`
+- **L**　`label`, `labelSrc`, `layout`, `layouts`, `level`, `line`, `loaded`, `locale`
+- **M**　`marker`, `markerVisibility`, `markers`, `mermaidHideSource`, `mermaidRenderFailed`, `mermaidRendering`, `mermaidShowSource`, `mermaidUnavailable`, `message`, `missing`, `model`
+- **N**　`name`, `navigation`, `noVisibleElements`, `none`, `notPlacedInCurrentLayout`, `notes`
+- **O**　`object`, `options`, `other`, `otherMetadata`, `outcome`, `overview`, `owner`
+- **P**　`parameters`, `params`, `partial`, `partialReferences`, `partialUpdates`, `path`, `preview`, `previewUpdate`, `process`, `processContent`, `processContinue`, `processDescription`, `processDisplay`, `processEffect`, `processElement`, `processFragment`, `processGroup`, `processMessage`, `processModalOverlay`, `processMode`, `processNavigateTo`, `processOverlay`, `processParallelGroup`, `processReceive`, `processRequest`, `processResponse`, `processServer`, `processSetState`, `processSkipWhen`, `processStop`, `processToastOverlay`, `processUpdate`, `processWhen`, `project`, `projectNotes`, `projectOverview`, `projectTransitionDiagram`, `projectTransitions`, `properties`, `purpose`
+- **R**　`readonly`, `references`, `refresh`, `refreshPreview`, `repeated`, `repeatedGuide`, `request`, `required`, `requiredNo`, `requiredYes`, `responses`, `result`, `rootLayouts`, `route`, `routeParameters`, `rows`, `rule`, `ruleText`, `rules`, `run`
+- **S**　`sample`, `scenarioSampleRowsUnit`, `scenarioSamples`, `scope`, `screen`, `screenTransitions`, `screens`, `setting`, `settingItems`, `settings`, `severity`, `showContents`, `showRepeatedContent`, `sideEffects`, `slot`, `slots`, `sourceJumpHint`, `sourceJumpUnavailable`, `src`, `state`, `stateChanges`, `stateComparison`, `stateFlow`, `stateTransitionAxisDescription`, `stateTransitionNotes`, `stateTransitionTableReference`, `stateViews`, `states`, `status`, `statusIdMismatch`, `statusWrongType`, `submit`, `systemEvents`
+- **T**　`target`, `targetType`, `template`, `templateReference`, `templates`, `textValue`, `title`, `to`, `toggleContents`, `toggleMarker`, `tone`, `transitions`, `trigger`, `triggeredActions`, `triggeredBy`, `type`
+- **U**　`update`, `url`
+- **V**　`validation`, `validationRules`, `value`, `valueModel`, `version`, `view`, `viewContext`, `viewContextSamples`, `viewContexts`, `viewport`, `visibleWhen`
+- **W**　`when`, `wireframe`
+
+</details>
+
+廃止済みの次のキーは警告なしで無視されます。`pdfExportNotes`, `printNoteBrowser`, `printNoteMermaid`, `printNoteTables`.
 
 ## CLI Options
 

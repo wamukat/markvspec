@@ -61,10 +61,7 @@ Front Matter は文書全体のメタデータだけを書きます。
 
 Front Matter には要素の項目、アクション、レイアウト項目は書きません。それらは Markdown 本文に書きます。
 
-`messages` は HTML/PDF export や preview label で使います。path は MarkVSpec file
-からの相対 path で、同じ file directory の内側にある必要があります。外側を指す場合、
-MarkVSpec は built-in label に fallback し、warning を出します。message file の解決順は
-[外部入力と設定](configuration.md) を参照してください。
+ラベル辞書の `messages` は原稿のディレクトリ内を相対パスで指定します。絶対パスや範囲外の指定は警告の対象です。[辞書の探索順と不正値の扱い](configuration.md#renderer-message-files)を確認してください。
 
 screen または template が `PRT-*` partial document を参照する場合は
 `references.partials` を使います。`display.partial` や layout の `partial.id` が Front

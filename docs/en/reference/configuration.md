@@ -45,7 +45,7 @@ project file as its single input.
 Project files do not scan arbitrary directories. List the files that belong to
 the project.
 
-See [File Format](file-format.md) and [CLI](cli.md) for project file examples
+See [File Format](file-format.md#project-files) and [CLI](cli.md#export-document-list) for project file examples
 and export behavior.
 
 ## Renderer Message Files
@@ -65,20 +65,48 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 
 Open `out/hello.html` and find “Canvas”. If it is missing, check the dictionary paths in the following order.
 
-1. CLI `--messages <path>`.
-2. Front Matter `messages: ./file.yml`.
-3. Default files near the source: `markvspec.messages.<locale>.yml`,
-   `markvspec.messages.<locale>.yaml`, `markvspec.messages.<locale>.json`,
-   `markvspec.messages.yml`, `markvspec.messages.yaml`, or
-   `markvspec.messages.json`.
+1. CLI `--messages <path>`. Relative paths start at the working directory.
+2. [Front Matter](file-format.md#front-matter) `messages: ./file.yml`. Use a relative path inside the source directory. The CLI warns and drops absolute paths and paths outside this directory, so it can still discover a default file.
+3. Search from the source directory upwards and use the first file found. In each directory try `markvspec.messages.<locale>.yml`, then the same name with `.yaml` and `.json`, followed by `markvspec.messages.yml`, `.yaml` and `.json`. A nearby generic file wins over a locale-specific file in a parent directory.
 
-If a renderer message file is missing, invalid, or outside the allowed location,
-MarkVSpec falls back to built-in labels and reports a warning. If the file
-contains unsupported or non-string message keys, MarkVSpec ignores those keys,
-keeps any valid overrides from the same file, and reports warnings.
+For single-screen CLI HTML export the search stops at the working directory, or stays in the source directory if the file is outside that tree. Project HTML export searches only the index directory. Preview inside a workspace searches up to the workspace root.
 
-See [CLI](cli.md#renderer-messages) for command examples and exact export
-behavior.
+### Troubleshoot partial overrides
+
+| Check the [CLI output](cli.md#renderer-messages) | Result |
+| --- | --- |
+| No default file found | Built-in labels without a warning |
+| Selected file unreadable, syntax invalid or `messages` is not an object | Warn and use built-in labels. No further file is tried |
+| File `locale` differs from the document | Warn and apply valid overrides |
+| Unknown keys or non-string values | Warn and ignore only the affected entries. With `action: 42` and `wireframe: Canvas`, the heading still reads “Canvas” |
+
+<details>
+<summary>Supported message keys in alphabetical order</summary>
+
+- **A**　`action`, `actionDetails`, `actionTransitions`, `actionable`, `actions`, `all`, `always`, `any`, `author`, `autoUpdate`, `autoUpdatePreview`, `availability`
+- **B**　`basicInfo`, `businessRule`, `businessRules`
+- **C**　`case`, `check`, `clientCrossFieldValidations`, `clientFieldValidations`, `columns`, `comparisonGuide`, `comparisonOpen`, `comparisonSelected`, `condition`, `conditionAnd`, `conditionDisabledShort`, `conditionEnabledShort`, `conditionHiddenShort`, `conditionNot`, `conditionNotEvaluated`, `conditionOr`, `conditionVisibleShort`, `conditionWhenShort`, `conditions`, `constraints`, `content`, `contents`, `contentsEmpty`, `contentsError`, `contentsLoading`, `controlledActiveInThisState`, `controlledBy`, `controlledContent`, `controlledInactiveInThisState`
+- **D**　`date`, `default`, `defaultValue`, `definitionContent`, `definitionDefinitions`, `description`, `diagnostics`, `disabledWhen`, `display`, `displayCondition`, `displayContentSpec`, `displayLayoutOnlyChanged`, `displayLocation`, `displayReceives`, `displaySource`, `displayUpdates`, `displayValue`, `displayedAt`, `displayedMessages`
+- **E**　`element`, `elementSummary`, `elements`, `embeddedPreview`, `enabledWhen`, `error`, `errorCode`, `errorCodes`
+- **F**　`feedback`, `field`, `fields`, `formControls`, `formGroups`, `format`, `fragmentContent`, `freeFormSections`, `from`
+- **H**　`hideContents`, `history`
+- **I**　`id`, `initial`, `initialValueSource`, `input`, `inputFormSpec`, `inputRequired`, `inputSpec`, `inputs`, `items`
+- **K**　`kind`
+- **L**　`label`, `labelSrc`, `layout`, `layouts`, `level`, `line`, `loaded`, `locale`
+- **M**　`marker`, `markerVisibility`, `markers`, `mermaidHideSource`, `mermaidRenderFailed`, `mermaidRendering`, `mermaidShowSource`, `mermaidUnavailable`, `message`, `missing`, `model`
+- **N**　`name`, `navigation`, `noVisibleElements`, `none`, `notPlacedInCurrentLayout`, `notes`
+- **O**　`object`, `options`, `other`, `otherMetadata`, `outcome`, `overview`, `owner`
+- **P**　`parameters`, `params`, `partial`, `partialReferences`, `partialUpdates`, `path`, `preview`, `previewUpdate`, `process`, `processContent`, `processContinue`, `processDescription`, `processDisplay`, `processEffect`, `processElement`, `processFragment`, `processGroup`, `processMessage`, `processModalOverlay`, `processMode`, `processNavigateTo`, `processOverlay`, `processParallelGroup`, `processReceive`, `processRequest`, `processResponse`, `processServer`, `processSetState`, `processSkipWhen`, `processStop`, `processToastOverlay`, `processUpdate`, `processWhen`, `project`, `projectNotes`, `projectOverview`, `projectTransitionDiagram`, `projectTransitions`, `properties`, `purpose`
+- **R**　`readonly`, `references`, `refresh`, `refreshPreview`, `repeated`, `repeatedGuide`, `request`, `required`, `requiredNo`, `requiredYes`, `responses`, `result`, `rootLayouts`, `route`, `routeParameters`, `rows`, `rule`, `ruleText`, `rules`, `run`
+- **S**　`sample`, `scenarioSampleRowsUnit`, `scenarioSamples`, `scope`, `screen`, `screenTransitions`, `screens`, `setting`, `settingItems`, `settings`, `severity`, `showContents`, `showRepeatedContent`, `sideEffects`, `slot`, `slots`, `sourceJumpHint`, `sourceJumpUnavailable`, `src`, `state`, `stateChanges`, `stateComparison`, `stateFlow`, `stateTransitionAxisDescription`, `stateTransitionNotes`, `stateTransitionTableReference`, `stateViews`, `states`, `status`, `statusIdMismatch`, `statusWrongType`, `submit`, `systemEvents`
+- **T**　`target`, `targetType`, `template`, `templateReference`, `templates`, `textValue`, `title`, `to`, `toggleContents`, `toggleMarker`, `tone`, `transitions`, `trigger`, `triggeredActions`, `triggeredBy`, `type`
+- **U**　`update`, `url`
+- **V**　`validation`, `validationRules`, `value`, `valueModel`, `version`, `view`, `viewContext`, `viewContextSamples`, `viewContexts`, `viewport`, `visibleWhen`
+- **W**　`when`, `wireframe`
+
+</details>
+
+These retired keys are silently ignored. `pdfExportNotes`, `printNoteBrowser`, `printNoteMermaid`, `printNoteTables`.
 
 ## CLI Options
 

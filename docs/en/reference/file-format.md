@@ -61,11 +61,7 @@ Front Matter contains document-level metadata only.
 
 Do not put element properties, actions, or layout items in Front Matter. Put them in the Markdown body.
 
-`messages` is used by HTML/PDF export and preview labels. The path must be
-relative to the MarkVSpec file and must stay inside that file's directory. If it
-points outside that directory, MarkVSpec falls back to built-in labels and
-reports a warning. See [External Inputs And Configuration](configuration.md) for
-the full message resolution order.
+For preview and export labels, set `messages` to a relative path inside the source directory. Absolute paths and paths outside it trigger warnings. See [dictionary lookup and invalid values](configuration.md#renderer-message-files).
 
 Use `references.partials` when a screen or template references `PRT-*` partial
 documents. Missing `references.partials` entries are reported as diagnostics,
