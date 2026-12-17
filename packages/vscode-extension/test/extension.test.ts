@@ -2111,7 +2111,7 @@ test("does not render viewport filter controls in the preview shell", () => {
   assert.match(html, /function updateStickyOffset\(\)/);
   assert.match(html, /function updateActiveTableOfContents\(\)/);
   assert.match(html, /new ResizeObserver\(\(\) => \{/);
-  assert.match(html, /const anchorY = updateStickyOffset\(\) \+ 16;/);
+  assert.match(html, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = offset \+ 16;/);
   assert.match(html, /document\.querySelectorAll\("\.document \.doc-section, \.document \.state-viewport-section, \.document \.state-comparison"\)/);
   assert.match(html, /viewportItem\.dataset\.tocTarget = viewportSection\.id;/);
   assert.match(html, /stateSection\.getAttribute\("data-state-view-title"\) \|\| stateSection\.getAttribute\("data-state"\)/);
@@ -6899,7 +6899,7 @@ route: /users/:id
   assert.match(previewHtml, /if \(section && Number\.isFinite\(state\.activeSectionOffset\)\) \{\s*window\.scrollTo\(0, Math\.max\(0, section\.offsetTop \+ state\.activeSectionOffset\)\);/);
   assert.match(previewHtml, /window\.scrollTo\(0, 0\);\s*\}\s*finally \{\s*previewPositionRestorePending = false;/);
   assert.match(previewHtml, /function updateStickyOffset\(\)/);
-  assert.match(previewHtml, /const anchorY = updateStickyOffset\(\) \+ 16;/);
+  assert.match(previewHtml, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = offset \+ 16;/);
   assert.doesNotMatch(previewHtml, /rootMargin: "-72px 0px -70% 0px"/);
   assert.match(previewHtml, /\.toolbar\{align-items:center;background:#fff;border-bottom:1px solid #d1d5db;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:10px 58px 10px 14px;position:sticky;top:0;z-index:20\}/);
   assert.match(previewHtml, /\.toc-toggle\{align-items:center;background:#fff;border:1px solid #d1d5db;border-radius:6px;box-shadow:0 4px 14px rgba\(15,23,42,\.12\);color:#111827;cursor:pointer;display:inline-flex;height:32px;justify-content:center;padding:0;position:fixed;right:14px;top:10px;width:34px;z-index:21\}/);
