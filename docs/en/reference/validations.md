@@ -18,10 +18,21 @@ For the order of checks on URL parameters and when values are stored, see [recei
 | --- | --- |
 | Required input metadata | The `Input` element `required` or `input rule` |
 | Format, length, range, or pattern metadata | The `Input` element `input rule`, or `NumberInput` `min` / `max` / `step` |
-| Validation rules and user-facing messages | `## Field Validations` |
+| Single-field constraints and messages | `## Field Validations` |
 | Compare two input values | `## Cross-field Validations` |
+| Incoming parameters or a state-dependent check | `target` and `check` in `## Validations`, with `when` for the guard |
 | A server response for one field | `## Actions` `case:` with `display` targeting the field error |
 | A product decision such as permission, stock, or contract state | `## Business Rules`, then the server response `case:` |
+
+<div id="targets"></div>
+
+### Targets and diagnostics
+
+- **Single field** — Use `target: E-EmailInput` to identify the input and list its `constraints`.
+- **Cross-field** — Use `target: F-LoginForm` from [Form Groups](sections.md#form-groups). List the fields to compare under `inputs` and describe the required relationship in `check`. Targeting an existing `L-*` in a composite check raises a warning.
+- **General** — For [conditional checks and entry validation](#validation-targets-and-conditions), target a field or an incoming value such as `${entry.page}`. Set the feedback location separately in the action’s `display.target`.
+
+Omitting `target` or targeting an undefined `E-*`, `F-*` or `L-*` is an error. A validation with no constraints, rules or `check` raises a warning.
 
 ## Syntax You Can Write
 
@@ -50,6 +61,8 @@ For the order of checks on URL parameters and when values are stored, see [recei
 
 ### Structured Properties
 
+The table classifies recognized keys as `canonical`. Field and cross-field sections supply `scope` as `field` and `cross-field` respectively and set `run` to `client`. The general section supplies neither. Diagnostic covers the key itself. Description covers checks on its use.
+
 <!-- markvspec-generated:reference-validations:start -->
 This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
 
@@ -57,9 +70,9 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | --- | --- | --- | --- | --- |
 | `marker` | `canonical` | represented | - | Validation property. |
 | `description` | `canonical` | represented | - | Validation property. |
-| `target` | `canonical` | represented | - | Validation property. |
-| `scope` | `canonical` | represented | - | Validation property. |
-| `run` | `canonical` | represented | - | Validation property. |
+| `target` | `canonical` | represented | - | A missing [target](#targets) is an error. |
+| `scope` | `canonical` | represented | - | Derived from the section. Explicit use raises a warning. |
+| `run` | `canonical` | represented | - | Values other than `client` raise a warning. |
 | `inputs` | `canonical` | represented | - | Validation property. |
 | `rules` | `canonical` | represented | - | Validation property. |
 | `constraints` | `canonical` | represented | - | Validation property. |
@@ -67,7 +80,7 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `when` | `canonical` | represented | - | Validation property. |
 | `message` | `canonical` | represented | - | Validation property. |
 | `messages` | `canonical` | represented | - | Validation property. |
-| `error code` | `canonical` | represented | - | Validation property. |
+| `error code` | `canonical` | represented | - | Undefined [error code](rules.md#error-codes) references are errors. |
 <!-- markvspec-generated:reference-validations:end -->
 
 ### Common Constraints
@@ -138,7 +151,7 @@ In [Listing](../../../examples/showcase/listing.html), `validation: V-Page` conn
 ## Notes
 
 - Element-level `constraints` and `error:` are not current MarkVSpec syntax.
-- Write validation rules as `V-*` entries in `## Field Validations`.
+- Write single-field constraints as `V-*` entries in `## Field Validations`.
 - `## Business Rules` covers business rules and screen-specific conditions.
 - Validator diagnostics are tool output, separate from validation requirements written in the source.
 - Error display elements can be written in `## Elements` as `Paragraph` or `Text` with `tone: danger`.

@@ -113,9 +113,15 @@ ${ja
 }
 
 function renderValidations(ja) {
+  const notes = {
+    scope: ja ? "節から決まる。明記すると警告。" : "Derived from the section. Explicit use raises a warning.",
+    run: ja ? "`client` 以外は警告。" : "Values other than `client` raise a warning.",
+    "error code": ja ? "未定義の [Error Codes](rules.md#error-codes) 参照はエラー。" : "Undefined [error code](rules.md#error-codes) references are errors.",
+    target: ja ? "[検証対象](#targets)を省略するとエラー。" : "A missing [target](#targets) is an error."
+  };
   return `${generatedNotice(ja)}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["validation.property"], ja)}`;
+${itemTable(grammarStructuredItemDefinitionsByContext["validation.property"], ja, notes)}`;
 }
 
 function renderRules(ja) {
@@ -140,7 +146,7 @@ function contextSummaryTable(contexts, ja) {
   );
 }
 
-function itemTable(definitions, ja) {
+function itemTable(definitions, ja, notes = {}) {
   return table(
     ja ? ["Item", "分類", "出力", "診断", "説明"] : ["Item", "Classification", "Output", "Diagnostic", "Description"],
     definitions.map((definition) => [
@@ -148,7 +154,7 @@ function itemTable(definitions, ja) {
       `\`${definition.classification}\``,
       definition.represented ? (ja ? "出力対象" : "represented") : (ja ? "出力対象外" : "not represented"),
       definition.diagnosticSeverity ? `\`${definition.diagnosticSeverity}\`` : "-",
-      ja ? definition.description.ja : definition.description.en
+      notes[definition.key] ?? (ja ? definition.description.ja : definition.description.en)
     ])
   );
 }

@@ -1,5 +1,7 @@
 # Validation
 
+Catching empty fields before submission avoids an unnecessary sign-in request. Even complete credentials can belong to a locked account. Use the server response to decide whether the user can sign in.
+
 In [Login](../../../examples/showcase/login-basic.html), find the message a user sees when either the email or password is missing.
 
 ## Check the missing-input message
@@ -82,6 +84,8 @@ Rules that compare multiple inputs should not be hidden on one element.
 ```
 
 Name the fields the rule reads and where the error is shown.
+
+See [Form Groups](../reference/sections.md#form-groups) for grouping fields and [Validations](../reference/validations.md#targets) for targets and warnings.
 
 ## Server Field Checks
 
