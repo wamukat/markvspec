@@ -146,11 +146,15 @@ export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
     }, messages, chapters);
     body = `<nav class="toc-inline"><div class="toc-title">${escapeHtml(messages.contents)}</div>${renderTableOfContentsList(messages)}</nav>` + images(overview, sourcePath, options);
   } else body = chapter(single!, sourcePath);
-  // Chromium resolves relative Markdown links against the temporary HTML file.
-  // Preserve the escaped label and path without creating a machine-specific file action.
-  body = body.replace(/<a href="([^"]*)"(?: title="[^"]*")?>(.*?)<\/a>/gsu,
-    (anchor, href: string, label: string) => /^(?:#|https?:\/\/|mailto:|tel:)/iu.test(href)
-      ? anchor : `${label} (<code>${href}</code>)`);
+  // Chromium resolves file links against the temporary HTML. Markdown needs
+  // a visible path. Wireframe links already have an href row in the spec.
+  body = body.replace(/<a\b([^>]*) href="([^"]*)"([^>]*)>(.*?)<\/a>/gsu,
+    (anchor, before: string, href: string, after: string, label: string) => {
+      if (/^(?:#|https?:\/\/|mailto:|tel:)/iu.test(href)) return anchor;
+      return before.includes("mm-element-link")
+        ? `<a${before}${after}>${label}</a>`
+        : `${label} (<code>${href}</code>)`;
+    });
   return {
     html: renderPdfHtml(body, meta.id ?? basename(sourcePath), locale, messages, options.mermaidScript),
     diagnostics, locale, messageSourcePath: resolved.sourcePath

@@ -57,6 +57,7 @@ be kept beside the source. Unavailable images fall back to their text and path.
 In PDFs, relative Markdown links appear as the label and the original path.
 They are plain text because PDF viewers could otherwise open a file relative to
 a temporary or output directory. Internal links and HTTPS URLs remain clickable.
+For wireframe links, the specification table retains relative paths and screen IDs without opening them as files.
 The Message column shows the effective business rule messages. If both
 `messages` and `message` are present, the original singular entry also appears
 in the rule text.

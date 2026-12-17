@@ -170,6 +170,9 @@ test("PDF makes relative links readable without a file destination and keeps HTT
   assert.doesNotMatch(html, /href="guide\.md"/u);
   assert.match(html, /href="https:\/\/example.com\/"/u);
   assert.match(html, /Missing \(missing.png\)/u);
+  const login = renderPdfSource(example("04-real-world-screens/login-basic.vspec")).html;
+  assert.doesNotMatch(login, /href="\/password\/reset"/u);
+  assert.match(login, /<td>href<\/td><td>\/password\/reset<\/td>/u);
 });
 
 test("PDF ignores only the initial BOM in documents and referenced screens", () => {
