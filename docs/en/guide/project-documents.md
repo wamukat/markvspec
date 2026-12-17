@@ -16,8 +16,8 @@ The browser editor handles one screen at a time. For a local review, keep the re
 Install the MarkVSpec extension in VS Code. Open `account-project.vspec.project.md` and run `MarkVSpec: Open Preview`.
 
 1. Read the title and notes. Check the lists for two screens and one template.
-2. Follow the arrow from `SCR-ACCOUNT-DASHBOARD` to `SCR-ACCOUNT-SETTINGS` in the graph.
-3. Find `A-OpenSettings` in the transition table and check the diagnostics for unresolved references.
+2. Follow the arrow from **Account Dashboard** to **Account Settings** in the graph.
+3. Find **A1 Open settings** in the transition table and check the diagnostics for unresolved references.
 
 ## Follow a transition by URL
 
@@ -40,9 +40,12 @@ Use the intended `SCR-*` ID to disambiguate.
 With Node.js and npm installed, run these commands from the repository root.
 
 ```bash
-project=examples/07-project-documents/account-project.vspec.project.md
-npx @markvspec/cli@latest export document-list "$project" --out markvspec-docs
-npx @markvspec/cli@latest export project-summary "$project" --out markvspec-docs
+dir=examples/07-project-documents
+project="$dir/account-project.vspec.project.md"
+npx @markvspec/cli@latest export document-list \
+  "$project" --out markvspec-docs
+npx @markvspec/cli@latest export project-summary \
+  "$project" --out markvspec-docs
 ```
 
 Choose the report in `markvspec-docs` that answers your question.

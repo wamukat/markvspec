@@ -16,8 +16,8 @@
 VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を開いて `MarkVSpec: Open Preview` を実行します。
 
 1. タイトルと注記を読み、画面一覧に2件、テンプレート一覧に1件あることを確認します。
-2. 遷移図で `SCR-ACCOUNT-DASHBOARD` から `SCR-ACCOUNT-SETTINGS` への矢印をたどります。
-3. 遷移表で `A-OpenSettings` を探し、診断欄に参照先のエラーがないか確認します。
+2. 遷移図で **Account Dashboard** から **Account Settings** への矢印をたどります。
+3. 遷移表で **A1 Open settings** を探し、診断欄に参照先のエラーがないか確認します。
 
 ## URL で指定した遷移先を確認する
 
@@ -38,9 +38,12 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 Node.js と npm が使える環境で、リポジトリのルートから次のコマンドを実行します。
 
 ```bash
-project=examples/07-project-documents/account-project.vspec.project.md
-npx @markvspec/cli@latest export document-list "$project" --out markvspec-docs
-npx @markvspec/cli@latest export project-summary "$project" --out markvspec-docs
+dir=examples/07-project-documents
+project="$dir/account-project.vspec.project.md"
+npx @markvspec/cli@latest export document-list \
+  "$project" --out markvspec-docs
+npx @markvspec/cli@latest export project-summary \
+  "$project" --out markvspec-docs
 ```
 
 `markvspec-docs` にできた2つのファイルを使い分けます。
