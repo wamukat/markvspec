@@ -12,7 +12,7 @@
 
 1. 新しい画面の本文に抜粋を入れ、`page.load` と再試行ボタンから `A-LoadItems` を呼びます。待機中は `loading`、失敗時は `error` です。
 2. `/items` と空・失敗時の文言を変更します。`loaded` の一覧は省略しているので、作例の `E-ItemsTable` などを定義し `Items` に加えてください。
-3. `empty` では「No items yet」が表示されます。`error` に切り替えると、案内が「Could not load items」に変わり、Retry ボタンが表示されます。
+3. 抜粋の文言を使う場合、`empty` では「No items yet」が表示されます。`error` に切り替えると、案内が「Could not load items」に変わり、Retry ボタンが表示されます。
 
 ## 最小の書き方
 
