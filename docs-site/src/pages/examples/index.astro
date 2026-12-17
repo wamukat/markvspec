@@ -1,4 +1,5 @@
 ---
+import '../../styles/brand.css';
 import {
   getExamples,
   getLearningPath,
@@ -162,7 +163,7 @@ const githubRepositoryUrl = 'https://github.com/wamukat/markvspec';
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       }
       .pill {
-        background: #eef2ff;
+        background: var(--brand-tint);
         border: 1px solid #c7d2fe;
         border-radius: 999px;
         color: #3730a3;
@@ -171,7 +172,7 @@ const githubRepositoryUrl = 'https://github.com/wamukat/markvspec';
         padding: 2px 7px;
       }
       a {
-        color: #0f766e;
+        color: var(--brand-blue);
         font-weight: 750;
         text-decoration: none;
       }

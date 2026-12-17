@@ -11,6 +11,7 @@ export default defineConfig({
       logo: {
         src: './src/assets/markvspec-icon.svg',
       },
+      customCss: ['./src/styles/brand.css'],
       favicon: '/favicon.svg',
       defaultLocale: 'ja',
       locales: {

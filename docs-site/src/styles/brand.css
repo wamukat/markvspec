@@ -1,0 +1,18 @@
+:root {
+  --brand-blue: #304bc6;
+  --brand-tint: #eef2ff;
+  --brand-on-dark: #afc2ff;
+}
+
+/* Starlight uses the high accent for text on dark surfaces. */
+:root[data-theme='light'] {
+  --sl-color-accent-low: var(--brand-tint);
+  --sl-color-accent: var(--brand-blue);
+  --sl-color-accent-high: #20358c;
+}
+
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #1d2a58;
+  --sl-color-accent: #809bff;
+  --sl-color-accent-high: var(--brand-on-dark);
+}

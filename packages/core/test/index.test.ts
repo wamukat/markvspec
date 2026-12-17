@@ -7818,7 +7818,7 @@ title: Button Link Sizing
   const html = renderMarkVSpecHtml(result);
 
   assert.match(html, /\.mm-element-button\{align-items:center;background:#f3f4f6;border-color:#9ca3af;box-shadow:inset 0 -1px 0 rgba\(17,24,39,\.18\);color:#111827;cursor:default;display:inline-flex;font-weight:600;justify-content:center;line-height:1\.2;min-height:34px;padding:8px 14px;text-align:center\}/);
-  assert.match(html, /\.mm-element-link\{align-items:center;display:inline-flex;line-height:1\.2\}/);
+  assert.match(html, /\.mm-element-link\{align-items:center;color:#334155;text-decoration:underline;display:inline-flex;line-height:1\.2\}/);
   assert.match(html, /\.mm-layout-stack > \.mm-element-wrap\{align-self:stretch;width:auto\}/);
   assert.match(html, /\.mm-layout-stack\.mm-variant-navigation:not\(\.mm-gap-xs\):not\(\.mm-gap-sm\):not\(\.mm-gap-md\):not\(\.mm-gap-lg\):not\(\.mm-gap-xl\)\{gap:var\(--mm-gap-sm,8px\)\}/);
   assert.match(html, /\.mm-layout-stack > \.mm-element-button,\.mm-layout-stack > \.mm-element-link,\.mm-layout-stack > \.mm-element-wrap-button,\.mm-layout-stack > \.mm-element-wrap-link\{align-self:flex-start;max-width:100%;white-space:normal;width:max-content\}/);
@@ -9971,8 +9971,10 @@ title: Wait
   assert.match(waitingHtml, /<section class="[^"]*\bmm-layout-overlay-area\b[^"]*\bmm-layout-depth-1\b[^"]*"[^>]*style="--mm-layout-margin-block:6px;--mm-layout-padding:12px;--mm-gap-xs:3px;--mm-gap-sm:6px;--mm-gap-md:9px;--mm-gap-lg:12px;--mm-gap-xl:18px"[^>]*data-mm-id="L-Progress"[^>]*data-mm-render-key="layout:mobile:L-Progress"/);
   assert.match(waitingHtml, /<span class="mm-element mm-element-spinner" data-mm-id="E-WaitSpinner" role="status" aria-label="Waiting">/);
   assert.match(styledWaitingHtml, /\.mm-layout-overlay\{align-items:center;background:rgba\(249,250,251,\.82\);border-color:#d1d5db;border-style:dashed;display:flex;justify-content:center;margin:0;z-index:4\}/);
-  assert.match(styledWaitingHtml, /\.mm-layout-selected\{border-color:#2563eb\}/);
-  assert.match(styledWaitingHtml, /\.mm-layout-active\{box-shadow:inset 0 0 0 1px #2563eb\}/);
+  assert.match(styledWaitingHtml, /:where\(\.mm-element-button\)\.mm-variant-primary\{background:#334155;border-color:#334155;color:#fff\}/);
+  assert.match(styledWaitingHtml, /\.mm-tone-success\{background:#dcfce7;/);
+  assert.match(styledWaitingHtml, /\.mm-layout-selected\{border-color:#475569\}/);
+  assert.match(styledWaitingHtml, /\.mm-layout-active\{box-shadow:inset 0 0 0 1px #475569\}/);
   assert.doesNotMatch(idleHtml, /mm-layout-overlay-area/);
   assert.doesNotMatch(idleHtml, / disabled>/);
 });

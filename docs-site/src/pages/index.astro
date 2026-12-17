@@ -1,4 +1,5 @@
 ---
+import '../styles/brand.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -67,7 +68,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       a {
         border: 1px solid #d8e1ee;
         border-radius: 8px;
-        color: #304bc6;
+        color: var(--brand-blue);
         display: block;
         font-size: 18px;
         font-weight: 700;
@@ -77,7 +78,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       a:hover {
         border-color: currentColor;
-        background: #eef2ff;
+        background: var(--brand-tint);
       }
     </style>
   </head>

@@ -1,4 +1,5 @@
 ---
+import '../../../styles/brand.css';
 import {
   getExamples,
   getProjectExamples,
@@ -75,7 +76,7 @@ const metaPills = [
         --muted: #617083;
         --line: #d6dde8;
         --line-soft: #e9edf3;
-        --accent: #2563eb;
+        --accent: var(--brand-blue);
         --success: #047857;
         --warning: #b45309;
         --code-bg: #101827;
@@ -271,7 +272,7 @@ const metaPills = [
         padding: 6px 8px;
       }
       .example-sidebar a[aria-current="page"] {
-        background: #eaf1ff;
+        background: var(--brand-tint);
         color: var(--accent);
       }
       .example-main { min-width: 0; }

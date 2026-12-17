@@ -64,7 +64,7 @@ export function renderPreviewStatusHtml(
     <style>
       body{align-items:center;background:#fff;color:#111827;display:flex;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;justify-content:center;margin:0;min-height:100vh;padding:24px}
       .status-card{align-items:center;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.08);display:grid;gap:10px;justify-items:center;max-width:420px;padding:28px;text-align:center;width:100%}
-      .status-spinner{animation:mm-preview-spin .9s linear infinite;border:3px solid #d1d5db;border-radius:50%;border-top-color:#2563eb;height:28px;width:28px}
+      .status-spinner{animation:mm-preview-spin .9s linear infinite;border:3px solid #d1d5db;border-radius:50%;border-top-color:#304bc6;height:28px;width:28px}
       .status-title{font-size:16px;font-weight:650;line-height:1.4}
       .status-message{color:#4b5563;font-size:13px;line-height:1.5;margin:0}
       .status-source{background:#f9fafb;border:1px solid #e5e7eb;border-radius:999px;color:#374151;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:11px;max-width:100%;overflow:hidden;padding:3px 8px;text-overflow:ellipsis;white-space:nowrap}

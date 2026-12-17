@@ -907,7 +907,7 @@ function standaloneHtml(
       .mm-partial-preview { min-width: 0; max-width: 100%; --markvspec-viewport-width: 100%; --markvspec-print-scale: 1; }
       .wireframe-section .mm-wireframe { background: #fff; max-width: none; padding: 0; position: relative; }
       ${baseWireframeViewportCss({ spaced: true })}
-      .mm-inline-token { color: #0f766e; font-family: inherit; font-weight: 650; padding: 0 1px; }
+      .mm-inline-token { color: var(--doc-link); font-family: inherit; font-weight: 650; padding: 0 1px; }
       .mm-chip { align-items: center; border: 1px solid #d1d5db; border-radius: 999px; display: inline-flex; font-size: 11px; font-weight: 650; line-height: 1.2; max-width: 100%; padding: 2px 7px; vertical-align: middle; white-space: normal; }
       .mm-icon { display: inline-block; flex: 0 0 auto; height: 13px; margin-right: 4px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; fill: none; width: 13px; }
       .mm-source-chip { border-radius: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
@@ -1024,7 +1024,7 @@ function standaloneMermaidCss(): string {
       .mermaid-render svg { height: auto; max-width: 100%; }
       .mermaid-source-toggle { background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; color: #334155; cursor: pointer; font-size: 11px; font-weight: 650; line-height: 1; padding: 5px 8px; position: absolute; right: 8px; top: 8px; z-index: 1; }
       .mermaid-source-toggle:hover { background: #f8fafc; color: #111827; }
-      .mermaid-source-toggle:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+      .mermaid-source-toggle:focus-visible { outline: 2px solid var(--doc-link); outline-offset: 2px; }
       .state-flow-section .mermaid-block, .state-flow-section .mermaid-placeholder, .state-flow-section .mermaid-render { min-height: 260px; }`;
 }
 

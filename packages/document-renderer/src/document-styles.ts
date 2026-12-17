@@ -4,14 +4,14 @@ export function documentDesignCss(live = false, documentId = ""): string {
   // CSS escapes also keep user-supplied IDs out of the surrounding HTML grammar.
   const runningId = Array.from(documentId, char => "\\" + char.codePointAt(0)!.toString(16) + " ").join("");
   return `
-:root{--doc-ink:#182b40;--doc-muted:#506278;--doc-link:#1356a6;--doc-line:#c4d3e4;--doc-band:#eff4f9;--doc-page:#fff}
+:root{--doc-ink:#182b40;--doc-muted:#506278;--doc-link:#304bc6;--doc-selection:#eef2ff;--doc-line:#c4d3e4;--doc-band:#eff4f9;--doc-page:#fff}
 body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif}
 .document{min-width:0;overflow-wrap:anywhere}
 .document .screen-overview,.document .toc-inline,.toc,.document .action-detail{border-radius:0;box-shadow:none;border-color:var(--doc-line)}
 .document .screen-overview{border:0;border-top:3px solid var(--doc-ink);padding-inline:0}
-.document .screen-id code{background:none;border:none;color:#08647a;padding:0}
+.document .screen-id code{background:none;border:none;color:var(--doc-link);padding:0}
 .document .doc-section>h2,.document .state-screen-heading,.state-comparison h3{color:var(--doc-ink);line-height:1.3;border-bottom:1px solid var(--doc-line);padding-bottom:8px;break-after:avoid}
-.document .section-number,.document .screen-id,.document .state-screen-subheading{color:#08647a}
+.document .section-number,.document .screen-id,.document .state-screen-subheading{color:var(--doc-link)}
 .document .state-screen-detail-heading,.document .spec-empty,.state-comparison p{color:var(--doc-muted)}
 .document .spec-table{line-height:1.45;background:var(--doc-page)}
 .document .spec-table :is(th,td){border-width:1px 0;border-color:var(--doc-line);white-space:normal;overflow-wrap:anywhere}
@@ -25,7 +25,7 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .mm-marker.mm-marker-form-group{border-left:4px double currentColor}
 main:not(.content) .document{counter-reset:chapter}
 main:not(.content) .document>:is(.doc-section,.state-comparison){counter-increment:chapter}
-main:not(.content) .document>.doc-section>h2::before,main:not(.content) .document>.state-comparison>h3::before{content:counter(chapter) ". ";color:#08647a}
+main:not(.content) .document>.doc-section>h2::before,main:not(.content) .document>.state-comparison>h3::before{content:counter(chapter) ". ";color:var(--doc-link)}
 .state-comparison h4{margin:12px 0 6px;color:var(--doc-muted)}
 .state-comparison small{display:block;margin:4px 0 0 8px}
 .state-comparison .spec-table-wrap{margin:0 0 12px}
@@ -43,12 +43,12 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .doc-section{margin-block-end:32px}
   .document .spec-table,.document .action-detail :is(dt,dd),.document .state-screen-detail-heading,.state-comparison p{font-size:${live ? 13 : 14}px}
   .document .spec-table :is(th,td){padding:8px}
-  .document .spec-table tbody tr:hover{background:#edf5fd}
+  .document .spec-table tbody tr:hover{background:var(--doc-selection)}
   .document .wireframe-section{border:1px solid var(--doc-line);background:white;box-sizing:border-box}
   .document .wireframe-section .mm-wireframe{margin-inline:auto}
   .document .mm-marker[role=link]{pointer-events:auto;cursor:pointer}
-  :focus-visible,.document tr:focus,.document tr:target{outline:2px solid #1260b7;outline-offset:-2px}
-  .document tr:focus{background:#e8f3ff!important}
+  :focus-visible,.document tr:focus,.document tr:target{outline:2px solid var(--doc-link);outline-offset:-2px}
+  .document tr:focus{background:var(--doc-selection)!important}
   .state-comparison .spec-table th[scope=row]{position:sticky;left:0;z-index:1}
   .state-comparison{container-type:inline-size}
   /* Use the available document width, including when the contents panel is open. */
@@ -62,18 +62,20 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .state-flow-section .mermaid-render:has(.edgeLabel){padding-top:42px}
   .document .state-flow-section .mermaid-render svg:has(.edgeLabel:nth-child(n+6)){min-width:780px}
   .document .mermaid-render{overflow:auto}
-  body.hide-repeated-content .repeated-guide{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:var(--doc-band);border-left:3px solid #08647a;color:var(--doc-ink);font-size:13px}
+  body.hide-repeated-content .repeated-guide{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:var(--doc-band);border-left:3px solid var(--doc-link);color:var(--doc-ink);font-size:13px}
   .repeated-guide button{background:white;border:1px solid var(--doc-link);color:var(--doc-link);font:inherit;cursor:pointer;padding:4px 8px}
+  .toolbar input{accent-color:var(--doc-link)}
   .toolbar{background:var(--doc-page);border-color:var(--doc-line)}
   .toc{box-sizing:border-box;top:var(--markvspec-sticky-offset);max-height:calc(100vh - var(--markvspec-sticky-offset) - 12px);border:0;border-left:1px solid var(--doc-line)}
   .toc-list a{white-space:normal;overflow-wrap:anywhere}
-  .toc-list li.is-active>a{border-left:3px solid var(--doc-link);background:#e8f3ff;font-weight:700}
+  .toc-list li.is-active>a{border-left:3px solid var(--doc-link);background:var(--doc-selection);font-weight:700}
   .doc-position{font-size:12px;font-weight:650;line-height:1.4;color:var(--doc-link);margin-right:auto;overflow-wrap:anywhere}
   body.vscode-dark{background:var(--vscode-editor-background,#202733)}
   body.vscode-dark .toolbar,body.vscode-dark .toc{background:var(--vscode-sideBar-background,#202733);color:var(--vscode-foreground,#fff)}
   body.vscode-dark :is(.doc-position,.toolbar .control-label,.toolbar .switch-control span,.toc a:not(:hover)){color:var(--vscode-foreground,#fff)}
   body.vscode-dark .toc .toc-title{color:var(--vscode-foreground,#fff)}
   body.vscode-dark .toc .is-active>a{color:#182b40}
+  body.vscode-dark :is(.toolbar,.toc) :focus-visible{outline-color:#afc2ff}
   body.vscode-dark .document{background:white;color:#182b40;color-scheme:light}
 }
 @media screen and (max-width:759px){
@@ -101,7 +103,7 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .wireframe-print-section{margin-bottom:6pt}
   .document .spec-table{font-size:9.5pt}
   .document .spec-table thead{display:table-header-group}
-  .document .spec-table .print-context th{background:white;color:#08647a;border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}
+  .document .spec-table .print-context th{background:white;color:var(--doc-link);border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}
   .document .spec-table tr,.document .wireframe-print-section{break-inside:avoid}
   .document .spec-table :is(th,td){overflow-wrap:anywhere}
   .document .state-comparison th,.document .state-comparison td{font-size:9pt}

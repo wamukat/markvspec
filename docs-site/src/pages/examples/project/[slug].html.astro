@@ -1,4 +1,5 @@
 ---
+import '../../../styles/brand.css';
 import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { loadMarkVSpecProject, messagesForLocale } from '@markvspec/core';
@@ -59,7 +60,7 @@ const githubRepositoryUrl = 'https://github.com/wamukat/markvspec';
         --muted: #617083;
         --line: #d6dde8;
         --line-soft: #e9edf3;
-        --accent: #2563eb;
+        --accent: var(--brand-blue);
         --code-bg: #101827;
         --code-ink: #e8eef8;
         --code-muted: #95a3b8;
@@ -250,8 +251,8 @@ const githubRepositoryUrl = 'https://github.com/wamukat/markvspec';
       }
       .example-sidebar a:hover,
       .example-sidebar a[aria-current="page"] {
-        background: #eaf1ff;
-        color: #1d4ed8;
+        background: var(--brand-tint);
+        color: var(--accent);
       }
       .example-main { min-width: 0; }
       .example-header {

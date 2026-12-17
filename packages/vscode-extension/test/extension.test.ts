@@ -2125,10 +2125,10 @@ test("does not render viewport filter controls in the preview shell", () => {
   assert.match(html, /\.toc\{background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 8px 24px rgba\(15,23,42,\.12\);display:none;max-height:calc\(100vh - 92px\);overflow:auto;padding:10px;position:fixed;right:16px;top:76px;width:220px;z-index:1\}/);
   assert.match(html, /\.toc-inline\{background:#fff;border:1px solid #d1d5db;border-radius:8px;display:block;margin:0 0 28px;padding:12px\}/);
   assert.match(html, /\.toc-sublist\{display:grid;gap:2px;list-style:none;margin:2px 0 3px 12px;padding:0\}/);
-  assert.match(html, /\.toc-list li\.is-active > a\{background:#dbeafe;color:#1e3a8a;font-weight:650\}/);
+  assert.match(html, /\.toc-list li\.is-active > a\{background:var\(--doc-selection\);color:var\(--doc-link\);font-weight:650\}/);
   assert.match(html, /\.toc-toggle\{align-items:center;background:#fff;border:1px solid #d1d5db;border-radius:6px;box-shadow:0 4px 14px rgba\(15,23,42,\.12\);color:#111827;cursor:pointer;display:inline-flex;height:32px;justify-content:center;padding:0;position:fixed;right:14px;top:10px;width:34px;z-index:21\}/);
   assert.match(html, /body\.toc-collapsed \.toc,body\.toc-collapsed \.toc-inline\{display:none!important\}/);
-  assert.match(html, /\.segmented button\[aria-pressed="true"\]\{background:#e0f2fe;border-color:#38bdf8;color:#075985;font-weight:700\}/);
+  assert.match(html, /\.segmented button\[aria-pressed="true"\]\{background:var\(--doc-selection\);border-color:var\(--doc-link\);color:var\(--doc-link\);font-weight:700\}/);
   assert.doesNotMatch(html, /background:#1f2937|background:#111827|background:#000/);
   assert.match(html, /:root\{--markvspec-sticky-offset:72px;--markvspec-heading-state-views:18px;--markvspec-heading-viewport:15px;--markvspec-heading-state:14px;--markvspec-heading-detail:12px;--markvspec-heading-badge:11px;--markvspec-screen-overview-border:1px;--markvspec-screen-overview-padding:12px;--markvspec-screen-content-inset:calc\(var\(--markvspec-screen-overview-border\) \+ var\(--markvspec-screen-overview-padding\)\)\}/);
   assert.match(html, /\.doc-section h2\{align-items:center;border-bottom:1px solid #d1d5db;display:flex;flex-wrap:wrap;font-size:var\(--markvspec-heading-state-views\);gap:8px;margin:0 0 12px;padding-bottom:6px\}/);
@@ -5012,7 +5012,7 @@ test("renders standalone HTML without VS Code webview APIs", () => {
   const toolbar = html.match(/<header class="toolbar">[\s\S]*?<\/header>/)?.[0] ?? "";
 
   assert.match(html, /<!doctype html>/);
-  assert.match(html, /\.mm-inline-token\{color:#0f766e;font-family:inherit;font-weight:650;padding:0 1px\}/);
+  assert.match(html, /\.mm-inline-token\{color:var\(--doc-link\);font-family:inherit;font-weight:650;padding:0 1px\}/);
   assert.doesNotMatch(html, /\.mm-inline-token\{[^}]*border-bottom/);
   assert.doesNotMatch(toolbar, /examples\/screens\/login\.vspec\.md/);
   assert.match(html, /window\.mermaid = \{ initialize\(\) \{\}, render\(\) \{\} \};/);
@@ -6918,7 +6918,7 @@ route: /users/:id
   assert.match(previewHtml, /\.state-screen-section\[data-viewport\] \.wireframe-section \.mm-wireframe:not\(\.mm-wireframe-empty\)\{max-width:none;min-width:var\(--markvspec-viewport-width, 100%\);width:var\(--markvspec-viewport-width, 100%\)\}/);
   assert.match(previewHtml, /\.toc\{background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 8px 24px rgba\(15,23,42,\.12\);display:none;max-height:calc\(100vh - 92px\);overflow:auto;padding:10px;position:fixed;right:16px;top:76px;width:220px;z-index:1\}/);
   assert.match(previewHtml, /body\.toc-collapsed \.toc\{display:none!important\}/);
-  assert.match(previewHtml, /\.segmented button\[aria-pressed="true"\]\{background:#e0f2fe;border-color:#38bdf8;color:#075985;font-weight:700\}/);
+  assert.match(previewHtml, /\.segmented button\[aria-pressed="true"\]\{background:var\(--doc-selection\);border-color:var\(--doc-link\);color:var\(--doc-link\);font-weight:700\}/);
   assert.doesNotMatch(previewHtml, /background:#1f2937|background:#111827|background:#000/);
   assert.match(previewHtml, /\*\{scrollbar-color:#9ca3af #f3f4f6;scrollbar-width:thin\}/);
   assert.match(previewHtml, /\*::-webkit-scrollbar\{height:10px;width:10px\}/);

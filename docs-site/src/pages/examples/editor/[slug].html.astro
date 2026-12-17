@@ -1,4 +1,5 @@
 ---
+import '../../../styles/brand.css';
 import {
   getExamples,
   githubRawBaseUrl,
@@ -38,7 +39,7 @@ const config = {
         --editor-muted: #617083;
         --editor-border: rgba(93, 111, 136, .28);
         --editor-border-soft: rgba(93, 111, 136, .16);
-        --editor-accent: #2563eb;
+        --editor-accent: var(--brand-blue);
         --editor-code: #101827;
         --editor-code-ink: #e8eef8;
         --editor-success: #0f766e;
@@ -263,7 +264,7 @@ const config = {
         width: 100%;
       }
       textarea:focus {
-        box-shadow: inset 0 0 0 2px rgba(37, 99, 235, .75);
+        box-shadow: inset 0 0 0 2px var(--brand-on-dark);
       }
       .preview-output {
         background: #fff;
@@ -309,7 +310,7 @@ const config = {
         overflow-wrap: anywhere;
       }
       :global(:focus-visible) { outline: 3px solid var(--editor-accent); outline-offset: 2px; }
-      textarea:focus-visible { outline: 3px solid #93c5fd; outline-offset: -3px; }
+      textarea:focus-visible { outline: 3px solid var(--brand-on-dark); outline-offset: -3px; }
       button:disabled { opacity: .6; cursor: default; }
       [hidden] { display: none; }
       @media (max-width: 640px) {
