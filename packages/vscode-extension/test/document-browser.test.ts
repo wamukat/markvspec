@@ -91,6 +91,10 @@ test("display updates and ordinary fields link to the definition in their own vi
             if (!target.matches("tr") || !target.getClientRects().length || target.closest(".state-screen-section") !== view ||
               target.querySelector("td:first-child [data-mm-ref-id]")?.getAttribute("data-mm-ref-id") !== id)
               throw Error("Wrong definition for " + label);
+            window.dispatchEvent(new Event("scroll"));
+            const position = document.querySelector(".doc-position")?.textContent ?? "";
+            if (!position.includes(viewport) || !position.includes(view.getAttribute("data-section-number")! + ". "))
+              throw Error("Wrong position for " + label + ": " + position);
           }
         }
       }
