@@ -1,16 +1,16 @@
 # First Screen
 
-Start with `hello.vspec.md`.
+Rename a button to see how the specification separates its wording from its behavior.
 
-This file is the smallest useful Markdown screen specification. The repository `examples/` are for later learning; you do not need them for the first run.
+## Create It
 
-## What To Check
+1. With the MarkVSpec extension installed, open an empty folder in VS Code. Save the [complete Hello Screen example](./index.md#hello-source) as `hello.vspec.md`.
+2. Run `MarkVSpec: Open Preview` from the Command Palette.
+3. Under `## Elements`, find `E-ContinueButton`. Replace `- label: Continue` with `- label: Next` and save.
 
-- YAML Front Matter contains the screen ID and title.
-- `## States` lists screen states.
-- `## Layout: mobile` describes how the screen is arranged.
-- `## Elements` describes text, controls, and buttons.
-- `## Actions` describes what happens when the button is clicked.
+Only the button label changes. Its `action: A-Continue` still leaves the screen in `idle`.
+
+<div id="what-to-check"></div>
 
 ## What This File Represents
 
@@ -27,12 +27,6 @@ screen information in this order:
 
 You do not need a complete specification on the first pass. Aim for enough
 states, elements, layout, and actions to produce a meaningful wireframe preview.
-
-## Create It
-
-Open any folder in VS Code, create `hello.vspec.md`, paste the Hello Screen source from [Start](./index.md), and save it.
-
-A `.vspec.md` file should be readable as Markdown. Read the source first, then use preview to inspect the structure.
 
 ## What To Change Next
 

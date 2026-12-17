@@ -1,10 +1,13 @@
 # Start
 
-This is the shortest path for trying MarkVSpec for the first time.
+Start by getting a heading and button on screen. Both paths work without cloning the repository.
 
-You do not need to clone this repository. In about five minutes, you can install the VS Code extension, create a small screen file, open the live preview, and export HTML / PDF.
+- **Try it in your browser.** [Build an open house registration screen](../guide/index.md#workshop) and watch the wording and order change.
+- **Keep a local file.** Follow the steps below to install the VS Code extension and create `hello.vspec.md`. Export a copy when you’re ready to share it.
 
-## Try It In 5 Minutes
+<div id="try-it-in-5-minutes"></div>
+
+## Create a screen in VS Code
 
 ### Step 1: Install The Extension
 
@@ -15,6 +18,8 @@ Or install it from the command line:
 ```bash
 code --install-extension wamukat.markvspec
 ```
+
+<div id="hello-source"></div>
 
 ### Step 2: Create Hello Screen
 
@@ -87,7 +92,7 @@ Run this from the Command Palette.
 MarkVSpec: Open Preview
 ```
 
-The preview opens beside the source and shows the generated screen specification.
+In the preview beside the source, look for “Hello MarkVSpec”, a paragraph and a **Continue** button, in that order. The button is set to stay on this screen.
 
 ![VS Code showing hello.vspec.md beside the MarkVSpec preview](../../assets/start/vscode-preview-clean.png)
 

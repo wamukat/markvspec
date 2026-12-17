@@ -1,7 +1,11 @@
 # 出力
 
-MarkVSpec は `.vspec.md` から HTML / PDF を出力できます。複数画面を1つの成果物で
-共有したい場合は、`.vspec.project.md` のプロジェクトファイルも出力できます。
+[最初の画面](./index.md#hello-source)を保存したら、共有先に合わせて形式を選びます。複数の画面をまとめる場合は `.vspec.project.md` を開きます。
+
+- [HTML](#html) はブラウザで設計書を読み、状態や動作を確認するときに使います。
+- [PDF](#pdf) はページ単位で配布・印刷するときに使います。対応ブラウザが必要です。
+
+VS Code では保存先を選びます。CLI の例は `hello.vspec.md` のあるフォルダーで実行し、`markvspec-html/hello.html` と `markvspec-pdf/hello.pdf` を開きます。どちらも見出しとボタンが最新の原稿と一致するか確かめます。
 
 ## VS Code
 

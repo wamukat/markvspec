@@ -1,10 +1,13 @@
 # はじめる
 
-MarkVSpec を初めて使う人向けの最短ルートです。
+最初の目標は、見出しとボタンのある画面をプレビューで確認することです。どちらの方法でもリポジトリの取得は不要です。
 
-リポジトリを clone していなくても進められる手順です。5分で、VS Code 拡張のインストール、最小画面ファイルの作成、ライブプレビュー、HTML / PDF 出力まで確認します。
+- **ブラウザで試す**　[見学会の申し込み画面を作る](../guide/index.md#workshop)と、文言や並び順を変えた結果をすぐに確認できます。
+- **手元に原稿を残す**　次の手順で VS Code に拡張機能を入れ、`hello.vspec.md` を作ります。共有用の出力は必要なときに行います。
 
-## 5分で試す
+<div id="5分で試す"></div>
+
+## VS Code で画面を作る
 
 ### Step 1: 拡張を入れる
 
@@ -15,6 +18,8 @@ CLI で入れる場合:
 ```bash
 code --install-extension wamukat.markvspec
 ```
+
+<div id="hello-source"></div>
 
 ### Step 2: Hello Screen を作る
 
@@ -87,7 +92,7 @@ locale: ja
 MarkVSpec: Open Preview
 ```
 
-ソースの右側にプレビューが開き、Markdown から生成された画面仕様を確認できます。
+原稿の横にプレビューが開きます。「Hello MarkVSpec」、説明文、「Continue」の順に表示されれば成功です。ボタンの動作は同じ画面にとどまる設定です。
 
 ![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/start/vscode-preview-clean.png)
 

@@ -1,16 +1,16 @@
 # 最初の画面
 
-最初に作るファイルは `hello.vspec.md` です。
+ボタンの名前を変えて、画面に表示する言葉とボタンの動作を別々に指定できることを確かめます。
 
-このファイルは、1つの画面を Markdown で表す最小構成です。repository の `examples/` は追加学習用であり、最初に試すためには不要です。
+## 作る
 
-## 確認すること
+1. VS Code で空のフォルダーを開き、[Hello Screen の全文](./index.md#hello-source)を `hello.vspec.md` に保存します。MarkVSpec 拡張が必要です。
+2. コマンドパレットから `MarkVSpec: Open Preview` を実行します。
+3. `## Elements` にある `E-ContinueButton` の `- label: Continue` を `- label: Next` に変えて保存します。
 
-- YAML Front Matter に画面 ID と title がある。
-- `## States` に画面状態がある。
-- `## Layout: mobile` に画面内の並びがある。
-- `## Elements` に表示要素とボタンがある。
-- `## Actions` にクリック時の動きがある。
+ボタンだけが「Next」に変わります。`action: A-Continue` は同じなので、押した後の状態は `idle` のままです。
+
+<div id="確認すること"></div>
 
 ## このファイルが表しているもの
 
@@ -23,15 +23,6 @@
 - `Layout`: 画面のまとまりと、表示要素の並び。
 - `Elements`: 見出し、説明文、ボタンなどの意味。
 - `Actions`: ユーザー操作で起きる変化。
-
-最初は「完璧な仕様」を書く必要はありません。プレビューが意味のあるワイヤーフレームを出せる程度に、
-画面状態、主な要素、主な操作をそろえることを目標にします。
-
-## 作る
-
-VS Code で任意のフォルダを開き、`hello.vspec.md` を作ります。[はじめる](./index.md) の Hello Screen ソースを貼り付けて保存してください。
-
-`.vspec.md` は Markdown として読めます。まずソースを読み、次にプレビューで構造を確認します。
 
 ## 次に直すとしたら
 

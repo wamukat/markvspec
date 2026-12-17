@@ -1,7 +1,11 @@
 # Export
 
-MarkVSpec can export HTML / PDF from `.vspec.md`. It can also export a
-`.vspec.project.md` project file when you need one artifact for multiple screens.
+Save your [first screen](./index.md#hello-source) and choose a format for the people who will read it. For several screens, open a `.vspec.project.md` file.
+
+- Choose [HTML](#html) for browsing the specification and checking states and actions.
+- Choose [PDF](#pdf) for printing or distributing a paginated copy. You’ll need a supported browser.
+
+In VS Code, choose where to save the file. Run the CLI examples from the folder containing `hello.vspec.md`. Open `markvspec-html/hello.html` or `markvspec-pdf/hello.pdf` and compare the heading and button with the latest source.
 
 ## VS Code
 
