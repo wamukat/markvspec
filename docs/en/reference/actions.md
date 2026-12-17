@@ -88,7 +88,7 @@ Use a step’s `case` for a named outcome and `#### Otherwise` for the action’
 
 #### Process conditions
 
-A false `when: E-RememberMe.checked` directly under a step makes `evaluate` skip the entire request. With `skip when: E-RememberMe.checked`, true skips it. An unknown guard blocks the request. A false [`send when`](#conditional-sending) omits only its key.
+A false `when: idle` directly under a step makes `evaluate` skip the entire request. With `skip when: idle`, true skips it. An unknown guard blocks the request. A false [`send when`](#conditional-sending) omits only its key.
 
 #### Parallel and Resolve
 

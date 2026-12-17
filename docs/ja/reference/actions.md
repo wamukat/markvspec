@@ -86,7 +86,7 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 
 #### Process conditions
 
-工程直下の `when: E-RememberMe.checked` が偽なら、`evaluate` は要求全体をスキップします。`skip when: E-RememberMe.checked` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#条件付き送信) は偽でもそのキーだけを省きます。
+工程直下の `when: idle` が偽なら、`evaluate` は要求全体をスキップします。`skip when: idle` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#条件付き送信) は偽でもそのキーだけを省きます。
 
 #### Parallel and Resolve
 
