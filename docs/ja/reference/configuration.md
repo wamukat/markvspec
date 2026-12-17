@@ -56,7 +56,7 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
    `markvspec.messages.<locale>.yaml`、`markvspec.messages.<locale>.json`、
    `markvspec.messages.yml`、`markvspec.messages.yaml`、`markvspec.messages.json`。
 
-指定した辞書が見つからない、形式が不正、または許可された範囲外にある場合は、警告が出て組み込みのラベルが使われます。未対応のキーや文字列以外の値が含まれる場合は、該当する項目だけが無視され、有効な指定は反映されます。詳しくは [CLI](cli.md#表示メッセージ) を参照してください。
+指定した辞書が見つからない、形式が不正、または許可された範囲外にある場合は、警告が出て組み込みのラベルが使われます。未対応のキーや文字列以外の値が含まれる場合は、警告が出て該当する項目だけが無視され、有効な指定は反映されます。詳しくは [CLI](cli.md#表示メッセージ) を参照してください。
 
 ## CLI Options
 
