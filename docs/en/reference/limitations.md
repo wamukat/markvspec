@@ -28,18 +28,14 @@ Write semantic DSL instead of implementation details.
 
 ### What Not To Write
 
-| Target | Reason | Write Instead |
-| --- | --- | --- |
-| Raw color | Depends on design tokens or implementation themes | Semantic intent such as `tone: danger` |
-| CSS class | Implementation detail, not a stable specification contract | Element type, variant, and tone |
-| Raw width/height/pixel values | Depends on layout implementation | Meaning such as `stack`, `row`, `gap`, and `align` |
-| JSON source | Not the authoring format | Markdown headings and bullets |
-| Markdown table as source | Not the canonical parsed structure | Headings, bullets, and subsections |
-| Component implementation | The primary model is screen-first | Screens, layout groups, elements, and actions |
+- **Colors and CSS classes** depend on the theme and implementation. Specify type, priority and intent such as `tone: danger`.
+- **Exact dimensions** depend on the implementation. Express layout with `stack`, `row`, `gap` and `align`.
+- **JSON and Markdown tables** serve export and explanation respectively. Author with headings, bullets and subsections.
+- **Component implementation** belongs in application code. Define screens, layout groups, elements and actions.
 
 ### Read input widths in existing files
 
-The search field in [Event Triggers](../../../examples/showcase/event-triggers.html) uses `width: medium` as a relative size. Only elements that support width, such as `Input`, accept the four presets `short`, `medium`, `long` and `full`. A pixel value such as `width: 240px` is invalid.
+The search field in [Event Triggers](../../../examples/showcase/event-triggers.html) uses `width: medium` as a relative size. Only [types supporting width](elements.md#width), such as `Input`, accept the four presets `short`, `medium`, `long` and `full`. A pixel value such as `width: 240px` is invalid.
 
 Describe vertical groups with `stack` and horizontal groups with `row`. Leave the actual dimensions to the implementation.
 

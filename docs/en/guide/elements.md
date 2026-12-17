@@ -1,5 +1,7 @@
 # Elements
 
+When adapting a welcome screen for registration, you might want to rename the button or move it above the instructions. Edit the element for the wording and the layout for its position.
+
 ## Rename a heading and a button
 
 Open [Hello Screen](../../../examples/editor/hello-screen.html) and edit two lines under `## Elements`.
@@ -101,6 +103,8 @@ Input metadata stays on `E-EmailInput`, while validation rules belong in `## Fie
 ![Source Kind Metadata elements preview](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
 
 ## Next Reading
+
+- [Properties by type](../reference/elements.md#common-types) and [Display Content Spec columns](../reference/elements.md#display-content-spec)
 
 - [Actions](./actions.md)
 - [Validation](./validation.md)

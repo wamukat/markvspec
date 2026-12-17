@@ -56,39 +56,63 @@ a marker, write `### marker:E-* Name Type`.
 
 ### Common Types
 
-| Type | Use |
-| --- | --- |
-| `Heading` | Screen or section headings. Always pair it with `level: 1..6`. |
-| `Paragraph` | Descriptive prose and longer text. |
-| `Text` | Short labels, values, and compact text. |
-| `Input` | Text, email, password, search, and similar inputs. |
-| `Button` | Controls that trigger actions. |
-| `Link` | Navigation to another screen or external URL. |
-| `Image` | Meaningful images or avatars. |
-| `List` | Repeated items or menus. |
-| `Spinner` | Loading indicator for an in-flight state. |
-| `Banner` | Page or section message such as error, warning, success, or info. |
-| `Badge` | Compact status, role, or category label. |
-| `Table` | Structured rows and columns. |
-| `Select` | Single-choice input from options. |
-| `Dialog` | Modal confirmation or blocking prompt. |
-| `Toast` | Temporary feedback after an action. |
-| `Tabs` | Mutually exclusive panels inside one screen. |
-| `ActionMenu` | Contextual actions for a row or item. |
+These keys supplement the [common properties](#common-properties). A dash means no additional keys. See [input width](#width) and [specialized controls](#other-showcase-types).
+
+| Type | Use | Type-specific keys |
+| --- | --- | --- |
+| `Heading` | Screen or section headings. Always pair it with `level: 1..6`. | `level` |
+| `Paragraph` | Descriptive prose and longer text. | — |
+| `Text` | Short labels, values, and compact text. | — |
+| `Input` | Text, email, password, search, and similar inputs. | `type`, `placeholder`, `width` |
+| `Button` | Controls that trigger actions. | `size` |
+| `Link` | Navigation to another screen or external URL. | `href` |
+| `Image` | Meaningful images or avatars. | `src`, `alt` |
+| `List` | Repeated items or menus. | `items`, `sample rows` |
+| `Spinner` | Loading indicator for an in-flight state. | — |
+| `Banner` | Page or section message such as error, warning, success, or info. | — |
+| `Badge` | Compact status, role, or category label. | — |
+| `Table` | Structured rows and columns. | `sample rows` |
+| `Select` | Single-choice input from options. | `width` |
+| `Dialog` | Modal confirmation or blocking prompt. | `title`, `content`, `actions` |
+| `Toast` | Temporary feedback after an action. | `placement`, `duration` |
+| `Tabs` | Mutually exclusive panels inside one screen. | `active`, `items` |
+| `ActionMenu` | Contextual actions for a row or item. | `open`, `open when`, `placement`, `items` |
 
 ### Other Showcase Types
 
-The examples also show specialized controls. Use them when the screen meaning
-needs the distinction; otherwise prefer `Input`, `Select`, `Button`, `Text`, or
-`Paragraph`.
+Use a specialized type to express a distinction. For example, date entry and date selection share the same keys. The preview does not provide an interactive calendar.
 
-- `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`
-- `Textarea`, `NumberInput`, `DateInput`, `DatePicker`, `TimeInput`
-- `MultiSelect`, `FileInput`, `FileUpload`
-- `Accordion`, `Disclosure`, `Popover`, `Tooltip`
-- `Icon`, `Divider`
+| Type | Use | Type-specific keys |
+| --- | --- | --- |
+| `Checkbox` | Single consent box | `checked` |
+| `CheckboxGroup` | Several visible choices | `name` |
+| `RadioGroup` | One of several visible choices | `name` |
+| `Switch` | On/off setting | `checked` |
+| `Textarea` | Multiline text | `placeholder`, `rows`, `width` |
+| `NumberInput` | Number with bounds or increments | `min`, `max`, `step`, `placeholder`, `width` |
+| `DateInput` | Date entered by hand | `min`, `max`, `placeholder`, `width` |
+| `DatePicker` | Date chosen from a picker | `min`, `max`, `placeholder`, `width` |
+| `TimeInput` | Time of day | `min`, `max`, `placeholder`, `width` |
+| `MultiSelect` | Multiple selections in a selector | `width` |
+| `FileInput` | Choose a file | `accept`, `multiple`, `width` |
+| `FileUpload` | File upload control | `accept`, `multiple`, `width` |
+| `Accordion` | Several collapsible sections | `open`, `items` |
+| `Disclosure` | Toggle one detail panel | `open`, `open when`, `panel` |
+| `Popover` | Context panel beside an anchor | `anchor`, `placement` |
+| `Tooltip` | Short hint for an anchor | `anchor`, `placement` |
+| `Icon` | Symbol with a specific meaning | `name` |
+| `Divider` | Separator between groups | — |
+
+### Width
+
+The ten types listing `width` accept `short`, `medium`, `long` and `full` as relative sizes. The [search field](../../../examples/showcase/event-triggers.html) uses `width: medium`.
+
+- On `Input`, `width: 240px` raises a warning. On `Button`, `width: medium` raises an informational diagnostic for an extension property. Both values are preserved but neither changes the width. See [dimension limits](limitations.md#read-input-widths-in-existing-files).
+- An unknown type such as `Widget` raises a warning. [Grammar diagnostics and output](grammar.md#structured-item-classification) distinguish preserved extension properties from text retained only in the source.
 
 ### Common Properties
+
+For type-specific `width`, see [input width](#width).
 
 <!-- markvspec-generated:reference-elements:start -->
 This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
@@ -119,8 +143,8 @@ This block is generated from `packages/core/src/grammar-definition.ts`. Do not h
 | `visible when` | `canonical` | represented | - | Common element property. |
 | `hidden when` | `canonical` | represented | - | Common element property. |
 | `disabled when` | `canonical` | represented | - | Common element property. |
-| `variant` | `canonical` | represented | - | Common element property. |
-| `tone` | `canonical` | represented | - | Common element property. |
+| `variant` | `canonical` | represented | - | Priority — `primary`, `secondary`, `tertiary` |
+| `tone` | `canonical` | represented | - | Intent — `neutral`, `info`, `success`, `warning`, `danger` |
 | `validation` | `canonical` | represented | - | Common element property. |
 | `input rule` | `canonical` | represented | - | Common element property. |
 | `error text` | `canonical` | represented | - | Common element property. |
@@ -139,6 +163,16 @@ Element type-specific item properties are defined by these contexts.
 <!-- markvspec-generated:reference-elements:end -->
 
 Write validation rules and error messages in `## Field Validations`. Element-level `constraints` and `error:` are not current MarkVSpec syntax.
+
+### Display Content Spec
+
+Use the marker and ID to find the element heading in the source.
+
+- **Location and Content** — Match a property such as `label`, `text` or `value` with its value. One element can have separate rows for different locations.
+- **Format and Source** — Check `format` and the property’s `kind` and `source`. See [display references](#display-references) for fallback order.
+- **Condition** — Check the element’s `visible when` and other conditions along with placement conditions on parent layouts.
+
+Element `description` appears in the screen element summary’s Description column. Check the [PDF Properties table](../start/export.md) for properties without dedicated columns. Return to [editing elements](../guide/elements.md).
 
 ### Element Source Metadata
 
@@ -270,7 +304,7 @@ The wireframe and state specifications evaluate `${rule.*}` visibility on both p
 - Use `Heading` with `level: 1..6`, not `H1` or `H2` element types.
 - `variant` means priority. It is not a color name.
 - `tone` means semantic intent. It is not a raw color.
-- Do not write CSS classes, width, height, pixel values, or raw colors in the primary DSL.
+- Do not write CSS classes, explicit dimensions, pixel values, or raw colors in the primary DSL.
 - Connect button behavior to `## Actions` with `action: A-*` instead of embedding behavior directly in the element.
 - Use `Text` for compact display text and `Paragraph` for prose.
 

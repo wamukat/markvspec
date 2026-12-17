@@ -28,18 +28,14 @@ MarkVSpec では、実装詳細ではなく意味を持つ DSL を書きます�
 
 ### 書かないもの
 
-| 対象 | 理由 | 代わりに書くもの |
-| --- | --- | --- |
-| 生の色指定 | デザイントークンや実装テーマに依存するため | `tone: danger` などの意味上の意図 |
-| CSS class | 実装詳細であり仕様の安定した約束ではないため | 要素の種類、variant、tone |
-| 生の width / height / pixel 値 | レイアウト実装に依存するため | `stack`、`row`、`gap`、`align` などの意味 |
-| JSON ソース | 作成用フォーマットではないため | Markdown の見出しと箇条書き |
-| Markdown table をソースにすること | 解析対象の正本構造にしないため | 見出し、箇条書き、サブセクション |
-| component implementation | 主要なモデルは画面単位のため | 画面、レイアウトグループ、要素、アクション |
+- **色と CSS クラス**　テーマや実装に依存します。要素の型と優先度、`tone: danger` などの意味を指定します。
+- **幅・高さの実寸**　実装に任せ、`stack`、`row`、`gap`、`align` で配置を示します。
+- **JSON と Markdown 表**　原稿には見出し、箇条書き、小節を使います。JSON は出力、表は説明に使えます。
+- **コンポーネントの実装**　画面ごとにレイアウト、要素、操作を定義します。
 
 ### 既存原稿の入力幅を読み解く
 
-[イベントの作例](../../../examples/showcase/event-triggers.html)の検索欄にある `width: medium` は、入力幅の目安です。`Input` など対応する要素に限り、`short`、`medium`、`long`、`full` の4種類を解釈します。`width: 240px` のような寸法は指定できません。
+[イベントの作例](../../../examples/showcase/event-triggers.html)の検索欄にある `width: medium` は、入力幅の目安です。[対応する要素](elements.md#width)に限り、`short`、`medium`、`long`、`full` の4種類を解釈します。`width: 240px` のような寸法は指定できません。
 
 画面の配置を伝えるときは、縦並びを `stack`、横並びを `row` で表し、実際の幅は実装側で決めます。
 

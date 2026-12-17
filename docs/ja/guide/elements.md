@@ -1,5 +1,7 @@
 # 要素
 
+案内画面を申込画面に変えるとき、ボタンの文言だけ変えたい場合と、説明の上に移したい場合があります。文言は要素、位置はレイアウトで変えます。
+
 ## 見出しとボタンの文言を変える
 
 [Hello Screen](../../../examples/editor/hello-screen.html) を開き、`## Elements` で次の2行を書き換えます。
@@ -100,6 +102,8 @@
 ![Source Kind Metadata の要素プレビュー](../../assets/vscode-previews/source-kind-metadata-vscode-preview.png)
 
 ## 次に読むもの
+
+- [型別の属性](../reference/elements.md#common-types)と[表示内容仕様の読み方](../reference/elements.md#display-content-spec)
 
 - [アクション](./actions.md)
 - [バリデーション](./validation.md)

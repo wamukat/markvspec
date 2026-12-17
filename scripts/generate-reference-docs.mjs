@@ -79,7 +79,10 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], 
 function renderElements(ja) {
   return `${generatedNotice(ja)}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["element.common-property"], ja)}
+${itemTable(grammarStructuredItemDefinitionsByContext["element.common-property"], ja, {
+    variant: (ja ? "優先度" : "Priority") + " — `primary`, `secondary`, `tertiary`",
+    tone: (ja ? "意味" : "Intent") + " — `neutral`, `info`, `success`, `warning`, `danger`"
+  })}
 
 ${ja ? "Element type 固有の item property は以下の context で定義します。" : "Element type-specific item properties are defined by these contexts."}
 

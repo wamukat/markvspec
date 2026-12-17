@@ -56,38 +56,65 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 
 ### Common Types
 
-| Type | 用途 |
-| --- | --- |
-| `Heading` | 画面や section の見出し。`level: 1..6` を必ず併用します。 |
-| `Paragraph` | 説明文、長めの prose。 |
-| `Text` | 短い label、値、補足表示。 |
-| `Input` | text/email/password/search などの入力。 |
-| `Button` | action を発火する操作。 |
-| `Link` | 別画面や外部 URL への移動。 |
-| `Image` | 意味のある画像や avatar。 |
-| `List` | 繰り返し項目や menu。 |
-| `Spinner` | 処理中 state の loading indicator。 |
-| `Banner` | error、warning、success、info などの page / section message。 |
-| `Badge` | status、role、category の短い label。 |
-| `Table` | row / column を持つ構造化された一覧。 |
-| `Select` | option から1つ選ぶ入力。 |
-| `Dialog` | 確認や中断を伴う modal prompt。 |
-| `Toast` | action 後に一時的に出す feedback。 |
-| `Tabs` | 1画面内で排他的に切り替える panel。 |
-| `ActionMenu` | row や item に紐づく context action。 |
+表には[共通属性](#common-properties)に加えて使えるキーを示します。— は型固有の追加がないことを示します。[入力幅](#width)と[選択・開閉などの専用型](#other-showcase-types)も参照してください。
 
-### その他の showcase type
+| 型 | 用途 | 型別の属性 |
+| --- | --- | --- |
+| `Heading` | 画面や section の見出し。`level: 1..6` を必ず併用します。 | `level` |
+| `Paragraph` | 説明文、長めの prose。 | — |
+| `Text` | 短い label、値、補足表示。 | — |
+| `Input` | text/email/password/search などの入力。 | `type`, `placeholder`, `width` |
+| `Button` | action を発火する操作。 | `size` |
+| `Link` | 別画面や外部 URL への移動。 | `href` |
+| `Image` | 意味のある画像や avatar。 | `src`, `alt` |
+| `List` | 繰り返し項目や menu。 | `items`, `sample rows` |
+| `Spinner` | 処理中 state の loading indicator。 | — |
+| `Banner` | error、warning、success、info などの page / section message。 | — |
+| `Badge` | status、role、category の短い label。 | — |
+| `Table` | row / column を持つ構造化された一覧。 | `sample rows` |
+| `Select` | option から1つ選ぶ入力。 | `width` |
+| `Dialog` | 確認や中断を伴う modal prompt。 | `title`, `content`, `actions` |
+| `Toast` | action 後に一時的に出す feedback。 | `placement`, `duration` |
+| `Tabs` | 1画面内で排他的に切り替える panel。 | `active`, `items` |
+| `ActionMenu` | row や item に紐づく context action。 | `open`, `open when`, `placement`, `items` |
 
-examples には次の specialized control も出ます。画面の意味を区別したい場合に使い、
-不要なら `Input`、`Select`、`Button`、`Text`、`Paragraph` を優先します。
+<div id="その他の-showcase-type"></div>
 
-- `Checkbox`、`CheckboxGroup`、`RadioGroup`、`Switch`
-- `Textarea`、`NumberInput`、`DateInput`、`DatePicker`、`TimeInput`
-- `MultiSelect`、`FileInput`、`FileUpload`
-- `Accordion`、`Disclosure`、`Popover`、`Tooltip`
-- `Icon`、`Divider`
+### Other Showcase Types
+
+用途を区別したい場合に使います。例えば日付の手入力と選択は型で区別しますが、両者の属性は同じです。プレビューでカレンダー操作を試せるわけではありません。
+
+| 型 | 用途 | 型別の属性 |
+| --- | --- | --- |
+| `Checkbox` | 単独の同意欄 | `checked` |
+| `CheckboxGroup` | 複数の候補を一覧で選択 | `name` |
+| `RadioGroup` | 一覧から一つだけ選択 | `name` |
+| `Switch` | 設定のオン・オフ | `checked` |
+| `Textarea` | 複数行の入力 | `placeholder`, `rows`, `width` |
+| `NumberInput` | 範囲や刻みのある数値 | `min`, `max`, `step`, `placeholder`, `width` |
+| `DateInput` | 日付を直接入力 | `min`, `max`, `placeholder`, `width` |
+| `DatePicker` | 日付を選択 | `min`, `max`, `placeholder`, `width` |
+| `TimeInput` | 時刻を入力 | `min`, `max`, `placeholder`, `width` |
+| `MultiSelect` | 選択欄で複数選択 | `width` |
+| `FileInput` | ファイルを選択 | `accept`, `multiple`, `width` |
+| `FileUpload` | アップロード用の入力欄 | `accept`, `multiple`, `width` |
+| `Accordion` | 複数の折りたたみ項目 | `open`, `items` |
+| `Disclosure` | 一つの詳細領域を開閉 | `open`, `open when`, `panel` |
+| `Popover` | 起点の近くに補足領域を表示 | `anchor`, `placement` |
+| `Tooltip` | 起点の短い補足 | `anchor`, `placement` |
+| `Icon` | 記号で意味を伝える | `name` |
+| `Divider` | 内容の区切り | — |
+
+### Width
+
+表に `width` がある10型で使える目安は `short`、`medium`、`long`、`full` です。[検索欄の例](../../../examples/showcase/event-triggers.html)は `width: medium` です。
+
+- `Input` に `width: 240px` を指定すると警告、`Button` に `width: medium` を指定すると拡張属性として情報診断が出ます。値はいずれも保持されますが、幅には反映されません。[寸法の制限](limitations.md#既存原稿の入力幅を読み解く)も参照してください。
+- 未知の型（例 `Widget`）には警告が出ます。[Grammar の診断と出力](grammar.md#structured-item-classification)で、出力に残る拡張属性と原文だけに残る記述を区別できます。
 
 ### Common Properties
+
+型別の `width` は[入力幅](#width)を参照してください。
 
 <!-- markvspec-generated:reference-elements:start -->
 この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
@@ -118,8 +145,8 @@ examples には次の specialized control も出ます。画面の意味を区�
 | `visible when` | `canonical` | 出力対象 | - | Element 共通 property。 |
 | `hidden when` | `canonical` | 出力対象 | - | Element 共通 property。 |
 | `disabled when` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `variant` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `tone` | `canonical` | 出力対象 | - | Element 共通 property。 |
+| `variant` | `canonical` | 出力対象 | - | 優先度 — `primary`, `secondary`, `tertiary` |
+| `tone` | `canonical` | 出力対象 | - | 意味 — `neutral`, `info`, `success`, `warning`, `danger` |
 | `validation` | `canonical` | 出力対象 | - | Element 共通 property。 |
 | `input rule` | `canonical` | 出力対象 | - | Element 共通 property。 |
 | `error text` | `canonical` | 出力対象 | - | Element 共通 property。 |
@@ -138,6 +165,16 @@ Element type 固有の item property は以下の context で定義します。
 <!-- markvspec-generated:reference-elements:end -->
 
 入力値の検証ルールと error message は `## Field Validations` に書きます。`Input` element 直下の `constraints` や `error:` は現在の構文ではありません。
+
+### Display Content Spec
+
+「表示内容仕様」から原稿に戻るときは、マーカーと ID で要素見出しを探します。
+
+- **表示箇所・表示内容**　`label`、`text`、`value` などの属性名とその値を照合します。一つの要素でも表示箇所ごとに行が分かれます。
+- **書式・取得元**　`format` と、各値の `kind`・`source` を確認します。省略時の判定順は[表示参照](#表示参照)を参照してください。
+- **条件**　要素の `visible when` などと、親レイアウトの配置条件を確認します。
+
+要素の `description` は画面要素サマリーの説明欄に出ます。専用列に収まらない属性は [PDF の属性表](../start/export.md)で確認します。[要素の編集例](../guide/elements.md)に戻る。
 
 ### Element Source Metadata
 
@@ -268,7 +305,7 @@ preview が判断しづらくなります。
 - 見出しは `H1` や `H2` ではなく、`Heading` と `level: 1..6` で書きます。
 - `variant` は priority です。色名ではありません。
 - `tone` は意味です。raw color ではありません。
-- CSS class、width、height、pixel value、raw color は primary DSL に書きません。
+- CSS クラス、幅や高さの実寸、色の値は書きません。
 - button の click 処理は element に直接書き込まず、`action: A-*` で `## Actions` に接続します。
 - `Text` は短い表示、`Paragraph` は文として読む説明に使います。
 
