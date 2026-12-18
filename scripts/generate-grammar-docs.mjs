@@ -165,6 +165,10 @@ ${itemTable(actionTopLevelItemDefinitions, ja)}
 
 ${heading(ja, "###", "Action Process Items", "工程に書く項目")}
 
+${ja
+    ? "表の `validation` は入力検証の結果を受け取る項目です。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。"
+    : "In this table, `validation` supplies the result of an input check. In the [Login example](./actions.md#receive-and-result), indent `validation: V-LoginForm.result` one level under the step’s `receive:`."}
+
 ${itemTable(actionProcessDetailItemDefinitions, ja)}
 
 ${heading(ja, "###", "Element Structured Properties", "要素に共通する属性")}
@@ -200,6 +204,10 @@ ${heading(ja, "###", "Section Structured Items", "節別の項目")}
 ${contextTables(ja)}
 
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
+
+${ja
+    ? "検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。"
+    : "To read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result)."}
 
 ${ja
     ? "[工程の分岐](./actions.md#case-and-otherwise)では `stop` と `continue` の一方だけを `case` の末尾に置けます。`Otherwise` では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には `Resolve` で始まる工程名を使います。"
