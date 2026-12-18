@@ -52,7 +52,7 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 
 ## 状態別ビューとシナリオ
 
-プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../guide/scenarios.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
+受け取った設計書で **mobile → idle → idle-validation-error** を開きます。入力漏れの表示先は `L-MessageArea`、表示する要素は `E-ValidationMessage` です。
 
 **プレビューと PDF**　どちらもメールアドレス欄の上に「Enter both email and password.」と表示されます。
 
@@ -61,6 +61,8 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 **CLI の静的 HTML**　この例ではワイヤーフレームに「Message area」の枠だけが残ります。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の `display` と `element` で、文言は **Display Content Spec** の `E-ValidationMessage` で確認します。
 
 ![HTML の L3 にある Message area の枠](../../assets/walkthrough/login-html-placeholder.png) ![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
+
+**作成者がプレビューと比べる場合**　プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../guide/scenarios.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
 
 予想と違う場合は、[要素の条件](elements.md#表示参照)と親レイアウトの表示・無効条件、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
 

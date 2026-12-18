@@ -52,7 +52,7 @@ The [action example](../guide/actions.md) separates dispatch from response handl
 
 ## State views and scenarios
 
-Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
+In the file you received, find **mobile → idle → idle-validation-error**. For missing input, the message area is `L-MessageArea` and the element it displays is `E-ValidationMessage`.
 
 **Preview and PDF** — Both show “Enter both email and password.” above the email field.
 
@@ -61,6 +61,8 @@ Match the viewport, state, scenario and sample values across preview and export.
 **CLI static HTML** — In this example, the wireframe shows the “Message area” placeholder. Find the target and element under **Action Details → A-SubmitLogin → P1 → invalid**, then read the text for `E-ValidationMessage` in **Display Content Spec**.
 
 ![Message area placeholder at L3 in HTML](../../assets/walkthrough/login-html-placeholder.png) ![The invalid case targets L-MessageArea with E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
+
+**For authors comparing the preview with the export** — Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
 
 For unexpected results, check the visibility and disabled conditions on the [element](elements.md#display-references) and its parent layouts, then the values in [View Context Samples](sections.md#view-context-samples) and [Preview Scenarios](sections.md#preview-scenarios). When conditions remain unevaluated, the wireframe alone cannot establish runtime visibility or availability.
 
