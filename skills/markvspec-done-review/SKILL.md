@@ -36,6 +36,8 @@ Before handoff to `acceptance` and again during acceptance review, verify the ba
 
 For v3, verify that four independent readers locked their answers before seeing each anonymous revision’s navigation and related pages. Check placement again when the surrounding material changes. Keep v2 evidence separate. Inspect the three structural scores and the beginner’s question, answer and evidence before syntax appears. Check reasons for exemptions. Review any mean below 3, decline from either baseline or previous revision, range of 2 or more, disagreement or change in applicability, or failed motivation check regardless of the total. Block handoff and acceptance until missing evidence and unresolved findings are addressed.
 
+At both gates, check the frozen user A–E, environment, exclusions, goal and success criteria per page against both languages. Exclude product developers and maintainers as readers. Apply the editorial policy’s sufficiency and relevance checks separately for each independent reader and editorial reviewer. Hold missing evidence, require correction and reassessment for candidate zeros or declines from the first or previous version, and independently resolve ones and disagreements with evidence. Never override unresolved issues with a total score.
+
 ## Lane Transitions
 
 Use the `kanbalone-api` skill and HTTP API only. Before a move, read

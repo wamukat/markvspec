@@ -325,6 +325,8 @@ It was already installed in this environment.
 `acceptance` へ渡す前と受入時には、比較結果、失われた正答と代替の有無、生成物、独立レビューの記録を確認する。
 必須問の未達、技術的な誤り、代替のない重要情報の消失、未解決の指摘、比較記録の不足がある場合は受け入れない。
 
+編集前に日英共通の利用者 A〜E、目的、前提と成功条件をページごとに固定する。本体開発者・保守者は対象外。編集方針の「利用者にとっての情報の過不足を確認する」に従い、独立2役の必要情報と余分な情報の判定を別々に確認する。欠測・未解決は総合点にかかわらず引き渡しも受入も保留する。
+
 ## Completion Review Policy
 
 Use the project-local skill before handing off implementation work to

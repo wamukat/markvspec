@@ -58,6 +58,29 @@ Name ordinary headings after the task or subject. Updating the number alone leav
 
 For a new page, compare the previous path to the same goal. If none existed, record an initial score and mark the change as unavailable. For deletions, moves, splits and merges, map old destinations to new ones and verify that readers can still complete the same tasks. Check the counterpart even for a single-language edit.
 
+### Check what each user needs and can skip
+
+Before editing, fix one primary user, goal, available tools, excluded assumptions and success criteria per page across both languages.
+
+- A evaluates adoption using only a browser.
+- B creates a first screen with VS Code and the extension.
+- C edits existing specifications and can preview them in the extension.
+- D validates and distributes their own project's documents with Node.js and the CLI available.
+- E reviews delivered HTML or PDF files.
+
+Exclude MarkVSpec developers and maintainers from every audience. Require no product source or build. Exclude maintenance documents from scoring. Reviewers must set aside their own technical knowledge.
+
+Check choices on an index, the path through a guide, or the target entry and nearby text in a reference. Length alone cannot decide the score. For each version, language and page, a reader and an editorial reviewer independent of the author separately record both scores, the passages and their impact.
+
+| Axis | 2 | 1 | 0 |
+|---|---|---|---|
+| Sufficiency | Can finish independently | Must infer or search | Cannot proceed |
+| Relevance | Can easily skip unrelated details | Must sort through repetition or directions for others | Likely to take the wrong action or make the wrong decision |
+
+Even if B answers all questions correctly, a warning about avoiding a development CLI in the procedure scores 1 for relevance. A complete extension workflow with optional CLI steps under a separate heading earns 2 on both axes.
+
+Hold incomplete assessments. Fix and reassess any candidate zero or decline from the first or previous version for either reviewer. Independently review any 1 or disagreement. Fix and reassess remaining obstacles. Record decisions and evidence even for dismissed findings. Never offset a finding with another axis, language or the total. Unresolved findings block handoff and acceptance.
+
 ### Check structure and motivation separately
 
 In v3, freeze all four reviewers’ answers based on the text alone. Then supply the navigation and related page information from the same revision without identifying the revision. Score topic coherence, continuity between sections and placement separately from 0 to 4. Keep these scores outside the existing eight dimensions worth 100 points. Recheck placement when navigation or related pages change, even if the text stays the same. Compare only results obtained under the same criteria.
