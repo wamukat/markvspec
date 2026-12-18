@@ -29,7 +29,7 @@ def material(ref, drop, merge):
         raise ValueError('Empty trial')
     # Keep visible link labels and examples, hide paths and coverage comments.
     for body in pages.values():
-        body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
+        body = re.sub(r'^<!-- (?:markvspec-(?:coverage|generated):|Generated from ).*?-->[ \t]*$', '', body, flags=re.M)
         body = re.sub(r'^<div id=.*$', '', body, flags=re.M)
         yield re.sub(r'!?\[([^\]\n]*)\]\([^)\n]*\)', r'\1', body)
 
