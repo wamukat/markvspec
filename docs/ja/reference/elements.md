@@ -44,19 +44,19 @@
 
 ### 要素の宣言
 
-要素は `### E-* Name Type` で宣言します。プレビューにマーカーを表示する場合は
-`### marker:E-* Name Type` と書きます。
+`###` の後に要素の ID と型を空白で区切って書きます。`E-HelpText` 全体が ID です。`HelpText` は ID の一部なので、型の前に名前をもう一度書く必要はありません。
 
 ```markdown markvspec-skip reason=requires-elements-context
 ### E-HelpText Paragraph
+```
 
+プレビューにマーカーを表示するには、ID の前に番号とコロンを付けます。
+
+```markdown markvspec-skip reason=requires-elements-context
 ### 3:E-HelpText Paragraph
 ```
 
-- `E-*` は参照に使う固定の ID です。
-- `3` はプレビューに表示するマーカーです。省略できます。
-- `HelpText` は仕様書で使う要素の名前です。
-- `Paragraph` は要素の型です。
+どちらも型は `Paragraph` です。レイアウトから参照するときは、番号を付けずに `E-HelpText` と書きます。
 
 <div id="common-types"></div>
 

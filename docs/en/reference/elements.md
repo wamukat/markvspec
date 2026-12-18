@@ -42,19 +42,19 @@ In [Decisions](../../../examples/showcase/decisions.html), the name input uses `
 
 ### Element Heading
 
-Declare an element with `### E-* Name Type`. When you want the preview to show
-a marker, write `### marker:E-* Name Type`.
+After `###`, write the element ID and its type separated by a space. The full ID is `E-HelpText`. The name `HelpText` is already part of the ID, so omit any separate name before the type.
 
 ```markdown markvspec-skip reason=requires-elements-context
 ### E-HelpText Paragraph
+```
 
+To show a marker in the preview, prefix the ID with a number and a colon.
+
+```markdown markvspec-skip reason=requires-elements-context
 ### 3:E-HelpText Paragraph
 ```
 
-- `E-*` is the stable ID.
-- `3` is an optional preview marker.
-- `HelpText` is the human-readable object name.
-- `Paragraph` is the element type.
+Both declarations use the type `Paragraph`. Refer to the element as `E-HelpText` in the layout, leaving out the marker.
 
 ### Common Types
 
