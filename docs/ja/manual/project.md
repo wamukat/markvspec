@@ -35,6 +35,10 @@ markvspec export project-summary form-submit-flow.vspec.md --out trace
 
 完了画面がないため、コマンドはエラーで終了します。それでも `trace/project-summary.md` の `Transitions` に、`SCR-FORM-SUBMIT-FLOW` の `A-HandleSubmitResponse` が `success` で `SCR-THANK-YOU` に進む行が残ります。原文の `receive` から `A-SubmitRequest.P2.response` をたどり、`action: A-SubmitRequest` を探すと、送信を始める `E-SubmitButton` が見つかります。
 
+<div id="missing-file"></div>
+
+**診断にファイル名がないとき**　この例の `Diagnostics` では `File` が `-`、`Line` が `131` です。`Message` にある操作と遷移先を `Transitions` で探し、その行の `Source`（`SCR-FORM-SUBMIT-FLOW`）を `Screens` の画面 ID と照合します。`File` にある `form-submit-flow.vspec.md` を開き、該当行の `navigate: SCR-THANK-YOU` を確認します。行番号は原文を編集すると変わります。
+
 URL で遷移する画面を集計する場合は、例えば `/items?sort=date` と `/items#details` はどちらも `route: /items` に一致します。候補が複数なら外部扱いになります。`Diagnostics` に出た候補から目的の画面 ID を選び、`navigate` に指定して再集計します。[URL の照合条件](../reference/actions.md#画面遷移)も確認してください。
 
 ## 共通部分を間接的に使う画面まで探す
@@ -89,7 +93,7 @@ markvspec export project-summary account/site.vspec.project.md --out review
 markvspec export project-summary account --out check --fail-on-warnings
 ```
 
-この検査は失敗します。`check/project-summary.md` の `Diagnostics` で次の行を確認します。
+診断の `File` が `-` なら、[遷移元からファイルを探します](#missing-file)。ここでは共通の外枠に誤りがあるため検査が失敗し、ファイル名が表示されます。`check/project-summary.md` の `Diagnostics` で次の行を確認します。
 
 | File | Line | Severity | Message |
 | --- | --- | --- | --- |

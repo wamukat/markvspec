@@ -14,6 +14,32 @@ function english(path) {
   return { label: title('en/' + path), link: '/' + path + '/' };
 }
 
+// These sections moved independently of the rest of their original page.
+const movedSections = {
+  'ja/start/preview': {
+    'vs-code-commands': 'reference/vscode/#vs-code-commands',
+    'vs-code-コマンド': 'reference/vscode/#vs-code-commands',
+    'format-structure': 'reference/vscode/#format-structure',
+    '整形前後の空白を比べる': 'reference/vscode/#format-structure',
+  },
+  'ja/guide/document-structure': {
+    '080-のデータの置き場所': 'manual/load/#開いた-url-から何を受け取るか',
+    'データの保存先と有効範囲を決める': 'manual/load/#開いた-url-から何を受け取るか',
+  },
+};
+
+function redirect(path, href) {
+  const refresh = `<meta http-equiv="refresh" content="0;url=${href}">`;
+  if (!movedSections[path]) return refresh;
+  const sections = Object.entries(movedSections[path]);
+  return `<script>
+    const targets = new Map(${JSON.stringify(sections)});
+    let key;
+    try { key = decodeURIComponent(location.hash.slice(1)); } catch {}
+    location.replace(targets.has(key) ? '/markvspec/ja/' + targets.get(key) : ${JSON.stringify(href)});
+  </script><noscript>${refresh}</noscript>`;
+}
+
 export default defineConfig({
   site: 'https://wamukat.github.io',
   base: '/markvspec',
@@ -38,7 +64,7 @@ export default defineConfig({
             const href = '/markvspec/ja/' + japaneseRoute(japaneseSource(name));
             mkdirSync(folder, { recursive: true });
             writeFileSync(new URL('index.html', folder),
-              `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href}"><title>ページを移動しました</title><a href="${href}">移動先を開く</a></html>`);
+              `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex">${redirect(path, href)}<title>ページを移動しました</title><a href="${href}">移動先を開く</a></html>`);
           }
         },
       },

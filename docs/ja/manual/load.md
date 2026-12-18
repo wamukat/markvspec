@@ -88,6 +88,14 @@ markvspec evaluate catalog.vspec.md start.json
 
 最上位の `requests` は送信候補の一覧です。許可されたときだけ初回取得に進むことは、`initialization.requests` で確かめます。
 
+<div id="page-request"></div>
+
+**URL のページ番号を次の操作まで追う**　同じ `start.json` で `query` を `page=3` に変え、もう一度評価します。作例のページ自体の URL は変えません。
+
+- 受信後の `input.model.検索条件.ページ番号` は数値の `3` です。原文の `A-Content` の P1 で、`params` の `page` が `${model.検索条件.ページ番号}` を読んでいます。
+- 出力の `requests` で `step` が `A-Content.P1` の項目を選び、`params` の `name` が `page` の行を見ます。`status` が `send`、`value` が `3` なら、後続の取得でも同じ値を使えます。`page=0` で試すと、受信時に補正された `1` が送信候補になります。
+- `${entry.restoreInput}` は初回限定です。後でも使う値は、ページ番号のように入口の `target` で画面データに保存します。
+
 次は毎回、最初の `start.json` に戻してから1か所だけ変え、結果を比較します。
 
 | 元の入力からの変更 | 期待する結果 |
