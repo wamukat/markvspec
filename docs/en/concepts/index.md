@@ -2,11 +2,17 @@
 
 <div id="give-ai-a-precise-specification-and-see-the-screen-yourself"></div>
 
-## Agree on a screen by previewing its specification
+<div id="agree-on-a-screen-by-previewing-its-specification"></div>
 
-Two people can read “Show an error if the subscription fails” and picture different screens. Does the message go beside an input or below the whole form?
+## Why write screen specifications in plain text?
 
-With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Open the specification alongside its preview in VS Code. Before building the screen, your team can look at the same example and ask whether someone would notice the message there.
+An image shows where a button sits. Rename that button and you have to edit the image, then compare two versions to find what changed. The image alone may leave you guessing which action triggered a message, under what conditions and where it should appear.
+
+With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Because Markdown is plain text, you can compare the changed lines. Linking actions to conditions and display targets lets you tell whether an edit changed just the wording or also changed the behavior.
+
+## Preview the screen from the same specification
+
+If a subscription fails, will someone notice a message below the Submit button? Open the specification alongside its preview in VS Code so your team can check the placement together before building the screen.
 
 ![In VS Code, the message defined for E-SubmitError on the left appears in a red banner below Submit on the right](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
 
