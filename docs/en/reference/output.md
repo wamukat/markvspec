@@ -2,9 +2,11 @@
 
 <!-- markvspec-coverage:reference.page.output -->
 
-To find the state after a login request, read the transition table. To see where a validation error appears, open a state view. The [Login example](../../../examples/showcase/login-basic.html) shows how to match the same items across preview, static HTML from the CLI and PDF.
+The [Login example](../../../examples/showcase/login-basic.html) shows how to match the same items across preview, static HTML and PDF.
 
 <div id="contents"></div>
+
+In the HTML or PDF you received, go to the [transition table](#transitions) to trace a submission or to [state views](#views) to locate an input error.
 
 ## Document order
 

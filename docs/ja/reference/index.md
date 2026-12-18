@@ -27,6 +27,7 @@
 - **部分画面を更新する**　[親子の状態対応](layout.md#partial-host)と、[応答後の更新先](actions.md#partial-update)を確認します。
 - **エラーの表示先を決める**　[Business Rules](rules.md) の文言と [Error Codes](rules.md#error-codes) の表示方法を照合します。
 - **履歴を書く**　[History Fields](history.md#history-fields) で列を決め、[History](history.md#history) に変更を記録します。
+- **受け取った設計書を読む**　送信後の状態は[遷移表](output.md#transitions)、入力エラーの表示先は[状態別ビュー](output.md#views)で確認します。
 - **設計書を配布する**　[CLI](cli.md) で出力し、[プレビュー・HTML・PDF の収録範囲](output.md)と[印刷時の制約](output.md#print)を確認します。表示ラベルは[辞書](configuration.md#renderer-message-files)で変更できます。
 
 <div id="080-のデータと条件を調べる"></div>

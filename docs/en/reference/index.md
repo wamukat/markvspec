@@ -27,6 +27,7 @@ Try single-screen syntax in the [Online Live Editor](../../../examples/editor/he
 - **Update part of a screen.** Match [host and child states](layout.md#partial-host) and check the [response target](actions.md#partial-update).
 - **Display an error.** Compare messages in [Business Rules](rules.md) with display modes in [Error Codes](rules.md#error-codes).
 - **Record changes.** Define columns in [History Fields](history.md#history-fields) and add entries to [History](history.md#history).
+- **Review an HTML or PDF document.** Check the [transition table](output.md#transitions) for the state after submission and [state views](output.md#views) for the location of an input error.
 - **Share a document.** Export with the [CLI](cli.md), compare [preview, HTML and PDF content](output.md) and check [print limits](output.md#print). Change labels in a [message file](configuration.md#renderer-message-files).
 
 <div id="data-and-conditions-in-080"></div>

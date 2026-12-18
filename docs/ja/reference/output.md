@@ -2,11 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.output -->
 
-同じ画面でも、ログイン送信後の状態は遷移表で、入力エラーの表示先は状態別ビューで確認します。[Login](../../../examples/showcase/login-basic.html) を例に、プレビュー、CLI の静的 HTML、PDF で同じ項目を探す方法を示します。
+[Login](../../../examples/showcase/login-basic.html) を例に、プレビュー、静的 HTML、PDF で同じ項目を探す方法を示します。
 
 <div id="contents"></div>
 
-## 設計書の掲載順
+受け取った HTML や PDF を開いたら、送信後の状態は[遷移表](#transitions)、入力エラーの表示先は[状態別ビュー](#views)に進みます。
+
+## 設計書の構成
 
 1. 画面の概要・基本情報、履歴、目次の順です。履歴表には `## History` の各版が並びます。履歴項目がなければ表はありません。[基本情報と一覧の日付](history.md)にはそれぞれの選択規則があります。
 2. 状態の定義と比較、[遷移図と表](#transitions)が続きます。データ定義や表示用のサンプルがある場合は、[状態別ビュー](#views)の前で確認できます。
