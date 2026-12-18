@@ -205,7 +205,9 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-どの形式で出力する場合も出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html form-submit-flow.vspec.md -o out` は `out/form-submit-flow.html` を作ります。
+`evaluate` と `diagnose input` は標準出力に JSON を返します。出力先の指定は不要です。
+
+`export` は HTML、PDF、文書一覧、プロジェクトサマリのいずれも出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html form-submit-flow.vspec.md -o out` は `out/form-submit-flow.html` を作ります。
 
 `screens/main.vspec.md` と `screens/mobile/form.vspec.md` がある場合、入力の指定によって処理対象が変わります。
 

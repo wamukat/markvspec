@@ -134,7 +134,7 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 | オプション | 意味 |
 | --- | --- |
-| `--out <dir>` / `-o <dir>` | すべての出力形式で必須の出力先。 |
+| `--out <dir>` / `-o <dir>` | `export` の全4形式で必須の出力先フォルダー。`evaluate` と `diagnose input` は標準出力に JSON を返すため不要。 |
 | `--messages <path>` | HTML・PDF 出力に使う表示ラベルの辞書を指定する。[優先順と相対パスの起点](#renderer-message-files) |
 | `--fail-on-warnings` | `validate` と `export project-summary` で警告も失敗扱いにする。 |
 | `--version` / `-v` | [そのコマンドで起動した CLI の版](cli.md#バージョン)を表示する。 |
