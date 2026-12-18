@@ -9,6 +9,8 @@
 
 [Decisions](../../../examples/showcase/decisions.html) では `R-Field` が名前欄を必須・任意・非表示に分類します。`E-Name` と `V-Name` が同じ `${rule.field}` を参照するので、任意の場合は表示しながら必須チェックを省けます。判定に必要な値が未供給なら、サンプル表示だけで結果を確定できません。
 
+[History And Errors](../../../examples/showcase/history-and-errors.html) では、表示名と通知先の両方がそろうまで保存を許さない方針を `R-ACCOUNT-REQUIRED` に記録しています。実際に2欄の入力を調べる条件は `V-AccountSettings` に書きます。送信前の `A-SaveAccount.P1` がこの検証結果を受け取り、入力不足なら `ERR-ACCOUNT-REQUIRED` を参照し、`L-MessageArea` に `E-ValidationMessage` を表示して止まります。
+
 ## 書ける構文
 
 ```markdown markvspec-fragment section=business-rules
@@ -155,6 +157,18 @@
 
 この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../guide/actions.md)も参照してください。
 
+### 表示先の参照切れを見つける
+
+Form Submit Flow の `## Error Codes` で `ERR-EMAIL-ALREADY-REGISTERED` の `target` だけを変えた結果です。
+
+| `target` | 仕様書の診断 | `## Elements` との照合 |
+| --- | --- | --- |
+| `E-EmailInput.error` | なし | `E-EmailInput` は入力欄として定義済み |
+| `E-Missing` | 未定義の表示先としてエラー | `E-Missing` の定義なし |
+| `E-Missing.error` | なし | `E-Missing` の定義なし。表示先を修正する |
+
+`.error` 付きの指定では、末尾を外した ID で入力欄の見出しを探し、次の分岐の `display.target` とも照合してください。エラーコードの診断だけでは参照切れを見逃します。
+
 <div id="action-result-cases"></div>
 
 ## 操作の結果と業務ルール違反
@@ -163,18 +177,43 @@
 
 操作の結果が業務ルール違反を表す場合は、`case: business-rule-violation` の下に `business rule:` を書きます。ほかの結果名で `business rule:` を使うと、標準の書き方から外れていると診断されます。
 
+[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の処理詳細で、同じメール欄に出る2種類のエラーを追えます。
+
+1. 送信前の `A-SubmitRequest.P1` で空欄なら `V-SubmitRequest.messages` を `E-EmailInput.error` に表示し、処理を止めます。
+2. 検証を通ると次の抜粋の `P2` に進みます。`sent` は送信済みで応答待ちです。この時点ではアドレスの重複は分かりません。
+3. `A-HandleSubmitResponse.P1` で `409` を受けた場合に、同じ欄に `R-EmailMustBeUnique.messages` を表示します。状態別ビューでは `idle-duplicate-email` を開きます。
+
 ```markdown markvspec-skip reason=requires-rule-error-context
 ## Actions
 
-### A-Submit Submit
+### A1:A-SubmitRequest Submit request
 
-#### P1: Process Submit request
+#### P2: Process Submit subscription
+- server:
+  - SubscriptionService.create()
+  - params:
+    - email: E-EmailInput.value
+    - plan: E-PlanSelect.value
+- result:
+  - subscription creation request
+- case: sent
+  - state: submitting
+
+### A2:A-HandleSubmitResponse Handle submit response
+
+#### From
+- submitting
+#### P1: Process Handle server response
+- receive:
+  - response: A-SubmitRequest.P2.response
 - case: business-rule-violation
-    - business rule: R-EmailMustBeUnique
-    - error code: ERR-EMAIL-ALREADY-REGISTERED
-    - display:
-      - target: E-EmailInput.error
-      - message: R-EmailMustBeUnique.messages
+  - response: 409 duplicate email
+  - business rule: R-EmailMustBeUnique
+  - error code: ERR-EMAIL-ALREADY-REGISTERED
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-EmailMustBeUnique.messages
 ```
 
 <div id="validator-diagnostics-との違い"></div>

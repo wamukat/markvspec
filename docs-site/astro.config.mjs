@@ -34,14 +34,14 @@ export default defineConfig({
       ],
       sidebar: [
         {
-          label: 'コンセプト',
+          label: '何が作れる？',
           translations: {
             en: 'Concepts',
           },
           items: [{ slug: 'concepts' }],
         },
         {
-          label: 'はじめる',
+          label: '試して学ぶ',
           translations: {
             en: 'Start',
           },
@@ -49,11 +49,10 @@ export default defineConfig({
             { slug: 'start' },
             { slug: 'start/first-screen' },
             { slug: 'start/preview' },
-            { slug: 'start/export' },
           ],
         },
         {
-          label: 'ガイド',
+          label: '画面を作る・直す',
           translations: {
             en: 'Guide',
           },
@@ -76,7 +75,12 @@ export default defineConfig({
           ],
         },
         {
-          label: 'リファレンス',
+          label: '共有・レビュー',
+          translations: { en: 'Sharing and review' },
+          items: [{ slug: 'start/export' }, { slug: 'reference/output' }],
+        },
+        {
+          label: '記法・ツール',
           translations: {
             en: 'Reference',
           },
@@ -93,7 +97,6 @@ export default defineConfig({
             { slug: 'reference/history' },
             { slug: 'reference/configuration' },
             { slug: 'reference/cli' },
-            { slug: 'reference/output' },
             { slug: 'reference/grammar' },
             { slug: 'reference/limitations' },
           ],
@@ -112,7 +115,7 @@ export default defineConfig({
           ],
         },
         {
-          label: 'サンプル',
+          label: '画面例',
           translations: {
             en: 'Examples',
           },

@@ -26,9 +26,23 @@
 プレビューでは枠やレイアウトマーカーを出さず、子要素の並びだけを調整します。
 `target`、表示条件、無効化、部分画面の埋め込み先が必要な領域には `L-*` を使います。
 
+### 見出しと参照に使える文字
+
+`E-`、`L-`、`P-`、`F-`、`A-`、`V-`、`R-`、`ERR-` の後には、日本語を含む Unicode の文字・数字、半角ハイフンを1文字以上続けます。大文字と小文字を区別します。文書自体の ID は[ファイル形式](file-format.md#front-matter)を参照してください。
+
+[Hello Screen](../../../examples/showcase/hello-screen.html) で `### 1:E-Title Heading` と `Items` の `- E-Title` を一緒に書き換えた場合を比べます。
+
+| 置き換える ID | 要素の見出し | `Items` |
+| --- | --- | --- |
+| `E-表題`、`E-Page-Title` | `Heading` として認識 | 配置できる |
+| `E-Page_Title`、`E-` | 下線または名前の欠落に警告 | 未対応の項目として警告 |
+| `E-Page Title` | 空白で ID が `E-Page` までになり、種類 `Title Heading` に警告 | 未対応の項目として警告 |
+
+`E-EmailInput.value` は `E-EmailInput` の値を読みます。ピリオド以降は ID に含めません。
+
 ## マーカー付き見出し
 
-対象見出しには、プレビュー用マーカーを ID の前に付けられます。
+見出しで ID の前にプレビュー用マーカーを付けられます。次の3行はそれぞれ `## Elements`、`## Actions`、`## Layout: mobile` から抜き出した例です。要素では ID の後に種類、操作では名前が必要です。
 
 ```markdown markvspec-skip reason=requires-elements-context
 ### 5:E-SignInButton Button
@@ -41,6 +55,8 @@
 `:` より前がプレビューに表示されるマーカーです。安定した ID は `:` より後ろです。
 `Items`、`action`、`target`、`navigate` などの参照では、マーカーではなく ID を使います。
 `P-*` はマーカーを付けず、`### P-NameFields Name fields` のように書きます。
+
+マーカーは半角英数字で始め、全体を1〜12文字にします。2文字目からは `_` と `-` も使えます。`1` や `A23456789012` は有効です。`_2`、`-2`、13文字の `A234567890123` には警告が出ます。
 
 プレビュー用マーカーが不要な場合は、省略できます。
 
@@ -102,9 +118,14 @@ title: Login
 ## 小さな例
 
 ```markdown markvspec-skip reason=requires-elements-context
+## Elements
+
 ### 1:E-RememberMe Checkbox
 
 - label: Remember me
+- action: A-ToggleRememberMe
+
+## Actions
 
 ### A1:A-ToggleRememberMe Toggle remember me
 
@@ -112,11 +133,21 @@ title: Login
 - state: idle
 ```
 
+## 画面幅をまたぐ ID の共有
+
+[Login](../../../examples/showcase/login-basic.html) では、送信エラーを表示する `L-MessageArea` を `mobile` と `desktop` に一つずつ定義します。どちらの図でも同じ領域を探せるように、マーカーを `L3` にそろえています。
+
+| 変更 | 診断と直し方 |
+| --- | --- |
+| 両方に `L3:L-MessageArea` | 区分が異なるので重複しません。 |
+| `## Layout: desktop` を `## Layout: mobile` に変更 | 同じ区分内の ID の重複はエラーです。マーカーの重複にも警告が出ます。区分名を戻します。 |
+| 片方だけ `L9:L-MessageArea` に変更 | 同じ ID のマーカーが区分間で異なるため警告が出ます。両方を `L3` に戻します。 |
+
 ## 注意点
 
 - ID は参照用、`label` や `text` は表示用です。
 - ID は大文字の接頭辞と意味のある名前で書きます。
-- 同じファイル内で ID を重複させないでください。
+- 要素や操作はファイル内で一度だけ定義し、各区分から参照します。レイアウトの ID は同じ区分内で重複させないでください。
 - `Items`、`action`、`target`、`navigate` などはマーカーではなく ID を参照します。
 - 画面を分割するときに ID を変更したら、参照元も同じ ID に直します。
 - ID にルートのパス、CSS のクラス名、データベースの主キーを混ぜないでください。

@@ -60,11 +60,11 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
     - message: Enter a valid email address.
 ```
 
-プレビューやレビューでは、入力欄のメタデータと検証ルールが別々に読めます。`Element` は UI、`Validation` は判定とメッセージです。
+プレビューやレビューでは、入力欄のメタデータと検証ルールが別々に読めます。[フォーム送信の例](../../../examples/showcase/form-submit-flow.html)で `## Field Validations` を `## Validation` と略すと、検証定義として読み取られず、`V-SubmitRequest` への参照が切れます。見出しに警告がなくても、送信操作の `receive` と定義の ID を照合してください。
 
 ## クライアント複合項目チェック
 
-複数フィールドを見る条件は、単一要素に押し込まず、ルールとして分けます。
+パスワードと確認用の入力欄を `E-PasswordInput` と `E-PasswordConfirmInput` として定義し、次のようにまとめます。`## Form Groups` は `## Elements` の後、`## Cross-field Validations` は `## Actions` より後に置きます。`V1` は設計書で検証を示すマーカーです。
 
 ```markdown markvspec-skip reason=requires-validation-context
 ## Form Groups
@@ -77,7 +77,7 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 
 ## Cross-field Validations
 
-### V-PasswordMatches Password matches
+### V1:V-PasswordMatches Password matches
 
 - target: F-PasswordForm
 - inputs:
@@ -87,7 +87,22 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 - message: Password confirmation does not match.
 ```
 
-「どのフィールドを見て、どこへ表示するか」を明示すると、仕様レビューでバリデーションの判断と表示位置を確認できます。
+`target: F-PasswordForm` は検証対象、`inputs` は比較する2つの入力欄です。表示先は送信操作の処理で決めます。次は `## Actions` の送信操作から、送信前の判定を抜き出した例です。`valid` の後に送信処理を置きます。
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Check password
+- receive:
+  - validation: V-PasswordMatches.result
+- case: invalid
+  - display:
+    - target: E-PasswordConfirmInput.error
+    - message: V-PasswordMatches.messages
+  - stop
+- case: valid
+  - continue
+```
+
+不一致なら確認欄の下に「Password confirmation does not match.」を表示し、送信を止めます。フォーム上部に出すには、上部に配置した `Text` 要素を `E-FormMessage` として、`invalid` の `display.target` だけを `E-FormMessage` に変えます。検証対象も文言の参照先も変わりません。
 
 入力欄のまとめ方は [Form Groups](../reference/sections.md#form-groups)、検証する対象と警告は [Validations](../reference/validations.md#targets) で確認できます。
 

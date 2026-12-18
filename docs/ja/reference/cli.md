@@ -24,12 +24,22 @@
 
 ### バージョン
 
+検証や出力に使うコマンドの起動方法を保ち、`validate` や `export` 以降を `--version`（短縮形 `-v`）に置き換えます。表示された CLI の版を、実行したコマンドと一緒に記録します。
+
+- 普段 `markvspec validate …` を使う場合は、同じターミナルで `markvspec --version` を実行します。
+- プロジェクト内に導入済みの CLI を直接使う場合は、その実行ファイルを指定します。例えば Bash なら `./node_modules/.bin/markvspec --version` です。
+
+以上は既存の版を調べる方法です。`npx` で版を指定して実行する場合は、必要なパッケージを取得することがあります。例えば 0.9.0 に固定した検証には次の確認方法を使います。
+
 ```bash
-npx @markvspec/cli@latest --version
-npx @markvspec/cli@latest -v
+npx @markvspec/cli@0.9.0 --version
 ```
 
-インストールされている `@markvspec/cli` のバージョンを表示します。
+次は最新版を指定して起動する例です。結果はそのとき `@latest` で起動した CLI の版です。手元の固定版や VS Code の拡張機能の版とは異なることがあります。
+
+```bash
+npx @markvspec/cli@latest --version
+```
 
 拡張や作成支援スキルと結果が異なる場合は、[各ツールの版と復旧手順](../guide/migration.md)を確認してください。
 
@@ -80,6 +90,8 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 参照先のファイルと行番号は[診断表](output.md#diagnostics)で確認できます。
 
 ### PDF 出力
+
+次の2例はそれぞれ単体と一括の出力です。配布用には、[検証が成功した場合だけ PDF を出力する手順](../recipes/pdf-export.md#cli-で出力する)を使います。
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
@@ -159,9 +171,16 @@ Transitions の行き先が想定と異なる場合は、[画面 ID と URL の�
 
 ## 小さな例
 
+Bash では `&&` でつなぐと、検証が警告やエラーで失敗した時点で止まります。修正してから先頭行に戻ります。
+
 ```bash
-npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings
+npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings &&
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
+```
+
+プロジェクトの文書一覧は、別途プロジェクトファイルを用意して出力します。
+
+```bash
 npx @markvspec/cli@latest export document-list markvspec.project.md --out markvspec-docs
 ```
 
@@ -216,10 +235,10 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 - **画面仕様書**　[enroll.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/enroll.vspec.md)、[review.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/review.vspec.md)、[receipt.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/receipt.vspec.md)。画面間の受け渡しを検証するため、3画面とも必要です。
 - **入力データ**　[receipt-email.json](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/receipt-email.json)。完了画面に渡す値が入っています。
 
-作業フォルダーでターミナルを開き、次のコマンドを実行します。1行目は3画面をまとめて検証し、2行目は入力データを使って完了画面を評価します。作例と同じ版の CLI を指定しています。
+作業フォルダーでターミナルを開き、次のコマンドを実行します。Bash で3画面をまとめて検証し、成功した場合だけ入力データを使って完了画面を評価します。作例と同じ版の CLI を指定しています。
 
 ```sh
-npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings &&
 npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
 ```
 

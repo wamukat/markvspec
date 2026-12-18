@@ -112,7 +112,7 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。フ�
 | `--out <dir>` / `-o <dir>` | すべての出力形式で必須の出力先。 |
 | `--messages <path>` | HTML・PDF 出力に使う表示ラベルの辞書を指定する。 |
 | `--fail-on-warnings` | `validate` と `export project-summary` で警告も失敗扱いにする。 |
-| `--version` / `-v` | インストール済み CLI のバージョンを表示する。 |
+| `--version` / `-v` | [そのコマンドで起動した CLI の版](cli.md#バージョン)を表示する。 |
 
 コマンドの書き方と入力は [CLI](cli.md) を参照してください。
 
@@ -124,6 +124,8 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。フ�
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
 拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている画面やプロジェクトと、参照先の辞書や部分画面を読み取ります。`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、`MarkVSpec: Refresh Preview` の使い分けは[VS Code コマンドの一覧](../start/preview.md#vs-code-コマンド)を参照してください。
+
+<div id="pdf-出力環境"></div>
 
 <div id="pdf-export-environment"></div>
 

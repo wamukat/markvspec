@@ -93,3 +93,58 @@
 .sl-markdown-content p > .preview-image + .preview-image {
   margin-block-start: 0;
 }
+
+/* A non-interactive excerpt from the Japanese reservation lesson. */
+.hero .hero-html:has(.reservation-demo) {
+  width: min(100%, 25rem);
+}
+.reservation-demo {
+  width: 100%;
+  margin: 0;
+  padding: clamp(.85rem, 2vw, 1.4rem);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 1rem;
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg);
+}
+.reservation-demo figcaption,
+.reservation-demo div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+.reservation-demo figcaption {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.reservation-demo figcaption span {
+  color: var(--sl-color-gray-2);
+  font-size: .8rem;
+  font-weight: 400;
+}
+.reservation-demo code {
+  display: block;
+  margin: .9rem 0;
+  padding: .5rem;
+  font-size: clamp(.72rem, 1.45vw, .9rem);
+  border-radius: .35rem;
+  background: #15233e;
+  color: #e5efff;
+}
+.reservation-demo div {
+  margin-top: .65rem;
+  font-size: .9rem;
+}
+.reservation-demo div span {
+  padding: .35rem .9rem;
+  border-radius: .4rem;
+  background: var(--brand-blue);
+  color: white;
+  font-weight: 600;
+}
+.reservation-demo div:last-child span {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-gray-2);
+}

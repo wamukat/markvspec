@@ -1,6 +1,15 @@
 # 画面データ
 
-[一覧画面（Listing）](../../../examples/showcase/listing.html)を `/listing?page=3` で開き、後の操作でも 3 ページ目を参照できるようにします。まず URL からページ番号を受け取り、次にその値を画面の検索条件に渡します。
+値をどこに書くかは、誰がいつ使うかで決めます。
+
+| 用途 | 宣言する場所 | 参照例 |
+| --- | --- | --- |
+| 画面内で複数の操作が使う検索条件 | `## Screen Data` | `${model.検索条件.ページ番号}` |
+| 登録操作にまとめたい入力値 | その操作の `#### Data` | `${model.登録入力.mailAddressPc}` |
+| 表示だけに使うタブの選択 | `## View Context` | `${view.selectedTab}` |
+| 初回処理だけで使う受信値 | `## Entry Points` の `params` に型を指定 | `${entry.restoreInput}` |
+
+[一覧画面（Listing）](../../../examples/showcase/listing.html)で、`/listing?page=3` へのアクセスを想定し、ページ番号の受信先をたどります。作例ページの URL を書き換えても、受信処理は実行されません。
 
 ## URL からページ番号を受け取る
 
@@ -47,6 +56,20 @@ Listing の Front Matter には `route: /listing` があります。[`## Entry P
 `fields` の `ページ番号: integer` が受け取る値の型を決めます。`source: GET route` は取得元、`scope: Listing` はその値を使う範囲を示します。
 
 **宣言だけでは値は入りません。** 受信に成功すると、`target` の指定に従って検索条件のページ番号に 3 が入ります。後の処理でも同じ `${model.検索条件.ページ番号}` で参照できます。画面を閉じた後まで値を保存する仕組みは、この宣言には含まれません。
+
+### 受信結果を CLI で確かめる
+
+Listing の Markdown を `listing.vspec.md`、入力を `{"query":"page=3"}` と書いたファイルを `input.json` として同じフォルダーに保存します。Node.js 22 以上と npm で次を実行します。
+
+```bash
+npx @markvspec/cli@0.9.0 evaluate listing.vspec.md input.json
+```
+
+`input.model.検索条件.ページ番号` は 3 です。`query` の値を `page=0` に変えて再実行すると 1、`page=` では `status` が `invalid` になり、ページ番号は返りません。[評価用の入力と結果](../reference/cli.md#評価)も参照してください。
+
+### 後の操作でページ番号を読む
+
+別の作例 [Catalog](../../../examples/showcase/catalog.html) では、初回表示後に `A-Content` が `GET /content` を要求します。`P1` の `request` → `params` にある `page: ${model.検索条件.ページ番号}` が検索条件を読む箇所です。ここを `page: ${entry.restoreInput}` に変えると、初回応答を過ぎているため、検証で `Ambiguous or unavailable entry value restoreInput` というエラーになります。
 
 ## 操作に必要な値と表示だけに使う値を分ける
 

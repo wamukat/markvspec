@@ -1,5 +1,21 @@
 # 部分更新
 
+同じ画面の一部だけを変えるときは、操作結果の `display` に更新先の `target` と、そこに出す内容を一つ書きます。
+
+<div id="書くもの"></div>
+
+## 部分画面・要素・メッセージを使い分ける
+
+| 更新する内容 | 書くもの | 作例の表示先 |
+| --- | --- | --- |
+| 入力検証や業務ルールの文言 | `message: V-SubmitRequest.messages` または `message: R-EmailMustBeUnique.messages` | [登録フォーム](./actions.md#遷移とエラーをどこに書くか)の `E-EmailInput.error` |
+| 画面に定義済みのバナー | `element: E-AuthErrorBanner` | [ログイン画面](./actions.md#送信と応答をたどる)の `L-MessageArea` |
+| 名前や役職をまとめた概要欄 | `partial: PRT-PROFILE-SUMMARY` | 下の例の `L-ProfileSummaryHost` |
+
+メッセージやバナーだけなら、子のファイルは不要です。`message` に文言を直接書くと警告が出るので、[検証や業務ルール](./validation.md)の `V-*.messages` または `R-*.messages` を参照します。
+
+## プロフィールの概要欄を更新する
+
 プロフィールを再取得すると、同じ画面のまま概要欄が更新されます。[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **State comparison** で、概要欄を配置する `L-ProfileSummaryHost`（**L2**）を探します。親画面の状態から矢印をたどると、概要欄に使う部分画面の状態が分かります。画面幅が狭いときは列が縦に並びます。
 
 **State Views** で各状態の名前とメッセージを確認します。
@@ -44,10 +60,18 @@ Profile Home の `## Actions` から、`A-RefreshProfile` の応答を受け取�
 
 ## 親画面と部分画面の状態を対応付ける
 
+まず子の [Profile Summary](../../../examples/showcase/profile-summary.partial.html) を開きます。新しい部分画面を作るときも、子のファイルだけで次の3点を決めます。
+
+1. 冒頭の YAML で `type: partial` と `id: PRT-PROFILE-SUMMARY` を指定します。
+2. `## States` に取得済みの `loaded*`、取得中の `fetching`、失敗時の `fetch-error` を定義します。
+3. `## Layout: desktop` の `L-ProfileSummary` に、名前、役職、メールアドレス、エラーの順に要素を並べます。`## Elements` でエラーの `E-ProfileError` にだけ `visible when: fetch-error` を付けます。取得中に名前を隠すなら、子の `E-ProfileName` に `hidden when: fetching` を加えます。
+
+次に親のファイルで、どの位置にどの状態の子を表示するか決めます。
+
 [Profile Home](../../../examples/showcase/profile-page-with-template.html) の
 Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 `./profile-summary.partial.vspec.md` を割り当てています。
-`## Slot: content` 内の次のレイアウトで、親の状態ごとに表示する子の状態を指定します。
+`## Slot: content` の `L-ProfileContent` で、`#### Items` に `- L-ProfileSummaryHost` を置きます。次のレイアウトで、親の状態ごとに表示する子の状態を指定します。
 
 ```markdown markvspec-skip reason=requires-partial-context
 ### L2:L-ProfileSummaryHost Profile summary host
@@ -66,6 +90,8 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 `fetching: fetching` と指定します。成功時の `display` は更新先を指定し、
 この対応表は更新後の状態で何を見せるかを決めます。
 
+失敗時に別の状態が選ばれるなら親の `states` の `fetch-error` 行、正しい状態でもエラーが見えないなら子の `E-ProfileError` の条件を見直します。
+
 有効な対応がない場合、子の `default-state`、初期状態（`*`）、先頭の状態の順で
 表示する状態を探します。
 子に選ばれた状態と同名の[基準シナリオ](./scenarios.md)があれば、そのサンプル値も使われます。
@@ -79,16 +105,6 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 3. 親を `idle: loaded` に直して保存します。警告が消え、**State comparison** で `idle` の対応先が `loaded` になったことを確認します。
 
 [CLI](../reference/cli.md) を使う場合は、`validate` でも警告を確認できます。
-
-<div id="書くもの"></div>
-
-## 部分画面・要素・メッセージを使い分ける
-
-`request` で取得する内容を指定し、結果ごとの `case` に `display` を書きます。更新先の `target` に加えて、次のうち一つを指定します。
-
-- `partial` は別のファイルで定義した部分画面の ID です。
-- `element` は画面内で定義した要素の ID です。
-- `message` は[検証や業務ルール](./validation.md)の `V-*.messages` または `R-*.messages` を参照します。文言を直接書くと警告が出ます。
 
 <div id="書かないもの"></div>
 

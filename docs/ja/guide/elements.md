@@ -116,7 +116,9 @@ Hello Screen では見出しにも `label` を使っています。新しく見�
 - action: A-Submit
 ```
 
-入力欄のメタデータは `E-EmailInput` に置き、検証ルールは `## Field Validations` に分けます。エラーバナーは `tone: danger` と状態条件で表します。これによりプレビューでも仕様レビューでも、どの部品がどの状態で意味を持つかを確認できます。
+`E-EmailInput` 直下の `type: email` は入力欄の種類です。`input rule` の下の `type: email` は、入力フォーム仕様の制約欄（英語では **Constraints**）に表示する補足です。これだけでは検証の実行条件やエラー文言は決まりません。空欄や形式を判定するには [`## Field Validations`](./validation.md#クライアント単項目チェック) に条件と文言を書きます。
+
+この例では `E-ErrorBanner` 自身の `text` が文言を決め、`visible when: auth-error` が表示する状態を決めます。検証結果を受けて文言を出す場合は、[送信操作の分岐](./validation.md#クライアント複合項目チェック)で表示先とメッセージを指定します。
 
 ## 次に読むもの
 

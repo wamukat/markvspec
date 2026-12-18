@@ -71,9 +71,16 @@ ${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n#### 操作の直
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.top-level"], ja)}
 
-${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n#### 工程に書く項目" : "#### Process Structured Items"}
+${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n#### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。" : "#### Process Structured Items"}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], ja)}`;
+${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], ja, ja ? {
+    response: "`receive` の下で受信元を、`case` の下で応答条件を指定します。",
+    validation: "`receive` の下に `V-LoginForm.result` などの検証結果を書きます。",
+    stop: "`case` の最後に置き、処理を止めます。",
+    continue: "`case` の最後に置き、次の工程に進みます。",
+    "send when": "`request` → `params` → 送信項目の下に一つだけ置きます。",
+    "after initial display": "初回表示を決める `case` の最後に置き、表示後に一度だけ後続を起動します。"
+  } : {})}`;
 }
 
 function renderElements(ja) {

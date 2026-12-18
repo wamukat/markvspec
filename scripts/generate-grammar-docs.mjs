@@ -41,6 +41,7 @@ if (mismatches.length > 0) {
 
 function grammarPage(locale, site) {
   const ja = locale === "ja";
+  const idName = ja ? "id_name" : "name";
   const fence = site ? "text" : "ebnf";
   const title = site
     ? "---\ntitle: \"Grammar\"\n---\n\n"
@@ -57,23 +58,25 @@ ${heading(ja, "##", "Lexical Tokens", "字句")}
 letter = "A" | ... | "Z" | "a" | ... | "z" ;
 digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 name_char = letter | digit | "-" | "_" ;
-name = name_char , { name_char } ;
+name = name_char , { name_char } ;${ja ? `
+id_char = ? Unicode の文字（L）・数字（N）または半角ハイフン ? ;
+id_name = id_char , { id_char } ;` : ""}
 
 screen_id = "SCR-" , name ;
-layout_id = "L-" , name ;
-panel_id = "P-" , name ;
-element_id = "E-" , name ;
-action_id = "A-" , name ;
-rule_id = "R-" , name ;
-validation_id = "V-" , name ;
-form_group_id = "F-" , name ;
-partial_id = "PRT-" , name ;
+layout_id = "L-" , ${idName} ;
+panel_id = "P-" , ${idName} ;
+element_id = "E-" , ${idName} ;
+action_id = "A-" , ${idName} ;
+rule_id = "R-" , ${idName} ;
+validation_id = "V-" , ${idName} ;
+form_group_id = "F-" , ${idName} ;
+partial_id = "PRT-" , ${idName} ;
 template_id = "TPL-" , name ;
-error_code = "ERR-" , name ;
+error_code = "ERR-" , ${idName} ;
 object_id = screen_id | layout_id | panel_id | element_id | action_id | rule_id
           | validation_id | form_group_id | partial_id | template_id | error_code ;
 
-marker = name ;
+marker = ${ja ? "? 半角英数字で始まる1〜12文字。2文字目以降は半角英数字、下線、半角ハイフン ?" : "name"} ;
 viewport = name ;
 state_name = name ;
 slot_name = name ;
@@ -100,15 +103,16 @@ value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
 outcome_item = bullet , key_value ;
 request_item = bullet , http_method , inline_text
-             | bullet , "params:" , { bullet , key_value }
+             | bullet , "params:" , { ${ja ? "request_param" : "bullet , key_value"} }
              | bullet , key_value ;
-sync_detail = service_call | expression ;
+${ja ? `request_param = bullet , ? 送信キー ? , ":" , expression , [ bullet , "send when:" , expression ] ;
+` : ""}sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
 \`\`\`
 
 ${ja
-    ? "\`panel_id\` は配置専用です。レイアウトやスロットのグループ見出しと \`Items\` の子参照に使えます。マーカーや操作の \`target\` が必要な領域には \`layout_id\` を使います。[グループの使い分け](layout.md#groups)を参照してください。"
+    ? "`E-表題` は要素の見出しにも `Items` にも使えます。`id_name` に下線や空白は含められません。[宣言と参照の比較](ids.md#見出しと参照に使える文字)を参照してください。`screen_id` と `template_id` は推奨する書式です。文書 ID には同じ字句検査が一律にかかるわけではありません。\n\n\`panel_id\` は配置専用です。レイアウトやスロットのグループ見出しと \`Items\` の子参照に使えます。マーカーや操作の \`target\` が必要な領域には \`layout_id\` を使います。[グループの使い分け](layout.md#groups)を参照してください。"
     : "Use \`panel_id\` only for placement in Layout or Slot group headings and child references under \`Items\`. Use \`layout_id\` for a marker or an action \`target\`. See [Layout groups](layout.md#groups)."}
 
 ${heading(ja, "##", "Document", "文書")}
@@ -143,7 +147,9 @@ ${ja ? "節は次の順に書くことを推奨します。" : "The recommended 
 ${heading(ja, "##", "Entity Headings", "要素や操作を宣言する見出し")}
 
 \`\`\`${fence}
-entity_heading = h3 , [ marker , ":" ] , object_id , [ inline_text ] ;
+${ja ? `entity_heading = element_heading | action_heading | other_heading ;
+element_heading = h3 , [ marker , ":" ] , element_id , inline_text ;
+other_heading = ? レイアウト、パネル、フォーム、検証、業務ルール、エラーコードの各節に従う見出し ? ;` : 'entity_heading = h3 , [ marker , ":" ] , object_id , [ inline_text ] ;'}
 named_heading = h3 , name , [ inline_text ] ;
 subsection_heading = h4 , inline_text ;
 \`\`\`
@@ -166,7 +172,7 @@ ${itemTable(actionTopLevelItemDefinitions, ja)}
 ${heading(ja, "###", "Action Process Items", "工程に書く項目")}
 
 ${ja
-    ? "表の `validation` は入力検証の結果を受け取る項目です。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。"
+    ? "表には工程内の複数の階層の項目をまとめています。`result:` は工程直下で結果を説明します。`response` は `receive` の下で受信元、`case` の下で応答条件を指定します。`stop` と `continue` は `case` の末尾、`send when` は `request` → `params` → 個々の送信項目の下に置きます。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。"
     : "In this table, `validation` supplies the result of an input check. In the [Login example](./actions.md#receive-and-result), indent `validation: V-LoginForm.result` one level under the step’s `receive:`."}
 
 ${itemTable(actionProcessDetailItemDefinitions, ja)}
@@ -206,7 +212,7 @@ ${contextTables(ja)}
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
 
 ${ja
-    ? "検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。"
+    ? "[Data の宣言](./actions.md#action-data)は画面データと同じ書式です。`request_param` の子に `send when` を一つだけ置けます。`result_block` は要求などの結果の説明で、応答の分類には `process_case` の中の `response` を使います。\n\n検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。"
     : "To read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result)."}
 
 ${ja
@@ -216,19 +222,20 @@ ${ja
 \`\`\`${fence}
 actions_section = h2 , "Actions" , { action_entity | section_prose } ;
 action_entity = action_heading , { action_item | entity_prose } ;
-action_heading = h3 , [ marker , ":" ] , action_id , [ inline_text ] ;
+action_heading = h3 , [ marker , ":" ] , action_id , ${ja ? "inline_text" : "[ inline_text ]"} ;
 
 action_item = data_block | from_block | process_block | otherwise_block ;
 data_block = h4 , "Data" , { bullet , data_declaration } ;
-from_block = h4 , "From" , { bullet , state_name } ;
+${ja ? "data_declaration = ? Action Data の名前・型とその下の source、scope、fields などの指定 ? ;\n" : ""}from_block = h4 , "From" , { bullet , state_name } ;
 otherwise_block = h4 , "Otherwise" , { outcome_item } ;
 
 process_block = h4 , process_marker , ":" , "Process" , inline_text ,
                 { process_item | process_case | immediate_effect } ;
 process_item = request_block | receive_block | sync_block | server_block
-             | when_item | skip_when_item | parallel_group | resolve_group ;
+             | ${ja ? "result_block | " : ""}when_item | skip_when_item | parallel_group | resolve_group ;
 request_block = bullet , "request:" , { request_item } ;
-receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
+${ja ? `result_block = bullet , "result:" , { bullet , inline_text } ;
+` : ""}receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
 sync_block = bullet , "sync:" , { bullet , sync_detail | bullet , key_value } ;
 server_block = bullet , "server:" , { bullet , service_call | bullet , key_value } ;
 when_item = bullet , "when:" , expression ;
@@ -260,7 +267,7 @@ function intro(ja) {
   return ja
     ? `MarkVSpec は Markdown を見出し、リスト、表、段落に分けてから、見出しの深さ、節名、箇条書きの内容と入れ子を解釈します。字下げや改行、行内の装飾は Markdown の規則に従います。
 
-- **ID を読む**　[字句](#lexical-tokens)で \`element_id\` を探します。\`"E-" , name\` は、固定の接頭辞に名前が続く形です。[ID とマーカー](ids.md)に使用例があります。
+- **ID を読む**　[字句](#lexical-tokens)で \`element_id\` を探します。\`"E-" , id_name\` は、固定の接頭辞に名前が続く形です。[ID とマーカー](ids.md)に使用例があります。
 - **節の位置を調べる**　[文書](#document)から[認識される節](#recognized-sections)へ進み、[節の推奨順](sections.md)と照合します。
 - **処理を調べる**　[アクションの文法](#action-grammar)と[使用例](actions.md)を見比べます。解析できても警告が出る場合は[旧記法などの扱い](#non-canonical-forms)と[意味上の制約](#semantic-constraints)を確認します。
 

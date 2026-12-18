@@ -1,9 +1,16 @@
 # 出力
 
-[最初の画面](./index.md#hello-source)を保存したら、共有先に合わせて形式を選びます。複数の画面をまとめる場合は `.vspec.project.md` を開きます。
+[最初の画面](./index.md#hello-source)を保存したら、共有先に合わせて形式を選びます。1画面なら VS Code の拡張機能だけで HTML を作れます。
 
 - [HTML](#html) はブラウザで設計書を読み、状態や動作を確認するときに使います。
 - [PDF](#pdf) はページ単位で配布・印刷するときに使います。対応ブラウザが必要です。
+
+**複数の画面をまとめる場合**は、[プロジェクト索引](#プロジェクトを出力する)を指定します。例えばダッシュボードと設定画面の一覧や遷移図を渡すなら VS Code の **Export Static HTML** を使います。この HTML に各画面の本文は入りません。2画面の本文も必要なら、VS Code の **Export PDF** か CLI の HTML・PDF を選びます。
+
+**設計書を受け取ったら**、[Login の入力エラーの見方](../reference/output.md#views)を参考にします。プレビューと PDF では `mobile → idle → idle-validation-error` でメールアドレス欄の上にメッセージが出ます。CLI の静的 HTML で「Message area」の枠しか見えない場合は、次の2か所を照合します。
+
+1. **Action Details → A-SubmitLogin → P1 → invalid** で、表示先が `L-MessageArea`、表示する要素が `E-ValidationMessage` であることを確認します。
+2. **Display Content Spec** でその要素の行を探すと、「Enter both email and password.」と読めます。
 
 ## 出力前に見ること
 
@@ -13,7 +20,7 @@
 
 ## VS Code で出力形式を選ぶ
 
-`hello.vspec.md` を開き、コマンドパレットで出力形式に合うコマンドを実行します。
+`hello.vspec.md` を開き、**F1** でコマンドパレットを開いて出力形式に合うコマンドを実行します。
 
 ```text
 MarkVSpec: Export Static HTML
@@ -90,11 +97,16 @@ VS Code は開いているファイルや参照先の編集中の内容を使い
 
 ## プロジェクトを出力する
 
-プロジェクトファイルの場合は、出力前にプロジェクトプレビューで対象の画面、テンプレート、遷移図を確認する。
+[作例一式を用意](./preview.md#account-preview)して、`account-project.vspec.project.md` のプレビューで画面、テンプレート、遷移図を確認します。
 
-関連する画面群を1つの成果物にしたい場合は `.vspec.project.md` を使う。一覧だけなら `document-list` を使う。
+- VS Code で索引を開いて **Export Static HTML** を実行すると、概要、メモ、一覧、遷移図と遷移表を収録します。各画面の本文まで配るときは **Export PDF** を選び、目次から両画面を開けるか確かめます。
+- 本文を含む HTML を作るには、Node.js 22 以上と npm を用意し、索引のあるフォルダーで次のコマンドを実行します。出力した HTML に **Account Dashboard** と **Account Settings** それぞれの状態ビューがあることを確認します。
 
-プロジェクトの CLI HTML には読み込んだ各画面の仕様を収録します。VS Code の Static HTML には概要、メモ、一覧、遷移図と遷移表を収録します。
+```bash
+npx @markvspec/cli@latest export html account-project.vspec.project.md --out markvspec-html
+```
+
+[出力別の収録範囲](../reference/file-format.md#project-outputs)も確認できます。
 
 プロジェクトファイル内の画面、テンプレート、参照先の部分画面を一覧で確認したい場合は、CLI の
 `export document-list` を使います。詳しくは [CLI リファレンス](../reference/cli.md) を参照してください。

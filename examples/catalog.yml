@@ -822,3 +822,39 @@ examples:
         - actions
       recipes: []
     next: []
+  - path: examples/01-basics/book-start.vspec.md
+    title: Book reservation · Starting point
+    kind: screen
+    stage: beginner
+    summary: Edit the Japanese title and reservation button, then download the screen.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Elements
+      - Layout
+    docs:
+      guide:
+        - elements
+      reference:
+        - elements
+      recipes: []
+    next:
+      - examples/01-basics/book.vspec.md
+  - path: examples/01-basics/book.vspec.md
+    title: Book reservation · Complete
+    kind: screen
+    stage: beginner
+    summary: Compare the pending, successful and failed states and trace a retry to the original request.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Elements
+      - States
+    docs:
+      guide:
+        - actions
+      reference:
+        - elements
+      recipes: []
+    next:
+      - examples/04-real-world-screens/login-basic.vspec.md

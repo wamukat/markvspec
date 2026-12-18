@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import test from "node:test";
-import { buildViewportStateScreenReadModels, stateScreenActionsForModel } from "@markvspec/core";
+import { buildViewportStateScreenReadModels, messagesForLocale, stateScreenActionsForModel } from "@markvspec/core";
 import { loadScreenDocumentResult, renderDesignDocumentHtml, renderStandaloneHtml } from "../src/extension.js";
 
 interface AuditFinding {
@@ -135,7 +135,10 @@ function auditDiagnostics(document: ExampleAuditDocument, findings: AuditFinding
 }
 
 function auditStandaloneExport(document: ExampleAuditDocument, findings: AuditFinding[]): void {
-  for (const term of [document.result.screen.id, "State Views", "Action Details"]) {
+  const messages = messagesForLocale(document.result.screen.locale);
+  const terms = [document.result.screen.id, messages.stateViews];
+  if (document.result.actions.length > 0) terms.push(messages.actionDetails);
+  for (const term of terms) {
     if (term && !document.standaloneHtml.includes(term)) {
       findings.push({
         code: "standalone-export-missing-section",

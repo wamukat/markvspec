@@ -35,7 +35,7 @@ Clarified how to retry a failed save.
 
 ![英語版 HTML の履歴表。0.2 の Ticket は DOC-118、Approved By は QA Lead。0.3 の Changes は保存失敗時の再試行についての説明](../../assets/walkthrough/ref-changes.png)
 
-基本情報にはファイルの最後の履歴を使います。一方、[文書一覧](./project-documents.md)の `Last Updated` は空でない日付の最大値です。日付として解釈できない値があると文字列順になり、不正な日付には診断が出ます。
+基本情報にはファイルの最後の履歴を使います。一方、[文書一覧](./project-documents.md)の `Last Updated` は空でない日付の最大値です。2件を比べるたびに、両方を `Date.parse` で解釈できれば日時順、それ以外は `localeCompare` による文字列順で比べます。この比較と、入力した日付の検査は別です。
 
 ### CLI を使う場合
 
@@ -63,11 +63,38 @@ Clarified how to retry a failed save.
   type: string
 ```
 
+最初に追加した `0.3` の `reason` の下に `- ticket: DOC-119` と `- approvedBy: QA Lead` を1行ずつ追加します。保存すると **History** の同じ行に **Ticket** として `DOC-119`、**Approved By** として `QA Lead` が表示されます。列名を変えるときは `label`、その版の値を変えるときは `0.3` の項目を直します。
+
+### 日付の検査を残して列名を変える
+
+`## History Fields` で標準列を再定義すると、定義全体が置き換わります。この作例には既に `- date` があるので、その下の `label: Date` だけを `label: Updated` に変え、次のように型と必須指定を残します。
+
+```markdown markvspec-fragment section=history
+## History Fields
+
+- date
+  label: Updated
+  required: true
+  type: date
+```
+
+標準のままでも、上のように型と必須指定を残しても、`未定` や `2026-02-30` は警告、日付の項目を省くとエラーです。`label` だけで再定義すると任意の文字列になるため、いずれも診断が出ません。
+
 <div id="entry-body"></div>
 
 ## 変更内容の書き方
 
-項目の後に空行を入れ、変更内容を書きます。次の抜粋のように、本文には箇条書きも使えます。
+空行だけでは項目の読み取りは終わりません。`0.3` の変更内容を次の各行に置き換え、**Author** と **Changes** を比べてください。
+
+| 空行の後の先頭行 | 読み取られる内容 |
+| --- | --- |
+| `- Added retry instructions.` | 通常の箇条書きとして Changes に残る |
+| `- Change: Retry` | 半角コロンの前が項目名になり、未定義の Change に警告が出る。Changes は `-` |
+| `- author: QA` | 警告なしで Author が QA に変わり、Changes は空欄を表す `-` になる |
+
+先に `Clarified how to retry a failed save.` と書き、その下に空行を挟んで `- author: QA` を置くと、作成者は Docs Team のまま、文と箇条書きが Changes に残ります。
+
+次の抜粋のように、本文には箇条書きも使えます。
 
 ```markdown markvspec-fragment section=history
 ### 1.0

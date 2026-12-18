@@ -6,7 +6,7 @@
 
 - **変更を記録する**　[履歴](#history)の `### 0.2` が版、[標準項目](#標準-field)の `date` と `author` が既定の必須項目です。項目の後の本文が `Changes` 列になります。
 - **列を追加する**　[History Fields](#history-fields) でキーと列名を定義します。[作例](#example)の `ticket` は `Ticket` 列に `DOC-118` を表示します。
-- **日付が違う**　[出力の規則](#rendering)を確認します。基本情報はファイルの最後の履歴、文書一覧は空でない日付の最大値を使います。不正な日付は[診断](#validation)の対象です。
+- **日付が違う**　[出力の規則](#rendering)を確認します。基本情報はファイルの最後の履歴、文書一覧は空でない日付の最大値を使います。日付の[診断](#validation)は列の型と必須指定によって変わります。
 
 ## History Fields
 
@@ -46,7 +46,22 @@
 | `reviewer` | `Reviewer` | no | `string` |
 | `reason` | `Reason` | no | `string` |
 
-標準項目と同じキーを定義すると、その項目の定義を置き換えます。
+標準項目と同じキーを定義すると、その項目の定義全体を置き換えます。日付列を「更新日」に変えて日付と必須の検査を保つには、`## History Fields` に次のように書きます。
+
+```markdown markvspec-fragment section=history
+## History Fields
+
+- date
+  label: 更新日
+  required: true
+  type: date
+```
+
+| `date` の定義 | `未定` または `2026-02-30` | 日付の省略 |
+| --- | --- | --- |
+| 標準のまま | 警告 | エラー |
+| `label` だけを指定 | 文字列として受け付ける | 任意なので診断なし |
+| 上の例のように必須と型も指定 | 警告 | エラー |
 
 ## History
 
@@ -83,7 +98,30 @@ Added custom History Fields for release review.
 
 見出し直後の `- date: 2026-05-15` や `- ticket: DOC-118` が表の各列に入ります。未定義のキーも読み取りますが、警告が出ます。
 
-項目の並びが終わると、以降の文章や箇条書きは変更内容として `Changes` 列に Markdown として表示されます。
+空行を挟んでも、先頭の箇条書きが `- キー: 値` の形なら項目として読み取ります。変更内容にこの形を使うときは、先に短い本文を書いてください。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### 0.3
+
+- date: 2026-06-01
+- author: Docs Team
+- ticket: DOC-119
+
+記入例を追加しました。
+
+- author: QA
+```
+
+上の例の `ticket` の後を変えて、英語の出力で `Ticket` が `DOC-119` の行を比べます。変更内容が空のときは `Changes` に `-` が表示されます。
+
+| 空行の後に書く内容 | Author | Changes | 診断 |
+| --- | --- | --- | --- |
+| `- 記入例を追加` | Docs Team | 箇条書き | なし |
+| `- Change: 内容` | Docs Team | 空欄 | 未定義の項目 `Change` に警告 |
+| `- author: QA` | QA | 空欄 | なし |
+| 上の例のように一文を置いてから `- author: QA` | Docs Team | 一文と箇条書き | なし |
+
+本文が始まると、以降の文章や箇条書きは変更内容として `Changes` 列に Markdown で表示されます。
 
 ## Validation
 
@@ -95,7 +133,7 @@ Added custom History Fields for release review.
 | 未対応の `type` | warning | use `string` or `date` |
 | 必須項目の欠落 | error | `History <version> is missing required field <key>.` |
 | 未定義の項目 | warning | `History <version> uses undefined field <key>.` |
-| 日付が `YYYY-MM-DD` ではない | warning | `History <version> field <key> must be a date in YYYY-MM-DD format.` |
+| `type: date` の値が実在する `YYYY-MM-DD` の日付でない | warning | `History <version> field <key> must be a date in YYYY-MM-DD format.` |
 
 `type: date` の項目は、追加列も含めて `YYYY-MM-DD` 形式で検査します。
 
@@ -104,7 +142,7 @@ Added custom History Fields for release review.
 プレビュー、HTML、PDF では、`Version` と `Changes` の間に各項目の列が並びます。
 
 - **文書冒頭の基本情報**は、ファイルの最後に書いた履歴から版、日付、作成者を取得します。
-- **[文書一覧](cli.md#文書一覧出力)**の `Last Updated` は空でない日付の最大値です。日付として解釈できない値が含まれる場合は文字列順で比較し、無効な日付には診断が出ます。
+- **[文書一覧](cli.md#文書一覧出力)**の `Last Updated` は空でない日付の最大値です。2つの値を比べるたびに、両方を日付として解釈できれば日時順、どちらかを解釈できなければ文字列順で比較します。列の型による検査とは別の処理なので、診断が出た値も比較に使われます。
 
 ## Generated Grammar
 

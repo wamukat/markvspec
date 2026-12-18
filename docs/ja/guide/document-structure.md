@@ -4,13 +4,35 @@
 
 [用語を引く](#terms-title) · [項目を並べる](./layout.md) · [要素を編集する](./elements.md) · [データの保存先を決める](./screen-data.md)
 
+## Hello Screen で試す
+
+次は変更前の見出しです。`### 1:E-Title Heading` にある `label` を `Welcome` に変えます。
+
+```text
+## Elements               ← 節
+└─ ### 1:E-Title Heading  ← 要素
+   ├─ - level: 1          ← 階層
+   └─ - label: Hello MarkVSpec
+                    ↑ 画面の文言
+```
+
+プレビューの図で見出しだけが「Welcome」に変わり、下の説明文と「Continue」は残ります。説明文は `### 2:E-Lead Paragraph` の `text` です。
+
+一方、`# SCR-HELLO Hello Screen` 直下の「This example teaches…」で始まる段落は、設計書で画面全体を説明します。この段落を「初めて訪れた人に次の操作を案内する。」に変えても、図の文言は変わりません。
+
+変更の理由は `### 1:E-Title Heading` と箇条書きの間に一段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
+
+変更の理由を設計書に残さず、編集する人だけに伝える場合は、[作業メモを本文と別の行に書きます](../reference/file-format.md#authoring-comments)。`.vspec.md` を渡すとメモも読めます。
+
+[節の順序と参照範囲](../reference/sections.md)で、ほかの節を追加する位置も確認できます。
+
 <div id="map-title"></div>
 
 <div id="原稿と図を見比べる"></div>
 
 ## Markdown と図を見比べる
 
-文書の構造が見えるように、ログイン画面を簡略化した例です。枠の内側は、外側の項目に属します。青い枠は要素をまとめた節、緑の枠はメールアドレスの入力欄、オレンジの枠はプレビューに使う指定です。
+ここからは別の例で、ログイン画面の説明がどの部分に属するかを見ます。枠の内側は、外側の項目に属します。青い枠は要素をまとめた節、緑の枠はメールアドレスの入力欄、オレンジの枠はプレビューに使う指定です。
 
 <figure class="document-structure-visual" aria-label="ログイン画面の仕様書と各部分の役割">
   <div class="ds-header"><strong>Document Header</strong><code>---<br>id: SCR-LOGIN<br>type: screen<br>title: Login<br>---<br># SCR-LOGIN Login</code></div>
@@ -65,22 +87,6 @@ title: Login
 </details>
 
 緑の枠の中にある **Entity Notes** はメールアドレス欄だけの補足です。`### Section Notes` で緑の枠を出ると、そこからは入力欄全体への補足になります。`## Notes` からは独立した節です。
-
-### Hello Screen で試す
-
-今度は Hello Screen の見出しの定義だけを見てみましょう。
-
-```text
-## Elements               ← 節
-└─ ### 1:E-Title Heading  ← 要素
-   ├─ - level: 1          ← 階層
-   └─ - label: Hello MarkVSpec
-                    ↑ 画面の文言
-```
-
-`label` を書き換えると画面の見出しが変わります。変更の理由は `### 1:E-Title Heading` と箇条書きの間に一段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
-
-変更の理由を設計書に残さず、編集する人だけに伝える場合は、[作業メモを本文と別の行に書きます](../reference/file-format.md#authoring-comments)。`.vspec.md` を渡すとメモも読めます。
 
 <div id="terms-title"></div>
 

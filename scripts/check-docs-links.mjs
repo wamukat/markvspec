@@ -81,29 +81,12 @@ function resolveMarkdownSourceTarget(sourcePath, rawHref) {
     return { exists: true };
   }
 
-  if (hrefPath.startsWith("../../../examples/generated/") || hrefPath.startsWith("../../../examples/dynamic/")) {
-    return { exists: false };
-  }
-
-  if (hrefPath.startsWith("../../../examples/editor/")) {
-    return { exists: editorPaths.has(hrefPath.slice("../../..".length)) };
-  }
-
-  if (hrefPath.startsWith("../../../examples/showcase/")) {
-    const slug = hrefPath.slice("../../../examples/showcase/".length).replace(/\.html$/u, "");
-    return { exists: showcaseSlugs.has(slug) };
-  }
-
-  if (hrefPath.startsWith("../../../examples/project/")) {
-    const slug = hrefPath.slice("../../../examples/project/".length).replace(/\.html$/u, "");
-    return { exists: projectPreviewSlugs.has(slug) };
-  }
-
-  if (hrefPath === "../../../examples/" || hrefPath === "../../../examples") {
-    return { exists: true };
-  }
-
   const absolute = resolve(dirname(sourcePath), hrefPath);
+  const examplePath = relative(examplesRoot, absolute).split("\\").join("/");
+  if (examplePath === "" || /^(editor|showcase|project|generated|dynamic)\//u.test(examplePath)) {
+    return resolveSiteTarget(`${base}/examples/${examplePath}`);
+  }
+
   return { exists: markdownOrAssetExists(absolute) };
 }
 

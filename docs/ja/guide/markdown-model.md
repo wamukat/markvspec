@@ -72,7 +72,8 @@ VS Code で試す場合は全文を `hello.vspec.md` に保存し、拡張機能
 - 対象は `### ID Name` または `### marker:ID Name` で書く。目印（`marker`）は省略できます。参照には ID を使います。
 - 状態は `## States` の下に箇条書きで書き、初期状態には `*` を1つだけ付ける。
 - Front Matter には文書全体の情報だけを書く。個別要素のラベルやアクションは本文に置く。
-- `##` セクションは大きな関心ごとで分ける。画面の見え方は `Layout` と `Elements`、振る舞いは `Actions`、制約は `Business Rules` や `Validation` に寄せる。
+- `##` セクションは大きな関心ごとで分ける。画面の見え方は `Layout` と `Elements`、振る舞いは `Actions`、業務上の判断は `Business Rules` に書く。
+- 1つの入力欄を調べるときは [`## Field Validations`](./validation.md#クライアント単項目チェック)、複数の入力欄を比べるときは [`## Cross-field Validations`](./validation.md#クライアント複合項目チェック) を使う。
 - 文章の補足は `## Notes` やセクション直下の本文に置く。構造化された対象の箇条書きと混ぜすぎない。
 - 要素やルールは見出しと箇条書きで定義する。Markdown の表は補足説明に使える。
 

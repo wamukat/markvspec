@@ -15,7 +15,8 @@
 - **操作を定義する**　[Actions](actions.md) で送信・応答・遷移を確認します。
 - **状態と表示例**　[States](sections.md#states) で初期状態を、[View Context](sections.md#view-context) で表示専用の値を定義します。[見本の値](sections.md#view-context-samples)を [Preview Scenarios](sections.md#preview-scenarios) で使えます。
 - **画面を開いたときの値**　[Entry Points](actions.md#entry-points) で受け取り方を、[Screen Data](actions.md#screen-data) で後から使う値の宣言を調べます。
-- **条件と記録**　[Validations](validations.md) は入力条件、[Business Rules](rules.md) は業務上の判断、[History](history.md) は設計書の変更履歴を扱います。
+- **入力を検査する**　[検証対象と省略時の診断](validations.md#targets)、[数値の範囲と独自の入力形式](validations.md#range-pattern)を確認します。
+- **業務上の判断を記録する**　[Business Rules](rules.md) で条件と違反時の文言を定義します。
 - **実行と設定**　[CLI](cli.md) でコマンドを探し、[外部入力と設定](configuration.md)で設定の優先順位、[制限事項](limitations.md)で評価されない条件を確認します。
 
 [Online Live Editor](../../../examples/editor/hello-screen.html) では単一画面の記法を変更し、診断と表示を確かめられます。
@@ -27,7 +28,7 @@
 - **操作を開始する**　初回表示などの [Events](sections.md#events) から [Actions の工程](actions.md#blocks)へ進みます。[HTTP 送信](actions.md#http-request)と[応答](actions.md#receive-and-result)を分けます。
 - **部分画面を更新する**　[親子の状態対応](layout.md#partial-host)と、[応答後の更新先](actions.md#partial-update)を確認します。
 - **エラーの表示先を決める**　[Business Rules](rules.md) の文言と [Error Codes](rules.md#error-codes) の表示方法を照合します。
-- **履歴を書く**　[History Fields](history.md#history-fields) で列を決め、[History](history.md#history) に変更を記録します。
+- **履歴を書く**　[History](sections.md#history) に版・日付・作成者・変更内容を書きます。列を追加・変更するときだけ [History Fields](history.md#history-fields) を定義します。
 - **受け取った設計書を読む**　送信後の状態は[遷移表](output.md#transitions)、入力エラーの表示先は[状態別ビュー](output.md#views)で確認します。
 - **設計書を配布する**　[CLI](cli.md) で出力し、[プレビュー・HTML・PDF の収録範囲](output.md)と[印刷時の制約](output.md#print)を確認します。表示ラベルは[辞書](configuration.md#renderer-message-files)で変更できます。
 

@@ -34,7 +34,9 @@
 - E-Submit
 ```
 
-次の表は、MarkVSpec が認識するレベル2の見出しです。
+この抜粋の続きに `## Elements` を置き、`E-Title` と `E-Submit` を定義します。[最小構成の例](index.md#小さな例)では見出しとボタンを配置しています。
+
+次の表は、MarkVSpec が認識するレベル2の見出しです。`## Layout` だけでは[警告が出て配下のグループが無視されます](layout.md#要素が表示されないとき)。配置を有効にするには `## Layout: mobile` のように区分名を付けます。
 
 <!-- markvspec-generated:reference-sections:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
@@ -243,6 +245,17 @@ title: Help
 `samples:` には要素ごとの表示例を指定します。`route:` には
 ルートパラメーターや URL の `#` 以降の部分に使う値を指定します。
 
+### リンクから開いたときの値を試す
+
+シナリオの `- route:` の下に、次の表の例を一段下げて書きます。画面のパスはファイル冒頭の `route` に書きます。
+
+| 画面のパス | シナリオの値 | 状態別ビューで確認する場所 |
+| --- | --- | --- |
+| `route: /settings/tabs` | `- hash: billing` | [Tabs Settings](../../../examples/showcase/tabs-settings.html) の `billing-direct-link`。タブの `active when` が `${route.hash}` を参照します。 |
+| `route: /members/:memberId/source-kind` | `- memberId: M-200` | [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) の `loaded`。表示内容仕様で `E-MemberId` の値 `M-200` と取得元 `${route.memberId}` を照合します。 |
+
+`hash` に `:hash` は不要です。ただし画面のパス自体を省くと、`hash` だけでも `screen route is not defined` の警告が出ます。2行目のパスから `:memberId` を外すと、サンプルと参照式の両方に警告が出ます。いずれも `validate --fail-on-warnings` は失敗します。
+
 [Scenario Preview Data](../../../examples/showcase/scenario-samples.html) と
 [Display Effects](../../../examples/showcase/display-effects.html) を参照してください。
 
@@ -331,16 +344,9 @@ title: Help
 
 ## History
 
-履歴に残す項目は `## History Fields` で定義し、改訂ごとの記録は
-`## History` に書きます。
+標準の列を使うときは `## History` から書き始めます。版ごとに日付と作成者を記録し、その下に変更内容を書きます。
 
-```markdown markvspec-skip reason=requires-cross-section-context
-## History Fields
-
-- date
-  label: Date
-  required: true
-
+```markdown markvspec-fragment section=history
 ## History
 
 ### 0.1
@@ -348,9 +354,11 @@ title: Help
 - date: 2026-05-10
 - author: Docs Team
 - reason: Initial version.
+
+ログイン画面の初版を作成。
 ```
 
-レビューの履歴を仕様書に残す場合に使います。
+列を追加・変更する場合は [History Fields](history.md#history-fields) を履歴の前に置きます。日付列の見出しを変えるときも `type: date` と `required: true` を併記して検査を保ちます。
 [History And Errors](../../../examples/showcase/history-and-errors.html) を参照してください。
 
 <div id="080-の参照範囲"></div>

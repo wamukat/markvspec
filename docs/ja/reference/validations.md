@@ -98,8 +98,45 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 | `required` | `- required:` | 空欄を許可しない |
 | `email` | `- email:` | メールアドレス形式 |
 | `length: element` | `- length: element` | `input rule` の `min length` / `max length` を検証に使う |
-| `range: element` | `- range: element` | `NumberInput` の `min` / `max` / `step` を検証に使う |
+| `range: element` | `- range: element` | `NumberInput` の `min` または `max` で範囲を指定する |
 | `pattern` | `- pattern:` | 業務固有の入力形式 |
+
+<div id="range-pattern"></div>
+
+### 数値の範囲と独自の入力形式
+
+[Single Field Validation](../../../examples/showcase/single-field-validation.html) の `V-AgeRange` は `target: E-AgeInput` と `range: element` を指定しています。`E-AgeInput` で次の属性だけを残した場合を比べます。
+
+| 範囲と刻みの指定 | 仕様書の診断 |
+| --- | --- |
+| `min: 13` だけ | 下限があるので警告なし |
+| `max: 120` だけ | 上限があるので警告なし |
+| `min: 13` と `max: 120` | 上下限があるので警告なし |
+| `step: 1` だけ | 刻みだけでは範囲が分からないため警告 |
+
+下限や上限を外したら、残った条件に合わせて文言を直します。`message` に書いた数字は自動で変わりません。
+
+同じ作例のユーザー名では、許可する文字のパターンを入力欄の `input rule` に書きます。失敗時の文言は、検証の `constraints` の下で `pattern` を一段、`message` をさらに一段下げます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Elements
+
+### 3:E-UsernameInput Input
+
+- input rule:
+  - pattern: [a-z0-9-]+
+
+## Field Validations
+
+### V-UsernameRules Username rules
+
+- target: E-UsernameInput
+- constraints:
+  - pattern:
+    - message: Username can contain lowercase letters, numbers, and hyphens.
+```
+
+`validate` は仕様書の記述を検査します。この例から `input rule` の `pattern` を外しても、検証側に `pattern` が残っていることへの警告は出ません。設計書の入力欄の制約と検証の文言を見比べてください。プレビューでメッセージを表示できても、入力した文字列がこのパターンに一致するかは判定していません。実際の画面で `user-1` を受け付け、`user_1` を拒否することを確認します。
 
 <div id="error-messages"></div>
 

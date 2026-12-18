@@ -6,27 +6,48 @@
 
 ## 0件と取得失敗を見分ける
 
-[Async Fetching](../../../examples/showcase/async-loading.html) の **State Views** で `fetching`、`loaded`、`empty`、`fetch-error` を順に確認します。0件なら「No items are available.」、失敗なら「Items could not be loaded.」が表示されます。
+一覧の取得先を `GET /items` から `GET /tasks` に変更します。まずボタンで取得する作例を使います。[自動で取得する場合](#最小の書き方)は別のファイルで試します。プレビューでは通信しないので、取得先は処理の記述で、表示は状態を切り替えて確認します。
 
-英語の作例の **mobile** で、0件と取得失敗を順に比べます。0件の案内はステータス欄の下、エラーは欄の中に出ます。
+### Refresh から取得する場合
+
+[Async Fetching](../../../examples/showcase/async-loading.html) の **Markdown source** をコピーし、VS Code で `async.vspec.md` として保存します。
+
+1. `E-RefreshButton` の `action` から `A-RefreshItems` に進みます。`From` には初回の `idle` と失敗後の `fetch-error` があるため、どちらも **Refresh** で取得できます。`loaded` と `empty` からも更新できます。
+2. `P1` の `request` で `path: /items` を `path: /tasks` に変更して保存します。画面の URL は `route: /async-loading` のままです。
+3. `MarkVSpec: Open Preview` を実行し、**Action Details** の `A-RefreshItems` でメソッドが `GET`、パスが `/tasks` か確認します。`/items` が残っていても状態別の図は変わりません。`sent` なら `fetching` で応答を待ち、`send-failed` なら直接 `fetch-error` に進みます。
+
+`A-HandleItemsResponse` が `A-RefreshItems.P1.response` を受けた後の分岐と、**State Views** の **mobile** を照合します。
+
+| 応答と分岐 | 移る状態 | 画面に出るもの |
+| --- | --- | --- |
+| 200、1件以上（`success`） | `loaded` | 一覧表。2行は `sample rows` の見本 |
+| 200、0件（`empty`） | `empty` | ステータス欄の下に「No items are available.」 |
+| HTTP エラーやタイムアウト（`failure`） | `fetch-error` | ステータス欄の中に「Items could not be loaded.」 |
+
+`empty` の図が正しくても、0件の分岐に `state: fetch-error` と書くと失敗の表示に進みます。分岐の `state` と要素の `visible when` を照合してください。再試行で `fetch-error` から `fetching` に戻ると、エラーが消え、Refresh が無効になり、スピナーが出ます。
 
 ![ステータス欄の下に No items are available. と表示される](../../assets/walkthrough/async-empty.png) ![取得に失敗すると Items could not be loaded. と表示される](../../assets/walkthrough/async-error.png)
-
-この作例は **Refresh** から取得します。画面を開いたときに読み込む場合は、次の例を使います。
-
-自動取得では[表示前と初期表示の状態](../reference/sections.md#states)を分けます。`before-load+` の `+` は画面が出る前に `page.load` が動き始める位置、`loading*` の `*` は取得を待つ間に最初に表示する状態です。
-
-次の抜粋で試せるのは待機・0件・失敗と再試行です。一覧も表示する場合は、先に [Async Fetching の仕様書](../../../examples/showcase/async-loading.html)で `Elements` の `E-ItemsTable` と `Layout` の `Items` を見比べてください。前者で表を定義し、後者で配置します。
-
-1. 新しい画面の本文に抜粋を入れ、`page.load` と再試行ボタンから `A-LoadItems` を呼びます。待機中は `loading`、失敗時は `error` です。
-2. `/items` と空・失敗時の文言を変更します。`loaded` の一覧は省略しているので、作例の `E-ItemsTable` などを定義し `Items` に加えてください。
-3. 抜粋の文言を使う場合、`empty` では「No items yet」が表示されます。`error` に切り替えると、案内が「Could not load items」に変わり、Retry ボタンが表示されます。
 
 <div id="最小の書き方"></div>
 
 ## 初回読み込みと再試行の処理を書く
 
-以下は画面本文の例です。新規 `.vspec.md` では、先頭メタデータと `# SCR-* ...` の下に置きます。
+画面を開いたときに取得する場合は、次の抜粋を使います。初回は `## Events` の `page.load`、再試行は Retry ボタンの `action` から、同じ `A-LoadItems` を呼びます。先ほどの作例の `fetching` と `fetch-error` に当たる状態は、ここでは `loading` と `error` です。
+
+[表示前と初期表示の状態](../reference/sections.md#states)を分けます。`before-load+` の `+` は画面が出る前に `page.load` が動き始める位置、`loading*` の `*` は取得を待つ間に最初に表示する状態です。
+
+新しい `items.vspec.md` に次の先頭部分を貼り付け、その下に `## States` から始まる本文を続けます。
+
+```markdown markvspec-skip reason=requires-elements-context
+---
+id: SCR-ITEMS
+type: screen
+title: 一覧
+locale: ja
+---
+
+# SCR-ITEMS 一覧
+```
 
 ```markdown markvspec-fragment section=screen
 ## States
@@ -131,11 +152,13 @@
 
 ## 確認方法
 
-- リクエスト前後の状態が読める。
-- 読み込み中、取得成功、0件、取得失敗が別々に追える。
-- 0件と取得失敗が別の処理結果になっている。
-- ユーザーに表示されるメッセージと再試行の置き場所が分かる。
-- 初期表示、再試行、検索条件変更などのトリガーが必要な分だけ書かれている。
+`items.vspec.md` の `A-LoadItems` で `path: /items` を `path: /tasks` に変えて保存し、`MarkVSpec: Open Preview` を実行します。
+
+1. アクション詳細で `A-LoadItems` の `From` に `before-load` と `error` があり、`P1` の取得先が `GET /tasks` か確認します。`/items` なら初回も再試行も変更前のままです。
+2. `A-HandleItemsResponse` の `empty` で `empty` に移ることを確認します。状態ビューの `empty` では「No items yet」が出て、Retry は出ません。
+3. 送信失敗の `send-failed` と応答の `failure` では `error` に移ります。「Could not load items」と Retry を確認します。再送後の `sent` をたどり、`loading` で「Loading items」に戻って Retry が消えることを確かめます。
+
+抜粋では `loaded` の一覧を省いています。表も表示するには [Async Fetching](../../../examples/showcase/async-loading.html) の `E-ItemsTable` を `## Elements` にコピーし、`L-Content` の `Items` に `- E-ItemsTable` を追加します。自分の画面では0件と失敗の文言を変え、検索条件を変えたときなど、必要な操作からも取得できるか確認してください。
 
 ## よくある落とし穴
 

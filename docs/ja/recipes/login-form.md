@@ -1,6 +1,6 @@
 # ログインフォーム
 
-[Login の作例](../../../examples/showcase/login-basic.html)から Markdown をコピーします。メールアドレスとパスワードを送信し、失敗の原因に応じてフォームの上にメッセージを出す画面です。
+[Login の作例](../../../examples/showcase/login-basic.html)の **Markdown source** を先頭の `---` から最後までコピーし、VS Code で `login.vspec.md` として保存します。メールアドレスとパスワードを送信し、失敗の原因に応じてフォームの上にメッセージを出す画面です。
 
 ## 完成イメージ
 
@@ -17,7 +17,7 @@
 ## 送信先とメッセージを変える
 
 1. `E-SignInButton` から `A-SubmitLogin` をたどります。`P1` は `V-LoginForm.result` を受け取り、入力漏れなら送信を止めます。
-2. `P2` の `POST /login` を自分の送信先に合わせます。次は送信部分の抜粋です。項目名を変える場合は `params` の参照もそろえます。
+2. 入力が有効なら `P2` に進みます。次の抜粋は変更前の `POST /login` です。送信先を `/sign-in` にするには、`request` の `path` だけを変えます。画面を開く URL は冒頭の `route: /login` のままにします。項目名を変える場合は `params` の参照もそろえます。
 
 ```markdown markvspec-skip reason=requires-actions-context
 - request:
@@ -29,17 +29,26 @@
     - rememberMe: E-RememberMe.value
 ```
 
-3. `A-HandleLoginResponse` の `200` の遷移先を変更します。`401` のときは `L-MessageArea` に出す `E-AuthErrorBanner` の `text` を変更します。
+3. `A-HandleLoginResponse` の `success`（200）で `navigate: SCR-HOME` を `navigate: SCR-DASHBOARD` に変更します。
+4. `failure`（401）の `display` が指す `E-AuthErrorBanner` を `## Elements` で探します。`text` を「Check your email and password, then try again.」に変更し、保存します。
 
 ## 確認方法
 
-**State Views** で次のシナリオを比較し、各表示の **Display Content Spec** で文言を確認します。プレビューから実際のログイン要求は送信されません。
+編集したファイルで `MarkVSpec: Open Preview` を実行します。プレビューはログイン要求を送信しません。文言だけを直しても画面の見た目は同じなので、まず **Action Details** で次の3か所を確認します。
+
+| 処理 | 確認する値 |
+| --- | --- |
+| `A-SubmitLogin` の `P2` | メソッドは `POST`、パスは `/sign-in`。`/login` なら送信先が変更されていません。 |
+| `A-HandleLoginResponse` の `success` | 200 の遷移先が `SCR-DASHBOARD`。`SCR-HOME` が残っていたらこの分岐の `navigate` を直します。 |
+| 同じ処理の `failure` | 401 で `idle` に戻り、`L-MessageArea` に `E-AuthErrorBanner` を表示します。 |
+
+次に **State Views** の **mobile → idle** で次のシナリオを比較し、各表示の **Display Content Spec** で文言を確認します。
 
 - `idle-validation-error` は入力漏れ。`E-ValidationMessage` を確認します。
 - `idle-request-error` は送信失敗。`E-RequestErrorBanner` を確認します。
 - `idle-auth-error` は認証失敗。変更した `E-AuthErrorBanner` の文言がここに出ます。
 
-例えば `text` を「Check your email and password, then try again.」に変えて保存します。ワイヤーフレームに「Message area」とだけ出る場合も、**Display Content Spec** の次の行で変更を確認できます。
+ワイヤーフレームに「Message area」とだけ出る場合も、**Display Content Spec** の次の行で変更を確認できます。
 
 ![文言変更後の E-AuthErrorBanner に再入力を促すメッセージが表示される](../../assets/walkthrough/login-retry.png)
 

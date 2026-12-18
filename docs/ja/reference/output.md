@@ -2,7 +2,12 @@
 
 <!-- markvspec-coverage:reference.page.output -->
 
-受け取った HTML や PDF で、ログイン送信後の状態は[遷移表](#transitions)、入力エラーの表示先は[状態別ビュー](#views)で確認します。[Login の作例](../../../examples/showcase/login-basic.html)で、プレビューと各出力の違いを見比べられます。
+[Login の作例](../../../examples/showcase/login-basic.html)を使って、送信後の状態を[遷移表](#transitions)で、入力漏れの案内を[状態別ビュー](#views)で確認します。
+
+- **プレビューと PDF** では、`mobile` の `idle-validation-error` を開くと、メールアドレス欄の上に案内が出ます。
+- **CLI の静的 HTML** で「Message area」の枠しか見えない場合は、[表示先と文言を別々に確認](#views)します。表示先は **Action Details** の `A-SubmitLogin` → `P1` → `invalid`、文言は **Display Content Spec** の `E-ValidationMessage` にあります。
+
+複数画面の[プロジェクト出力](#contents)を受け取った場合、VS Code のプロジェクト用 Static HTML には一覧や遷移図が載ります。各画面の本文まで読むには、プロジェクトの PDF または CLI のプロジェクト HTML を使います。
 
 <div id="contents"></div>
 

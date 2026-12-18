@@ -191,23 +191,37 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 [名前付き判定結果](../reference/rules.md#名前付き判定結果)の真偽を `map` で `login` と `email` に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示的に `null` ならメール情報は不要です。
 
+### 下書きと完了情報を区別する
+
 [登録](../../../examples/showcase/enroll.html) の下書き（`draft`）と [確認](../../../examples/showcase/review.html) 失敗時の試行データ（`attempt`）を分けます。成功時だけ完了情報（`completion`）を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
 
 ### 3　初回 GET と追加取得を分ける
 
 [一覧例](../../../examples/showcase/catalog.html) では、開いた URL に再度送信していた `request`、その送信結果（`sent`）、以前の応答受信処理（`receive`）を一緒に取り除きます。
 
-`Entry Points` で GET リクエストを受け取り、`target` に値を格納します。`page.load` でサーバー側の認証を行い、許可された分岐にだけ `after initial display: A-Content` を置きます。後続の送信処理（`request`）と、それに対応する応答の受信（`receive`）と表示（`display`）は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。
+`Entry Points` で GET リクエストを受け取り、`target` に値を格納します。`page.load` でサーバー側の認証を行い、許可された分岐にだけ `after initial display: A-Content` を置きます。後続の送信処理（`request`）と、それに対応する応答の受信（`receive`）と表示（`display`）は保持します。親が取得した内容を `partial.render` で再取得しません。
+
+Catalog の設計書で `A-Prepare` の `allowed` から `A-Content` の `GET /content` までをたどります。初回応答後の追加取得は許可時に1回、`denied` では0回です。再読込時も許可されたときだけ1回です。これは仕様上の回数です。実際の回数はアプリの通信記録と照合します。
 
 表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ `/panel` に送ります。成功応答まで現在の検索条件を保持します。[初回応答の境界](../reference/actions.md#初回応答の境界)を過ぎると `${entry.restoreInput}` は、入力値や業務規則を介しても再評価できません。
+
+### 受信値を補正する
+
+[Listing](../../../examples/showcase/listing.html) のようにページ番号を受け取る場合は、[画面データの評価例](./screen-data.md#受信結果を-cli-で確かめる)で 0 と未指定が 1、空値が `invalid` になることを確認します。
 
 従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。改行しない空白（NBSP）や全角空白を含む値を使い、従来の ASCII 中心の空白除去と結果を比べてください。
 
 ページは数字と範囲を検査し、整数化後 `replace` の `0: 1` で同型の完全一致だけを補正し、最終範囲を再検査します。0 をエラーにするかは契約で決めます。
 
-状態の `null` だけを `send when` で省略し、文字列 0 と 1 を残します。[選択例](../../../examples/showcase/preferences.html) の未選択行も ID と添字を維持します。
+### 送信を省く項目を行ごとに決める
+
+Catalog では利用状態が `null` のときだけ `send when` で送信を省き、文字列 0 と 1 を残します。
+
+別の作例 [Preferences](../../../examples/showcase/preferences.html) では、設計書の送信パラメーターで `interestList[].interestFlg: "1"` の下にだけ `send when: E-InterestCheckbox.checked` があることを確認します。未選択行でも添字を保ち、`attrId` と `attrName` は送ります。省くのはその行の `interestFlg` だけです。
 
 ### 4　比較する
+
+ここからは完了画面 Receipt の判定だけを評価します。Catalog の追加取得や Preferences の送信内容は、前の各作例で個別に確認してください。
 
 [完了画面の作例](../reference/cli.md#完了画面の案内を評価する)にある4ファイルを `receipt` フォルダーに保存します。以前の手順で作った同名の画面とは別のファイルです。作業フォルダーから、作例と同じ版の CLI で次を実行します。PDF の出力には[対応ブラウザー](../reference/configuration.md#pdf-出力環境)が必要です。
 
@@ -225,6 +239,11 @@ npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email
 {"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}
 ```
 
-診断結果を確認し、CLI の `display` が `email`、`showError` が `true`、消費後の `handoffs` が空であることを確認します。入力を渡していない拡張のプレビュー、HTML、PDF の ready では Transfers の consume、Display references の未評価理由、State Views の親条件を照合します。外部仕様の内容と実通信は別途確認します。
+診断を確認し、`evaluate` の JSON と設計書を分けて読みます。
+
+- **入力を渡した CLI** では `results.notice.value` が `email` です。`display` 配列で `id` が `E-Notice`、`property` が `text` の項目を探し、`result.value` も `email` であることを確認します。`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。
+- **入力を渡していないプレビュー、HTML、PDF** では、Transfers の `consume` と Display references の未評価理由を確認します。State Views の `ready` で `E-Notice` を置く `L-Page` には表示条件がありません。親の条件がないことと、入力不足で `${rule.notice}` の値が決まらないことは別です。
+
+外部仕様の内容と実通信は別途確認します。
 
 同じ入力で結果が違う場合は、[CLI の評価例](../reference/cli.md#評価)で入力項目と終了値を照合します。

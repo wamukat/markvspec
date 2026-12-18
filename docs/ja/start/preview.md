@@ -94,6 +94,8 @@ VS Code で `hello.vspec.md` を開き、**F1** でコマンドパレットを�
 プロジェクトプレビューは、まとめて確認したい画面とテンプレートを
 `.vspec.project.md` に明示的に列挙している場合に使います。このファイルがプロジェクトの索引です。作業フォルダー内のほかの `.vspec.md` は自動では追加されません。
 
+次はログイン画面と設定画面を並べる**書式例**です。手元で試す場合はこの抜粋を貼り付けず、下の[作例一式](#account-preview)を使います。
+
 ```markdown markvspec-skip reason=project-file-example
 ---
 id: PRJ-ACCOUNT
@@ -118,15 +120,13 @@ templates:
 ナビゲーションと共通シェルの変更を同じ場所で確認します。
 ```
 
-`.vspec.project.md` を開き、同じコマンドを実行します。
+<div id="account-preview"></div>
 
-```text
-MarkVSpec: Open Preview
-```
+### ダッシュボードから設定画面への遷移を確かめる
 
-リポジトリには、そのままコピーできるプロジェクト例として
-[`examples/07-project-documents/account-project.vspec.project.md`](https://github.com/wamukat/markvspec/blob/main/examples/07-project-documents/account-project.vspec.project.md)
-があります。
+1. [作例のフォルダー構成](../guide/project-documents.md#コピーできる例)に沿って、`examples/07-project-documents` をフォルダーごと用意します。[索引ファイル](https://github.com/wamukat/markvspec/blob/main/examples/07-project-documents/account-project.vspec.project.md)だけを空のフォルダーに置くと、画面2件と共通枠1件を読み込めません。索引と同じ階層に `screens/`、`templates/`、部分画面のある `partials/` を置き、中のファイル名と位置を保ちます。
+2. VS Code で `account-project.vspec.project.md` を開き、**F1** で `MarkVSpec: Open Preview` を選びます。
+3. 画面が2件、テンプレートが1件あり、参照先のエラーがないことを確認します。遷移図で **Account Dashboard** から **Account Settings** への矢印をたどり、遷移表の **A1 Open settings** の行で行き先が `SCR-ACCOUNT-SETTINGS` か確認します。
 
 プロジェクトプレビューには次が表示されます。
 
@@ -150,6 +150,8 @@ MarkVSpec: Open Preview
 
 プロジェクトプレビューに表示される範囲はプロジェクト索引で決まります。ディレクトリ全体を調べるには [CLI](../reference/cli.md) を使います。
 
+<div id="vs-code-commands"></div>
+
 ## VS Code コマンド
 
 <!-- markvspec-coverage:external-input.vscode-commands -->
@@ -159,14 +161,24 @@ MarkVSpec: Open Preview
 | コマンド | 使いどころ |
 | --- | --- |
 | `MarkVSpec: Open Preview` | 現在の `.vspec.md` または `.vspec.project.md` のライブプレビューを開く、または表示中のプレビューに戻る。 |
-| `MarkVSpec: Format Structure` | 開いている仕様書のうち、MarkVSpec が認識した構造だけを整える。文章、認識されない節、Markdown の表、箇条書きの字下げはそのまま残る。 |
+| `MarkVSpec: Format Structure` | 仕様書の対象の節で空行を整え、行末の空白を削る。[整形前後の確認](#format-structure)を参照。 |
 | `MarkVSpec: Export Static HTML` | 現在の画面またはプロジェクトファイルから、単体で開ける HTML レビュー成果物を書き出す。 |
 | `MarkVSpec: Export PDF` | 互換ブラウザがある環境で、現在の画面またはプロジェクトファイルから PDF レビュー成果物を書き出す。 |
 | `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または仕様書やラベル辞書の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
 
 編集中は `Open Preview` を使い、表示中のプレビューを手動で再読み込みしたいときは
 `Refresh Preview` を使います。共有用の成果物が必要な場合は `Export Static HTML` または
-`Export PDF` を使います。`Format Structure` は、説明文を書き換えずに MarkVSpec が認識した部分だけを整える場合に限って使います。
+`Export PDF` を使います。
+
+<div id="format-structure"></div>
+
+### 整形前後の空白を比べる
+
+`MarkVSpec: Format Structure` は開いているファイルを書き換えます。対象は `States`、`Layout`、`Elements`、`Actions`、`Validations`、`Field Validations`、`Cross-field Validations`、`Business Rules`、`Error Codes`、`Slots`、`Slot` です。箇条書きの字下げや表の列はそろえませんが、説明文や表でも行末の空白は削ります。**Markdown の強制改行に使う行末の半角スペース2個も消えます。**
+
+1. 練習用のコピーで、`## Elements` 内の `### E-Title Heading` の下と、ファイル末尾に追加した `## Notes` の下に説明を2行ずつ書きます。各説明の1行目の末尾に半角スペースを2個入れます。保存後も空白が残ることを確認します。
+2. コマンドパレットから `MarkVSpec: Format Structure` を実行します。再び保存する前に、コマンドパレットで「保存済みと比較」を検索して実行します。差分で行末の空白が見えない場合は、設定の `diffEditor.ignoreTrimWhitespace` をオフにします。
+3. `Elements` の説明では行末の空白が消え、対象外の `Notes` では残ります。節の境目の空行も確認します。必要な改行が失われたら、元に戻すか、空白を補ってから保存します。
 
 ## 次
 

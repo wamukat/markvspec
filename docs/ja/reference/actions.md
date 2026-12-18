@@ -149,14 +149,16 @@
 
 #### 工程に書く項目
 
+表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `request` | `canonical` | 出力対象 | - | HTTP リクエストの内容。 |
 | `receive` | `canonical` | 出力対象 | - | 外部から受け取る結果。 |
 | `sync` | `canonical` | 出力対象 | - | 同期処理で行うサービス呼び出しや計算。 |
 | `server` | `canonical` | 出力対象 | - | サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。 |
-| `response` | `canonical` | 出力対象 | - | 応答の分類。 |
-| `validation` | `canonical` | 出力対象 | - | 検証の内容。 |
+| `response` | `canonical` | 出力対象 | - | `receive` の下で受信元を、`case` の下で応答条件を指定します。 |
+| `validation` | `canonical` | 出力対象 | - | `receive` の下に `V-LoginForm.result` などの検証結果を書きます。 |
 | `when` | `canonical` | 出力対象 | - | 工程を実行する条件。 |
 | `skip when` | `canonical` | 出力対象 | - | 工程を飛ばす条件。 |
 | `parallel` | `canonical` | 出力対象 | - | 並列に実行する工程のグループ。 |
@@ -168,14 +170,14 @@
 | `update` | `canonical` | 出力対象 | - | 部分更新の内容。 |
 | `model` | `canonical` | 出力対象 | - | 画面データの変更。 |
 | `view` | `canonical` | 出力対象 | - | 表示用の値の変更。 |
-| `stop` | `canonical` | 出力対象 | - | 分岐後の処理の進め方。 |
+| `stop` | `canonical` | 出力対象 | - | `case` の最後に置き、処理を止めます。 |
 | `save` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `restore` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `consume` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `discard` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
-| `send when` | `canonical` | 出力対象 | - | 送信項目単位の条件。 |
-| `after initial display` | `canonical` | 出力対象 | - | 初回表示後に一度だけ後続を起動。 |
-| `continue` | `canonical` | 出力対象 | - | 分岐後の処理の進め方。 |
+| `send when` | `canonical` | 出力対象 | - | `request` → `params` → 送信項目の下に一つだけ置きます。 |
+| `after initial display` | `canonical` | 出力対象 | - | 初回表示を決める `case` の最後に置き、表示後に一度だけ後続を起動します。 |
+| `continue` | `canonical` | 出力対象 | - | `case` の最後に置き、次の工程に進みます。 |
 | `Effects` | `non-canonical` | 出力対象外 | `warning` | 処理の結果をまとめる旧記法。 |
 | `input` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
 | `inputs` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
@@ -236,6 +238,8 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 | P2 直下の `result:` | 工程が生む結果の説明。子の `- login submission request` は要求を表す |
 | 応答処理の `receive` 配下の `response: A-SubmitLogin.P2.response` | 送信した操作と工程の参照。操作が未定義、または `P9` など存在しない工程を指定するとエラー |
 | 同じ工程の `case` 配下の `response: 401 invalid credentials` | 受け取った応答の分類 |
+
+`result:` を `case: sent` の下に入れると警告が出ます。送信した要求の説明は `request:` と同じ深さに `result:` を置いて書き、分岐自体の説明には `description:` を使います。
 
 検証の判定を読むときは `.result` を付けます。工程直下に `validation: V-LoginForm` と書くと警告、`validation: V-Missing.result` のように未定義の ID を書くとエラーです。下のように `receive` の下に書くと、現行の検証器はこの2つを診断しません。[検証の定義](./validations.md)と ID を照合してください。
 

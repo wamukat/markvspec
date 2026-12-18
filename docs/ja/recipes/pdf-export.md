@@ -9,7 +9,7 @@
 [最初の画面](../start/index.md#hello-source)を `hello.vspec.md` として保存します。PDF の作成には Chrome、Edge、Brave、Chromium のいずれかが必要です。
 
 1. 1画面を手元で確認するなら [VS Code](#vs-code-から出力する)、繰り返し出力するなら [CLI](#cli-で出力する) を選びます。
-2. 同じファイルから HTML と PDF を出力します。CLI の例はファイルのあるフォルダーで実行します。
+2. PDF は単独で出力できます。ここでは印刷時の崩れを見分けるために、同じファイルから比較用の HTML も出力します。CLI の例はファイルのあるフォルダーで実行します。
 3. `hello.html` と `hello.pdf` を開き、見出しやボタンを比較します。複数の状態がある画面では、表の右端や改ページの前後で文字が欠けていないか確認します。
 
 **VS Code と CLI の出力を比べる場合だけ**、先に仕様書・参照先・辞書を保存し、言語、読み込める範囲、ブラウザの版、フォントをそろえます。VS Code は未保存の編集も使いますが、CLI は保存済みの内容を読みます。
@@ -27,10 +27,13 @@ VS Code から出力すると、プレビューで見たものと出力結果の
 
 CLI を使う場合は、対応ブラウザに加えて Node.js 22 以上と npm が必要です。`npx` は npm に含まれます。
 
+以下は Bash の例です。`&&` でつないだコマンドは、直前の終了コードが 0 のときだけ実行されます。警告やエラーで止まったら、仕様書を直して検証からやり直してください。
+
 自分の画面で試すには、`hello.vspec.md` を手元のファイルのパスに置き換えます。
 
 ```bash
-npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
+npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings &&
+npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html &&
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
 ```
 
@@ -44,9 +47,11 @@ CLI は次の場面に向いています。
 複数画面をまとめて出力するには、対象の仕様書だけを `screens` にまとめ、その一つ上のフォルダーで次の順に実行します。直下とサブフォルダーの両方を検証し、警告やエラーがあれば出力に進みません。
 
 ```bash
-npx @markvspec/cli@latest validate screens --fail-on-warnings
+npx @markvspec/cli@latest validate screens --fail-on-warnings &&
 npx @markvspec/cli@latest export pdf screens --out review-02
 ```
+
+例えば2画面のうち1つで冒頭の `id` と見出しの画面 ID が食い違うと、警告で検証の終了コードが 1 になり、PDF はどちらも作られません。ID をそろえて保存し、上の2行をまとめて実行し直します。
 
 ### 今回配る PDF を選ぶ
 

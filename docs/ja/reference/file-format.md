@@ -45,7 +45,7 @@ locale: ja
 <!-- markvspec-coverage:external-input.front-matter-fields -->
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-ファイル冒頭の Front Matter には、文書全体に関する情報だけを書きます。
+ファイル冒頭の Front Matter には、文書全体に関する情報だけを書きます。[文法](grammar.md#document)では省略した本文も読み取れますが、[検証](#diagnostics)では YAML 全体の欠落に警告、`id`、`type`、`title` の欠落に各1件のエラーが出ます。
 
 | 項目 | 必須 | 値 |
 | --- | --- | --- |

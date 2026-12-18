@@ -108,6 +108,89 @@ locale: en
 
 `L-*` のレイアウトグループは、フォーム、ヘッダー、リスト、詳細領域、メッセージ領域など、意味のある単位にします。縦に積む場合は `stack`、横に並べる場合は `row`、表形式に近い並びは `grid`、文中に近い並びは `inline` を使い、`Items` でグループの中にどの要素や下位グループが入るかを書きます。
 
+## 例: ページ構造を分ける
+
+今度は設定画面の例です。親の `L-Page` に子の ID を並べ、それぞれの子に要素を配置します。次の例を新しい `settings.vspec.md` に保存してプレビューします。部分画面のファイルは不要です。
+
+```markdown markvspec
+---
+id: SCR-SETTINGS
+type: screen
+title: Settings
+locale: en
+---
+
+# SCR-SETTINGS Settings
+
+## States
+
+- idle*
+
+## Layout: mobile
+
+### L-Page Settings Page
+
+- stack
+- gap: md
+
+#### Items
+
+- L-Header
+- L-Content
+- L-MessageArea
+
+### L-Header Header
+
+- row
+- align: center
+
+#### Items
+
+- "Title": E-Title
+- "Save": E-SaveButton
+
+### L-Content Content
+
+- stack
+- gap: sm
+
+#### Items
+
+- "Name": E-NameInput
+- "Email": E-EmailInput
+
+### L-MessageArea Status
+
+#### Items
+
+- E-Status
+
+## Elements
+
+### E-Title Heading
+
+- level: 1
+- label: Settings
+
+### E-SaveButton Button
+
+- label: Save
+
+### E-NameInput Input
+
+- label: Name
+
+### E-EmailInput Input
+
+- label: Email
+
+### E-Status Text
+
+- value: Ready
+```
+
+大きな `L-Page` から始め、ヘッダー、本文、メッセージ領域に分けています。`L-Page` の `Items` で `L-MessageArea` を `L-Content` の直前に移すと、「Ready」が入力欄の上に移ります。ヘッダーの見出しとボタンは横並びのままです。CSS のグリッドやクラス名は実装時に決めます。ここでは画面の構造を示します。
+
 次は別のログインフォームの配置だけを抜き出した例です。
 
 <div id="最小例"></div>
@@ -202,50 +285,7 @@ locale: en
 [Presentation Panel](../../../examples/showcase/presentation-panel.html) で、
 `P-NameFields` が余計な枠やレイアウトマーカーを出さずに2項目を並べる様子を確認できます。
 
-## 例: ページ構造を分ける
-
-```markdown markvspec-skip reason=requires-element-definitions
-## Layout: mobile
-
-### L-Page Settings Page
-
-- stack
-- gap: md
-
-#### Items
-
-- L-Header
-- L-Content
-- L-MessageArea
-
-### L-Header Header
-
-- row
-- align: center
-
-#### Items
-
-- "Title": E-Title
-- "Save": E-SaveButton
-
-### L-Content Content
-
-- stack
-- gap: sm
-
-#### Items
-
-- "Name": E-NameInput
-- "Email": E-EmailInput
-
-### L-MessageArea Status
-
-#### Items
-
-- E-Status
-```
-
-大きな `L-Page` から始め、ヘッダー、本文、メッセージ領域に分けています。CSS のグリッドやクラス名は実装時に決めます。ここでは画面の構造を示します。
+独自の状態を持つ概要欄を別ファイルから配置する場合は、[部分画面の配置と親子の状態](./partial-updates.md#親画面と部分画面の状態を対応付ける)を確認します。
 
 ## 次に読むもの
 
