@@ -2,7 +2,7 @@
 
 How do you change “Hello” to “Welcome” without moving the heading? A Markdown heading declares the element, and the bullets below it set its wording. A separate list places the element by ID, so you can edit the words and leave the layout alone.
 
-Open [Hello Screen](../../../examples/editor/hello-screen.html) in your browser and replace the entire source with the file below. Use **Download** first if you want to keep any edits.
+Open [Hello Screen](../../../examples/editor/hello-screen.html) in your browser. If you have edits to keep, choose **Download** to save them first. Then replace the entire source with the example below.
 
 ## Minimal Example
 
@@ -58,7 +58,7 @@ To try this in VS Code, save the file as `hello.vspec.md` and run the extension�
 
 In `1:E-Title`, the [marker](../reference/ids.md#marker-prefixed-headings) `1` helps you match the wireframe to its tables. Only `E-Title` goes in `Items`.
 
-Choose **Reset** to restore the paragraph and button.
+If you want to keep your changes, save them with **Download** first. Choose **Reset** to restore the paragraph and button.
 
 ## Common Patterns
 
