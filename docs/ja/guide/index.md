@@ -45,6 +45,8 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 
 ファイルの `## Elements` を探します。ここで見出し、説明文、ボタンに表示する文字を指定します。
 
+この作例の見出しには `label` があるので、その値を変更します。新しい見出しを追加するときは[`level` と `text`](./elements.md) を使います。
+
 まず、`E-Title` の `- label: Hello MarkVSpec` を次のように書き換えます。
 
 ```markdown markvspec-skip reason=requires-elements-context

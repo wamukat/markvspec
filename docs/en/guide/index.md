@@ -37,6 +37,8 @@ By the end, the registration button will sit just above a note about admission.
 
 Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). Find `## Elements` in the source. This section controls what each item says.
 
+This heading already has a `label`, so edit its value. For a new heading, use [`level` and `text`](./elements.md).
+
 Under `E-Title`, replace `- label: Hello MarkVSpec` with this line.
 
 ```markdown markvspec-skip reason=requires-elements-context
