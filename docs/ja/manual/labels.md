@@ -21,7 +21,7 @@ markvspec export html form-submit-flow.vspec.md --out ja --messages labels.yml
 
 端末の `messages:` に採用した辞書のパスが出ます。`ja/form-submit-flow.html` の目次で「画面の状態一覧」、各状態の図で「画面案」を確認します。重複メールの説明は `This email address is already registered.` のままです。これを訳す場合は[業務ルールとメッセージの定義](checks.md)を確認します。
 
-PDF でも `markvspec export pdf form-submit-flow.vspec.md --out ja --messages labels.yml` を使えます。ほかのキーは[標準ラベルの定義](https://github.com/wamukat/MarkVSpec/blob/main/packages/core/src/renderer-messages.ts)で元の文言を検索すると見つかります。
+PDF でも `markvspec export pdf form-submit-flow.vspec.md --out ja --messages labels.yml` を使えます。[主要な見出しとキーの対応表](../reference/configuration.md#見出しからキーを引く)にないキーは[標準ラベルの定義](https://github.com/wamukat/MarkVSpec/blob/main/packages/core/src/renderer-messages.ts)で元の文言を検索すると見つかります。
 
 ## 毎回同じ辞書を使う
 

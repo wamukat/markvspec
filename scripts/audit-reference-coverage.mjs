@@ -1,3 +1,5 @@
+import menu from "../docs-site/src/manual.json" with { type: "json" };
+import { japaneseSource } from "../docs-site/src/routes.mjs";
 import { pendingEnglish } from "./docs-pending-translations.mjs";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, extname, join, relative } from "node:path";
@@ -140,6 +142,10 @@ if (failures.length > 0) {
 async function referencePageInventory() {
   const enFiles = await markdownFiles("docs/en/reference");
   const jaFiles = await markdownFiles("docs/ja/reference");
+  const publicPages = Object.values(menu).flat().map(name => "docs/ja/" + japaneseSource(name) + ".md");
+  for (const file of [...jaFiles, "docs/ja/manual/gallery.md"]) {
+    if (!publicPages.includes(file)) failures.push(`Reference audit target missing from public navigation: ${file}`);
+  }
   return {
     en: await Promise.all(enFiles.map(referencePageEntry)),
     ja: await Promise.all(jaFiles.map(referencePageEntry))
@@ -368,7 +374,8 @@ async function elementGeneratedCoverageInventory() {
   };
   for (const target of Object.values(targets)) {
     target.generatedRows = generatedTableFirstCellValues(generatedBlock(target.source, "reference-elements"));
-    target.elementTypeCatalogEntries = elementTypeCatalogEntries(target.source);
+    const gallery = target === targets.ja ? await requiredSource("docs/ja/manual/gallery.md") : "";
+    target.elementTypeCatalogEntries = elementTypeCatalogEntries(target.source, gallery);
   }
 
   const generatedEntries = [
@@ -1411,10 +1418,15 @@ function generatedTableFirstCellValues(source) {
   }));
 }
 
-function elementTypeCatalogEntries(source) {
+function elementTypeCatalogEntries(source, gallery) {
   const section = markdownSectionBeforeHeading(source, "Common Types", "Common Properties")
     || markdownSectionBeforeHeading(source, "主な型", "共通の属性");
   return new Set(section.split(/\r?\n/u).flatMap((line) => {
+    const sample = line.match(/^\|\s*\[`([^`]+)`\]\(\.\.\/manual\/gallery\.md#(part-[a-z0-9-]+)\)\s*\|/u);
+    if (sample) {
+      const [, type, anchor] = sample;
+      return anchor === `part-${type.toLowerCase()}` && gallery.includes(`<div id="${anchor}"></div>`) ? [type] : [];
+    }
     const linked = line.match(/^\|\s*\[`([^`]+)`\]\(#([a-z0-9-]+)\)\s*\|/u);
     if (linked) {
       const [, type, anchor] = linked;

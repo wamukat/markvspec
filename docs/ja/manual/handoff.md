@@ -68,7 +68,7 @@
 markvspec export project-summary flow --out report --fail-on-warnings
 ```
 
-`report/project-summary.md` の `Diagnostics` で、参照元のファイルと行を確認します。試しに完了画面の `accepted.completion` だけを `accepted.result` に変えて再出力し、`Missing or ambiguous publication` が出ることを確認して元に戻します。保存元の画面が対象に含まれない場合や、画面 ID が重複している場合も調べます。
+`report/project-summary.md` の `Diagnostics` で、参照元のファイルと行を確認します。試しに完了画面の `accepted.completion` だけを `accepted.result` に変えて再出力し、`Missing or ambiguous publication` が出ることを確認して元に戻します。保存後に同じ集計コマンドをもう一度実行します。新しい `Diagnostics` からその診断が消えたことを確認してください。保存元の画面が対象に含まれない場合や、画面 ID が重複している場合も調べます。
 
 識別子が合っていても、受け取る画面が必要とする項目を渡せなければ修正が要ります。
 

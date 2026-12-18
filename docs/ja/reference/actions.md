@@ -80,7 +80,7 @@
 
 #### 結果ごとの分岐とそれ以外の処理
 
-[Login の入力検証](../guide/actions.md)では、`invalid` は `stop` で終了し、`valid` は `continue` で次の工程に進みます。指定する場合は `case` 直下の最後に一方だけを書きます。両方を書く、`stop` の後に `state` を置く、`Effects` で囲むと警告が出ます。
+[Login の入力検証](../../../examples/showcase/login-basic.html)では、`invalid` は `stop` で終了し、`valid` は `continue` で次の工程に進みます。指定する場合は `case` 直下の最後に一方だけを書きます。両方を書く、`stop` の後に `state` を置く、`Effects` で囲むと警告が出ます。
 
 個別の結果は工程の `case` に、操作全体のそれ以外の結果は `#### Otherwise` に書きます。次は操作内の抜粋です。Otherwise に `stop` や `continue` を置くと警告が出ます。
 
@@ -246,7 +246,7 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 
 ### 応答の受信と処理結果
 
-[Login の送信と応答](../guide/actions.md)では、入力検証と HTTP 応答で受信元が変わります。
+[Login の送信と応答](../../../examples/showcase/login-basic.html)では、入力検証と HTTP 応答で受信元が変わります。
 
 | 置き場所 | Login での意味 |
 | --- | --- |
@@ -284,7 +284,7 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
     - id: E-Id.value
 ```
 
-[プロジェクト集計](../guide/project-documents.md)では `export project-summary` の Transitions の Navigate に原文、Target に照合結果が出ます。
+[プロジェクト集計](../manual/project.md)では `export project-summary` の Transitions の Navigate に原文、Target に照合結果が出ます。
 
 1. 画面 ID は直接指定できます。URL は先頭の `/` が1つのパスだけを `route` と照合します。絶対 URL や `//host/path` は外部扱いです。
 2. 両方からクエリとフラグメントを除き、大小文字と末尾の `/` を区別して完全一致で比較します。`/account/settings?tab=name#test` は `/account/settings` に一致します。`/account/settings/` や `/Account/settings` は一致せず、`/members/42` も `/members/:memberId` に一致しません。
@@ -313,11 +313,11 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 `display` の各項目は次のように使い分けます。
 
 - `target`: 更新するレイアウトや要素の ID。入力欄のエラーは `E-EmailInput.error` のように指定します。
-- `message`: `V-*.messages` または `R-*.messages` への参照。本文を直接書くと警告が出ます。[入力エラーの例](../guide/actions.md)も参照してください。
+- `message`: `V-*.messages` または `R-*.messages` への参照。本文を直接書くと警告が出ます。[入力エラーの例](../manual/checks.md)も参照してください。
 - `element`: 表示する既存の要素またはレイアウトの ID（`E-*` または `L-*`）。
 - `partial` は、指定した領域を部分画面で置き換えるときに使います。部分画面の文書 ID（`PRT-*`）を指定します。
 - `content` は診断のために認識されますが、表示内容の指定には使えません。本文を直接書かずに、`message:` でメッセージ、`element:` で `E-*` または `L-*`、`partial:` で `PRT-*` を参照します。
-- `mode` は `display` の子には指定できません。[部分更新の例](../guide/partial-updates.md)では、`target` と `partial` を指定しています。
+- `mode` は `display` の子には指定できません。[部分更新の例](../manual/response.md#画面の一部を更新する)では、`target` と `partial` を指定しています。
 
 `display` に HTML、CSS セレクター、フレームワーク固有の属性は書きません。MarkVSpec の ID とメッセージへの参照で、利用者に見える内容を指定します。
 
@@ -377,7 +377,7 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
     - consent: boolean
 ```
 
-`request.params` の `email: ${model.登録入力.mailAddressPc}` は文字列を読みます。箇条書きを [Screen Data](#screen-data) に移しても参照と `scope: ready` は変わりません。[画面データのガイド](../guide/screen-data.md)で共有する検索条件と比較できます。
+`request.params` の `email: ${model.登録入力.mailAddressPc}` は文字列を読みます。箇条書きを [Screen Data](#screen-data) に移しても参照と `scope: ready` は変わりません。[初回表示の実習](../manual/load.md)で共有する検索条件と比較できます。
 
 ### null と条件付きの供給
 
@@ -421,11 +421,13 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 ### 受信検証と補完
 
-[画面データのガイド](../guide/screen-data.md)で使う `page` は、`validation: V-Page` で [Validations](./validations.md#検証対象と実行条件) の `target: ${entry.page}` に結びます。
+[初回表示の実習](../manual/load.md)で使う `page` は、`validation: V-Page` で [Validations](./validations.md#検証対象と実行条件) の `target: ${entry.page}` に結びます。
 
 受信検証に合格した値だけを使います。省略と空欄の区別、変換や置換の順序は[受信値の検査と補完](validations.md#entry-checks)を参照してください。
 
 ## 初回応答の境界
+
+初回入力の期限は、入力から計算した業務判断にも及びます。`evaluate` に `"phase":"initial"` を渡し、判断そのものが真になっても、初回表示後の要求パラメーターでその判断を参照すると `Expired entry` になります。後から使う値は入口の `target` で画面データに保存します。
 
 [Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) がサーバー側の処理を始めます。初期画面の枠を返す `case` の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から `loading*` に移り、後続の操作の `From` に `loading` を含めます。主応答確定後は入口値が失効します。`stop`、`continue`、`navigate` とは併記できません。`display` は不要です。
 

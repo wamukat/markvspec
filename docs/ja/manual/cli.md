@@ -16,6 +16,18 @@
 | 設計前の資料を診断する | `diagnose input <資料.md>` | 不足情報と質問を含む JSON |
 | 値を与えて結果を調べる | `evaluate <画面> [snapshot.json]` | 計算結果を含む JSON |
 
+## 同じ版を使う
+
+Node.js 22 以上と npm があれば、比較する版をコマンドごとに選べます。次は 0.9.0 を指定する例です。インストール済みの `markvspec` の版は変わりません。
+
+```bash
+npx @markvspec/cli@0.9.0 --version
+npx @markvspec/cli@0.9.0 validate form-submit-flow.vspec.md --fail-on-warnings
+npx @markvspec/cli@0.9.0 export html form-submit-flow.vspec.md --out review-0.9.0
+```
+
+最初の出力が `0.9.0` であることを確認します。検査に失敗したら出力に進みません。別の版と比較する場合は、三つのコマンドすべてで版を変え、出力先も分けます。[CLI の引数と診断](../reference/cli.md)で操作別の条件を確認できます。
+
 ## 対象ファイルを絞る
 
 `validate`、`export html`、`export pdf` はファイル、フォルダー、引用符で囲んだパターンを複数指定できます。対象省略時は実行場所を使います。次は[会員ページの実習](project.md)で作った五ファイルでの例です。
@@ -29,7 +41,7 @@ markvspec validate account/basic-slot-page.vspec.md account/profile-page-with-te
 順に、索引を含む五ファイル、直下の四ファイル、指定した二画面を対象にします。参照される外枠や部分仕様の診断も出るので、診断のファイル名が入力と違う場合があります。
 
 - フォルダー指定は `.git` と `node_modules` を除いて下位をたどり、`.vspec.md` と `.vspec.project.md` で終わるファイルを拾います。作業用コピーは対象の外に置きます。
-- この三コマンドでは `*` はパスの区切りをまたがず、`?` は区切り以外の一文字、`**` は区切りをまたいで一致します。`"account/**/*.vspec.md"` では `**` の後の `/` が必要なため、直下だけの例では `No MarkVSpec files matched the input.` になります。全階層ならフォルダーを指定します。
+- この三コマンドでは `*` はパスの区切りをまたがず、`?` は区切り以外の一文字、`**` は区切りをまたいで一致します。`"account/**/*.vspec.md"` では `**` の後の `/` が必要なため、直下だけの例では `No MarkVSpec files matched the input.` になります。`validate` の終了値は 1 です。[件数と終了値の読み方](../reference/cli.md#検証)も確認してください。全階層ならフォルダーを指定します。
 - `export project-summary` は一つの入力を取ります。自動収集では `.vspec.md` から画面とテンプレートを拾い、参照される部分仕様も集計します。出力先の配下と `.git`、`node_modules`、`build`、`dist`、`out`、`output`、`coverage`、`_site`、`export`、`exports` を除きます。索引指定では記載された範囲と順序を使います。
 - `export document-list` は索引一つを取ります。索引は `site.vspec.project.md` のように命名します。`vspec.project.md` という名前も索引専用の処理では認識されますが、上の三コマンドのファイル抽出には接頭辞付きの名前を使ってください。
 

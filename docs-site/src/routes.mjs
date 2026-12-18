@@ -12,3 +12,16 @@ export const legacy = {
   recipes:'examples','recipes/login-form':'handoff','recipes/loading-error':'load','recipes/server-partial-update':'response',
   'recipes/pdf-export':'share',examples:'examples',
 };
+
+export function japaneseSource(name) {
+  return name.includes('/') ? name : 'manual/' + name;
+}
+
+export function japaneseRoute(path) {
+  if (path === 'manual/index') return '';
+  return path.replace(/\/index$/, '') + '/';
+}
+
+export function isReference(path) {
+  return path === 'reference' || path.startsWith('reference/');
+}

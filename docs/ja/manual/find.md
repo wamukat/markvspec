@@ -2,6 +2,8 @@
 
 仕様書の中にある英語を手がかりに探すときは、このページで Ctrl+F（Mac では ⌘F）を押します。項目名が分からなければ、[図から部品を選ぶ](gallery.md)こともできます。
 
+記法の意味、指定できる値、制約を確認するには[リファレンス](../reference/index.md)を開いてください。
+
 ## ファイルをもらった
 
 | 調べたいこと | 記号・検索語 |
@@ -20,6 +22,7 @@
 | [節を並べる順序](syntax.md#節を挿入する順序) | States、Layout、Elements |
 | [項目を追加する](screen.md) | Items、E- |
 | [左右を入れ替える、スマホだけ変える](layout.md) | desktop、mobile、L-、P- |
+| [入力欄を読み取り専用にする](../reference/elements.md#readonly) | readonly、disabled when |
 | [初期値と入力の例を区別する](elements.md#空欄と入力済みを区別する) | initial value、placeholder |
 | [選択肢を並べる](gallery.md#part-radiogroup) | RadioGroup、Select、options |
 | [保存完了やエラーを伝える](gallery.md#part-banner) | Banner、Toast、Dialog |
@@ -37,10 +40,11 @@
 | [複数の取得結果を待つ](load.md#複数の結果を待ってから表示する) | parallel、resolve、group |
 | [入力不備で送信を止める](checks.md) | Field Validations、Cross-field Validations、stop |
 | [業務上の理由と表示する文言を結ぶ](checks.md#登録済みなら応答で拒否する) | Business Rules、Error Codes |
+| [業務ルールに適用先と優先度を記録する](../reference/rules.md) | appliesTo、priority |
 | [表示と検証で同じ判定を使う](checks.md#業務上の判断を表示と検証で共有する) | Results、Inputs、map |
 | [チェックした行だけ値を送る](response.md#選んだ行だけフラグを送る) | params、send when、checked |
 | [送信と応答の処理を一組書く](response.md#白紙から作った画面に送信と受信を加える) | P1.response、From |
-| [応答が返るまで操作を止める](response.md#応答の条件を重ならないようにする) | request、receive、case、disabled when |
+| [応答が返るまで操作を止める](response.md#白紙から作った画面に送信と受信を加える) | request、receive、case、disabled when |
 | [一部だけ差し替える](response.md#画面の一部を更新する) | display、target、partial、update、fragment |
 | [次の画面で値を受け取る](handoff.md) | navigate、save、restore、consume、discard |
 
@@ -48,7 +52,8 @@
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
-| [AI が出した変更を点検する](ai.md#変更を一つに限定する) | diagnose input、diff |
+| [企画資料に足りない情報を調べる](cli.md#設計前の資料に足りない情報を探す) | diagnose input |
+| [AI が出した変更を点検する](ai.md#変更を一つに限定する) | diff |
 | [関係する画面、変更履歴を調べる](project.md) | project-summary、History |
 | [出力に使う用語を変える](labels.md) | locale、messages |
 | [VS Code でプレビューを更新する](editor.md#原文とプレビューを並べる) | Refresh Preview |

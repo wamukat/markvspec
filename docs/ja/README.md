@@ -8,6 +8,6 @@
 
 ## 原稿を編集する方へ
 
-公開対象は [manual](manual/index.md) 以下です。見出しは各ページの最初の行、ナビゲーションの順序は `docs-site/src/manual.json` で決めます。作例への相対リンクはサイトの生成時に展開します。
+公開対象は [製品コンセプト](concepts/index.md)、[manual](manual/index.md) と [reference](reference/index.md) 以下です。見出しは各ページの最初の行、ナビゲーションの順序は `docs-site/src/manual.json` で決めます。作例への相対リンクはサイトの生成時に展開します。
 
-`concepts`、`start`、`guide`、`recipes`、`examples`、`reference` は旧版の比較・自動検査用です。公開本文や検索には使いません。旧 URL の移動先は `docs-site/src/routes.mjs` にあります。英語版は翻訳まで独立した構成を使います。
+`start`、`guide`、`recipes`、`examples` は旧版の比較・自動検査用です。公開本文や検索には使いません。旧 URL の移動先は `docs-site/src/routes.mjs` にあります。英語版は翻訳まで独立した構成を使います。

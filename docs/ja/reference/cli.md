@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.cli -->
 
-自分の画面仕様書を検証・出力するには Node.js 22 以上と npm を用意します。特に指定がなければ、対象ファイルのあるフォルダーで実行します。以下のファイル名は、自分の画面仕様書に合わせて読み替えてください。
+自分の画面仕様書を検証・出力するには Node.js 22 以上と npm を用意します。特に指定がなければ、対象ファイルのあるフォルダーで実行します。単独ファイルの例は [申込フォームの原文](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を「Download raw file」で保存すると試せます。複数の版を比べる場合は [版を固定](../manual/cli.md#同じ版を使う)してください。
 
 | 目的 | コマンド | 結果 |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 
 `validate` はエラーがなければ終了コード 0 を返します。警告だけでも失敗させるには `--fail-on-warnings` を付けます。例えば、部分画面の状態名を誤記した場合は警告が出て、通常は 0、指定時は 1 になります。
 
-[表示ラベルを変える](#表示メッセージ) · [PDF の実行環境](#pdf-環境) · [VS Code から出力する](../start/export.md)
+[表示ラベルを変える](#表示メッセージ) · [PDF の実行環境](#pdf-環境) · [VS Code から出力する](../manual/editor.md#読みやすく整えて渡す)
 
 ## 書ける構文
 
@@ -41,21 +41,23 @@ npx @markvspec/cli@0.9.0 --version
 npx @markvspec/cli@latest --version
 ```
 
-拡張や作成支援スキルと結果が異なる場合は、[各ツールの版と復旧手順](../guide/migration.md)を確認してください。
+拡張や作成支援スキルと結果が異なる場合は、[各ツールの版と復旧手順](../manual/upgrade.md)を確認してください。
 
 ### 検証
+
+対象のパターン（glob）に一致するファイルが **0 件** の場合、`validate` は `No MarkVSpec files matched the input.` と表示し、終了値 **1** を返します。`--fail-on-warnings` がなくても失敗です。集計に `Validated 1 file(s)` と出ても、エラーになった入力指定の分を数えており、画面を1件検証できたという意味ではありません。
 
 画面をまとめて確認するときは、対象の仕様書だけを入れた `screens` フォルダーの**一つ上**で実行します。`screens` を指定すると、直下とサブフォルダーの両方を検証します。
 
 ```bash
-npx @markvspec/cli@latest validate hello.vspec.md
+npx @markvspec/cli@latest validate form-submit-flow.vspec.md
 npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
 
 ソースファイルを解析、検証し、構文上の不足や参照の問題を確認します。警告でも CI を
 失敗させたい場合は `--fail-on-warnings` を付けます。
 
-[部分画面の状態対応](../guide/partial-updates.md)を検査するには、対応を書いた親画面を
+[部分画面の状態対応](../manual/reuse.md)を検査するには、対応を書いた親画面を
 指定します。例えば `idle: loaded` の右辺を子に存在しない `ready` にすると、
 `references missing partial state ready` という警告が親の対応行に出ます。
 子の `## States` と照合して右辺を修正します。参照先ファイルが見つからない場合は、
@@ -78,7 +80,7 @@ JSON レポートとして出力します。レポートが `high-risk` の場�
 ### HTML 出力
 
 ```bash
-npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
+npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out markvspec-html
 npx @markvspec/cli@latest export html screens --out markvspec-html
 ```
 
@@ -91,19 +93,21 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 
 ### PDF 出力
 
-次の2例はそれぞれ単体と一括の出力です。配布用には、[検証が成功した場合だけ PDF を出力する手順](../recipes/pdf-export.md#cli-で出力する)を使います。
+次の2例はそれぞれ単体と一括の出力です。配布用には、[検査から PDF 作成までの手順](../manual/share.md#一画面だけ検査する)を使います。
 
 ```bash
-npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
+npx @markvspec/cli@latest export pdf form-submit-flow.vspec.md --out markvspec-pdf
 npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
-PDF 出力には [Chrome 互換ブラウザ](../recipes/pdf-export.md#pdf-environment)が必要です。
+PDF 出力には [Chrome 互換ブラウザ](../manual/share.md#pdf-を作れないとき)が必要です。
 CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
 
-CLI は `<base>.pdf` と同じ場所に、生成用の `<base>.pdf-source.html` を残します。出力先を再利用しても、今回対象外の PDF は消えません。毎回新しい出力先を使い、終了コードが 0 のときだけ、予定した入力と出力パスを照合して [配布する PDF を選びます](../recipes/pdf-export.md)。
+再出力に失敗しても前回の PDF が残ることがあります。ファイルがあるだけで成功と判断せず、エラー時は配布を止めてください。
+
+CLI は `<base>.pdf` と同じ場所に、生成用の `<base>.pdf-source.html` を残します。出力先を再利用しても、今回対象外の PDF は消えません。毎回新しい出力先を使い、終了コードが 0 のときだけ、予定した入力と出力パスを照合して [配布する PDF を選びます](../manual/share.md)。
 
 ### 文書一覧出力
 
@@ -155,7 +159,7 @@ VS Code で図を確認するにはプロジェクトプレビュー、プロジ
 出力先は `<out>/project-summary.md` です。各画面の ID、タイトル、ルート、任意の
 ステータス、ファイル、概要、History の末尾の変更日・作成者・版、操作、ソースの診断件数を
 掲載します。内部・外部・参照先不明の遷移とプロジェクト全体の診断も確認できます。
-URL から画面 ID を特定する条件は[プロジェクト文書](../guide/project-documents.md)を参照してください。
+URL から画面 ID を特定する条件は[プロジェクト文書](../manual/project.md)を参照してください。
 
 画面一覧の `Screen diagnostics` 列は画面単体を解析した結果だけを集計します。
 ほかの文書を参照する検査は全体の `Diagnostics` 節で確認してください。
@@ -174,21 +178,21 @@ Transitions の行き先が想定と異なる場合は、[画面 ID と URL の�
 Bash では `&&` でつなぐと、検証が警告やエラーで失敗した時点で止まります。修正してから先頭行に戻ります。
 
 ```bash
-npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings &&
-npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
+npx @markvspec/cli@latest validate form-submit-flow.vspec.md --fail-on-warnings &&
+npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out markvspec-html
 ```
 
-プロジェクトの文書一覧は、[索引と参照先一式](../start/preview.md#account-preview)を用意し、索引のあるフォルダーで出力します。
+プロジェクトの文書一覧は、[索引と参照先一式](../manual/project.md)を用意し、作例の `account` フォルダーに移動し、次のコマンドで出力します。
 
 ```bash
-npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export document-list site.vspec.project.md --out markvspec-docs
 ```
 
 ## 入力と出力
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-どの形式で出力する場合も出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html hello.vspec.md -o out` は `out/hello.html` を作ります。
+どの形式で出力する場合も出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html form-submit-flow.vspec.md -o out` は `out/form-submit-flow.html` を作ります。
 
 `screens/main.vspec.md` と `screens/mobile/form.vspec.md` がある場合、入力の指定によって処理対象が変わります。
 
@@ -198,7 +202,7 @@ npx @markvspec/cli@latest export document-list account-project.vspec.project.md 
 | `"screens/*.vspec.md"` | 直下の main だけ | 直下の main だけ |
 | `"screens/**/*.vspec.md"` | 下位の form だけ | 両方 |
 
-検証と出力では、最後のパターンに一致するファイルが下位に一つでもあれば、直下の画面が抜けても成功することがあります。全画面を扱う場合はフォルダー名を指定してください。プロジェクトサマリの対象には[別の除外規則](#プロジェクトサマリ出力)もあります。
+`validate` で一致が0件の場合の診断と終了値は[検証](#検証)を参照してください。検証と出力では、最後のパターンに一致するファイルが下位に一つでもあれば、直下の画面が抜けても成功することがあります。全画面を扱う場合はフォルダー名を指定してください。プロジェクトサマリの対象には[別の除外規則](#プロジェクトサマリ出力)もあります。
 
 - `--messages markvspec.messages.yml` を付けるのは、出力ラベルを変更する辞書を用意した場合だけです。
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
@@ -252,7 +256,7 @@ HTML と PDF では `--messages <path>` で出力ラベルを変更できます�
 
 ## PDF 環境
 
-CI でもヘッドレス実行用に[対応ブラウザー](../recipes/pdf-export.md#pdf-environment)をインストールしてください。
+CI でもヘッドレス実行用に[対応ブラウザー](../manual/share.md#pdf-を作れないとき)をインストールしてください。
 
 ## 注意点
 

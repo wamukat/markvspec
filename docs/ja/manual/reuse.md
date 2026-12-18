@@ -52,6 +52,8 @@ references:
 
 この例の画面を外枠と一緒に開くと、`desktop` には「Desktop overview」と「Open settings」、`mobile` には「Mobile overview」が出ます。片方の本文が意図と違うときは、その幅を指定した本文、幅を省いた本文、外枠の `default` の順に探します。
 
+画面で与えた値が共通枠の条件に届かないときは、[値を宣言したファイル](../reference/sections.md#参照式の定義元と使用範囲)を調べます。同名でも二つのファイルの値は独立しています。
+
 ## 画面の一部を読み直す
 
 `references.partials` が部分仕様の ID とファイルを結び付けます。`type: partial` のファイルにも独自の `States`、`Layout`、`Elements` があります。親画面は `L-ProfileContent` の `Items` に `L-ProfileSummaryHost` を置き、その配置でどの状態を見せるか決めています。
@@ -69,6 +71,8 @@ references:
 ```
 
 左が親画面、右が部分仕様の状態です。親が操作待ちの `idle` なら、プロフィールは取得済みの `loaded` です。`fetch-error` では部分仕様の `E-ProfileError` と、親画面の `E-RefreshErrorBanner` がそれぞれ表示対象になります。
+
+親と子の対応を省いたときにどの状態が出るかは[部分画面の状態の選択順](../reference/layout.md#partial-host)で調べます。同じ箇所に、部分仕様をさらに埋め込むときの相対パスの基準と循環の診断もあります。
 
 再取得に成功したときの更新先は、親の `A-HandleProfileSummaryResponse` の `success` にあります。
 

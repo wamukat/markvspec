@@ -25,7 +25,7 @@
 
 ### ログインの送信先だけを変える
 
-ログインの作例では、画面を開く URL と認証の送信先がどちらも `/login` です。認証先だけを変更するときは、`A-SubmitLogin` の P2 で `path: /sign-in` と書き、先頭の `route: /login` は残します。[処理表](response.md)で POST の宛先を確かめたら、送れなかったときは `E-RequestErrorBanner`、送信後に 401 が返ったときは `E-AuthErrorBanner` が同じ `L-MessageArea` に出ることも照合します。
+ログインの作例では、画面を開く URL と認証の送信先がどちらも `/login` です。認証先だけを変更するときは、`A-SubmitLogin` の P2 で `path: /sign-in` と書き、先頭の `route: /login` は残します。変更後のファイルを[プレビュー](editor.md)で開き、処理の詳細表で `A-SubmitLogin` の P2 が `POST /sign-in` になったことを確認します。続いて、送れなかったときは `E-RequestErrorBanner`、送信後に 401 が返ったときは `E-AuthErrorBanner` が同じ `L-MessageArea` に出ることも照合します。
 
 ## 変更して残す
 

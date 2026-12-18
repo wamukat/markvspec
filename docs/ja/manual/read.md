@@ -30,7 +30,7 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 1. **A1 の P1** で入力を検査します。`valid` の行に `continue process` とあるので P2 へ進みます。
 2. **A1 の P2** で Email と Plan の値を送ります。`sent` で `submitting` に移り、フォームが無効になります。この時点ではまだ登録結果が分かりません。
 3. **A2** の `A-HandleSubmitResponse` を見ます。**Trigger** が `A-SubmitRequest.P2.response` なので、今の送信に対する応答をここで扱います。`409 duplicate email` を明記した `business-rule-violation` の行を読みます。
-4. 戻る状態は `idle` です。PDF の display にある **2 E-EmailInput** の `.error` が表示先、message にある **R1 Email must be unique** の `.messages` が文言の参照先です。原文ではそれぞれ `E-EmailInput.error` と `R-EmailMustBeUnique.messages` と書かれています。**Business Rules**（業務ルール）の **R1** と **Error Codes** の **ER1** で文言を照合します。
+4. 一般エラーの `4xx or 5xx` にも 409 が含まれます。どちらを優先するかは表から断定できません。ここでは重複を明記した行を追います。戻る状態は `idle` です。PDF の display にある **2 E-EmailInput** の `.error` が表示先、message にある **R1 Email must be unique** の `.messages` が文言の参照先です。原文ではそれぞれ `E-EmailInput.error` と `R-EmailMustBeUnique.messages` と書かれています。**Business Rules**（業務ルール）の **R1** と **Error Codes** の **ER1** で文言を照合します。
 5. **State Views** に戻り、`idle-duplicate-email` を探します。Email 欄に **This email address is already registered.** が表示されます。待機中に戻るので、入力を変更して再度申し込めます。
 
 `idle-duplicate-email` は特定の結果を描いた表示例です。同じ `idle` でも初期表示にこのエラーはありません。画面図と表で確認できるのは仕様に書かれた想定です。実際のサーバーがどの応答を返すかは実機で確認します。

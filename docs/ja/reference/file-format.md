@@ -55,6 +55,8 @@ locale: ja
 | `type` | 必須 | `screen`、`template`、`partial`、`project` |
 | `title` | 必須 | 人が読む文書名 |
 | `route` | 任意 | 画面の URL パス |
+| `default-state` | 任意 | [単独で描く図の既定の状態](#default-state) |
+| `template` | 画面のみ | 使う共通枠の `id` と `src` |
 | `locale` | 任意 | `ja`、`en` などの言語 |
 | `messages` | 任意 | 仕様書からラベル辞書への相対パス |
 | `references.partials` | 任意 | 部分画面の ID とファイルのパスの対応 |
@@ -67,9 +69,23 @@ Front Matter には要素の項目、アクション、レイアウト項目は�
 
 画面や共通枠から部分画面を参照するには、`references.partials` に部分画面の ID（`PRT-*`）とファイルのパスを指定します。`display.partial` やレイアウトの `partial.id` で未登録の ID を指定するとエラーになります。
 
-親の状態に合わせて部分画面の状態を選ぶには、[部分更新](../guide/partial-updates.md)の
+親の状態に合わせて部分画面の状態を選ぶには、[部分更新](../manual/reuse.md)の
 `partial.states` を参照してください。`route` と `navigate` の照合範囲は
-[プロジェクト文書](../guide/project-documents.md)で確認できます。
+[プロジェクト文書](../manual/project.md)で確認できます。
+
+<div id="default-state"></div>
+
+### どの状態が最初に表示されるか
+
+たとえば `## States` が `initializing*`、`loading`、`loaded` の順で、冒頭に `default-state: loaded` と書いた場合を考えます。
+
+| 表示先 | 選ばれる状態 | 指定を変えるには |
+| --- | --- | --- |
+| 状態を指定せずに一枚だけ描く図 | `loaded` | `default-state` を変更。省略すると `*` の付いた状態、次に最初の状態を使う |
+| HTML 設計書の通常の状態図 | `initializing`、`loading`、`loaded` の順 | 先頭に出す状態に `*` を移す。初期表示前の状態を除き、残りは宣言順 |
+| 親画面に埋め込んだ部分画面 | 親に有効な指定があればそれを優先 | [配置先の指定](layout.md#partial-host)で親の状態ごとの対応、親の既定値を順に確認。該当しなければ部分画面の `default-state`、`*`、先頭の順 |
+
+`default-state` には `*` を付けずに状態名を書きます。未定義の名前を指定したときは、診断の対象になった名前と `## States` の綴りを照合します。
 
 ### Template
 
@@ -133,12 +149,12 @@ templates:
 | VS Code・CLI の PDF | あり | あり | 両方 | あり |
 | CLI `export document-list` | なし | あり | なし | なし |
 
-[プロジェクト文書の作例](../guide/project-documents.md)で、共通枠の参照と出力を確認できます。
+[プロジェクト文書の作例](../manual/project.md)で、共通枠の参照と出力を確認できます。
 
 関連:
 
-- [プレビュー](../start/preview.md): プロジェクトプレビューの表示内容。
-- [出力](../start/export.md): プロジェクト HTML/PDF 出力。
+- [プレビュー](../manual/editor.md): プロジェクトプレビューの表示内容。
+- [出力](../manual/share.md): プロジェクト HTML/PDF 出力。
 - [CLI](./cli.md): 一覧用の `export document-list`。
 - [外部入力と設定](configuration.md): 入力の一覧とラベル辞書の優先順。
 
@@ -154,7 +170,7 @@ templates:
 
 JSON は作成用フォーマットではありません。ツールの内部表現や出力結果として使われることはありますが、利用者がソースとして書く形式ではありません。
 
-[文書構造の図](../guide/document-structure.md#markdown-と図を見比べる)のように、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
+[原文の段落](../manual/syntax.md#見出しと箇条書き)は、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
 
 - 最初の `##` までが文書の説明、`## Elements` から最初の定義までが節の説明です。
 - `### E-Email Input` のような定義では、箇条書きの前がその項目の説明、後の文章がその項目だけの補足（Entity Notes）です。
@@ -222,7 +238,7 @@ route: /hello
 - text: Hello MarkVSpec
 ```
 
-ファイルを開いて表示結果と見比べる手順は[プレビュー](../start/preview.md)にあります。
+ファイルを開いて表示結果と見比べる手順は[プレビュー](../manual/editor.md)にあります。
 
 ## 注意点
 

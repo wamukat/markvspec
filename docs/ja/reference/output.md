@@ -17,7 +17,7 @@
 2. 状態の定義と比較、[遷移図と表](#transitions)が続きます。データ定義や表示用のサンプルがある場合は、[状態別ビュー](#views)の前で確認できます。
 3. 状態別ビューの後にアクション詳細、[フォームグループ](#inputs)、[検証・業務規則・エラーコード](#rules)が続きます。表は該当する宣言があるときに掲載します。例えば検証の宣言も説明もないとき、CLI の静的 HTML は検証節を省略し、PDF は検証節に「なし。」と表示します。独自のメモもファイルに応じて掲載します。
 
-[プロジェクト](../guide/project-documents.md)の PDF は概要、メモ、一覧、画面間遷移の後、宣言順に各画面を新しいページから掲載し、末尾に診断をまとめます。CLI の HTML も読み込んだ各画面を収録します。VS Code のプロジェクト用 Static HTML では概要、メモ、一覧、遷移図と遷移表を確認できます。
+[プロジェクト](../manual/project.md)の PDF は概要、メモ、一覧、画面間遷移の後、宣言順に各画面を新しいページから掲載し、末尾に診断をまとめます。CLI の HTML も読み込んだ各画面を収録します。VS Code のプロジェクト用 Static HTML では概要、メモ、一覧、遷移図と遷移表を確認できます。
 
 <div id="composition"></div>
 
@@ -51,7 +51,7 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 - プレビューと PDF のマトリクスでは行が起点、列が行き先です。交点の `A1` と `sent` がアクションとケースです。
 - PDF と CLI の静的 HTML の遷移明細では、同じ起点・行き先・ケース・アクションを1行で照合できます。図を描画できないときもこの表を使えます。
 
-[アクションの例](../guide/actions.md)で送信と応答の違いを確認できます。`sent` は送信を表し、認証成功時の別画面への移動は応答側のアクション詳細で確認します。
+[アクションの例](../manual/response.md)で送信と応答の違いを確認できます。`sent` は送信を表し、認証成功時の別画面への移動は応答側のアクション詳細で確認します。
 
 **VS Code プレビュー**　英語の Login では、行 `idle` と列 `authenticating` の交点に `A1` と `sent` が並びます。
 
@@ -77,7 +77,7 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 
 ![HTML の L3 にある Message area の枠](../../assets/walkthrough/login-html-placeholder.png) ![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
-**作成者がプレビューと比べる場合**　プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../guide/scenarios.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
+**作成者がプレビューと比べる場合**　プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../manual/views.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
 
 予想と違う場合は、[要素の条件](elements.md#表示参照)と親レイアウトの表示・無効条件、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
 
@@ -92,6 +92,8 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 <div id="rules"></div>
 
 ## 検証・業務規則・エラーコード
+
+PDF の **Client Field Validations** では、検証全体の `message` は検証名の行に一度だけ載ります。`constraints` の各条件に書いた文は、その条件の行に載ります。例えば `required` の下にだけ書いた文は、長さの制約の行には載りません。画面上の表示先は別に、アクション詳細で `display` の `target` と `.messages` の参照を照合します。
 
 - [検証](validations.md)の宣言があるときは、対象、入力、チェック内容、条件、メッセージを照合します。CLI の静的 HTML ではプロパティ欄も確認します。
 - [業務規則](rules.md)では規則 ID から判断の根拠を確認します。プレビューと PDF で `messages` と `message` を併記した規則を読むときは、メッセージ欄に有効な `messages` の値、規則本文に単数の `message` の原文が出ます。
@@ -114,7 +116,7 @@ PDF の **属性**（英語では **Properties**）には、フォームグル�
 ## PDF のリンク・画像・改ページ
 
 - Markdown の相対リンクは文言と元のパスを印字します。一時ファイルや出力先から意図しないファイルを開かないようクリックできません。文書内リンクと HTTPS の URL はクリックできます。ワイヤーの相対パスや画面 ID もファイルとしては開かず、仕様表で参照先を確認します。
-- 画像を読み込めない場合は代替テキストとパスが出ます。画像が必要なら、そのパスを作成者に伝え、[画像を含めて再出力](../recipes/pdf-export.md#pdf-environment)してもらいます。
+- 画像を読み込めない場合は代替テキストとパスが出ます。画像が必要なら、そのパスを作成者に伝え、[画像を含めて再出力](../manual/share.md#pdf-を作れないとき)してもらいます。
 - 印刷用の用紙設定は A4 横です。履歴の前と目次の後で改ページします。表の行やワイヤーの途中での改ページを避けますが、1ページを超える内容は分割されることがあります。配布前に表の右端と改ページの前後を確認してください。
 
-[出力の始め方](../start/export.md) · [同じファイルで HTML と PDF を比較する](../recipes/pdf-export.md)
+[出力の始め方](../manual/share.md) · [同じファイルで HTML と PDF を比較する](../manual/share.md)

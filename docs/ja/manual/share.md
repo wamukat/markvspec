@@ -17,7 +17,10 @@ markvspec --version
 
 ## 一画面だけ検査する
 
-[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。ファイル名は `form-submit-flow.vspec.md` のままにし、保存先のフォルダーで端末を開きます。
+- **編集した原文がある場合**　そのファイルを使います。ブラウザーで作業中なら **Download** で保存し、変更した文言が残っているか確かめます。以下の見本を取り直す必要はありません。
+- **初めて出力する場合**　[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。
+
+どちらの場合もファイル名は `form-submit-flow.vspec.md` のままにし、保存先のフォルダーで端末を開きます。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
@@ -37,8 +40,10 @@ markvspec export pdf form-submit-flow.vspec.md --out r1
 端末で出力先と `Exported 1 HTML file(s).` または `Exported 1 PDF file(s).` を確認します。エラーが出たときは、フォルダーにファイルが残っていても配布を保留します。
 
 - `r1/form-submit-flow.html` をブラウザーで開き、`State Views` の `idle` で見出し `Submit request`、Email、Plan を探します。
-- `r1/form-submit-flow.pdf` を PDF ビューアーで開き、目次から `State Views` の `idle-duplicate-email` を探します。メール欄に `This email address is already registered.` が出ることと、文字や表の端が切れていないことを確かめます。`Action Details` の `409 duplicate email` からも結果を追えます。
+- `r1/form-submit-flow.pdf` を PDF ビューアーで開き、目次から `State Views` の `idle-duplicate-email` を探します。メール欄を確認します。未編集なら `This email address is already registered.`、[チームで試す](decide.md)ために変更した原文なら `This address is in use. Try another.` が出ます。文字や表の端が切れていないことも確かめます。`Action Details` の `409 duplicate email` からも結果を追えます。
 - `form-submit-flow.pdf-source.html` は印刷処理に使った中間ファイルです。配布対象から外します。
+
+編集版を配布するときは、変更した部分を原文と照合してください。ボタンの変更なら `idle` の Plan の下を見ます。今回の出力が目的なら、ここで確認した HTML または PDF だけを渡せます。[出力形式ごとの確認箇所](../reference/output.md)も参照してください。
 
 ### PDF を作れないとき
 
@@ -58,7 +63,7 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 ## 修正版を渡し、受け取りを確認する
 
-例として、フォームの見出しを直します。原文の `### 1:E-Title Heading` の下で `- label: Submit request` を `- label: Confirm application` に変更して保存します。操作名はそのまま残します。
+同じファイルをもう一度更新する場合の例です。フォームの見出しを直します。原文の `### 1:E-Title Heading` の下で `- label: Submit request` を `- label: Confirm application` に変更して保存します。操作名はそのまま残します。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
@@ -66,9 +71,9 @@ markvspec export html form-submit-flow.vspec.md --out r2
 markvspec export pdf form-submit-flow.vspec.md --out r2
 ```
 
-両方を開き直して `idle` の新しい見出しを確認します。作例を実際の仕様に置き換えた場合は、サンプル値、注記、ファイルパスに共有範囲外の情報が含まれないかも確認してください。
+再検査が成功したら、必要な形式だけ出力します。出力したファイルを開き直して `idle` の新しい見出しを確認します。作例を実際の仕様に置き換えた場合は、サンプル値、注記、ファイルパスに共有範囲外の情報が含まれないかも確認してください。
 
-共有先に `r2` フォルダーを作り、確認した `.html` と `.pdf` を置きます。共有リンクを自分でも開き、受け手に対象と確認事項を伝えます。
+共有先に `r2` フォルダーを作り、今回確認したファイルだけを置きます。共有リンクを自分でも開き、受け手に対象と確認事項を伝えます。
 
 > 申込フォームの r2 を確認してください。開いたファイルの形式、冒頭の画面 ID、初期状態のフォーム見出し、メール重複時にメッセージが出る欄を教えてください。
 

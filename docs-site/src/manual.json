@@ -1,8 +1,9 @@
 {
- "ここから始める":["index","read","try","editor","decide"],
- "一画面を作る":["screen","layout","gallery","elements","views"],
- "動きを決める":["actions","checks","response","load","handoff"],
- "変更を引き継ぐ":["ai","reuse","project","upgrade"],
- "検証して渡す":["share","labels","cli"],
- "調べる・直す":["fix","find","examples","syntax"]
+  "ここから始める": ["index", "concepts/index", "try", "read", "editor", "decide"],
+  "一画面を作る": ["screen", "layout", "gallery", "elements", "views"],
+  "動きを決める": ["actions", "checks", "response", "load", "handoff"],
+  "変更を引き継ぐ": ["ai", "reuse", "project", "upgrade"],
+  "検証して渡す": ["share", "labels", "cli"],
+  "調べる・直す": ["fix", "find", "examples", "syntax"],
+  "リファレンス": ["reference/index", "reference/file-format", "reference/sections", "reference/ids", "reference/layout", "reference/elements", "reference/actions", "reference/validations", "reference/rules", "reference/history", "reference/configuration", "reference/vscode", "reference/cli", "reference/output", "reference/limitations", "reference/grammar"]
 }

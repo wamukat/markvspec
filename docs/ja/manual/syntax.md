@@ -27,7 +27,7 @@ route: /plans
 | `type: partial` と `PRT-…` | 親に埋める部分画面。親からファイルを参照 |
 | `description`、`route` | 文書の概要、画面を開く経路。操作の送信先は別に指定 |
 | `locale`、`messages` | 出力見出しの言語と辞書の場所。[表示する言葉を選ぶ](labels.md) |
-| `default-state` | 初期状態の指定。新しく状態を列挙するときは [States](views.md) の初期状態に `*` を付け、矛盾する指定を避ける |
+| `default-state` | [一枚の図を描くときの既定値](../reference/file-format.md#default-state)。設計書の状態図の先頭は [States](views.md) の `*` で指定 |
 | `template`、`references` | [共通枠の ID とファイル、埋め込む部分画面の参照](reuse.md) |
 
 複数ファイルを束ねる[プロジェクト索引](project.md)は `.vspec.project.md` に保存します。索引の `type: project` を単独画面に指定するとエラーです。
@@ -132,6 +132,8 @@ route: /plans
 | 各版の記録 | — |
 
 工程で `input`、`inputs`、`condition`、`conditions`、`cases`、`Effects` を使って項目をまとめるのは旧記法です。[操作の書き直し方](upgrade.md)を確認してください。複数項目の検証に使う `inputs` やシナリオの `cases` はそのまま使えます。
+
+指定の意味は[要素の共通属性](../reference/elements.md#common-properties)や[業務ルール](../reference/rules.md)で調べます。たとえば `readonly` は入力欄の制約、業務ルールの `appliesTo` は適用先、`priority` は優先度の記録です。`priority: high` と書いても判定順は変わりません。正式な構文は[文法](../reference/grammar.md)で確認できます。
 
 ## 型別の指定
 

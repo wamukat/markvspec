@@ -45,6 +45,8 @@
 
 `.result` で判定を受け取り、`.messages` で表示文を参照します。`idle-validation-error` の見本ではメール欄に **2文とも** 出ます。この見本は契約に含まれるメッセージをまとめて示します。空欄なら1文目だけを出したい場合は、その優先順も `description` に明記してください。判定の実行や実際の文言の出し分けは実装側で試します。
 
+印刷用の入力検証表で、共通の文言は検証全体の行、個別の文言は該当する条件の行にあることを確かめます。[文言の書式と表への反映](../reference/validations.md#error-messages)も参照してください。
+
 ## 検証の単位を変える
 
 - 1項目の条件が増えたら `constraints` に並べます。[ユーザー名の例](../../../examples/editor/single-field-validation.html)では `input rule` に `min length`、`max length`、`pattern` を置き、`length: element` で長さの定義を再利用します。数値なら `min`、`max` を入力側に書き、`range: element` で参照します。条件ごとに `when`、`message`、`error code` を付けられます。
@@ -100,6 +102,8 @@
 
 最後に「形式は正しいが登録済み」の1件を追います。P1 の `valid` から P2 に進み、409 で初めてメール欄に拒否理由が出れば意図どおりです。409 は一般の 4xx にも含まれます。[送信と応答](response.md)で条件の重なりを解消します。
 
+ルールに適用先や優先度を記録するには [Business Rules の属性](../reference/rules.md)を使います。優先度の記録だけで、重なった応答条件の一方が選ばれることはありません。
+
 ## 業務上の判断を表示と検証で共有する
 
 [氏名欄の表示を決める例](../../../examples/editor/decisions.html)では、応答のコードから「必須・任意・非表示」のいずれかを選びます。`## Business Rules` に名前付きの結果を置きます。
@@ -126,7 +130,7 @@
 
 文字列の比較では `"required"` のように二重引用符で囲みます。`${rule.field} = required` で引用符を省けるのは、左辺の列挙型にその候補があるためです。未登録の候補や `map` にない入力で判定できない場合は、偽と決めずに評価結果の理由を確認します。
 
-例の原文を `decisions.vspec.md` として保存し、次を `rule.json` に保存します。
+[CLI を準備](share.md)してから、例の原文を `decisions.vspec.md` として保存し、次を `rule.json` に保存します。
 
 ```json
 {"query":"","state":"confirm","model":{"profile":{"code":"0","errors":false,"number":"17","mail":false,"social":false,"failed":false}}}
@@ -136,4 +140,4 @@
 markvspec evaluate decisions.vspec.md rule.json
 ```
 
-`results.field.value` は `required`、`validations.V-Name.value` は `true` です。後者は検証を**行う条件**が成立したことを示します。氏名が正しいかはここでは分かりません。`"0"` を `"2"` に変えると `hidden` になり、検証条件も偽になります。別の結果 `restore` に `Expired entry` が出たら、[入口の値を使える時点](load.md)を確認してください。コマンドの準備は[CLI の使い方](cli.md)を参照してください。
+`results.field.value` は `required`、`validations.V-Name.value` は `true` です。後者は検証を**行う条件**が成立したことを示します。氏名が正しいかはここでは分かりません。`"0"` を `"2"` に変えると `hidden` になり、検証条件も偽になります。別の結果 `restore` に `Expired entry` が出たら、[入口の値を使える時点](load.md)を確認してください。

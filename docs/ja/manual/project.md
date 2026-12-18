@@ -23,6 +23,8 @@ markvspec export project-summary account --out report
 
 `Transitions` では、操作の結果に書いた `navigate: SCR-THANK-YOU` などの遷移先を調べます。遷移先が `missing-screen` なら、先の画面を集計範囲に含めたか、ID が合っているか確認します。
 
+URL で遷移する画面を集計する場合は、例えば `/items?sort=date` と `/items#details` はどちらも `route: /items` に一致します。候補が複数なら外部扱いになります。`Diagnostics` に出た候補から目的の画面 ID を選び、`navigate` に指定して再集計します。[URL の照合条件](../reference/actions.md#画面遷移)も確認してください。
+
 共通部分の利用画面は、`Supporting documents` で ID を拾い、エディターで `account` 全体を検索して特定します。`TPL-MYPAGE-SHELL` を `template.id` で参照する画面は二つ、`PRT-PROFILE-SUMMARY` を `references.partials` に持つ画面はプロフィールだけです。定義自身や同じ画面内の複数の使用箇所は画面数に加えません。
 
 ## 配布する順序と対象を固定する
@@ -88,7 +90,7 @@ markvspec export project-summary account --out check --fail-on-warnings
 
 既存の `History` がある場合は最後に新しい `###` から追記します。標準では `date` と `author` が必須で、`reviewer` と `reason` も書けます。版名、日付、担当者は実際の内容に置き換えます。
 
-画面の基本情報と `project-summary` の画面一覧には、履歴の最後に書いた版・日付・担当者が載ります。一方、`document-list` の `Last Updated` は、履歴の中で最も新しい日付です。過去の変更を末尾に書き足すと、二つの日付がずれることがあります。
+画面の基本情報と `project-summary` の画面一覧には、履歴の最後に書いた版・日付・担当者が載ります。一方、`document-list` の `Last Updated` は、履歴の中で最も新しい日付です。過去の変更を末尾に書き足すと、二つの日付がずれることがあります。末尾の担当者が空でも前の版からは引き継ぎません。[履歴の診断と日付の決め方](../reference/history.md#rendering)を参照してください。
 
 管理番号を追加する場合は `## History` の直前に次を置き、該当する版に `- ticket: AC-42` のように記録します。
 
@@ -109,7 +111,7 @@ markvspec export html account/site.vspec.project.md --out revised
 ```
 
 1. `validate` は画面二つ、外枠、部分仕様、索引の計五ファイルを検査します。`revised/project-summary.md` の `Diagnostics` が `None.` に戻ったことを確認します。
-2. `revised/document-list.md` の `Template` 行の `Last Updated` が `2026-04-15` になります。画面自身の履歴を追加した場合は、集計の `Screens` で `Date`、`Author`、`Version` も照合できます。
+2. `revised/document-list.md` の `Template` 行の `Last Updated` が外枠の履歴の最新日になっていることを確認します。例のままなら `2026-04-15`、書き換えた日がそれ以前なら既存の日付も含めて比べます。画面自身の履歴を追加した場合は、集計の `Screens` で `Date`、`Author`、`Version` も照合できます。
 3. `revised/site.project.html` を開き、`Basic Slot Page` と `Profile Home` の両方で `Member workspace` を確認します。
 
 [配布時](share.md)は、この HTML と一覧を同じ場所に置き、変更した外枠の版と確認対象の二画面を伝えます。編集を引き継ぐ人には `account` の相対パスを保った原文一式も渡します。

@@ -8,7 +8,7 @@
 - **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。
 - **複数のファイル**　[既定の辞書を探す範囲](#renderer-message-files)は、プレビューと HTML・PDF で異なります。
 
-**URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[画面データ](../guide/screen-data.md)で値の保存先と有効範囲を確認してください。
+**URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[画面データ](../manual/load.md)で値の保存先と有効範囲を確認してください。
 
 ## 入力の一覧
 
@@ -42,7 +42,7 @@
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。Node.js 22 以上と npm を用意し、[hello.vspec.md](../start/index.md#hello-source) のあるフォルダーで試します。
+例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。Node.js 22 以上と npm を用意し、[申込フォームの原文](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) のあるフォルダーで試します。
 
 ```yaml
 messages:
@@ -50,14 +50,30 @@ messages:
 ```
 
 ```bash
-npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels.yml
+npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --messages labels.yml
 ```
 
-`out/hello.html` で「Canvas」を確認します。反映されない場合は、次の優先順で辞書の場所を確認してください。
+`out/form-submit-flow.html` で「Canvas」を確認します。反映されない場合は、次の優先順で辞書の場所を確認してください。
 
 1. CLI の `--messages <path>`。相対パスの起点はコマンドの実行ディレクトリです。
 2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。ファイルのディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
 3. ファイルのあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
+
+### 見出しからキーを引く
+
+`messages:` の一段下に、変更したい見出しのキーと文字列を書きます。キーの大文字と小文字を区別します。
+
+| 英語 | 日本語 | キー |
+| --- | --- | --- |
+| Basic Info | 基本情報 | `basicInfo` |
+| State Views | 状態ビュー | `stateViews` |
+| Wireframe | ワイヤーフレーム | `wireframe` |
+| Action Details | アクション詳細 | `actionDetails` |
+| Client Field Validations | クライアント単項目検証 | `clientFieldValidations` |
+| Business Rules | 業務ルール | `businessRules` |
+| Diagnostics | 診断 | `diagnostics` |
+
+画面上のボタンや入力エラーの文言は原文で変更します。見出しごとの違いは[辞書を差し替える実習](../manual/labels.md)で確認できます。
 
 ### 既定の辞書を探す範囲
 
@@ -67,7 +83,7 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 | CLI のプロジェクト HTML、CLI の PDF | 入力した画面または索引のフォルダーだけ |
 | VS Code のプレビュー、Static HTML、PDF（ワークスペース内） | 仕様書または索引のフォルダーからワークスペースのルートまで |
 
-例えば `screens/hello.vspec.md` の一つ上にだけ `markvspec.messages.ja.yml` があるとします。`screens` の親フォルダーを VS Code で開いた場合、プレビューと拡張の Static HTML、PDF には辞書が反映されます。同じ場所で CLI を実行すると、単体 HTML には反映されても PDF には反映されません。両方に使うには、仕様書と同じフォルダーに辞書を置くか、CLI の `--messages` で明示します。
+例えば `locale: ja` の原文 `screens/hello.vspec.md` の一つ上にだけ `markvspec.messages.ja.yml` があるとします。`screens` の親フォルダーを VS Code で開いた場合、プレビューと拡張の Static HTML、PDF には辞書が反映されます。同じ場所で CLI を実行すると、単体 HTML には反映されても PDF には反映されません。両方に使うには、仕様書と同じフォルダーに辞書を置くか、CLI の `--messages` で明示します。
 
 ### 辞書が一部しか反映されないとき
 
@@ -141,8 +157,8 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 
 ## 関連ページ
 
-- [PDF の作成に必要な Chrome 互換ブラウザと画像の準備](../recipes/pdf-export.md#pdf-environment)
+- [PDF の作成に必要な Chrome 互換ブラウザと画像の準備](../manual/share.md#pdf-を作れないとき)
 - [ファイル形式](file-format.md)
 - [CLI](cli.md)
-- [プレビュー](../start/preview.md)
+- [プレビュー](../manual/editor.md)
 - [制限事項](limitations.md)

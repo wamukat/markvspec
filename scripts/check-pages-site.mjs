@@ -1,5 +1,5 @@
 import menu from "../docs-site/src/manual.json" with { type: "json" };
-import { legacy } from "../docs-site/src/routes.mjs";
+import { legacy, isReference, japaneseSource, japaneseRoute } from "../docs-site/src/routes.mjs";
 import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -65,31 +65,39 @@ for (const filePath of requiredFiles) {
 
 const jaDocs = collectDocsMarkdown("ja");
 const enDocs = collectDocsMarkdown("en");
-const routes = Object.values(menu).flat().map(name => name === "index" ? "index" : "manual/" + name);
-expectSameList(jaDocs, routes.map(path => path + ".md").sort(), "Japanese manual navigation");
+const routes = Object.values(menu).flat().map(japaneseSource);
+expectSameList(jaDocs, routes.map(path => (path === "manual/index" ? "index" : path) + ".md").sort(), "Japanese manual navigation");
 const english = Object.keys(legacy).filter(path => path !== "reference/vscode");
 expectSameList(enDocs, ["index.md", ...english.map(path => path + (path.includes("/") ? ".md" : "/index.md"))].sort(), "English edition");
 for (const path of routes) {
-  const file = path === "index" ? "ja/index.html" : "ja/" + path + "/index.html";
+  const file = "ja/" + japaneseRoute(path) + "index.html";
   expectFile(file);
   expectLocalLinks(file);
   const html = readSiteFile(file);
   for (const other of routes) {
-    const url = base + "/ja/" + (other === "index" ? "" : other + "/");
+    const url = base + "/ja/" + japaneseRoute(other);
     expectContains(html, 'href="' + url + '"', file + " missing " + url);
   }
   expectNotContains(html, "/examples/experimental/editor/", file + " links to a legacy editor");
 }
 expectContains(readSiteFile("ja/manual/try/index.html"), base + "/examples/editor/form-submit-flow.html", "Missing interactive tutorial");
 for (const [path, name] of Object.entries(legacy)) {
+  if (isReference(path) || path === "concepts") continue;
   expectContains(readSiteFile("ja/" + path + "/index.html"), "url=" + base + "/ja/manual/" + name + "/", path + " lost its redirect");
 }
-expectContains(readSiteFile("en/reference/vscode/index.html"), base + "/ja/manual/editor/", "Missing former VS Code fallback");
-for (const route of routes.slice(1)) {
+expectContains(readSiteFile("en/reference/vscode/index.html"), base + "/ja/reference/vscode/", "Missing former VS Code fallback");
+for (const route of routes.filter(path => path.startsWith("manual/") && path !== "manual/index")) {
   if (existsSync(join(siteDir, "en", route, "index.html"))) failures.push("Unexpected fallback " + route);
 }
 expectFile("manual-files/form.pdf");
 expectFile("manual-files/parts.vspec.md");
+expectFile("manual-files/contact.vspec.md");
+for (const item of ["screen", "try"]) {
+  expectContains(readSiteFile("ja/manual/" + item + "/index.html"), 'id="spec-check"', "Missing local verification in " + item);
+}
+expectContains(readSiteFile("ja/index.html"), "製品コンセプト", "Missing product introduction");
+expectContains(readSiteFile("ja/reference/index.html"), "文法と EBNF", "Missing grammar reference");
+
 
 const examplesHtml = readSiteFile("examples/index.html");
 expectContains(examplesHtml, "MarkVSpec Examples", "_site/examples/index.html should be the examples index.");

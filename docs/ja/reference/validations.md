@@ -21,7 +21,7 @@
 | 入力欄の必須表示 | `Input` の `required` または `input rule` |
 | 入力欄の形式、長さ、範囲、パターン | `Input` の `input rule`、または `NumberInput` の `min` / `max` / `step` |
 | 単項目の制約とエラー文 | `## Field Validations` |
-| 複数項目の比較 | `## Cross-field Validations`。条件付きの場合は `when` で検査する場面、`check` で判定内容を指定します。[開始日と終了日の例](../guide/validation.md#conditional-pair) |
+| 複数項目の比較 | `## Cross-field Validations`。条件付きの場合は `when` で検査する場面、`check` で判定内容を指定します。[ログイン情報の例](../manual/checks.md) |
 | 入口のパラメーターや、状態に応じた検査 | `## Validations` の `target` と `check`。実行条件は `when` |
 | サーバーの応答で決まる入力欄ごとのエラー | `## Actions` の `case:` と入力欄のエラーを表示する `display` |
 | 権限、在庫、契約状態などの業務判断 | `## Business Rules` とサーバーの応答を受け取る `case:` |
@@ -142,6 +142,10 @@
 
 ### エラーメッセージ
 
+一つの `message` にあるカンマは文の一部です。`message: Use letters, numbers, and hyphens.` は一つの文言として読み取られます。
+
+印刷用 HTML の入力検証表では、共通の文言は検証全体の行に一度だけ、個別の文言は各制約の行に出ます。操作から `V-*.messages` を表示した図と、各制約にどの文言を対応させたかを示す表の両方を見てください。
+
 エラーメッセージは `## Field Validations` の各制約に `message` として書きます。
 
 ```markdown markvspec-skip reason=requires-validation-context
@@ -209,6 +213,8 @@
 2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の `input` が入力範囲です。
 3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。`final` は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
 
+例として [一覧の初回取得](../manual/load.md)で `sortJoken` が全角空白だけなら `on blank` の `"0"` を使います。ゼロ幅スペース（U+200B）は Unicode の `White_Space` に含まれないので、そのまま残ります。`on missing: " "` で補った空白も再度 `trim` しません。
+
 `input`、`final`、`one of` を同じ `check` に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
 
 ## 注意点
@@ -223,7 +229,7 @@
 
 ## 関連ページ
 
-- [Guide: Validation](../guide/validation.md)
+- [入力検証と業務判断の実習](../manual/checks.md)
 - [Elements](elements.md)
 - [Actions](actions.md)
 - [Business Rules](rules.md)

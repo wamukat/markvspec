@@ -125,6 +125,8 @@
   - state: unconfirmed
 ```
 
+まず仕様書の **Action Details**（操作詳細）で `A-HandleSubmitResponse` を探します。`failure` の条件に「409 を除く」があり、409 を受け取るのは `business-rule-violation` だけだと確認してください。除外を書き忘れても、次の図ではシナリオが分岐を指定するため、重複を見抜けません。
+
 次の順でプレビューの状態とシナリオを調べます。各行で次の操作を始められるか、`From` と画面の両方を確認してください。
 
 | 調べる表示 | そこに至る経路 | 確認すること |
@@ -180,7 +182,7 @@ markvspec evaluate response.vspec.md values.json
 {"rows":{"interestList":[{"E-Id":{"value":"A"},"E-Name":{"value":"音楽"},"E-InterestCheckbox":{"checked":false}}]}}
 ```
 
-`interestList[0].interestFlg` は `omitted` です。`true` にすると `send` で文字列 `"1"` になります。条件が偽なら値を読まず、そのキーだけを省きます。条件を判定できない場合や、送る値が未指定または `null` の場合は `blocked` になります。`0`、`false`、空文字は送信できます。処理全体の `when` や `skip when` で送らない場合は `skipped` になります。[質問と選択肢のような二重の配列](../../../examples/editor/question-options.html)は仕様に書けますが、評価では入れ子の行を展開できず `blocked` になります。
+`interestList[0].interestFlg` は `omitted` です。`true` にすると `send` で文字列 `"1"` になります。条件が偽なら値を読まず、そのキーだけを省きます。ただし、宣言した項目の値がない場合と、項目そのものが未定義の場合は異なります。未定義の `E-Bad.value` を書けば、条件が偽でも仕様の検査でエラーになります。条件を判定できない場合や、送る値が未指定または `null` の場合は `blocked` になります。`0`、`false`、空文字は送信できます。処理全体の `when` や `skip when` で送らない場合は `skipped` になります。[質問と選択肢のような二重の配列](../../../examples/editor/question-options.html)は仕様に書けますが、評価では入れ子の行を展開できず `blocked` になります。
 
 ## 画面の一部を更新する
 

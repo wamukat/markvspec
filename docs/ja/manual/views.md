@@ -126,6 +126,8 @@ route: /apply/:number
 
 `no-options` の `- view: help` だけを消してみます。表は空のまま、説明文だけが消えます。表の行数を数えて説明を自動で出す仕組みは書いていません。行数の例と説明の表示条件は別々に指定しています。
 
+追加のシナリオは通常、同じ状態の最後の図の後ろに並びます。順番を変えるときは [Preview Scenarios の `before`](../reference/sections.md#preview-scenarios) を使ってください。HTML の通常の状態図には、[初期状態](../reference/sections.md#states)が最初に出て、残りは初期表示前の状態を除いて `## States` の記述順に並びます。先頭のメタデータの `default-state` を変えても図の順序は変わりません。
+
 ## 見本の値をどこに書くか
 
 1. 全体の見本は `Elements` の `source: data` に `sample` または `sample rows` を添えます。田中 花と 300 円の行がこれに当たります。

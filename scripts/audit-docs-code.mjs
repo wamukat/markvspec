@@ -1,3 +1,6 @@
+import "./check-manual-exercise.mjs";
+import menu from "../docs-site/src/manual.json" with { type: "json" };
+import { japaneseSource } from "../docs-site/src/routes.mjs";
 import "./check-manual-syntax.mjs";
 import "./check-element-gallery.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -40,7 +43,7 @@ const targetFiles = [
   "README.md",
   "README.ja.md",
   ...(await markdownFiles("docs/en")),
-  ...(await markdownFiles("docs/ja"))
+  ...Object.values(menu).flat().map(name => "docs/ja/" + japaneseSource(name) + ".md")
 ].sort();
 
 const failures = [];

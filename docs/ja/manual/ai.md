@@ -32,8 +32,10 @@
 
 ## 変更した人とは別に確かめる
 
-1. Git を使っている場合は `git diff -- form-submit-flow.vspec.md`、それ以外ではエディターのファイル比較で、変更した行をすべて読みます。保存前の編集がある場合は、どの版を比較しているかに注意します。
-2. ファイルを保存し、同じフォルダーで [CLI](cli.md) の `markvspec validate form-submit-flow.vspec.md --fail-on-warnings` を実行します。[プレビュー](editor.md)でボタンの文言を確認します。
+1. 編集結果を保存してから、保管した変更前の原文と今回の原文をエディターのファイル比較で開きます。差分はボタン名の一行だけです。新規ファイルで比較元がない場合は、依頼文と全文を照合します。
+   - Git で作業開始時の版が `HEAD` なら、対象のフォルダーで `git status --short -- form-submit-flow.vspec.md` を実行します。追跡済みなら `git diff HEAD -- form-submit-flow.vspec.md` でステージ済みと未ステージを合わせた最終差分を確認します。`git diff --` だけではステージ済みの変更が抜けます。
+   - `??` は未追跡です。Git の差分には出ません。開始前から編集があった場合や、すでにコミットした場合も、保管した原文との比較に戻ります。
+2. 同じフォルダーで [CLI](cli.md) の `markvspec validate form-submit-flow.vspec.md --fail-on-warnings` を実行します。[プレビュー](editor.md)でボタンの文言を確認します。
 3. 操作の参照が `A-SubmitRequest` のままで、応答側の `A-HandleSubmitResponse` の成功先が `SCR-THANK-YOU` であることを確かめます。変更を依頼した人が元の要求を見ながら確認します。
 
 動作を変える依頼なら、変更してよい分岐と維持する分岐を一つずつ具体的に挙げます。例えば「409 の文言だけを変え、空欄時の案内と 201 の遷移先は維持する」と指定し、[それぞれの結果を別々に確認](response.md)します。

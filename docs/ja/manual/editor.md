@@ -41,7 +41,7 @@ VS Code 1.100 以降と [申込フォームの原文](https://github.com/wamukat
 
 対象の原文を選び、コマンドパレットから目的に合うコマンドを実行します。
 
-- **MarkVSpec: Format Structure** は、Elements や Actions などの見出し前後の空行や行末の空白を整えます。変更を確認して保存します。参照先の誤りがあれば別途直します。
+- **MarkVSpec: Format Structure** は、Elements や Actions などの見出し前後の空行や行末の空白を整えます。変更を確認して保存します。未知の節は原文に残ります。整形しても未知の記法が仕様として解釈されるとは限りません。参照先の誤りがあれば別途直します。[コマンドの対象と制約](../reference/vscode.md)も確認できます。
 - **MarkVSpec: Export Static HTML** で保存先を選び、**Export** を押します。保存した HTML をブラウザーで開き、ボタンに最後の文言が出ているか確認します。
 - **MarkVSpec: Export PDF** は、未保存の編集を含めるか聞かれたら内容を確認して **Export** を選び、保存先を指定します。Google Chrome、Microsoft Edge、Brave、Chromium のいずれかが必要です。利用できない場合は HTML を出力し、ブラウザーの印刷から PDF に保存します。
 

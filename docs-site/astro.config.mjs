@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, writeFileSync, mkdirSync, unlinkSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
-import { legacy } from './src/routes.mjs';
+import { legacy, isReference, japaneseSource, japaneseRoute } from './src/routes.mjs';
 import manual from './src/manual.json' with {type: 'json'};
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
@@ -18,7 +18,7 @@ export default defineConfig({
   site: 'https://wamukat.github.io',
   base: '/markvspec',
   integrations: [
-    sitemap({ filter: url => !url.includes('/en/manual/') }),
+    sitemap({ filter: url => !url.includes('/en/manual/') && !url.endsWith('/en/reference/vscode/') }),
     {
       name: 'separate-manual-editions',
       hooks: {
@@ -26,16 +26,16 @@ export default defineConfig({
           // Starlight automatically copies untranslated default-language pages.
           // Exclude just those files before Pagefind indexes the site.
           for (const name of Object.values(manual).flat()) {
-            if (name === 'index' || existsSync(new URL('./src/content/docs/en/manual/' + name + '.md', import.meta.url))) continue;
+            if (name.includes('/') || name === 'index' || existsSync(new URL('./src/content/docs/en/manual/' + name + '.md', import.meta.url))) continue;
             const fallback = new URL('en/manual/' + name + '/index.html', dir);
             if (existsSync(fallback)) unlinkSync(fallback);
           }
-          const moves = Object.entries(legacy).map(([path, name]) => ['ja/' + path, name]);
+          const moves = Object.entries(legacy).filter(([path]) => !isReference(path) && path !== 'concepts').map(([path, name]) => ['ja/' + path, name]);
           // This English URL used to show the Japanese VS Code page.
-          moves.push(['en/reference/vscode', 'editor']);
+          moves.push(['en/reference/vscode', 'reference/vscode']);
           for (const [path, name] of moves) {
             const folder = new URL(path + '/', dir);
-            const href = '/markvspec/ja/manual/' + name + '/';
+            const href = '/markvspec/ja/' + japaneseRoute(japaneseSource(name));
             mkdirSync(folder, { recursive: true });
             writeFileSync(new URL('index.html', folder),
               `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href}"><title>ページを移動しました</title><a href="${href}">移動先を開く</a></html>`);
@@ -71,13 +71,13 @@ export default defineConfig({
         },
       ],
       routeMiddleware: './src/nav.ts',
-      components: { LanguageSelect: './src/Switch.astro' },
+      components: { MarkdownContent: './src/ManualContent.astro', LanguageSelect: './src/Switch.astro' },
       sidebar: [
         ...Object.entries(manual).map(([label, pages]) => ({
           label,
           items: pages.map(name => ({
-            label: title('ja/manual/' + name),
-            link: name === 'index' ? '/' : '/manual/' + name + '/',
+            label: title('ja/' + japaneseSource(name)),
+            link: '/' + japaneseRoute(japaneseSource(name)),
           })),
         })),
         {

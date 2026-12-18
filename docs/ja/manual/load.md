@@ -26,6 +26,8 @@
 - 最初の判断にだけ使う値は `target` の代わりに `type: boolean` などと指定します。例の `restoreInput` は `${entry.restoreInput}` で参照できます。評価時には `"phase":"initial"` が必要です。既定の `display` では期限切れです。
 - 値は `string`、`integer`、`boolean` のいずれかです。`on missing` はキーなし、`on blank` は空文字や空白だけの場合の値です。文字列なら `trim: true` で前後の空白も取り除けます。`"0"`、`0`、`false`、`null` を書き分けます。
 
+`sortJoken` に全角空白だけを渡すと `on blank` の `"0"` が入ります。[受信値の補完と検査の順序](../reference/validations.md#entry-checks)で、取り除く空白や補完値の扱いを確認できます。
+
 例の `## Validations` では、格納先と別に、受信キーに対する検証を書きます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -87,6 +89,10 @@ markvspec evaluate catalog.vspec.md start.json
 | `query` を `page=` にする | `Invalid page`。空欄の置換は未指定 |
 | `query` を `page=1&page=2` にする | 同じキーが複数あり不正 |
 | `query` を空文字にする | 既定値で受理。`query` 自体を省くと受信値が不明 |
+
+不正な項目が一つでもあると、`evaluate` は `errors` を返します。ほかの項目が正しくても、受信値を格納したモデルや初回処理の結果は出ません。まず入力を直してもう一度実行します。
+
+初回表示後の要求には、初回限定の値から求めた判定結果も使えません。[期限切れになる参照](../reference/actions.md#初回応答の境界)を調べます。
 
 別の入口は `point` に見出しの文字列を指定して調べます。アクセス可否の判定自体は外部の処理です。ここでは指定した分岐で起きることを確かめています。
 

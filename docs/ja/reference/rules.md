@@ -49,6 +49,10 @@
 
 [業務ルール](#business-rule-property)に判断と文言を定義し、[エラーコード](#error-code-property)から対応するルールと表示先を参照します。
 
+例えば `### R-CanEdit 編集権限` の下で `- appliesTo: E-Name` と `- priority: high` を同じ深さに並べると、氏名欄に関する重要な判断だと記録できます。権限に応じて欄を無効にしたい場合は、別途[条件を記述します](layout.md#conditions)。
+
+`priority` は優先度を記録するための文字列です。`high` は記入例で、決められた選択肢ではありません。例えばチームで「最優先」という呼び名を使うなら `- priority: 最優先` と書けます。
+
 静的 HTML では Business Rules のルール本文で `appliesTo`、`priority`、`when`、`effect` を確認できます。[PDF の属性表](output.md#attribute-tables)にも同じ4項目が載ります。これらは説明用で、優先順に処理を実行したり、入力欄を無効にしたりしません。プレビューの「ルール内容」は `description` があるとその説明を優先し、有効な文言はメッセージ欄に表示します。
 
 <!-- markvspec-generated:reference-rules:start -->
@@ -165,7 +169,7 @@
 - `message: This email address is already registered.` に一覧用の文言を書きます。
 - `display` は `inline`、`form`、`global`、`banner`、`toast`、`dialog`、`none` のいずれかです。それ以外の値は警告です。`none` でも残りの3項目は必要です。
 
-この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../guide/actions.md)も参照してください。
+この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../manual/checks.md)も参照してください。
 
 ### 表示先の参照切れを見つける
 
@@ -185,7 +189,7 @@ Form Submit Flow の `## Error Codes` で `ERR-EMAIL-ALREADY-REGISTERED` の `ta
 
 ## 応答が業務ルール違反だった場合の分岐
 
-[入力検証と業務判断の選び方](../guide/validation.md)を確認し、サーバーの判断は [Actions の応答受信例](actions.md#receive-and-result)に沿って記述します。
+[入力検証と業務判断の選び方](../manual/checks.md)を確認し、サーバーの判断は [Actions の応答受信例](actions.md#receive-and-result)に沿って記述します。
 
 操作の結果が業務ルール違反を表す場合は、`case: business-rule-violation` の下に `business rule:` を書きます。ほかの結果名で `business rule:` を使うと、標準の書き方から外れていると診断されます。
 

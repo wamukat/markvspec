@@ -191,8 +191,8 @@ function renderSiteMarkdown(lang, sourcePath) {
 function buildGeneratedFiles() {
   const generated = new Map();
   for (const lang of languages) {
-    const sourceRoot = join(docsRoot, lang, lang === "ja" ? "manual" : "");
-    for (const sourcePath of collectMarkdownFiles(sourceRoot)) {
+    const roots = lang === "ja" ? ["manual", "concepts", "reference"] : [""];
+    for (const sourcePath of roots.flatMap(dir => collectMarkdownFiles(join(docsRoot, lang, dir)))) {
       const relativePath = siteRelativePathForSource(lang, sourcePath);
       generated.set(`${lang}/${relativePath}`, Buffer.from(renderSiteMarkdown(lang, sourcePath)));
     }
