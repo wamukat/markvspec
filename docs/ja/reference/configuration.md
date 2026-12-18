@@ -141,7 +141,9 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 <div id="vs-code-extension-settings"></div>
 
-## VS Code 拡張機能の設定
+<div id="vs-code-拡張機能の設定"></div>
+
+## VS Code 拡張機能に専用設定はありません
 
 <!-- markvspec-coverage:external-input.vscode-settings -->
 

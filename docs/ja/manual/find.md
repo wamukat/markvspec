@@ -15,7 +15,9 @@
 | `gap` | [配置と間隔](../reference/layout.md) |
 | Format Structure | [原文の整形](../reference/vscode.md) |
 
-## 設計を始める前に
+<div id="設計を始める前に"></div>
+
+## 設計前に企画資料を診断する
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
@@ -39,7 +41,7 @@
 | [ファイルの種類や必須の項目](syntax.md#ファイルの先頭) | Front Matter、id、type、title |
 | [説明や作業メモを置く](syntax.md#見出しと箇条書き) | Section Notes、コメント |
 | [節を並べる順序](syntax.md#節を挿入する順序) | States、Layout、Elements |
-| [項目を追加する](screen.md) | Items、E- |
+| [既存の画面に項目を追加する](screen.md#利用開始日を加える) | Items、E- |
 | [左右を入れ替える、スマホだけ変える](layout.md) | desktop、mobile、L-、P- |
 | [入力欄を読み取り専用にする](../reference/elements.md#readonly) | readonly、disabled when |
 | [初期値と入力の例を区別する](elements.md#空欄と入力済みを区別する) | initial value、placeholder |
@@ -71,6 +73,8 @@
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
+| [拡張機能をインストールする](editor.md) | VS Code、MarkVSpec |
+| [診断から書き間違いを直す](editor.md#一つの書き間違いで診断が二つ出たら) | 問題、Problems |
 | [図から原文の行へ戻る](editor.md#プレビューから原文を探す) | Open Preview、Line |
 | [VS Code でプレビューを更新する](editor.md#違う画面や古い文言が見えるとき) | Refresh Preview |
 | [VS Code で整形・出力する](editor.md#読みやすく整えて渡す) | Format Structure、Export Static HTML、Export PDF |
@@ -80,7 +84,9 @@
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
 | [AI が出した変更を点検する](ai.md#変更を一つに限定する) | diff |
-| [関係する画面、変更履歴を調べる](project.md) | project-summary、History |
+| [画面一覧から変更の影響を調べる](project.md) | project-summary、Screens |
+| [配布文書の一覧を作る](project.md#配布する順序と対象を固定する) | document-list、プロジェクト索引 |
+| [変更履歴を記入する](../reference/history.md#標準の列で記録する) | History、Reason、Changes |
 | [出力に使う用語を変える](labels.md) | locale、messages |
 | [配布するファイルを選ぶ](share.md) | export html、export pdf |
 | [自動検査や評価を実行する](cli.md) | validate、evaluate、`--fail-on-warnings` |

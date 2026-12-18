@@ -69,7 +69,9 @@ npx @markvspec/cli@latest validate screens --fail-on-warnings
 同じ定義を複数の画面から参照しても、1回の `validate` で同じ診断を数えるのは1回です。
 未定義の Slot に内容を渡すなど、合成時に生じる問題は画面ごとに確認します。
 
-### 入力診断
+<div id="入力診断"></div>
+
+### 企画文書の入力診断
 
 ```bash
 npx @markvspec/cli@latest diagnose input requirements.md
@@ -176,7 +178,9 @@ URL から画面 ID を特定する条件は[プロジェクト文書](../manual
 
 Transitions の行き先が想定と異なる場合は、[画面 ID と URL の照合規則](actions.md#navigation)を確認し、Diagnostics で重複候補を調べます。
 
-## 小さな例
+<div id="小さな例"></div>
+
+## 検証後の HTML 出力と文書一覧出力の例
 
 Bash では `&&` でつなぐと、検証が警告やエラーで失敗した時点で止まります。修正してから先頭行に戻ります。
 
@@ -217,7 +221,9 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 - `vspec.project.md` は `vspec.project.html` / `vspec.project.pdf` になります。
 - 複数の入力が同じ出力名になる場合は、片方を上書きせず出力を失敗させます。
 
-## 評価
+<div id="評価"></div>
+
+## 画面の条件と表示する値の評価
 
 `evaluate <screen> [snapshot.json]` は画面1件を読み、JSON を標準出力に返します。スナップショットを省略すると `{}` です。評価結果の `status` が `invalid` なら終了値は 1、情報不足の `unknown` を含む他の結果は 0 です。例えば [Listing](../../../examples/showcase/listing.html) で `{}` は受信内容が不明、`{"query":""}` は既定の1ページ目、`{"query":"page="}` は不正値です。
 
@@ -274,7 +280,9 @@ npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email
 
 [Receipt](../../../examples/showcase/receipt.html) の `first` に番号が `null` の完了情報を渡します。`results.notice.value` は `email`、`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。JSON をコピーして `number` キーを削除すると、必須の値が未供給になり `invalid` になります。
 
-## 表示メッセージ
+<div id="表示メッセージ"></div>
+
+## HTML・PDF の表示ラベル
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
@@ -284,7 +292,9 @@ HTML と PDF では `--messages <path>` で出力ラベルを変更できます�
 
 CI でもヘッドレス実行用に[対応ブラウザー](../manual/share.md#pdf-を作れないとき)をインストールしてください。
 
-## 注意点
+<div id="注意点"></div>
+
+## CI での実行順と文書一覧の入力条件
 
 - CLI は作成用ソースとして JSON を要求しません。入力は `.vspec.md` または `.vspec.project.md` です。
 - CI ではまず `validate` を実行し、成功したソースだけを出力します。

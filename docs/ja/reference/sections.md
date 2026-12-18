@@ -400,7 +400,9 @@ title: Help
 
 `src` 内の外部テンプレート式と区別します。[実例](../../../examples/showcase/decisions.html)・[判定の評価範囲](./rules.md)
 
-## 小さな例
+<div id="小さな例"></div>
+
+## 要素と未決事項の記述例
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Elements
@@ -419,7 +421,9 @@ title: Help
 
 ![L1 の Items は E-Title、E-Lead、E-ContinueButton の順](../../assets/walkthrough/ref-placement.png)
 
-## 注意点
+<div id="注意点"></div>
+
+## 節名と説明文を書くときの注意
 
 - 節の見出しには英語の固定名を使います。日本語文書でも `## Elements` のように書きます。
 - Markdown の見出しは要素や操作などの宣言に使います。装飾のためだけに使わないでください。

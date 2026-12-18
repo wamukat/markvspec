@@ -1,4 +1,4 @@
-# VS Code で続きを書く
+# VS Code に拡張を入れて編集する
 
 VS Code 1.100 以降の 1.x で原文と画面を並べ、ボタン名の変更を確かめます。見本では、誤った参照を見つけて直す練習もできます。
 
@@ -67,7 +67,7 @@ type: screen
 
 - **MarkVSpec: Format Structure** は、Elements や Actions などの見出し前後の空行や行末の空白を整えます。変更を確認して保存します。未知の節は原文に残ります。整形しても未知の記法が仕様として解釈されるとは限りません。参照先の誤りがあれば別途直します。[コマンドの対象と制約](../reference/vscode.md)も確認できます。
 - **MarkVSpec: Export Static HTML** で保存先を選び、**Export** を押します。保存した HTML をブラウザーで開き、ボタンに最後の文言が出ているか確認します。
-- **MarkVSpec: Export PDF** は、未保存の編集を含めるか聞かれたら内容を確認して **Export** を選び、保存先を指定します。Google Chrome、Microsoft Edge、Brave、Chromium のいずれかが必要です。利用できない場合は HTML を出力し、ブラウザーの印刷から PDF に保存します。
+- **MarkVSpec: Export PDF** は、未保存の編集を含めるか聞かれたら内容を確認して **Export** を選び、保存先を指定します。保存した PDF を開き、対象の画面 ID と変更した文言を原文と照合します。Google Chrome、Microsoft Edge、Brave、Chromium のいずれかが必要です。利用できない場合は HTML を出力し、ブラウザーの印刷から PDF に保存します。
 
 ## 複数の画面をまとめて渡す
 
@@ -81,6 +81,6 @@ type: screen
 
 PDF の作成時には、拡張機能の[保存領域に中間 HTML が残ります](../reference/vscode.md#export-files)。仕様書の取り扱いに制限がある場合は、出力前に保存場所を確認してください。
 
-このまま作成を続けるときは[白紙から一画面を作る](screen.md)、配布前に警告も含めて検査するときは[一画面を検証して HTML・PDF を渡す](share.md)に進みます。
+チームで使う前には、[利用条件と原文の取り扱い](adoption.md)を確認できます。
 
-「次へ」からは導入を検討する方向けに、[利用条件と原文の取り扱い](adoption.md)を説明します。
+このまま作成を続けるときは[白紙から一画面を作る](screen.md)、配布前に警告も含めて検査するときは[一画面を検証して HTML・PDF を渡す](share.md)に進みます。

@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.history -->
 
-`## History` に設計書の変更を記録します。見出しは日本語のファイルでも英語表記を使います。初めて追加するときは[更新履歴の手順](../manual/project.md#履歴を残し二画面を再確認する)を参照してください。
+`## History` に設計書の変更を記録します。見出しは日本語のファイルでも英語表記を使います。初めての一画面には[標準の列で記録する](#標準の列で記録する)の例を使います。
 
 - **変更を記録する**　[履歴](#history)の `### 0.2` が版、[標準項目](#標準-field)の `date` と `author` が既定の必須項目です。項目の後の本文が `Changes` 列になります。
 - **列を追加する**　[History Fields](#history-fields) でキーと列名を定義します。[作例](#example)の `ticket` は `Ticket` 列に `DOC-118` を表示します。
@@ -20,6 +20,12 @@
 
 ログイン画面を追加しました。
 ```
+
+初回はこの例をファイルの末尾に追加します。既に `## History` がある場合は、その節の末尾に `### 0.1` から下だけを追加し、版名、日付、担当者、本文を今回の変更に合わせます。
+
+変更の理由も残すときは、`author` の下に `- reason: 会員専用の入口が必要になったため` を加えます。その後に空行を挟み、何を変更したかを本文に書きます。[VS Code で HTML・PDF に出力](../manual/editor.md#読みやすく整えて渡す)し、履歴表で今回の版の行を探します。英語表示なら理由は **Reason**、本文は **Changes** に出ます。理由だけでは **Changes** は埋まりません。
+
+複数の画面にまたがる変更には、[共通の外枠を用意する](../manual/project.md#集計する範囲を決める)手順で4ファイルを保存し、[配布用の索引を作成](../manual/project.md#配布する順序と対象を固定する)します。5ファイルがそろったら、[外枠に履歴を残す](../manual/project.md#履歴を残し二画面を再確認する)例を試せます。
 
 変更内容は版ごとの箇条書きの後に書きます。次の版は同じ節に `### 0.2` として追記します。
 
@@ -182,7 +188,9 @@ Added custom History Fields for release review.
 
 <div id="example"></div>
 
-## 作例
+<div id="作例"></div>
+
+## チケット番号を列に追加した作例
 
 - Source: `examples/06-structured-sections/history-and-errors.vspec.md`
 - Showcase: [History And Errors](../../../examples/showcase/history-and-errors.html)

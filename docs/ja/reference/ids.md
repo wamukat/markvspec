@@ -118,7 +118,9 @@ title: Login
 
 ![Marker/ID 列の 5 と E-SignInButton が同じ Sign in を指す](../../assets/walkthrough/ref-markers.png)
 
-## 小さな例
+<div id="小さな例"></div>
+
+## チェックボックスと操作の ID の例
 
 ```markdown markvspec-skip reason=requires-elements-context
 ## Elements
@@ -146,7 +148,9 @@ title: Login
 | `## Layout: desktop` を `## Layout: mobile` に変更 | 同じ区分内の ID の重複はエラーです。マーカーの重複にも警告が出ます。区分名を戻します。 |
 | 片方だけ `L9:L-MessageArea` に変更 | 同じ ID のマーカーが区分間で異なるため警告が出ます。両方を `L3` に戻します。 |
 
-## 注意点
+<div id="注意点"></div>
+
+## ID の重複と参照先の確認
 
 - ID は参照用、`label` や `text` は表示用です。
 - ID は大文字の接頭辞と意味のある名前で書きます。

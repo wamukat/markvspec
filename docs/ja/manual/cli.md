@@ -13,8 +13,8 @@
 | 原文や参照を検査する | `validate [<対象> ...] [--fail-on-warnings]` | 端末に診断と件数。対象省略時は実行場所 |
 | [閲覧用に出力する](share.md) | `export html [<対象> ...] --out <出力先> [--messages <辞書>]` | HTML。対象省略時は実行場所 |
 | [印刷用に出力する](share.md) | `export pdf [<対象> ...] --out <出力先> [--messages <辞書>]` | PDF と印刷用の中間 HTML。対象省略時は実行場所 |
-| [対象文書を列挙する](project.md) | `export document-list <索引> --out <出力先>` | `document-list.md` |
-| 画面、遷移、診断を集計する | `export project-summary <フォルダーかパターンか索引> --out <出力先> [--fail-on-warnings]` | `project-summary.md` |
+| [画面・テンプレート・部分画面の配布一覧を作る](project.md#配布する順序と対象を固定する) | `export document-list <索引> --out <出力先>` | `document-list.md` |
+| [画面一覧と遷移、診断を集計する](project.md#集計する範囲を決める) | `export project-summary <フォルダーかパターンか索引> --out <出力先> [--fail-on-warnings]` | `project-summary.md` |
 | 設計前の資料を診断する | `diagnose input <資料.md> [<資料.md> ...]` | 不足情報と質問を含む JSON |
 | 値を与えて結果を調べる | `evaluate <画面> [<入力JSON>]` | 計算結果を含む JSON |
 
@@ -61,7 +61,9 @@ markvspec validate account/basic-slot-page.vspec.md account/profile-page-with-te
 
 HTML と PDF は一つの出力先にファイル名をそろえて出します。`a/login.vspec.md` と `b/login.vspec.md` のような同名ファイルをまとめて指定すると `Export output collision` になります。別々の出力先で実行してください。出力先を使い回すと前回だけ対象だった画面も残ります。配布用には新しいフォルダーを指定し、端末に出たパスと実際のファイルを照合します。
 
-## 設計前の資料に足りない情報を探す
+<div id="設計前の資料に足りない情報を探す"></div>
+
+## 企画資料の不足を診断する
 
 次の二行だけを `requirements.md` に保存し、そのフォルダーで実行します。
 

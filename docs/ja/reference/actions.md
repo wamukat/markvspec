@@ -339,7 +339,9 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 
 HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment notice` が並びます。`replace` 以外のモードは警告です。`model` と `view` はそれぞれ対応する名前空間への代入を記述します。プレビューで断片を取得したり、代入を実行して値を変えたりはしません。
 
-## 小さな例
+<div id="小さな例"></div>
+
+## 画面遷移と送信結果の分岐の例
 
 ```markdown markvspec-skip reason=requires-state-action-definitions
 ### A-OpenSettings Open settings
@@ -421,11 +423,13 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 ### 受信検証と補完
 
-[初回表示の実習](../manual/load.md)で使う `page` は、`validation: V-Page` で [Validations](./validations.md#検証対象と実行条件) の `target: ${entry.page}` に結びます。
+[初回表示の実習](../manual/load.md)で使う `page` は、`validation: V-Page` で [受信値の検証](./validations.md#entry-checks)の `target: ${entry.page}` に結びます。
 
 受信検証に合格した値だけを使います。省略と空欄の区別、変換や置換の順序は[受信値の検査と補完](validations.md#entry-checks)を参照してください。
 
-## 初回応答の境界
+<div id="初回応答の境界"></div>
+
+## 初回の受信値を使える期間
 
 初回入力の期限は、入力から計算した業務判断にも及びます。`evaluate` に `"phase":"initial"` を渡し、判断そのものが真になっても、初回表示後の要求パラメーターでその判断を参照すると `Expired entry` になります。後から使う値は入口の `target` で画面データに保存します。
 
@@ -449,7 +453,9 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 `validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次のスナップショットの `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
 
-## 注意点
+<div id="注意点"></div>
+
+## 操作の起点と分岐を書くときの注意
 
 - 操作の ID は `A-*` を使います。
 - クリックなど、要素を起点とする操作は、その要素の `action: A-*` で指定します。

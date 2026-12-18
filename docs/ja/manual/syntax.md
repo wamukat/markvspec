@@ -99,12 +99,12 @@ route: /plans
 | 14 | `## Validations` | [URL の受信値を調べる](load.md)、[状態に応じて検査する](checks.md#業務上の判断を表示と検証で共有する) |
 | 15 | `## Business Rules` | [業務上の判断と文言](checks.md) |
 | 16 | `## Error Codes` | [エラーの識別と伝え方](checks.md) |
-| 17 | `## History Fields` | [履歴の列定義](project.md) |
-| 18 | `## History` | [版と変更の記録](project.md) |
+| 17 | `## History Fields` | [履歴の列定義](../reference/history.md#history-fields) |
+| 18 | `## History` | [版と変更の記録](../reference/history.md#標準の列で記録する) |
 
 ## 各指定を書ける場所
 
-次は候補を探すための一覧です。「—」の行では、[シナリオのデータ](views.md)や[履歴の列](project.md)など、原文で定義した名前に合わせて指定します。同じ行に並ぶ指定をすべて同じ深さに書けるとは限りません。特に [操作の工程](actions.md)では、要求、応答、ケースの順に親を確認します。例えば `display` の中の `target` は表示先です。検証直下の `target` は検査対象です。
+次は候補を探すための一覧です。「—」の行では、[シナリオのデータ](views.md)や[履歴の列](../reference/history.md#history-fields)など、原文で定義した名前に合わせて指定します。同じ行に並ぶ指定をすべて同じ深さに書けるとは限りません。特に [操作の工程](actions.md)では、要求、応答、ケースの順に親を確認します。例えば `display` の中の `target` は表示先です。検証直下の `target` は検査対象です。
 
 | 場所 | 標準の項目や見出し |
 | --- | --- |

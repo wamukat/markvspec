@@ -84,7 +84,9 @@
 | `description` | `canonical` | 出力対象 | - | 原因や対処方法などの説明。 |
 <!-- markvspec-generated:reference-rules:end -->
 
-## 小さな例
+<div id="小さな例"></div>
+
+## 検索結果が空の場合のルールと、必須項目のエラーコード
 
 ```markdown markvspec-fragment section=business-rules
 ### R-EmptyResult Empty search result
@@ -244,7 +246,9 @@ Form Submit Flow の `## Error Codes` で `ERR-EMAIL-ALREADY-REGISTERED` の `ta
 
 MarkVSpec は仕様書を解析し、記述の不足や矛盾を診断結果（Validator Diagnostics）として出力します。`## Business Rules` には、作成者が画面での判断条件を書きます。
 
-## 注意点
+<div id="注意点"></div>
+
+## 検証・応答・業務ルールの分担
 
 - 入力欄の必須条件、形式、範囲は[検証](validations.md)に書きます。
 - 複数の入力欄を単純に比較する場合は、[検証](validations.md)の `## Cross-field Validations` に書きます。

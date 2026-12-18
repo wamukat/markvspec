@@ -156,7 +156,9 @@
     - message: Use at least 8 characters.
 ```
 
-## 小さな例
+<div id="小さな例"></div>
+
+## 数量と年齢の制約を表で確認する例
 
 ```markdown markvspec-skip reason=requires-validation-context
 ### E-QuantityInput Input
@@ -217,7 +219,9 @@
 
 `input`、`final`、`one of` を同じ `check` に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
 
-## 注意点
+<div id="注意点"></div>
+
+## 制約とエラー表示の書き分け
 
 - `Input` の直下に `constraints` と `error:` は書けません。
 - 単項目の制約は `V-*` として `## Field Validations` に書きます。

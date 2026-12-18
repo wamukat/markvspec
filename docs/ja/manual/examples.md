@@ -17,7 +17,9 @@
 | ヘッダーを残し、概要欄を再取得する | [プロフィール](../../../examples/showcase/profile-page-with-template.html)で `L-ProfileSummaryHost` を探す |
 | 入力から確認、完了までをつなぐ | [入力](../../../examples/showcase/enroll.html)、[確認](../../../examples/showcase/review.html)、[完了](../../../examples/showcase/receipt.html)で同じ値がどこに残るかを追う |
 
-### 一覧の取得に失敗したら
+<div id="一覧の取得に失敗したら"></div>
+
+### 契約一覧の取得失敗と 0 件を見分ける
 
 一覧の表示例では、0 件でも HTTP 200 なら `A-HandleAccountResponse` の `empty` から `loaded` に進みます。`loaded-empty-account` はそのときの表示例で、表の `rows: []` が空の一覧を表します。通信失敗なら `failure` から `initialize-error` に移るので、件数は分かりません。
 

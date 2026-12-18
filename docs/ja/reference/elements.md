@@ -115,7 +115,9 @@
 
 <div id="other-showcase-types"></div>
 
-### その他の作例で使う型
+<div id="その他の作例で使う型"></div>
+
+### 選択欄や日付欄などの型
 
 用途を区別したい場合に使います。例えば日付の手入力と選択は型で区別しますが、両者の属性は同じです。プレビューではどちらも HTML の日付入力欄になります。
 
@@ -255,7 +257,9 @@
 
 <div id="display-content-spec"></div>
 
-### 表示内容仕様
+<div id="表示内容仕様"></div>
+
+### 「表示内容仕様」の表から原文を探す
 
 「表示内容仕様」から編集箇所に戻るときは、マーカーと ID で要素見出しを探します。
 
@@ -321,7 +325,9 @@
 
 要素に `source: data` を指定すると、プレビューには `sample` または `## Preview Scenarios` の代表値を表示できます。「表示内容仕様」の各行では属性ごとの指定が優先されます。同じ要素でも、`label` は `i18n`、`value` は `data`、`src` は `asset` と書き分けられます。
 
-### Text、Label、Value
+<div id="textlabelvalue"></div>
+
+### 表示文・項目名・値の属性（text、label、value）
 
 [Decisions](../../../examples/showcase/decisions.html) の名前欄では `label` が項目名、`value` が入力値です。項目名を固定する場合は `label: Name`、データから取る場合は `label: ${model.profile.caption}` と書きます。入力値の指定はどちらも `value: ${model.profile.name}` です。入力条件とエラー文は[検証](validations.md)を参照してください。
 
@@ -371,7 +377,7 @@
 
 `model`、`rule`、`view` は `evaluate` の JSON に書きます。描画 API を直接使う場合の指定先が `snapshot` です。仕様書の属性や、VS Code のプレビューと CLI の HTML・PDF 出力で指定できるオプションには `snapshot` はありません。
 
-#### 参照した氏名を空欄に編集した場合
+### 参照した氏名を空欄に編集した場合
 
 [Decisions の氏名欄](../../../examples/showcase/decisions.html)で、元の値が `Alice`、編集後が空欄の場合を考えます。`evaluate` に渡す JSON の `edits` には要素 ID をキーにして、編集後の文字列を直接書きます。
 
@@ -381,6 +387,8 @@
 
 出力の `display` で `id` が `E-Name`、`property` が `value` の行を見ます。`result.value` は参照元の `"Alice"` のまま、同じ行の `edit` は `""` です。描画時は空文字も編集済みの値として優先します。モデルや `label` は変わりません。未編集の例に戻すには `edits` からその ID を外します。
 
+### 入力値と表示条件の評価順
+
 `Input` に編集値がない場合は `value` の表示式を使い、未評価なら `initial value` を使います。どちらも得られないと図に `[not evaluated in preview]` が出ます。シナリオの見本や `sample` で参照式を置き換えることはできません。初期値が見えていても、参照先と未評価の理由は Display references 表で確認できます。親の表示条件は別に確認してください。
 
 通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、既定のサンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
@@ -388,7 +396,9 @@
 
 ![4 のラベルは i18n、値 Morgan Lee の取得元の分類は data](../../assets/walkthrough/ref-origin.png)
 
-## 小さな例
+<div id="小さな例"></div>
+
+## 段落とリンクの記述例
 
 ```markdown markvspec-fragment section=screen
 ## Elements
@@ -404,7 +414,9 @@
 - href: /signup
 ```
 
-## 注意点
+<div id="注意点"></div>
+
+## 型・見た目・操作を指定するときの注意
 
 - 見出しは `H1` や `H2` ではなく、`Heading` と `level: 1..6` で書きます。
 - `variant` は優先度を表します。色名は指定できません。
