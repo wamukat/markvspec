@@ -8,7 +8,7 @@ Give reviewers a record of who changed a screen specification, when and why. For
 
 ## Record one revision
 
-Copy the source of [History And Errors](../../../examples/showcase/history-and-errors.html). Append this excerpt at the end of `## History`. The heading `### 0.3` supplies the specification version, so leave out any separate `version` field.
+Copy the source of [History And Errors](../../../examples/showcase/history-and-errors.html) into `history.vspec.md`. Append this excerpt at the end of `## History`. The heading `### 0.3` supplies the specification version, so leave out any separate `version` field.
 
 ```markdown markvspec-fragment section=history
 ### 0.3
@@ -24,7 +24,7 @@ Clarified how to retry a failed save.
 
 ## Check the preview and exports
 
-Run `MarkVSpec: Open Preview` with the VS Code extension. Use the [CLI](../reference/cli.md) to run `export html` and `export pdf` on the same file. Compare two places.
+Save your changes and run `MarkVSpec: Open Preview` from the VS Code Command Palette. Return to the specification tab. Run `MarkVSpec: Export Static HTML` and `MarkVSpec: Export PDF`, choosing a destination for each. PDF export needs a [Chrome-compatible browser](../start/export.md#pdf). Open the files and check two places.
 
 1. The opening fields show `Version` 0.3, `Date` 2026-05-20 and `Author` Docs Team. In the PDF, look under **Basic Info** on the first page.
 2. In **History** before the contents, read “Clarified how to retry a failed save.” under `Changes` for 0.3. Look for `DOC-118` and approver `QA Lead` on the 0.2 row.
@@ -32,6 +32,10 @@ Run `MarkVSpec: Open Preview` with the VS Code extension. Use the [CLI](../refer
 ![Exported History table with DOC-118 and QA Lead on row 0.2 and the retry instructions under Changes on row 0.3](../../assets/walkthrough/ref-changes.png)
 
 The opening fields use the last entry in source order. The [document list](./project-documents.md) uses the greatest nonempty date for `Last Updated`. If a date fails to parse, the comparison falls back to string order. Invalid dates produce diagnostics.
+
+### Optional CLI export
+
+Run `export html` and `export pdf` on the same file with the [CLI](../reference/cli.md) and check the same fields.
 
 ## Standard Fields
 
