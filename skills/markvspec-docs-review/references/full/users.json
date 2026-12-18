@@ -9,6 +9,7 @@
   "guide/index": ["A", "目的の章を選ぶかブラウザーで見学会の例を完成させる"],
   "guide/markdown-model": ["B", "位置を変えずに文言を変える書き方を覚える"],
   "guide/document-structure": ["B", "節や要素の説明文を正しい位置に追加する"],
+  "guide/templates": ["B", "共通のナビを残して本文だけ変え、画面を開いて確認する"],
   "guide/layout": ["B", "説明とボタンの順序を入れ替える"],
   "guide/elements": ["B", "表示文言を編集し、種類や設定を選ぶ"],
   "guide/states": ["C", "二重送信を避けるために必要な状態と条件を決める"],

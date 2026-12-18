@@ -308,6 +308,8 @@ title: Help
 
 同じ名前では、表示中のビューポートに一致する指定、ビューポートなしの指定の順に選びます。同名・同じビューポートの重複は警告です。Responsive Slot Page の `desktop` では「Desktop overview」、`mobile` では指定なしの「Mobile overview」が出ます。どちらもなければ、[Default Slot Page](../../../examples/showcase/default-slot-page.html) のように共通枠の `default` が参照する要素を表示します。[合成後の表](layout.md#composition)で配置を確認できます。
 
+画面の `Slot` や共通枠の `Items` で指定した名前が共通枠の `Slots` にない場合はエラーです。共通枠にある `Layout` のどの区分とも画面の指定が一致しない場合もエラーです。必須の差し込み口には、該当する画面の内容か有効な `default` が必要です。[共通枠と画面を組み合わせる実習](../guide/templates.md)で指定箇所を確認できます。
+
 ## Error Codes
 
 同じエラーに共通のコード、表示先、表示形式を指定するには `## Error Codes` を使います。

@@ -139,6 +139,8 @@ This example defines a login form as one layout group and fixes the order of the
 
 ## Reading a screen that uses a template
 
+To reuse a menu across screens, [combine a template and a screen](./templates.md).
+
 Open [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) and compare what fills the same slot in each viewport.
 
 | Viewport | Source heading | Displayed text |

@@ -150,7 +150,7 @@ one state appears in that state's table. In VS Code, show repeated content
 to inspect unchanged rows in later states. Basic Info and History describe
 the screen itself. Open the template to read its revision history.
 
-See [slot selection](sections.md#slots) and [reading a composed screen](../guide/layout.md).
+See [slot selection](sections.md#slots) and [the template walkthrough](../guide/templates.md).
 
 ## Partial Host
 

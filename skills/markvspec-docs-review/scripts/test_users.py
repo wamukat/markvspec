@@ -7,7 +7,7 @@ from users import catalog, prepare, read, report, save, verdict
 
 class UserReview(unittest.TestCase):
     def test_coverage(self):
-        self.assertEqual(len(catalog()), 42)
+        self.assertEqual(len(catalog()), 43)
 
     def test_independent_gates(self):
         self.assertEqual(verdict([None, 2], [], ''), '保留')

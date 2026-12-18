@@ -69,6 +69,7 @@ export default defineConfig({
             { slug: 'guide/validation' },
             { slug: 'guide/screen-data' },
             { slug: 'guide/scenarios' },
+            { slug: 'guide/templates' },
             { slug: 'guide/partial-updates' },
             { slug: 'guide/project-documents' },
             { slug: 'guide/history' },

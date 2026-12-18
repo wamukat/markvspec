@@ -139,6 +139,8 @@ locale: en
 
 ## Template を使う画面の読み方
 
+複数の画面で同じメニューを使うには、[テンプレートの実習](./templates.md)で共通枠と画面を組み合わせます。
+
 [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) で、共通枠の同じ位置に何が入るか比べます。
 
 | ビューポート | 使われる見出し | 表示結果 |

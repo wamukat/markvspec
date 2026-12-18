@@ -148,7 +148,7 @@ Slot をまたぐ親の表示条件も、この表で ID を手がかりに確�
 VS Code で後続の状態に同じ行が見当たらないときは、既出項目を表示してください。
 基本情報と履歴は画面自身のものです。共通枠の変更履歴は Template を開いて確認します。
 
-[Slot の選択順](sections.md#slots)と[共通枠を使う実習](../guide/layout.md)を参照してください。
+[Slot の選択順](sections.md#slots)と[共通枠を使う実習](../guide/templates.md)を参照してください。
 
 ## Partial Host
 

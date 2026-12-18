@@ -310,6 +310,8 @@ and [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html)
 
 For the same name, an exact viewport match wins, followed by content without a viewport. Duplicate name and viewport pairs trigger a warning. Responsive Slot Page shows “Desktop overview” on `desktop` and the unqualified “Mobile overview” on `mobile`. If neither matches, the frame can supply a `default` element as in [Default Slot Page](../../../examples/showcase/default-slot-page.html). Check placement in the [composed tables](layout.md#composition).
 
+A slot named by the screen’s `Slot` or the template’s `Items` must be declared in the template’s `Slots`. A viewport specified by a screen slot must match a layout in a template that defines viewports. A required slot needs applicable content or a valid `default`. Violations are errors. See [how to combine a template and a screen](../guide/templates.md).
+
 ## Error Codes
 
 Use `## Error Codes` when the same error needs a stable code, target, and

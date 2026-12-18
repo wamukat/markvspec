@@ -55,6 +55,13 @@
     "Download",
     "Entry Points と Screen Data"
   ],
+  "guide/templates": [
+    "複数画面共通のナビなどはテンプレート、固有の本文は画面",
+    "template-shell.vspec.md と basic-slot-page.vspec.md、後者を開く",
+    "Items の - slot: content と ## Slots 配下の ### content",
+    "template の id と src、## Slot: content",
+    "画面側の見出し、共通ナビ維持、区分指定なし→枠の default"
+  ],
   "guide/layout": [
     "Items に要素やレイアウトのID",
     "stack と row",
