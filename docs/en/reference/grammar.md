@@ -21,6 +21,7 @@ All productions on this page use EBNF:
 - `[ x ]` means optional.
 - `{ x }` means zero or more repetitions.
 - Parentheses group alternatives.
+- `? … ?` describes a condition in words. For example, `? Markdown level-1 heading block ?` means a level-one Markdown heading. Omit the question marks in your specification.
 
 Tokens such as `inline_text` and `prose_line` are natural-language tokens.
 They are intentionally bounded by Markdown block parsing and the semantic rules

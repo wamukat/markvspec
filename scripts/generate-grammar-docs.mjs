@@ -276,7 +276,8 @@ function notation(ja) {
 - \`|\` は alternative です。
 - \`[ x ]\` は optional です。
 - \`{ x }\` は zero or more repetitions です。
-- parentheses は alternatives の grouping です。
+- 丸括弧（parentheses）で選択肢をまとめます。
+- \`? … ?\` は条件を言葉で説明した部分です。例えば \`? Markdown level-1 heading block ?\` は Markdown のレベル1の見出しを表します。疑問符は仕様書に書きません。
 
 \`inline_text\` や \`prose_line\` のような token は natural-language token です。
 文字単位の lexer ではなく、Markdown block parsing と後述の semantic rules によって
@@ -290,6 +291,7 @@ function notation(ja) {
 - \`[ x ]\` means optional.
 - \`{ x }\` means zero or more repetitions.
 - Parentheses group alternatives.
+- \`? … ?\` describes a condition in words. For example, \`? Markdown level-1 heading block ?\` means a level-one Markdown heading. Omit the question marks in your specification.
 
 Tokens such as \`inline_text\` and \`prose_line\` are natural-language tokens.
 They are intentionally bounded by Markdown block parsing and the semantic rules
