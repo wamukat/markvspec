@@ -32,6 +32,31 @@ Hover over `E-Title` in the element table for the current state. When you see �
 
 You cannot jump from locations without a jump hint, such as the State Flow heading, or from items marked “Source location unavailable”. Select a diagnostic in the VS Code **Problems** panel to open the reported file and line. If there is no diagnostic, search the source for the ID.
 
+## What To Look At
+
+- Source headings become preview sections.
+- Layout groups appear as wireframe groups.
+- Elements show semantic details such as type, label, variant, and tone.
+- Actions show trigger, process, and case flow.
+
+## Decisions To Check In Preview
+
+Preview is not a pixel-perfect design review. Use it to catch missing or
+misleading specification details:
+
+- Are the main screen pieces present in `Elements`?
+- Do `Layout` `Items` appear in an order that communicates the screen?
+- Is the `variant: primary` action actually the main action?
+- Do `tone: danger` and `tone: warning` match the intended state or message?
+- Do action `#### From`, `#### Pn: Process ...`, and `case:` entries read as a state transition?
+
+After changing text or structure, save the file and re-check the preview. Reading
+the Markdown diff together with the preview makes specification reviews easier.
+
+## Optional exercise with warnings
+
+Use your practice file `hello.vspec.md` to trigger a warning, correct it and restore the original preview.
+
 ### Locate a warning
 
 Change `## Layout: mobile` to `## Layout` and save. The orange count at the top shows the number of warnings.
@@ -62,27 +87,6 @@ Save and check both the diagnostics and the preview again. See [VS Code commands
 - If a button has no clear behavior, check that `action: A-*` matches an ID under `## Actions`.
 - For state-dependent display, check `visible when`, `disabled when`, and state spelling.
 - If syntax is ambiguous, use [Reference](../reference/index.md) for the exact form.
-
-## What To Look At
-
-- Source headings become preview sections.
-- Layout groups appear as wireframe groups.
-- Elements show semantic details such as type, label, variant, and tone.
-- Actions show trigger, process, and case flow.
-
-## Decisions To Check In Preview
-
-Preview is not a pixel-perfect design review. Use it to catch missing or
-misleading specification details:
-
-- Are the main screen pieces present in `Elements`?
-- Do `Layout` `Items` appear in an order that communicates the screen?
-- Is the `variant: primary` action actually the main action?
-- Do `tone: danger` and `tone: warning` match the intended state or message?
-- Do action `#### From`, `#### Pn: Process ...`, and `case:` entries read as a state transition?
-
-After changing text or structure, save the file and re-check the preview. Reading
-the Markdown diff together with the preview makes specification reviews easier.
 
 ## Project Preview
 
