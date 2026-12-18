@@ -54,12 +54,17 @@
 
 ### 操作の宣言
 
-操作は `### A-* Name` で宣言します。プレビューにマーカーを表示する場合は
-`### marker:A-* Name` と書きます。
+操作は `### A-* Name` で宣言します。次の2例は同じ操作を宣言しています。どちらか一方だけを使います。
+
+**マーカーなし**
 
 ```markdown markvspec-skip reason=requires-actions-context
 ### A-RefreshList Refresh list
+```
 
+**プレビューにマーカーを表示**するには、`### marker:A-* Name` と書きます。
+
+```markdown markvspec-skip reason=requires-actions-context
 ### A1:A-RefreshList Refresh list
 ```
 

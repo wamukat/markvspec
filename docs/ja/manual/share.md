@@ -17,7 +17,7 @@ npm install --global @markvspec/cli
 markvspec --version
 ```
 
-最後にバージョン番号が出れば準備完了です。端末全体にインストールできないときは、作業フォルダーで `npm install --save-dev @markvspec/cli` を実行し、以降の `markvspec` を `npx markvspec` に読み替えます。
+最後にバージョン番号が出れば準備完了です。端末全体にインストールできないときは、原文を置くプロジェクトのフォルダーで `npm install --save-dev @markvspec/cli` を実行し、`npx markvspec --version` で確認します。以降の `markvspec` は `npx markvspec` に読み替えます。
 
 他の人の出力を再現する場合は、共有された版番号を使います。例えば 0.9.0 なら、空の作業フォルダーで `npm install --save-dev @markvspec/cli@0.9.0` を実行し、`npx markvspec --version` を照合します。以降のコマンドにも `npx` を付けます。
 
@@ -32,9 +32,13 @@ markvspec --version
 
 どの方法でも、保存したファイルをテキストエディターで開き直し、冒頭の画面 ID と変更した行を照合してください。
 
+**作業フォルダーに CLI を入れた場合**は、そのフォルダーか配下のフォルダーに原文を置きます。見本用の空のフォルダーもその中に作ってください。
+
 同じ見本を何度か保存すると、ブラウザーがファイル名に `(1)` などを付けることがあります。見本の申込フォームを使う場合は、新しい空のフォルダーに今回のファイルだけを `form-submit-flow.vspec.md` として置きます。元のファイルは上書きしません。
 
-保存した原文のあるフォルダーで端末を開きます。ファイル名に空白や括弧がある場合は `"申込 (1).vspec.md"` のように二重引用符で囲んでください。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
+保存した原文のあるフォルダーで端末を開きます。`npx` を使う場合は、ここで `npx markvspec --version` が先ほどと同じ版を示すことを確認します。インストールを求められたら中止し、端末を開いた場所を確認してください。
+
+ファイル名に空白や括弧がある場合は `"申込 (1).vspec.md"` のように二重引用符で囲んでください。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
