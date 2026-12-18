@@ -217,7 +217,9 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
   - send when: E-InterestCheckbox.checked
 ```
 
-[CLI の評価](cli.md#評価)で次の JSON を渡すと、`requests` の `A-Save.P1` では `attrId` は `0`、`attrName` は空文字で `send` になり、`interestFlg` だけが `omitted` になります。`checked` を `true` にするとフラグも値 `"1"` で送信候補に入ります。
+[原文の保存と実行手順](../manual/response.md#全行の-id-と名前に選択行だけフラグを加える)に沿って `preferences.vspec.md` を用意します。次の JSON を `rows.json` として保存し、`markvspec evaluate preferences.vspec.md rows.json` を実行します。
+
+`requests` の `A-Save.P1` では `attrId` は `0`、`attrName` は空文字で `send` になり、`interestFlg` だけが `omitted` になります。`checked` を `true` にするとフラグも値 `"1"` で送信候補に入ります。
 
 ```json
 {
@@ -407,7 +409,9 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 直下の項目の型に `?` を付けると明示的な `null` を許可します。`number` 自体の省略はエラーです。`required when` は同じオブジェクトの無条件に供給する兄弟項目と `null` を `!=` で比較します。`number` が `null` なら `mail` を省略でき、文字列なら必須です。供給した値は常に型検査します。
 
-### プレビューと値の判定
+<div id="プレビューと値の判定"></div>
+
+### 画面データの未指定と null を見分ける
 
 宣言による値の生成はありません。操作の `model:` による更新、表示選択用の View Context、外部式の `src` と区別します。
 Screen Data 表の行番号は定義行から使用行を指します。値の情報がないときは未評価です。
@@ -451,7 +455,9 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 ## ケースごとの画面間データ
 
-[登録](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) をまとめて検証します。`case` 内の `save: completion = ${model.receipt}` は画面、操作、工程、結果、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。`case` の上から順に適用します。戻る場合の `draft` と失敗時の `attempt` は別情報です。再表示は登録処理を実行しません。
+[登録](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) の[原文を同じフォルダーに保存](../manual/handoff.md)し、[3画面をまとめて検証](../manual/handoff.md#3画面の項目を照合する)します。
+
+`case` 内の `save: completion = ${model.receipt}` は画面、操作、工程、結果、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。`case` の上から順に適用します。戻る場合の `draft` と失敗時の `attempt` は別情報です。再表示は登録処理を実行しません。
 
 - 公開元の画面とそのパスの `save` はそれぞれ1件必要です。画面 ID が重複する、または公開が見つからないとエラーです。
 - ルート型と受け取る各項目の型を一致させます。例として、送信側の `number: string?` を `string` で受ける、`mail: boolean` を `string` で受けるとエラーです。送信側の `mail` に `required when` があれば、受取側でもルート名を読み替えた同じ条件が必要です。無条件で要求するとエラーです。

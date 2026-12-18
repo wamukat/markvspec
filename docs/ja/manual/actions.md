@@ -103,6 +103,6 @@ VS Code のプレビューまたは PDF で `idle` と `idle / idle-plan-help` �
 
 `message` に文を直接書くと警告が出ます。複数の項目を一緒に出すときは `element` に既存の領域の ID（`L-…`）も指定できます。`display` の下では `content` や `mode` を使いません。断片の名前や更新方法を記録するには [更新先と断片の指定](response.md#画面の一部を更新する)を使います。
 
-検証用の `F-` で始まるグループは表示領域に使えません。[表示方法の見本](../../../examples/editor/display-effects.html)で同じ状態に異なる結果を重ねて比べられます。
+検証用の `F-` で始まるグループは表示領域に使えません。同じ状態で表示先を比べるには、[表示方法の見本](../../../examples/editor/display-effects.html)を **Download** で保存します。[VS Code のプレビュー](editor.md)または [PDF](share.md) の **State Views** で、`idle-field-error` と `idle-toast` のメッセージがどこに出るかを見比べてください。
 
 次は、[入力を直せば送れる場合と、送った後で拒否される場合](checks.md)を書き分けます。

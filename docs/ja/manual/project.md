@@ -103,13 +103,15 @@ markvspec export project-summary account/site.vspec.project.md --out review
 
 ## 診断から定義元を直す
 
-実習用のコピーで、`template-shell.vspec.md` の `L-Sidebar` の `Items` にある `- E-Brand` を一度 `- E-Missing` に変更して保存します。
+**手元の診断を調べる場合**は、[対象フォルダーを集計](#folder-summary)し、`report/project-summary.md` の `Diagnostics` で該当するメッセージを探します。`File` と `Line` が示すファイルと行を直して保存し、同じコマンドで診断が消えたか確かめます。`File` が `-` なら[遷移元からファイルを探します](#missing-file)。
+
+**会員ページの例で試す場合**は、実習用のコピーで、`template-shell.vspec.md` の `L-Sidebar` の `Items` にある `- E-Brand` を一度 `- E-Missing` に変更して保存します。
 
 ```bash
 markvspec export project-summary account --out check --fail-on-warnings
 ```
 
-診断の `File` が `-` なら、[遷移元からファイルを探します](#missing-file)。ここでは共通の外枠に誤りがあるため検査が失敗し、ファイル名が表示されます。`check/project-summary.md` の `Diagnostics` で次の行を確認します。
+この例では共通の外枠に誤りがあるため検査が失敗し、ファイル名が表示されます。`check/project-summary.md` の `Diagnostics` で次の行を確認します。
 
 | File | Line | Severity | Message |
 | --- | --- | --- | --- |

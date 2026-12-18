@@ -18,7 +18,7 @@
 | CLI のオプション | `--out`、`--messages`、`--fail-on-warnings` など | CLI での検証と出力 |
 | VS Code の設定 | [拡張機能専用の設定なし](#vs-code-extension-settings) | ファイルに指定した言語や辞書を反映 |
 
-**URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[商品一覧の実習](../manual/load.md#許可拒否不正値を試す)で入力を用意し、[ページ番号が次の取得に渡るまで](../manual/load.md#page-request)を追います。
+**URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[商品一覧の原文を保存](../manual/load.md)してから、[評価用の入力を作り](../manual/load.md#許可拒否不正値を試す)、[ページ番号が次の取得に渡るまで](../manual/load.md#page-request)を追います。
 
 ## Front Matter
 

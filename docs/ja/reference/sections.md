@@ -397,7 +397,7 @@ title: Help
 | 参照例 | 定義元 | 使用範囲 |
 | --- | --- | --- |
 | `${entry.restoreInput}` | [Entry Points](#entry-points) の params | 受信と初回処理。初回応答後に必要なら `target` を使う |
-| `${model.profile.name}` | [Screen Data](#screen-data) または [Actions の Data](actions.md#action-data) | 宣言した範囲内。取得元は `source` で示す |
+| `${model.profile.name}` | [Screen Data](#screen-data) または [Actions の Data](actions.md#action-data) | 同じ文書内。別の操作からも参照できる。`scope` は利用範囲の説明、`source` は取得元 |
 | `${view.selectedTab}` | View Context | 表示用の選択状態 |
 | `${input.hasErrors}` | [Business Rules の Inputs](rules.md#rule-inputs) | 同じルールの Results 内 |
 | `${rule.field}` | [Business Rules の Results](rules.md#名前付き判定結果) | 文書内で一意の名前。合成時も重複を確認 |

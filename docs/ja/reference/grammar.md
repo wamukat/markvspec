@@ -97,7 +97,9 @@ service_name = name , { "." , name } ;
 
 ## 文書
 
-以下は画面（`type: screen`）の構造です。共通枠、部分画面、プロジェクト索引の先頭見出しには、それぞれの[文書の種類に合う ID](file-format.md) を使います。
+以下は画面（`type: screen`）の構造です。`[ front_matter ]` は省略しても本文を解析できるという意味です。[検証に必要な項目](file-format.md#front-matter)の `id`、`type`、`title` がなければエラーになります。
+
+共通枠、部分画面、プロジェクト索引の先頭見出しには、それぞれの[文書の種類に合う ID](file-format.md) を使います。
 
 ```ebnf
 document = [ front_matter ] , screen_heading , { top_level_block } ;

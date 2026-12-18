@@ -30,7 +30,7 @@
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
 | [文書構造と説明の書き分け](structure.md) | 見出し、Section Notes、作業メモ |
-| [PDF のボタンの後に何が起きるか](read.md#ボタンから送信処理を探す) | State Views、Action Details |
+| [PDF のボタンの後に何が起きるか](read.md) | State Views、Action Details |
 | [誤った参照や表示されない項目を直す](fix.md) | Problems、missing、warning |
 | [旧版の仕様書を移行する](upgrade.md) | legacy、From、Process |
 

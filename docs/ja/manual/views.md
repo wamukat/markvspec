@@ -152,6 +152,7 @@ route: /apply/:number
 ### タブや開閉の状態と URL の値を指定する
 
 - `View Context` は、説明の開閉や選択中のタブなど、同じ状態の中で変わる値を定義します。二択なら `type: boolean` と `true`、`false`、候補名なら `type: enum` と `basic`、`detail` などを `values` に並べます。既定の候補に `*` を付けます。
+- 値を宣言しただけでは図は変わりません。[タブ](gallery.md#part-tabs)の `active when` や[折りたたみ](gallery.md#part-accordion)の `open when` に、どのときに選択・展開するかを書きます。部品の例では状態名 `ready` を使っています。表示用に宣言した値を使う場合は `${view.名前}` で参照します。[説明文を開く例](../reference/sections.md#view-context-samples)では `visible when: ${view.open}` で表示を切り替えます。
 - `View Context Samples` に値の組を作り、シナリオの `view` にはその組の名前を書きます。`view` の指定がないときは `### default` があればその組を使います。組にない値には定義の既定値、次いで先頭候補が使われます。
 - `route: /apply/:number` の `:number` に対応する例は、シナリオの `route` の下に `number: M-02` と書きます。画面では `${route.number}` を使います。経路にないパラメーターを指定すると診断が出ます。
 - 追加の図を特定の状態やシナリオの直前に置くには `before: submitting` のように指定します。図の並びだけに効きます。

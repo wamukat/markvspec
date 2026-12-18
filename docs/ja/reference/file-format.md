@@ -162,9 +162,9 @@ templates:
 | VS Code プレビュー・静的 HTML | あり | あり | 両方 | なし |
 | CLI `export html` | なし | なし | なし | あり |
 | VS Code・CLI の PDF | あり | あり | 両方 | あり |
-| CLI `export document-list` | なし | あり | なし | なし |
+| CLI `export document-list` | なし | あり（参照する部分画面も含む） | なし | なし |
 
-[プロジェクト文書の作例](../manual/project.md)で、共通枠の参照と出力を確認できます。
+[会員ページの作例](../manual/project.md#配布する順序と対象を固定する)では、`document-list` に画面2件、テンプレート1件、部分画面1件の計4件が並びます。
 
 関連:
 
