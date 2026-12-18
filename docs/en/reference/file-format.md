@@ -162,11 +162,6 @@ The [document structure diagram](../guide/document-structure.md#match-the-diagra
 - In a definition such as `### E-Email Input`, prose before the bullets introduces that item. Prose after the bullets belongs to that item alone (Entity Notes).
 - After the last definition, use `### Section Notes` to start notes about the whole section. Use `## Notes` for an independent free-form section.
 
-### Diagnostics
-
-- **Warning** — If the entire YAML block is missing, add Front Matter between `---` lines at the top. For a section order warning, follow the [recommended order](sections.md). For example, move `## States` before `## Elements`.
-- **Error** — Supply any missing `id`, `type` or `title` in Front Matter. If the entire block is missing, these errors accompany the warning.
-
 ### Authoring Comments
 
 Use standalone HTML comments when you need source-only notes in a `.vspec.md`
@@ -207,6 +202,13 @@ Visible text <!-- inline comment remains visible source -->.
 Inline comments are not treated as standalone authoring comments, so they are not
 the supported way to hide notes from preview or export output. Put private
 authoring notes in standalone comment blocks instead.
+
+<div id="diagnostics"></div>
+
+## Diagnostics for metadata and section order
+
+- **Warning** — If the entire YAML block is missing, add Front Matter between `---` lines at the top. For a section order warning, follow the [recommended order](sections.md). For example, move `## States` before `## Elements`.
+- **Error** — Supply any missing `id`, `type` or `title` in Front Matter. If the entire block is missing, these errors accompany the warning.
 
 ## Small Example
 

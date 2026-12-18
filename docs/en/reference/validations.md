@@ -12,7 +12,9 @@ Use `display.message` with `V-*.messages` for the validation’s wording. With `
 
 For the order of checks on URL parameters and when values are stored, see [receiving parameters](actions.md#receiving-parameters).
 
-## Boundary
+<div id="boundary"></div>
+
+## Distinguish required indicators, input constraints and business decisions
 
 | If the check is about... | Put it in |
 | --- | --- |
@@ -26,7 +28,9 @@ For the order of checks on URL parameters and when values are stored, see [recei
 
 <div id="targets"></div>
 
-### Targets and diagnostics
+<div id="targets-and-diagnostics"></div>
+
+### Diagnostics for validation targets
 
 - **Single field** — Use `target: E-EmailInput` to identify the input and list its `constraints`.
 - **Cross-field** — Use `target: F-LoginForm` from [Form Groups](sections.md#form-groups). List the fields to compare under `inputs` and describe the required relationship in `check`. Targeting an existing `L-*` in a composite check raises a warning.
@@ -144,7 +148,9 @@ Write error messages as `message` rows under each `## Field Validations` constra
 
 <div id="validation-guards-in-080"></div>
 
-## Validation targets and conditions
+<div id="validation-targets-and-conditions"></div>
+
+## Specify when to run a validation
 
 In `## Validations` in [Decisions](../../../examples/showcase/decisions.html), `target: E-Name` identifies the field and `when: confirm AND ${rule.field} = required` selects when to check it. Use `check` for the test and `message` for the failure text. Specify visibility independently with `visible when`.
 

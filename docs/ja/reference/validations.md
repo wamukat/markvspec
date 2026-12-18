@@ -12,7 +12,9 @@
 
 URL の値を検査する順序と保存の条件は[受信検証](actions.md#receiving-parameters)を参照してください。
 
-## 境界
+<div id="境界"></div>
+
+## 必須表示・入力の制約・業務判断を書き分ける
 
 | 判定対象 | 書く場所 |
 | --- | --- |
@@ -26,7 +28,9 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 
 <div id="targets"></div>
 
-### 検証対象と診断
+<div id="検証対象と診断"></div>
+
+### 検証対象の指定に対する診断
 
 - **単項目**　`target: E-EmailInput` で入力欄を選び、`constraints` に制約を書きます。
 - **複合**　[Form Groups](sections.md#form-groups) で定義した `target: F-LoginForm` を使います。`inputs` に比較する入力欄を列挙し、`check` に成立すべき関係を書きます。既存の `L-*` を複合検証の対象にすると警告が出ます。
@@ -150,7 +154,9 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 
 <div id="080-の検証条件"></div>
 
-## 検証対象と実行条件
+<div id="検証対象と実行条件"></div>
+
+## 検証を実行する条件を指定する
 
 [Decisions](../../../examples/showcase/decisions.html) の `## Validations` では `target: E-Name` で対象を、`when: confirm AND ${rule.field} = required` で検査する条件を指定します。`check` は検査内容、`message` は失敗時の文言です。`visible when` とは別に条件を記述します。
 

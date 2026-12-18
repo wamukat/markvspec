@@ -158,11 +158,6 @@ JSON は作成用フォーマットではありません。ツールの内部表
 - `### E-Email Input` のような定義では、箇条書きの前がその項目の説明、後の文章がその項目だけの補足（Entity Notes）です。
 - 最後の定義の後に `### Section Notes` を置くと、そこから節全体の補足になります。`## Notes` は独立した自由記述の節です。
 
-### Diagnostics
-
-- **警告**　YAML 全体がなければ、冒頭に `---` で囲んだ Front Matter を追加します。節順の警告では、[推奨順](sections.md)に合わせて、例えば `## States` を `## Elements` より前に移します。
-- **エラー**　`id`、`type`、`title` の不足を Front Matter に補います。YAML 全体がない場合は上の警告と同時に出ます。
-
 <div id="authoring-comments"></div>
 
 ### 作業メモを出力から除く
@@ -197,6 +192,13 @@ JSON は作成用フォーマットではありません。ツールの内部表
 ```markdown
 申し込みを受け付けます。<!-- 締め切り日を確認する -->
 ```
+
+<div id="diagnostics"></div>
+
+## ファイル冒頭と節の順序に関する診断
+
+- **警告**　YAML 全体がなければ、冒頭に `---` で囲んだ Front Matter を追加します。節順の警告では、[推奨順](sections.md)に合わせて、例えば `## States` を `## Elements` より前に移します。
+- **エラー**　`id`、`type`、`title` の不足を Front Matter に補います。YAML 全体がない場合は上の警告と同時に出ます。
 
 ## 小さな例
 
