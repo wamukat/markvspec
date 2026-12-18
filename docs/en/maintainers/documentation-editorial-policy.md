@@ -95,6 +95,10 @@ Score the opening, prerequisite order in the body and menu paths separately from
 
 For each language and target, independently investigate any individual score below 3, decline from the first or previous version, spread of 2 or more or split applicability. Document exemptions and dismissed concerns. Correct and reassess actual obstacles. Missing or unresolved evidence blocks handoff and acceptance regardless of total, structure, motivation or user scores.
 
+### Review Japanese localization
+
+Describe actions, conditions and outcomes in natural Japanese. For example, replace “standalone HTML comment を使う” with “本文と行を分けて HTML コメントを書く”. Preserve literal syntax, UI names, example messages, product names and abbreviations. Explain unfamiliar labels on first use. Check headings, prose, lists, tables, alternative text and generated content, including explanatory words styled as code. Letter counts cannot decide acceptance. Exclude English and maintenance pages from this language check. Record the reasons for exceptions and reassess misleading wording.
+
 ### Check structure and motivation separately
 
 In v3, freeze all four reviewers’ answers based on the text alone. Then supply the navigation and related page information from the same revision without identifying the revision. Score topic coherence, continuity between sections and placement separately from 0 to 4. Keep these scores outside the existing eight dimensions worth 100 points. Recheck placement when navigation or related pages change, even if the text stays the same. Compare only results obtained under the same criteria.

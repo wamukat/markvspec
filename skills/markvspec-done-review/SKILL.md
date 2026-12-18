@@ -40,6 +40,8 @@ At both gates, check the frozen user A–E, environment, exclusions, goal and su
 
 Check opening, prerequisite order and navigation separately against the frozen document purpose. Include menu-only changes. Apply the editorial thresholds to each language and role. Require evidence for exemptions and independent resolution of low scores, declines, disagreement and split applicability. Hold missing or unresolved assessments at both gates.
 
+For Japanese user documents, verify the prose assessment against rendered text, lists, headings, tables, alternative text and regenerated content. Confirm why literal UI and DSL terms remain. Require correction and reassessment of ambiguous instructions. Exclude English and maintainer materials from this localization check.
+
 ## Lane Transitions
 
 Use the `kanbalone-api` skill and HTTP API only. Before a move, read
