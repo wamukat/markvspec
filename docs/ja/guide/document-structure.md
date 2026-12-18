@@ -2,6 +2,9 @@
 
 画面に表示する言葉と、設計書を読む人への説明を書き分けます。[Hello Screen](../../../examples/editor/hello-screen.html) の `## Elements` で、画面の見出しを定義する `label` を探してください。
 
+<div id="080-のデータの置き場所"></div>
+<div id="データの保存先と有効範囲を決める"></div>
+
 [用語を引く](#terms-title) · [項目を並べる](./layout.md) · [要素を編集する](./elements.md) · [データの保存先を決める](./screen-data.md)
 
 ## Hello Screen で試す
@@ -131,8 +134,3 @@ title: Login
 
 パスワードを忘れた場合は再設定できる。
 ```
-
-<div id="080-のデータの置き場所"></div>
-<div id="データの保存先と有効範囲を決める"></div>
-
-URL のページ番号を受け取って後の操作で使う方法は、[画面データ](./screen-data.md) に移りました。

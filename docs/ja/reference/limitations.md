@@ -23,7 +23,9 @@
 
 <div id="既存原稿の入力幅を読み解く"></div>
 
-### 既存ファイルの入力幅を読み解く
+<div id="既存ファイルの入力幅を読み解く"></div>
+
+## 入力幅に使える値と対応する要素
 
 [イベントの作例](../../../examples/showcase/event-triggers.html)の検索欄にある `width: medium` は、入力幅の目安です。[対応する要素](elements.md#width)に限り、`short`、`medium`、`long`、`full` の4種類を解釈します。`width: 240px` のような寸法は指定できません。
 

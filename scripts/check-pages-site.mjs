@@ -1,3 +1,4 @@
+import { pendingEnglish } from "./docs-pending-translations.mjs";
 import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -63,7 +64,14 @@ for (const filePath of requiredFiles) {
 
 const jaDocs = collectDocsMarkdown("ja");
 const enDocs = collectDocsMarkdown("en");
-expectSameList(jaDocs, enDocs, "docs-site ja/en content paths should match");
+for (const path of pendingEnglish) {
+  if (enDocs.includes(path)) failures.push(`Remove translated page from pendingEnglish: ${path}`);
+  const route = path.replace(/\.md$/u, "/index.html");
+  expectFile("ja/" + route);
+  expectFile("en/" + route);
+  expectLocalLinks("ja/" + route);
+}
+expectSameList(jaDocs, [...enDocs, ...pendingEnglish], "docs-site ja/en content paths should match");
 
 const examplesHtml = readSiteFile("examples/index.html");
 expectContains(examplesHtml, "MarkVSpec Examples", "_site/examples/index.html should be the examples index.");

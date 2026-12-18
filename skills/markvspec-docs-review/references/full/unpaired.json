@@ -1,0 +1,25 @@
+[
+  {
+    "page": "reference/vscode",
+    "type": "reference",
+    "reader": "B",
+    "goal": "VS Code の画面編集時に必要なコマンドを選ぶ",
+    "precondition": "拡張を入れた VS Code で .vspec.md を開いている",
+    "success": "変更を失わずに更新・整形を使い分け、診断から編集へ戻り、共有範囲を選べる",
+    "tasks": [
+      "ファイルを書き換えず表示を再読込する操作は？",
+      "整形時に強制改行はどうなる？",
+      "診断の場所を開く方法は？",
+      "区分指定なしの単独レイアウトを直すには？",
+      "索引の全画面の本文まで配るには？"
+    ],
+    "key": [
+      "Refresh Preview",
+      "対象節の行末空白削除",
+      "問題パネルで診断を選択またはエラーの Line",
+      "手で Layout: mobile 等に戻す",
+      "Export PDF または CLI HTML・PDF"
+    ],
+    "locale": "ja"
+  }
+]

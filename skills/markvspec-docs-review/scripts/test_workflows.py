@@ -1,6 +1,6 @@
 import unittest
 
-from workflows import compare
+from workflows import compare, page_sets
 
 
 def result(value):
@@ -23,3 +23,12 @@ class WorkflowChecks(unittest.TestCase):
         for candidate in ({}, result(2), result(True), empty):
             with self.assertRaises(ValueError):
                 compare([result(1), candidate])
+
+    def test_unpaired(self):
+        new = dict(locale='ja', page='guide/new', reader='B', type='recipe', goal='edit',
+                   precondition='file', success='saved', tasks=['q']*5, key=['a']*5)
+        self.assertEqual(page_sets({'start'}, [new]),
+                         {'ja': {'start', 'guide/new'}, 'en': {'start'}})
+        for bad in (dict(new, page='start'), dict(new, key=[]), dict(new, locale='')):
+            with self.assertRaises(ValueError):
+                page_sets({'start'}, [bad])

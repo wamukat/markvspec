@@ -1,3 +1,4 @@
+import { grammarItemNotesJa } from "./grammar-item-notes-ja.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,9 +44,10 @@ function grammarPage(locale, site) {
   const ja = locale === "ja";
   const idName = ja ? "id_name" : "name";
   const fence = site ? "text" : "ebnf";
+  const pageTitle = ja ? "文法（Grammar）" : "Grammar";
   const title = site
-    ? "---\ntitle: \"Grammar\"\n---\n\n"
-    : "# Grammar\n\n<!-- markvspec-coverage:reference.page.grammar -->\n\n";
+    ? `---\ntitle: "${pageTitle}"\n---\n\n`
+    : `# ${pageTitle}\n\n<!-- markvspec-coverage:reference.page.grammar -->\n\n`;
   return `${title}${intro(ja)}
 
 ${heading(ja, "##", "EBNF Notation", "EBNF の読み方")}
@@ -172,7 +174,7 @@ ${itemTable(actionTopLevelItemDefinitions, ja)}
 ${heading(ja, "###", "Action Process Items", "工程に書く項目")}
 
 ${ja
-    ? "表には工程内の複数の階層の項目をまとめています。`result:` は工程直下で結果を説明します。`response` は `receive` の下で受信元、`case` の下で応答条件を指定します。`stop` と `continue` は `case` の末尾、`send when` は `request` → `params` → 個々の送信項目の下に置きます。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。"
+    ? "表には工程内の複数の階層の項目をまとめています。同期計算の項目は [sync の診断](#sync-diagnostics)も確認してください。`result:` は工程直下で結果を説明します。`response` は `receive` の下で受信元、`case` の下で応答条件を指定します。`stop` と `continue` は `case` の末尾、`send when` は `request` → `params` → 個々の送信項目の下に置きます。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。"
     : "In this table, `validation` supplies the result of an input check. In the [Login example](./actions.md#receive-and-result), indent `validation: V-LoginForm.result` one level under the step’s `receive:`."}
 
 ${itemTable(actionProcessDetailItemDefinitions, ja)}
@@ -317,8 +319,9 @@ They are intentionally bounded by Markdown block parsing and the semantic rules
 below, rather than by a character-level lexer.`;
 }
 
-function itemTable(items, ja) {
-  const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? (ja ? "あり" : "yes") : (ja ? "なし" : "no")} | ${item.diagnosticSeverity ?? "-"} | ${item.description[ja ? "ja" : "en"]} |`);
+function itemTable(items, ja, context) {
+  const notes = ja ? grammarItemNotesJa[context] : undefined;
+  const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? (ja ? "あり" : "yes") : (ja ? "なし" : "no")} | ${item.diagnosticSeverity ?? "-"} | ${notes?.[item.key] ?? item.description[ja ? "ja" : "en"]} |`);
   return `${ja ? "| 項目 | 分類 | 出力 | 診断 | 説明 |" : "| Item | Classification | Output | Diagnostic | Description |"}
 | --- | --- | --- | --- | --- |
 ${rows.join("\n")}`;
@@ -356,9 +359,17 @@ function contextTables(ja) {
     "element.display-value-property": "表示する値の属性",
     "element.display-value-metadata": "表示する値の種類・取得元・書式"
   };
-  return Object.entries(labels)
-    .map(([context, label]) => `${heading(ja, "####", label, translations[context])}\n\n${itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja)}`)
+  const entries = Object.entries(labels);
+  const tables = (items) => items
+    .map(([context, label]) => `${heading(ja, "####", label, translations[context])}\n\n${itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja, context)}`)
     .join("\n\n");
+  if (!ja) return tables(entries);
+  const elementItem = ([context]) => context.startsWith("element.");
+  return [
+    tables(entries.filter((entry) => !elementItem(entry))),
+    "### 要素内の項目と表示する値",
+    tables(entries.filter(elementItem))
+  ].join("\n\n");
 }
 
 function nonCanonicalList(ja) {

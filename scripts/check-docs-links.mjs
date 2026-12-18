@@ -1,3 +1,5 @@
+import { unified } from "unified";
+import remarkParse from "remark-parse";
 import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
@@ -47,6 +49,19 @@ console.log(`Docs link check passed (${docsMarkdownFiles.length} docs files, ${c
 
 function checkDocsSourceLinks(filePath) {
   const markdown = readFileSync(filePath, "utf8");
+  // Markdown parsers leave broken destinations as plain text. Inspect only text
+  // nodes so code samples and valid links with titles aren't reported as errors.
+  if (/\.md#[^)\n]* /u.test(markdown)) {
+    const visit = (node) => {
+      if (node.type === "text") {
+        for (const match of node.value.matchAll(/\]\(([^)\s]+\.md#[^)\n]* [^)\n]+)\)/gu)) {
+          failures.push(`${repoPath(filePath)} has a space in a link fragment: ${match[1]}`);
+        }
+      }
+      node.children?.forEach(visit);
+    };
+    visit(unified().use(remarkParse).parse(markdown));
+  }
   for (const link of markdownLinks(markdown)) {
     if (isIgnoredHref(link.href)) {
       continue;

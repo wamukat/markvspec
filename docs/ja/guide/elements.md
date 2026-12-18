@@ -23,11 +23,27 @@ Hello Screen では見出しにも `label` を使っています。新しく見�
 
 ## 役割に合わせて要素の型を選ぶ
 
-`Heading` や `Button` は画面上の役割を表します。色やフォントの指定は実装に任せます。次は別のログイン画面から、見出しとボタンを抜き出した例です。
+同じ「一つ選ぶ」操作でも、候補を並べて見比べたいか、閉じたときに場所を取らないようにしたいかで型を選びます。
+
+| 画面で実現したいこと | 型 | 作例で見る場所 |
+| --- | --- | --- |
+| 候補をすべて並べて一つ選ぶ | `RadioGroup` | [プロフィール](../../../examples/showcase/profile-edit-rich.html) の `E-VisibilityRadio` で Private、Team、Public を比較 |
+| 閉じた欄には選択中の値だけを見せる | `Select` | [本の予約](../../../examples/showcase/book.html) の `ready` で受取館の「中央館」を確認 |
+
+[選択欄の見本](../reference/elements.md#gallery-choice)で形を比べられます。試しに[予約の完成例](../../../examples/editor/book.html)の `### E-Branch Select` を `### E-Branch RadioGroup` に変えてみてください。`ready` で「中央館」と「北館」が並び、「中央館」が選ばれていれば成功です。`Items` の `E-Branch` は変更しません。
+
+通知も、画面のどこに、いつまで出すかで選びます。[Display Updates](../../../examples/showcase/display-effects.html) の Markdown で、次の二つのシナリオから `cases` が指す処理をたどります。
+
+- **入力ミスを直す間も案内を残す。** `idle-layout-element` では `Banner` の `E-FormBanner` に表示先 `L-MessageArea` を指定します。
+- **保存完了を一時的に知らせる。** `idle-toast` では `Toast` の `E-SavedToast` を表示先の指定なしで呼び出します。`placement: top-right` は「Draft saved.」を右上に出す指定です。`duration: short` は短時間の表示を意図した指定です。実際に消えるまでの時間はアプリで確認します。
+
+ブラウザの作例と CLI の静的 HTML では、図に「Message area」の枠だけが残り、通知が見えない場合があります。**Display Content Spec** で `E-FormBanner` の `text` と `E-SavedToast` の `message` を確認してください。この例の通知を変えるには `message` を編集します。[新しい通知で使う `text`](../reference/elements.md#textlabelvalue) を追記しても、元の文言が優先されます。
+
+[通知の見本](../reference/elements.md#gallery-feedback)と[すべての型の見本](../reference/elements.md#gallery)も参照してください。
 
 <div id="最小例"></div>
 
-同じボタンでも、主な操作かどうかは `variant`、警告や危険などの意味は `tone` で伝えます。配色が変わっても操作の優先度が伝わるようにするためです。
+同じボタンでも、主な操作かどうかは `variant`、警告や危険などの意味は `tone` で伝えます。具体的な色やフォントは実装で決めます。配色が変わっても操作の優先度が伝わるようにするためです。
 
 ## 例：ログイン画面の見出しとボタンを定義する
 
@@ -71,7 +87,7 @@ Hello Screen では見出しにも `label` を使っています。新しく見�
 
 - `value` の参照を評価できない場合は、`initial value` を初期表示に使えます。
 - 値全体を一つの参照式にします。由来が明らかな場合は `source` を省略できます。翻訳や整形の指定は残します。
-- `src` にある外部テンプレートの式は一括置換しません。`sample` は表示例です。入力の未供給を補う既定値には使えません。
+- `sample` は表示例です。入力の未供給を補う既定値には使えません。
 - `value` だけでは編集後の値は送信されません。[Actions](./actions.md) に送信先とパラメーターを書きます。
 
 [表示プロパティの仕様](../reference/elements.md)
@@ -124,6 +140,7 @@ Hello Screen では見出しにも `label` を使っています。新しく見�
 
 - [型別の属性](../reference/elements.md#common-types)と[表示内容仕様の読み方](../reference/elements.md#display-content-spec)
 
+- [既存の `src` を移行するときの判断](./migration.md#display-source)
 - [アクション](./actions.md)
 - [バリデーション](./validation.md)
 - [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html)

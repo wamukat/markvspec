@@ -18,6 +18,8 @@ MarkVSpec では、画面に置く項目と操作の結果を一つの Markdown 
 | 手元のファイルを開く・新しく作る | [VS Code ではじめる](start/index.md)。仕様書とプレビューを並べ、編集した箇所を確認できます。 |
 | 似た画面を探す | [作例](examples/index.md)で完成した画面と記述を見比べ、[レシピ](recipes/index.md)でログインや部分更新の手順を確認します。 |
 | 仕様を書く・直す | [ガイド](guide/index.md)で作業を選び、書ける場所や値の制約を[リファレンス](reference/index.md)で調べます。 |
+| 部品を選ぶ | [要素の見本](reference/elements.md#gallery)で、選択肢を並べる方法や保存結果の知らせ方を見比べます。 |
+| コマンドや警告を調べる | [VS Code の操作](reference/vscode.md)と[CLI のコマンド](reference/cli.md)から、使っているツールを選びます。 |
 | チームで共有する | [出力形式を選ぶ](start/export.md)。受け取った方は[HTML・PDF の読み方](reference/output.md)から、操作の結果やエラーの表示先を確認できます。 |
 | 更新後に以前の仕様が表示されない | [移行ガイド](guide/migration.md)から、利用している版や警告に合う手順を選びます。 |
 

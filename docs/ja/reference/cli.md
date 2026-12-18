@@ -98,7 +98,7 @@ npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
 npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
-PDF 出力には Chrome 互換ブラウザが必要です。
+PDF 出力には [Chrome 互換ブラウザ](../recipes/pdf-export.md#pdf-environment)が必要です。
 CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
@@ -132,7 +132,7 @@ npx @markvspec/cli@latest export document-list account-project.vspec.project.md 
 プロジェクトプレビューと `document-list` の両方に使えるソース例は
 [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 を参照してください。
-索引1件から `document-list.md` を作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 ### プロジェクトサマリ出力
 
@@ -178,10 +178,10 @@ npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings &&
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
 ```
 
-プロジェクトの文書一覧は、別途プロジェクトファイルを用意して出力します。
+プロジェクトの文書一覧は、[索引と参照先一式](../start/preview.md#account-preview)を用意し、索引のあるフォルダーで出力します。
 
 ```bash
-npx @markvspec/cli@latest export document-list markvspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
 ```
 
 ## 入力と出力
@@ -252,7 +252,7 @@ HTML と PDF では `--messages <path>` で出力ラベルを変更できます�
 
 ## PDF 環境
 
-CI でもヘッドレス実行用に[対応ブラウザー](configuration.md#pdf-export-environment)をインストールしてください。
+CI でもヘッドレス実行用に[対応ブラウザー](../recipes/pdf-export.md#pdf-environment)をインストールしてください。
 
 ## 注意点
 

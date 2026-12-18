@@ -96,6 +96,7 @@ export default defineConfig({
             { slug: 'reference/rules' },
             { slug: 'reference/history' },
             { slug: 'reference/configuration' },
+            { slug: 'reference/vscode' },
             { slug: 'reference/cli' },
             { slug: 'reference/grammar' },
             { slug: 'reference/limitations' },

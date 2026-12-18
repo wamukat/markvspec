@@ -1,4 +1,4 @@
-feature	goal	practice	lookup
+feature	goal	practice	lookup	lookup_ja
 States	送信中の二重操作を防ぐ	guide/states	reference/sections
 Layout	端末ごとに並びを変える	guide/layout	reference/layout
 Slot	各画面の本文だけを差し替える	guide/templates	reference/sections
@@ -19,9 +19,9 @@ BusinessRules	登録を断る業務上の理由を定義する	guide/actions	ref
 ErrorCodes	応答とエラー一覧を対応させる	guide/actions	reference/rules
 HistoryFields	履歴の列を選ぶ	guide/history	reference/history
 History	変更を一件記録する	guide/history	reference/history
-openPreview	最初の画面を開く	start/preview	reference/configuration
-refreshPreview	表示を再読み込みする	start/preview	reference/configuration
-formatStructure	仕様書の構造を整える	start/preview	reference/configuration
+openPreview	最初の画面を開く	start/preview	reference/configuration	reference/vscode
+refreshPreview	表示を再読み込みする	start/preview	reference/configuration	reference/vscode
+formatStructure	仕様書の構造を整える	start/preview	reference/configuration	reference/vscode
 exportHtml	一画面を共有する	start/export	reference/output
 exportPdf	配布用に印刷する	start/export	reference/output
 file	仕様ファイルを作る	start/first-screen	reference/file-format

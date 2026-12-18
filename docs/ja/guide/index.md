@@ -17,6 +17,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 | --- | --- |
 | 最初のファイルを書く | [Markdown の基本](./markdown-model.md)・[文書構造](./document-structure.md) |
 | 画面に項目を並べる | [レイアウト](./layout.md)・[要素](./elements.md) |
+| 選択欄や通知の見た目を比べる | [目的から型を選ぶ](./elements.md#役割に合わせて要素の型を選ぶ)・[型別の見本](../reference/elements.md#gallery) |
 | スマホと PC で並べ方を変える | [ビューポート別の配置](./layout.md#two-viewports) |
 | 複数の画面でメニューを共通にする | [テンプレート](./templates.md) |
 | 入力を確認して送信する | [バリデーション](./validation.md)・[アクション](./actions.md) |

@@ -8,8 +8,10 @@
 
 [Login](../../../examples/showcase/login-basic.html) の **State Views** で、次の2つを見比べます。どちらも `idle` です。ワイヤーフレームの下にある **Display Content Spec** で文言を確認します。
 
-- `idle-validation-error` は入力漏れで「Enter both email and password.」と表示します。
-- `idle-auth-error` は認証に失敗し「The email address or password is incorrect.」と表示します。
+- `idle-validation-error` では `E-ValidationMessage` に「Enter both email and password.」を指定しています。
+- `idle-auth-error` では `E-AuthErrorBanner` に「The email address or password is incorrect.」を指定しています。
+
+「Message area」の枠だけが図に残る場合も、**Action Details** の `display` で、どちらの要素をその場所に出すか確認できます。
 
 英語の作例の **mobile** で、入力漏れの行と認証失敗の行を順に抜き出しました。状態名が同じでも、表示する要素の ID と文言が違います。
 

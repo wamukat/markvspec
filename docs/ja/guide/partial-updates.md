@@ -108,19 +108,16 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 
 <div id="書かないもの"></div>
 
-## 表示の指定から実装の詳細を外す
-
-`display` に `mode` や `content` は指定しません。HTML、CSS セレクター、`hx-target` などの属性やフレームワークの API は実装側で決めます。
-
+<div id="表示の指定から実装の詳細を外す"></div>
 <div id="考え方"></div>
-
 <div id="実装方式ごとの読み方"></div>
+<div id="html-とデータのどちらを受け取るか"></div>
 
-## HTML とデータのどちらを受け取るか
+## 応答形式が変わったら更新先を確かめる
 
-- Thymeleaf と htmx では、サーバーから届いた HTML を対象領域に表示します。
-- React、Vue、Svelte ではデータの変更に応じて対象部分を描き直します。
-- サーバー描画と fetch を組み合わせる場合は、取得したデータや HTML で対象領域を更新します。
+概要欄に表示する内容が同じなら、応答が HTML からデータに変わっても、`target` は `L-ProfileSummaryHost`、`partial` は `PRT-PROFILE-SUMMARY` のままです。上の例の `response: 200 partial HTML` は実際の応答に合わせて書き換えます。
+
+`display` に `mode` や `content` は指定しません。HTML の組み立て方や、更新先を探す CSS セレクターは実装側で決めます。
 
 <div id="見る例"></div>
 

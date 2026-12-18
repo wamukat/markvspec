@@ -1,4 +1,4 @@
-# Grammar
+# 文法（Grammar）
 
 <!-- markvspec-coverage:reference.page.grammar -->
 
@@ -200,7 +200,7 @@ subsection_heading = h4 , inline_text ;
 
 ### 工程に書く項目
 
-表には工程内の複数の階層の項目をまとめています。`result:` は工程直下で結果を説明します。`response` は `receive` の下で受信元、`case` の下で応答条件を指定します。`stop` と `continue` は `case` の末尾、`send when` は `request` → `params` → 個々の送信項目の下に置きます。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。
+表には工程内の複数の階層の項目をまとめています。同期計算の項目は [sync の診断](#sync-diagnostics)も確認してください。`result:` は工程直下で結果を説明します。`response` は `receive` の下で受信元、`case` の下で応答条件を指定します。`stop` と `continue` は `case` の末尾、`send when` は `request` → `params` → 個々の送信項目の下に置きます。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -318,18 +318,18 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | あり | - | フォームグループの属性。 |
-| `description` | canonical | あり | - | フォームグループの属性。 |
-| `purpose` | canonical | あり | - | フォームグループの属性。 |
-| `fields` | canonical | あり | - | フォームグループの属性。 |
-| `submit` | canonical | あり | - | フォームグループの属性。 |
+| `marker` | canonical | あり | - | グループの目印。例 `marker: F1` |
+| `description` | canonical | あり | - | グループの説明。 |
+| `purpose` | canonical | あり | - | 入力欄をまとめる目的。 |
+| `fields` | canonical | あり | - | グループに含める入力欄の ID の一覧。 |
+| `submit` | canonical | あり | - | 送信時の操作。例 `submit: A-Submit` |
 
 #### View Context
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `type` | canonical | あり | - | 表示用の値の属性。 |
-| `values` | canonical | あり | - | 表示用の値の属性。 |
+| `type` | canonical | あり | - | 表示用の値の型。真偽値なら `boolean`、選択肢なら `enum`。 |
+| `values` | canonical | あり | - | 候補の一覧。既定値の末尾に `*` を付けます。 |
 
 #### View Context Samples
 
@@ -341,13 +341,13 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `state` | canonical | あり | - | 表示シナリオの属性。 |
-| `model` | canonical | あり | - | 表示シナリオの属性。 |
-| `view` | canonical | あり | - | 表示シナリオの属性。 |
-| `route` | canonical | あり | - | 表示シナリオの属性。 |
-| `samples` | canonical | あり | - | 表示シナリオの属性。 |
-| `before` | canonical | あり | - | 表示シナリオの属性。 |
-| `cases` | canonical | あり | - | 表示シナリオの属性。 |
+| `state` | canonical | あり | - | 表示する状態の名前。例 `state: idle` |
+| `model` | canonical | あり | - | シナリオで参照するモデル。 |
+| `view` | canonical | あり | - | View Context Samples で定義したサンプルの名前。 |
+| `route` | canonical | あり | - | パスの引数やフラグメントの例。 |
+| `samples` | canonical | あり | - | 要素や繰り返し行に表示するサンプル値。 |
+| `before` | canonical | あり | - | このシナリオを指定した状態やシナリオの前に表示します。 |
+| `cases` | canonical | あり | - | 表示する結果の参照。例 `A-SubmitLogin.P1.invalid` |
 
 <div id="preview-scenario-route-entries"></div>
 
@@ -370,44 +370,60 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | あり | - | 検証の属性。 |
-| `description` | canonical | あり | - | 検証の属性。 |
-| `target` | canonical | あり | - | 検証の属性。 |
-| `scope` | canonical | あり | - | 検証の属性。 |
-| `run` | canonical | あり | - | 検証の属性。 |
-| `inputs` | canonical | あり | - | 検証の属性。 |
-| `rules` | canonical | あり | - | 検証の属性。 |
-| `constraints` | canonical | あり | - | 検証の属性。 |
-| `check` | canonical | あり | - | 検証の属性。 |
-| `when` | canonical | あり | - | 検証の属性。 |
-| `message` | canonical | あり | - | 検証の属性。 |
-| `messages` | canonical | あり | - | 検証の属性。 |
-| `error code` | canonical | あり | - | 検証の属性。 |
+| `marker` | canonical | あり | - | 検証の目印。例 `marker: V1` |
+| `description` | canonical | あり | - | 検査する内容の説明。 |
+| `target` | canonical | あり | - | 検証対象の入力欄、フォームグループ、受信値。例 `target: E-EmailInput` |
+| `scope` | canonical | あり | - | 検証の範囲は節から決まります。明記すると警告が出ます。 |
+| `run` | canonical | あり | - | 検証の実行場所。`client` 以外は警告が出ます。 |
+| `inputs` | canonical | あり | - | 複合検証で比較する入力欄の ID の一覧。 |
+| `rules` | canonical | あり | - | この検証に含めるルールの一覧。 |
+| `constraints` | canonical | あり | - | 入力値が満たす制約。例 `required`、`email` |
+| `check` | canonical | あり | - | 検査する条件。例 `check: digits, final 1..100` |
+| `when` | canonical | あり | - | 検査を行う条件。例 `when: confirm AND ${rule.field} = required` |
+| `message` | canonical | あり | - | 検証に失敗したときの文言。 |
+| `messages` | canonical | あり | - | 検証に失敗したときの文言の一覧。`V-SubmitRequest.messages` のように参照します。 |
+| `error code` | canonical | あり | - | Error Codes に定義したコードの ID。 |
 
 #### Business Rules
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | あり | - | 業務規則の属性。 |
-| `description` | canonical | あり | - | 業務規則の属性。 |
-| `when` | canonical | あり | - | 業務規則の属性。 |
-| `effect` | canonical | あり | - | 業務規則の属性。 |
-| `message` | canonical | あり | - | 業務規則の属性。 |
-| `messages` | canonical | あり | - | 業務規則の属性。 |
-| `appliesTo` | canonical | あり | - | 業務規則の属性。 |
-| `priority` | canonical | あり | - | 業務規則の属性。 |
+| `marker` | canonical | あり | - | 業務ルールの目印。例 `marker: R1` |
+| `description` | canonical | あり | - | 判断の内容。例 `description: A registered email cannot be reused.` |
+| `when` | canonical | あり | - | 条件。例 `when: account.status is locked` |
+| `effect` | canonical | あり | - | 結果。例 `effect: disable E-SignInButton` |
+| `message` | canonical | あり | - | 文言。例 `message: Account is locked.` |
+| `messages` | canonical | あり | - | 文言の一覧。値があれば `message` より優先。 |
+| `appliesTo` | canonical | あり | - | 適用先の記録。例 `appliesTo: E-Name` |
+| `priority` | canonical | あり | - | 優先度の記録。例 `priority: high` |
 
 #### Error Codes
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | あり | - | エラーコードの属性。 |
-| `business rule` | canonical | あり | - | エラーコードの属性。 |
-| `target` | canonical | あり | - | エラーコードの属性。 |
-| `message` | canonical | あり | - | エラーコードの属性。 |
-| `display` | canonical | あり | - | エラーコードの属性。 |
-| `tone` | canonical | あり | - | エラーコードの属性。 |
-| `description` | canonical | あり | - | エラーコードの属性。 |
+| `marker` | canonical | あり | - | エラーコードの目印。例 `ER1` |
+| `business rule` | canonical | あり | - | 必須。違反したルール。例 `business rule: R-EmailMustBeUnique` |
+| `target` | canonical | あり | - | 必須。表示先。例 `target: E-EmailInput.error` |
+| `message` | canonical | あり | - | 必須。エラーコード一覧に記載する文言。 |
+| `display` | canonical | あり | - | 必須。表示方法。例 `display: inline` |
+| `tone` | canonical | あり | - | 文言が示す意味。例 `tone: danger` |
+| `description` | canonical | あり | - | 原因や対処方法などの説明。 |
+
+#### History Fields
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
+| --- | --- | --- | --- | --- |
+| `label` | canonical | あり | - | 履歴の列名。例 `label: Ticket` |
+| `required` | canonical | あり | - | 各版に記入が必要なら `true`。 |
+| `type` | canonical | あり | - | 文字列なら `string`、日付を検査する場合は `date`。 |
+
+#### History
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
+| --- | --- | --- | --- | --- |
+| `field key` | represented-extension | あり | info | `History Fields` で定義した項目に記録する値。 |
+
+### 要素内の項目と表示する値
 
 <div id="element-tabs-items"></div>
 
@@ -415,9 +431,9 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `panel` | canonical | あり | - | タブごとの属性。 |
-| `action` | canonical | あり | - | タブごとの属性。 |
-| `active when` | canonical | あり | - | タブごとの属性。 |
+| `panel` | canonical | あり | - | 選択したときに表示する領域。例 `panel: L-ProfilePanel` |
+| `action` | canonical | あり | - | 選択時に呼ぶ操作の ID。 |
+| `active when` | canonical | あり | - | このタブを選択中にする条件。 |
 
 <div id="element-accordion-items"></div>
 
@@ -425,9 +441,9 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `panel` | canonical | あり | - | 折りたたみ項目ごとの属性。 |
-| `action` | canonical | あり | - | 折りたたみ項目ごとの属性。 |
-| `open when` | canonical | あり | - | 折りたたみ項目ごとの属性。 |
+| `panel` | canonical | あり | - | 展開する領域。例 `panel: L-SavedFiltersPanel` |
+| `action` | canonical | あり | - | 開閉時に呼ぶ操作の ID。 |
+| `open when` | canonical | あり | - | この項目を開いて表示する条件。 |
 
 <div id="element-actionmenu-items"></div>
 
@@ -435,9 +451,9 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `action` | canonical | あり | - | 操作メニューの項目ごとの属性。 |
-| `tone` | canonical | あり | - | 操作メニューの項目ごとの属性。 |
-| `disabled when` | canonical | あり | - | 操作メニューの項目ごとの属性。 |
+| `action` | canonical | あり | - | 選択時に呼ぶ操作の ID。 |
+| `tone` | canonical | あり | - | 操作の意味。例 `tone: danger` |
+| `disabled when` | canonical | あり | - | この項目を選択できなくする条件。 |
 
 <div id="element-display-value-properties"></div>
 
@@ -445,15 +461,15 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `value` | canonical | あり | - | 表示する値の属性。 |
-| `label` | canonical | あり | - | 表示する値の属性。 |
-| `placeholder` | canonical | あり | - | 表示する値の属性。 |
-| `text` | canonical | あり | - | 表示する値の属性。 |
-| `message` | canonical | あり | - | 表示する値の属性。 |
-| `hint` | canonical | あり | - | 表示する値の属性。 |
-| `href` | canonical | あり | - | 表示する値の属性。 |
-| `src` | canonical | あり | - | 表示する値の属性。 |
-| `alt` | canonical | あり | - | 表示する値の属性。 |
+| `value` | canonical | あり | - | 表示する値。 |
+| `label` | canonical | あり | - | 入力欄やボタンの名前。 |
+| `placeholder` | canonical | あり | - | 未入力時に表示する記入例。 |
+| `text` | canonical | あり | - | 表示する本文。 |
+| `message` | canonical | あり | - | 利用者に伝えるメッセージ。 |
+| `hint` | canonical | あり | - | 入力方法などの補足。 |
+| `href` | canonical | あり | - | リンクの移動先。 |
+| `src` | canonical | あり | - | 画像などの参照先。 |
+| `alt` | canonical | あり | - | 画像を説明する代替テキスト。 |
 
 <div id="element-display-value-metadata"></div>
 
@@ -461,23 +477,9 @@ subsection_heading = h4 , inline_text ;
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `kind` | canonical | あり | - | 表示する値の種類・取得元・書式。 |
-| `source` | canonical | あり | - | 表示する値の種類・取得元・書式。 |
-| `format` | canonical | あり | - | 表示する値の種類・取得元・書式。 |
-
-#### History Fields
-
-| 項目 | 分類 | 出力 | 診断 | 説明 |
-| --- | --- | --- | --- | --- |
-| `label` | canonical | あり | - | 履歴に記録する項目の属性。 |
-| `required` | canonical | あり | - | 履歴に記録する項目の属性。 |
-| `type` | canonical | あり | - | 履歴に記録する項目の属性。 |
-
-#### History
-
-| 項目 | 分類 | 出力 | 診断 | 説明 |
-| --- | --- | --- | --- | --- |
-| `field key` | represented-extension | あり | info | `History Fields` で定義した項目に記録する値。 |
+| `kind` | canonical | あり | - | 固定文言やデータ参照など、値の種類。 |
+| `source` | canonical | あり | - | 値の取得元。 |
+| `format` | canonical | あり | - | 日付などの表示書式。 |
 
 <div id="action-grammar"></div>
 

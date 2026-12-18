@@ -1,3 +1,4 @@
+import { grammarItemNotesJa } from "./grammar-item-notes-ja.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -67,11 +68,11 @@ function replaceGeneratedBlock(content, marker, generated) {
 function renderActions(ja) {
   return `${generatedNotice()}
 
-${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n#### 操作の直下に書く項目" : "#### Action Top-Level Structured Items"}
+${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n### 操作の直下に書く項目" : "#### Action Top-Level Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.top-level"], ja)}
 
-${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n#### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。" : "#### Process Structured Items"}
+${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。" : "#### Process Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], ja, ja ? {
     response: "`receive` の下で受信元を、`case` の下で応答条件を指定します。",
@@ -87,6 +88,7 @@ function renderElements(ja) {
   return `${generatedNotice()}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["element.common-property"], ja, {
+    ...(ja ? grammarItemNotesJa["element.common-property"] : {}),
     variant: (ja ? "優先度" : "Priority") + " — `primary`, `secondary`, `tertiary`",
     tone: (ja ? "意味" : "Intent") + " — `neutral`, `info`, `success`, `warning`, `danger`"
   })}
@@ -123,11 +125,15 @@ ${ja
 }
 
 function renderValidations(ja) {
-  const notes = {
-    scope: ja ? "節から決まる。明記すると警告。" : "Derived from the section. Explicit use raises a warning.",
-    run: ja ? "`client` 以外は警告。" : "Values other than `client` raise a warning.",
-    "error code": ja ? "未定義の [Error Codes](rules.md#error-codes) 参照はエラー。" : "Undefined [error code](rules.md#error-codes) references are errors.",
-    target: ja ? "[検証対象](#targets)を省略するとエラー。" : "A missing [target](#targets) is an error."
+  const notes = ja ? {
+    ...grammarItemNotesJa["validation.property"],
+    "error code": "未定義の [Error Codes](rules.md#error-codes) 参照はエラー。",
+    target: "[検証対象](#targets)を省略するとエラー。例 `target: E-EmailInput`"
+  } : {
+    scope: "Derived from the section. Explicit use raises a warning.",
+    run: "Values other than `client` raise a warning.",
+    "error code": "Undefined [error code](rules.md#error-codes) references are errors.",
+    target: "A missing [target](#targets) is an error."
   };
   return `${generatedNotice()}
 
@@ -137,20 +143,20 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["validation.property"], ja
 function renderRules(ja) {
   return `${generatedNotice()}
 
-${ja ? "#### Business Rule property" : "#### Business Rule Properties"}
+${ja ? "<div id=\"business-rule-property\"></div>\n\n#### 業務ルールの属性" : "#### Business Rule Properties"}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["business-rule.property"], ja, {
-    appliesTo: ja ? "適用先の記録。例 `appliesTo: E-Name`" : "Document the subject, e.g. `appliesTo: E-Name`.",
-    priority: ja ? "優先度の記録。例 `priority: high`" : "Document priority, e.g. `priority: high`.",
-    when: ja ? "条件。例 `when: account.status is locked`" : "Condition, e.g. `when: account.status is locked`.",
-    effect: ja ? "結果。例 `effect: disable E-SignInButton`" : "Effect, e.g. `effect: disable E-SignInButton`.",
-    message: ja ? "文言。例 `message: Account is locked.`" : "Wording, e.g. `message: Account is locked.`",
-    messages: ja ? "文言の一覧。値があれば `message` より優先。" : "List of messages. Nonempty entries take precedence over `message`."
+${itemTable(grammarStructuredItemDefinitionsByContext["business-rule.property"], ja, ja ? grammarItemNotesJa["business-rule.property"] : {
+    appliesTo: "Document the subject, e.g. `appliesTo: E-Name`.",
+    priority: "Document priority, e.g. `priority: high`.",
+    when: "Condition, e.g. `when: account.status is locked`.",
+    effect: "Effect, e.g. `effect: disable E-SignInButton`.",
+    message: "Wording, e.g. `message: Account is locked.`",
+    messages: "List of messages. Nonempty entries take precedence over `message`."
   })}
 
-${ja ? "#### Error Code property" : "#### Error Code Properties"}
+${ja ? "<div id=\"error-code-property\"></div>\n\n#### エラーコードの属性" : "#### Error Code Properties"}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["error-code.property"], ja)}`;
+${itemTable(grammarStructuredItemDefinitionsByContext["error-code.property"], ja, ja ? grammarItemNotesJa["error-code.property"] : {})}`;
 }
 
 function contextSummaryTable(contexts, ja) {

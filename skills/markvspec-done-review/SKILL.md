@@ -5,6 +5,9 @@ description: "Use for MarkVSpec Kanbalone todo implementation, independent revie
 
 # MarkVSpec Done Review
 
+[ページの担当範囲](../markvspec-docs-review/references/scope.md)を編集前に固定し、引き渡しと受入で題名、親見出し、子見出し、本文の順に独立して確認する。逸脱・欠落と移動先の再現結果を版別に残す。
+
+
 Use this skill for implementation handoff and acceptance review on board 7.
 
 ## Rule

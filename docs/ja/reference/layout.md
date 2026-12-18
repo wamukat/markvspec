@@ -1,4 +1,4 @@
-# Layout
+# 配置と条件（Layout）
 
 <!-- markvspec-coverage:reference.page.layout -->
 
@@ -8,7 +8,9 @@
 
 配置した要素が見えない場合は、[表示されない原因を調べる手順](#要素が表示されないとき)に進んでください。
 
-## Viewport
+<div id="viewport"></div>
+
+## 画面幅の区分（ビューポート）
 
 `## Layout: mobile` の `mobile` は、配置を区別する名前です。`desktop`、`tablet` など任意の名前を付けられます。[文法の `name`](grammar.md) では半角英数字、`-`、`_` を1文字以上使います。
 
@@ -17,7 +19,9 @@
 
 名前は CSS のブレークポイントを設定しません。VS Code の状態別ビューには区分ごとの配置が並びます。[同じ要素を縦と横に並べる実習](../guide/layout.md#two-viewports)で比べられます。
 
-## Groups
+<div id="groups"></div>
+
+## グループとパネル
 
 `### L1:L-LoginForm Login form` の `L1` は省略できるプレビュー用マーカーです。`Items` からは `L-LoginForm` で参照します。[ID とマーカー](ids.md#マーカー付き見出し)も参照してください。
 
@@ -26,7 +30,9 @@
 
 [Login のメッセージ領域](ids.md#画面幅をまたぐ-id-の共有)のように、`mobile` と `desktop` で同じ領域を定義する場合は ID とマーカーをそろえます。同一区分に同じ ID を二度定義するとエラーです。
 
-## Items
+<div id="items"></div>
+
+## 子要素の並び順（Items）
 
 配置モードと属性は `#### Items` の前に書き、その下に子の ID を表示順に字下げせず並べます。入れ子にするには同じビューポートの下位グループを参照します。
 
@@ -63,7 +69,9 @@
 
 同じ要素の配置は1か所を推奨します。複数の配置が表示される場合、状態別ビューは親の表示条件の組み合わせごとに行を分けます。[配置による表示条件の読み方](../guide/layout.md#配置による表示条件の読み方)を参照してください。
 
-## Modes
+<div id="modes"></div>
+
+## 配置モード
 
 配置モードは単独の箇条書きで1つ指定します。省略時は `stack` です。`- carousel` など未知のモードでは `Unknown layout kind` の警告が出ます。次のいずれかに直します。
 
@@ -74,7 +82,9 @@
 | `- grid` | ラベルと入力欄などを並べる2列 |
 | `- inline` | 行内に収まるコンパクトな横並び |
 
-## Properties
+<div id="properties"></div>
+
+## 余白と整列の属性
 
 次の値は標準プレビューが表示に反映するものです。検証でこれらの値だけに制限するわけではありません。たとえば `gap: huge` は検証を通っても対応する間隔がありません。
 
@@ -90,7 +100,9 @@
 
 [属性の一覧](grammar.md#layout-metadata-properties)にないキーは情報レベルの診断が出て、値は保持されます。
 
-## Conditions
+<div id="conditions"></div>
+
+## 親から引き継ぐ表示・操作条件
 
 通常のワイヤーフレームでは、要素に至るまでの各グループの条件を確認します。例では画面に `editing`、`saving`、`closed` の3状態を宣言しています。
 
@@ -138,7 +150,9 @@
 
 `- Save` だけでは `layout.unsupportedItemsEntry` の警告が出ます。`#### Items` の下に `- E-Save` と書き、要素を定義してください。参照先の欠落はエラーです。描画時に `L-A → L-B → L-A` と循環すると、再訪した箇所に `Layout cycle skipped: L-A` と表示されます。親に戻る参照を外してください。
 
-## Composition
+<div id="composition"></div>
+
+## 共通枠と画面の合成
 
 VS Code と HTML・PDF 出力では、選択した状態とビューポートに合わせて、Template の共通枠と画面の Slot の内容を合成します。
 状態別ビューの「レイアウト」表には、Slot 内のグループに加え、表示される共通枠のグループも載ります。
@@ -148,11 +162,14 @@ Slot をまたぐ親の表示条件も、この表で ID を手がかりに確�
 「表示内容仕様」には表示値やラベルを載せるため、ラベルのある入力欄は両方の表に現れます。
 特定の状態だけで表示されるテキストは、その状態の表で確認できます。
 VS Code で後続の状態に同じ行が見当たらないときは、既出項目を表示してください。
-基本情報と履歴は画面自身のものです。共通枠の変更履歴は Template を開いて確認します。
+
+合成した画面の[基本情報と履歴の読み方](output.md#composition)も確認できます。
 
 [Slot の選択順](sections.md#slots)と[共通枠を使う実習](../guide/templates.md)を参照してください。
 
-## Partial Host
+<div id="partial-host"></div>
+
+## 部分画面の配置と状態の対応
 
 [Profile Home](../../../examples/showcase/profile-page-with-template.html) の `L-ProfileSummaryHost` は [Front Matter](file-format.md#template) で参照した部分画面を配置します。
 

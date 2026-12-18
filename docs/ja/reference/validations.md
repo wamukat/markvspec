@@ -1,4 +1,4 @@
-# Validations
+# 入力検証（Validations）
 
 <!-- markvspec-coverage:reference.page.validations -->
 
@@ -10,7 +10,7 @@
 
 `display.message` で検証結果の文言を使う場合は `V-*.messages` を参照します。`display.element` を使う場合は、指定した要素の文言が表示されます。
 
-URL の値を検査する順序と保存の条件は[受信検証](actions.md#receiving-parameters)を参照してください。
+[検証対象の指定ミス](#targets) · [URL の受信値の検査と補完](#entry-checks)
 
 <div id="境界"></div>
 
@@ -30,11 +30,11 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 
 <div id="検証対象と診断"></div>
 
-### 検証対象の指定に対する診断
+## 検証対象の指定に対する診断
 
 - **単項目**　`target: E-EmailInput` で入力欄を選び、`constraints` に制約を書きます。
 - **複合**　[Form Groups](sections.md#form-groups) で定義した `target: F-LoginForm` を使います。`inputs` に比較する入力欄を列挙し、`check` に成立すべき関係を書きます。既存の `L-*` を複合検証の対象にすると警告が出ます。
-- **一般**　[条件付き検査と入口検証](#検証対象と実行条件)では、入力欄や `${entry.page}` などの受信値を指定します。エラーを出す場所は操作の `display.target` で別に指定します。
+- **一般**　[条件付き検査](#検証対象と実行条件)と[入口検証](#entry-checks)では、入力欄や `${entry.page}` などの受信値を指定します。エラーを出す場所は操作の `display.target` で別に指定します。
 
 `target` の省略と、未定義の `E-*`、`F-*`、`L-*` の指定はエラーです。検査内容（制約・ルール・`check`）がないと警告が出ます。
 
@@ -74,18 +74,18 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `description` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `target` | `canonical` | 出力対象 | - | [検証対象](#targets)を省略するとエラー。 |
-| `scope` | `canonical` | 出力対象 | - | 節から決まる。明記すると警告。 |
-| `run` | `canonical` | 出力対象 | - | `client` 以外は警告。 |
-| `inputs` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `rules` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `constraints` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `check` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `when` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `message` | `canonical` | 出力対象 | - | 検証の属性。 |
-| `messages` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `marker` | `canonical` | 出力対象 | - | 検証の目印。例 `marker: V1` |
+| `description` | `canonical` | 出力対象 | - | 検査する内容の説明。 |
+| `target` | `canonical` | 出力対象 | - | [検証対象](#targets)を省略するとエラー。例 `target: E-EmailInput` |
+| `scope` | `canonical` | 出力対象 | - | 検証の範囲は節から決まります。明記すると警告が出ます。 |
+| `run` | `canonical` | 出力対象 | - | 検証の実行場所。`client` 以外は警告が出ます。 |
+| `inputs` | `canonical` | 出力対象 | - | 複合検証で比較する入力欄の ID の一覧。 |
+| `rules` | `canonical` | 出力対象 | - | この検証に含めるルールの一覧。 |
+| `constraints` | `canonical` | 出力対象 | - | 入力値が満たす制約。例 `required`、`email` |
+| `check` | `canonical` | 出力対象 | - | 検査する条件。例 `check: digits, final 1..100` |
+| `when` | `canonical` | 出力対象 | - | 検査を行う条件。例 `when: confirm AND ${rule.field} = required` |
+| `message` | `canonical` | 出力対象 | - | 検証に失敗したときの文言。 |
+| `messages` | `canonical` | 出力対象 | - | 検証に失敗したときの文言の一覧。`V-SubmitRequest.messages` のように参照します。 |
 | `error code` | `canonical` | 出力対象 | - | 未定義の [Error Codes](rules.md#error-codes) 参照はエラー。 |
 <!-- markvspec-generated:reference-validations:end -->
 
@@ -197,7 +197,19 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 
 [Decisions](../../../examples/showcase/decisions.html) の `## Validations` では `target: E-Name` で対象を、`when: confirm AND ${rule.field} = required` で検査する条件を指定します。`check` は検査内容、`message` は失敗時の文言です。`visible when` とは別に条件を記述します。
 
-[入口の入力検査](../../../examples/showcase/listing.html) は `validation: V-Page` から `target: ${entry.page}` を参照する検証へ結びます。[送信するキーの条件](./actions.md) は `send when` に書きます。
+[送信するキーの条件](./actions.md#条件付き送信)は `send when` に書きます。
+
+<div id="entry-checks"></div>
+
+## URL の受信値の検査と補完
+
+[Listing](../../../examples/showcase/listing.html) の [Entry Points](sections.md#entry-points) では `page` に `validation: V-Page` を指定し、`## Validations` の `V-Page` には `target: ${entry.page}` と書きます。
+
+1. 復号後に一度だけ分類します。キーなしは `on missing`、空文字または Unicode White_Space だけなら `on blank`。補完定数と明示 null は最終検査に直行します。文字列定数は二重引用符で囲みます。
+2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の `input` が入力範囲です。
+3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。`final` は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
+
+`input`、`final`、`one of` を同じ `check` に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
 
 ## 注意点
 

@@ -1,4 +1,4 @@
-# History Reference
+# 履歴と日付（History）
 
 <!-- markvspec-coverage:reference.page.history -->
 
@@ -123,7 +123,9 @@ Added custom History Fields for release review.
 
 本文が始まると、以降の文章や箇条書きは変更内容として `Changes` 列に Markdown で表示されます。
 
-## Validation
+<div id="validation"></div>
+
+## 履歴の診断
 
 仕様書の診断では、次の条件を確認します。
 
@@ -137,21 +139,26 @@ Added custom History Fields for release review.
 
 `type: date` の項目は、追加列も含めて `YYYY-MM-DD` 形式で検査します。
 
-## Rendering
+<div id="rendering"></div>
+
+## 基本情報と文書一覧の日付
 
 プレビュー、HTML、PDF では、`Version` と `Changes` の間に各項目の列が並びます。
 
 - **文書冒頭の基本情報**は、ファイルの最後に書いた履歴から版、日付、作成者を取得します。
 - **[文書一覧](cli.md#文書一覧出力)**の `Last Updated` は空でない日付の最大値です。2つの値を比べるたびに、両方を日付として解釈できれば日時順、どちらかを解釈できなければ文字列順で比較します。列の型による検査とは別の処理なので、診断が出た値も比較に使われます。
 
-## Generated Grammar
+<div id="generated-grammar"></div>
 
-文法上の節の順序と、履歴で独自の項目を定義できる範囲は次のページで確認できます。
+## 独自の列を履歴で使う条件
 
-- [Grammar](grammar.md)
-- [Sections](sections.md)
+`ticket` を追加する場合は [History Fields](#history-fields) で先に宣言し、[History](#history) の各版に `- ticket: 123` のように書きます。`label` で表示名を変更しても、ここで指定するキーは `ticket` のままです。未定義のキーには[警告](#validation)が出ます。
 
-## Example
+[節の順序](sections.md#書ける構文) · [列の属性](grammar.md#history-fields)
+
+<div id="example"></div>
+
+## 作例
 
 - Source: `examples/06-structured-sections/history-and-errors.vspec.md`
 - Showcase: [History And Errors](../../../examples/showcase/history-and-errors.html)

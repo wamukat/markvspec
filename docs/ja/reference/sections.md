@@ -1,4 +1,4 @@
-# Sections
+# 節の順序と書き方
 
 <!-- markvspec-coverage:reference.page.sections -->
 
@@ -110,6 +110,18 @@
 
 [出力の表でグループと入力欄を照合する](output.md#inputs)
 
+## Entry Points
+
+[一覧画面](../../../examples/showcase/listing.html)では、Form Groups の後、Events の前にあたる位置に `## Entry Points` を置きます。宣言で送信は発生しません。受信項目がない画面は省略できます。
+
+- **入口の見出し**には GET と POST だけを使えます。`### GET route` には Front Matter の `route` が必須です。パスを直接書く場合は `### GET /listing` や `### POST /search` とします。
+- **重複**はメソッドと具体的なパスの組で判定します。`route: /listing` なら `### GET route` と `### GET /listing` の併記は `entry.invalid` エラーです。同じ入口内でのキーや格納先の重複もエラーです。
+
+`params:` の各キーに次のどちらか一方を指定します。型は `string`、`integer`、`boolean` です。
+
+- `target: ${model.検索条件.ページ番号}` は [Screen Data](#screen-data) の宣言から型を決め、受信後も参照する値を格納します。
+- `type: boolean` は入口専用の値を宣言します。`${entry.restoreInput}` は初期処理で読み取れます。[初回応答の確定](actions.md#初回応答の境界)で失効します。書き込みや入口を特定できない参照は禁止です。
+
 ## Events
 
 初回表示などをきっかけに呼び出す操作を `## Events` に書きます。操作の内容は `## Actions` に定義します。
@@ -126,6 +138,14 @@
 - **部分画面の描画**　[Profile Home](../../../examples/showcase/profile-page-with-template.html) の更新要求に対し、[部分画面の仕様書](../../../examples/showcase/profile-summary.partial.html) の `Events` に `- partial.render: A-BuildProfileSummary` と書きます。子は `fetching` から P1 のサービスを呼びます。親の初回処理は繰り返しません。
 
 未定義の操作、非対応の `page.blur`、ユーザー操作の `E-Save.click` はエラーです。`blur` のようにドットのない非対応名は警告です。クリックは要素の `action` に移します。複数の処理を始める例は [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) を参照してください。
+
+## Actions
+
+ボタンやイベントから呼ぶ操作を [Actions](actions.md#action-heading) に宣言します。表示後の追加応答は親画面の `receive` と `display`、同じ要求内の部分画面の処理は `partial.render` と `server` が担当します。部分更新で初期化はやり直しません。再読み込みすると新たに初期化します。
+
+## Screen Data
+
+複数の操作で使う値を [Screen Data](actions.md#screen-data) に、特定の操作に関わる値を [操作内の Data](actions.md#action-data) に宣言します。どちらも `${model.登録入力.mailAddressPc}` のように参照します。[定義元と使用範囲の一覧](#参照式の定義元と使用範囲)でほかの値との違いを確認できます。
 
 ## View Context
 
@@ -365,13 +385,15 @@ title: Help
 
 ## 参照式の定義元と使用範囲
 
+`${名前空間.項目名}` の先頭で定義を探す節が決まります。例えば `${entry.restoreInput}` は受信した値、`${view.selectedTab}` は画面の表示用に選んだ値です。
+
 | 参照例 | 定義元 | 使用範囲 |
 | --- | --- | --- |
-| `${entry.restoreInput}` | Entry Points の params | 受信と初回処理。初回応答後に必要なら `target` を使う |
-| `${model.profile.name}` | Screen Data または Actions の Data | 宣言した範囲内。取得元は `source` で示す |
+| `${entry.restoreInput}` | [Entry Points](#entry-points) の params | 受信と初回処理。初回応答後に必要なら `target` を使う |
+| `${model.profile.name}` | [Screen Data](#screen-data) または [Actions の Data](actions.md#action-data) | 宣言した範囲内。取得元は `source` で示す |
 | `${view.selectedTab}` | View Context | 表示用の選択状態 |
-| `${input.hasErrors}` | Business Rules の Inputs | 同じルールの Results 内 |
-| `${rule.field}` | Business Rules の Results | 文書内で一意の名前。合成時も重複を確認 |
+| `${input.hasErrors}` | [Business Rules の Inputs](rules.md#rule-inputs) | 同じルールの Results 内 |
+| `${rule.field}` | [Business Rules の Results](rules.md#名前付き判定結果) | 文書内で一意の名前。合成時も重複を確認 |
 
 `src` 内の外部テンプレート式と区別します。[実例](../../../examples/showcase/decisions.html)・[判定の評価範囲](./rules.md)
 

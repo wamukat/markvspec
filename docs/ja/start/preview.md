@@ -74,13 +74,7 @@ VS Code で `hello.vspec.md` を開き、**F1** でコマンドパレットを�
 
 ![区分を戻した後の警告がないツールバー](../../assets/walkthrough/restored-ja.png)
 
-次の修正候補は英語の診断文に対応します。プロジェクト索引（`.vspec.project.md`）は対象外です。Hello Screen のように `locale: ja` の場合、区分と起動元の診断は日本語になるため、この2件は手で直します。レイアウト直下の参照の診断は英語のままなので、移動の候補を使えます。
-
-- **区分のない `## Layout`**　同じファイルの他のレイアウト見出しで指定した区分が `mobile` の1種類だけなら、`Change to ## Layout: mobile` が表示されます。指定がない場合や複数種類ある場合は候補が出ません。
-- **レイアウト直下の参照**　親を特定できる `- E-Title` などの単独の要素・レイアウト参照は、`#### Items` の先頭に移せます。移した後の順番を確認します。
-- **起動元のないアクション**　対象の見出しで `page.load` を追加できます。画面を開いたときに実行する場合だけ選びます。ボタン操作なら、ボタンの `action` を確認します。
-
-修正後に保存し、診断と表示を再確認します。ほかの操作は [VS Code コマンド](#vs-code-コマンド)で確認できます。
+候補が出ないときは[クイック フィックスの対象と条件](../reference/vscode.md#quick-fixes)を確認します。
 
 ## プレビューが期待通りでないとき
 
@@ -94,31 +88,7 @@ VS Code で `hello.vspec.md` を開き、**F1** でコマンドパレットを�
 プロジェクトプレビューは、まとめて確認したい画面とテンプレートを
 `.vspec.project.md` に明示的に列挙している場合に使います。このファイルがプロジェクトの索引です。作業フォルダー内のほかの `.vspec.md` は自動では追加されません。
 
-次はログイン画面と設定画面を並べる**書式例**です。手元で試す場合はこの抜粋を貼り付けず、下の[作例一式](#account-preview)を使います。
-
-```markdown markvspec-skip reason=project-file-example
----
-id: PRJ-ACCOUNT
-type: project
-title: Account Project
-screens:
-  - id: SCR-LOGIN
-    path: screens/login.vspec.md
-  - id: SCR-SETTINGS
-    path: screens/settings.vspec.md
-templates:
-  - id: TPL-ACCOUNT-SHELL
-    path: templates/account-shell.vspec.md
----
-
-# PRJ-ACCOUNT Account Project
-
-アカウント関連画面をまとめて確認するためのプロジェクトです。
-
-## Notes
-
-ナビゲーションと共通シェルの変更を同じ場所で確認します。
-```
+[索引の書き方](../reference/file-format.md#プロジェクトファイル)を確認するか、次の作例で遷移をたどります。
 
 <div id="account-preview"></div>
 
@@ -140,47 +110,17 @@ templates:
 
 個別の画面を詳しく見るには、その画面の `.vspec.md` を開きます。状態ごとのワイヤーフレームや、要素とアクションの詳細を確認できます。
 
-| 機能 | 使いどころ | 出力 |
-| --- | --- | --- |
-| プロジェクトプレビュー | VS Code でプロジェクトの目的、画面とテンプレートの一覧、遷移図、診断結果を確認したい。 | プレビュー画面 |
-| VS Code の Static HTML | プロジェクトの全体像を共有したい。 | 概要、メモ、一覧、遷移図と遷移表 |
-| CLI の HTML / PDF | 一覧にある画面の仕様も共有したい。 | 各画面の仕様を含む HTML または PDF |
-| `export document-list` | 画面、テンプレート、参照する部分仕様を一覧にしたい。 | `document-list.md` |
-| `export project-summary` | ディレクトリ内のファイルをまとめて調べたい。 | `project-summary.md` |
-
-プロジェクトプレビューに表示される範囲はプロジェクト索引で決まります。ディレクトリ全体を調べるには [CLI](../reference/cli.md) を使います。
+索引外の画面も含めて調べる場合は [CLI の `export project-summary`](../reference/cli.md#プロジェクトサマリ出力) でフォルダーを指定します。出力は `project-summary.md` です。
 
 <div id="vs-code-commands"></div>
 
-## VS Code コマンド
-
-<!-- markvspec-coverage:external-input.vscode-commands -->
-
-これらのコマンドはコマンドパレットから実行できます。表示名は `MarkVSpec: <title>` です。
-
-| コマンド | 使いどころ |
-| --- | --- |
-| `MarkVSpec: Open Preview` | 現在の `.vspec.md` または `.vspec.project.md` のライブプレビューを開く、または表示中のプレビューに戻る。 |
-| `MarkVSpec: Format Structure` | 仕様書の対象の節で空行を整え、行末の空白を削る。[整形前後の確認](#format-structure)を参照。 |
-| `MarkVSpec: Export Static HTML` | 現在の画面またはプロジェクトファイルから、単体で開ける HTML レビュー成果物を書き出す。 |
-| `MarkVSpec: Export PDF` | 互換ブラウザがある環境で、現在の画面またはプロジェクトファイルから PDF レビュー成果物を書き出す。 |
-| `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または仕様書やラベル辞書の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
-
-編集中は `Open Preview` を使い、表示中のプレビューを手動で再読み込みしたいときは
-`Refresh Preview` を使います。共有用の成果物が必要な場合は `Export Static HTML` または
-`Export PDF` を使います。
+<div id="vs-code-コマンド"></div>
 
 <div id="format-structure"></div>
 
-### 整形前後の空白を比べる
-
-`MarkVSpec: Format Structure` は開いているファイルを書き換えます。対象は `States`、`Layout`、`Elements`、`Actions`、`Validations`、`Field Validations`、`Cross-field Validations`、`Business Rules`、`Error Codes`、`Slots`、`Slot` です。箇条書きの字下げや表の列はそろえませんが、説明文や表でも行末の空白は削ります。**Markdown の強制改行に使う行末の半角スペース2個も消えます。**
-
-1. 練習用のコピーで、`## Elements` 内の `### E-Title Heading` の下と、ファイル末尾に追加した `## Notes` の下に説明を2行ずつ書きます。各説明の1行目の末尾に半角スペースを2個入れます。保存後も空白が残ることを確認します。
-2. コマンドパレットから `MarkVSpec: Format Structure` を実行します。再び保存する前に、コマンドパレットで「保存済みと比較」を検索して実行します。差分で行末の空白が見えない場合は、設定の `diffEditor.ignoreTrimWhitespace` をオフにします。
-3. `Elements` の説明では行末の空白が消え、対象外の `Notes` では残ります。節の境目の空行も確認します。必要な改行が失われたら、元に戻すか、空白を補ってから保存します。
+<div id="整形前後の空白を比べる"></div>
 
 ## 次
 
-- [出力](./export.md)
-- [ファイル形式](../reference/file-format.md)
+- [表示の更新とファイルの整形を使い分ける](../reference/vscode.md#vs-code-commands)　[整形前後の空白](../reference/vscode.md#format-structure)も確認できます。
+- [設計書を共有する](./export.md)　[プロジェクトの共有範囲](../reference/vscode.md#project-outputs)を選びます。

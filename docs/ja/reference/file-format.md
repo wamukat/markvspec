@@ -40,6 +40,8 @@ locale: ja
 - gap: md
 ```
 
+この例の `## States` では、最初に表示する状態を `idle*` と書いています。`*` を付けるのは1つの状態だけです。[初期状態と表示前の状態](sections.md#states)を参照してください。
+
 ### Front Matter
 
 <!-- markvspec-coverage:external-input.front-matter-fields -->
@@ -152,7 +154,7 @@ templates:
 
 JSON は作成用フォーマットではありません。ツールの内部表現や出力結果として使われることはありますが、利用者がソースとして書く形式ではありません。
 
-[文書構造の図](../guide/document-structure.md#Markdown と図を見比べる)のように、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
+[文書構造の図](../guide/document-structure.md#markdown-と図を見比べる)のように、設計書では説明（Lead）を対象の前に、補足（Notes）を後に表示します。
 
 - 最初の `##` までが文書の説明、`## Elements` から最初の定義までが節の説明です。
 - `### E-Email Input` のような定義では、箇条書きの前がその項目の説明、後の文章がその項目だけの補足（Entity Notes）です。
@@ -231,7 +233,6 @@ route: /hello
 - `type: partial` は再利用する部分画面を表す場合に使います。
   実装がサーバーで生成する HTML の断片の場合も、この形式で表せます。
 - `type: project` は、関連する画面とテンプレートを列挙する `.vspec.project.md` にだけ使います。
-- 状態は `## States` の下に箇条書きで書き、初期状態には `*` を1つだけ付けます。
 
 ## 関連ページ
 

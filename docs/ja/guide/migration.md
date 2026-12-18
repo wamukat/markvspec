@@ -9,7 +9,13 @@
 - **0.7.1 を使っている** → [0.8.0 への移行](#071-から-080-へ更新するとき)から順に確認する
 - **`legacy list-based` の警告が出る** → [旧 Action を見出しに直す](#旧-action-を移行する)
 - **CLI と VS Code で結果が違う** → [版を記録する](#使っている版を記録する) → [版の混在を解消する](#版が混在しているときの復旧)
-- **表示値や取得回数が変わった** → [データの保存先や判定、初回取得を見直す](#画面データと判定を移す)
+- **ラベルや値が変わった** → [外部の式と画面のデータを区別する](#display-source)
+- **判定結果が表示されない** → [判定に必要な入力と結果を確認する](#shared-rule)
+- **完了画面を再表示すると登録を繰り返す** → [下書きと完了情報を区別する](#下書きと完了情報を区別する)
+- **初回に同じデータを二度取得する** → [最初の要求と追加取得を分ける](#first-load)
+- **空欄や空白だけの値で結果が変わる** → [キーの省略と空白の補正を分ける](#受信値を補正する)
+- **チェックを外した行の ID まで消える** → [送信を省く項目を行ごとに決める](#送信を省く項目を行ごとに決める)
+- **完了時の案内が違う** → [Receipt で判定結果を比較する](#receipt-check)
 
 どの経路でも、[変更の影響](#変更の影響を判断する)を確認し、更新前と同じファイルで `validate --fail-on-warnings` と出力の比較を行います。
 
@@ -179,13 +185,19 @@ markvspec export html review.vspec.md --out review-html
 
 CLI と VS Code 拡張のバージョンをそろえてください。旧記法の互換モードはありません。移行前の表示、受信した値、実際の要求回数を記録し、同じ入力で比較します。
 
-### 1　表示の出所と供給を分ける
+<div id="1表示の出所と供給を分ける"></div>
+<div id="display-source"></div>
 
-移行前の `src: ${view.response.name}` が外部式ならそのまま残します。画面の値として扱うなら、[Action Data](../reference/actions.md#action-data) の `#### Data` に `profile: object` を宣言し、source、scope、fields に供給元、有効範囲と `name: string` を記します。共有するときは同じリストを `## Screen Data` へ移し、元の宣言を削除します。
+### 外部の式と画面のデータを区別する
+
+`src` の式は一括置換せず、どこで値を決めるかを確認します。移行前の `src: ${view.response.name}` が外部式ならそのまま残します。画面の値として扱うなら、[Action Data](../reference/actions.md#action-data) の `#### Data` に `profile: object` を宣言し、source、scope、fields に供給元、有効範囲と `name: string` を記します。共有するときは同じリストを `## Screen Data` へ移し、元の宣言を削除します。
 
 [移行後の入力例](../../../examples/showcase/decisions.html) は `value: ${model.profile.name}` と `label: ${model.profile.caption}` を別々に読みます。固定ラベルに翻訳指定があれば `kind: i18n` を残します。由来が一意なら `source` は省略できます。マスク、結合、コード変換は供給元で明示し、編集の保存はアクションに記述します。表示用の `${view.selectedTab}` は View Context に宣言します。
 
-### 2　自然文から共有する判定だけを抽出する
+<div id="2自然文から共有する判定だけを抽出する"></div>
+<div id="shared-rule"></div>
+
+### 自然文から共有する判定だけを抽出する
 
 「番号あり、メールなしならログイン案内」のような説明を残し、[完了例](../../../examples/showcase/receipt.html) のように Inputs の `number: ${model.receipt.number}` を Results の `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` で読みます。
 
@@ -195,7 +207,10 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 [登録](../../../examples/showcase/enroll.html) の下書き（`draft`）と [確認](../../../examples/showcase/review.html) 失敗時の試行データ（`attempt`）を分けます。成功時だけ完了情報（`completion`）を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
 
-### 3　初回 GET と追加取得を分ける
+<div id="3初回-get-と追加取得を分ける"></div>
+<div id="first-load"></div>
+
+### 初回 GET と追加取得を分ける
 
 [一覧例](../../../examples/showcase/catalog.html) では、開いた URL に再度送信していた `request`、その送信結果（`sent`）、以前の応答受信処理（`receive`）を一緒に取り除きます。
 
@@ -219,11 +234,20 @@ Catalog では利用状態が `null` のときだけ `send when` で送信を省
 
 別の作例 [Preferences](../../../examples/showcase/preferences.html) では、設計書の送信パラメーターで `interestList[].interestFlg: "1"` の下にだけ `send when: E-InterestCheckbox.checked` があることを確認します。未選択行でも添字を保ち、`attrId` と `attrName` は送ります。省くのはその行の `interestFlg` だけです。
 
-### 4　比較する
+<div id="4比較する"></div>
+<div id="receipt-check"></div>
+
+### 完了画面の案内を比較する
 
 ここからは完了画面 Receipt の判定だけを評価します。Catalog の追加取得や Preferences の送信内容は、前の各作例で個別に確認してください。
 
-[完了画面の作例](../reference/cli.md#完了画面の案内を評価する)にある4ファイルを `receipt` フォルダーに保存します。以前の手順で作った同名の画面とは別のファイルです。作業フォルダーから、作例と同じ版の CLI で次を実行します。PDF の出力には[対応ブラウザー](../reference/configuration.md#pdf-出力環境)が必要です。
+[完了画面の作例](../reference/cli.md#完了画面の案内を評価する)にある4ファイルを `receipt` フォルダーに保存します。以前の手順で作った同名の画面とは別のファイルです。4ファイルのうち、`receipt/receipt-email.json` には次の入力が入っています。
+
+```json
+{"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}
+```
+
+作業フォルダーから、作例と同じ版の CLI で次を実行します。PDF の出力には[対応ブラウザーの準備](../recipes/pdf-export.md#pdf-environment)が必要です。
 
 ```sh
 npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
@@ -231,12 +255,6 @@ npx @markvspec/cli@0.9.0 export project-summary receipt --out reports --fail-on-
 npx @markvspec/cli@0.9.0 export html receipt/receipt.vspec.md --out reports
 npx @markvspec/cli@0.9.0 export pdf receipt/receipt.vspec.md --out reports
 npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
-```
-
-入力データ `receipt-email.json` の内容です。
-
-```json
-{"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}
 ```
 
 診断を確認し、`evaluate` の JSON と設計書を分けて読みます。

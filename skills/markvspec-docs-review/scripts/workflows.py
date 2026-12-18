@@ -9,15 +9,30 @@ import sys
 from users import ROOT, catalog
 
 
+def page_sets(expected, pending):
+    pages = {lang: expected.copy() for lang in ('ja', 'en')}
+    for item in pending:
+        lang, page = item['locale'], item['page']
+        if (lang not in pages or any(page in names for names in pages.values())
+                or item['reader'] not in ('A', 'B', 'C', 'D', 'E')
+                or any(not item[key].strip() for key in ('type', 'goal', 'precondition', 'success'))
+                or any(len(item[key]) != 5 or not all(s.strip() for s in item[key])
+                       for key in ('tasks', 'key'))):
+            raise ValueError(f'Invalid unpaired review: {page}')
+        pages[lang].add(page)
+    return pages
+
+
 def inventory():
     users = catalog()
     expected = {p for p in users if p != 'extension'}
-    for lang in ('ja', 'en'):
+    available = page_sets(expected, json.loads((ROOT/'full/unpaired.json').read_text()))
+    for lang, required in available.items():
         root = Path('docs') / lang
         pages = {str(p.relative_to(root).with_suffix('')) for p in root.rglob('*.md')
                  if 'maintainers' not in p.parts}
-        if pages != expected:
-            raise ValueError(f'{lang} page mismatch: {pages ^ expected}')
+        if pages != required:
+            raise ValueError(f'{lang} page mismatch: {pages ^ required}')
     if not Path('packages/vscode-extension/README.md').is_file():
         raise ValueError('Missing extension README')
     sections = json.loads(subprocess.check_output([
@@ -38,7 +53,8 @@ def inventory():
     for row in rows:
         name = row['feature']
         if (name in seen or not name or not row['goal'].strip()
-                or row['practice'] not in expected or row['lookup'] not in expected):
+                or row['practice'] not in expected or row['lookup'] not in available['en']
+                or (row.get('lookup_ja') or row['lookup']) not in available['ja']):
             raise ValueError(row)
         if name.startswith('cli:'):
             pattern = r'npx @markvspec/cli@\S+ ' + re.escape(name[4:]) + r'(?=\s|$)'
@@ -49,7 +65,7 @@ def inventory():
         seen.add(name)
     if features - seen:
         raise ValueError(f'Unmapped features: {features - seen}')
-    print(f'{len(expected)} pairs + extension, {len(sections)} sections, '
+    print(f'{len(expected)} pairs + {sum(len(s - expected) for s in available.values())} unpaired + extension, {len(sections)} sections, '
           f'{len(commands)} commands, {len(cli)} CLI tasks, {len(rows)} workflows')
 
 

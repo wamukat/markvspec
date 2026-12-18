@@ -1,8 +1,10 @@
-# ID
+# ID とマーカー
 
 <!-- markvspec-coverage:reference.page.ids -->
 
 `### 5:E-SignInButton Button` の `5` はプレビュー上の目印、`E-SignInButton` は Markdown で参照する ID です。ボタン名や番号を変更しても、`Items` には `- E-SignInButton` と書きます。
+
+[接頭辞を選ぶ](#接頭辞) · [目印と ID を照合する](#図と表で同じ要素を探す) · [画面幅別の重複を調べる](#画面幅をまたぐ-id-の共有)
 
 同じ対象には同じ ID を使い続けます。やむを得ず変更するときは、配置・操作・検証からの参照も一緒に変更してください。
 

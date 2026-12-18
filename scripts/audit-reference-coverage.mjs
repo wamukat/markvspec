@@ -1,3 +1,4 @@
+import { pendingEnglish } from "./docs-pending-translations.mjs";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -165,7 +166,7 @@ function referenceCoverageInventory(pages) {
       .map((basename) => `reference.page.${basename.replace(/\.md$/u, "")}`)
   ).map((id) => ({
     id,
-    requiredLocales: ["en", "ja"],
+    requiredLocales: pendingEnglish.has(`reference/${id.slice("reference.page.".length)}.md`) ? ["ja"] : ["en", "ja"],
     source: "docs/*/reference page set"
   }));
 
@@ -195,6 +196,10 @@ function auditReferencePageSymmetry(pages) {
     failures.push(`docs/ja/reference is missing page ${basename}`);
   }
   for (const basename of difference(ja, en)) {
+    if (pendingEnglish.has(`reference/${basename}`)) {
+      warnings.push(`English translation pending: ${basename}`);
+      continue;
+    }
     failures.push(`docs/en/reference is missing page ${basename}`);
   }
 
@@ -925,7 +930,7 @@ async function externalInputConfigurationInventory(cliSurface, vscodeCommands) {
     externalInputCategory("cli-options", "CLI options", cliSurface.options, ["docs/en/reference/cli.md", "docs/ja/reference/cli.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
     externalInputCategory("front-matter-fields", "Front Matter fields", frontMatterFields, ["docs/en/reference/file-format.md", "docs/ja/reference/file-format.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
     externalInputCategory("project-file-fields", "Project file fields", projectFileFields, ["docs/en/reference/file-format.md", "docs/ja/reference/file-format.md"]),
-    externalInputCategory("vscode-commands", "VS Code commands", vscodeCommands, ["docs/en/start/preview.md", "docs/ja/start/preview.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
+    externalInputCategory("vscode-commands", "VS Code commands", vscodeCommands, ["docs/en/start/preview.md", "docs/ja/reference/vscode.md", "docs/en/reference/configuration.md"]),
     externalInputCategory("vscode-settings", "VS Code settings absence/presence", vscodeSettings, ["docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
     externalInputCategory("renderer-message-resolution", "Renderer message resolution", rendererMessageResolution, ["docs/en/reference/cli.md", "docs/ja/reference/cli.md", "docs/en/reference/file-format.md", "docs/ja/reference/file-format.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"])
   ];
@@ -1410,6 +1415,11 @@ function elementTypeCatalogEntries(source) {
   const section = markdownSectionBeforeHeading(source, "Common Types", "Common Properties")
     || markdownSectionBeforeHeading(source, "主な型", "共通の属性");
   return new Set(section.split(/\r?\n/u).flatMap((line) => {
+    const linked = line.match(/^\|\s*\[`([^`]+)`\]\(#([a-z0-9-]+)\)\s*\|/u);
+    if (linked) {
+      const [, type, anchor] = linked;
+      return anchor === `sample-${type.toLowerCase()}` && source.includes(`<div id="${anchor}"></div>`) ? [type] : [];
+    }
     const tableRow = line.match(/^\|\s*`([^`]+)`\s*\|/u);
     if (tableRow) {
       return [tableRow[1]];

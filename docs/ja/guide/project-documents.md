@@ -39,7 +39,9 @@ VS Code に MarkVSpec 拡張を入れ、`account-project.vspec.project.md` を�
 
 遷移を共有するには索引から VS Code の `MarkVSpec: Export Static HTML` を実行します。画面本文も一緒に渡すには `MarkVSpec: Export PDF` を選びます。[出力別の収録範囲](../reference/file-format.md#project-outputs)で CLI との違いを確認できます。
 
-## 文書一覧を出力する
+<div id="文書一覧を出力する"></div>
+
+## 文書一覧と画面間の遷移を出力して診断を確認する
 
 Node.js 22 以上と npm を用意します。作例の `account-project.vspec.project.md` があるフォルダーでターミナルを開き、次のコマンドを実行します。
 
@@ -69,13 +71,8 @@ npx @markvspec/cli@latest export project-summary account-project.vspec.project.m
 `route: /account/settings` に一致する画面が1つなら、遷移図では同じ画面につながります。
 [CLI](../reference/cli.md) の `export project-summary` では遷移表の `Target` に画面 ID、
 `Navigate` に元の指定が残ります。
-候補が複数ある場合は[遷移先の照合規則](../reference/actions.md#navigation)を確認します。
 
-照合するのは単一の `/` で始まるパスです。両側のクエリとフラグメントを除き、
-大文字・小文字や末尾の `/` まで一致する必要があります。`/members/42` から
-`/members/:memberId` を推測しません。完全な URL、`//` で始まる URL、一致しないパスは
-外部扱いです。候補が複数ある場合も外部扱いとなり、警告に候補 ID が出ます。
-意図した画面が分かっている場合は、その `SCR-*` を指定します。
+同じパスの画面が複数あると、外部への遷移として扱われます。**Diagnostics** の警告で候補を確認し、目的の画面の ID を `navigate` に指定して再出力します。意図した ID が `Target` に出れば修正完了です。一致しない場合は[パスと画面を照合する規則](../reference/actions.md#navigation)を確認してください。
 
 ## 関連ページ
 

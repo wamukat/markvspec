@@ -1,10 +1,11 @@
-# Actions
+# 操作と分岐（Actions）
 
 <!-- markvspec-coverage:reference.page.actions -->
 
 ボタンの `action` や [`## Events`](./sections.md#events) から処理を呼び出し、`## Actions` に開始条件と結果を書きます。
 
 - **何をきっかけに動くか**　[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
+- **どの階層に書くか**　[操作の直下](#操作の直下に書く項目)と[工程内](#工程に書く項目)の項目を照合します。
 - **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
 - **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[遷移](#navigation)、[部分更新](#partial-update)、[更新と代入](#update-model-and-view)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 
@@ -128,14 +129,12 @@
 
 [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) の `group: initial-load` は通常工程で `parallel` と同じ扱いです。`Resolve` で始まる工程では `group` は `resolve` に相当します。作例では別の操作で2件の応答を受けて遷移を決めます。プレビューは並列実行しません。
 
-操作の直下に置く [Data](#action-data) には、[Screen Data](#screen-data) と同じ宣言規則を使います。
-
 <!-- markvspec-generated:reference-actions:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 <div id="action-直下の-structured-item"></div>
 
-#### 操作の直下に書く項目
+### 操作の直下に書く項目
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -147,7 +146,7 @@
 
 <div id="process-配下の-structured-item"></div>
 
-#### 工程に書く項目
+### 工程に書く項目
 
 表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。
 
@@ -205,18 +204,35 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 
 #### 条件付き送信
 
-[選択例](../../../examples/showcase/preferences.html) の `request.params` では項目の直下に一つだけ条件を置けます。
+[Preferences](../../../examples/showcase/preferences.html) の `A-Save.P1` では、行ごとに ID と名前を送り、選択した行だけにフラグを付けます。`request.params` の項目ごとに、直下に一つだけ `send when` を置けます。
 
 ```markdown
+- interestList[].attrId: E-Id.value
+- interestList[].attrName: E-Name.value
 - interestList[].interestFlg: "1"
   - send when: E-InterestCheckbox.checked
-- usageStatus: ${model.検索条件.利用状態}
-  - send when: ${model.検索条件.利用状態} != null
 ```
 
-`evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスで null を許可する引数、下位通信の省略は個別の契約です。
+[CLI の評価](cli.md#評価)で次の JSON を渡すと、`requests` の `A-Save.P1` では `attrId` は `0`、`attrName` は空文字で `send` になり、`interestFlg` だけが `omitted` になります。`checked` を `true` にするとフラグも値 `"1"` で送信候補に入ります。
+
+```json
+{
+  "rows": {
+    "interestList": [
+      {"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}
+    ]
+  }
+}
+```
+
+`src` の `${data.interestList[].項目}` で行の対応を決めます。式の実行はしません。単独の部品の値は `elements` に渡します。
+
+- 条件が偽なら値を読まずにそのキーだけを省きます。[Catalog](../../../examples/showcase/catalog.html) の `A-Content.P1` では `usageStatus` に `send when: ${model.検索条件.利用状態} != null` を付け、値が `null` の場合に送信対象から外します。
+- 条件がないか真なら、文字列、整数、真偽値をそのまま使います。未供給、未確定、条件の型違い、通信時の表現が決まらない `null` は要求を保留します。`requests` は各工程の試算で、実行経路や通信を表しません。
 
 `send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
+
+`send when` が決めるのは HTTP 要求にそのキーを含めるかどうかです。サービス呼び出しで引数に `null` を渡せるか、サービスから先の通信で値を省くかは、それぞれの呼び出し先の仕様で確認してください。
 
 #### 多段の繰り返しキー
 
@@ -256,6 +272,8 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 ### 画面遷移
 
 `state: idle` は同じ画面の状態を変えます。別画面へ進むときは `navigate: SCR-HOME`、パスで指定するなら [Catalog](../../../examples/showcase/catalog.html) の `navigate: /signin` のように書きます。
+
+[シナリオ](sections.md#preview-scenarios)の `cases` は `A-HandleSubmitResponse.P1.business-rule-violation` のように処理結果を参照します。この参照から `navigate` の値を説明文に展開する記法はありません。
 
 遷移の引数は同じ `case` の `params` に書きます。下の例で `E-Missing.value` を指定し、その要素がなければ参照元のエラーです。要求に送る値は [`request.params`](#http-request)、画面をまたいで保存しておく値は[画面間の受け渡し](#ケースごとの画面間データ)を使います。
 
@@ -303,14 +321,6 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 
 `display` に HTML、CSS セレクター、フレームワーク固有の属性は書きません。MarkVSpec の ID とメッセージへの参照で、利用者に見える内容を指定します。
 
-同じ `display` の指定でも、実装方式によって更新の仕組みは異なります。
-
-| 実装方式 | 読み方 |
-| --- | --- |
-| Thymeleaf / htmx | サーバーで生成した部分画面や応答の内容が指定領域に表示されます。 |
-| React / Vue / Svelte | 状態、ストア、コンポーネントのデータが変わると、対象のコンポーネントとその配下が再描画されます。 |
-| SSR + fetch | `fetch` の結果に応じて表示用のモデルや HTML が更新され、指定領域の表示が変わります。 |
-
 <div id="update-model-and-view"></div>
 
 ### 更新先とモデル・表示への代入
@@ -327,7 +337,7 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 - view: ${view.busy} = false
 ```
 
-HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment notice` が並びます。`replace` 以外のモードは警告です。`model` と `view` はそれぞれ対応する名前空間への代入を記述します。解析結果の工程の `sideEffects` には上記2行の内容が文字列で残ります。プレビューで断片を取得したり、代入を実行して値を変えたりはしません。
+HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment notice` が並びます。`replace` 以外のモードは警告です。`model` と `view` はそれぞれ対応する名前空間への代入を記述します。プレビューで断片を取得したり、代入を実行して値を変えたりはしません。
 
 ## 小さな例
 
@@ -391,21 +401,21 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 宣言による値の生成はありません。操作の `model:` による更新、表示選択用の View Context、外部式の `src` と区別します。
 Screen Data 表の行番号は定義行から使用行を指します。値の情報がないときは未評価です。
-`readScreenData("完了情報.number", snapshot)` はスナップショットなしで `unknown`、項目なしで `missing`、明示した null、false、0 を含む値で `supplied` を返します。Screen Data に `optional` はありません。
+値の有無を調べるときは次の違いに注意してください。Screen Data に `optional` はありません。
+
+| 確認できた内容 | `receipt.number` の扱い |
+| --- | --- |
+| 入力データ全体が不明 | 値があるかどうか未確定（`unknown`） |
+| `receipt` が空のオブジェクト | 項目の指定漏れ（`missing`）。`string?` でも不可 |
+| `receipt` に `"number": null` がある | 値を明示済み（`supplied`）。`string?` なら許可 |
+
+真偽値の `false`、整数の `0` も、その型の項目に指定してあれば値があります。
 
 <div id="entry-points-と受信検証"></div>
 
 ## Entry Points
 
-[一覧画面](../../../examples/showcase/listing.html)では、Form Groups の後、Events の前にあたる位置に `## Entry Points` を置きます。宣言で送信は発生しません。受信項目がない画面は省略できます。
-
-- **入口の見出し**には GET と POST だけを使えます。`### GET route` には Front Matter の `route` が必須です。パスを直接書く場合は `### GET /listing` や `### POST /search` とします。
-- **重複**はメソッドと具体的なパスの組で判定します。`route: /listing` なら `### GET route` と `### GET /listing` の併記は `entry.invalid` エラーです。同じ入口内でのキーや格納先の重複もエラーです。
-
-`params:` の各キーに次のどちらか一方を指定します。型は `string`、`integer`、`boolean` です。
-
-- `target: ${model.検索条件.ページ番号}` は [Screen Data](#screen-data) の宣言から型を決め、受信後も参照する値を格納します。
-- `type: boolean` は入口専用の値を宣言します。`${entry.restoreInput}` は初期処理で読み取れます。[初回応答の確定](#初回応答の境界)で失効します。書き込みや入口を特定できない参照は禁止です。
+[入口の定義](sections.md#entry-points)で、操作から参照できる期間を決めます。[一覧画面](../../../examples/showcase/listing.html)の `page` は `target: ${model.検索条件.ページ番号}` に保存するので表示後も読めます。一方、`type: boolean` だけで型を決めた `${entry.restoreInput}` は、[初回応答の確定](#初回応答の境界)後の工程では使えません。
 
 <div id="receiving-parameters"></div>
 
@@ -413,17 +423,15 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 [画面データのガイド](../guide/screen-data.md)で使う `page` は、`validation: V-Page` で [Validations](./validations.md#検証対象と実行条件) の `target: ${entry.page}` に結びます。
 
-1. 復号後に一度だけ分類します。キーなしは `on missing`、空文字または Unicode White_Space だけなら `on blank`。補完定数と明示 null は最終検査に直行します。文字列定数は二重引用符で囲みます。
-2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の `input` が入力範囲です。
-3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。`final` は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
-
-`input`、`final`、`one of` を同じ `check` に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
+受信検証に合格した値だけを使います。省略と空欄の区別、変換や置換の順序は[受信値の検査と補完](validations.md#entry-checks)を参照してください。
 
 ## 初回応答の境界
 
 [Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) がサーバー側の処理を始めます。初期画面の枠を返す `case` の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から `loading*` に移り、後続の操作の `From` に `loading` を含めます。主応答確定後は入口値が失効します。`stop`、`continue`、`navigate` とは併記できません。`display` は不要です。
 
-サーバー側の処理だけ、または表示後の要求だけなら境界を省略します。静的画面に操作の宣言は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。追加応答は親画面の `receive` と `display`、同じ要求内での子の処理は `partial.render` と `server` が担当します。更新では再起動せず再読込で新しい初期化を始めます。
+サーバー側の処理だけ、または表示後の要求だけなら境界を省略します。静的画面に操作の宣言は不要です。
+
+`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。
 
 [工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が `initial` でも、送信条件と送信値は表示後の時点で再評価し、元の入口の値や初期処理で保存した判定結果を引き継ぎません。
 

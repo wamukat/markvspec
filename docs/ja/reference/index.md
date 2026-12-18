@@ -1,4 +1,4 @@
-# Reference
+# リファレンス
 
 書きたい内容から記法を探せます。画面を一から組み立てるときは[ガイド](../guide/index.md)、既存の仕様書で警告が出たときは[移行ガイド](../guide/migration.md)を開いてください。
 
@@ -8,15 +8,24 @@
 
 ## 目的から記法を引く
 
+### 画面に何を表示するか
+
 - **配置を決める**　[Layout](layout.md) で並べ方、グループ、親の表示条件を調べます。
-- **要素を定義する**　[Elements](elements.md) で表示する値や入力欄の属性を調べます。
+- **要素を定義する**　[要素の見本](elements.md#gallery)で型を選び、[Elements](elements.md) で値や入力欄の属性を調べます。
 - **作業メモを出力から除く**　[本文と行を分けて書くコメント](file-format.md#authoring-comments)を使います。
 - **ファイルの構造**　[ファイル形式](file-format.md)で文書の種類を選び、[Sections](sections.md) で節の順番、[ID](ids.md) で接頭辞とマーカー、[Grammar](grammar.md) で文法規則を調べます。
+
+### 操作と入力の結果を決める
+
 - **操作を定義する**　[Actions](actions.md) で送信・応答・遷移を確認します。
 - **状態と表示例**　[States](sections.md#states) で初期状態を、[View Context](sections.md#view-context) で表示専用の値を定義します。[見本の値](sections.md#view-context-samples)を [Preview Scenarios](sections.md#preview-scenarios) で使えます。
 - **画面を開いたときの値**　[Entry Points](actions.md#entry-points) で受け取り方を、[Screen Data](actions.md#screen-data) で後から使う値の宣言を調べます。
 - **入力を検査する**　[検証対象と省略時の診断](validations.md#targets)、[数値の範囲と独自の入力形式](validations.md#range-pattern)を確認します。
 - **業務上の判断を記録する**　[Business Rules](rules.md) で条件と違反時の文言を定義します。
+
+### ツールで確認する
+
+- **VS Code**　[コマンドと診断](vscode.md)で、開いているファイルに使える操作を探します。
 - **実行と設定**　[CLI](cli.md) でコマンドを探し、[外部入力と設定](configuration.md)で設定の優先順位、[制限事項](limitations.md)で評価されない条件を確認します。
 
 [Online Live Editor](../../../examples/editor/hello-screen.html) では単一画面の記法を変更し、診断と表示を確かめられます。
@@ -94,13 +103,8 @@ route: /hello
 
 実際に書き換えて試すには、[最初の画面](../start/first-screen.md)を開いてください。
 
-以下の作例を開くと、ブラウザーが JavaScript を使って公開中の仕様書から設計書を生成します。
-生成に失敗したときは、画面に表示される診断と、リンク先のソースや元ファイルを確認してください。
-あらかじめ作成した HTML に切り替わることはありません。
-
 ## 関連ページ
 
-- [Guide](../guide/index.md)
-- [Examples](../examples/index.md)
-- [Hello Screen](../../../examples/showcase/hello-screen.html)
-- [History And Errors](../../../examples/showcase/history-and-errors.html)
+- [Hello Screen のソースと表示](../../../examples/showcase/hello-screen.html)で、見出しとボタンの定義を図と照合できます。上の短い例のボタンは `E-Continue`、作例では `E-ContinueButton` です。どちらも `A-Continue` を呼び出します。
+- [History And Errors](../../../examples/showcase/history-and-errors.html) で履歴とエラーコードを含む例を確認できます。
+- [作例の見方と表示に失敗した場合の対処](../examples/index.md#preview)を参照してください。

@@ -41,7 +41,7 @@
   - continue
 ```
 
-入力漏れのときは `stop` で処理が終わります。**State Views** の `idle-validation-error` で、`L-MessageArea` に表示する文言を **Display Content Spec** で確認できます。`continue` を通ったときだけ、次の `P2` がログイン要求を送ります。
+入力漏れのときは `stop` で処理が終わります。**State Views** で `idle-validation-error` を探します。図に「Message area」の枠しか見えないときも、**Display Content Spec** の `E-ValidationMessage` で文言を確認できます。`continue` を通ったときだけ、次の `P2` がログイン要求を送ります。
 
 <div id="書く判断"></div>
 
@@ -94,19 +94,19 @@ VS Code プレビュー、静的 HTML、PDF のワイヤーフレームで、次
 Action Details の `A-HandleSubmitResponse` → `409 duplicate email` で
 `E-EmailInput.error` と `R-EmailMustBeUnique.messages` を確認し、
 Error Codes で同じルールと対象を持つ ER1 の文言を読みます。
-`cases` で参照する `A-HandleSubmitResponse.P1.business-rule-violation` は結果の指定です。
-その指定から `navigate` の値を別の説明文に展開する記法はありません。
+遷移先を変えるときは、シナリオの `cases` が指す結果をたどり、[その結果の `navigate`](../reference/actions.md#navigation) を直します。
 
 <div id="080-で受信と送信を分ける"></div>
 
 ## 受信と送信を分ける
 
-[Catalog](../../../examples/showcase/catalog.html) を開き、次の順に通信回数を数えてみてください。
+[Catalog](../../../examples/showcase/catalog.html) を開き、一覧にアクセスしてから、利用者がボタンを押す前までに何回データを取りに行くかを確かめます。
 
-1. `## Entry Points` の `GET route` でアクセス時の値を受け取ります。`on missing` はキーがない場合、`on blank` は空文字や空白だけの場合です。[Listing](../../../examples/showcase/listing.html) ではページ番号は未指定なら 1、入力された 0 は検査後に `replace` で 1 にします。
-2. `## Events` の `page.load: A-Prepare` から `server` でアクセス権を確認します。すでに受けた主 GET を `request` で再送しません。
-3. 許可した分岐だけに `after initial display: A-Content` を置きます。初回応答後の追加取得は許可時に1回、拒否時は0回です。部分更新で初回処理を繰り返しません。
-4. [Preferences](../../../examples/showcase/preferences.html) の送信側では、`interestList[].interestFlg: "1"` の直下に `send when: E-InterestCheckbox.checked` を置きます。未選択の行でも ID と名前は送り、フラグのキーだけを省きます。
+1. **入口を見つける。** `## Entry Points` の `GET route` は、画面を開いたときの `GET /catalog` で検索条件を受け取ります。この要求をもう一度送る必要はありません。
+2. **アクセス権を確認する。** `## Events` の `page.load: A-Prepare` から `A-Prepare` の `P1` に進みます。`server` は初回の要求を処理している途中の判定です。
+3. **分岐ごとに追加の要求を数える。** `allowed` では `loading` の画面を返し、`after initial display: A-Content` から `GET /content` を **1回** 送ります。`denied` は `/signin` への遷移と `stop` で終わるので、`/content` の取得は **0回** です。
+
+設計書の **Action Details** で `A-Content` の要求先を確認します。`A-Receive` はその応答を受け取るだけです。表示後に条件を変える `A-Filter` の要求は、初回の取得には含めません。実際の回数は実装したアプリの通信記録で確かめます。
 
 ## 画面をまたいで値を渡す
 
@@ -115,6 +115,9 @@ Error Codes で同じルールと対象を持つ ER1 の文言を読みます。
 関連文書をまとめて検証し、保存先や有効期限は実装側とも照合してください。[受信・送信・受け渡しの仕様](../reference/actions.md)
 
 ## 見る例
+
+- [URL で受け取ったページ番号を補正する](./screen-data.md#受信結果を-cli-で確かめる)
+- [選択した行のフラグだけを送る](./migration.md#送信を省く項目を行ごとに決める)
 
 - [Form Submit Flow](../../../examples/showcase/form-submit-flow.html)
 - [Display Updates](../../../examples/showcase/display-effects.html)

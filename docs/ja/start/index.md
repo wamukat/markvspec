@@ -104,36 +104,14 @@ Hello Screen を作ったら、[最初の画面](./first-screen.md)でボタン�
 
 ![VS Code で hello.vspec.md と MarkVSpec プレビューを並べて表示している画面](../../assets/walkthrough/hello-ja.png)
 
-### Step 4: HTML / PDF を出力する
+<div id="step-4-html--pdf-を出力する"></div>
 
-ここからは共有するときだけ行います。F1 を押し、コマンドパレットで `MarkVSpec: Export` と入力します。[出力](./export.md)で HTML と PDF の違いを確認できます。
-
-```text
-MarkVSpec: Export Static HTML
-MarkVSpec: Export PDF
-```
-
-![VS Code コマンドパレットで MarkVSpec の HTML / PDF 出力コマンドを表示している画面](../../assets/walkthrough/export-commands.png)
-
-Node.js 22 以上と npm があれば、CLI でも出力できます。`hello.vspec.md` のあるフォルダーでターミナルを開きます。詳しいオプションは [CLI](../reference/cli.md) を参照してください。
-
-```bash
-npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
-npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
-```
-
-## 詳細
-
-- [最初の画面](./first-screen.md): Hello Screen の読み方。
-- [プレビュー](./preview.md): VS Code ライブプレビューの開き方。
-- [出力](./export.md): HTML / PDF 出力の使い方。
-
-最初は1画面につき1つの `.vspec.md` で始めます。複数の画面 / テンプレートをまとめて
-確認したくなったら、後から `.vspec.project.md` を追加します。プロジェクトファイルは
-[ファイル形式](../reference/file-format.md) で説明しています。
+<div id="詳細"></div>
 
 ## 次に読む
 
-- [サンプル](../examples/index.md): 追加で読める例。
-- [ガイド](../guide/index.md): MarkVSpec の基本。
-- [リファレンス](../reference/index.md): 記法の詳細。
+- [文言を変えて結果を確認する](./first-screen.md)　見た目や操作にどの行が関わるかを確かめます。
+- [プレビューから編集箇所に戻る](./preview.md)　要素を探し、警告を直します。
+- [設計書を共有する](./export.md)　VS Code から HTML または PDF を保存します。
+- [作例](../examples/index.md)から近い画面を選び、[ガイド](../guide/index.md)で作り方を、[リファレンス](../reference/index.md)で記法を調べます。
+- [複数の画面をまとめる](../reference/file-format.md#プロジェクトファイル)　画面ごとの `.vspec.md` に加えて、`.vspec.project.md` に対象を列挙します。

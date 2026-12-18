@@ -6,7 +6,7 @@
 
 - **1つのファイル**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
 - **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。
-- **環境ごとの違い**　[VS Code](#vs-code-extension-settings) と [PDF 出力環境](#pdf-export-environment)を確認します。
+- **複数のファイル**　[既定の辞書を探す範囲](#renderer-message-files)は、プレビューと HTML・PDF で異なります。
 
 **URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[画面データ](../guide/screen-data.md)で値の保存先と有効範囲を確認してください。
 
@@ -16,16 +16,15 @@
 | --- | --- | --- |
 | 画面の基本情報 | `.vspec.md` 冒頭の YAML（Front Matter） | 構文解析、プレビュー、出力 |
 | プロジェクト定義 | `.vspec.project.md` | プロジェクトのプレビューと HTML・PDF 出力、`export document-list` |
-| 表示ラベルの辞書 | CLI の `--messages`、Front Matter の `messages`、近くの `markvspec.messages.*` ファイル | HTML・PDF 出力と VS Code プレビューのラベル |
+| 表示ラベルの辞書 | CLI では `--messages`、共通で Front Matter の `messages`、近くの `markvspec.messages.*` ファイル | HTML・PDF 出力と VS Code プレビューのラベル |
 | CLI のオプション | `--out`、`--messages`、`--fail-on-warnings` など | CLI での検証と出力 |
-| VS Code のコマンド | コマンドパレットで拡張機能のコマンドを選択 | プレビュー、整形、出力、再読み込み |
-| PDF 作成用ブラウザー | インストール済みの Chrome 互換ブラウザー | PDF 出力 |
+| VS Code の設定 | [拡張機能専用の設定なし](#vs-code-extension-settings) | ファイルに指定した言語や辞書を反映 |
 
 ## Front Matter
 
 <!-- markvspec-coverage:external-input.front-matter-fields -->
 
-`.vspec.md` の冒頭には、`id`、`type`、`title`、`route`、`locale` など文書全体の情報と、ほかのファイルへの参照を書きます。要素、配置、操作、検証、業務ルールは本文に書きます。詳しくは[ファイル形式](file-format.md)を参照してください。
+`.vspec.md` の冒頭には、`id`、`type`、`title`、`route`、`locale` など文書全体の情報と、ほかのファイルへの参照を書きます。要素、配置、操作、検証、業務ルールは本文に書きます。別途 JSON の設定ファイルを作る必要はありません。詳しくは[ファイル形式](file-format.md)を参照してください。
 
 <div id="project-files"></div>
 
@@ -33,9 +32,9 @@
 
 <!-- markvspec-coverage:external-input.project-file-fields -->
 
-`.vspec.project.md` に、対象の画面とテンプレートを列挙します。フォルダー内のファイルは自動で追加されません。プレビューでは概要、注記、画面とテンプレートの一覧、遷移、診断を確認できます。
+`.vspec.project.md` に、対象の画面とテンプレートを列挙します。索引に含めたファイルがプレビューや出力の対象です。フォルダー内のファイルは自動で追加されません。
 
-[ファイル形式](file-format.md#プロジェクトファイル)にファイルの例があります。[CLI](cli.md#文書一覧出力) の `export document-list` にはプロジェクトファイルを1つ指定します。
+[ファイル形式](file-format.md#プロジェクトファイル)にファイルの例があります。[文書一覧の入力条件](cli.md#文書一覧出力)も確認できます。
 
 <div id="renderer-message-files"></div>
 
@@ -43,7 +42,7 @@
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。
+例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。Node.js 22 以上と npm を用意し、[hello.vspec.md](../start/index.md#hello-source) のあるフォルダーで試します。
 
 ```yaml
 messages:
@@ -60,7 +59,15 @@ npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels
 2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。ファイルのディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
 3. ファイルのあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
 
-CLI の単体 HTML 出力では実行ディレクトリまで探します。ファイルがその外にある場合はファイルのディレクトリだけです。CLI のプロジェクト HTML と PDF では入力ファイルのディレクトリだけを探し、ワークスペース内でのプレビューではそのルートまで探します。
+### 既定の辞書を探す範囲
+
+| 確認する場所 | 検索範囲 |
+| --- | --- |
+| CLI の単体 HTML | 仕様書のフォルダーからコマンドの実行フォルダーまで。仕様書がその外にあれば仕様書のフォルダーだけ |
+| CLI のプロジェクト HTML、CLI の PDF | 入力した画面または索引のフォルダーだけ |
+| VS Code のプレビュー、Static HTML、PDF（ワークスペース内） | 仕様書または索引のフォルダーからワークスペースのルートまで |
+
+例えば `screens/hello.vspec.md` の一つ上にだけ `markvspec.messages.ja.yml` があるとします。`screens` の親フォルダーを VS Code で開いた場合、プレビューと拡張の Static HTML、PDF には辞書が反映されます。同じ場所で CLI を実行すると、単体 HTML には反映されても PDF には反映されません。両方に使うには、仕様書と同じフォルダーに辞書を置くか、CLI の `--messages` で明示します。
 
 ### 辞書が一部しか反映されないとき
 
@@ -105,7 +112,7 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。フ�
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-入力の展開方法は[CLI の入出力](cli.md#入力と出力)を参照してください。`export document-list` はプロジェクト索引1件だけを受け取ります。
+入力の展開方法は[CLI の入出力](cli.md#入力と出力)を参照してください。
 
 | オプション | 意味 |
 | --- | --- |
@@ -120,28 +127,22 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。フ�
 
 ## VS Code 拡張機能の設定
 
-<!-- markvspec-coverage:external-input.vscode-commands -->
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
-拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている画面やプロジェクトと、参照先の辞書や部分画面を読み取ります。`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、`MarkVSpec: Refresh Preview` の使い分けは[VS Code コマンドの一覧](../start/preview.md#vs-code-コマンド)を参照してください。
+拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている仕様書と参照先の辞書や部分画面を読み取ります。[VS Code の操作](./vscode.md)で変更を反映する方法を確認できます。
 
 <div id="pdf-出力環境"></div>
 
 <div id="pdf-export-environment"></div>
 
-## PDF 出力に必要な環境
+<div id="pdf-出力に必要な環境"></div>
 
-CLI と VS Code 拡張は、OS に応じて Chrome、Edge、Brave、Chromium を探します。PDF 出力に失敗した場合は、まず HTML を出力してファイルを確認します。HTML が正しく表示される場合は、ブラウザの有無やフォント、印刷時の改ページを調べてください。
-
-## 注意点
-
-- 仕様書を書くために JSON 形式の設定ファイルを用意する必要はありません。
-- 画面の構造、操作時の動作、入力の検証規則は、仕様書の Markdown 本文に書きます。外部設定で置き換えないでください。
-- 実装に使うフレームワークの設定は、仕様書とは別に管理します。仕様と実装の対応を説明するときだけ、必要な設定を仕様書に記載します。
+<div id="注意点"></div>
 
 ## 関連ページ
 
+- [PDF の作成に必要な Chrome 互換ブラウザと画像の準備](../recipes/pdf-export.md#pdf-environment)
 - [ファイル形式](file-format.md)
 - [CLI](cli.md)
-- [Preview](../start/preview.md)
+- [プレビュー](../start/preview.md)
 - [制限事項](limitations.md)

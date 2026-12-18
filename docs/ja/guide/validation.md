@@ -223,7 +223,7 @@ Business Rule は「なぜ不可なのか」を説明し、アクションのケ
 
 ここでの `optional` はこの画面が付けた列挙値です。値が未供給なら判定できません。非表示と決めつけず、プレビューで理由を確認します。
 
-同じ作例の `R-Restore` は `#### Inputs` に `hasErrors: ${model.profile.errors}` と書き、同じルールの Results で `${input.hasErrors}` と読みます。説明は自然文で残し、評価する条件は式で示します。[判定の仕様](../reference/rules.md)・[検証条件](../reference/validations.md)
+たとえば `"1"` のときに必須エラーが出るなら、まず `V-Name` の `when` を確認します。表示と同じ `!= hidden` を使うと、任意の欄まで必須になります。[`Results` の定義](../reference/rules.md#名前付き判定結果)と[検証条件](../reference/validations.md)を見比べてください。
 
 ## 迷ったとき
 

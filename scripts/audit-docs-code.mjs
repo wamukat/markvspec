@@ -1,3 +1,4 @@
+import "./check-element-gallery.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
