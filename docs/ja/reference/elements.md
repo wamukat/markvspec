@@ -325,6 +325,10 @@
 
 要素に `source: data` を指定すると、プレビューには `sample` または `## Preview Scenarios` の代表値を表示できます。「表示内容仕様」の各行では属性ごとの指定が優先されます。同じ要素でも、`label` は `i18n`、`value` は `data`、`src` は `asset` と書き分けられます。
 
+英語の [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) では、**Display Content Spec** の `4`（`E-DisplayName`）に注目してください。`value` 行の `Content` 列には値の例 `Morgan Lee` と取得元 `${data.member.displayName}` が並びます。右の `Source` 列は `kind: data` の分類です。
+
+![4 のラベルは i18n、値 Morgan Lee の取得元の分類は data](../../assets/walkthrough/ref-origin.png)
+
 <div id="textlabelvalue"></div>
 
 ### 表示文・項目名・値の属性（text、label、value）
@@ -392,10 +396,6 @@
 `Input` に編集値がない場合は `value` の表示式を使い、未評価なら `initial value` を使います。どちらも得られないと図に `[not evaluated in preview]` が出ます。シナリオの見本や `sample` で参照式を置き換えることはできません。初期値が見えていても、参照先と未評価の理由は Display references 表で確認できます。親の表示条件は別に確認してください。
 
 通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、既定のサンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
-英語の [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) では、**Display Content Spec** の `4`（`E-DisplayName`）に注目してください。`value` 行の `Content` 列には値の例 `Morgan Lee` と取得元 `${data.member.displayName}` が並びます。右の `Source` 列は `kind: data` の分類です。
-
-![4 のラベルは i18n、値 Morgan Lee の取得元の分類は data](../../assets/walkthrough/ref-origin.png)
-
 <div id="小さな例"></div>
 
 ## 段落とリンクの記述例
