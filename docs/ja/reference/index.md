@@ -91,9 +91,9 @@ route: /hello
 
 実際に書き換えて試すには、[最初の画面](../start/first-screen.md)を開いてください。
 
-以下の public example link は showcase page を開きます。JavaScript が有効な場合、showcase は
-公開済み source から browser-generated design document を描画します。runtime failure 時は
-事前生成済み example HTML artifact へ fallback せず、diagnostics と source/raw link を表示します。
+以下の作例を開くと、ブラウザーが JavaScript を使って公開中の仕様書から設計書を生成します。
+生成に失敗したときは、画面に表示される診断と、リンク先のソースや元ファイルを確認してください。
+あらかじめ作成した HTML に切り替わることはありません。
 
 ## 関連ページ
 

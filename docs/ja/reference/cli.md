@@ -103,17 +103,17 @@ npx @markvspec/cli@latest export document-list account-project.vspec.project.md 
 
 - プロジェクトファイルに列挙された画面の `Screen` 行。
 - プロジェクトファイルに列挙されたテンプレートの `Template` 行。
-- 宣言済み `references.partials` から到達できる partial の `Partial` 行。
+- 宣言済み `references.partials` から到達できる 部分画面の `Partial` 行。
 
 出力テーブルの列は `No.`、`Kind`、`ID`、`Title`、`Summary`、`Route`、
 `Last Updated`、`File`、`Diagnostics` です。`Diagnostics` は詳細本文ではなく、
 `0 errors / 0 warnings` のような件数要約です。
 
-レビュー担当者が画面、テンプレート、partial の一覧を確認したい場合は、この出力を使います。
+レビュー担当者が画面、テンプレート、部分画面の一覧を確認したい場合は、この出力を使います。
 プロジェクトの意図、メモ、文書一覧、遷移図を一緒に読みたい場合はプロジェクトプレビューを使います。
 プロジェクト文書の長い概要文やメモ本文は `document-list.md` には含めません。
 
-project preview と document-list の両方に使えるソース例は
+プロジェクトプレビューと `document-list` の両方に使えるソース例は
 [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 を参照してください。
 索引1件から `document-list.md` を作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
@@ -130,14 +130,14 @@ npx @markvspec/cli@latest export project-summary app.vspec.project.md --out repo
 VS Code で図を確認するにはプロジェクトプレビュー、プロジェクト定義から
 文書種別を横断する簡潔な一覧を作るには `document-list` が適しています。
 
-ディレクトリ、引用符で囲んだ glob、プロジェクト定義のいずれか1つを指定します。
+ディレクトリ、引用符で囲んだファイル名のパターン（glob）、プロジェクト定義のいずれか1つを指定します。
 定義を直接指定すると画面の選択と順序を保持します。自動収集では `.vspec.md` を
 パス順に読み、プロジェクト定義、配下の出力先、`.git`、`node_modules`、`build`、
 `dist`、`out`、`output`、`coverage`、`_site`、`export`、`exports` を除外します。
 画面数に含めるのは `type: screen` のみです。テンプレートと参照先の部分画面は別表に載ります。
 
 出力先は `<out>/project-summary.md` です。各画面の ID、タイトル、ルート、任意の
-status、ファイル、概要、History の末尾の変更日・作成者・版、操作、ソースの診断件数を
+ステータス、ファイル、概要、History の末尾の変更日・作成者・版、操作、ソースの診断件数を
 掲載します。内部・外部・参照先不明の遷移とプロジェクト全体の診断も確認できます。
 URL から画面 ID を特定する条件は[プロジェクト文書](../guide/project-documents.md)を参照してください。
 
@@ -165,7 +165,7 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-全 export で出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html hello.vspec.md -o out` は `out/hello.html` を作ります。
+どの形式で出力する場合も出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html hello.vspec.md -o out` は `out/hello.html` を作ります。
 
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
 - 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトでは明示的なファイルや glob を指定してください。
@@ -188,7 +188,7 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 | `elements`、繰り返しの `rows` | `requests` の送信内容 |
 | [受け渡し](actions.md#ケースごとの画面間データ)の `transferCase`、`handoffs` | `transfer` の反映結果と消費後の値 |
 
-`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。query 省略は情報不足、空文字はキーなしです。point の既定は GET route です。通信は行いません。
+`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。URL のクエリ文字列を指定する `query` を省くと、判定に必要な情報が不足しているものとして扱います。空文字列なら、キーがないと判定します。評価する時点を示す `point` を省くと、GET で画面を開く時点を使います。通信は行いません。
 
 <div id="090-で完了案内を評価する"></div>
 

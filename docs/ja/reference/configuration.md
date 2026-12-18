@@ -12,12 +12,12 @@
 
 | 入力 | 書く場所 | 使う機能 |
 | --- | --- | --- |
-| 画面文書メタデータ | `.vspec.md` の YAML Front Matter | parser、preview、export |
-| project file | `.vspec.project.md` | project preview、project HTML/PDF export、`export document-list` |
-| renderer messages | CLI `--messages`、Front Matter `messages`、近傍の `markvspec.messages.*` file | HTML/PDF export、VS Code preview label |
-| CLI options | `--out`、`--messages`、`--fail-on-warnings` などの command line flag | CLI validation / export |
-| VS Code commands | extension が提供する Command Palette command | VS Code preview、format、export、refresh |
-| PDF browser | インストール済み Chrome-compatible browser | PDF export |
+| 画面の基本情報 | `.vspec.md` 冒頭の YAML（Front Matter） | 構文解析、プレビュー、出力 |
+| プロジェクト定義 | `.vspec.project.md` | プロジェクトのプレビューと HTML・PDF 出力、`export document-list` |
+| 表示ラベルの辞書 | CLI の `--messages`、Front Matter の `messages`、近くの `markvspec.messages.*` ファイル | HTML・PDF 出力と VS Code プレビューのラベル |
+| CLI のオプション | `--out`、`--messages`、`--fail-on-warnings` など | CLI での検証と出力 |
+| VS Code のコマンド | コマンドパレットで拡張機能のコマンドを選択 | プレビュー、整形、出力、再読み込み |
+| PDF 作成用ブラウザー | インストール済みの Chrome 互換ブラウザー | PDF 出力 |
 
 ## Front Matter
 
@@ -25,7 +25,9 @@
 
 `.vspec.md` の冒頭には、`id`、`type`、`title`、`route`、`locale` など文書全体の情報と、ほかのファイルへの参照を書きます。要素、配置、操作、検証、業務ルールは本文に書きます。詳しくは[ファイル形式](file-format.md)を参照してください。
 
-## Project Files
+<div id="project-files"></div>
+
+## プロジェクト定義
 
 <!-- markvspec-coverage:external-input.project-file-fields -->
 
@@ -33,7 +35,9 @@
 
 [ファイル形式](file-format.md#プロジェクトファイル)にファイルの例があります。[CLI](cli.md#文書一覧出力) の `export document-list` にはプロジェクトファイルを1つ指定します。
 
-## Renderer Message Files
+<div id="renderer-message-files"></div>
+
+## 表示ラベルの辞書
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
@@ -93,39 +97,43 @@ CLI の単体 HTML 出力では実行ディレクトリまで探します。フ�
 
 廃止済みの次のキーは警告なしで無視されます。`pdfExportNotes`, `printNoteBrowser`, `printNoteMermaid`, `printNoteTables`.
 
-## CLI Options
+<div id="cli-options"></div>
+
+## CLI のオプション
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
 入力の展開方法は[CLI の入出力](cli.md#入力と出力)を参照してください。`export document-list` はプロジェクト索引1件だけを受け取ります。
 
-| Option | 意味 |
+| オプション | 意味 |
 | --- | --- |
-| `--out <dir>` / `-o <dir>` | 全 export で必須の出力先。 |
-| `--messages <path>` | HTML/PDF export で明示的に使う renderer message file。 |
+| `--out <dir>` / `-o <dir>` | すべての出力形式で必須の出力先。 |
+| `--messages <path>` | HTML・PDF 出力に使う表示ラベルの辞書を指定する。 |
 | `--fail-on-warnings` | `validate` と `export project-summary` で警告も失敗扱いにする。 |
-| `--version` / `-v` | インストール済み CLI version を表示する。 |
+| `--version` / `-v` | インストール済み CLI のバージョン を表示する。 |
 
-command syntax と入力は [CLI](cli.md) を参照してください。
+コマンドの書き方と入力は [CLI](cli.md) を参照してください。
 
-## VS Code Extension Settings
+<div id="vs-code-extension-settings"></div>
+
+## VS Code 拡張機能の設定
 
 <!-- markvspec-coverage:external-input.vscode-commands -->
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
 拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている画面やプロジェクトと、参照先の辞書や部分画面を読み取ります。`MarkVSpec: Open Preview`、`MarkVSpec: Format Structure`、`MarkVSpec: Export Static HTML`、`MarkVSpec: Export PDF`、`MarkVSpec: Refresh Preview` の使い分けは[VS Code コマンドの一覧](../start/preview.md#vs-code-コマンド)を参照してください。
 
-## PDF Export Environment
+<div id="pdf-export-environment"></div>
+
+## PDF 出力に必要な環境
 
 CLI と VS Code 拡張は、OS に応じて Chrome、Edge、Brave、Chromium を探します。PDF 出力に失敗した場合は、まず HTML を出力してファイルを確認します。HTML が正しく表示される場合は、ブラウザの有無やフォント、印刷時の改ページを調べてください。
 
 ## 注意点
 
-- MarkVSpec は JSON を authoring configuration format として要求しません。
-- canonical input は source file です。外部入力で Markdown body の screen structure、
-  action behavior、validation rule を置き換えないでください。
-- implementation framework settings は、明示的に implementation mapping を説明する場合を
-  除き、MarkVSpec source の外に置きます。
+- 仕様書を書くために JSON 形式の設定ファイルを用意する必要はありません。
+- 画面の構造、操作時の動作、入力の検証規則は、仕様書の Markdown 本文に書きます。外部設定で置き換えないでください。
+- 実装に使うフレームワークの設定は、仕様書とは別に管理します。仕様と実装の対応を説明するときだけ、必要な設定を仕様書に記載します。
 
 ## 関連ページ
 
