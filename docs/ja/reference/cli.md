@@ -83,13 +83,15 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
-npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
+npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
 PDF 出力には Chrome 互換ブラウザが必要です。
 CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
+
+CLI は `<base>.pdf` と同じ場所に、生成用の `<base>.pdf-source.html` を残します。出力先を再利用しても、今回対象外の PDF は消えません。毎回新しい出力先を使い、終了コードが 0 のときだけ、予定した入力と出力パスを照合して [配布する PDF を選びます](../recipes/pdf-export.md)。
 
 ### 文書一覧出力
 
@@ -237,7 +239,6 @@ CI でもヘッドレス実行用に[対応ブラウザー](configuration.md#pdf
 
 - CLI は作成用ソースとして JSON を要求しません。入力は `.vspec.md` または `.vspec.project.md` です。
 - CI ではまず `validate` を実行し、成功したソースだけを出力します。
-- `--out` は出力先ディレクトリです。既存成果物の扱いは実行環境の運用に合わせて管理してください。
 - `export document-list` はプロジェクトインデックスファイルを1つだけ受け取り、`<out>/document-list.md` を書き出します。
 - VS Code 拡張から HTML/PDF を出力できる場合、個人作業では拡張の出力の方が簡単です。
 

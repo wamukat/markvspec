@@ -43,8 +43,16 @@ CLI は次の場面に向いています。
 
 ```bash
 npx @markvspec/cli@latest validate screens --fail-on-warnings
-npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
+npx @markvspec/cli@latest export pdf screens --out review-02
 ```
+
+### 今回配る PDF を選ぶ
+
+1. 実行ごとに新しい出力先を指定します。前回の `hello.pdf` を残したまま、今回は `review-02` に出力します。
+2. 終了コードが 0 以外なら配布を止めます。失敗しても、以前の PDF や途中まで作ったファイルが残ることがあります。
+3. 今回の対象と、端末に表示された入力パス・出力先を一つずつ照合します。たとえば `screens/main.vspec.md` と `screens/mobile/form.vspec.md` なら、配るのは `review-02/main.pdf` と `review-02/form.pdf` です。件数だけで判断せず、両方を開いて内容も確認してください。
+
+CLI が同じ場所に作る `.pdf-source.html` は PDF 生成用の中間ファイルです。フォルダーごと渡すと前回の成果物や中間ファイルが混ざるため、確認した PDF だけを選びます。
 
 出力画面のラベルに独自メッセージファイルが必要な場合は `--messages <path>` を使います。
 `diagnose input`、入力パターン、メッセージファイル、出力名、PDF ブラウザの詳細は
@@ -73,13 +81,15 @@ PDF の目次で「状態ビュー」から mobile の `idle` に移動します
 - PDF だけを確認すると、レイアウト崩れの原因を追いにくくなります。まず HTML 出力を確認します。
 - ソースと出力物を別々に修正しない。修正は `.vspec.md` に戻してから再出力します。
 - PDF 出力には Chrome、Edge、Brave、Chromium のいずれかが必要です。CI ではブラウザ依存を事前に用意します。
-- 2つのソースが同じ出力ベース名になる場合は、出力先を分けるかソース名を変えます。
+- 別のフォルダーにある同名の `login.vspec.md` をまとめて出力すると、どちらも `login.pdf` になるため失敗します。入力ファイルを一つずつ指定し、別々の出力先に書き出してください。
 
 ## 関連サンプル
 
-- [Hello Screen](../../../examples/showcase/hello-screen.html): 最小構成の出力結果。
-- [Login](../../../examples/showcase/login-basic.html): フォームとアクションを含む画面の出力結果。
-- [Async Fetching](../../../examples/showcase/async-loading.html): 複数状態を含む画面の出力結果。
+リンク先では仕様書とブラウザのプレビューを確認できます。PDF の改ページを確認するには、仕様書を保存して出力してください。
+
+- [Hello Screen](../../../examples/showcase/hello-screen.html): 最小構成の画面。
+- [Login](../../../examples/showcase/login-basic.html): フォームとアクションを含む画面。
+- [Async Fetching](../../../examples/showcase/async-loading.html): 複数の状態がある画面。
 
 ## 関連リファレンス
 

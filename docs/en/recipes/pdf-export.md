@@ -43,8 +43,16 @@ For a batch, put the specifications to export in `screens` and run these command
 
 ```bash
 npx @markvspec/cli@latest validate screens --fail-on-warnings
-npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
+npx @markvspec/cli@latest export pdf screens --out review-02
 ```
+
+### Choose the PDFs to share
+
+1. Choose a new output directory for each run. Keep the previous `hello.pdf` and write this batch to `review-02`.
+2. Stop distribution if the exit code is nonzero. A failed run can leave old PDFs or incomplete files in place.
+3. Match each intended input to the paths printed in the terminal. For `screens/main.vspec.md` and `screens/mobile/form.vspec.md`, expect `review-02/main.pdf` and `review-02/form.pdf`. A matching count can hide a missing screen. Open each PDF and check its contents.
+
+The CLI also writes intermediate `.pdf-source.html` files alongside the PDFs. Share only the PDFs you checked. Sending the whole directory could include intermediate files or previous exports.
 
 Use `--messages <path>` when exported labels need a custom message file. See
 [CLI Reference](../reference/cli.md) for `diagnose input`, input patterns,
@@ -71,13 +79,15 @@ In the PDF contents, follow **State Views → mobile → idle**. In this example
 - Checking only PDF makes layout issues harder to debug. Verify HTML export first.
 - Do not edit source and export artifacts separately. Change `.vspec.md`, then export again.
 - PDF export needs Chrome, Edge, Brave, or Chromium. Prepare the browser dependency in CI.
-- If two source files have the same export base name, choose separate output directories or rename one source.
+- Two files named `login.vspec.md` in different folders would both produce `login.pdf`, so the batch fails. Export each input file separately to a different directory.
 
 ## Related Example
 
-- [Hello Screen](../../../examples/showcase/hello-screen.html): Minimal exported screen.
-- [Login](../../../examples/showcase/login-basic.html): Exported screen with form and action behavior.
-- [Async Fetching](../../../examples/showcase/async-loading.html): Exported screen with multiple states.
+These examples show the source and the browser preview. Save the source and export a PDF to check page breaks.
+
+- [Hello Screen](../../../examples/showcase/hello-screen.html): A minimal screen.
+- [Login](../../../examples/showcase/login-basic.html): A screen with form and action behavior.
+- [Async Fetching](../../../examples/showcase/async-loading.html): A screen with multiple states.
 
 ## Related Reference
 

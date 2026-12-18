@@ -85,13 +85,15 @@ Check the [diagnostics table](output.md#diagnostics) for the referenced file and
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
-npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
+npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
 PDF export needs a Chrome-compatible browser.
 The CLI reads saved files on disk and produces one PDF per input. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
 
 Before sharing, check [links, image alternatives and page breaks](output.md#print).
+
+The CLI leaves an intermediate `<base>.pdf-source.html` next to `<base>.pdf`. Reusing a directory leaves PDFs from earlier batches in place. Use a fresh directory for each run. Only after exit code 0, match the intended inputs to the output paths and [select the PDFs to share](../recipes/pdf-export.md).
 
 ### Export Document List
 
@@ -241,7 +243,6 @@ Install a [supported browser](configuration.md#pdf-export-environment) for headl
 
 - The CLI does not require JSON as the authoring source. Input is `.vspec.md` or `.vspec.project.md`.
 - In CI, run `validate` first and export only sources that pass validation.
-- `--out` is the output directory. Manage existing artifacts according to your environment.
 - `export document-list` accepts exactly one project index file and writes `<out>/document-list.md`.
 - When the VS Code extension can export HTML/PDF, extension export is usually simpler for individual work.
 
