@@ -2,7 +2,9 @@
 
 Rename a button to see how the specification separates its wording from its behavior.
 
-## Create It
+<div id="create-it"></div>
+
+## Create Hello Screen and rename its button
 
 1. With the MarkVSpec extension installed, open an empty folder in VS Code. Save the [complete Hello Screen example](./index.md#hello-source) as `hello.vspec.md`.
 2. Run `MarkVSpec: Open Preview` from the Command Palette.
@@ -33,7 +35,9 @@ screen information in this order:
 You do not need a complete specification on the first pass. Aim for enough
 states, elements, layout, and actions to produce a meaningful wireframe preview.
 
-## What To Change Next
+<div id="what-to-change-next"></div>
+
+## Adapt Hello Screen to your own screen
 
 When you adapt Hello Screen to your own screen, change it in this order:
 
@@ -45,6 +49,8 @@ When you adapt Hello Screen to your own screen, change it in this order:
 When you need inputs, validation, or server requests, use [Guide](../guide/index.md)
 and [Recipes](../recipes/index.md) instead of stretching the Hello Screen example.
 
-## Next
+<div id="next"></div>
+
+## Explore the preview
 
 - [Preview](./preview.md)

@@ -9,7 +9,9 @@ Save your [first screen](./index.md#hello-source) and choose a format for the pe
 
 Check the main states, elements and actions in preview.
 
-## VS Code
+<div id="vs-code"></div>
+
+## Choose an export format in VS Code
 
 Open `hello.vspec.md`. In the Command Palette, run the command for your format.
 
@@ -22,7 +24,9 @@ MarkVSpec: Export PDF
 
 Choose a folder and save the file as `hello.html` or `hello.pdf`. Open the saved file and compare the heading and button with the preview.
 
-## HTML
+<div id="html"></div>
+
+## Check the HTML in a browser
 
 Open `hello.html` and find `idle` under **State Views → mobile**. In the original Hello Screen, look for the “Hello MarkVSpec” heading and “Continue” button.
 
@@ -32,7 +36,9 @@ Reviewers can open the HTML in a browser without reading Markdown.
 
 Static HTML includes the structured specification that reviewers need outside VS Code: states, layout, elements, actions, Form Groups, Business Rules, Validations, Error Codes, custom Notes, and section/entity lead or notes prose. Treat it as a review artifact generated from the `.vspec.md` source, not as a separate document to edit.
 
-## PDF
+<div id="pdf"></div>
+
+## Check the PDF layout and page breaks
 
 PDF export needs a Chrome-compatible browser. If the environment has no browser available, use HTML export to inspect the result.
 
@@ -49,7 +55,9 @@ or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
 2. If a diagram is missing, confirm destinations in the [transition table](../reference/output.md#transitions). Project PDFs collect [diagnostics](../reference/output.md#diagnostics) after the screens.
 3. Check [links, images and page breaks](../reference/output.md#print). If outputs differ, follow the [PDF recipe](../recipes/pdf-export.md) to reproduce the same conditions.
 
-## Before sharing
+<div id="before-sharing"></div>
+
+## Choose which files to share
 
 - Check that Form Groups, Business Rules, Validations, Error Codes, and Notes that matter to the review appear in the HTML output.
 - Share `.vspec.md` when recipients need to edit; share HTML / PDF when they only need to read.
@@ -93,7 +101,9 @@ For a project, CLI HTML collects the loaded screen specifications. VS Code Stati
 For a compact inventory of screens, templates, and referenced partials in a
 project file, use CLI `export document-list`. See [CLI reference](../reference/cli.md).
 
-## Next
+<div id="next"></div>
+
+## Examples and guides
 
 - [Examples](../examples/index.md)
 - [Guide](../guide/index.md)

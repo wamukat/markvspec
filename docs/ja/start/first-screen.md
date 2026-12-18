@@ -2,7 +2,9 @@
 
 ボタンの名前を変えて、画面に表示する言葉とボタンの動作を別々に指定できることを確かめます。
 
-## 作る
+<div id="作る"></div>
+
+## Hello Screen を作り、ボタンの文言を変える
 
 1. VS Code で空のフォルダーを開き、[Hello Screen の全文](./index.md#hello-source)を `hello.vspec.md` に保存します。MarkVSpec 拡張が必要です。
 2. コマンドパレットから `MarkVSpec: Open Preview` を実行します。
@@ -29,7 +31,9 @@
 - `Elements`: 見出し、説明文、ボタンなどの意味。
 - `Actions`: ユーザー操作で起きる変化。
 
-## 次に直すとしたら
+<div id="次に直すとしたら"></div>
+
+## Hello Screen を自分の画面に変える
 
 Hello Screen を自分の画面に変える場合は、次の順に変えると崩れにくくなります。
 
@@ -41,6 +45,8 @@ Hello Screen を自分の画面に変える場合は、次の順に変えると�
 入力欄、バリデーション、サーバーリクエストが必要になったら、Hello Screen に足し続けるより
 [ガイド](../guide/index.md) と [レシピ](../recipes/index.md) の該当ページを見ながら増やしてください。
 
-## 次
+<div id="次"></div>
+
+## プレビューの使い方へ進む
 
 - [プレビュー](./preview.md)

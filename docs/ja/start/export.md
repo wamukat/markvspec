@@ -9,7 +9,9 @@
 
 プレビューで主要な状態・要素・操作を確認します。
 
-## VS Code
+<div id="vs-code"></div>
+
+## VS Code で出力形式を選ぶ
 
 `hello.vspec.md` を開き、コマンドパレットで出力形式に合うコマンドを実行します。
 
@@ -22,7 +24,9 @@ MarkVSpec: Export PDF
 
 保存先を選び、`hello.html` または `hello.pdf` という名前で保存します。保存したファイルを開き、見出しとボタンがプレビューと一致するか確かめます。
 
-## HTML
+<div id="html"></div>
+
+## HTML をブラウザで確認する
 
 `hello.html` を開き、「状態ビュー」で mobile の `idle` を探します。元の Hello Screen なら、見出しは「Hello MarkVSpec」、ボタンは「Continue」です。
 
@@ -32,7 +36,9 @@ HTML はブラウザで開けます。Markdown を読まない人にも画面仕
 
 静的 HTML には、VS Code の外でレビューするために必要な構造化された仕様も含まれます。状態、レイアウト、要素、アクション、フォームグループ、ビジネスルール、バリデーション、エラーコード、独自のメモ、セクションや対象物の概要を確認できます。編集対象は生成 HTML ではなく、ソースの `.vspec.md` です。
 
-## PDF
+<div id="pdf"></div>
+
+## PDF の表示と改ページを確認する
 
 PDF 出力には Chrome 互換ブラウザが必要です。環境にブラウザが見つからない場合は、HTML 出力を使って内容を確認してください。
 
@@ -49,7 +55,9 @@ PDF 出力は、課題の報告、仕様レビュー、開発チーム以外へ�
 2. 図が出ないときは[遷移表](../reference/output.md#transitions)で行き先を確認します。プロジェクトの[診断](../reference/output.md#diagnostics)は各画面の後にまとまります。
 3. [リンク・画像・改ページ](../reference/output.md#print)を点検します。出力に差があれば [PDF 出力の手順](../recipes/pdf-export.md)で条件をそろえます。
 
-## 共有する前に
+<div id="共有する前に"></div>
+
+## 共有するファイルを選ぶ
 
 - レビューに必要なフォームグループ、業務規則、入力検証、エラーコード、補足が HTML 出力に出ているか。
 - 共有先が編集する必要があるなら `.vspec.md`、読むだけなら HTML / PDF を渡す。
@@ -91,7 +99,9 @@ VS Code は開いているファイルや参照先の編集中の内容を使い
 プロジェクトファイル内の画面、テンプレート、参照先の部分画面を一覧で確認したい場合は、CLI の
 `export document-list` を使います。詳しくは [CLI リファレンス](../reference/cli.md) を参照してください。
 
-## 次
+<div id="次"></div>
+
+## 作例とガイドを読む
 
 - [サンプル](../examples/index.md)
 - [ガイド](../guide/index.md)
