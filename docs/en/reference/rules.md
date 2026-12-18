@@ -130,6 +130,8 @@ Optional `#### Inputs` maps aliases to acquired model or entry paths. In the [de
 
 `from` accepts booleans, state names, double-quoted strings, integers, null and qualified references. Precedence is parentheses, `=` or `!=`, NOT, AND, OR. Bare enum labels are allowed on the right of comparisons. Evaluation short-circuits left to right. Missing data, type errors, unknown values, cycles and prose return an unevaluated reason when needed. Explicit null is a value. Under `map:` give one typed JSON key per result mapping, e.g. `"0": required`.
 
+**To check which decision the rule returns**, pass the screen specification and a separate JSON file containing the values at that moment to [the CLI’s `evaluate` command](./cli.md#evaluation). Read the result in the terminal. Keep the JSON input separate from the Markdown specification.
+
 With `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}`, evaluate returns true for restore. Entry access expires for display (default) and confirm. State and phase are independent. Results, visibility and validation guards share the same snapshot.
 
 Only declared enum members of the left result may appear unquoted on the right. Quote strings and use `${input.name}` for local aliases on either side.

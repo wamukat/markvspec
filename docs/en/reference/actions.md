@@ -88,6 +88,8 @@ Use a step’s `case` for a named outcome and `#### Otherwise` for the action’
 
 #### Process conditions
 
+**To check whether a step runs**, pass the screen specification and a separate JSON file containing the values at that moment to [the CLI’s `evaluate` command](./cli.md#evaluation). Read the result in the terminal. Keep the JSON input separate from the Markdown specification.
+
 A false `when: idle` directly under a step makes `evaluate` skip the entire request. With `skip when: idle`, true skips it. An unknown guard blocks the request. A false [`send when`](#conditional-sending) omits only its key.
 
 #### Parallel and Resolve
