@@ -1,0 +1,4 @@
+interface:
+  display_name: "MarkVSpec 文書の編集レビュー"
+  short_description: "公開文書の目的、構成、説明の過不足を原稿とは独立した期待と照合する"
+  default_prompt: "$markvspec-editorial-review でこのページの読者が迷う箇所を点検してください。"
