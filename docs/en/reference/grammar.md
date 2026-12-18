@@ -177,6 +177,8 @@ An unknown [element type](./elements.md#common-types) such as `Widget` triggers 
 
 ### Action Process Items
 
+In this table, `validation` supplies the result of an input check. In the [Login example](./actions.md#receive-and-result), indent `validation: V-LoginForm.result` one level under the step’s `receive:`.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
 | `request` | canonical | yes | - | HTTP request block. |
@@ -433,6 +435,8 @@ Undefined slot definition properties do not enter the render model and receive w
 | `field key` | represented-extension | yes | info | History entry metadata keyed by History Fields. |
 
 ## Action Grammar
+
+To read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result).
 
 In a [process branch](./actions.md#case-and-otherwise), only one of stop and continue may appear, last in the case. Neither applies to Otherwise. Start the collecting step’s name with Resolve for [parallel steps](./actions.md#parallel-and-resolve).
 

@@ -193,6 +193,8 @@ subsection_heading = h4 , inline_text ;
 
 ### 工程に書く項目
 
+表の `validation` は入力検証の結果を受け取る項目です。[Login の例](./actions.md#receive-and-result)では、工程の `receive:` の下に `validation: V-LoginForm.result` を一段下げて書きます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `request` | canonical | あり | - | HTTP リクエストの内容。 |
@@ -473,6 +475,8 @@ subsection_heading = h4 , inline_text ;
 <div id="action-grammar"></div>
 
 ## アクションの文法
+
+検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。
 
 [工程の分岐](./actions.md#case-and-otherwise)では `stop` と `continue` の一方だけを `case` の末尾に置けます。`Otherwise` では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には `Resolve` で始まる工程名を使います。
 
