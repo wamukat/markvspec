@@ -2,6 +2,8 @@
 
 A missing password should stop **Sign in** before it sends anything. A wrong password can reach the server and still be rejected. Separating the request from the response lets you decide when to show a progress indicator and which reply should open the home screen.
 
+If you received a specification, see [how to read HTML and PDF files](../reference/output.md) to find the outcome of a request and where errors appear.
+
 In the source for [Login](../../../examples/showcase/login-basic.html), start at `action: A-SubmitLogin` on `E-SignInButton`. The preview shows the flow and its outcomes without sending credentials.
 
 <div id="concept"></div>

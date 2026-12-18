@@ -1,4 +1,4 @@
-# Preview, HTML and PDF output
+# Reading HTML and PDF output
 
 <!-- markvspec-coverage:reference.page.output -->
 

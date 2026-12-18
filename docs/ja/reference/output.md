@@ -1,4 +1,4 @@
-# プレビュー・HTML・PDF の出力仕様
+# HTML・PDF の読み方と出力仕様
 
 <!-- markvspec-coverage:reference.page.output -->
 
