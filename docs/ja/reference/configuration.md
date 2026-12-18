@@ -2,7 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-設定を変えるときは、変更を反映させたい範囲から指定場所を選びます。
+出力に使う言語や辞書は、設定を反映させたい範囲から指定場所を選びます。
+
+URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[画面データ](../guide/screen-data.md)で値の保存先と有効範囲を確認してください。
 
 - **1つのファイル**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
 - **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。

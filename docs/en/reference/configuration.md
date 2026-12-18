@@ -2,7 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-Choose a setting by how far the change should reach.
+For output settings such as the language or message dictionary, choose where to set them based on how widely they should apply.
+
+To read `?page=3` from a URL and keep the page number for later actions, see [Screen Data](../guide/screen-data.md) for where to store the value and how long it remains available.
 
 - **One document.** Set the locale or dictionary in [front matter](#front-matter). List related screens in a [project file](#project-files).
 - **One export.** The [CLI option](#cli-options) `--messages` takes precedence over the document’s `messages` field and nearby default files.
