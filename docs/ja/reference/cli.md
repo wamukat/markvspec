@@ -183,7 +183,7 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 - `--messages markvspec.messages.yml` を付けるのは、出力ラベルを変更する辞書を用意した場合だけです。
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
-- 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトではファイルやフォルダー、または対象を絞るパターン を指定してください。
+- 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトではファイルやフォルダー、または対象を絞るパターンを指定してください。
 - ディレクトリ / glob の展開では `.git` と `node_modules` を除外します。
 - `export html` は `<base>.html`、`export pdf` は `<base>.pdf` を出力します。
 - `login.vspec.md` は `login.html` / `login.pdf` になります。
