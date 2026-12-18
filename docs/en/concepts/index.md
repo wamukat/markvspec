@@ -26,7 +26,7 @@ Keep a screen’s fields, states, actions and outcomes together in a `.vspec.md`
 
 ## Where should the error appear?
 
-Open **desktop** under **State Views** in [Form Submit Flow](../../../examples/showcase/form-submit-flow.html). Compare two examples of the same `idle` state.
+Save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) and open it in VS Code. Run `MarkVSpec: Open Preview`. Under **State Views**, choose **desktop** and compare two scenarios for the same `idle` state.
 
 | What happened | Scenario | What to check |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ Open **desktop** under **State Views** in [Form Submit Flow](../../../examples/s
 | The fields were valid but the request could not be sent | `idle-submit-error` | `E-SubmitError` appears in `L-MessageArea` below the form. |
 
 What happens while the request is in progress? Switch to `submitting`. The entire form is disabled. Your team can decide which controls to disable to prevent duplicate submissions before anyone builds the form. The preview shows the specified outcomes without sending a real request.
+
+In the [browser example](../../../examples/showcase/form-submit-flow.html), the wireframe for a failed submission shows the destination as “Message area”. To read the message, find `E-SubmitError` in **Display Content Spec** below the wireframe.
 
 <div id="review-a-button-change"></div>
 
@@ -50,7 +52,7 @@ Review the Git diff. Only the button label should change.
 +- label: Subscribe
 ```
 
-Check that the file still says `action: A-SubmitRequest`. In the preview, confirm that the submission error still appears below **Subscribe**. If anything else changed, point the assistant to the affected ID and describe the expected outcome.
+Check that the file still says `action: A-SubmitRequest`. In the VS Code preview, confirm that the submission error still appears below **Subscribe**. If anything else changed, point the assistant to the affected ID and describe the expected outcome.
 
 <div id="semantic-ui-specs"></div>
 

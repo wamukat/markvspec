@@ -27,7 +27,7 @@ MarkVSpec では、**画面ごとに一つの Markdown ファイル**に、項�
 
 ## 送信できなかったとき、どこに何を表示するか
 
-[申し込みフォームの作例](../../../examples/showcase/form-submit-flow.html)で **State Views** の **desktop** を開き、同じ `idle` の二つの表示例を比べてください。
+[申し込みフォームの仕様書](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を保存し、VS Code で開きます。`MarkVSpec: Open Preview` を実行し、**State Views** の **desktop** で、同じ `idle` の二つの表示例を比べてください。
 
 | 何が起きたか | 表示例 | 確認すること |
 | --- | --- | --- |
@@ -35,6 +35,8 @@ MarkVSpec では、**画面ごとに一つの Markdown ファイル**に、項�
 | 入力はそろったが送信できなかった | `idle-submit-error` | フォームの下の `L-MessageArea` に `E-SubmitError` を表示する |
 
 送信中はどうでしょうか。`submitting` に切り替えると、フォーム全体が無効になります。こうして、二重送信を防ぐ間にどの項目を操作できなくするかも、実装前に話し合えます。プレビューは仕様に書いた結果を示します。実際に申し込みを送信することはありません。
+
+[ブラウザで作例を見る](../../../examples/showcase/form-submit-flow.html)場合、送信失敗時のワイヤーフレームには表示先の「Message area」が示されます。文言はその下の **Display Content Spec** で `E-SubmitError` の行を確認してください。
 
 <div id="ボタンの文言を変えると何が分かるか"></div>
 
@@ -51,7 +53,7 @@ MarkVSpec では、**画面ごとに一つの Markdown ファイル**に、項�
 +- label: Subscribe
 ```
 
-`action: A-SubmitRequest` がそのままかを読み、プレビューで **Subscribe** の下に送信失敗のメッセージが出るかを確かめます。意図と違えば、該当する ID と期待する結果を伝えて修正を頼めます。
+`action: A-SubmitRequest` がそのままかを読み、VS Code のプレビューで **Subscribe** の下に送信失敗のメッセージが出るかを確かめます。意図と違えば、該当する ID と期待する結果を伝えて修正を頼めます。
 
 <div id="意味で書く-ui-仕様"></div>
 
