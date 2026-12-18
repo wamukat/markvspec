@@ -25,6 +25,8 @@ Exporting from VS Code keeps preview and export close together. Prefer this path
 
 ## Export From The CLI
 
+For CLI export, install Node.js 22 or later and npm in addition to a supported browser. npm includes `npx`.
+
 For your own screen, replace `hello.vspec.md` with the path to your file.
 
 ```bash
