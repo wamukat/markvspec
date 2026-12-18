@@ -19,7 +19,7 @@ For the order of checks on URL parameters and when values are stored, see [recei
 | Required input metadata | The `Input` element `required` or `input rule` |
 | Format, length, range, or pattern metadata | The `Input` element `input rule`, or `NumberInput` `min` / `max` / `step` |
 | Single-field constraints and messages | `## Field Validations` |
-| Compare two input values | `## Cross-field Validations` |
+| Compare two input values | `## Cross-field Validations`. Use `when` for the condition that activates the check and `check` for the requirement. See [start and end dates](../guide/validation.md#conditional-pair). |
 | Incoming parameters or a state-dependent check | `target` and `check` in `## Validations`, with `when` for the guard |
 | A server response for one field | `## Actions` `case:` with `display` targeting the field error |
 | A product decision such as permission, stock, or contract state | `## Business Rules`, then the server response `case:` |

@@ -91,6 +91,36 @@ Name the fields the rule reads and where the error is shown.
 
 See [Form Groups](../reference/sections.md#form-groups) for grouping fields and [Validations](../reference/validations.md#targets) for targets and warnings.
 
+<div id="conditional-pair"></div>
+
+### Require an end date only when a start date is present
+
+Leave both dates blank and the check does not apply. Enter only a start date and the form should ask for an end date. Add these two sections to a screen with inputs named `E-Start` and `E-End`.
+
+```markdown markvspec-skip reason=requires-validation-context
+## Form Groups
+
+### F-Dates Date range
+
+- fields:
+  - E-Start
+  - E-End
+
+## Cross-field Validations
+
+### V-EndDate End date required
+
+- target: F-Dates
+- inputs:
+  - E-Start
+  - E-End
+- when: E-Start.value is present
+- check: E-End.value is present
+- message: Enter an end date.
+```
+
+Find `V-EndDate` in the validation table. Check the group in `target` and both fields in `inputs`. Read `when` to see when the check applies and `check` to see what must be true. The preview documents the rule. Test its behavior in the running application.
+
 ## Server Field Checks
 
 Errors that only the server can decide belong to response cases.

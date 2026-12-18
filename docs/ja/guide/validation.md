@@ -91,6 +91,36 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 
 入力欄のまとめ方は [Form Groups](../reference/sections.md#form-groups)、検証する対象と警告は [Validations](../reference/validations.md#targets) で確認できます。
 
+<div id="conditional-pair"></div>
+
+### 開始日を入力したときだけ終了日を求める
+
+開始日が空なら、終了日も空のままで構いません。開始日だけを入力した場合は「終了日を入力してください」と伝えます。開始日と終了日の入力欄を `E-Start` と `E-End` として定義した画面に、次の2節を追加します。
+
+```markdown markvspec-skip reason=requires-validation-context
+## Form Groups
+
+### F-Dates Date range
+
+- fields:
+  - E-Start
+  - E-End
+
+## Cross-field Validations
+
+### V-EndDate End date required
+
+- target: F-Dates
+- inputs:
+  - E-Start
+  - E-End
+- when: E-Start.value is present
+- check: E-End.value is present
+- message: 終了日を入力してください。
+```
+
+設計書の検証一覧で `V-EndDate` を探します。`target` はグループ、`inputs` は参照する2項目です。検査する条件は `when`、満たすべき条件は `check` です。プレビューでは検査の仕様を読み取れます。入力に応じた動作は実際のアプリで確認します。
+
 ## サーバ単項目チェック
 
 サーバーに送って初めて分かるフィールドエラーは、リクエストの応答ケースとして書きます。

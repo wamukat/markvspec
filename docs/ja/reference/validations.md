@@ -19,7 +19,7 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 | 入力欄の必須表示 | `Input` の `required` または `input rule` |
 | 入力欄の形式、長さ、範囲、パターン | `Input` の `input rule`、または `NumberInput` の `min` / `max` / `step` |
 | 単項目の制約とエラー文 | `## Field Validations` |
-| 複数項目の比較 | `## Cross-field Validations` |
+| 複数項目の比較 | `## Cross-field Validations`。条件付きの場合は `when` で検査する場面、`check` で判定内容を指定します。[開始日と終了日の例](../guide/validation.md#conditional-pair) |
 | 入口のパラメーターや、状態に応じた検査 | `## Validations` の `target` と `check`。実行条件は `when` |
 | サーバーの応答で決まる入力欄ごとのエラー | `## Actions` の `case:` と入力欄のエラーを表示する `display` |
 | 権限、在庫、契約状態などの業務判断 | `## Business Rules` とサーバーの応答を受け取る `case:` |
