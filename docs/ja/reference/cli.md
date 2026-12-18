@@ -35,9 +35,11 @@ npx @markvspec/cli@latest -v
 
 ### 検証
 
+画面をまとめて確認するときは、対象の仕様書だけを入れた `screens` フォルダーの**一つ上**で実行します。`screens` を指定すると、直下とサブフォルダーの両方を検証します。
+
 ```bash
 npx @markvspec/cli@latest validate hello.vspec.md
-npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
 
 ソースファイルを解析、検証し、構文上の不足や参照の問題を確認します。警告でも CI を
@@ -67,7 +69,7 @@ JSON レポートとして出力します。レポートが `high-risk` の場�
 
 ```bash
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
-npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-html --messages markvspec.messages.yml
+npx @markvspec/cli@latest export html screens --out markvspec-html
 ```
 
 プレビューと共有に使える静的 HTML を出力します。
@@ -81,7 +83,7 @@ npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-ht
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
-npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf --messages markvspec.messages.yml
+npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
 ```
 
 PDF 出力には Chrome 互換ブラウザが必要です。
@@ -122,7 +124,7 @@ npx @markvspec/cli@latest export document-list account-project.vspec.project.md 
 
 ```bash
 npx @markvspec/cli@latest export project-summary . --out reports
-npx @markvspec/cli@latest export project-summary "screens/**/*.vspec.md" --out reports
+npx @markvspec/cli@latest export project-summary screens --out reports
 npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
 ```
 
@@ -167,8 +169,19 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 どの形式で出力する場合も出力先 `--out <dir>`（短縮形 `-o <dir>`）が必須です。例えば `export html hello.vspec.md -o out` は `out/hello.html` を作ります。
 
+`screens/main.vspec.md` と `screens/mobile/form.vspec.md` がある場合、入力の指定によって処理対象が変わります。
+
+| 入力 | `validate`・`export html`・`export pdf` | `export project-summary` |
+| --- | --- | --- |
+| `screens` | 両方 | 両方 |
+| `"screens/*.vspec.md"` | 直下の main だけ | 直下の main だけ |
+| `"screens/**/*.vspec.md"` | 下位の form だけ | 両方 |
+
+検証と出力では、最後のパターンに一致するファイルが下位に一つでもあれば、直下の画面が抜けても成功することがあります。全画面を扱う場合はフォルダー名を指定してください。プロジェクトサマリの対象には[別の除外規則](#プロジェクトサマリ出力)もあります。
+
+- `--messages markvspec.messages.yml` を付けるのは、出力ラベルを変更する辞書を用意した場合だけです。
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
-- 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトでは明示的なファイルや glob を指定してください。
+- 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトではファイルやフォルダー、または対象を絞るパターン を指定してください。
 - ディレクトリ / glob の展開では `.git` と `node_modules` を除外します。
 - `export html` は `<base>.html`、`export pdf` は `<base>.pdf` を出力します。
 - `login.vspec.md` は `login.html` / `login.pdf` になります。

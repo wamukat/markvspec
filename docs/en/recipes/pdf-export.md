@@ -39,11 +39,11 @@ The CLI is useful when you need to:
 - create PDF release artifacts;
 - export without using local preview.
 
-For CI, validate first and choose explicit inputs:
+For a batch, put the specifications to export in `screens` and run these commands from its parent directory. Validation covers the top level and subdirectories. Stop before exporting if you see any warnings or errors.
 
 ```bash
-npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
+npx @markvspec/cli@latest validate screens --fail-on-warnings
+npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
 ```
 
 Use `--messages <path>` when exported labels need a custom message file. See

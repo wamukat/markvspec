@@ -39,11 +39,11 @@ CLI は次の場面に向いています。
 - リリース成果物として PDF を作る。
 - ローカルプレビューを使わずに出力だけ確認する。
 
-CI では対象ファイルを明示し、出力の前に `validate` で検証します。
+複数画面をまとめて出力するには、対象の仕様書だけを `screens` にまとめ、その一つ上のフォルダーで次の順に実行します。直下とサブフォルダーの両方を検証し、警告やエラーがあれば出力に進みません。
 
 ```bash
-npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
-npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf
+npx @markvspec/cli@latest validate screens --fail-on-warnings
+npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
 ```
 
 出力画面のラベルに独自メッセージファイルが必要な場合は `--messages <path>` を使います。

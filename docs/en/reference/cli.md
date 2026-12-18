@@ -35,9 +35,11 @@ If results differ from the extension or authoring skill, [check tool versions an
 
 ### Validate
 
+For a batch, put the specifications you want to check in `screens` and run the commands from its **parent directory**. Passing `screens` includes files directly inside it and in subdirectories.
+
 ```bash
 npx @markvspec/cli@latest validate hello.vspec.md
-npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings
+npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
 
 Parse and validate source files, checking syntax gaps and reference problems. Use
@@ -69,7 +71,7 @@ With multiple paths, e.g. `diagnose input brief.md notes.md`, the JSON on standa
 
 ```bash
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
-npx @markvspec/cli@latest export html "screens/**/*.vspec.md" --out markvspec-html --messages markvspec.messages.yml
+npx @markvspec/cli@latest export html screens --out markvspec-html
 ```
 
 Generate static HTML for preview and sharing.
@@ -83,7 +85,7 @@ Check the [diagnostics table](output.md#diagnostics) for the referenced file and
 
 ```bash
 npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
-npx @markvspec/cli@latest export pdf "screens/**/*.vspec.md" --out markvspec-pdf --messages markvspec.messages.yml
+npx @markvspec/cli@latest export pdf screens --out markvspec-pdf
 ```
 
 PDF export needs a Chrome-compatible browser.
@@ -124,7 +126,7 @@ One index produces one `document-list.md`. Standard output lists diagnostics and
 
 ```bash
 npx @markvspec/cli@latest export project-summary . --out reports
-npx @markvspec/cli@latest export project-summary "screens/**/*.vspec.md" --out reports
+npx @markvspec/cli@latest export project-summary screens --out reports
 npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
 ```
 
@@ -171,8 +173,19 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 
 All export commands require `--out <dir>` (short form `-o <dir>`). For example, `export html hello.vspec.md -o out` writes `out/hello.html`.
 
+Suppose you have `screens/main.vspec.md` and `screens/mobile/form.vspec.md`. The input determines which files each command processes.
+
+| Input | `validate`, `export html`, `export pdf` | `export project-summary` |
+| --- | --- | --- |
+| `screens` | Both | Both |
+| `"screens/*.vspec.md"` | Only main at the top level | Only main at the top level |
+| `"screens/**/*.vspec.md"` | Only form in the subdirectory | Both |
+
+With the last pattern, validation and export can succeed even when they skip top-level files. Pass the directory name to include both levels. [Project summaries](#export-project-summary) have additional exclusions.
+
+- Add `--messages markvspec.messages.yml` only if you have a dictionary for custom output labels.
 - `validate`, `export html`, and `export pdf` accept a file, directory, or glob.
-- If no input is passed, the CLI scans the current directory for `.vspec.md` and `.vspec.project.md` files. Prefer an explicit file or glob in scripts.
+- If no input is passed, the CLI scans the current directory for `.vspec.md` and `.vspec.project.md` files. Specify a file, directory, or pattern in scripts.
 - Directory and glob expansion skips `.git` and `node_modules`.
 - `export html` writes `<base>.html`; `export pdf` writes `<base>.pdf`.
 - `login.vspec.md` exports as `login.html` / `login.pdf`.
