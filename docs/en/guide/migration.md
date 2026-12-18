@@ -56,15 +56,13 @@ code --list-extensions --show-versions
 - **VS Code** — Find `wamukat.markvspec@version` in the list. For a remote
   workspace or another profile, check the enabled version in the Extensions
   view of the window you actually use.
-- **Authoring skill** — If `markvspec-authoring` has no independent version,
-  record the source and commit SHA at installation. Run `git rev-parse HEAD`
-  in the source checkout. Compare the installed `SKILL.md` and `references/`
-  with `skills/markvspec-authoring/` at that commit. Treat an untraceable
-  copy as unverified.
 
-A development build can share a version number with a published package.
-Record the build's source SHA too. If the release does not specify a compatible
-combination, check it with the example below and your own screens.
+If the release does not specify a compatible combination, check it with the example below and your own screens.
+
+### If you use the AI authoring skill
+
+If only AI edits use legacy syntax, check which skill and bundled examples were loaded.
+If `markvspec-authoring` has no independent version, record the source and commit SHA at installation. Run `git rev-parse HEAD` in the source checkout. Compare the installed `SKILL.md` and `references/` with `skills/markvspec-authoring/` at that commit. Treat an untraceable copy as unverified. Restore the previous skill version if you roll back.
 
 ## Migrate a legacy action
 
@@ -173,12 +171,11 @@ Compare `MarkVSpec: Open Preview` in VS Code with `review-html/review.html`.
    templates, partials and settings too.
 2. Starting from a working combination, change one tool version at a time.
    Reload the window after switching the extension and export to a fresh
-   folder. If only AI edits use legacy syntax, check which skill and bundled
-   examples were loaded and verify their source SHA.
+   folder.
 3. If the mismatch persists, preserve your edits. Restore the last working
-   CLI, extension, skill and source together in a separate workspace.
+   CLI, extension and source together in a separate workspace.
    Repeat strict validation and visual comparison before resuming migration.
-   Include an anonymous reproducer, versions, SHAs, diagnostic lines and
+   Include an anonymous reproducer, versions, available SHAs, diagnostic lines and
    expected versus actual output when reporting the problem.
 
 ## Upgrade from 0.7.1 to 0.8.0
