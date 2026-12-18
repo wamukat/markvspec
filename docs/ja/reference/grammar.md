@@ -78,8 +78,9 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-outcome_item = bullet , ( key_value | display_block ) ;
+outcome_item = bullet , ( key_value | display_block | update_block ) ;
 display_block = "display:" , ? indented list of target and payload properties ? ;
+update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;
 request_item = bullet , http_method , inline_text
              | bullet , "params:" , { request_param }
              | bullet , key_value ;
@@ -554,8 +555,8 @@ parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
 process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
-immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "view:" ) , expression
-                 | bullet , display_block ;
+immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
+                 | bullet , ( display_block | update_block ) ;
 ```
 
 <div id="non-canonical-forms"></div>

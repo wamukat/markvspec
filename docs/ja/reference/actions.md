@@ -343,6 +343,8 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 - view: ${view.busy} = false
 ```
 
+`update:` の後ろは空け、更新先や断片名は一段下の箇条書きにします。工程の直下でも `case:` の中でも、`- update: L-MessageArea` のように同じ行に書いた値は更新先として使われません。
+
 HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment notice` が並びます。`replace` 以外のモードは警告です。`model` と `view` はそれぞれ対応する名前空間への代入を記述します。プレビューで断片を取得したり、代入を実行して値を変えたりはしません。
 
 <div id="小さな例"></div>

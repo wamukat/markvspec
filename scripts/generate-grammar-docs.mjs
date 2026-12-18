@@ -103,8 +103,9 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-${ja ? `outcome_item = bullet , ( key_value | display_block ) ;
-display_block = "display:" , ? indented list of target and payload properties ? ;` : 'outcome_item = bullet , key_value ;'}
+${ja ? `outcome_item = bullet , ( key_value | display_block | update_block ) ;
+display_block = "display:" , ? indented list of target and payload properties ? ;
+update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;` : 'outcome_item = bullet , key_value ;'}
 request_item = bullet , http_method , inline_text
              | bullet , "params:" , { ${ja ? "request_param" : "bullet , key_value"} }
              | bullet , key_value ;
@@ -247,8 +248,8 @@ parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
 process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
-${ja ? `immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "view:" ) , expression
-                 | bullet , display_block ;` : 'immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;'}
+${ja ? `immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
+                 | bullet , ( display_block | update_block ) ;` : 'immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;'}
 \`\`\`
 
 ${heading(ja, "##", "Non-Canonical Forms", "旧記法などの扱い")}

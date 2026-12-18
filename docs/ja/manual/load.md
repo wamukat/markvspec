@@ -144,4 +144,4 @@ markvspec evaluate catalog.vspec.md start.json
 
 **別の書き方**として、同じ操作の中で結果をまとめる場合は、並行する各工程に `- parallel: initial-load` を指定し、その後に `#### P3: Process Resolve initial load` を置いて `- resolve: initial-load` と書きます。並行する工程の `case` に `stop`、`state`、`navigate` を書くと警告が出ます。どの状態に進むかは結果がそろってから決めます。
 
-作例に戻り、ポイントだけ取得できない場合を追ってください。`initialize-error` にはエラー案内が出ます。見本では各パネルに状態による表示制限がないため、見本値も残ります。失敗時に数値を隠す要件なら、`L-PointsPanel` に `- visible when: idle` を加え、初期化中・失敗・成功の3状態を[見比べます](views.md)。
+作例に戻り、ポイントだけ取得できない場合を追ってください。`initialize-error` にはエラー案内が出ます。見本では各パネルに状態による表示制限がないため、見本値も残ります。両方の取得が成功するまでプロフィールとポイントを隠す場合は、`L-ProfilePanel` と `L-PointsPanel` の両方で `- stack` の直後に `- visible when: idle` を加えます。初期化中と失敗時にはどちらも見えず、成功時の `idle` で両方が見えることを[状態ごとの図で確認します](views.md)。

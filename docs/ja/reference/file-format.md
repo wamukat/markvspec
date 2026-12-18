@@ -237,6 +237,8 @@ JSON は作成用フォーマットではありません。ツールの内部表
 
 ## 一画面の記述例（Hello Screen）
 
+以下は見出しだけを配置した短縮例です。[作例集の Hello Screen](../../../examples/showcase/hello-screen.html) と同じ画面 ID を使うため、別のフォルダーに保存してください。
+
 ```markdown markvspec
 ---
 id: SCR-HELLO

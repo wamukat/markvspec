@@ -28,13 +28,10 @@ AI の利用は任意です。MarkVSpec の VS Code 拡張に AI へ送信する
 
 受け取った差分が次のようになっていたら、最初の変更だけを残します。
 
-```diff
--- label: Submit
-+- label: 申し込む
- ...
--  - navigate: SCR-THANK-YOU
-+  - navigate: SCR-HOME
-```
+| 変更箇所 | 変更前 | 変更後 | 判断 |
+| --- | --- | --- | --- |
+| ボタン名 | `- label: Submit` | `- label: 申し込む` | 依頼どおりなので残す |
+| 遷移先 | `- navigate: SCR-THANK-YOU` | `- navigate: SCR-HOME` | 依頼の範囲外なので戻す |
 
 二つ目は成功したときの行き先の変更です。作業用の原文で `navigate: SCR-HOME` だけを `navigate: SCR-THANK-YOU` に戻します。実在する別の画面に変えられていた場合、参照の検査だけでは依頼外の変更を見分けられません。
 

@@ -115,4 +115,4 @@ Items の E-ContinueButton
 2. **画面で中身を探す。** 先頭の [`template`](file-format.md#template) に共通枠の ID とパスを書き、`## Slot: content` で中身を渡します。この画面の直下に `Layout` を置いても、合成した図では無視されます。必須の差し込み先には中身か有効な `default` が必要です。
 3. **部分画面の状態を探す。** 画面の `L-ProfileSummaryHost` にある `partial.id` は `PRT-PROFILE-SUMMARY` です。先頭の `references.partials` から[部分画面](../../../examples/showcase/profile-summary.partial.html)のファイルを特定します。[親の配置にある `partial.states`](layout.md#partial-host) の `idle: loaded` に従い、親が `idle` なら子の `loaded` を確認します。
 
-[共通枠と部分画面を組み合わせる手順](../manual/reuse.md)では、実際に表示を切り替えて確認できます。
+[共通枠と部分画面を組み合わせる手順](../manual/reuse.md)では、静的な HTML に並んだ状態別の図を見比べられます。
