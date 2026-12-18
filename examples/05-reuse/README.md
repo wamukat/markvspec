@@ -1,8 +1,12 @@
-# Reuse Examples
+<a id="reuse-examples"></a>
+
+# Reuse a page frame with templates and update a region with a partial
 
 These examples teach reusable page structure in small steps. Open the screen
 examples directly in the VS Code preview; template and partial dependencies are
 loaded through Front Matter references.
+
+Start with `template-shell.vspec.md` and open `basic-slot-page.vspec.md` to see how the screen fills the frame. Then open `profile-page-with-template.vspec.md` to see a summary that can change independently of the page.
 
 | Example | Role |
 | --- | --- |
