@@ -42,7 +42,7 @@
 | 目的 | 書くもの |
 | --- | --- |
 | 表示する状態 | `state:` |
-| 表示したい Action の case 結果。バリデーション表示も Action の case として参照する | `cases:` |
+| 再現したいアクションの処理結果。入力検証の結果を表示する場合も、対応する分岐（`case`）を参照する | `cases:` |
 | 要素ごとのプレビュー値 | `samples:` |
 | ルートパラメータやハッシュ | `route:` |
 | [表示文脈のサンプル](../reference/sections.md#view-context-samples) | `view:` |
@@ -112,7 +112,7 @@ Preview Scenarios はプレビューデータです。新しい画面、状態�
 
 ## ケースとルート
 
-`cases:` は Action の処理結果を参照します。形式は `A-ActionId.P-marker.case-name` です。
+`cases:` は アクションの処理結果を参照します。形式は `A-ActionId.P-marker.case-name` です。
 
 ```markdown markvspec-skip reason=requires-preview-scenario-heading
 - cases:

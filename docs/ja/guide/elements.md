@@ -45,11 +45,11 @@
 - 見出しは `Heading` と `level: 1..6` を使う。
 - 短いラベルや値は `Text` を使う。
 - `variant` は優先度、`tone` は意味上の意図として使う。
-- 入力項目は label、placeholder、type、initial value、min/max などの UI メタデータを element に置く。
+- 入力欄のラベル、入力例、種類、初期値、最小値・最大値は要素に指定する。
 - 検証ルールとエラーメッセージは `## Field Validations` に分ける。
 - `Button` や `Link` には、必要に応じて `action: A-*` を付ける。
-- warning、error、success などの意味は生の色指定ではなく `tone` で表す。
-- `H1`、`H2` のような type は使わず、`Heading` と `level` で表す。
+- 警告、エラー、成功などの意味は生の色指定ではなく `tone` で表す。
+- `H1`、`H2` のような要素の種類 は使わず、`Heading` と `level` で表す。
 
 <div id="080-で表示値を指定する"></div>
 

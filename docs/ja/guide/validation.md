@@ -25,9 +25,9 @@
 | 種類 | 例 | 書く場所 |
 | --- | --- | --- |
 | クライアント単項目チェック | 必須、email形式、文字数、数値範囲 | `## Field Validations` |
-| 入力欄のメタデータ | type、placeholder、min/max、HTML入力制約のヒント | `## Elements` の入力 |
+| 入力欄のメタデータ | 種類、入力例、最小値・最大値、HTML の入力制約のヒント | `## Elements` の入力 |
 | クライアント複合項目チェック | password確認、開始日 <= 終了日 | `## Cross-field Validations` |
-| 送信前の判断 | 送信前のプラン制約、画面単位の条件判定 | `## Business Rules` または送信前 action |
+| 送信前の判断 | 送信前のプラン制約、画面単位の条件判定 | `## Business Rules` または送信前のアクション |
 | サーバ単項目チェック | email重複、商品コード不存在 | `## Actions` の応答ケースと対象フィールド |
 | サーバ複合項目チェック | 在庫不足、権限不足、契約状態による不可 | `## Actions` の応答ケースと `## Business Rules` |
 
@@ -35,7 +35,7 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 
 ## クライアント単項目チェック
 
-入力自体に閉じる条件は `## Field Validations` に書きます。入力欄側には label、type、placeholder、min/max などの UI メタデータだけを置きます。
+入力自体に閉じる条件は `## Field Validations` に書きます。入力欄側には ラベル、種類、入力例、最小値・最大値など、表示や入力に関する情報だけを置きます。
 
 ```markdown markvspec-fragment section=screen
 ## Elements
@@ -176,7 +176,7 @@ Business Rule は「なぜ不可なのか」を説明し、アクションのケ
 | `"1"` | optional | 表示 | 省略 |
 | `"2"`、`"3"` | hidden | 非表示 | 省略 |
 
-ここでの `optional` はこの画面が付けた列挙値です。値が未供給なら判定できません。非表示と決めつけず、Preview で理由を確認します。
+ここでの `optional` はこの画面が付けた列挙値です。値が未供給なら判定できません。非表示と決めつけず、プレビューで理由を確認します。
 
 同じ作例の `R-Restore` は `#### Inputs` に `hasErrors: ${model.profile.errors}` と書き、同じルールの Results で `${input.hasErrors}` と読みます。説明は自然文で残し、評価する条件は式で示します。[判定の仕様](../reference/rules.md)・[検証条件](../reference/validations.md)
 
