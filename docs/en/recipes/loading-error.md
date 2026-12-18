@@ -124,14 +124,6 @@ front matter and `# SCR-* ...` screen heading.
 - If retry exists, connect the Retry button to the same load action with `action: A-*`.
 - For initial data loading, write `page.load` in `## Events`.
 
-## Common Pitfalls
-
-- Omitting loading leaves the in-flight UI undefined.
-- Combining empty and error makes user messaging and response handling ambiguous.
-- Writing only `success` and leaving failure in prose makes the failure path easy to miss.
-- Spinner size and animation duration are not the main purpose of MarkVSpec. Express user-visible meaning with `E-LoadingMessage` and `state: loading`.
-- Do not turn response notes into a full API specification. Keep only the conditions needed for screen branching.
-
 ## Verify
 
 - States before and after the request are readable.
@@ -139,6 +131,14 @@ front matter and `# SCR-* ...` screen heading.
 - Empty and failure are separate cases.
 - Message and retry placement is clear to the reader.
 - Each required trigger is present, such as initial load, retry, or filter change.
+
+## Common Pitfalls
+
+- Omitting loading leaves the in-flight UI undefined.
+- Combining empty and error makes user messaging and response handling ambiguous.
+- Writing only `success` and leaving failure in prose makes the failure path easy to miss.
+- Spinner size and animation duration are not the main purpose of MarkVSpec. Express user-visible meaning with `E-LoadingMessage` and `state: loading`.
+- Do not turn response notes into a full API specification. Keep only the conditions needed for screen branching.
 
 ## Related Example
 

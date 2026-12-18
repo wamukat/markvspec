@@ -74,14 +74,6 @@ Read these actions with the [host state mapping](../guide/partial-updates.md). B
 - Reference `V-*.messages` or `R-*.messages` with `message:`. Define fixed feedback text on an element.
 - Include an error case so the reader understands what happens when the partial update fails.
 
-## Common Pitfalls
-
-- Do not write raw attributes such as `hx-get`, `hx-target`, or `hx-swap`. MarkVSpec specifies screen behavior, not implementation attributes.
-- Do not use CSS selectors such as `target: #summary`. Use a MarkVSpec ID such as `L-ProfileSummaryHost`.
-- Success-only partial updates leave failure feedback undefined.
-- Raw HTML is too vague. Reference the partial document, element, or message meaning.
-- One `case:` describes one display target. If a user-visible result needs several independent replacements, split them into separate process cases or separate actions so each target/content pair stays explicit.
-
 ## Verify
 
 - Request method, path, and required parameters are visible.
@@ -89,6 +81,14 @@ Read these actions with the [host state mapping](../guide/partial-updates.md). B
 - Replacement content is described through `partial`, `element`, or `message`.
 - Success and failure have separate user-visible results.
 - The spec reads as semantic action / display change, not as htmx or framework attributes.
+
+## Common Pitfalls
+
+- Do not write raw attributes such as `hx-get`, `hx-target`, or `hx-swap`. MarkVSpec specifies screen behavior, not implementation attributes.
+- Do not use CSS selectors such as `target: #summary`. Use a MarkVSpec ID such as `L-ProfileSummaryHost`.
+- Success-only partial updates leave failure feedback undefined.
+- Raw HTML is too vague. Reference the partial document, element, or message meaning.
+- One `case:` describes one display target. If a user-visible result needs several independent replacements, split them into separate process cases or separate actions so each target/content pair stays explicit.
 
 ## Related Example
 

@@ -74,14 +74,6 @@
 - `message:` は `V-*.messages` または `R-*.messages` を参照します。固定文言は要素に定義します。
 - エラーケースも書き、失敗時に既存 partial がどう扱われるかを読めるようにする。
 
-## よくある落とし穴
-
-- `hx-get`, `hx-target`, `hx-swap` のような生の属性を書かない。MarkVSpec は実装属性ではなく、画面の振る舞いの仕様です。
-- `target: #summary` のような CSS selector ではなく、`L-ProfileSummaryHost` のような MarkVSpec ID を使います。
-- success だけを書くと、partial 更新に失敗したときのユーザーフィードバックが未定義になります。
-- 生の HTML だけでは意味が読めません。partial 文書、要素、メッセージの意味を参照します。
-- 1つの `case:` で表す表示差し替え先は1つにします。独立した複数領域を差し替える場合は、別の process case または別 action に分け、target と表示内容の対応を明確にします。
-
 ## 確認方法
 
 - リクエストメソッド、パス、必要なパラメータが分かる。
@@ -89,6 +81,14 @@
 - 差し替えられる内容が `partial`、`element`、`message` として読める。
 - success と failure のユーザーに見える結果が分かれている。
 - htmx などの実装属性ではなく、意味を持つアクション / 表示変更として読める。
+
+## よくある落とし穴
+
+- `hx-get`, `hx-target`, `hx-swap` のような生の属性を書かない。MarkVSpec は実装属性ではなく、画面の振る舞いの仕様です。
+- `target: #summary` のような CSS selector ではなく、`L-ProfileSummaryHost` のような MarkVSpec ID を使います。
+- success だけを書くと、partial 更新に失敗したときのユーザーフィードバックが未定義になります。
+- 生の HTML だけでは意味が読めません。partial 文書、要素、メッセージの意味を参照します。
+- 1つの `case:` で表す表示差し替え先は1つにします。独立した複数領域を差し替える場合は、別の process case または別 action に分け、target と表示内容の対応を明確にします。
 
 ## 関連サンプル
 
