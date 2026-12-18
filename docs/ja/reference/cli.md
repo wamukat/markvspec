@@ -87,7 +87,7 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 プレビューと共有に使える静的 HTML を出力します。
 
 プロジェクトの画面本文と遷移図のどちらを配布できるかは、[出力別の収録範囲](file-format.md#project-outputs)で確認できます。
-入力ごとに HTML を1件出力します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+入力ごとに HTML を1件出力します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。`Exported 1 HTML file(s).` と表示されても、終了値が 1 なら配布を止めます。診断を直して新しい出力先に作り直し、[配布するファイルを確認](../manual/share.md#配布するファイルを選ぶ)してください。
 
 参照先のファイルと行番号は[診断表](output.md#diagnostics)で確認できます。
 
