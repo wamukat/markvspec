@@ -44,6 +44,8 @@ For Japanese user documents, verify the prose assessment against rendered text, 
 
 At handoff and acceptance, apply the [three workflow checks](../markvspec-docs-review/references/workflows.md) separately from reading scores. Verify the feature-to-task inventory, independent first-use evidence for all five applicable steps, and at least one previously unseen task per comparison. Check both languages against the frozen plan, initial and previous revisions, task history and actual artifacts. Missing coverage or evidence, required failures, declines and unresolved disagreements block both gates. Repeat after correction.
 
+At both gates, check the [additional practical tasks](../markvspec-docs-review/references/probes.md) with `probes.py` and inspect the evidence independently. For affected paths, verify acceptance of a correct edit and rejection and repair of a plausible wrong one, or compare intended inputs and deliverables after repeated and failed runs. Test search changes using goals and feature names. Full audits and releases require all three checks in both languages. Judge search by task completion, record rank separately, and verify the frozen scope, exclusions and actual artifacts. Hold missing observations, failures, regressions and unresolved disagreements. Keep the 100-point score and five first-use checks unchanged.
+
 ## Lane Transitions
 
 Use the `kanbalone-api` skill and HTTP API only. Before a move, read

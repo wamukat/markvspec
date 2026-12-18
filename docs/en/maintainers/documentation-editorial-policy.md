@@ -117,6 +117,16 @@ Freeze the scope and success criteria before editing. Record three checks separa
 
 Compare each language with the initial and previous revisions. Save artifacts, distinguish observations from predictions and explain exclusions. Require independent checks at handoff and acceptance. Resolve missing coverage, failed required steps, regressions, missing evidence and disagreements before proceeding.
 
+### Check results that look correct
+
+Keep the [additional practical tasks](../../../skills/markvspec-docs-review/references/probes.md) separate from the 100-point score and the five first-use checks.
+
+- For change requests and reviews, present a correct proposal and a plausible wrong one with the same appearance. Check whether readers accept the correct edit, explain the impact of the other and request only the necessary fix.
+- For validation, export and distribution, keep previous results and change the input set. Match paths against intended inputs and deliverables. Verify that readers stop distribution after a failed run.
+- When search paths change, try both goal phrases and feature names in Japanese and English. Record the top three distinct pages. Judge whether readers complete the task from search results, including alternative routes. Rank alone does not determine success.
+
+Cover affected tasks and explain exclusions for routine edits. Full audits and releases require all three checks in both languages. Use probes.py and independent review to compare the frozen plan with observations for each revision. Resolve missing evidence, failures, regressions and disagreements before handoff and check again at acceptance.
+
 ## Before tagging
 
 Run these commands at the repository root. Set the variable to the previous public tag. The diff compares the working tree with that tag. The searches cover tracked files and a historical example respectively.
