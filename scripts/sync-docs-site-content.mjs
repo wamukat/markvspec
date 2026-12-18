@@ -1,3 +1,4 @@
+import { rewriteLinks } from "./rewrite-docs-links.mjs";
 import {
   existsSync,
   mkdirSync,
@@ -133,12 +134,6 @@ function convertHref(sourcePath, rawHref) {
   return rawHref;
 }
 
-function convertLinks(sourcePath, markdown) {
-  return markdown.replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu, (match, label, href) => {
-    return `[${label}](${convertHref(sourcePath, href)})`;
-  });
-}
-
 function extractTitle(markdown, sourcePath) {
   const lines = markdown.split("\n");
   const headingIndex = lines.findIndex((line) => /^#\s+\S/u.test(line));
@@ -180,8 +175,9 @@ function renderSiteMarkdown(lang, sourcePath) {
   const { title, body } = extractTitle(source, sourcePath);
   const relativePath = siteRelativePathForSource(lang, sourcePath);
   const frontmatter = relativePath === "index.md" ? indexFrontmatter(lang, title) : pageFrontmatter(title);
-  let siteBody = convertLinks(sourcePath, body);
-  if (lang === "ja" && relativePath === "index.md") siteBody = siteBody.replaceAll("](../../assets/", "](../assets/");
+  const home = lang === "ja" && relativePath === "index.md";
+  let siteBody = rewriteLinks(body, href => convertHref(sourcePath, href),
+    href => home && href.startsWith("../../assets/") ? href.slice(3) : href);
   if (relativePath === "reference/grammar.md") {
     siteBody = siteBody.replace(/```ebnf/gu, "```text");
   }
