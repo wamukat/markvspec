@@ -342,7 +342,7 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 - ルート名は文書内で一意です。型は `string`、`integer`、`boolean`、`object` です。供給元の `source` と利用範囲の `scope` は必須の説明です。
 - `object` の `fields` には画面で使う直下の項目だけを宣言します。外部の定義を参照するときは `source: external Profile contract` のように書きます。内包する識別子は再宣言不要です。画面間で公開元の構造を確認できない外部項目の診断は `info` です。
-- 二重宣言、未宣言の `${model.顧客}`、未知の子項目 `${model.登録入力.typo}` はエラーです。テンプレートや部分画面 の同名宣言は使えません。
+- 二重宣言、未宣言の `${model.顧客}`、未知の子項目 `${model.登録入力.typo}` はエラーです。テンプレートや部分画面の同名宣言は使えません。
 
 ### Action Data
 
@@ -415,7 +415,7 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 [Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) がサーバー側の処理を始めます。初期画面の枠を返す `case` の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から `loading*` に移り、後続の操作の `From` に `loading` を含めます。主応答確定後は入口値が失効します。`stop`、`continue`、`navigate` とは併記できません。`display` は不要です。
 
-サーバー側の処理だけ、または表示後の要求 だけなら境界を省略します。静的画面に操作の宣言 は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。追加応答は親画面の `receive` と `display`、同じ要求内での子の処理は `partial.render` と `server` が担当します。更新では再起動せず再読込で新しい初期化を始めます。
+サーバー側の処理だけ、または表示後の要求だけなら境界を省略します。静的画面に操作の宣言は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。追加応答は親画面の `receive` と `display`、同じ要求内での子の処理は `partial.render` と `server` が担当します。更新では再起動せず再読込で新しい初期化を始めます。
 
 [工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が `initial` でも、送信条件と送信値は表示後の時点で再評価し、元の入口の値や初期処理で保存した判定結果を引き継ぎません。
 
@@ -429,7 +429,7 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 受け渡す値の型、明示的な null、条件付きの供給は [Screen Data](#screen-data) に宣言します。
 
-`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次のスナップショット の `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
+`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次のスナップショットの `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
 
 ## 注意点
 
