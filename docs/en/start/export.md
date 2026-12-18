@@ -81,7 +81,7 @@ reads files on disk. Use the same locale, dictionary, accessible resources,
 browser version and fonts. For a custom dictionary, set a relative `messages`
 path beside the source and pass that file to the CLI with `--messages`.
 
-### Export a project
+## Export a project
 
 For a project file, check that the project preview lists the intended screens, templates, and transition graph before exporting.
 

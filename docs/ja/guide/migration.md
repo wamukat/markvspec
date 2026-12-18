@@ -199,7 +199,7 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 `Entry Points` で GET リクエストを受け取り、`target` に値を格納します。`page.load` でサーバー側の認証を行い、許可された分岐 にだけ `after initial display: A-Content` を置きます。後続の送信処理（`request`）と、それに対応する応答の受信（`receive`）と表示（`display`） は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。
 
-表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ `/panel` に送ります。成功応答まで現在の検索条件を保持します。[初回応答の境界](../reference/actions.md#初回応答の境界)を過ぎると `${entry.restoreInput}` を 入力値や業務規則を介してでも再評価できません。
+表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ `/panel` に送ります。成功応答まで現在の検索条件を保持します。[初回応答の境界](../reference/actions.md#初回応答の境界)を過ぎると `${entry.restoreInput}` は、入力値や業務規則を介しても再評価できません。
 
 従来の「空なら既定値」をキーなしの `on missing` と空白だけの `on blank` に分けます。`trim: true` は前後の Unicode White_Space を除きます。改行しない空白（NBSP）や全角空白を含む値を使い、従来の ASCII 中心の空白除去と結果を比べてください。
 
