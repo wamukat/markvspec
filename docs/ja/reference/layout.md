@@ -2,13 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.layout -->
 
-要素が見当たらないときは、[ビューポート](#viewport)、[配置先](#items)、[親の条件](#conditions)を順に確認します。並べ替えは[ボタンを移す実習](../guide/layout.md#ボタンを説明文の上に移す)で試せます。
+レイアウトは、画面上で要素をどこに、どの順に並べるかを決めます。たとえば、縦に並べたボタンを説明文の上に移すには、[要素](elements.md)の定義を変えずに `Items` で ID の順を入れ替えます。
+
+[ビューポート](#viewport)ごとに[グループ](#groups)を作り、[配置方法](#modes)と[並べる項目](#items)を指定します。 並べ替えは[ボタンを移す実習](../guide/layout.md#ボタンを説明文の上に移す)で試せます。
 
 ## Viewport
 
 `## Layout: mobile` や `## Layout: desktop` と書きます。末尾の名前で配置を区別します。CSS のブレークポイントは設定されません。プレビューは指定に一致するビューポートを選び、一致しなければファイルで最初にグループがあるものを選びます。`mobile`、`desktop` の順に定義して `tablet` を指定すると `mobile` を表示します。
-
-`## Layout` だけでも節として認識されますが、`layout.missingViewport` の警告が出ます。配下の正しい形式のグループ見出しごとに `layout.groupIgnoredWithoutViewport` が出て、次の節までのグループとその項目はすべて無視されます。節見出しにビューポートを補ってください。
 
 ## Groups
 
@@ -51,8 +51,6 @@
 | `- "Email": E-Email` | この配置にラベルを添えます。対象は `E-*` のみです。 |
 | `- L-Actions`、`- P-NameFields` | グループやパネルは ID だけで配置します。`- "Actions": L-Actions` で警告が出たら `- L-Actions` に直します。 |
 | `- slot: content` | テンプレートに画面の内容を入れるスロットを名前で指定します。 |
-
-`- Save` だけでは `layout.unsupportedItemsEntry` の警告が出ます。`#### Items` の下に `- E-Save` と書き、要素を定義してください。参照先の欠落はエラーです。描画時に `L-A → L-B → L-A` と循環すると、再訪した箇所に `Layout cycle skipped: L-A` と表示されます。親に戻る参照を外してください。
 
 同じ要素の配置は1か所を推奨します。複数の配置が表示される場合、状態別ビューは親の表示条件の組み合わせごとに行を分けます。[配置による表示条件の読み方](../guide/layout.md#配置による表示条件の読み方)を参照してください。
 
@@ -122,6 +120,14 @@
 **State comparison** の `closed` 行では、親も子も「—」です。
 
 ![editing と saving には E-Save があり、closed では親と子の両列がダッシュになる](../../assets/walkthrough/ref-visibility.png)
+
+## 要素が表示されないとき
+
+要素が見当たらないときは、[ビューポート](#viewport)、[配置先](#items)、[親の条件](#conditions)を順に確認します。
+
+`## Layout` だけでも節として認識されますが、`layout.missingViewport` の警告が出ます。配下の正しい形式のグループ見出しごとに `layout.groupIgnoredWithoutViewport` が出て、次の節までのグループとその項目はすべて無視されます。節見出しにビューポートを補ってください。
+
+`- Save` だけでは `layout.unsupportedItemsEntry` の警告が出ます。`#### Items` の下に `- E-Save` と書き、要素を定義してください。参照先の欠落はエラーです。描画時に `L-A → L-B → L-A` と循環すると、再訪した箇所に `Layout cycle skipped: L-A` と表示されます。親に戻る参照を外してください。
 
 ## Composition
 

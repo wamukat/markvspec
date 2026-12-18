@@ -2,13 +2,13 @@
 
 <!-- markvspec-coverage:reference.page.layout -->
 
-If a control is missing, check the [viewport](#viewport), its [placement](#items) and its [parents’ conditions](#conditions). To practice reordering, [move a button in Hello Screen](../guide/layout.md#move-a-button-above-a-paragraph).
+A layout sets the position and order of elements on a screen. To move a button above a paragraph in a vertical stack, reorder the IDs in `Items`. The [element definitions](elements.md) stay the same.
+
+For each [viewport](#viewport), define [groups](#groups) and specify their [layout modes](#modes) and [items](#items). To practice reordering, [move a button in Hello Screen](../guide/layout.md#move-a-button-above-a-paragraph).
 
 ## Viewport
 
 Write `## Layout: mobile` or `## Layout: desktop`. The suffix names a layout and sets no CSS breakpoint. The preview selects the requested viewport if available, otherwise the first viewport with a group in source order. Requesting `tablet` when only `mobile` and then `desktop` are defined selects `mobile`.
-
-A bare `## Layout` is recognized as a section but raises `layout.missingViewport`. Each valid group heading beneath it raises `layout.groupIgnoredWithoutViewport`. All groups and their items up to the next section are ignored. Add the viewport to the section heading.
 
 ## Groups
 
@@ -51,8 +51,6 @@ Write the mode and properties before `#### Items`. Under it, list children in di
 | `- "Email": E-Email` | Label an element at this placement. Only `E-*` takes this form. |
 | `- L-Actions`, `- P-NameFields` | Place a group or panel by ID alone. Replace `- "Actions": L-Actions` with `- L-Actions` to fix a field mapping warning. |
 | `- slot: content` | In a template, place the named slot for screen content. |
-
-A bare `- Save` raises `layout.unsupportedItemsEntry`. Use `- E-Save` under `#### Items` and define the element. A missing target is an error. If rendering encounters a cycle such as `L-A → L-B → L-A`, it shows `Layout cycle skipped: L-A` at the repeated group. Remove the back reference.
 
 Prefer one placement per element. For multiple visible placements, State Views lists distinct combinations of ancestor visibility conditions separately. See [reading conditions by placement](../guide/layout.md#reading-visibility-conditions-by-placement).
 
@@ -122,6 +120,14 @@ In the **Layouts** table for this example, trace `E-Save` through `L-Actions` to
 In **State comparison**, both columns show a dash for `closed`.
 
 ![E-Save appears in editing and saving. Dashes replace both groups in closed](../../assets/walkthrough/ref-visibility.png)
+
+## When an element is missing
+
+If a control is missing, check the [viewport](#viewport), its [placement](#items) and its [parents’ conditions](#conditions).
+
+A bare `## Layout` is recognized as a section but raises `layout.missingViewport`. Each valid group heading beneath it raises `layout.groupIgnoredWithoutViewport`. All groups and their items up to the next section are ignored. Add the viewport to the section heading.
+
+A bare `- Save` raises `layout.unsupportedItemsEntry`. Use `- E-Save` under `#### Items` and define the element. A missing target is an error. If rendering encounters a cycle such as `L-A → L-B → L-A`, it shows `Layout cycle skipped: L-A` at the repeated group. Remove the back reference.
 
 ## Composition
 
