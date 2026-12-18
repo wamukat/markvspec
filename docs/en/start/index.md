@@ -25,6 +25,8 @@ code --install-extension wamukat.markvspec
 
 Open an empty folder in VS Code, create `hello.vspec.md`, paste this source, and save it.
 
+Edit `label` on `E-Title` to rename this example’s heading. For a new heading, use [`level` and `text`](../reference/elements.md#text-label-and-value).
+
 ```markdown markvspec
 ---
 id: SCR-HELLO

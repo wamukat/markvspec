@@ -253,7 +253,7 @@ Use these three properties consistently:
   `Select`, `Checkbox`, `RadioGroup`, `Switch`, and `Link`.
 - `value`: current value, binding name, or sample value for input-like elements.
 
-`Heading` uses `level` and `text`. Use `label` only for named controls and links.
+For a new `Heading`, set `level` and `text`. If a heading already has a `label`, as in [Hello Screen](../start/index.md#hello-source), edit its value. To switch to `text`, replace `label`. If you keep both, `label` takes precedence.
 
 ### Message Type
 

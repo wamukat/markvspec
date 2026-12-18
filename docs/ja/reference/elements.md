@@ -260,7 +260,7 @@
   `RadioGroup`、`Switch`、`Link` で使います。
 - `value` は入力欄の現在値、結び付けるデータの名前、または値の例です。表示名とは区別します。
 
-`Heading` には `level` と `text` を使います。`label` は名前を持つ操作部品とリンクにだけ使います。
+新しい見出しには `level` と `text` を指定します。[Hello Screen](../start/index.md#hello-source) のように `Heading` にすでに `label` がある場合は、その値を書き換えます。`text` も指定すると `label` が優先されるため、`text` に切り替えるときは `label` を置き換えてください。
 
 <div id="message-type"></div>
 

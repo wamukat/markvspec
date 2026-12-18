@@ -25,6 +25,8 @@ code --install-extension wamukat.markvspec
 
 VS Code で空のフォルダーを開き、`hello.vspec.md` を作ります。次の内容を貼り付けて保存します。
 
+この作例の見出しは `E-Title` の `label` で変更できます。新しい見出しには [`level` と `text`](../reference/elements.md#textlabelvalue) を使います。
+
 ```markdown markvspec
 ---
 id: SCR-HELLO

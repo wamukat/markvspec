@@ -17,6 +17,8 @@ Start with the original “Hello MarkVSpec” heading and “Continue” button.
 
 Keep the IDs and `action` unchanged. To move the button, edit the [layout](./layout.md).
 
+Hello Screen uses `label` for its existing heading. For a new heading, use `level` and `text` as shown below. Keep `label` for the button name.
+
 ## Concept
 
 Types such as `Heading` and `Button` describe roles. Leave colors and fonts to the implementation. The next excerpt shows a heading and a button from a separate sign-in screen.
