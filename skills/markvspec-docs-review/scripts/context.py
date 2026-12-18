@@ -62,11 +62,20 @@ def lock(data):
     return digest({k:data[k] for k in ('refs','lang','pages','tasks','criteria','rubric','weights','votes','sha256')})
 
 
+# Only accept the exact published rubrics for archived ballots.
+LEGACY_V2 = 'f54675c10080b4c0439de174e7138ae3bebe2c6f2322ce9f68599dd247f85d9c'
+LEGACY_V3 = '108ff87ae6be49ab7216572c8447c79a83e94395eed9556bc0eadc756fece53b'
+
+
+def known_rubric(text, legacy):
+    return text == RUBRIC.read_text() or hashlib.sha256(text.encode()).hexdigest() in legacy
+
+
 def freeze(folder):
     from score import reading_report
     data = reading_report(folder)
     rubric = RUBRIC.read_text()
-    if data['rubric'] not in (rubric, rubric.split('\n## 構成と動機')[0].replace('v3','v2',1)):
+    if not known_rubric(data['rubric'], (LEGACY_V2, LEGACY_V3)):
         raise ValueError('different reading rubric')
     rng = random.SystemRandom()
     refs = data['refs']
@@ -155,7 +164,7 @@ def aggregate(record, rows, previous):
 
 def apply(data, results, folder=None):
     plan = data['context']
-    if plan['reading']!=lock(data) or plan['rubric']!=RUBRIC.read_text():
+    if plan['reading']!=lock(data) or not known_rubric(plan['rubric'], (LEGACY_V3,)):
         raise ValueError('different frozen reading or context rubric')
     files,kinds = materials(data,plan)
     if plan['digest']!=digest(files):
