@@ -65,6 +65,9 @@ URL で遷移する画面を集計する場合は、例えば `/items?sort=date`
 
 ## 配布する順序と対象を固定する
 
+- **手元の索引を使う場合**は、[一覧を出力するコマンド](#distribution-commands)の `account/site.vspec.project.md` を索引のパスに置き換えます。出力した一覧の画面 ID と順番を、索引の `screens` と比べてください。
+- **会員ページの例を試す場合**は、先に[四つの原文を保存して集計](#集計する範囲を決める)し、`report/project-summary.md` を作ってからここに戻ります。
+
 `account` の一つ上から作業を再開します。指定した画面だけを同じ順序でレビューしたいときは、次を `account/site.vspec.project.md` として保存します。`path` はこのファイルがある場所を基準にします。
 
 ```markdown markvspec-skip reason=project-file-example
@@ -84,6 +87,8 @@ screens:
 
 # PRJ-ACCOUNT Account
 ```
+
+<div id="distribution-commands"></div>
 
 ```bash
 markvspec export document-list account/site.vspec.project.md --out review

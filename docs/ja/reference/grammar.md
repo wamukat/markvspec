@@ -428,6 +428,8 @@ subsection_heading = h4 , inline_text ;
 
 #### History
 
+この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)を参照してください。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `field key` | represented-extension | あり | info | `History Fields` で定義した項目に記録する値。 |

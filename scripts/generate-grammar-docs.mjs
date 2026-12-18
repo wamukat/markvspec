@@ -164,7 +164,7 @@ ${ja
 ${heading(ja, "##", "Structured Item Classification", "項目の分類と診断")}
 
 ${ja
-    ? "表の分類は標準の項目（`canonical`）、標準外の記法（`non-canonical`）、出力に残る拡張項目（`represented-extension`）です。\n\n[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、情報（`info`）として通知されます。標準の表示効果は保証されません。工程（`Process`）の直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら `Notes` に、仕様なら対応する属性に移してください。"
+    ? "ここでは、項目名がどの位置で認識されるかを調べます。見出しや箇条書きの入れ子を含む記述例は、[節の書き方](sections.md)、[要素](elements.md)、[操作](actions.md)、[履歴](history.md)で確認できます。\n\n表の分類は標準の項目（`canonical`）、標準外の記法（`non-canonical`）、出力に残る拡張項目（`represented-extension`）です。\n\n[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、情報（`info`）として通知されます。標準の表示効果は保証されません。工程（`Process`）の直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら `Notes` に、仕様なら対応する属性に移してください。"
     : "An unknown [element type](./elements.md#common-types) such as `Widget` triggers a warning. An undefined property such as `customFlag: true` on a known element survives in the output as an extension with an info diagnostic. It has no guaranteed visual effect. A line flagged with the `unrepresented-source-text` warning, such as `- raw note` directly under a Process, remains only in the source. Move commentary to Notes or use a supported property for a requirement."}
 <!-- Generated from packages/core/src/grammar-definition.ts. Run npm run docs:grammar after editing the definition. -->
 
@@ -362,6 +362,7 @@ function contextTables(ja) {
     "element.display-value-metadata": "表示する値の種類・取得元・書式"
   };
   const introductions = ja ? {
+    "history-entry.property": "この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)を参照してください。",
     "preview-scenario.route-property": "シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。",
     "preview-scenario.sample-property": "シナリオの `- samples:` の下に、要素 ID ごとの値を書きます。表やリストの行はさらに `rows:` の下に置きます。[記入例](sections.md#preview-scenarios)を確認してください。"
   } : {};
