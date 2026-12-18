@@ -35,6 +35,13 @@ export default defineConfig({
       ],
       sidebar: [
         {
+          label: 'コンセプト',
+          translations: {
+            en: 'Concepts',
+          },
+          items: [{ slug: 'concepts' }],
+        },
+        {
           label: 'はじめる',
           translations: {
             en: 'Start',
@@ -55,12 +62,12 @@ export default defineConfig({
             { slug: 'guide' },
             { slug: 'guide/markdown-model' },
             { slug: 'guide/document-structure' },
-            { slug: 'guide/screen-data' },
-            { slug: 'guide/states' },
             { slug: 'guide/layout' },
             { slug: 'guide/elements' },
+            { slug: 'guide/states' },
             { slug: 'guide/actions' },
             { slug: 'guide/validation' },
+            { slug: 'guide/screen-data' },
             { slug: 'guide/scenarios' },
             { slug: 'guide/partial-updates' },
             { slug: 'guide/project-documents' },
@@ -75,12 +82,11 @@ export default defineConfig({
           },
           items: [
             { slug: 'reference' },
+            { slug: 'reference/layout' },
+            { slug: 'reference/elements' },
             { slug: 'reference/file-format' },
-            { slug: 'reference/grammar' },
             { slug: 'reference/sections' },
             { slug: 'reference/ids' },
-            { slug: 'reference/elements' },
-            { slug: 'reference/layout' },
             { slug: 'reference/actions' },
             { slug: 'reference/validations' },
             { slug: 'reference/rules' },
@@ -88,6 +94,7 @@ export default defineConfig({
             { slug: 'reference/configuration' },
             { slug: 'reference/cli' },
             { slug: 'reference/output' },
+            { slug: 'reference/grammar' },
             { slug: 'reference/limitations' },
           ],
         },
@@ -110,13 +117,6 @@ export default defineConfig({
             en: 'Examples',
           },
           items: [{ slug: 'examples' }],
-        },
-        {
-          label: 'コンセプト',
-          translations: {
-            en: 'Concepts',
-          },
-          items: [{ slug: 'concepts' }],
         },
       ],
     }),

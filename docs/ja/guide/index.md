@@ -13,7 +13,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 | やりたいこと | 読むページ |
 | --- | --- |
 | 最初のファイルを書く | [Markdown の基本](./markdown-model.md)・[文書構造](./document-structure.md) |
-| 画面に項目を並べる | [要素](./elements.md)・[レイアウト](./layout.md) |
+| 画面に項目を並べる | [レイアウト](./layout.md)・[要素](./elements.md) |
 | 入力を確認して送信する | [バリデーション](./validation.md)・[アクション](./actions.md) |
 | 操作に応じて表示を変える | [状態](./states.md)・[部分更新](./partial-updates.md) |
 | URL のページ番号（`page`）を後で使う | [画面データ](./screen-data.md)・[一覧画面の作例](../../../examples/showcase/listing.html)で [`Entry Points`](../reference/actions.md#entry-points) → `target` → [`Screen Data`](../reference/actions.md#screen-data) を追う |

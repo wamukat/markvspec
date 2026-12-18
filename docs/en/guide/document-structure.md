@@ -2,7 +2,7 @@
 
 Separate words that appear on screen from notes for reviewers. Open [Hello Screen](../../../examples/editor/hello-screen.html) and find `## Elements`.
 
-[Look up terms](#terms-title) · [Choose where to keep data](./screen-data.md) · [Edit elements](./elements.md)
+[Look up terms](#terms-title) · [Arrange items](./layout.md) · [Edit elements](./elements.md) · [Choose where to keep data](./screen-data.md)
 
 <div id="map-title"></div>
 

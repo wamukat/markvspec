@@ -2,7 +2,7 @@
 
 画面に表示する言葉と、設計書を読む人への説明を書き分けます。[Hello Screen](../../../examples/editor/hello-screen.html) の `## Elements` で、画面の見出しを定義する `label` を探してください。
 
-[用語を引く](#terms-title) · [データの保存先を決める](./screen-data.md) · [要素を編集する](./elements.md)
+[用語を引く](#terms-title) · [項目を並べる](./layout.md) · [要素を編集する](./elements.md) · [データの保存先を決める](./screen-data.md)
 
 <div id="map-title"></div>
 

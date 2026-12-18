@@ -1,6 +1,6 @@
 # Elements
 
-When adapting a welcome screen for registration, you might want to rename the button or move it above the instructions. Edit the element for the wording and the layout for its position.
+When adapting a welcome screen for registration, you might want to rename the button or move it above the instructions. Edit the element for the wording and the [layout](./layout.md) for its position.
 
 ## Rename a heading and a button
 
