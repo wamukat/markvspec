@@ -4,13 +4,15 @@
   <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
 </p>
 
-Write UI specifications in Markdown.
+**Give AI a screen specification you can preview yourself.**
 
-- VS Code live preview
-- Wireframe rendering
-- HTML / PDF export
-- AI-friendly text format
-- Git-friendly UI specs
+Write the layout and the outcomes of user actions in one Markdown file per screen. Share that file with your AI assistant when you request a change. Open it in VS Code to review the updated specification and its live preview side by side.
+
+For a login screen, compare the form before submission and during authentication. [How MarkVSpec works](https://wamukat.github.io/markvspec/en/concepts/)
+
+- Check the wireframe as you edit.
+- Export HTML or PDF for review.
+- Use Git diffs to see exactly what changed.
 
 日本語の説明は [README.ja.md](README.ja.md) を参照してください。
 

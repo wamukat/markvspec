@@ -4,13 +4,15 @@
   <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
 </p>
 
-Markdown で UI 仕様を書く。
+**AI に画面仕様を伝え、同じ仕様書から画面を確かめる。**
 
-- VS Code ライブプレビュー
-- ワイヤーフレーム表示
-- HTML / PDF エクスポート
-- AI が読みやすいテキスト形式
-- Git で管理しやすい UI 仕様
+MarkVSpec では、画面ごとに一つの Markdown ファイルに、項目の配置や操作の結果を書きます。AI に変更を頼むときは、そのファイルを渡します。変更後は VS Code で仕様書とプレビューを並べて、意図した画面になったかを確認できます。
+
+ログイン画面なら、入力中と認証中で何が変わるかを見比べられます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
+
+- 画面のワイヤーフレームをライブプレビューで確認
+- レビュー用の設計書を HTML・PDF に出力
+- Git の差分で仕様の変更箇所を確認
 
 英語版は [README.md](README.md) を参照してください。
 
