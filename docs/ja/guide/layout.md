@@ -32,6 +32,76 @@
 
 `## Elements` を編集していないので、ボタン名は「Continue」のままです。[最初の画面](../start/first-screen.md)で編集したファイルなら「Next」のままです。文言を変えるには[要素](./elements.md)を開いてください。
 
+<div id="two-viewports"></div>
+
+## スマホでは縦に、PC では横に並べる
+
+メールアドレスと電話番号を、狭い画面では縦に、広い画面では横に並べてみましょう。同じ画面で、表示する領域に応じて配置を区別する名前が**ビューポート**です。配置が同じなら、区分は一つで十分です。
+
+1. VS Code で新しいファイルを作り、次の例を `contacts.vspec.md` として保存します。
+2. **F1** を押して `MarkVSpec: Open Preview` を選びます。右の目次が隠れていたらプレビューの幅を広げます。
+3. 英語の作例なので、目次の **State Views** で **Viewport mobile**、次に **Viewport desktop** を選びます。どちらも状態は `idle` のままです。
+
+```markdown markvspec
+---
+id: SCR-CONTACTS
+type: screen
+title: Contacts
+locale: en
+---
+
+# SCR-CONTACTS Contacts
+
+## States
+
+- idle*
+
+## Layout: mobile
+
+### L-Phone
+
+- stack
+
+#### Items
+
+- E-Email
+- E-Phone
+
+## Layout: desktop
+
+### L-Wide
+
+- row
+- gap: xl
+
+#### Items
+
+- E-Email
+- E-Phone
+
+## Elements
+
+### E-Email Text
+
+- value: Email
+
+### E-Phone Text
+
+- value: Phone
+```
+
+**スマホ用の配置**　`stack` で Email の下に Phone が並びます。
+
+![VS Code の目次で Viewport mobile を選ぶと Email と Phone が縦に並ぶ](../../assets/walkthrough/contacts-mobile.png)
+
+**PC 用の配置**　`row` で Email の右に Phone が並びます。`gap: xl` は項目の間隔を広げます。
+
+![同じ状態の Viewport desktop で Email と Phone が横に並ぶ](../../assets/walkthrough/contacts-desktop.png)
+
+二つの `Items` が同じ `E-Email` と `E-Phone` を参照しています。`Elements` の `value: Phone` を `value: Tel` に変えて保存すると、両方で文言が変わります。PC 側だけ順番を変えるなら、`L-Wide` の `Items` だけを並べ替えます。
+
+プレビューの幅を変えても、別の配置には自動で切り替わりません。切り替える幅は実装時に決めます。[区分の名前と選択規則](../reference/layout.md#viewport)も参照してください。
+
 ## 考え方
 
 `L-*` のレイアウトグループは、フォーム、ヘッダー、リスト、詳細領域、メッセージ領域など、意味のある単位にします。縦に積む場合は `stack`、横に並べる場合は `row`、表形式に近い並びは `grid`、文中に近い並びは `inline` を使い、`Items` でグループの中にどの要素や下位グループが入るかを書きます。
@@ -65,7 +135,7 @@
 - 画面の大きな領域から先に書く。例: `L-Page`、`L-Header`、`L-Main`、`L-Aside`。
 - 入れ子が深くなりすぎる場合は、ユーザーが認識するまとまりだけをグループにする。
 - 画面幅に応じて配置が変わる場合は、`mobile`、`desktop` などに分けて書く。幅の境界値は実装時に決める。
-- 同じ要素の複数配置はなるべく避ける。状態ごとの見せ分けが必要な場合は状態条件を説明する。
+- 同じビューポート内で同じ要素を複数の場所に置くのはなるべく避ける。状態ごとの見せ分けが必要な場合は状態条件を説明する。
 
 ## Template を使う画面の読み方
 

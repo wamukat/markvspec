@@ -32,6 +32,76 @@ In [Hello Screen](../../../examples/editor/hello-screen.html), find `#### Items`
 
 You left `## Elements` alone, so the button still says “Continue”. If you’re editing your file from [First Screen](../start/first-screen.md), it still says “Next”. To rename it, see [Elements](./elements.md).
 
+<div id="two-viewports"></div>
+
+## Stack on a phone and arrange in a row on a computer
+
+Keep the same email and phone fields, but place them side by side when there’s more room. A **viewport** names the area you’re designing for. Use one viewport if the arrangement stays the same.
+
+1. In VS Code, save the example below as a new file named `contacts.vspec.md`.
+2. Press **F1** and select `MarkVSpec: Open Preview`. Widen the preview if the contents list on the right is hidden.
+3. Under **State Views**, select **Viewport mobile** and then **Viewport desktop**. Keep the state at `idle` in both views.
+
+```markdown markvspec
+---
+id: SCR-CONTACTS
+type: screen
+title: Contacts
+locale: en
+---
+
+# SCR-CONTACTS Contacts
+
+## States
+
+- idle*
+
+## Layout: mobile
+
+### L-Phone
+
+- stack
+
+#### Items
+
+- E-Email
+- E-Phone
+
+## Layout: desktop
+
+### L-Wide
+
+- row
+- gap: xl
+
+#### Items
+
+- E-Email
+- E-Phone
+
+## Elements
+
+### E-Email Text
+
+- value: Email
+
+### E-Phone Text
+
+- value: Phone
+```
+
+**Phone** — `stack` places Phone below Email.
+
+![VS Code shows Email above Phone with Viewport mobile selected in the contents list](../../assets/walkthrough/contacts-mobile.png)
+
+**Computer** — `row` places Phone to the right of Email. `gap: xl` adds space between them.
+
+![Viewport desktop shows Email and Phone side by side in the same state](../../assets/walkthrough/contacts-desktop.png)
+
+Both `Items` lists refer to `E-Email` and `E-Phone`. Change `value: Phone` to `value: Tel` in `Elements` and save. Both views now say Tel. To reverse the order on the computer alone, reorder the IDs only in the `Items` list under `L-Wide`.
+
+Resizing the preview does not switch layouts automatically. Choose the breakpoint when you implement the screen. See [viewport names and selection](../reference/layout.md#viewport).
+
 ## Concept
 
 Use `L-*` layout groups for meaningful units such as forms, headers, lists, detail areas, and message areas. Use `stack` for vertical groups, `row` for horizontal groups, `grid` for grid-like groups, and `inline` for compact inline groups, then use `Items` to state which elements or subgroups belong inside the group.
@@ -65,7 +135,7 @@ This example defines a login form as one layout group and fixes the order of the
 - Write large screen regions first, such as `L-Page`, `L-Header`, `L-Main`, and `L-Aside`.
 - If nesting becomes deep, keep only the groups that users would recognize as meaningful.
 - Describe responsive behavior as layout intent, such as `mobile` or `desktop`, instead of CSS breakpoints.
-- Prefer one placement per element. If it appears only in certain states, describe the state condition.
+- Prefer one placement per element within each viewport. If it appears only in certain states, describe the state condition.
 
 ## Reading a screen that uses a template
 

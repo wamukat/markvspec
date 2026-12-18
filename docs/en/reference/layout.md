@@ -10,7 +10,12 @@ If an element you placed does not appear, [check what might be hiding it](#when-
 
 ## Viewport
 
-Write `## Layout: mobile` or `## Layout: desktop`. The suffix names a layout and sets no CSS breakpoint. The preview selects the requested viewport if available, otherwise the first viewport with a group in source order. Requesting `tablet` when only `mobile` and then `desktop` are defined selects `mobile`.
+In `## Layout: mobile`, `mobile` names a layout for a particular viewing area. You can choose names such as `desktop` or `tablet`. The [grammar for `name`](grammar.md) uses one or more ASCII letters, digits, hyphens or underscores.
+
+- When a viewport is requested by name, an exact match takes precedence. Otherwise the first viewport with a group in source order is used. Requesting `tablet` when only `mobile` and then `desktop` are defined selects `mobile`.
+- Omitting the name in `## Layout` causes a [warning and skips the groups in that section](#when-an-element-is-missing).
+
+Names set no CSS breakpoints. VS Code lists the layouts separately in State Views. [Compare two arrangements of the same elements](../guide/layout.md#two-viewports).
 
 ## Groups
 
