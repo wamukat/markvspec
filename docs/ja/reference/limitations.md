@@ -13,25 +13,13 @@
 
 <div id="書ける構文"></div>
 
-## 見た目の指定を画面の意図に置き換える
+<div id="見た目の指定を画面の意図に置き換える"></div>
 
-MarkVSpec では、実装詳細ではなく意味を持つ DSL を書きます。
+<div id="書かないもの"></div>
 
-```markdown markvspec-skip reason=requires-elements-context
-### E-Submit Button
+## プレビューに反映されないスタイル指定
 
-- label: Submit
-- variant: primary
-- tone: neutral
-- action: A-Submit
-```
-
-### 書かないもの
-
-- **色と CSS クラス**　テーマや実装に依存します。要素の型と優先度、`tone: danger` などの意味を指定します。
-- **幅・高さの実寸**　実装に任せ、`stack`、`row`、`gap`、`align` で配置を示します。
-- **JSON と Markdown 表**　ファイルには見出し、箇条書き、小節を使います。JSON は出力、表は説明に使えます。
-- **コンポーネントの実装**　画面ごとにレイアウト、要素、操作を定義します。
+色、CSS クラス、ピクセル単位の幅や高さは指定しても反映されません。配置には `stack`、`row`、`gap`、`align` を使えます。警告などの意味を示す `tone: danger` は特定の色を保証しません。[優先度や意味を仕様に残す理由](../concepts/index.md)は「考え方」で説明しています。
 
 <div id="既存原稿の入力幅を読み解く"></div>
 
@@ -41,37 +29,17 @@ MarkVSpec では、実装詳細ではなく意味を持つ DSL を書きます�
 
 画面の配置を伝えるときは、縦並びを `stack`、横並びを `row` で表し、実際の幅は実装側で決めます。
 
-## 小さな例
+<div id="小さな例"></div>
 
-避ける例:
+### 幅の指定に対する診断
 
-```markdown markvspec-skip reason=noncanonical-example
-### E-Submit Button
+`Input` の `width: 240px` は値が未対応なので警告が出ます。`Button` の `width: medium` は型が未対応なので拡張属性として情報診断が出ます。どちらも値は保持されますが、幅には反映されません。
 
-- class: btn btn-blue w-240
-- color: #0066ff
-- width: 240px
-```
+<div id="注意点"></div>
 
-推奨:
+## 仕様の定義に使えない形式
 
-```markdown markvspec-skip reason=requires-elements-context
-### E-Submit Button
-
-- label: Submit
-- variant: primary
-- action: A-Submit
-```
-
-主な操作を示すには `variant: primary` を使います。指定できる値は[要素](./elements.md)を参照してください。
-
-## 注意点
-
-- MarkVSpec は低忠実度ワイヤーフレームと仕様確認に向いた形式です。
-- 細かな視覚デザインは別のデザインシステムや UI 実装で扱います。
-- JSON は解析や出力の内部表現として使われることがありますが、利用者がソースとして書く形式ではありません。
-- 要素、アクション、ルールは見出しと箇条書きで定義します。Markdown の表は補足説明に使えます。
-- コンポーネント化は実装側の関心です。MarkVSpec の主要な作成モデルは画面単位です。
+JSON は出力に、Markdown 表は説明に使えますが、どちらも画面の定義には使えません。要素や操作は[見出しと箇条書き](./file-format.md)で定義します。
 
 ## 関連ページ
 

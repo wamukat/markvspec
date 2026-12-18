@@ -13,25 +13,13 @@ If the preview differs from the running application, first check which condition
 
 <div id="syntax-you-can-write"></div>
 
-## Express the purpose of a control
+<div id="express-the-purpose-of-a-control"></div>
 
-Write semantic DSL instead of implementation details.
+<div id="what-not-to-write"></div>
 
-```markdown markvspec-skip reason=requires-elements-context
-### E-Submit Button
+## Styles the preview ignores
 
-- label: Submit
-- variant: primary
-- tone: neutral
-- action: A-Submit
-```
-
-### What Not To Write
-
-- **Colors and CSS classes** depend on the theme and implementation. Specify type, priority and intent such as `tone: danger`.
-- **Exact dimensions** depend on the implementation. Express layout with `stack`, `row`, `gap` and `align`.
-- **JSON and Markdown tables** serve export and explanation respectively. Author with headings, bullets and subsections.
-- **Component implementation** belongs in application code. Define screens, layout groups, elements and actions.
+The preview ignores custom colors, CSS classes and pixel dimensions. Use `stack`, `row`, `gap` and `align` for layout. A semantic value such as `tone: danger` does not guarantee a particular color. See [why specifications capture priority and meaning](../concepts/index.md).
 
 ### Read input widths in existing files
 
@@ -39,37 +27,17 @@ The search field in [Event Triggers](../../../examples/showcase/event-triggers.h
 
 Describe vertical groups with `stack` and horizontal groups with `row`. Leave the actual dimensions to the implementation.
 
-## Small Example
+<div id="small-example"></div>
 
-Avoid:
+### Diagnostics for unsupported widths
 
-```markdown markvspec-skip reason=noncanonical-example
-### E-Submit Button
+`width: 240px` on an `Input` produces a warning about the unsupported value. `width: medium` on a `Button` produces an informational diagnostic for an extension attribute because the type does not support width. Both values are retained but neither sets the width.
 
-- class: btn btn-blue w-240
-- color: #0066ff
-- width: 240px
-```
+<div id="notes"></div>
 
-Prefer:
+## Formats that cannot define a screen
 
-```markdown markvspec-skip reason=requires-elements-context
-### E-Submit Button
-
-- label: Submit
-- variant: primary
-- action: A-Submit
-```
-
-Use `variant: primary` to identify the main action. See [Elements](./elements.md) for accepted values.
-
-## Notes
-
-- MarkVSpec is suited to low-fidelity wireframes and specification review.
-- Pixel-perfect visual design belongs in a design system or UI implementation.
-- JSON may exist as parser/export internals, but users should not write JSON as source.
-- Markdown tables can explain content, but should not be canonical source for elements, actions, or rules.
-- Componentization is an implementation concern. MarkVSpec's primary authoring model is screen-first.
+Use JSON for output and Markdown tables for explanatory text. Neither defines a screen. Use [headings and lists](./file-format.md) for elements and actions.
 
 ## Related Pages
 

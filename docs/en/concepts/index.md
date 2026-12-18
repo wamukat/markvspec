@@ -1,10 +1,12 @@
 # Concepts
 
-## Give AI a precise specification and see the screen yourself
+<div id="give-ai-a-precise-specification-and-see-the-screen-yourself"></div>
 
-A subscription form fails to submit. Should someone who left the email field blank see the same message, in the same place, as someone whose request never reached the server?
+## Agree on a screen by previewing its specification
 
-With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Give that specification to an AI assistant to explain what should appear and when. Read the same file alongside a live preview in VS Code to check the result yourself.
+Two people can read “Show an error if the subscription fails” and picture different screens. Does the message go beside an input or below the whole form?
+
+With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Open the specification alongside its preview in VS Code. Before building the screen, your team can look at the same example and ask whether someone would notice the message there.
 
 ![In VS Code, the message defined for E-SubmitError on the left appears in a red banner below Submit on the right](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
 
@@ -18,13 +20,25 @@ On the left, find “Request could not be submitted.” under `E-SubmitError`. O
 
 <div id="why-one-file-per-screen"></div>
 
-## Why use Markdown headings and lists?
+## Specify which action matters most
 
-“Show an error” leaves the message and its location open to interpretation. Headings give fields and actions IDs. Bullets connect each condition to a target. You and your AI assistant can follow the same IDs to see which part of the screen an action affects.
+Imagine a form with Submit and Back buttons. If the specification says “Make Submit blue,” a designer working with another palette has to guess which button should stand out.
+
+Use `variant: primary` to identify Submit as the main action. A button’s `variant` expresses priority, while its `tone` conveys meaning such as warning or danger. The design can change colors and spacing while preserving those decisions.
+
+<div id="why-use-markdown-headings-and-lists"></div>
+
+## Connect each condition to its result
+
+Markdown headings give fields and actions IDs. Bullets connect each condition to a message and its destination. Follow the IDs to see which part of the screen an action affects. Explicit conditions and destinations also leave less room for interpretation if you share the specification with an AI assistant.
 
 Keep a screen’s fields, states, actions and outcomes together in a `.vspec.md` file. Explain decisions in prose. A shared frame can live in a separate [template](../guide/templates.md) (`type: template`), and a region that updates independently can use a [partial](../guide/partial-updates.md) (`type: partial`).
 
-## Where should the error appear?
+<div id="where-should-the-error-appear"></div>
+
+### Example: Compare a missing email with a failed request
+
+A person who skipped a field needs to correct it. Someone who filled in every field but could not send the request needs a different explanation. Compare the two views to decide where each message belongs.
 
 Save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) and open it in VS Code. Run `MarkVSpec: Open Preview`. Under **State Views**, choose **desktop** and compare two scenarios for the same `idle` state.
 
@@ -39,30 +53,28 @@ In the [browser example](../../../examples/showcase/form-submit-flow.html), the 
 
 <div id="review-a-button-change"></div>
 
-## Ask an AI assistant for a change and check the result
+<div id="ask-an-ai-assistant-for-a-change-and-check-the-result"></div>
 
-Share the file with your preferred AI assistant. For example, ask it to make this edit:
+## Check what changed and what stayed the same
 
-> Change the label on `E-SubmitButton` from “Submit” to “Subscribe”. Keep the submission logic and error locations unchanged.
-
-Review the Git diff. Only the button label should change.
+Suppose you change the label on `E-SubmitButton` from “Submit” to “Subscribe” and want to keep the action and error locations intact. Here is the Git diff.
 
 ```diff
 -- label: Submit
 +- label: Subscribe
 ```
 
-Check that the file still says `action: A-SubmitRequest`. In the VS Code preview, confirm that the submission error still appears below **Subscribe**. If anything else changed, point the assistant to the affected ID and describe the expected outcome.
+Check the specification for `action: A-SubmitRequest` and the preview for the failure message below **Subscribe**. The label alone cannot tell you whether the button still triggers the same action.
 
 <div id="semantic-ui-specs"></div>
 
 <div id="what-markvspec-is-not"></div>
 
-## When to use it
+<div id="when-to-use-it"></div>
 
-Use MarkVSpec when product owners, designers and developers need to agree on a screen’s content and behavior before implementation. For example, `variant` signals a button’s priority and `tone` conveys meaning such as warning or danger.
+## Agree on what to build
 
-Use a design tool for precise colors and spacing. Keep CSS, framework attributes, API and database schemas, and the code that sends requests in their respective designs and implementations.
+Product owners, designers and developers can agree on the screen’s contents and behavior before implementation. Use a design tool for precise colors and spacing. Leave CSS, component boundaries, API and database schemas, and network requests to the implementation team. See [preview and evaluation limits](../reference/limitations.md).
 
 ## Read Next
 
