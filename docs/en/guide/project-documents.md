@@ -2,6 +2,8 @@
 
 Trace a dashboard link to the settings screen and check that the review includes every file it needs. See the source and output in the [project example](../../../examples/project/account-project.html).
 
+A project index (`.vspec.project.md`) lists the screens and templates to review together. In this example, open `account-project.vspec.project.md`.
+
 | What do you need to check? | Tool | Where to look |
 | --- | --- | --- |
 | Can users reach settings from the dashboard? | Open the project index with `MarkVSpec: Open Preview` | The arrow in the diagram and **A1 Open settings** in the transition table |

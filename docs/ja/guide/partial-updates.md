@@ -1,12 +1,12 @@
 # 部分更新
 
-プロフィールを再取得すると、同じ画面のまま概要欄が更新されます。[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **State comparison** で `L-ProfileSummaryHost` の項目を探し、**State Views** と見比べてください。
+プロフィールを再取得すると、同じ画面のまま概要欄が更新されます。[Profile Home](../../../examples/showcase/profile-page-with-template.html) の **State comparison** で、概要欄を配置する `L-ProfileSummaryHost`（**L2**）を探します。親画面の状態から矢印をたどると、概要欄に使う部分画面の状態が分かります。画面幅が狭いときは列が縦に並びます。
+
+**State Views** で各状態の名前とメッセージを確認します。
 
 - `idle` では部分画面の `loaded` が選ばれ、「Jane Doe」と表示されます。
 - `fetching` では部分画面も `fetching` です。名前は表示されたままです。
 - `fetch-error` では「Profile summary could not be loaded.」が加わります。
-
-英語の作例で表示幅が狭いときは、表の各列が縦に並びます。親の状態ごとに **L2** の矢印の先が部分画面の状態です。**State Views** では、概要欄に名前が残っているかを確認します。
 
 ![親の idle、fetching、fetch-error が子の loaded、fetching、fetch-error に対応する](../../assets/walkthrough/profile-comparison.png)
 

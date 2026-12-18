@@ -1,12 +1,12 @@
 # Partial Updates
 
-Refresh a profile and the summary changes on the same screen. In [Profile Home](../../../examples/showcase/profile-page-with-template.html), compare the `L-ProfileSummaryHost` column in **State comparison** with **State Views**.
+Refresh a profile and the summary changes on the same screen. In [Profile Home](../../../examples/showcase/profile-page-with-template.html), find `L-ProfileSummaryHost` (**L2**) in **State comparison**. Follow the arrow from each parent state to the state of the embedded summary. The columns stack on narrow screens.
+
+Check the name and message in **State Views** for each state.
 
 - In `idle`, the partial uses `loaded` and shows “Jane Doe”.
 - In `fetching`, the partial also uses `fetching`. The name stays visible.
 - In `fetch-error`, “Profile summary could not be loaded.” appears alongside the profile.
-
-The columns stack on narrow screens. In the English example, read the arrow in **L2** for each parent state to find the partial state. Check **State Views** to see whether the name stays visible.
 
 ![The parent states idle, fetching and fetch-error map to loaded, fetching and fetch-error](../../assets/walkthrough/profile-comparison.png)
 

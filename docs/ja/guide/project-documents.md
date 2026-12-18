@@ -2,6 +2,8 @@
 
 ダッシュボードから設定画面への遷移をたどり、レビューに必要なファイルがそろっているか確認します。[プロジェクトの作例](../../../examples/project/account-project.html)で、ファイルと出力例を読めます。
 
+プロジェクト索引（`.vspec.project.md`）は、まとめて確認する画面や共通枠を指定するファイルです。この例では `account-project.vspec.project.md` を開きます。
+
 | 確認したいこと | 使う機能 | 見る場所 |
 | --- | --- | --- |
 | ダッシュボードから設定に進めるか | プロジェクト索引を `MarkVSpec: Open Preview` で開く | 遷移図の矢印と遷移表の **A1 Open settings** |
