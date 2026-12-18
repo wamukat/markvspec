@@ -45,27 +45,25 @@ locale: ja
 <!-- markvspec-coverage:external-input.front-matter-fields -->
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-Front Matter は文書全体のメタデータだけを書きます。
+ファイル冒頭の Front Matter には、文書全体に関する情報だけを書きます。
 
 | 項目 | 必須 | 値 |
 | --- | --- | --- |
-| `id` | yes | `SCR-*`、または文書タイプに合う安定した ID |
-| `type` | yes | `screen`、`template`、`partial`、`project` |
-| `title` | yes | 人が読む文書名 |
-| `route` | no | 画面の URL パス |
-| `locale` | no | `ja`、`en` などの言語 |
-| `messages` | no | renderer message file の path。MarkVSpec file からの相対 path |
-| `references.partials` | no | `PRT-*` ID から partial document path への map |
-| `screens` | project only | `.vspec.project.md` project file の screen entry |
-| `templates` | project only | `.vspec.project.md` project file の template entry |
+| `id` | 必須 | `SCR-*`、または文書タイプに合う安定した ID |
+| `type` | 必須 | `screen`、`template`、`partial`、`project` |
+| `title` | 必須 | 人が読む文書名 |
+| `route` | 任意 | 画面の URL パス |
+| `locale` | 任意 | `ja`、`en` などの言語 |
+| `messages` | 任意 | 仕様書からラベル辞書への相対パス |
+| `references.partials` | 任意 | 部分画面の ID とファイルのパスの対応 |
+| `screens` | プロジェクトのみ | `.vspec.project.md` に含める画面の一覧 |
+| `templates` | プロジェクトのみ | `.vspec.project.md` で使う共通枠の一覧 |
 
 Front Matter には要素の項目、アクション、レイアウト項目は書きません。それらは Markdown 本文に書きます。
 
 ラベル辞書の `messages` はファイルのディレクトリ内を相対パスで指定します。絶対パスや範囲外の指定は警告の対象です。[辞書の探索順と不正値の扱い](configuration.md#renderer-message-files)を確認してください。
 
-screen または template が `PRT-*` partial document を参照する場合は
-`references.partials` を使います。`display.partial` や layout の `partial.id` が Front
-Matter で宣言されていない partial ID を参照すると、missing diagnostic が出ます。
+画面や共通枠から部分画面を参照するには、`references.partials` に部分画面の ID（`PRT-*`）とファイルのパスを指定します。`display.partial` やレイアウトの `partial.id` で未登録の ID を指定するとエラーになります。
 
 親の状態に合わせて部分画面の状態を選ぶには、[部分更新](../guide/partial-updates.md)の
 `partial.states` を参照してください。`route` と `navigate` の照合範囲は
@@ -140,7 +138,7 @@ templates:
 - [プレビュー](../start/preview.md): プロジェクトプレビューの表示内容。
 - [出力](../start/export.md): プロジェクト HTML/PDF 出力。
 - [CLI](./cli.md): 一覧用の `export document-list`。
-- [外部入力と設定](configuration.md): 入力の一覧と renderer message file の優先順。
+- [外部入力と設定](configuration.md): 入力の一覧と ラベル辞書の優先順。
 
 ### 本文
 
@@ -165,45 +163,40 @@ JSON は作成用フォーマットではありません。ツールの内部表
 - **警告**　YAML 全体がなければ、冒頭に `---` で囲んだ Front Matter を追加します。節順の警告では、[推奨順](sections.md)に合わせて、例えば `## States` を `## Elements` より前に移します。
 - **エラー**　`id`、`type`、`title` の不足を Front Matter に補います。YAML 全体がない場合は上の警告と同時に出ます。
 
-### Authoring Comments
+<div id="authoring-comments"></div>
 
-`.vspec.md` に作成者向けの source-only メモを残したい場合は standalone HTML
-comment を使います。standalone comment は、前後の paragraph text から分離して単独行または
-複数行に置いた HTML comment block です。
+### 作業メモを出力から除く
+
+作成者向けのメモを `.vspec.md` にだけ残すには、前後の本文と行を分けて HTML コメントを書きます。
 
 ```markdown
-comment の前に表示される paragraph。
+申し込みを受け付けます。
 
-<!-- todo: confirm final copy -->
+<!-- 締め切り日を担当者に確認する -->
 
-comment の後に表示される paragraph。
+結果はメールでお知らせします。
 ```
 
-前後の paragraph は prose として残ります。comment 行は VS Code preview、static HTML export、
-PDF export に表示されず、parser / validator が扱う DSL semantic model にも入りません。
+プレビュー、HTML、PDF には前後の段落だけが表示されます。コメントの内容は画面仕様として解析・検証されません。
 
-複数行の standalone comment も同じ扱いです。
+メモが複数行にわたる場合も、本文から独立させます。
 
 ```markdown
-comment の前に表示される paragraph。
+申し込みを受け付けます。
 
 <!--
-todo: confirm validation wording
-owner: product design
+確認事項　入力エラーの文言
+担当　設計チーム
 -->
 
-comment の後に表示される paragraph。
+結果はメールでお知らせします。
 ```
 
-非表示の authoring note には inline HTML comment を使わないでください。
+本文と同じ行に書いたコメントは、出力から除かれる保証がありません。次の書き方は作業メモには使わないでください。
 
 ```markdown
-Visible text <!-- inline comment remains visible source -->.
+申し込みを受け付けます。<!-- 締め切り日を確認する -->
 ```
-
-inline comment は standalone authoring comment として扱われないため、preview / export output
-から note を隠すための supported な書き方ではありません。非表示の作業メモは standalone
-comment block に置いてください。
 
 ## 小さな例
 
@@ -233,10 +226,10 @@ route: /hello
 - 画面をまたぐ仕様は、複数の画面ファイルに分けます。
 - Front Matter は YAML ですが、本文を YAML や JSON に寄せないでください。
 - 要素やルールは見出しと箇条書きで定義します。Markdown の表は補足説明に使えます。
-- `type: partial` は再利用する partial 文書や画面断片を表す場合に使います。
-  実装がサーバー生成 HTML partial の場合も、この形式で表せます。
+- `type: partial` は再利用する部分画面を表す場合に使います。
+  実装がサーバーで生成する HTML の断片 の場合も、この形式で表せます。
 - `type: project` は、関連する画面とテンプレートを列挙する `.vspec.project.md` にだけ使います。
-- state は `## States` の下に箇条書きで書き、初期状態には `*` を1つだけ付けます。
+- 状態は `## States` の下に箇条書きで書き、初期状態には `*` を1つだけ付けます。
 
 ## 関連ページ
 
