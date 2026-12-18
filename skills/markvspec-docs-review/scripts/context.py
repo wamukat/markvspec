@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 from statistics import mean
-from prepare import git, sources_at
+from prepare import git, navigation_sources
 
 LABELS = ['主題', '連続性', '配置']
 RUBRIC = Path(__file__).resolve().parents[1]/'references/rubric.md'
@@ -19,11 +19,7 @@ def digest(value):
 
 @lru_cache(maxsize=16)
 def navigation(ref, lang):
-    root = f'docs/{lang}/'
-    paths = git('ls-tree','-r','--name-only',ref,'--',root).splitlines()
-    names = [p[len(root):-3] for p in paths if p.endswith('.md') and not p.startswith(root+'maintainers/')]
-    blobs = sources_at([ref],lang,names)
-    sidebar = git('show',ref+':docs-site/astro.config.mjs').split('sidebar:',1)[1]
+    sidebar, blobs = navigation_sources(ref, lang)
     sections = ['# サイト目次', sidebar]
     for (_, path), body in blobs.items():
         sections.append('## '+path)

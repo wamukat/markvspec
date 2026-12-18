@@ -4,11 +4,12 @@ import csv
 import hashlib
 from html import escape
 import json
+from editions import check_public, japanese
 from pathlib import Path
 import random
 import re
 
-from prepare import git, sources_at
+from prepare import git, navigation_sources
 from score import ROLES
 from users import catalog, read, save, ROOT, PROFILES
 
@@ -35,15 +36,9 @@ ROUTES = {
 
 def route_sources(ref, lang):
     root = f'docs/{lang}/'
-    config = git('show', ref+':docs-site/astro.config.mjs').split('sidebar:', 1)[1]
-    pages = git('ls-tree', '-r', '--name-only', ref, '--', root).splitlines()
-    files = [path[len(root):-3] for path in pages if path.endswith('.md') and not path.startswith(root+'maintainers/')]
-    blobs = sources_at([ref], lang, files)
-    result = {'site': config}
-    for path in pages:
-        if not path.endswith('.md') or path.startswith(root+'maintainers/'):
-            continue
-        body = blobs[ref, path]
+    sidebar, blobs = navigation_sources(ref, lang)
+    result = {'site': sidebar}
+    for (_, path), body in blobs.items():
         slug = path[len(root):]
         group = slug.split('/')[0] if '/' in slug else 'site'
         if slug == 'README.md' or slug.endswith('/index.md'):
@@ -54,11 +49,12 @@ def route_sources(ref, lang):
     return result
 
 
-def prepare(dest, versions, pages):
-    tasks = read(ROOT/'full/tasks.json')
-    users = catalog()
+def prepare(dest, versions, pages, current_ja=False):
+    tasks = japanese()[1] if current_ja else read(ROOT/'full/tasks.json')
+    users = japanese()[0] if current_ja else catalog()
     refs = [git('rev-parse', '--verify', v+'^{commit}').strip() for v in versions]
     pages = pages or list(users)
+    check_public(git, refs, "ja", set(pages) - {"extension"})
     if len(set(refs)) != len(refs) or len(set(pages)) != len(pages):
         raise ValueError('Duplicate page or revision')
     rng = random.SystemRandom()
@@ -72,7 +68,7 @@ def prepare(dest, versions, pages):
             ids.append(uid)
         groups.append(dict(lang=lang, name=name, axes=axes, goal=goal, ids=ids))
 
-    for lang in ['ja', 'en']:
+    for lang in (['ja'] if current_ja else ['ja', 'en']):
         for page in pages:
             profile, goal = users[page]
             if page == 'extension':
@@ -216,10 +212,11 @@ if __name__ == '__main__':
     setup = commands.add_parser('prepare')
     setup.add_argument('folder', type=Path)
     setup.add_argument('versions', nargs='+')
+    setup.add_argument('--current-ja', action='store_true')
     setup.add_argument('--page', action='append')
     commands.add_parser('report').add_argument('folder', type=Path)
     args = cli.parse_args()
     if args.command == 'prepare':
-        prepare(args.folder, args.versions, args.page)
+        prepare(args.folder, args.versions, args.page, args.current_ja)
     else:
         raise SystemExit(int(report(args.folder)))

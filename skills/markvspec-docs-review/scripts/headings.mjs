@@ -16,15 +16,32 @@ export function outline(source) {
       source.slice(c.position.start.offset, c.position.end.offset)).join(''))
 }
 
-export function snapshot(ref) {
+export function snapshot(ref, currentJa = false) {
   const revision = git('rev-parse', '--verify', ref + '^{commit}').trim()
   const paths = git('ls-tree', '-r', '--name-only', revision).split('\n').filter(p =>
     /^docs\/(ja|en)\/(?!maintainers\/).*\.md$|^README(\.ja)?\.md$|^(packages\/vscode-extension|examples(?:\/.*)?)\/README\.md$/.test(p))
+  const menu = 'docs-site/src/manual.json'
   const pages = {}
+  if (git('ls-tree', '--name-only', revision, '--', menu).trim()) {
+    const groups = JSON.parse(git('show', revision + ':' + menu))
+    const current = Object.values(groups).flat().map(slug =>
+      'docs/ja/' + (slug.includes('/') ? slug : 'manual/' + slug) + '.md')
+    if (!current.length || new Set(current).size !== current.length)
+      throw Error('Missing or duplicate Japanese menu entries')
+    const others = currentJa ? [] : paths.filter(path => !path.startsWith('docs/ja/'))
+    paths.splice(0, paths.length, ...others, ...current)
+  } else if (currentJa) throw Error('No Japanese menu in ' + revision)
   for (const path of paths) pages[path] = outline(git('show', revision + ':' + path))
-  pages[home] = Array.from(git('show', revision + ':' + home)
+  if (!currentJa) pages[home] = Array.from(git('show', revision + ':' + home)
     .matchAll(/<(h[1-6])\b[^>]*>([^<]+)<\/\1>/g), m => m[1] + ' ' + m[2])
   return { revision, pages }
+}
+
+export function verifyScope(expected, submitted) {
+  const missing = Object.keys(expected).filter(k => !Object.hasOwn(submitted, k))
+  const extra = Object.keys(submitted).filter(k => !Object.hasOwn(expected, k))
+  if (missing.length || extra.length)
+    throw Error('Japanese menu mismatch: missing ' + missing.join(', ') + ' / extra ' + extra.join(', '))
 }
 
 export function hasPeers(lines) {
@@ -78,17 +95,19 @@ export function check(rounds) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [command, ...args] = process.argv.slice(2)
-  if (command === 'extract' && args.length === 1) console.log(JSON.stringify(snapshot(args[0]), null, 2))
+  const currentJa = process.argv.includes('--current-ja')
+  const [command, ...args] = process.argv.slice(2).filter(arg => arg !== '--current-ja')
+  if (command === 'extract' && args.length === 1) console.log(JSON.stringify(snapshot(args[0], currentJa), null, 2))
   else if (command === 'check') {
     const rounds = args.map(p => JSON.parse(readFileSync(p, 'utf8')))
     const issues = check(rounds)
     for (const r of rounds) {
-      const actual = snapshot(r.revision)
+      const actual = snapshot(r.revision, currentJa)
+      if (currentJa) verifyScope(actual.pages, r.pages)
       for (const [k, row] of Object.entries(r.pages))
         if (JSON.stringify(actual.pages[k]) !== JSON.stringify(row.lines)) throw Error('Outline mismatch ' + k)
     }
     console.log(JSON.stringify(issues))
     process.exitCode = issues.length ? 1 : 0
-  } else throw Error('Use extract REF or check INITIAL.json [PREVIOUS.json] [FINAL.json]')
+  } else throw Error('Use extract [--current-ja] REF or check [--current-ja] INITIAL.json [PREVIOUS.json] [FINAL.json]')
 }

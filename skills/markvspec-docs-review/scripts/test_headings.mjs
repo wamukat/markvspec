@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { check, outline, hasPeers } from './headings.mjs'
+import { check, outline, hasPeers, snapshot, verifyScope } from './headings.mjs'
 
 function result(revision, scores = [2, 2], lines = ['h1 Title', 'h2 A', 'h2 B']) {
   return { revision, pages: { doc: { lines, reading: 'Summary', reason: 'Evidence', scores, verification: 'Compared', finding: false, progression: [1, 'Explained before use'] } } }
@@ -32,4 +32,15 @@ test('check both baselines, even with a decision', () => {
   assert.deepEqual(check([result('a'), result('b', [1, 2]), r]), [['doc', 0, 'decline']])
   assert.equal(check([result('a', [2, 0])])[0][2], 'failure')
   assert.deepEqual(check([result('a', [0, 1]), result('b')]), [])
+})
+
+test('current Japanese edition rejects missing pages or archived substitutes', () => {
+  const {pages} = snapshot('9ea79329', true)
+  assert.equal(Object.keys(pages).length, 26)
+  verifyScope(pages, pages)
+  const incomplete = { ...pages }
+  delete incomplete['docs/ja/manual/checks.md']
+  assert.throws(() => verifyScope(pages, incomplete), /missing docs\/ja\/manual\/checks/)
+  incomplete['docs/ja/guide/validation.md'] = []
+  assert.throws(() => verifyScope(pages, incomplete), /extra docs\/ja\/guide/)
 })

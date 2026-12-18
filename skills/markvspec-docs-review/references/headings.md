@@ -1,5 +1,7 @@
 # 見出しだけで何が伝わるか
 
+現行日本語版の全体点検は `node skills/markvspec-docs-review/scripts/headings.mjs extract --current-ja HEAD` で対象版の公開目次に載る原稿だけを抽出し、回答記録を `node skills/markvspec-docs-review/scripts/headings.mjs check --current-ja candidate.json` で照合する。旧稿の混入と提出漏れは失敗。ページ集合が異なる版は版ごとに全件を確認し、移動前後の比較を別に行う。サイトの入口と README はこのオプションの対象外なので別途確認する。
+
 ## 初見で読む
 
 編集前に対象パスと版、文書の種類、読者が読み取るべき主張や選択肢、判断できることを固定する。文書の主役と、任意の手段・具体例も区別する。全体点検では日英の公開文書、言語選択ページ、利用者向け README を含める。単言語の媒体は対訳比較だけを外す。

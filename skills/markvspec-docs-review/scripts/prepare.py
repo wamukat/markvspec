@@ -1,6 +1,7 @@
 """Create anonymized, independently shuffled reading sets from Git blobs."""
 import argparse
 import json
+from editions import CURRENT, check_public, japanese, menu_pages, source_menu
 import random
 import subprocess
 from pathlib import Path
@@ -28,10 +29,36 @@ def sources_at(refs, lang, names):
     return result
 
 
+def navigation_sources(ref, lang):
+    root = f'docs/{lang}/'
+    menu = source_menu(git, ref, lang)
+    if menu is not None:
+        names = menu_pages(menu)
+        blobs = sources_at([ref], lang, names)
+        # Give readers the displayed titles, not just implementation slugs.
+        lines = []
+        for label, group in menu.items():
+            lines.append('# ' + label)
+            for slug in group:
+                name = slug if '/' in slug else 'manual/' + slug
+                title = blobs[ref, root + name + '.md'].splitlines()[0].removeprefix('# ')
+                lines.append('- ' + name + ' ' + title)
+        return '\n'.join(lines), blobs
+    paths = git('ls-tree', '-r', '--name-only', ref, '--', root).splitlines()
+    names = [p[len(root):-3] for p in paths if p.endswith('.md') and not p.startswith(root+'maintainers/')]
+    sidebar = git('show', ref+':docs-site/astro.config.mjs').split('sidebar:', 1)[1]
+    return sidebar, sources_at([ref], lang, names)
+
+
 def prepare(config, lang, dest, revisions, pages=None):
     refs_dir = Path(__file__).resolve().parents[1]/'references'
-    tasks = json.loads(Path(config).read_text())
-    criteria = json.loads(Path(config).with_name('key.json').read_text())
+    if Path(config).resolve() == CURRENT:
+        if lang != 'ja':
+            raise ValueError('current-ja.tsv covers Japanese only')
+        _, tasks, criteria = japanese()
+    else:
+        tasks = json.loads(Path(config).read_text())
+        criteria = json.loads(Path(config).with_name('key.json').read_text())
     rubric = (refs_dir/'rubric.md').read_text()
     weights = json.loads((refs_dir/'weights.json').read_text())
     if pages:
@@ -44,6 +71,7 @@ def prepare(config, lang, dest, revisions, pages=None):
                 or any(not q.strip() or '\n' in q for q in (*spec['tasks'],*criteria[name]))):
             raise ValueError(name)
     refs = [git('rev-parse','--verify',r+'^{commit}').strip() for r in revisions]
+    check_public(git, refs, lang, tasks)
     sources = sources_at(refs, lang, tasks)
     dest.mkdir(parents=True, exist_ok=False)
     rng = random.SystemRandom()

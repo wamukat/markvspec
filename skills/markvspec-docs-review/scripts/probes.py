@@ -23,9 +23,12 @@ def text(value):
 
 
 def expected(plan):
-    require(isinstance(plan, dict) and set(plan) == {'scope', *FIELDS}, 'Incomplete plan')
+    require(isinstance(plan, dict) and set(plan) - {'locales'} == {'scope', *FIELDS}, 'Incomplete plan')
     scope = plan['scope']
     require(scope in ('change', 'audit', 'release'), 'Unknown scope')
+    locales = plan.get('locales', ['ja', 'en'])
+    require(isinstance(locales, list) and locales and all(x in ('ja','en') for x in locales)
+            and len(locales) == len(set(locales)), 'Invalid locales')
     tasks = {}
     for kind, fields in FIELDS.items():
         items = plan[kind]
@@ -38,7 +41,7 @@ def expected(plan):
             require(not missing, f'Missing search topics: {sorted(missing)}')
         for name, languages in items.items():
             require(text(name) and '/' not in name and isinstance(languages, dict)
-                    and languages.keys() == {'ja', 'en'}, f'{kind}/{name}: specify ja and en')
+                    and languages.keys() == set(locales), f'{kind}/{name}: specify {locales}')
             active = False
             for lang, goal in languages.items():
                 key = f'{kind}/{name}/{lang}'

@@ -75,3 +75,16 @@ class ProbeChecks(unittest.TestCase):
             del p[key]
             with self.assertRaises(ValueError):
                 compare(p, [record()])
+
+    def test_single_edition_audit(self):
+        from probes import SEARCH_TOPICS, expected
+        p = dict(scope='audit', locales=['ja'], review={'a': {'ja':'誤編集'}},
+                 repeat={'a': {'ja':'再実行'}}, search={k:{'ja':k} for k in SEARCH_TOPICS})
+        self.assertEqual(len(expected(p)), 8)
+        p['search'].pop('states')
+        with self.assertRaises(ValueError):
+            expected(p)
+        p['scope'] = 'release'
+        p['locales'] = []
+        with self.assertRaises(ValueError):
+            expected(p)

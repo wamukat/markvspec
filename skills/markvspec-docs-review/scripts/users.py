@@ -3,6 +3,7 @@ import argparse
 import csv
 from html import escape
 import json
+from editions import check_public, japanese
 from pathlib import Path
 import random
 
@@ -37,17 +38,18 @@ def catalog():
     return users
 
 
-def prepare(folder, versions, pages):
-    users = catalog()
+def prepare(folder, versions, pages, current_ja=False):
+    users = japanese()[0] if current_ja else catalog()
     refs = [git('rev-parse', '--verify', r+'^{commit}').strip() for r in versions]
     pages = pages or list(users)
+    check_public(git, refs, "ja", set(pages) - {"extension"})
     if len(set(pages)) != len(pages) or len(set(refs)) != len(refs):
         raise ValueError('Duplicate page or revision')
     rng = random.SystemRandom()
     docs, rows = {}, []
     for page in pages:
         profile, goal = users[page]
-        for lang in (['en'] if page == 'extension' else ['ja', 'en']):
+        for lang in (['ja'] if current_ja else ['en'] if page == 'extension' else ['ja', 'en']):
             path = ('packages/vscode-extension/README.md' if page == 'extension'
                     else f'docs/{lang}/{page}.md')
             seen, ids = {}, []
@@ -178,10 +180,11 @@ if __name__ == '__main__':
     setup = commands.add_parser('prepare')
     setup.add_argument('folder', type=Path)
     setup.add_argument('versions', nargs='+')
+    setup.add_argument('--current-ja', action='store_true')
     setup.add_argument('--page', action='append')
     commands.add_parser('report').add_argument('folder', type=Path)
     args = cli.parse_args()
     if args.command == 'prepare':
-        prepare(args.folder, args.versions, args.page)
+        prepare(args.folder, args.versions, args.page, args.current_ja)
     else:
         raise SystemExit(int(report(args.folder)))

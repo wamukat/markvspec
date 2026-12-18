@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from users import ROOT, catalog
+from editions import MENU, japanese, menu_pages
 
 
 def page_sets(expected, pending):
@@ -23,11 +24,38 @@ def page_sets(expected, pending):
     return pages
 
 
+def japanese_inventory(root, menu, tasks):
+    pages = set(menu_pages(menu))
+    # Retained sources outside these roots are not published.
+    files = {p.relative_to(root).with_suffix('').as_posix()
+             for folder in ('manual', 'reference', 'concepts')
+             for p in (root / folder).rglob('*.md')}
+    if files != pages or set(tasks) != pages:
+        raise ValueError(f'Japanese menu vs files: {sorted(files ^ pages)}, '
+                         f'menu vs tasks: {sorted(set(tasks) ^ pages)}')
+    return pages
+
+
+def cli_example(lang, name, source):
+    command = r'npx @markvspec/cli@\S+ '
+    if lang == 'ja':
+        command = r'(?:' + command + r'|(?:npx )?markvspec )'
+    return re.search(r'(?m)^[ \t]*' + command + re.escape(name[4:]) + r'(?=\s|$)', source)
+
+
+def check_practice(row, source):
+    if not row['goal_ja'].strip() or not row['evidence_ja'].strip() or row['evidence_ja'] not in source:
+        raise ValueError(f"{row['feature']}: check Japanese task and evidence in {row['practice_ja']}")
+
+
 def inventory():
     users = catalog()
     expected = {p for p in users if p != 'extension'}
     available = page_sets(expected, json.loads((ROOT/'full/unpaired.json').read_text()))
     for lang, required in available.items():
+        if lang == 'ja':
+            available[lang] = japanese_inventory(Path('docs/ja'), json.loads(Path(MENU).read_text()), japanese()[1])
+            continue
         root = Path('docs') / lang
         pages = {str(p.relative_to(root).with_suffix('')) for p in root.rglob('*.md')
                  if 'maintainers' not in p.parts}
@@ -53,19 +81,20 @@ def inventory():
     for row in rows:
         name = row['feature']
         if (name in seen or not name or not row['goal'].strip()
-                or row['practice'] not in expected or row['lookup'] not in available['en']
+                or row['practice_ja'] not in available['ja'] or row['practice'] not in expected or row['lookup'] not in available['en']
                 or (row.get('lookup_ja') or row['lookup']) not in available['ja']):
             raise ValueError(row)
+        check_practice(row, Path(f"docs/ja/{row['practice_ja']}.md").read_text())
         if name.startswith('cli:'):
-            pattern = r'npx @markvspec/cli@\S+ ' + re.escape(name[4:]) + r'(?=\s|$)'
             for lang in ('ja', 'en'):
-                example = Path(f"docs/{lang}/{row['practice']}.md")
-                if name not in cli or not re.search(pattern, example.read_text()):
+                page = row['practice_ja'] if lang == 'ja' else row['practice']
+                example = Path(f"docs/{lang}/{page}.md")
+                if name not in cli or not cli_example(lang, name, example.read_text()):
                     raise ValueError(f'{name} missing or obsolete in {example}')
         seen.add(name)
     if features - seen:
         raise ValueError(f'Unmapped features: {features - seen}')
-    print(f'{len(expected)} pairs + {sum(len(s - expected) for s in available.values())} unpaired + extension, {len(sections)} sections, '
+    print(f"{len(available['ja'])} ja, {len(available['en'])} en + extension, {len(sections)} sections, "
           f'{len(commands)} commands, {len(cli)} CLI tasks, {len(rows)} workflows')
 
 
