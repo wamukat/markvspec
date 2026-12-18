@@ -7,7 +7,7 @@ Save your [first screen](./index.md#hello-source) and choose a format for the pe
 
 ## Before Exporting
 
-Check the main states, elements and actions in preview. If you use Git, save the source in your working tree.
+Check the main states, elements and actions in preview.
 
 ## VS Code
 
@@ -53,6 +53,7 @@ or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
 
 - Check that Form Groups, Business Rules, Validations, Error Codes, and Notes that matter to the review appear in the HTML output.
 - Share `.vspec.md` when recipients need to edit; share HTML / PDF when they only need to read.
+- If you share the source through Git, save the `.vspec.md` file in your working tree.
 
 ## Optional CLI export
 
