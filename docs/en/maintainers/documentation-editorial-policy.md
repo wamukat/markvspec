@@ -2,6 +2,12 @@
 
 A new reader should be able to use the current release without knowing its history. Before documenting a feature, write down the task the reader wants to complete. Use that task to choose a destination.
 
+## Check what readers understand on their own
+
+Give fresh readers the text in order, without search, questions or later sections. Record their understanding and doubts before each decision. At the end, ask them to explain the main point in their own words. For concepts, check that they can explain the problem and why the approach helps.
+
+Test navigation by menus and links separately from site search. Keep full-text coverage audits and the existing five questions separate too. Compare each language with the initial and previous versions. Hold handoff and acceptance for missing evidence, advance exposure, misunderstandings, regressions or unresolved differences. Repeat with fresh readers after fixes.
+
 ## Choose a page by the reader’s question
 
 | Question | Destination | What to include |
@@ -44,7 +50,7 @@ For states, the guide should help readers decide whether to distinguish waiting 
 
 ## What the headings convey
 
-Before readers see the body, use the [heading-only assessment](../../../skills/markvspec-docs-review/references/headings.md) to check the central message and the level of detail among sibling headings separately. Identify examples as such. Product introductions focus on writing one Markdown specification, previewing the screen and agreeing on its behavior. AI is optional. A brief note may explain that explicit conditions and targets leave less room for interpretation even when sharing a specification with an AI assistant. Explain specific AI features where readers need them. At handoff and acceptance, compare both languages before and after editing against independent readings, the body and rendered contents. Resolve omissions, failures, regressions and disagreements.
+Before readers see the body, use the [heading-only assessment](../../../skills/markvspec-docs-review/references/headings.md) to check the central message and the level of detail among sibling headings separately. Identify examples as such. In Concepts, first explain the upkeep of image-based specifications and how plain text helps readers trace changes and connect actions to their effects. Product introductions focus on writing one Markdown specification, previewing the screen and agreeing on its behavior. AI is optional. A brief note may explain that explicit conditions and targets leave less room for interpretation even when sharing a specification with an AI assistant. Explain specific AI features where readers need them. At handoff and acceptance, compare both languages before and after editing against independent readings, the body and rendered contents. Resolve omissions, failures, regressions and disagreements.
 
 Introduce the design choice, show a concrete decision and let readers look up details and limits when needed. Readers should understand why button priority matters before they encounter restrictions on dimensions. For direct entry, explain or point to prerequisites before readers need them.
 

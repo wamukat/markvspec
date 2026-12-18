@@ -30,6 +30,8 @@ This applies to all tickets on:
 
 ## User documentation acceptance
 
+At both gates verify [unprompted reading](../markvspec-docs-review/references/reading.md). Check the reader’s independence, search-free reading, locked observations before each reveal, final recall, navigation without search, site search and separate coverage audit. Compare each language against the first and previous versions. Hold missing, contaminated, failed, regressed or unresolved results regardless of scores. Require fresh readers after fixes.
+
 For user-facing documentation, use `skills/markvspec-docs-review/SKILL.md` before editing and freeze the comparison tasks. Apply the editorial policy in `docs/ja/maintainers/documentation-editorial-policy.md` or its English counterpart. Check both languages, including replacement paths for moves and deletions. For a new goal without a predecessor, record its first assessment separately.
 
 Before handoff to `acceptance` and again during acceptance review, verify the baseline and candidate commits, page coverage, independent assessments, scores by axis, lost answers against the initial and previous revisions, actual output and the resolution of each flag. Include the evidence location and decisions in the handoff comment. Missing evidence or unresolved findings block acceptance. Correct failed required tasks, technical errors and missing essential content without an equivalent replacement, then repeat the comparison.
