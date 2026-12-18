@@ -1,10 +1,10 @@
 # MarkVSpec VS Code Extension
 
-Describe a screen’s layout and behavior in one Markdown file (`.vspec.md`). Share the file with your AI assistant, then use MarkVSpec in VS Code to review the same specification alongside a live wireframe. Diagnostics and syntax highlighting help you edit the file.
+Describe a screen’s layout and behavior in one Markdown file (`.vspec.md`). Use MarkVSpec in VS Code to review the same specification alongside a live wireframe. Diagnostics and syntax highlighting help you edit the file.
 
 [See how MarkVSpec works](https://wamukat.github.io/markvspec/en/concepts/)
 
-画面の配置と動作を一つの Markdown ファイルに書いて AI に伝えます。同じファイルを VS Code で開き、仕様書と画面を並べて確認できます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
+画面の配置と動作を一つの Markdown ファイルに書きます。同じファイルを VS Code で開き、仕様書と画面を並べて確認できます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
 
 ## Get Started
 
@@ -36,11 +36,15 @@ active MarkVSpec document. Use `MarkVSpec: Export PDF` when you need a PDF.
 For current preview/export limitations, including PDF export requirements, see
 [Known limitations](https://wamukat.github.io/markvspec/en/reference/limitations/).
 
-## Updating to 0.9.0
+<a id="updating-to-090"></a>
+
+## Update from 0.8.0 to 0.9.0
 
 Open the login example to compare states by viewport and follow individual outcomes in the flowchart. Update the CLI alongside the extension for consistent PDF output. Revalidate nested request keys. The CLI still reports nested parameters as blocked during evaluation.
 
-## Updating from 0.7.1
+<a id="updating-from-071"></a>
+
+## Update from 0.7.1 through 0.8.0
 
 Use the [migration guide](https://wamukat.github.io/markvspec/en/guide/migration/) to review new diagnostics and align the extension and CLI versions. Explore Screen Data, Entry Points and named decisions in the [contract examples](https://github.com/wamukat/markvspec/tree/main/examples/08-contracts).
 
