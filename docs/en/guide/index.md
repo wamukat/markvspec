@@ -15,6 +15,7 @@ Write a screen specification in Markdown and see it take shape in the preview. N
 | Change the arrangement for phones and computers | [Compare viewports](./layout.md#two-viewports) |
 | Share a menu across screens | [Templates](./templates.md) |
 | Check and submit input | [Validation](./validation.md) · [Actions](./actions.md) |
+| Load a list when the screen opens | [Initial load, retry, empty results and failures](../recipes/loading-error.md) |
 | Change what appears | [States](./states.md) · [Partial updates](./partial-updates.md) |
 | Reuse the `page` parameter from a URL | [Screen Data](./screen-data.md) · Trace [`Entry Points`](../reference/actions.md#entry-points) → `target` → [`Screen Data`](../reference/actions.md#screen-data) in [Listing](../../../examples/showcase/listing.html) |
 | Review variations and related screens | [Scenarios](./scenarios.md) · [Project documents](./project-documents.md) |

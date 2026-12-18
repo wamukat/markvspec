@@ -96,5 +96,6 @@ the business rule in the description.
 - [Actions](./actions.md)
 - [Scenarios](./scenarios.md)
 - [Async Fetching](../../../examples/showcase/async-loading.html)
+- [Loading and error](../recipes/loading-error.md)
 - [Initial `*` and pre-initial `+` markers](../reference/sections.md#states)
 - [Reference](../reference/index.md)

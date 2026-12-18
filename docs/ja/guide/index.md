@@ -17,6 +17,7 @@ MarkVSpec では、画面の仕様を Markdown で書き、プレビューで確
 | スマホと PC で並べ方を変える | [ビューポート別の配置](./layout.md#two-viewports) |
 | 複数の画面でメニューを共通にする | [テンプレート](./templates.md) |
 | 入力を確認して送信する | [バリデーション](./validation.md)・[アクション](./actions.md) |
+| 画面を開いたときに一覧を読み込む | [初回の取得と再試行、0件と失敗の違い](../recipes/loading-error.md) |
 | 操作に応じて表示を変える | [状態](./states.md)・[部分更新](./partial-updates.md) |
 | URL のページ番号（`page`）を後で使う | [画面データ](./screen-data.md)・[一覧画面の作例](../../../examples/showcase/listing.html)で [`Entry Points`](../reference/actions.md#entry-points) → `target` → [`Screen Data`](../reference/actions.md#screen-data) を追う |
 | 表示例や複数の画面を確認する | [シナリオ](./scenarios.md)・[プロジェクト文書](./project-documents.md) |
