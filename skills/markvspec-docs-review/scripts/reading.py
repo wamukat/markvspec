@@ -12,8 +12,11 @@ def digest(data):
 def step(root, answers=None):
     packets = json.loads((root / 'packets.json').read_text())
     previous = digest(packets)
-    if not packets or any(len(parts) < 2 or not all(isinstance(s, str) and s.strip() for s in parts)
-                          for parts in packets.values()):
+    if not isinstance(packets, dict) or not packets or any(
+        not isinstance(parts, list) or len(parts) < 2
+        or not all(isinstance(s, str) and s.strip() for s in parts)
+        for parts in packets.values()
+    ):
         raise ValueError('need an opening and continuation for every document')
     for i in range(max(map(len, packets.values()))):
         current = {k: v[i] for k, v in packets.items() if i < len(v)}

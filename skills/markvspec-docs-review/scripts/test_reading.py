@@ -43,6 +43,7 @@ class ReadingTest(unittest.TestCase):
             path.write_text(old)
 
     def test_no_single_dump(self):
-        self.source.write_text('{"1":["everything"]}')
-        with self.assertRaises(ValueError):
-            step(self.root)
+        for data in ({"1": ["everything"]}, {"1": "everything"}, ["intro", "end"]):
+            self.source.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                step(self.root)
