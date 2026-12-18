@@ -6,6 +6,8 @@ A layout sets the position and order of elements on a screen. To move a button a
 
 For each [viewport](#viewport), define [groups](#groups) and specify their [layout modes](#modes) and [items](#items). To practice reordering, [move a button in Hello Screen](../guide/layout.md#move-a-button-above-a-paragraph).
 
+If an element you placed does not appear, [check what might be hiding it](#when-an-element-is-missing).
+
 ## Viewport
 
 Write `## Layout: mobile` or `## Layout: desktop`. The suffix names a layout and sets no CSS breakpoint. The preview selects the requested viewport if available, otherwise the first viewport with a group in source order. Requesting `tablet` when only `mobile` and then `desktop` are defined selects `mobile`.
