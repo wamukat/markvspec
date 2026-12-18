@@ -118,7 +118,9 @@ markvspec evaluate receipt.vspec.md trial.json
 
 `markvspec evaluate receipt.vspec.md` と JSON を省略すると空の入力で評価します。この例では `results.notice.status` が `unknown` になります。`unknown` は値が決まらない結果なので `reason` を読みます。`ready` でも個別の値まで確定したとは限りません。`requests` は送信内容を調べるための結果で、実際のサーバー応答は取得しません。
 
-## 自動検査で配布を止める
+<div id="自動検査で配布を止める"></div>
+
+## 自動検査で配布を止め、出力時の警告を目視で確認する
 
 通常の成功は終了値 0、入力の誤りや処理失敗は 1 です。`validate` と `export project-summary` は `--fail-on-warnings` で警告も失敗にできます。HTML・PDF の出力時には[辞書の警告](labels.md)を別途確認します。`diagnose input` は一件でも `high-risk`、`evaluate` は全体の `status` が `invalid` で失敗します。
 

@@ -31,7 +31,7 @@
 
 ## History Fields
 
-標準項目だけを使う場合は `## History Fields` を省略できます。項目を追加したり、列名・必須条件・型を変更したりするときに定義します。次はチケット番号の列を追加する例です。
+標準項目だけを使う場合は `## History Fields` を省略できます。項目を追加したり、列名・必須条件・型を変更したりするときに定義します。次はチケット番号の列を追加する例です。[各版に番号を記入する例](#history)では、`## History Fields` の後に `## History` を置きます。
 
 ```markdown markvspec-fragment section=history
 ## History Fields
@@ -55,6 +55,8 @@
 | `type` | no | `string`, `date` | `string` |
 
 未対応の属性は出力に反映されません。
+
+英語の履歴表は左から `Version`、[標準項目](#標準-field)、追加した列、`Changes` の順です。追加列は `## History Fields` で宣言した順に並びます。標準項目の定義を上書きしても列の位置は変わりません。
 
 <div id="標準-field"></div>
 
@@ -86,7 +88,9 @@
 
 ## History
 
-`### <version>` ごとに履歴を1件記録します。次の例では `0.2` が版、`DOC-118` が追加した列の値です。
+`### <version>` ごとに履歴を1件記録します。末尾に書いた版が[文書の基本情報](#rendering)に使われます。文書一覧の更新日は全版の日付から決まります。
+
+次の例では `0.2` が版、`DOC-118` が追加した列の値です。
 
 ```markdown markvspec-fragment section=history
 ## History Fields
@@ -191,6 +195,8 @@ Added custom History Fields for release review.
 <div id="作例"></div>
 
 ## チケット番号を列に追加した作例
+
+英語の履歴表で版 `0.2` の行を探します。`Ticket` 列の `DOC-118` を、原文の `### 0.2` にある `- ticket: DOC-118` と照合してください。
 
 - Source: `examples/06-structured-sections/history-and-errors.vspec.md`
 - Showcase: [History And Errors](../../../examples/showcase/history-and-errors.html)

@@ -127,7 +127,9 @@
   - state: idle
 ```
 
-[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) の `group: initial-load` は通常工程で `parallel` と同じ扱いです。`Resolve` で始まる工程では `group` は `resolve` に相当します。作例では別の操作で2件の応答を受けて遷移を決めます。プレビューは並列実行しません。
+[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) の `group: initial-load` は通常工程で `parallel` と同じ扱いです。`Resolve` で始まる工程では `group` は `resolve` に相当します。プレビューは並列実行しません。
+
+作例の `A-HandleInitialLoadResponse.P1` は、プロフィール（`A-InitialLoad.P1.response`）とポイント（`A-InitialLoad.P2.response`）の応答を受け取ります。両方の取得に成功すると `case: ready` で `idle` に、どちらか一方でも失敗すると `case: failed` で `initialize-error` に移ります。
 
 <!-- markvspec-generated:reference-actions:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
@@ -184,6 +186,8 @@
 | `conditions` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
 | `cases` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
 <!-- markvspec-generated:reference-actions:end -->
+
+同じ工程の直下に `case` と `state` などの効果を並べると警告が出ます。[結果ごとに分岐する工程](#blocks)では、効果を該当する `case` の下に書きます。
 
 <div id="http-request"></div>
 
@@ -364,6 +368,8 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 - `object` の `fields` には画面で使う直下の項目だけを宣言します。外部の定義を参照するときは `source: external Profile contract` のように書きます。内包する識別子は再宣言不要です。画面間で公開元の構造を確認できない外部項目の診断は `info` です。
 - 二重宣言、未宣言の `${model.顧客}`、未知の子項目 `${model.登録入力.typo}` はエラーです。テンプレートや部分画面の同名宣言は使えません。
 
+操作で値を更新するには、[整数 `count` に 1 を代入する例](#update-model-and-view)のように `model` を使います。
+
 ### Action Data
 
 [登録画面](../../../examples/showcase/screen-data.html)の `### A-Send Submit registration` 直下に置く例です。
@@ -379,7 +385,9 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
     - consent: boolean
 ```
 
-`request.params` の `email: ${model.登録入力.mailAddressPc}` は文字列を読みます。箇条書きを [Screen Data](#screen-data) に移しても参照と `scope: ready` は変わりません。[初回表示の実習](../manual/load.md)で共有する検索条件と比較できます。
+`request.params` の `email: ${model.登録入力.mailAddressPc}` は文字列を読みます。`scope: ready` はこの値を使う範囲の説明です。参照の検査では文書内の宣言と照合します。`scope` を指定しても、別の操作からの参照は制限されません。
+
+箇条書きを [Screen Data](#screen-data) に移しても参照と `scope: ready` は変わりません。[初回表示の実習](../manual/load.md)で共有する検索条件と比較できます。
 
 ### null と条件付きの供給
 

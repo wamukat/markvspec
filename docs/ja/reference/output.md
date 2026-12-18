@@ -79,6 +79,8 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 
 **作成者がプレビューと比べる場合**　プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../manual/views.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
 
+サンプル値だけを変えるには、[追加料金の表を差し替える例](../manual/views.md#見本の値をどこに書くか)で、同じシナリオの編集前後を比べます。
+
 予想と違う場合は、[要素の表示・無効条件](elements.md#disabled-states)と[親レイアウトから引き継ぐ条件](layout.md#conditions)、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
 
 <div id="inputs"></div>

@@ -176,7 +176,7 @@ named_heading = h3 , name , [ inline_text ] ;
 subsection_heading = h4 , inline_text ;
 ```
 
-プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。
+`action_heading` の定義は[アクションの文法](#action-grammar)にあります。プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。
 
 <div id="structured-item-classification"></div>
 
@@ -277,7 +277,7 @@ subsection_heading = h4 , inline_text ;
 - `action`
 - `action event`
 
-要素の種類ごとに使える属性は、[要素の一覧](elements.md#common-types)とこの文法で確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。
+[共通の属性](elements.md#common-properties)で値の書き方を、[要素の一覧](elements.md#common-types)で型ごとに使える属性を確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。
 
 <div id="layout-metadata-properties"></div>
 
@@ -313,13 +313,17 @@ subsection_heading = h4 , inline_text ;
 - `purpose`
 - `description`
 
-スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。
+[Slots と Slot の記入例](sections.md#slots)で、テンプレートの定義と画面側の指定を見比べます。スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。
+
+<div id="節別の項目"></div>
 
 <div id="section-structured-items"></div>
 
-### 節別の項目
+### 節別の項目名と診断
 
 #### Form Groups
+
+[フォームの記入例](sections.md#form-groups)のように、`fields:` の下に入力欄の ID を一つずつ並べます。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -331,6 +335,8 @@ subsection_heading = h4 , inline_text ;
 
 #### View Context
 
+[表示用の値の宣言例](sections.md#view-context-samples)では、`### open` の下に `type:` と `values:` を書きます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `type` | canonical | あり | - | 表示用の値の型。真偽値なら `boolean`、選択肢なら `enum`。 |
@@ -338,11 +344,15 @@ subsection_heading = h4 , inline_text ;
 
 #### View Context Samples
 
+[サンプルの記入例](sections.md#view-context-samples)では、`### help-open` の下に `- ${view.open}: true` を書きます。シナリオでは `view: help-open` でこのサンプルを選びます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `view context key` | represented-extension | あり | info | `View Context` で宣言した名前をキーとするサンプル値。 |
 
 #### Preview Scenarios
+
+[状態と同名の基準データ](sections.md#preview-scenarios)では `state:` を省き、`samples:` と `route:` だけを指定できます。別の名前で表示を追加するときは、`state:` に既存の状態名を指定します。省略するとエラーです。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -377,6 +387,8 @@ subsection_heading = h4 , inline_text ;
 
 #### Validations
 
+制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `marker` | canonical | あり | - | 検証の目印。例 `marker: V1` |
@@ -395,6 +407,8 @@ subsection_heading = h4 , inline_text ;
 
 #### Business Rules
 
+判定に使う値は [Inputs](rules.md#rule-inputs)、結果に名前を付ける場合は [Results](rules.md#名前付き判定結果) の記入例を参照してください。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `marker` | canonical | あり | - | 業務ルールの目印。例 `marker: R1` |
@@ -407,6 +421,8 @@ subsection_heading = h4 , inline_text ;
 | `priority` | canonical | あり | - | 優先度の記録。例 `priority: high` |
 
 #### Error Codes
+
+[エラーコードの宣言例](sections.md#error-codes)では、`ER1` がマーカー、`ERR-EMAIL-ALREADY-REGISTERED` が ID です。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -428,7 +444,7 @@ subsection_heading = h4 , inline_text ;
 
 #### History
 
-この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)を参照してください。
+この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)と[項目と変更本文の境目](history.md#項目と変更本文の境目)を参照してください。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -440,6 +456,8 @@ subsection_heading = h4 , inline_text ;
 
 #### タブの項目
 
+[タブの記述例](../manual/gallery.md#part-tabs)では、`items:` の下に `- 契約`、その一段下に `- panel: L-Plan` を書きます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `panel` | canonical | あり | - | 選択したときに表示する領域。例 `panel: L-ProfilePanel` |
@@ -450,6 +468,8 @@ subsection_heading = h4 , inline_text ;
 
 #### 折りたたみの項目
 
+[折りたたみの記述例](../manual/gallery.md#part-accordion)では、「特典」の下に表示先の `panel:` と開く条件の `open when:` を並べます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `panel` | canonical | あり | - | 展開する領域。例 `panel: L-SavedFiltersPanel` |
@@ -459,6 +479,8 @@ subsection_heading = h4 , inline_text ;
 <div id="element-actionmenu-items"></div>
 
 #### 操作メニューの項目
+
+[操作メニューの記述例](../manual/gallery.md#part-actionmenu)では、`items:` の下に `- 編集`、その一段下に `- action: A-Edit` を書きます。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -485,6 +507,8 @@ subsection_heading = h4 , inline_text ;
 <div id="element-display-value-metadata"></div>
 
 #### 表示する値の種類・取得元・書式
+
+[表示する値の取得元](elements.md#element-source-metadata)で、固定文言を表す `fixed` などの種類と、`value:` の下に `kind: data` を書く例を確認できます。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
@@ -536,7 +560,7 @@ immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "v
 
 ## 旧記法などの扱い
 
-次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。
+次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。分岐ごとの結果は、[工程と分岐の例](actions.md#case-and-otherwise)に沿って各 `case` の下に結果を書きます。
 
 - `Triggered`: 操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。
 - `Effects`: 処理の結果をまとめる旧記法。
@@ -556,7 +580,7 @@ immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "v
 
 - 画面仕様書は1画面につき1ファイルにします。
 - `*` を付けて初期状態にできるのは1つの状態だけです。
-- 参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。
+- 参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。[ID の重複と参照先の確認](ids.md#id-の重複と参照先の確認)で、要素とレイアウトの違いを確認してください。
 - `Heading` は `level: 1` から `level: 6` を使います。
 - `variant` は優先度です。値は `primary`, `secondary`, `tertiary` です。
 - `tone` は表示の意味です。値は `neutral`, `info`, `success`, `warning`, `danger` です。
@@ -564,8 +588,10 @@ immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "v
 - `View Context` で宣言する値の型は `boolean` または `enum` に限定します。
 - HTTP リクエストには `request:` を使います。`server:` はサーバー側のサービス呼び出しに使います。
 
+<div id="同期処理の診断"></div>
+
 <div id="sync-diagnostics"></div>
 
-## 同期処理の診断
+## sync の下で拡張項目として通知されない記法
 
 `sync:` は[アクション](actions.md)で使える標準の記法です。値を付けずに書いたサービス呼び出しや計算式も、キーと値の組も、`sync:` の下では標準の項目として扱うため、拡張項目の通知は出ません。工程内で文法にないブロックを使うと、拡張データとして保持され、情報（`info`）として通知されることがあります。

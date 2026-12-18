@@ -81,6 +81,8 @@ AI に MarkVSpec ソースの作成や修正を依頼する前に、元になる
 JSON レポートとして出力します。レポートが `high-risk` の場合は 0 以外の終了コードになります。
 `diagnose input brief.md notes.md` のように複数指定すると、標準出力の JSON は各レポートを入力順に並べた `reports` 配列を持ちます。1件でも `high-risk` なら終了値は 1、それ以外は 0 です。
 
+例えば「ログイン画面を作る。」の一文だけを診断すると、`readinessLevel` は `high-risk` です。`axes` のうち `id` が `users-flow` の項目では、`missing` に「利用者」「シナリオ」「業務フロー」が並びます。誰が何のためにログインし、失敗したらどうするかを追記して、もう一度診断します。
+
 ### HTML 出力
 
 ```bash
@@ -180,7 +182,9 @@ Transitions の行き先が想定と異なる場合は、[画面 ID と URL の�
 
 <div id="小さな例"></div>
 
-## 検証後の HTML 出力と文書一覧出力の例
+<div id="検証後の-html-出力と文書一覧出力の例"></div>
+
+## 単体の検証と HTML 出力、プロジェクト索引からの文書一覧出力
 
 Bash では `&&` でつなぐと、検証が警告やエラーで失敗した時点で止まります。修正してから先頭行に戻ります。
 
@@ -223,7 +227,9 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 
 <div id="評価"></div>
 
-## 画面の条件と表示する値の評価
+<div id="画面の条件と表示する値の評価"></div>
+
+## evaluate で画面の条件と値を JSON で確認する
 
 `evaluate <screen> [snapshot.json]` は画面1件を読み、JSON を標準出力に返します。スナップショットを省略すると `{}` です。評価結果の `status` が `invalid` なら終了値は 1、情報不足の `unknown` を含む他の結果は 0 です。例えば [Listing](../../../examples/showcase/listing.html) で `{}` は受信内容が不明、`{"query":""}` は既定の1ページ目、`{"query":"page="}` は不正値です。
 
@@ -286,9 +292,11 @@ npx @markvspec/cli@0.9.0 evaluate receipt/receipt.vspec.md receipt/receipt-email
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-HTML と PDF では `--messages <path>` で出力ラベルを変更できます。標準出力の `messages:` で使用したファイルを確認し、意図したラベルが出ない場合は[辞書の探索順と対応キー](configuration.md#renderer-message-files)を確認します。
+出力の言語は仕様書の [Front Matter](configuration.md#front-matter) に `locale: ja` などと書きます。HTML と PDF では `--messages <path>` で出力ラベルを変更できます。標準出力の `messages:` で使用したファイルを確認し、意図したラベルが出ない場合は[辞書の探索順と対応キー](configuration.md#renderer-message-files)を確認します。
 
 ## PDF 環境
+
+手元で試すには、[PDF 出力](#pdf-出力)の単体の例を実行します。終了コードが 0 で、`markvspec-pdf/form-submit-flow.pdf` を開けることを確認します。
 
 CI でもヘッドレス実行用に[対応ブラウザー](../manual/share.md#pdf-を作れないとき)をインストールしてください。
 
@@ -304,6 +312,8 @@ CI でもヘッドレス実行用に[対応ブラウザー](../manual/share.md#p
 
 ## 関連ページ
 
+- [HTML・PDF の読み方と出力仕様](./output.md)
+- [外部入力と設定](./configuration.md)
 - [ファイル形式](./file-format.md)
 - [セクション](./sections.md)
 - [制限事項](./limitations.md)

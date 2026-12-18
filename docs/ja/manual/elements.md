@@ -156,4 +156,6 @@
 - `Banner` は `text` と `tone` で伝えます。短い通知の `Toast` は `message` を使い、`placement` は `top-right`（既定）、`top-left`、`bottom-right`、`bottom-left`、`top`、`bottom`、`duration` は `short`、`medium`（既定）、`long`、`manual` です。図では通知文を確認でき、消えるまでの時間は仕様の値で読み取ります。
 - `Tooltip` と `Popover` には `anchor: E-Plan` のように既存の要素を指定します。図に基準点と `placement`（省略時 `auto`）が表示されます。`Image` は代替文と参照先、`Icon` は名前が示されます。
 
+状態に応じて通知を見せるには[表示条件を指定します](views.md#表示条件を読む)。[応答ごとに案内を変える例](response.md#応答の条件を重ならないようにする)では、タイムアウト時は `visible when` で `E-Unconfirmed` を見せ、エラー応答時は `display` で `E-SubmitError` の表示先を指定します。
+
 空の料金表と明細のある料金表を比べるには、別の確認画面を作る[状態とシナリオの使い分け](views.md)に進みます。

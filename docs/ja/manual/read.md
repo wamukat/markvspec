@@ -18,6 +18,7 @@
 1. **State Views** の `desktop` で、`idle` に `initial` と付いた最初の画面図を見ます。これが初期表示です。Plan の下の「Submit」（編集後は「申し込む」）に **4** と **A1** の印があります。
 2. 同じ状態の **Display Content Spec** で **4** を探すと、ボタンの ID は `E-SubmitButton` です。**A1** は操作を表します。**State Transitions** の `A1 Submit request` から処理名も分かります。
 3. **Action Details**（アクション詳細）で `A-SubmitRequest` の **Trigger** が `E-SubmitButton.click`、**From** が `idle` であることを確認します。これで、待機中にこのボタンを押すと始まる処理だと分かります。
+4. 送信先は同じ **Action Details** で **A1 の P2** を見ます。見本の PDF では29ページです。`SubscriptionService.create()` に `email` と `plan` を渡します。
 
 **L2** はフォームの配置範囲です。**Layouts** で `disabled: submitting` を確認できます。**F1** は値をまとめるグループで、**Form Groups** を見ると対象は Email と Plan です。印が省略された資料では、表示名から表を引いて ID で照合します。
 

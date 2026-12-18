@@ -67,6 +67,8 @@
 
 ### 検証の属性
 
+`target` は必須です。`when` と `message` は省略できます。ただし、文言のない検証を操作の `display.message` から参照すると警告が出ます。
+
 表の `canonical` は内部で扱うキーの分類です。単項目・複合の節ではそれぞれ `scope` が `field`・`cross-field`、`run` が `client` に設定されます。一般の節ではこの補完はありません。診断列はキー自体の扱いを示し、使い方による診断は説明欄に示します。
 
 <!-- markvspec-generated:reference-validations:start -->
@@ -215,6 +217,8 @@
 2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の `input` が入力範囲です。
 3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。`final` は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
 
+`page=abc` は欠落にも空欄にも当てはまらず、`on missing: 1` では補いません。整数への変換に失敗し、受信値は格納されません。
+
 例として [一覧の初回取得](../manual/load.md)で `sortJoken` が全角空白だけなら `on blank` の `"0"` を使います。ゼロ幅スペース（U+200B）は Unicode の `White_Space` に含まれないので、そのまま残ります。`on missing: " "` で補った空白も再度 `trim` しません。
 
 `input`、`final`、`one of` を同じ `check` に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
@@ -230,6 +234,8 @@
 - エラー表示用の要素は、`tone: danger` の `Paragraph` や `Text` として `## Elements` に書けます。
 - サーバーの応答によるエラー表示は `## Actions` の `case:` と `display` で書くと、要求との関係が明確になります。
 - エラー本文は検証や業務ルールで定義し、`display.message` から `V-*.messages` または `R-*.messages` で参照します。既存の要素や部分画面には `element` または `partial` を使います。
+
+[送信前に形式を確かめる実習](../manual/checks.md#送信前に形式を確かめる)では、`invalid` の `display` の下に `target: E-EmailInput.error` と `message: V-SubmitRequest.messages` を並べ、メール欄に検証の文言を表示します。
 
 ## 関連ページ
 

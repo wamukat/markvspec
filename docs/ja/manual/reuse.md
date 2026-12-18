@@ -62,7 +62,9 @@ markvspec export html responsive/responsive-slot-page.vspec.md --out widths
 
 画面で与えた値が共通枠の条件に届かないときは、[値を宣言したファイル](../reference/sections.md#参照式の定義元と使用範囲)を調べます。同名でも二つのファイルの値は独立しています。
 
-## 画面の一部を読み直す
+<div id="画面の一部を読み直す"></div>
+
+## プロフィールの状態と再取得後の更新先を指定する
 
 ここからは会員ページに戻ります。端末は `account` の一つ上のまま、`account/profile-page-with-template.vspec.md` を開きます。
 

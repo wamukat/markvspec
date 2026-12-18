@@ -12,7 +12,9 @@
 [レイアウトの配置規則](./layout.md)も参照してください。次の抜粋の下に、節の推奨順を示します。文書の種類と節の対応は[文書構造の全体図](structure.md)で確認できます。必要な節だけを使ってください。
 節の順序や必須項目でつまずいたら、[ファイル形式の診断](./file-format.md#diagnostics)を確認します。
 
-## 書ける構文
+<div id="書ける構文"></div>
+
+## 節名と推奨順、状態と配置の記述例
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## States
@@ -141,7 +143,9 @@
 
 ## Actions
 
-ボタンやイベントから呼ぶ操作を [Actions](actions.md#action-heading) に宣言します。表示後の追加応答は親画面の `receive` と `display`、同じ要求内の部分画面の処理は `partial.render` と `server` が担当します。部分更新で初期化はやり直しません。再読み込みすると新たに初期化します。
+ボタンやイベントから呼ぶ操作を [Actions](actions.md#action-heading) に宣言します。結果に応じて遷移先や表示内容を変えるときは、[工程の分岐（`case`）](actions.md#case-and-otherwise)に書きます。
+
+表示後の追加応答は親画面の `receive` と `display`、同じ要求内の部分画面の処理は `partial.render` と `server` が担当します。部分更新で初期化はやり直しません。再読み込みすると新たに初期化します。
 
 ## Screen Data
 

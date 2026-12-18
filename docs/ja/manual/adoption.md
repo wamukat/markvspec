@@ -10,6 +10,7 @@ MarkVSpec 本体と付属文書は [MIT ライセンス](https://github.com/wamu
 
 | 目的 | 用意するもの | 動作の確かめ方 |
 | --- | --- | --- |
+| 配布された仕様書を読む | HTML はブラウザー、PDF は PDF ビューアー | [受け取ったファイルを開き、図やメッセージを確認する](share.md#申込フォームの確認箇所) |
 | 見本を試す | JavaScript が有効なブラウザーとサイトへの接続 | [見本](try.md)のボタン名を変え、図に反映されるか見る |
 | 手元で原文と図を並べる | VS Code 1.100 以降の 1.x と、Marketplace で `@id:wamukat.markvspec` を検索して入手できる拡張機能 | [拡張を導入](editor.md)して `.vspec.md` を開き、**MarkVSpec: Open Preview** で図を見る |
 | 複数の仕様書を一括検査する | Node.js 22 以上と npm | [CLI](cli.md) を `npx @markvspec/cli@0.9.0 --version` で起動し、`0.9.0` と出ることを確認する |

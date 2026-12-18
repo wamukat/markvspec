@@ -169,7 +169,9 @@
 
 ### 組み込み以外の型と属性
 
-未知の型（例 `Widget`）には警告が出ます。[Grammar の診断と出力](grammar.md#structured-item-classification)で、出力に残る拡張属性と原文だけに残る記述を区別できます。
+未知の型には警告が出ます。例えば `### E-Help Widget` に `- label: ヘルプ` だけを指定して配置すると、プレビューには「ヘルプ」という文字が出ます。`Widget` 専用の部品や動作は用意されません。
+
+[Grammar の診断と出力](grammar.md#structured-item-classification)で、出力に残る拡張属性と原文だけに残る記述を区別できます。
 
 <div id="common-properties"></div>
 
@@ -341,7 +343,7 @@
   `Toast` ではこれを使います。
 - `label` は操作部品やリンクの表示名です。`Button`、`Input`、`Select`、`Checkbox`、
   `RadioGroup`、`Switch`、`Link` で使います。
-- `value` は入力欄の現在値、結び付けるデータの名前、または値の例です。表示名とは区別します。
+- `value` は入力欄の現在値、結び付けるデータの名前、または値の例です。表示名とは区別します。`Input` の初期値には `initial value` を使います。[編集値や表示式との優先順](#入力値の優先順と表示条件の確認)も確認してください。
 
 新しい見出しには `level` と `text` を指定します。[Hello Screen](../../../examples/showcase/hello-screen.html) のように `Heading` にすでに `label` がある場合は、その値を書き換えます。`text` も指定すると `label` が優先されるため、`text` に切り替えるときは `label` を置き換えてください。
 
@@ -427,6 +429,7 @@
 
 ## 関連ページ
 
+- [要素を配置する（Layout の Items）](layout.md#items)
 - [Sections](sections.md)
 - [Actions](actions.md)
 - [Validations](validations.md)

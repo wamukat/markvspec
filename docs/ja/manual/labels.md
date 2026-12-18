@@ -1,4 +1,6 @@
-# 仕様書の見出しを変える
+# 出力する仕様書の見出しを辞書で変える
+
+<div id="仕様書の見出しを変える"></div>
 
 [申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) と [CLI](share.md#cli-を用意する) を使い、出力した仕様書の「状態」を「画面の状態一覧」に変えます。ボタンやエラーに書いた文言は原文どおり残ります。
 

@@ -63,7 +63,7 @@
 | [業務上の理由と表示する文言を結ぶ](checks.md#登録済みなら応答で拒否する) | Business Rules、Error Codes |
 | [業務ルールに適用先と優先度を記録する](../reference/rules.md) | appliesTo、priority |
 | [表示と検証で同じ判定を使う](checks.md#業務上の判断を表示と検証で共有する) | Results、Inputs、map |
-| [チェックした行だけ値を送る](response.md#選んだ行だけフラグを送る) | params、send when、checked |
+| [全行の ID と名前を送り、選択行だけフラグを加える](response.md#全行の-id-と名前に選択行だけフラグを加える) | params、send when、checked |
 | [送信と応答の処理を一組書く](response.md#白紙から作った画面に送信と受信を加える) | P1.response、From |
 | [応答が返るまで操作を止める](response.md#白紙から作った画面に送信と受信を加える) | request、receive、case、disabled when |
 | [一部だけ差し替える](response.md#画面の一部を更新する) | display、target、partial、update、fragment |

@@ -9,6 +9,8 @@
 
 ## 書ける構文
 
+判断と文言は次の `## Business Rules` に書きます。エラーにコードを付けるときは、[`## Error Codes` の宣言例](sections.md#error-codes)を参照してください。
+
 ```markdown markvspec-fragment section=business-rules
 ## Business Rules
 
@@ -51,6 +53,8 @@
 
 静的 HTML では Business Rules のルール本文で `appliesTo`、`priority`、`when`、`effect` を確認できます。[PDF の属性表](output.md#attribute-tables)にも同じ4項目が載ります。これらは説明用で、優先順に処理を実行したり、入力欄を無効にしたりしません。プレビューの「ルール内容」は `description` があるとその説明を優先し、有効な文言はメッセージ欄に表示します。
 
+業務ルールの表にある属性はすべて任意です。エラーコードでは説明欄に「必須」とある4項目を指定します。診断欄の `-` は省略できるかどうかを示すものではありません。
+
 <!-- markvspec-generated:reference-rules:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
@@ -83,6 +87,8 @@
 | `tone` | `canonical` | 出力対象 | - | 文言が示す意味。例 `tone: danger` |
 | `description` | `canonical` | 出力対象 | - | 原因や対処方法などの説明。 |
 <!-- markvspec-generated:reference-rules:end -->
+
+コードは[見出しの例](sections.md#error-codes)のように `### ER1:ERR-EMAIL-ALREADY-REGISTERED Email already registered` と書きます。`ER1` がマーカー、`ERR-EMAIL-ALREADY-REGISTERED` が参照用のコードです。
 
 <div id="小さな例"></div>
 
@@ -177,7 +183,7 @@
 - `message: This email address is already registered.` に一覧用の文言を書きます。
 - `display` は `inline`、`form`、`global`、`banner`、`toast`、`dialog`、`none` のいずれかです。それ以外の値は警告です。`none` でも残りの3項目は必要です。
 
-この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../manual/checks.md)も参照してください。
+この例は `inline` です。[409 応答の分岐](#action-result-cases)で、このコードを `error code` に指定する位置を確認できます。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../manual/checks.md)も参照してください。
 
 ### 表示先の参照切れを見つける
 
@@ -245,6 +251,8 @@ Form Submit Flow の `## Error Codes` で `ERR-EMAIL-ALREADY-REGISTERED` の `ta
 ## 診断結果との違い
 
 MarkVSpec は仕様書を解析し、記述の不足や矛盾を診断結果（Validator Diagnostics）として出力します。`## Business Rules` には、作成者が画面での判断条件を書きます。
+
+例えば `ERR-EMAIL-ALREADY-REGISTERED` は、メールアドレスが登録済みの場合に使うコードとして `## Error Codes` に定義します。この定義から `target` が抜けていると、MarkVSpec が仕様書の不備を診断します。
 
 <div id="注意点"></div>
 

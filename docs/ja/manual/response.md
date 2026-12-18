@@ -55,7 +55,9 @@
 
 ブラウザーだけで続ける場合は、次の CLI での確認を飛ばして[同じ申込画面に空欄の検査を加える](#同じ申込画面に空欄の検査を加える)へ進みます。
 
-### 送信の条件を確かめる
+<div id="送信の条件を確かめる"></div>
+
+### 工程の条件と送信候補を CLI で確かめる
 
 [CLI](cli.md) で次の二つを確認できます。まず `markvspec validate apply.vspec.md --fail-on-warnings` で記述の誤りを調べます。次に以下を `values.json` として同じフォルダーに保存し、`markvspec evaluate apply.vspec.md values.json` で送る値を確認します。
 
@@ -213,7 +215,9 @@ markvspec evaluate response.vspec.md response-values.json
 
 `ready: true` は与えた値から送信内容を組み立てられることを示します。評価では HTTP 通信は発生せず、P1 の入力検証や応答分岐も実行されません。
 
-## 選んだ行だけフラグを送る
+<div id="選んだ行だけフラグを送る"></div>
+
+## 全行の ID と名前に、選択行だけフラグを加える
 
 [興味のある項目を選ぶ例](../../../examples/editor/preferences.html)では、全行の ID と名前を送り、チェックした行だけフラグも送ります。
 
@@ -262,6 +266,8 @@ markvspec evaluate response.vspec.md response-values.json
   - mode: replace
   - fragment: profileSummary
 ```
+
+更新する領域の外に入力欄がある場合は、入力途中で領域を差し替えても値が残るか、実装した画面で確認します。
 
 画面内の値を変える場合も、工程に変更を書けます。宣言済みの整数をリセットするなら `- model: ${model.total} = 0`、説明欄を閉じるなら `- view: ${view.showHelp} = false` です。プレビューでは代入を実行しません。
 

@@ -102,7 +102,9 @@ route: /plans
 | 17 | `## History Fields` | [履歴の列定義](../reference/history.md#history-fields) |
 | 18 | `## History` | [版と変更の記録](../reference/history.md#標準の列で記録する) |
 
-## 各指定を書ける場所
+<div id="各指定を書ける場所"></div>
+
+## 指定名から書く場所の候補を探す
 
 次は候補を探すための一覧です。「—」の行では、[シナリオのデータ](views.md)や[履歴の列](../reference/history.md#history-fields)など、原文で定義した名前に合わせて指定します。同じ行に並ぶ指定をすべて同じ深さに書けるとは限りません。特に [操作の工程](actions.md)では、要求、応答、ケースの順に親を確認します。例えば `display` の中の `target` は表示先です。検証直下の `target` は検査対象です。
 
@@ -135,7 +137,9 @@ route: /plans
 
 指定の意味は[要素の共通属性](../reference/elements.md#common-properties)や[業務ルール](../reference/rules.md)で調べます。たとえば `readonly` は入力欄の制約、業務ルールの `appliesTo` は適用先、`priority` は優先度の記録です。`priority: high` と書いても判定順は変わりません。正式な構文は[文法](../reference/grammar.md)で確認できます。
 
-## 型別の指定
+<div id="型別の指定"></div>
+
+## 要素の型ごとに使える追加属性
 
 共通項目に加えて型ごとに認識される属性です。型名から宣言と図へ進めます。`options`、`Columns` などの複数行の定義は[値の指定](elements.md)と各見本を確認してください。
 

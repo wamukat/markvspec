@@ -158,7 +158,7 @@ subsection_heading = h4 , inline_text ;
 \`\`\`
 
 ${ja
-    ? "プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。"
+    ? "`action_heading` の定義は[アクションの文法](#action-grammar)にあります。プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。"
     : "The marker prefix is optional. It is used when previews or generated reference views should display a short marker."}
 
 ${heading(ja, "##", "Structured Item Classification", "項目の分類と診断")}
@@ -185,7 +185,7 @@ ${heading(ja, "###", "Element Structured Properties", "要素に共通する属�
 ${keyList(commonElementPropertyKeys)}
 
 ${ja
-    ? "要素の種類ごとに使える属性は、[要素の一覧](elements.md#common-types)とこの文法で確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。"
+    ? "[共通の属性](elements.md#common-properties)で値の書き方を、[要素の一覧](elements.md#common-types)で型ごとに使える属性を確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。"
     : "Element type-specific properties are handled from `elementTypeRegistry` together with this grammar definition. Undefined properties are preserved extension items and receive information diagnostics."}
 
 ${heading(ja, "###", "Layout Metadata Properties", "レイアウトの属性")}
@@ -205,10 +205,10 @@ ${heading(ja, "###", "Slot Definition Properties", "スロットの属性")}
 ${keyList(slotDefinitionPropertyKeys)}
 
 ${ja
-    ? "スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。"
+    ? "[Slots と Slot の記入例](sections.md#slots)で、テンプレートの定義と画面側の指定を見比べます。スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。"
     : "Undefined slot definition properties do not enter the render model and receive warning diagnostics."}
 
-${heading(ja, "###", "Section Structured Items", "節別の項目")}
+${ja ? '<div id="節別の項目"></div>\n\n' : ""}${heading(ja, "###", "Section Structured Items", "節別の項目名と診断")}
 
 ${contextTables(ja)}
 
@@ -259,7 +259,7 @@ ${heading(ja, "##", "Semantic Constraints", "意味上の制約")}
 
 ${semanticConstraints(ja)}
 
-${heading(ja, "##", "Sync Diagnostics", "同期処理の診断")}
+${ja ? '<div id="同期処理の診断"></div>\n\n' : ""}${heading(ja, "##", "Sync Diagnostics", "sync の下で拡張項目として通知されない記法")}
 
 ${ja
     ? "`sync:` は[アクション](actions.md)で使える標準の記法です。値を付けずに書いたサービス呼び出しや計算式も、キーと値の組も、`sync:` の下では標準の項目として扱うため、拡張項目の通知は出ません。工程内で文法にないブロックを使うと、拡張データとして保持され、情報（`info`）として通知されることがあります。"
@@ -362,7 +362,18 @@ function contextTables(ja) {
     "element.display-value-metadata": "表示する値の種類・取得元・書式"
   };
   const introductions = ja ? {
-    "history-entry.property": "この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)を参照してください。",
+    "form-group.property": "[フォームの記入例](sections.md#form-groups)のように、`fields:` の下に入力欄の ID を一つずつ並べます。",
+    "view-context.property": "[表示用の値の宣言例](sections.md#view-context-samples)では、`### open` の下に `type:` と `values:` を書きます。",
+    "view-context-sample.property": "[サンプルの記入例](sections.md#view-context-samples)では、`### help-open` の下に `- ${view.open}: true` を書きます。シナリオでは `view: help-open` でこのサンプルを選びます。",
+    "preview-scenario.property": "[状態と同名の基準データ](sections.md#preview-scenarios)では `state:` を省き、`samples:` と `route:` だけを指定できます。別の名前で表示を追加するときは、`state:` に既存の状態名を指定します。省略するとエラーです。",
+    "validation.property": "制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。",
+    "business-rule.property": "判定に使う値は [Inputs](rules.md#rule-inputs)、結果に名前を付ける場合は [Results](rules.md#名前付き判定結果) の記入例を参照してください。",
+    "error-code.property": "[エラーコードの宣言例](sections.md#error-codes)では、`ER1` がマーカー、`ERR-EMAIL-ALREADY-REGISTERED` が ID です。",
+    "element.tab-item.property": "[タブの記述例](../manual/gallery.md#part-tabs)では、`items:` の下に `- 契約`、その一段下に `- panel: L-Plan` を書きます。",
+    "element.accordion-item.property": "[折りたたみの記述例](../manual/gallery.md#part-accordion)では、「特典」の下に表示先の `panel:` と開く条件の `open when:` を並べます。",
+    "element.action-menu-item.property": "[操作メニューの記述例](../manual/gallery.md#part-actionmenu)では、`items:` の下に `- 編集`、その一段下に `- action: A-Edit` を書きます。",
+    "element.display-value-metadata": "[表示する値の取得元](elements.md#element-source-metadata)で、固定文言を表す `fixed` などの種類と、`value:` の下に `kind: data` を書く例を確認できます。",
+    "history-entry.property": "この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)と[項目と変更本文の境目](history.md#項目と変更本文の境目)を参照してください。",
     "preview-scenario.route-property": "シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。",
     "preview-scenario.sample-property": "シナリオの `- samples:` の下に、要素 ID ごとの値を書きます。表やリストの行はさらに `rows:` の下に置きます。[記入例](sections.md#preview-scenarios)を確認してください。"
   } : {};
@@ -397,7 +408,7 @@ function nonCanonicalList(ja) {
       "- Raw framework attributes such as htmx attributes, CSS selectors, raw colors, widths, heights, classes, and implementation-level styling in authored DSL."
     ];
   return ja
-    ? `次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。\n\n${lines.concat(extra).join("\n")}`
+    ? `次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。分岐ごとの結果は、[工程と分岐の例](actions.md#case-and-otherwise)に沿って各 \`case\` の下に結果を書きます。\n\n${lines.concat(extra).join("\n")}`
     : `The following forms are recognized only for diagnostics or compatibility and are not canonical grammar:\n\n${lines.concat(extra).join("\n")}`;
 }
 
@@ -406,7 +417,7 @@ function semanticConstraints(ja) {
     ? [
       "画面仕様書は1画面につき1ファイルにします。",
       "`*` を付けて初期状態にできるのは1つの状態だけです。",
-      "参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。",
+      "参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。[ID の重複と参照先の確認](ids.md#id-の重複と参照先の確認)で、要素とレイアウトの違いを確認してください。",
       "`Heading` は `level: 1` から `level: 6` を使います。",
       "`variant` は優先度です。値は `primary`, `secondary`, `tertiary` です。",
       "`tone` は表示の意味です。値は `neutral`, `info`, `success`, `warning`, `danger` です。",

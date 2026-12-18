@@ -30,6 +30,8 @@ markvspec export project-summary account --out report
 | Supporting documents | 外枠 `TPL-MYPAGE-SHELL` と部分仕様 `PRT-PROFILE-SUMMARY` |
 | Diagnostics | 問題がなければ `None.` |
 
+配布する画面を個別に選ぶ場合は、[索引に対象の画面を順に書きます](#配布する順序と対象を固定する)。
+
 ## 遷移先から元の画面を探す
 
 `Transitions` では、操作の結果に書いた `navigate: SCR-THANK-YOU` などの遷移先を調べます。遷移先が `missing-screen` なら、先の画面を集計範囲に含めたか、ID が合っているか確認します。
@@ -174,3 +176,11 @@ markvspec export html account/site.vspec.project.md --out received
 ```
 
 この例では検査対象が5ファイル、エラーと警告が0件です。索引自体を除いた一覧は4行、出力する HTML は1本です。件数が違えば、余分なコピーや欠けた参照先を調べます。送付された一覧と `received/document-list.md` の ID・順番・更新日・ファイル名（`File`）を比べます。辞書を使っていれば、送付元と同じ [`--messages` または `messages:` の指定](labels.md)で同じ内容のファイルを読んだことも確認します。次に `received/site.project.html` で二画面の新しい見出しを確認します。違いがあれば、同名の古い外枠を参照していないか、索引の `path`、各画面の `template.src` や `references.partials` の参照先をたどってください。
+
+PDF も受け取った場合は、[Chrome 互換ブラウザー](share.md#pdf-を作れないとき)を用意し、同じ索引から PDF を作ります。
+
+```bash
+markvspec export pdf account/site.vspec.project.md --out received
+```
+
+エラーがないことを確かめ、`received/site.project.pdf` を開きます。受け取った PDF と見比べて、目次の画面の順序と両画面の見出しが一致することを確認します。同じフォルダーの `site.project.pdf-source.html` は PDF 生成用の中間ファイルです。仕様の本文や画像を含むため、配布するファイルから外してください。

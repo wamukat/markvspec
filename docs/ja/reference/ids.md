@@ -78,7 +78,9 @@
 
 セル内の枠で囲まれた表示が参照チップです。この例では、先頭が図の目印、次が要素 ID です。マーカーを省くと目印にも ID を使うので、同じ ID が二つ並んでも参照先は一つです。HTML でこのリンクを開くと、同じ設計書の状態別表示（State Views）に移ります。
 
-## 書ける構文
+<div id="書ける構文"></div>
+
+## 配置・要素・操作の参照例
 
 画面ファイルから参照関係だけを抜き出した例です。
 
@@ -142,6 +144,8 @@ title: Login
 
 [Login](../../../examples/showcase/login-basic.html) では、送信エラーを表示する `L-MessageArea` を `mobile` と `desktop` に一つずつ定義します。どちらの図でも同じ領域を探せるように、マーカーを `L3` にそろえています。
 
+メールの入力欄 `E-EmailInput` は `Elements` に一度だけ定義し、`mobile` と `desktop` の両方の `Items` から参照します。
+
 | 変更 | 診断と直し方 |
 | --- | --- |
 | 両方に `L3:L-MessageArea` | 区分が異なるので重複しません。 |
@@ -163,6 +167,7 @@ title: Login
 
 - [ファイル形式](./file-format.md)
 - [セクション](./sections.md)
+- [配置に要素を並べる（Items）](./layout.md#items)
 - [要素](./elements.md)
 - [アクション](./actions.md)
 - [Hello Screen](../../../examples/showcase/hello-screen.html)

@@ -118,4 +118,6 @@ markvspec evaluate flow/receipt.vspec.md first.json
 
 `transfer.status` が `applied` になり、`transfer.handoffs` が空でも `transfer.model.receipt` に前回の結果が残ります。
 
+受け取った値で何が表示されるかは、[表示式を別に評価します](views.md#表示式と画面データ)。上の `redisplay.json` の `model` だけを残した `{"model":{"receipt":{"number":null,"failed":false}}}` を `notice.json` に保存し、`markvspec evaluate flow/receipt.vspec.md notice.json` を実行します。`display` で `E-Notice` の `result.value` が `email` になることを確認します。
+
 値を渡す画面を増やしたら、[プロジェクト全体で参照と診断を確認](project.md)します。
