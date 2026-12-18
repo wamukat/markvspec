@@ -67,11 +67,11 @@ function replaceGeneratedBlock(content, marker, generated) {
 function renderActions(ja) {
   return `${generatedNotice()}
 
-${ja ? "#### Action 直下の structured item" : "#### Action Top-Level Structured Items"}
+${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n#### 操作の直下に書く項目" : "#### Action Top-Level Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.top-level"], ja)}
 
-${ja ? "#### Process 配下の structured item" : "#### Process Structured Items"}
+${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n#### 工程に書く項目" : "#### Process Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], ja)}`;
 }
@@ -84,7 +84,7 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["element.common-property"]
     tone: (ja ? "意味" : "Intent") + " — `neutral`, `info`, `success`, `warning`, `danger`"
   })}
 
-${ja ? "Element type 固有の item property は以下の context で定義します。" : "Element type-specific item properties are defined by these contexts."}
+${ja ? "要素の種類ごとに、次のキーを使えます。" : "Element type-specific item properties are defined by these contexts."}
 
 ${contextSummaryTable(
     [
@@ -106,12 +106,12 @@ function renderSections(ja) {
   ]);
   return `${generatedNotice()}
 
-${table(ja ? ["Section", "Heading pattern", "Order"] : ["Section", "Heading Pattern", "Order"], rows)}
+${table(ja ? ["節", "見出しの書き方", "順序"] : ["Section", "Heading Pattern", "Order"], rows)}
 
-${ja ? "推奨 section order:" : "Recommended section order:"} \`${grammarSectionOrderText}\`
+${ja ? "節の推奨順" : "Recommended section order:"} \`${grammarSectionOrderText}\`
 
 ${ja
-    ? "`## Notes` と `## Open Questions` は structured render model に入る recognized section ではなく、手書き prose として扱います。"
+    ? "`## Notes` と `## Open Questions` は自由に記述できます。表示用のデータには含まれません。"
     : "`## Notes` and `## Open Questions` are not recognized sections in the structured render model; they remain hand-written prose."}`;
 }
 
@@ -148,7 +148,7 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["error-code.property"], ja
 
 function contextSummaryTable(contexts, ja) {
   return table(
-    ja ? ["Context", "Keys"] : ["Context", "Keys"],
+    ja ? ["使用箇所", "キー"] : ["Context", "Keys"],
     contexts.map((context) => [
       `\`${context}\``,
       grammarStructuredItemDefinitionsByContext[context].map((definition) => `\`${definition.key}\``).join(", ")
@@ -158,7 +158,7 @@ function contextSummaryTable(contexts, ja) {
 
 function itemTable(definitions, ja, notes = {}) {
   return table(
-    ja ? ["Item", "分類", "出力", "診断", "説明"] : ["Item", "Classification", "Output", "Diagnostic", "Description"],
+    ja ? ["項目", "分類", "出力", "診断", "説明"] : ["Item", "Classification", "Output", "Diagnostic", "Description"],
     definitions.map((definition) => [
       `\`${definition.key}\``,
       `\`${definition.classification}\``,

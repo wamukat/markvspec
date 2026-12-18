@@ -29,15 +29,19 @@
 - message: Additional verification is required.
 ```
 
-### Rule Heading
+<div id="rule-heading"></div>
 
-Rule は `### R-* Name` の形で宣言します。
+### 業務ルールの宣言
+
+業務ルールは `### R-* Name` の形で宣言します。
 
 ```markdown markvspec-fragment section=business-rules
 ### R-PasswordPolicy Password policy
 ```
 
-### Common Properties
+<div id="common-properties"></div>
+
+### 共通の属性
 
 静的 HTML では Business Rules のルール本文で `appliesTo`、`priority`、`when`、`effect` を確認できます。[PDF の属性表](../start/export.md)にも同じ4項目が載ります。これらは説明用で、優先順に処理を実行したり、入力欄を無効にしたりしません。プレビューの「ルール内容」は `description` があるとその説明を優先し、有効な文言はメッセージ欄に表示します。
 
@@ -46,10 +50,10 @@ Rule は `### R-* Name` の形で宣言します。
 
 #### Business Rule property
 
-| Item | 分類 | 出力 | 診断 | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | 出力対象 | - | Business Rule property。 |
-| `description` | `canonical` | 出力対象 | - | Business Rule property。 |
+| `marker` | `canonical` | 出力対象 | - | 業務規則の属性。 |
+| `description` | `canonical` | 出力対象 | - | 業務規則の属性。 |
 | `when` | `canonical` | 出力対象 | - | 条件。例 `when: account.status is locked` |
 | `effect` | `canonical` | 出力対象 | - | 結果。例 `effect: disable E-SignInButton` |
 | `message` | `canonical` | 出力対象 | - | 文言。例 `message: Account is locked.` |
@@ -59,15 +63,15 @@ Rule は `### R-* Name` の形で宣言します。
 
 #### Error Code property
 
-| Item | 分類 | 出力 | 診断 | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | 出力対象 | - | Error Code property。 |
-| `business rule` | `canonical` | 出力対象 | - | Error Code property。 |
-| `target` | `canonical` | 出力対象 | - | Error Code property。 |
-| `message` | `canonical` | 出力対象 | - | Error Code property。 |
-| `display` | `canonical` | 出力対象 | - | Error Code property。 |
-| `tone` | `canonical` | 出力対象 | - | Error Code property。 |
-| `description` | `canonical` | 出力対象 | - | Error Code property。 |
+| `marker` | `canonical` | 出力対象 | - | エラーコードの属性。 |
+| `business rule` | `canonical` | 出力対象 | - | エラーコードの属性。 |
+| `target` | `canonical` | 出力対象 | - | エラーコードの属性。 |
+| `message` | `canonical` | 出力対象 | - | エラーコードの属性。 |
+| `display` | `canonical` | 出力対象 | - | エラーコードの属性。 |
+| `tone` | `canonical` | 出力対象 | - | エラーコードの属性。 |
+| `description` | `canonical` | 出力対象 | - | エラーコードの属性。 |
 <!-- markvspec-generated:reference-rules:end -->
 
 ## 小さな例
@@ -117,20 +121,20 @@ Rule は `### R-* Name` の形で宣言します。
 型は `boolean` または異なる値を2個以上持つ `enum(...)` です。名前と列挙値に使えるのは Unicode の文字・数字、ハイフン、下線です。`each` は結果名に使えません。
 個別指定には `from` が1個、一括指定には名前と入力の組が1個以上必要です。
 
-Layout の `visible when: ${rule.会員名区分} != hidden` と Validations の `when: ${rule.会員名区分} = required` は同じ結果を参照します。Elements と Actions でも同じ記法です。
+レイアウトの `visible when: ${rule.会員名区分} != hidden` と検証の `when: ${rule.会員名区分} = required` は同じ結果を参照します。要素や操作でも同じ記法です。
 参照にルール ID は含めません。別ルールに同じ結果名を宣言した場合や、一括展開後の重複、未定義の `${rule.未登録}` はエラーです。
-Template・Partial はそれぞれの文書内で解決します。Results 表には入力、定義ルール、定義行と使用行を表示します。
+テンプレートと部分画面では、それぞれの文書内で参照先を決めます。Results 表には入力、定義ルール、定義行と使用行を表示します。
 この宣言だけでは判定を算出しません。自然文はそのまま残り、未算出は未評価として表示されます。
 
 [匿名の比較例](../../../examples/showcase/rule-results.html)
 
 ## Inputs、式、対応表
 
-[判定例](../../../examples/showcase/decisions.html) の `#### Inputs` は任意です。`hasErrors: ${model.profile.errors}` のように取得済みの model または entry に名前を付け、同じルールの Results で `${input.hasErrors}` と読みます。別名による I/O や有効期間の延長はありません。
+[判定例](../../../examples/showcase/decisions.html) の `#### Inputs` は任意です。`hasErrors: ${model.profile.errors}` のように取得済みの `model` または `entry` に名前を付け、同じルールの Results で `${input.hasErrors}` と読みます。別名を付けても入出力は発生せず、値の有効期間も延びません。
 
 `from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺で裸名を定数として使えるのは左辺の宣言済み列挙値に限ります。文字列は二重引用符で囲み、局所別名は右辺でも `${input.hasErrors}` と書きます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
 
-`evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。display（既定）や confirm で再評価する際に入口は読めません。状態と phase は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。
+`evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。`display`（既定）や `confirm` で再評価する際に入口は読めません。状態と評価の段階（`phase`） は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。
 
 [Decisions](../../../examples/showcase/decisions.html) の `${rule.field} = required` は、左辺の列挙型に `required` があるため評価できます。`${rule.field} = bogus` は未宣言のため未評価です。引用符で囲んでも列挙値の範囲外です。
 
@@ -149,13 +153,13 @@ Template・Partial はそれぞれの文書内で解決します。Results 表�
 
 この例は `inline` です。[Sections の例](sections.md#error-codes)では同じコードを別のファイルで `banner` にしています。操作の `display.target` とルールの `messages` を変更したら、一覧の `target`、`display`、`message` も照合し、変更分を手で反映します。自動転記はありません。[ガイドの表示例](../guide/actions.md)も参照してください。
 
-## Action Result Cases
+<div id="action-result-cases"></div>
+
+## 操作の結果と業務ルール違反
 
 [入力検証と業務判断の選び方](../guide/validation.md)を確認し、サーバーの判断は [Actions の応答受信例](actions.md#receive-and-result)に沿って記述します。
 
-action result が business rule 違反を表す場合は、`business rule:` を
-`case: business-rule-violation` の下に書きます。その他の case 名で
-`business rule:` を使うと non-canonical として報告されます。
+操作の結果が業務ルール違反を表す場合は、`case: business-rule-violation` の下に `business rule:` を書きます。ほかの結果名で `business rule:` を使うと、標準の書き方から外れていると診断されます。
 
 ```markdown markvspec-skip reason=requires-rule-error-context
 ## Actions
@@ -171,19 +175,21 @@ action result が business rule 違反を表す場合は、`business rule:` を
       - message: R-EmailMustBeUnique.messages
 ```
 
-## Validator Diagnostics との違い
+<div id="validator-diagnostics-との違い"></div>
 
-Validator Diagnostics は parser / validator が source の不足や矛盾を見つけて出す tool output です。`## Business Rules` は author が画面仕様として書く判断条件です。
+## 診断結果との違い
+
+MarkVSpec は仕様書を解析し、記述の不足や矛盾を診断結果（Validator Diagnostics）として出力します。`## Business Rules` には、作成者が画面での判断条件を書きます。
 
 ## 注意点
 
-- field の必須、format、range は [Validations](validations.md) に書きます。
-- 単純な複数 field の比較は、`## Cross-field Validations` として [Validations](validations.md) に書きます。
-- server response による error は [Actions](actions.md) の response `case:` と `display` に書きます。
-- action の request/response 分岐は [Actions](actions.md) の `case:` に書きます。
-- `## Business Rules` は人が読む仕様です。Validator Diagnostics の出力先ではありません。
-- rule から element や action を参照するときは `E-*`、`A-*` などの stable ID を使います。
-- CSS や implementation branch の詳細ではなく、画面仕様として意味のある条件を書きます。
+- 入力欄の必須条件、形式、範囲は[検証](validations.md)に書きます。
+- 複数の入力欄を単純に比較する場合は、[検証](validations.md)の `## Cross-field Validations` に書きます。
+- サーバーの応答によるエラーは[操作](actions.md)で応答を受け取る `case:` と `display` に書きます。
+- 要求や応答に応じた分岐は[操作](actions.md)の `case:` に書きます。
+- `## Business Rules` に診断結果を転記する必要はありません。
+- 業務ルールから要素や操作を参照するときは `E-*`、`A-*` などの固定の ID を使います。
+- CSS や実装上の分岐の詳細は省き、画面仕様として意味のある条件を書きます。
 
 ## 関連ページ
 

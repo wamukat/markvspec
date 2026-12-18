@@ -10,24 +10,26 @@ MarkVSpec は Markdown を見出し、リスト、表、段落に分けてから
 
 このページで、仕様書の記法と検証時の制約を確認できます。
 
-## EBNF Notation
+<div id="ebnf-notation"></div>
 
-このページの production はすべて EBNF で書きます。
+## EBNF の読み方
 
-- `=` は production の定義です。
-- `;` は production の終端です。
-- `"literal"` は Markdown block parsing 後の正確な文字列です。
-- `|` は alternative です。
-- `[ x ]` は optional です。
-- `{ x }` は zero or more repetitions です。
-- 丸括弧（parentheses）で選択肢をまとめます。
+このページでは、記法の規則を拡張バッカス・ナウア記法（EBNF）で表します。
+
+- `=` の左側に規則の名前、右側にその定義を書きます。
+- `;` は規則の終わりを示します。
+- `"literal"` は Markdown の構造を読み取った後に、一字一句一致する必要がある文字列です。
+- `|` は選択肢を区切ります。
+- `[ x ]` は省略できます。
+- `{ x }` は0回以上の繰り返しです。
+- 丸括弧で選択肢をまとめます。
 - `? … ?` は条件を言葉で説明した部分です。例えば `? Markdown level-1 heading block ?` は Markdown のレベル1の見出しを表します。疑問符は仕様書に書きません。
 
-`inline_text` や `prose_line` のような token は natural-language token です。
-文字単位の lexer ではなく、Markdown block parsing と後述の semantic rules によって
-境界づけます。
+`inline_text` や `prose_line` は自然言語で書いた部分です。どこまでを一つのまとまりとするかは、Markdown の構造と後述の意味上の制約で決まります。
 
-## Lexical Tokens
+<div id="lexical-tokens"></div>
+
+## 字句
 
 ```ebnf
 letter = "A" | ... | "Z" | "a" | ... | "z" ;
@@ -83,9 +85,11 @@ service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
 ```
 
-`panel_id` は配置専用です。Layout や Slot のグループ見出しと `Items` の子参照に使えます。マーカーや操作の `target` が必要な領域には `layout_id` を使います。[グループの使い分け](layout.md#groups)を参照してください。
+`panel_id` は配置専用です。レイアウトやスロットのグループ見出しと `Items` の子参照に使えます。マーカーや操作の `target` が必要な領域には `layout_id` を使います。[グループの使い分け](layout.md#groups)を参照してください。
 
-## Document
+<div id="document"></div>
+
+## 文書
 
 ```ebnf
 document = [ front_matter ] , screen_heading , { top_level_block } ;
@@ -98,9 +102,11 @@ section = recognized_section | unknown_section ;
 unknown_section = h2 , inline_text , { markdown_block } ;
 ```
 
-`unknown_section` は可能な範囲で source text として保持されますが、canonical render model や validation model には入りません。
+認識されない節（`unknown_section`）の本文は可能な限りそのまま残します。表示や検証のためのデータには含めません。
 
-## Recognized Sections
+<div id="recognized-sections"></div>
+
+## 認識される節
 
 ```ebnf
 recognized_section = states_section
@@ -146,11 +152,13 @@ history_fields_section = h2 , ( "History Fields" ) , { section_block } ;
 history_section = h2 , ( "History" ) , { section_block } ;
 ```
 
-推奨 section order は次の通りです。
+節は次の順に書くことを推奨します。
 
 `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
-## Entity Headings
+<div id="entity-headings"></div>
+
+## 要素や操作を宣言する見出し
 
 ```ebnf
 entity_heading = h3 , [ marker , ":" ] , object_id , [ inline_text ] ;
@@ -158,60 +166,70 @@ named_heading = h3 , name , [ inline_text ] ;
 subsection_heading = h4 , inline_text ;
 ```
 
-marker prefix は任意です。preview や generated reference views に短い marker を表示したい場合に使います。
+プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。
 
-## Structured Item Classification
+<div id="structured-item-classification"></div>
 
-[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、info が出ます。標準の表示効果は保証されません。Process 直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら Notes に、仕様なら対応する属性に移してください。
+## 項目の分類と診断
+
+表の分類は標準の項目（`canonical`）、標準外の記法（`non-canonical`）、出力に残る拡張項目（`represented-extension`）です。
+
+[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、情報（`info`）として通知されます。標準の表示効果は保証されません。工程（`Process`）の直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら `Notes` に、仕様なら対応する属性に移してください。
 <!-- Generated from packages/core/src/grammar-definition.ts. Run npm run docs:grammar after editing the definition. -->
 
-### Action Top-Level Items
+<div id="action-top-level-items"></div>
 
-| item | classification | output | diagnostic | 説明 |
+### 操作の直下に書く項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `#### Data` | canonical | yes | - | 画面データ宣言。 |
-| `#### From` | canonical | yes | - | Action の遷移元 state subsection。 |
-| `#### Pn: Process` | canonical | yes | - | marker 付き process step subsection。 |
-| `#### Otherwise` | canonical | yes | - | fallback outcome subsection。 |
-| `Triggered` | non-canonical | no | warning | legacy trigger wrapper。Element の action または Events を使います。 |
+| `#### Data` | canonical | あり | - | 画面データ宣言。 |
+| `#### From` | canonical | あり | - | 操作を開始できる状態。 |
+| `#### Pn: Process` | canonical | あり | - | マーカー付きの工程。 |
+| `#### Otherwise` | canonical | あり | - | どの分岐にも当てはまらない場合の結果。 |
+| `Triggered` | non-canonical | なし | warning | 操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。 |
 
-### Action Process Items
+<div id="action-process-items"></div>
 
-| item | classification | output | diagnostic | 説明 |
+### 工程に書く項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `request` | canonical | yes | - | HTTP request block。 |
-| `receive` | canonical | yes | - | 外部 result block。 |
-| `sync` | canonical | yes | - | 同期 service / calculation detail。 |
-| `server` | canonical | yes | - | server-side service call detail。HTTP method/path は request 配下に置きます。 |
-| `response` | canonical | yes | - | response classification detail。 |
-| `validation` | canonical | yes | - | validation process detail。 |
-| `when` | canonical | yes | - | process guard。 |
-| `skip when` | canonical | yes | - | skip guard。 |
-| `parallel` | canonical | yes | - | parallel process group。 |
-| `resolve` | canonical | yes | - | resolve process group。 |
-| `case` | canonical | yes | - | process result branch。 |
-| `state` | canonical | yes | - | immediate state transition effect。 |
-| `navigate` | canonical | yes | - | immediate navigation effect。 |
-| `display` | canonical | yes | - | display effect block。 |
-| `update` | canonical | yes | - | partial update effect block。 |
-| `model` | canonical | yes | - | structured model side effect。 |
-| `view` | canonical | yes | - | structured view side effect。 |
-| `stop` | canonical | yes | - | process case flow directive。 |
-| `save` | canonical | yes | - | ケース別データ受渡し。 |
-| `restore` | canonical | yes | - | ケース別データ受渡し。 |
-| `consume` | canonical | yes | - | ケース別データ受渡し。 |
-| `discard` | canonical | yes | - | ケース別データ受渡し。 |
-| `send when` | canonical | yes | - | 送信項目単位の条件。 |
-| `after initial display` | canonical | yes | - | 初回表示後に一度だけ後続を起動。 |
-| `continue` | canonical | yes | - | process case flow directive。 |
-| `Effects` | non-canonical | no | warning | legacy effect wrapper。 |
-| `input` | non-canonical | no | warning | 古い process wrapper label。 |
-| `inputs` | non-canonical | no | warning | 古い process wrapper label。 |
-| `condition` | non-canonical | no | warning | 古い process wrapper label。 |
-| `conditions` | non-canonical | no | warning | 古い process wrapper label。 |
-| `cases` | non-canonical | no | warning | 古い process wrapper label。 |
+| `request` | canonical | あり | - | HTTP リクエストの内容。 |
+| `receive` | canonical | あり | - | 外部から受け取る結果。 |
+| `sync` | canonical | あり | - | 同期処理で行うサービス呼び出しや計算。 |
+| `server` | canonical | あり | - | サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。 |
+| `response` | canonical | あり | - | 応答の分類。 |
+| `validation` | canonical | あり | - | 検証の内容。 |
+| `when` | canonical | あり | - | 工程を実行する条件。 |
+| `skip when` | canonical | あり | - | 工程を飛ばす条件。 |
+| `parallel` | canonical | あり | - | 並列に実行する工程のグループ。 |
+| `resolve` | canonical | あり | - | 並列処理の結果を集約するグループ。 |
+| `case` | canonical | あり | - | 工程の結果による分岐。 |
+| `state` | canonical | あり | - | 直ちに切り替える状態。 |
+| `navigate` | canonical | あり | - | 直ちに移動する画面。 |
+| `display` | canonical | あり | - | 表示先と表示する内容。 |
+| `update` | canonical | あり | - | 部分更新の内容。 |
+| `model` | canonical | あり | - | 画面データの変更。 |
+| `view` | canonical | あり | - | 表示用の値の変更。 |
+| `stop` | canonical | あり | - | 分岐後の処理の進め方。 |
+| `save` | canonical | あり | - | ケース別データ受渡し。 |
+| `restore` | canonical | あり | - | ケース別データ受渡し。 |
+| `consume` | canonical | あり | - | ケース別データ受渡し。 |
+| `discard` | canonical | あり | - | ケース別データ受渡し。 |
+| `send when` | canonical | あり | - | 送信項目単位の条件。 |
+| `after initial display` | canonical | あり | - | 初回表示後に一度だけ後続を起動。 |
+| `continue` | canonical | あり | - | 分岐後の処理の進め方。 |
+| `Effects` | non-canonical | なし | warning | 処理の結果をまとめる旧記法。 |
+| `input` | non-canonical | なし | warning | 工程の項目をまとめる旧記法。 |
+| `inputs` | non-canonical | なし | warning | 工程の項目をまとめる旧記法。 |
+| `condition` | non-canonical | なし | warning | 工程の項目をまとめる旧記法。 |
+| `conditions` | non-canonical | なし | warning | 工程の項目をまとめる旧記法。 |
+| `cases` | non-canonical | なし | warning | 工程の項目をまとめる旧記法。 |
 
-### Element Structured Properties
+<div id="element-structured-properties"></div>
+
+### 要素に共通する属性
 
 - `marker`
 - `label`
@@ -245,9 +263,11 @@ marker prefix は任意です。preview や generated reference views に短い 
 - `action`
 - `action event`
 
-Element type 固有 property は `elementTypeRegistry` とこの grammar definition から扱います。未定義 property は保持される extension item として information diagnostic の対象です。
+要素の種類ごとに使える属性は、[要素の一覧](elements.md#common-types)とこの文法で確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。
 
-### Layout Metadata Properties
+<div id="layout-metadata-properties"></div>
+
+### レイアウトの属性
 
 次のキーは `#### Items` より前に書きます。[配置モード](layout.md#modes)は単独の箇条書きです。[属性の値](layout.md#properties)、[親子の条件](layout.md#conditions)、[ビューポートの省略による警告](layout.md#viewport)も参照してください。
 
@@ -268,173 +288,193 @@ Element type 固有 property は `elementTypeRegistry` とこの grammar definit
 - `variant`
 - `visible when`
 
-未定義 layout metadata は保持される extension item として information diagnostic の対象です。
+レイアウトの未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。
 
-### Slot Definition Properties
+<div id="slot-definition-properties"></div>
+
+### スロットの属性
 
 - `required`
 - `default`
 - `purpose`
 - `description`
 
-未定義 slot definition property は render model に入らないため warning diagnostic の対象です。
+スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。
 
-### Section Structured Items
+<div id="section-structured-items"></div>
+
+### 節別の項目
 
 #### Form Groups
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Form Group property。 |
-| `description` | canonical | yes | - | Form Group property。 |
-| `purpose` | canonical | yes | - | Form Group property。 |
-| `fields` | canonical | yes | - | Form Group property。 |
-| `submit` | canonical | yes | - | Form Group property。 |
+| `marker` | canonical | あり | - | フォームグループの属性。 |
+| `description` | canonical | あり | - | フォームグループの属性。 |
+| `purpose` | canonical | あり | - | フォームグループの属性。 |
+| `fields` | canonical | あり | - | フォームグループの属性。 |
+| `submit` | canonical | あり | - | フォームグループの属性。 |
 
 #### View Context
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `type` | canonical | yes | - | View Context property。 |
-| `values` | canonical | yes | - | View Context property。 |
+| `type` | canonical | あり | - | 表示用の値の属性。 |
+| `values` | canonical | あり | - | 表示用の値の属性。 |
 
 #### View Context Samples
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `view context key` | represented-extension | yes | info | View Context 定義によって key が決まる sample value。 |
+| `view context key` | represented-extension | あり | info | `View Context` で宣言した名前をキーとするサンプル値。 |
 
 #### Preview Scenarios
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `state` | canonical | yes | - | Preview Scenario property。 |
-| `model` | canonical | yes | - | Preview Scenario property。 |
-| `view` | canonical | yes | - | Preview Scenario property。 |
-| `route` | canonical | yes | - | Preview Scenario property。 |
-| `samples` | canonical | yes | - | Preview Scenario property。 |
-| `before` | canonical | yes | - | Preview Scenario property。 |
-| `cases` | canonical | yes | - | Preview Scenario property。 |
+| `state` | canonical | あり | - | 表示シナリオの属性。 |
+| `model` | canonical | あり | - | 表示シナリオの属性。 |
+| `view` | canonical | あり | - | 表示シナリオの属性。 |
+| `route` | canonical | あり | - | 表示シナリオの属性。 |
+| `samples` | canonical | あり | - | 表示シナリオの属性。 |
+| `before` | canonical | あり | - | 表示シナリオの属性。 |
+| `cases` | canonical | あり | - | 表示シナリオの属性。 |
 
-#### Preview Scenario Route Entries
+<div id="preview-scenario-route-entries"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### シナリオのルートパラメーター
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `route parameter key` | represented-extension | yes | info | screen route parameter によって key が決まる route sample value。 |
+| `route parameter key` | represented-extension | あり | info | 画面のルートパラメーター名をキーとするサンプル値。 |
 
-#### Preview Scenario Sample Entries
+<div id="preview-scenario-sample-entries"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### シナリオのサンプル値
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `element id` | represented-extension | yes | info | Element id によって key が決まる sample value。 |
-| `source row key` | represented-extension | yes | info | source data column によって key が決まる sample row value。 |
+| `element id` | represented-extension | あり | info | 要素 ID をキーとするサンプル値。 |
+| `source row key` | represented-extension | あり | info | 元データの列名をキーとするサンプル行の値。 |
 
 #### Validations
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Validation property。 |
-| `description` | canonical | yes | - | Validation property。 |
-| `target` | canonical | yes | - | Validation property。 |
-| `scope` | canonical | yes | - | Validation property。 |
-| `run` | canonical | yes | - | Validation property。 |
-| `inputs` | canonical | yes | - | Validation property。 |
-| `rules` | canonical | yes | - | Validation property。 |
-| `constraints` | canonical | yes | - | Validation property。 |
-| `check` | canonical | yes | - | Validation property。 |
-| `when` | canonical | yes | - | Validation property。 |
-| `message` | canonical | yes | - | Validation property。 |
-| `messages` | canonical | yes | - | Validation property。 |
-| `error code` | canonical | yes | - | Validation property。 |
+| `marker` | canonical | あり | - | 検証の属性。 |
+| `description` | canonical | あり | - | 検証の属性。 |
+| `target` | canonical | あり | - | 検証の属性。 |
+| `scope` | canonical | あり | - | 検証の属性。 |
+| `run` | canonical | あり | - | 検証の属性。 |
+| `inputs` | canonical | あり | - | 検証の属性。 |
+| `rules` | canonical | あり | - | 検証の属性。 |
+| `constraints` | canonical | あり | - | 検証の属性。 |
+| `check` | canonical | あり | - | 検証の属性。 |
+| `when` | canonical | あり | - | 検証の属性。 |
+| `message` | canonical | あり | - | 検証の属性。 |
+| `messages` | canonical | あり | - | 検証の属性。 |
+| `error code` | canonical | あり | - | 検証の属性。 |
 
 #### Business Rules
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Business Rule property。 |
-| `description` | canonical | yes | - | Business Rule property。 |
-| `when` | canonical | yes | - | Business Rule property。 |
-| `effect` | canonical | yes | - | Business Rule property。 |
-| `message` | canonical | yes | - | Business Rule property。 |
-| `messages` | canonical | yes | - | Business Rule property。 |
-| `appliesTo` | canonical | yes | - | Business Rule property。 |
-| `priority` | canonical | yes | - | Business Rule property。 |
+| `marker` | canonical | あり | - | 業務規則の属性。 |
+| `description` | canonical | あり | - | 業務規則の属性。 |
+| `when` | canonical | あり | - | 業務規則の属性。 |
+| `effect` | canonical | あり | - | 業務規則の属性。 |
+| `message` | canonical | あり | - | 業務規則の属性。 |
+| `messages` | canonical | あり | - | 業務規則の属性。 |
+| `appliesTo` | canonical | あり | - | 業務規則の属性。 |
+| `priority` | canonical | あり | - | 業務規則の属性。 |
 
 #### Error Codes
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Error Code property。 |
-| `business rule` | canonical | yes | - | Error Code property。 |
-| `target` | canonical | yes | - | Error Code property。 |
-| `message` | canonical | yes | - | Error Code property。 |
-| `display` | canonical | yes | - | Error Code property。 |
-| `tone` | canonical | yes | - | Error Code property。 |
-| `description` | canonical | yes | - | Error Code property。 |
+| `marker` | canonical | あり | - | エラーコードの属性。 |
+| `business rule` | canonical | あり | - | エラーコードの属性。 |
+| `target` | canonical | あり | - | エラーコードの属性。 |
+| `message` | canonical | あり | - | エラーコードの属性。 |
+| `display` | canonical | あり | - | エラーコードの属性。 |
+| `tone` | canonical | あり | - | エラーコードの属性。 |
+| `description` | canonical | あり | - | エラーコードの属性。 |
 
-#### Element Tabs Items
+<div id="element-tabs-items"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### タブの項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `panel` | canonical | yes | - | Tabs item property。 |
-| `action` | canonical | yes | - | Tabs item property。 |
-| `active when` | canonical | yes | - | Tabs item property。 |
+| `panel` | canonical | あり | - | タブごとの属性。 |
+| `action` | canonical | あり | - | タブごとの属性。 |
+| `active when` | canonical | あり | - | タブごとの属性。 |
 
-#### Element Accordion Items
+<div id="element-accordion-items"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### 折りたたみの項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `panel` | canonical | yes | - | Accordion item property。 |
-| `action` | canonical | yes | - | Accordion item property。 |
-| `open when` | canonical | yes | - | Accordion item property。 |
+| `panel` | canonical | あり | - | 折りたたみ項目ごとの属性。 |
+| `action` | canonical | あり | - | 折りたたみ項目ごとの属性。 |
+| `open when` | canonical | あり | - | 折りたたみ項目ごとの属性。 |
 
-#### Element ActionMenu Items
+<div id="element-actionmenu-items"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### 操作メニューの項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `action` | canonical | yes | - | ActionMenu item property。 |
-| `tone` | canonical | yes | - | ActionMenu item property。 |
-| `disabled when` | canonical | yes | - | ActionMenu item property。 |
+| `action` | canonical | あり | - | 操作メニューの項目ごとの属性。 |
+| `tone` | canonical | あり | - | 操作メニューの項目ごとの属性。 |
+| `disabled when` | canonical | あり | - | 操作メニューの項目ごとの属性。 |
 
-#### Element Display Value Properties
+<div id="element-display-value-properties"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### 表示する値の属性
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `value` | canonical | yes | - | Display value property。 |
-| `label` | canonical | yes | - | Display value property。 |
-| `placeholder` | canonical | yes | - | Display value property。 |
-| `text` | canonical | yes | - | Display value property。 |
-| `message` | canonical | yes | - | Display value property。 |
-| `hint` | canonical | yes | - | Display value property。 |
-| `href` | canonical | yes | - | Display value property。 |
-| `src` | canonical | yes | - | Display value property。 |
-| `alt` | canonical | yes | - | Display value property。 |
+| `value` | canonical | あり | - | 表示する値の属性。 |
+| `label` | canonical | あり | - | 表示する値の属性。 |
+| `placeholder` | canonical | あり | - | 表示する値の属性。 |
+| `text` | canonical | あり | - | 表示する値の属性。 |
+| `message` | canonical | あり | - | 表示する値の属性。 |
+| `hint` | canonical | あり | - | 表示する値の属性。 |
+| `href` | canonical | あり | - | 表示する値の属性。 |
+| `src` | canonical | あり | - | 表示する値の属性。 |
+| `alt` | canonical | あり | - | 表示する値の属性。 |
 
-#### Element Display Value Metadata
+<div id="element-display-value-metadata"></div>
 
-| item | classification | output | diagnostic | 説明 |
+#### 表示する値の種類・取得元・書式
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `kind` | canonical | yes | - | Display value metadata property。 |
-| `source` | canonical | yes | - | Display value metadata property。 |
-| `format` | canonical | yes | - | Display value metadata property。 |
+| `kind` | canonical | あり | - | 表示する値の種類・取得元・書式。 |
+| `source` | canonical | あり | - | 表示する値の種類・取得元・書式。 |
+| `format` | canonical | あり | - | 表示する値の種類・取得元・書式。 |
 
 #### History Fields
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `label` | canonical | yes | - | History Field property。 |
-| `required` | canonical | yes | - | History Field property。 |
-| `type` | canonical | yes | - | History Field property。 |
+| `label` | canonical | あり | - | 履歴に記録する項目の属性。 |
+| `required` | canonical | あり | - | 履歴に記録する項目の属性。 |
+| `type` | canonical | あり | - | 履歴に記録する項目の属性。 |
 
 #### History
 
-| item | classification | output | diagnostic | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `field key` | represented-extension | yes | info | History Fields によって定義される History entry metadata。 |
+| `field key` | represented-extension | あり | info | `History Fields` で定義した項目に記録する値。 |
 
-## Action Grammar
+<div id="action-grammar"></div>
 
-[工程の分岐](./actions.md#case-and-otherwise)では stop と continue の一方だけを case の末尾に置けます。Otherwise では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には Resolve で始まる工程名を使います。
+## アクションの文法
+
+[工程の分岐](./actions.md#case-and-otherwise)では `stop` と `continue` の一方だけを `case` の末尾に置けます。`Otherwise` では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には `Resolve` で始まる工程名を使います。
 
 ```ebnf
 actions_section = h2 , "Actions" , { action_entity | section_prose } ;
@@ -463,34 +503,40 @@ flow_directive = bullet , "stop" | bullet , "continue" ;
 immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;
 ```
 
-## Non-Canonical Forms
+<div id="non-canonical-forms"></div>
 
-以下は diagnostics または compatibility のために認識されるだけで、canonical grammar ではありません。
+## 旧記法などの扱い
 
-- `Triggered`: legacy trigger wrapper。Element の action または Events を使います。
-- `Effects`: legacy effect wrapper。
-- `input`: 古い process wrapper label。
-- `inputs`: 古い process wrapper label。
-- `condition`: 古い process wrapper label。
-- `conditions`: 古い process wrapper label。
-- `cases`: 古い process wrapper label。
-- `server:` 配下の `POST /login` のような HTTP method/path entry。これは `request:` 配下に書きます。
-- authored DSL 内の htmx attributes などの raw framework attributes、CSS selectors、raw colors、widths、heights、classes、implementation-level styling。
+次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。
 
-## Semantic Constraints
+- `Triggered`: 操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。
+- `Effects`: 処理の結果をまとめる旧記法。
+- `input`: 工程の項目をまとめる旧記法。
+- `inputs`: 工程の項目をまとめる旧記法。
+- `condition`: 工程の項目をまとめる旧記法。
+- `conditions`: 工程の項目をまとめる旧記法。
+- `cases`: 工程の項目をまとめる旧記法。
+- `server:` 配下の `POST /login` のような HTTP メソッドとパスの組。`request:` の下に書きます。
+- 仕様書に直接書いた htmx などのフレームワークの属性、CSS セレクター、色の値、幅、高さ、クラスなど、実装時に決める表示指定。
 
-以下の制約は EBNF body の外に置きます。
+<div id="semantic-constraints"></div>
 
-- 1 document は 1 screen を表します。
-- `*` で initial state として mark できる state は 1 つだけです。
-- 参照される `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` ID は、関連する document set 内に存在しているべきです。
+## 意味上の制約
+
+文法に合っていても、次の制約があります。
+
+- 画面仕様書は1画面につき1ファイルにします。
+- `*` を付けて初期状態にできるのは1つの状態だけです。
+- 参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。
 - `Heading` は `level: 1` から `level: 6` を使います。
-- `variant` は priority です。値は `primary`, `secondary`, `tertiary` です。
-- `tone` は semantic intent です。値は `neutral`, `info`, `success`, `warning`, `danger` です。
-- `display` と `update` は user-visible result と partial replacement semantics を表します。raw framework attributes ではありません。
-- View Context definition は `boolean` または `enum` に限定します。
-- `server:` は HTTP request を表しません。HTTP request は `request:` で表します。
+- `variant` は優先度です。値は `primary`, `secondary`, `tertiary` です。
+- `tone` は表示の意味です。値は `neutral`, `info`, `success`, `warning`, `danger` です。
+- `display` と `update` は利用者に見せる結果と部分的な差し替えを表します。フレームワークの属性を直接書く必要はありません。
+- `View Context` で宣言する値の型は `boolean` または `enum` に限定します。
+- HTTP リクエストには `request:` を使います。`server:` はサーバー側のサービス呼び出しに使います。
 
-## Sync Diagnostics
+<div id="sync-diagnostics"></div>
 
-`sync:` はこの grammar と Actions reference の canonical syntax です。`sync:` 配下の value-less service / calculation entry と key/value entry は standard process detail であり、extension item information diagnostic の対象にしません。canonical Action EBNF 外の未知 process detail block は、引き続き extension data として保持し、information diagnostic を出力できます。
+## 同期処理の診断
+
+`sync:` は[アクション](actions.md)で使える標準の記法です。値を付けずに書いたサービス呼び出しや計算式も、キーと値の組も、`sync:` の下では標準の項目として扱うため、拡張項目の通知は出ません。工程内で文法にないブロックを使うと、拡張データとして保持され、情報（`info`）として通知されることがあります。

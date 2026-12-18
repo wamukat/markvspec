@@ -1407,7 +1407,8 @@ function generatedTableFirstCellValues(source) {
 }
 
 function elementTypeCatalogEntries(source) {
-  const section = markdownSectionBeforeHeading(source, "Common Types", "Common Properties");
+  const section = markdownSectionBeforeHeading(source, "Common Types", "Common Properties")
+    || markdownSectionBeforeHeading(source, "主な型", "共通の属性");
   return new Set(section.split(/\r?\n/u).flatMap((line) => {
     const tableRow = line.match(/^\|\s*`([^`]+)`\s*\|/u);
     if (tableRow) {

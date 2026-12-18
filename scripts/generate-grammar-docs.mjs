@@ -47,11 +47,11 @@ function grammarPage(locale, site) {
     : "# Grammar\n\n<!-- markvspec-coverage:reference.page.grammar -->\n\n";
   return `${title}${intro(ja)}
 
-## EBNF Notation
+${heading(ja, "##", "EBNF Notation", "EBNF の読み方")}
 
 ${notation(ja)}
 
-## Lexical Tokens
+${heading(ja, "##", "Lexical Tokens", "字句")}
 
 \`\`\`${fence}
 letter = "A" | ... | "Z" | "a" | ... | "z" ;
@@ -108,10 +108,10 @@ service_name = name , { "." , name } ;
 \`\`\`
 
 ${ja
-    ? "\`panel_id\` は配置専用です。Layout や Slot のグループ見出しと \`Items\` の子参照に使えます。マーカーや操作の \`target\` が必要な領域には \`layout_id\` を使います。[グループの使い分け](layout.md#groups)を参照してください。"
+    ? "\`panel_id\` は配置専用です。レイアウトやスロットのグループ見出しと \`Items\` の子参照に使えます。マーカーや操作の \`target\` が必要な領域には \`layout_id\` を使います。[グループの使い分け](layout.md#groups)を参照してください。"
     : "Use \`panel_id\` only for placement in Layout or Slot group headings and child references under \`Items\`. Use \`layout_id\` for a marker or an action \`target\`. See [Layout groups](layout.md#groups)."}
 
-## Document
+${heading(ja, "##", "Document", "文書")}
 
 \`\`\`${fence}
 document = [ front_matter ] , screen_heading , { top_level_block } ;
@@ -125,10 +125,10 @@ unknown_section = h2 , inline_text , { markdown_block } ;
 \`\`\`
 
 ${ja
-    ? "`unknown_section` は可能な範囲で source text として保持されますが、canonical render model や validation model には入りません。"
+    ? "認識されない節（`unknown_section`）の本文は可能な限りそのまま残します。表示や検証のためのデータには含めません。"
     : "`unknown_section` is preserved as source text where possible, but it does not enter the canonical render model or validation model."}
 
-## Recognized Sections
+${heading(ja, "##", "Recognized Sections", "認識される節")}
 
 \`\`\`${fence}
 recognized_section = ${grammarSectionDefinitions.map((section) => `${snake(section.kind)}_section`).join("\n                   | ")} ;
@@ -136,11 +136,11 @@ recognized_section = ${grammarSectionDefinitions.map((section) => `${snake(secti
 ${grammarSectionDefinitions.map((section) => `${snake(section.kind)}_section = h2 , ( ${section.heading.pattern} ) , { section_block } ;`).join("\n")}
 \`\`\`
 
-${ja ? "推奨 section order は次の通りです。" : "The recommended section order is:"}
+${ja ? "節は次の順に書くことを推奨します。" : "The recommended section order is:"}
 
 \`${grammarSectionOrderText}\`
 
-## Entity Headings
+${heading(ja, "##", "Entity Headings", "要素や操作を宣言する見出し")}
 
 \`\`\`${fence}
 entity_heading = h3 , [ marker , ":" ] , object_id , [ inline_text ] ;
@@ -149,33 +149,33 @@ subsection_heading = h4 , inline_text ;
 \`\`\`
 
 ${ja
-    ? "marker prefix は任意です。preview や generated reference views に短い marker を表示したい場合に使います。"
+    ? "プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。"
     : "The marker prefix is optional. It is used when previews or generated reference views should display a short marker."}
 
-## Structured Item Classification
+${heading(ja, "##", "Structured Item Classification", "項目の分類と診断")}
 
 ${ja
-    ? "[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、info が出ます。標準の表示効果は保証されません。Process 直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら Notes に、仕様なら対応する属性に移してください。"
+    ? "表の分類は標準の項目（`canonical`）、標準外の記法（`non-canonical`）、出力に残る拡張項目（`represented-extension`）です。\n\n[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、情報（`info`）として通知されます。標準の表示効果は保証されません。工程（`Process`）の直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら `Notes` に、仕様なら対応する属性に移してください。"
     : "An unknown [element type](./elements.md#common-types) such as `Widget` triggers a warning. An undefined property such as `customFlag: true` on a known element survives in the output as an extension with an info diagnostic. It has no guaranteed visual effect. A line flagged with the `unrepresented-source-text` warning, such as `- raw note` directly under a Process, remains only in the source. Move commentary to Notes or use a supported property for a requirement."}
 <!-- Generated from packages/core/src/grammar-definition.ts. Run npm run docs:grammar after editing the definition. -->
 
-### Action Top-Level Items
+${heading(ja, "###", "Action Top-Level Items", "操作の直下に書く項目")}
 
 ${itemTable(actionTopLevelItemDefinitions, ja)}
 
-### Action Process Items
+${heading(ja, "###", "Action Process Items", "工程に書く項目")}
 
 ${itemTable(actionProcessDetailItemDefinitions, ja)}
 
-### Element Structured Properties
+${heading(ja, "###", "Element Structured Properties", "要素に共通する属性")}
 
 ${keyList(commonElementPropertyKeys)}
 
 ${ja
-    ? "Element type 固有 property は `elementTypeRegistry` とこの grammar definition から扱います。未定義 property は保持される extension item として information diagnostic の対象です。"
+    ? "要素の種類ごとに使える属性は、[要素の一覧](elements.md#common-types)とこの文法で確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。"
     : "Element type-specific properties are handled from `elementTypeRegistry` together with this grammar definition. Undefined properties are preserved extension items and receive information diagnostics."}
 
-### Layout Metadata Properties
+${heading(ja, "###", "Layout Metadata Properties", "レイアウトの属性")}
 
 ${ja
     ? "次のキーは \`#### Items\` より前に書きます。[配置モード](layout.md#modes)は単独の箇条書きです。[属性の値](layout.md#properties)、[親子の条件](layout.md#conditions)、[ビューポートの省略による警告](layout.md#viewport)も参照してください。"
@@ -184,25 +184,25 @@ ${ja
 ${keyList(layoutGroupMetadataPropertyKeys)}
 
 ${ja
-    ? "未定義 layout metadata は保持される extension item として information diagnostic の対象です。"
+    ? "レイアウトの未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。"
     : "Undefined layout metadata is a preserved extension item and receives an information diagnostic."}
 
-### Slot Definition Properties
+${heading(ja, "###", "Slot Definition Properties", "スロットの属性")}
 
 ${keyList(slotDefinitionPropertyKeys)}
 
 ${ja
-    ? "未定義 slot definition property は render model に入らないため warning diagnostic の対象です。"
+    ? "スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。"
     : "Undefined slot definition properties do not enter the render model and receive warning diagnostics."}
 
-### Section Structured Items
+${heading(ja, "###", "Section Structured Items", "節別の項目")}
 
 ${contextTables(ja)}
 
-## Action Grammar
+${heading(ja, "##", "Action Grammar", "アクションの文法")}
 
 ${ja
-    ? "[工程の分岐](./actions.md#case-and-otherwise)では stop と continue の一方だけを case の末尾に置けます。Otherwise では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には Resolve で始まる工程名を使います。"
+    ? "[工程の分岐](./actions.md#case-and-otherwise)では `stop` と `continue` の一方だけを `case` の末尾に置けます。`Otherwise` では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には `Resolve` で始まる工程名を使います。"
     : "In a [process branch](./actions.md#case-and-otherwise), only one of stop and continue may appear, last in the case. Neither applies to Otherwise. Start the collecting step’s name with Resolve for [parallel steps](./actions.md#parallel-and-resolve)."}
 
 \`\`\`${fence}
@@ -232,18 +232,18 @@ flow_directive = bullet , "stop" | bullet , "continue" ;
 immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;
 \`\`\`
 
-## Non-Canonical Forms
+${heading(ja, "##", "Non-Canonical Forms", "旧記法などの扱い")}
 
 ${nonCanonicalList(ja)}
 
-## Semantic Constraints
+${heading(ja, "##", "Semantic Constraints", "意味上の制約")}
 
 ${semanticConstraints(ja)}
 
-## Sync Diagnostics
+${heading(ja, "##", "Sync Diagnostics", "同期処理の診断")}
 
 ${ja
-    ? "`sync:` はこの grammar と Actions reference の canonical syntax です。`sync:` 配下の value-less service / calculation entry と key/value entry は standard process detail であり、extension item information diagnostic の対象にしません。canonical Action EBNF 外の未知 process detail block は、引き続き extension data として保持し、information diagnostic を出力できます。"
+    ? "`sync:` は[アクション](actions.md)で使える標準の記法です。値を付けずに書いたサービス呼び出しや計算式も、キーと値の組も、`sync:` の下では標準の項目として扱うため、拡張項目の通知は出ません。工程内で文法にないブロックを使うと、拡張データとして保持され、情報（`info`）として通知されることがあります。"
     : "`sync:` is canonical in this grammar and in the Actions reference. Value-less service or calculation entries and key/value entries under `sync:` are standard process details, not extension item information diagnostics. Unknown process detail blocks outside the canonical Action EBNF may still be retained as extension data with information diagnostics."}
 `;
 }
@@ -266,22 +266,26 @@ function intro(ja) {
 Use this page to check how MarkVSpec parses and validates a specification.`;
 }
 
+function heading(ja, level, name, translation) {
+  if (!ja || !translation) return `${level} ${name}`;
+  const anchor = name.toLowerCase().replaceAll(" ", "-");
+  return `<div id="${anchor}"></div>\n\n${level} ${translation}`;
+}
+
 function notation(ja) {
   return ja
-    ? `このページの production はすべて EBNF で書きます。
+    ? `このページでは、記法の規則を拡張バッカス・ナウア記法（EBNF）で表します。
 
-- \`=\` は production の定義です。
-- \`;\` は production の終端です。
-- \`"literal"\` は Markdown block parsing 後の正確な文字列です。
-- \`|\` は alternative です。
-- \`[ x ]\` は optional です。
-- \`{ x }\` は zero or more repetitions です。
-- 丸括弧（parentheses）で選択肢をまとめます。
+- \`=\` の左側に規則の名前、右側にその定義を書きます。
+- \`;\` は規則の終わりを示します。
+- \`"literal"\` は Markdown の構造を読み取った後に、一字一句一致する必要がある文字列です。
+- \`|\` は選択肢を区切ります。
+- \`[ x ]\` は省略できます。
+- \`{ x }\` は0回以上の繰り返しです。
+- 丸括弧で選択肢をまとめます。
 - \`? … ?\` は条件を言葉で説明した部分です。例えば \`? Markdown level-1 heading block ?\` は Markdown のレベル1の見出しを表します。疑問符は仕様書に書きません。
 
-\`inline_text\` や \`prose_line\` のような token は natural-language token です。
-文字単位の lexer ではなく、Markdown block parsing と後述の semantic rules によって
-境界づけます。`
+\`inline_text\` や \`prose_line\` は自然言語で書いた部分です。どこまでを一つのまとまりとするかは、Markdown の構造と後述の意味上の制約で決まります。`
     : `All productions on this page use EBNF:
 
 - \`=\` defines a production.
@@ -299,8 +303,8 @@ below, rather than by a character-level lexer.`;
 }
 
 function itemTable(items, ja) {
-  const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? "yes" : "no"} | ${item.diagnosticSeverity ?? "-"} | ${item.description[ja ? "ja" : "en"]} |`);
-  return `${ja ? "| item | classification | output | diagnostic | 説明 |" : "| Item | Classification | Output | Diagnostic | Description |"}
+  const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? (ja ? "あり" : "yes") : (ja ? "なし" : "no")} | ${item.diagnosticSeverity ?? "-"} | ${item.description[ja ? "ja" : "en"]} |`);
+  return `${ja ? "| 項目 | 分類 | 出力 | 診断 | 説明 |" : "| Item | Classification | Output | Diagnostic | Description |"}
 | --- | --- | --- | --- | --- |
 ${rows.join("\n")}`;
 }
@@ -328,8 +332,17 @@ function contextTables(ja) {
     "history-field.property": "History Fields",
     "history-entry.property": "History"
   };
+  const translations = {
+    "preview-scenario.route-property": "シナリオのルートパラメーター",
+    "preview-scenario.sample-property": "シナリオのサンプル値",
+    "element.tab-item.property": "タブの項目",
+    "element.accordion-item.property": "折りたたみの項目",
+    "element.action-menu-item.property": "操作メニューの項目",
+    "element.display-value-property": "表示する値の属性",
+    "element.display-value-metadata": "表示する値の種類・取得元・書式"
+  };
   return Object.entries(labels)
-    .map(([context, label]) => `#### ${label}\n\n${itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja)}`)
+    .map(([context, label]) => `${heading(ja, "####", label, translations[context])}\n\n${itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja)}`)
     .join("\n\n");
 }
 
@@ -339,30 +352,30 @@ function nonCanonicalList(ja) {
     .map((item) => `- \`${item.key}\`: ${item.description[ja ? "ja" : "en"]}`);
   const extra = ja
     ? [
-      "- `server:` 配下の `POST /login` のような HTTP method/path entry。これは `request:` 配下に書きます。",
-      "- authored DSL 内の htmx attributes などの raw framework attributes、CSS selectors、raw colors、widths、heights、classes、implementation-level styling。"
+      "- `server:` 配下の `POST /login` のような HTTP メソッドとパスの組。`request:` の下に書きます。",
+      "- 仕様書に直接書いた htmx などのフレームワークの属性、CSS セレクター、色の値、幅、高さ、クラスなど、実装時に決める表示指定。"
     ]
     : [
       "- HTTP method/path entries such as `POST /login` under `server:`. Put them under `request:`.",
       "- Raw framework attributes such as htmx attributes, CSS selectors, raw colors, widths, heights, classes, and implementation-level styling in authored DSL."
     ];
   return ja
-    ? `以下は diagnostics または compatibility のために認識されるだけで、canonical grammar ではありません。\n\n${lines.concat(extra).join("\n")}`
+    ? `次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。\n\n${lines.concat(extra).join("\n")}`
     : `The following forms are recognized only for diagnostics or compatibility and are not canonical grammar:\n\n${lines.concat(extra).join("\n")}`;
 }
 
 function semanticConstraints(ja) {
   const lines = ja
     ? [
-      "1 document は 1 screen を表します。",
-      "`*` で initial state として mark できる state は 1 つだけです。",
-      "参照される `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` ID は、関連する document set 内に存在しているべきです。",
+      "画面仕様書は1画面につき1ファイルにします。",
+      "`*` を付けて初期状態にできるのは1つの状態だけです。",
+      "参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。",
       "`Heading` は `level: 1` から `level: 6` を使います。",
-      "`variant` は priority です。値は `primary`, `secondary`, `tertiary` です。",
-      "`tone` は semantic intent です。値は `neutral`, `info`, `success`, `warning`, `danger` です。",
-      "`display` と `update` は user-visible result と partial replacement semantics を表します。raw framework attributes ではありません。",
-      "View Context definition は `boolean` または `enum` に限定します。",
-      "`server:` は HTTP request を表しません。HTTP request は `request:` で表します。"
+      "`variant` は優先度です。値は `primary`, `secondary`, `tertiary` です。",
+      "`tone` は表示の意味です。値は `neutral`, `info`, `success`, `warning`, `danger` です。",
+      "`display` と `update` は利用者に見せる結果と部分的な差し替えを表します。フレームワークの属性を直接書く必要はありません。",
+      "`View Context` で宣言する値の型は `boolean` または `enum` に限定します。",
+      "HTTP リクエストには `request:` を使います。`server:` はサーバー側のサービス呼び出しに使います。"
     ]
     : [
       "One document represents one screen.",
@@ -375,7 +388,7 @@ function semanticConstraints(ja) {
       "View Context definitions are limited to `boolean` or `enum`.",
       "`server:` does not represent an HTTP request. HTTP requests are written under `request:`."
     ];
-  return `${ja ? "以下の制約は EBNF body の外に置きます。" : "These constraints are intentionally outside the EBNF body:"}\n\n${lines.map((line) => `- ${line}`).join("\n")}`;
+  return `${ja ? "文法に合っていても、次の制約があります。" : "These constraints are intentionally outside the EBNF body:"}\n\n${lines.map((line) => `- ${line}`).join("\n")}`;
 }
 
 function snake(value) {

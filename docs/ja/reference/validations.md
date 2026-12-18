@@ -16,13 +16,13 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 
 | 判定対象 | 書く場所 |
 | --- | --- |
-| 入力欄の required 表示 | `Input` element の `required` または `input rule` |
-| 入力欄の format、length、range、pattern metadata | `Input` element の `input rule`、または `NumberInput` の `min` / `max` / `step` |
+| 入力欄の必須表示 | `Input` の `required` または `input rule` |
+| 入力欄の形式、長さ、範囲、パターン | `Input` の `input rule`、または `NumberInput` の `min` / `max` / `step` |
 | 単項目の制約とエラー文 | `## Field Validations` |
 | 複数項目の比較 | `## Cross-field Validations` |
 | 入口のパラメーターや、状態に応じた検査 | `## Validations` の `target` と `check`。実行条件は `when` |
-| server response で決まる field error | `## Actions` の `case:` と field error への `display` |
-| 権限、在庫、契約状態などの業務判断 | `## Business Rules` と server response の `case:` |
+| サーバーの応答で決まる入力欄ごとのエラー | `## Actions` の `case:` と入力欄のエラーを表示する `display` |
+| 権限、在庫、契約状態などの業務判断 | `## Business Rules` とサーバーの応答を受け取る `case:` |
 
 <div id="targets"></div>
 
@@ -59,43 +59,49 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
     - message: Enter a valid email address.
 ```
 
-### Structured Properties
+<div id="structured-properties"></div>
+
+### 検証の属性
 
 表の `canonical` は内部で扱うキーの分類です。単項目・複合の節ではそれぞれ `scope` が `field`・`cross-field`、`run` が `client` に設定されます。一般の節ではこの補完はありません。診断列はキー自体の扱いを示し、使い方による診断は説明欄に示します。
 
 <!-- markvspec-generated:reference-validations:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
-| Item | 分類 | 出力 | 診断 | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | 出力対象 | - | Validation property。 |
-| `description` | `canonical` | 出力対象 | - | Validation property。 |
+| `marker` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `description` | `canonical` | 出力対象 | - | 検証の属性。 |
 | `target` | `canonical` | 出力対象 | - | [検証対象](#targets)を省略するとエラー。 |
 | `scope` | `canonical` | 出力対象 | - | 節から決まる。明記すると警告。 |
 | `run` | `canonical` | 出力対象 | - | `client` 以外は警告。 |
-| `inputs` | `canonical` | 出力対象 | - | Validation property。 |
-| `rules` | `canonical` | 出力対象 | - | Validation property。 |
-| `constraints` | `canonical` | 出力対象 | - | Validation property。 |
-| `check` | `canonical` | 出力対象 | - | Validation property。 |
-| `when` | `canonical` | 出力対象 | - | Validation property。 |
-| `message` | `canonical` | 出力対象 | - | Validation property。 |
-| `messages` | `canonical` | 出力対象 | - | Validation property。 |
+| `inputs` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `rules` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `constraints` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `check` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `when` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `message` | `canonical` | 出力対象 | - | 検証の属性。 |
+| `messages` | `canonical` | 出力対象 | - | 検証の属性。 |
 | `error code` | `canonical` | 出力対象 | - | 未定義の [Error Codes](rules.md#error-codes) 参照はエラー。 |
 <!-- markvspec-generated:reference-validations:end -->
 
-### Common Constraints
+<div id="common-constraints"></div>
 
-| Constraint | 例 | 用途 |
+### よく使う制約
+
+| 制約 | 例 | 用途 |
 | --- | --- | --- |
 | `required` | `- required:` | 空欄を許可しない |
-| `email` | `- email:` | email 形式 |
+| `email` | `- email:` | メールアドレス形式 |
 | `length: element` | `- length: element` | `input rule` の `min length` / `max length` を検証に使う |
 | `range: element` | `- range: element` | `NumberInput` の `min` / `max` / `step` を検証に使う |
-| `pattern` | `- pattern:` | domain 固有の入力形式 |
+| `pattern` | `- pattern:` | 業務固有の入力形式 |
 
-### Error Messages
+<div id="error-messages"></div>
 
-error message は `## Field Validations` の各 constraint に `message` として書きます。
+### エラーメッセージ
+
+エラーメッセージは `## Field Validations` の各制約に `message` として書きます。
 
 ```markdown markvspec-skip reason=requires-validation-context
 - constraints:
@@ -152,12 +158,12 @@ error message は `## Field Validations` の各 constraint に `message` とし�
 
 ## 注意点
 
-- `Input` element 直下の `constraints` と `error:` は現在の実装で扱う構文ではありません。
+- `Input` の直下に `constraints` と `error:` は書けません。
 - 単項目の制約は `V-*` として `## Field Validations` に書きます。
-- `## Business Rules` は business rule や画面固有条件を扱います。
-- validator diagnostics は tool output であり、source に書く validation 仕様とは別です。
-- error 表示用の element がある場合は、`tone: danger` の `Paragraph` や `Text` として `## Elements` に書けます。
-- server response による error 表示は `## Actions` の `case:` と `display` で書くと、request との関係が明確になります。
+- `## Business Rules` には業務ルールや画面固有の条件を書きます。
+- MarkVSpec が出力する診断結果と、仕様書に書く入力値の検証条件は区別します。
+- エラー表示用の要素は、`tone: danger` の `Paragraph` や `Text` として `## Elements` に書けます。
+- サーバーの応答によるエラー表示は `## Actions` の `case:` と `display` で書くと、要求との関係が明確になります。
 - エラー本文は検証や業務ルールで定義し、`display.message` から `V-*.messages` または `R-*.messages` で参照します。既存の要素や部分画面には `element` または `partial` を使います。
 
 ## 関連ページ

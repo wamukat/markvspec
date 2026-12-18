@@ -38,9 +38,11 @@
 - action: A-SubmitLogin
 ```
 
-### Element Heading
+<div id="element-heading"></div>
 
-Element は `### E-* Name Type` で宣言します。preview に marker を出したい場合は
+### 要素の宣言
+
+要素は `### E-* Name Type` で宣言します。プレビューにマーカーを表示する場合は
 `### marker:E-* Name Type` と書きます。
 
 ```markdown markvspec-skip reason=requires-elements-context
@@ -49,34 +51,36 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 ### 3:E-HelpText Paragraph
 ```
 
-- `E-*` は stable ID。
-- `3` は任意の preview marker。
-- `HelpText` は人が読む object 名。
-- `Paragraph` は element type。
+- `E-*` は参照に使う固定の ID です。
+- `3` はプレビューに表示するマーカーです。省略できます。
+- `HelpText` は仕様書で使う要素の名前です。
+- `Paragraph` は要素の型です。
 
-### Common Types
+<div id="common-types"></div>
+
+### 主な型
 
 表には[共通属性](#common-properties)に加えて使えるキーを示します。— は型固有の追加がないことを示します。[入力幅](#width)と[選択・開閉などの専用型](#other-showcase-types)も参照してください。
 
 | 型 | 用途 | 型別の属性 |
 | --- | --- | --- |
-| `Heading` | 画面や section の見出し。`level: 1..6` を必ず併用します。 | `level` |
-| `Paragraph` | 説明文、長めの prose。 | — |
-| `Text` | 短い label、値、補足表示。 | — |
-| `Input` | text/email/password/search などの入力。 | `type`, `placeholder`, `width` |
-| `Button` | action を発火する操作。 | `size` |
+| `Heading` | 画面や節の見出し。`level: 1..6` を必ず併用します。 | `level` |
+| `Paragraph` | 説明などの長い文章。 | — |
+| `Text` | 短いラベルや値、補足表示。 | — |
+| `Input` | テキスト、メールアドレス、パスワード、検索語などの入力。 | `type`, `placeholder`, `width` |
+| `Button` | 操作を開始するボタン。 | `size` |
 | `Link` | 別画面や外部 URL への移動。 | `href` |
-| `Image` | 意味のある画像や avatar。 | `src`, `alt` |
-| `List` | 繰り返し項目や menu。 | `items`, `sample rows` |
-| `Spinner` | 処理中 state の loading indicator。 | — |
-| `Banner` | error、warning、success、info などの page / section message。 | — |
-| `Badge` | status、role、category の短い label。 | — |
-| `Table` | row / column を持つ構造化された一覧。 | `sample rows` |
-| `Select` | option から1つ選ぶ入力。 | `width` |
-| `Dialog` | 確認や中断を伴う modal prompt。 | `title`, `content`, `actions` |
-| `Toast` | action 後に一時的に出す feedback。 | `placement`, `duration` |
-| `Tabs` | 1画面内で排他的に切り替える panel。 | `active`, `items` |
-| `ActionMenu` | row や item に紐づく context action。 | `open`, `open when`, `placement`, `items` |
+| `Image` | 意味を持つ画像やプロフィール写真。 | `src`, `alt` |
+| `List` | 繰り返し項目やメニュー。 | `items`, `sample rows` |
+| `Spinner` | 読み込み中であることを示す表示。 | — |
+| `Banner` | ページや節全体に出すエラー、警告、成功通知、お知らせ。 | — |
+| `Badge` | 状態、役割、分類を示す短いラベル。 | — |
+| `Table` | 行と列を持つ一覧。 | `sample rows` |
+| `Select` | 選択肢から1つ選ぶ入力。 | `width` |
+| `Dialog` | 操作を中断して確認を求めるダイアログ。 | `title`, `content`, `actions` |
+| `Toast` | 操作後に一時的に出す通知。 | `placement`, `duration` |
+| `Tabs` | 同じ画面内で1つずつ切り替えて表示するパネル。 | `active`, `items` |
+| `ActionMenu` | 行や項目に応じた操作のメニュー。 | `open`, `open when`, `placement`, `items` |
 
 既存の仕様書で次の属性を調べるときは、型ごとに値を確認します。一覧にない文字列は警告の対象です。
 
@@ -86,7 +90,9 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 
 <div id="その他の-showcase-type"></div>
 
-### Other Showcase Types
+<div id="other-showcase-types"></div>
+
+### その他の作例で使う型
 
 用途を区別したい場合に使います。例えば日付の手入力と選択は型で区別しますが、両者の属性は同じです。プレビューではどちらも HTML の日付入力欄になります。
 
@@ -111,57 +117,61 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 | `Icon` | 記号で意味を伝える | `name` |
 | `Divider` | 内容の区切り | — |
 
-### Width
+<div id="width"></div>
+
+### 入力幅
 
 表に `width` がある10型で使える目安は `short`、`medium`、`long`、`full` です。[検索欄の例](../../../examples/showcase/event-triggers.html)は `width: medium` です。
 
 - `Input` に `width: 240px` を指定すると警告、`Button` に `width: medium` を指定すると拡張属性として情報診断が出ます。値はいずれも保持されますが、幅には反映されません。[寸法の制限](limitations.md#既存ファイルの入力幅を読み解く)も参照してください。
 - 未知の型（例 `Widget`）には警告が出ます。[Grammar の診断と出力](grammar.md#structured-item-classification)で、出力に残る拡張属性と原文だけに残る記述を区別できます。
 
-### Common Properties
+<div id="common-properties"></div>
+
+### 共通の属性
 
 型別の `width` は[入力幅](#width)を参照してください。
 
 <!-- markvspec-generated:reference-elements:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
-| Item | 分類 | 出力 | 診断 | 説明 |
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `label` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `label src` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `placeholder src` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `description` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `help` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `help src` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `hint` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `message` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `message src` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `sample` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `source` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `purpose` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `text` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `value` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `src` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `format` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `initial value` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `required` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `readonly` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `optional` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `visible when` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `hidden when` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `disabled when` | `canonical` | 出力対象 | - | Element 共通 property。 |
+| `marker` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `label` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `label src` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `placeholder src` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `description` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `help` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `help src` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `hint` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `message` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `message src` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `sample` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `source` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `purpose` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `text` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `value` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `src` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `format` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `initial value` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `required` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `readonly` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `optional` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `visible when` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `hidden when` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `disabled when` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
 | `variant` | `canonical` | 出力対象 | - | 優先度 — `primary`, `secondary`, `tertiary` |
 | `tone` | `canonical` | 出力対象 | - | 意味 — `neutral`, `info`, `success`, `warning`, `danger` |
-| `validation` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `input rule` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `error text` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `action` | `canonical` | 出力対象 | - | Element 共通 property。 |
-| `action event` | `canonical` | 出力対象 | - | Element 共通 property。 |
+| `validation` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `input rule` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `error text` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `action` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
+| `action event` | `canonical` | 出力対象 | - | 要素に共通する属性。 |
 
-Element type 固有の item property は以下の context で定義します。
+要素の種類ごとに、次のキーを使えます。
 
-| Context | Keys |
+| 使用箇所 | キー |
 | --- | --- |
 | `element.tab-item.property` | `panel`, `action`, `active when` |
 | `element.accordion-item.property` | `panel`, `action`, `open when` |
@@ -170,9 +180,11 @@ Element type 固有の item property は以下の context で定義します。
 | `element.display-value-metadata` | `kind`, `source`, `format` |
 <!-- markvspec-generated:reference-elements:end -->
 
-入力値の検証ルールと error message は `## Field Validations` に書きます。`Input` element 直下の `constraints` や `error:` は現在の構文ではありません。
+入力値の検証ルールとエラーメッセージは `## Field Validations` に書きます。`Input` の直下に `constraints` や `error:` は書けません。
 
-### Display Content Spec
+<div id="display-content-spec"></div>
+
+### 表示内容仕様
 
 「表示内容仕様」から編集箇所に戻るときは、マーカーと ID で要素見出しを探します。
 
@@ -182,32 +194,29 @@ Element type 固有の item property は以下の context で定義します。
 
 要素の `description` は画面要素サマリーの説明欄に出ます。[PDF の属性表](../start/export.md)には Form Groups、検証、業務ルール、エラーコードの専用列に収まらない属性が載ります。要素の拡張属性は対象外です。[要素の編集例](../guide/elements.md)に戻る。
 
-### Element Source Metadata
+<div id="element-source-metadata"></div>
 
-Element source metadata は、表示される content がどこから来るかを説明する metadata
-です。preview、export、生成される Display Content Spec のための説明であり、
-低レベルの binding code ではありません。
+### 表示する値の取得元
 
-source metadata を書く場所は2つあります。
+表示する値の取得元は、次の2か所で指定できます。プレビューや出力時の「表示内容仕様」で値の由来を確認するための情報です。実際に値を取得するコードは書きません。
 
-- Element-level `source`: その element の fallback source type です。display
-  property に nested `kind` がない場合に使われます。
-- Nested display value metadata: `value`、`label`、`placeholder`、`text`、
-  `message`、`hint`、`href`、`src`、`alt` などの display value property の下に
+- 要素全体で使う取得元の種類は `source` で指定します。各属性で `kind` を省略したときに使われます。
+- 属性ごとに取得元を指定する場合は、`value`、`label`、`placeholder`、`text`、
+  `message`、`hint`、`href`、`src`、`alt` などの下に
   `kind`、`source`、`format` を付けます。
 
-source type は次を使います。
+取得元の種類は次のとおりです。
 
-| Type | 意味 |
+| 種類 | 意味 |
 | --- | --- |
-| `fixed` | spec に直接書いた literal な text / value。source が未指定の場合の default です。 |
-| `i18n` | 翻訳される UI copy または translation key。 |
-| `data` | application / model data。preview に表示値が必要な場合は `sample` または `## Preview Scenarios` を使います。 |
-| `route` | route、path parameter、query parameter。 |
-| `element` | `E-EmailInput.value` のように別 element から導かれる値。 |
-| `asset` | image、file、asset catalog entry。 |
-| `external` | 外部 URL、service、content source。 |
-| `computed` | 派生値または formatted value。`source` と、必要に応じて `format` を併用します。 |
+| `fixed` | 仕様書に直接書いた固定の文言や値。取得元を省略した場合の既定値です。 |
+| `i18n` | 翻訳対象の文言や翻訳キー。 |
+| `data` | アプリケーションやモデルのデータ。プレビューに表示する値は `sample` または `## Preview Scenarios` で指定します。 |
+| `route` | 経路、パスやクエリのパラメーター。 |
+| `element` | 別の要素から得る値（例 `E-EmailInput.value`）。 |
+| `asset` | 画像、ファイル、素材一覧の項目。 |
+| `external` | 外部の URL、サービス、コンテンツの提供元。 |
+| `computed` | 計算や書式設定で得る値。`source` と、必要に応じて `format` を併用します。 |
 
 ```markdown markvspec-fragment section=elements
 ### E-DisplayName Text
@@ -239,32 +248,30 @@ source type は次を使います。
   - format: currency USD
 ```
 
-element level に `source: data` を書くと、preview rendering は `sample` または
-`## Preview Scenarios` から代表値を表示できます。Display Content Spec の各 row では
-nested metadata が優先されるため、1つの element の中で `label` は `i18n`、`value` は
-`data`、`src` は `asset` のように混在できます。
+要素に `source: data` を指定すると、プレビューには `sample` または `## Preview Scenarios` の代表値を表示できます。「表示内容仕様」の各行では属性ごとの指定が優先されます。同じ要素でも、`label` は `i18n`、`value` は `data`、`src` は `asset` と書き分けられます。
 
 ### Text、Label、Value
 
 この3つは用途を分けます。
 
-- `text`: read-only な表示文。新しい `Heading`、`Paragraph`、`Text`、`Banner`、
+- `text` は読み取り専用の文言です。新しく書く `Heading`、`Paragraph`、`Text`、`Banner`、
   `Toast` ではこれを使います。
-- `label`: control や link の表示名。`Button`、`Input`、`Select`、`Checkbox`、
+- `label` は操作部品やリンクの表示名です。`Button`、`Input`、`Select`、`Checkbox`、
   `RadioGroup`、`Switch`、`Link` で使います。
-- `value`: input 系 element の現在値、binding 名、sample value。表示 label ではありません。
+- `value` は入力欄の現在値、結び付けるデータの名前、または値の例です。表示名とは区別します。
 
-`Heading` は `level` と `text` を使います。`label` は名前を持つ control と link にだけ使います。
+`Heading` には `level` と `text` を使います。`label` は名前を持つ操作部品とリンクにだけ使います。
 
-### Message type
+<div id="message-type"></div>
 
-新しい source では `Message` を使わないでください。広すぎて、どの UI として見せたいのか
-preview が判断しづらくなります。
+### Message の代わりに使う型
 
-- page / form 全体の feedback は `Banner`。
-- inline の短い message は `Text`。
+`Message` だけではプレビューで表示方法を判断できません。新しい仕様書では用途に合わせて型を選びます。
+
+- ページやフォーム全体への通知は `Banner`。
+- 文中の短いメッセージは `Text`。
 - 長めの説明文は `Paragraph`。
-- action 後の一時的な feedback は `Toast`。
+- 操作後の一時的な通知は `Toast`。
 
 ## 表示参照
 
@@ -283,11 +290,11 @@ preview が判断しづらくなります。
 - text: ${rule.notice}
 ```
 
-ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、rule 参照の `computed`、model・view 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の view や data は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
+ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、`rule` 参照の `computed`、`model`・`view` 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の `view` や `data` は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
 
 `evaluate` の JSON または描画の `snapshot` に `model`、`rule`、`view` を渡します。`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。未評価なら明示した `initial value` を初期表示に使えます。参照の未評価は表に残し、シナリオや `sample` で置換しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。
 
-通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、default サンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
+通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、既定のサンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
 英語の [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) では、**Display Content Spec** の `4`（`E-DisplayName`）に注目してください。`value` 行の `Content` 列には値の例 `Morgan Lee` と取得元 `${data.member.displayName}` が並びます。右の `Source` 列は `kind: data` の分類です。
 
 ![4 のラベルは i18n、値 Morgan Lee の取得元の分類は data](../../assets/walkthrough/ref-origin.png)
@@ -311,10 +318,10 @@ preview が判断しづらくなります。
 ## 注意点
 
 - 見出しは `H1` や `H2` ではなく、`Heading` と `level: 1..6` で書きます。
-- `variant` は priority です。色名ではありません。
-- `tone` は意味です。raw color ではありません。
+- `variant` は優先度を表します。色名は指定できません。
+- `tone` は警告などの意味を表します。色の値は指定できません。
 - CSS クラス、幅や高さの実寸、色の値は書きません。
-- button の click 処理は element に直接書き込まず、`action: A-*` で `## Actions` に接続します。
+- ボタンを押したときの処理は `## Actions` に書き、ボタンの `action: A-*` から参照します。
 - `Text` は短い表示、`Paragraph` は文として読む説明に使います。
 
 ## 関連ページ

@@ -49,9 +49,11 @@
     - element: E-AuthErrorBanner
 ```
 
-### Action Heading
+<div id="action-heading"></div>
 
-Action は `### A-* Name` で宣言します。preview に action marker を出したい場合は
+### 操作の宣言
+
+操作は `### A-* Name` で宣言します。プレビューにマーカーを表示する場合は
 `### marker:A-* Name` と書きます。
 
 ```markdown markvspec-skip reason=requires-actions-context
@@ -60,7 +62,9 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 ### A1:A-RefreshList Refresh list
 ```
 
-### Blocks
+<div id="blocks"></div>
+
+### 開始状態と処理の区切り
 
 `#### From` に開始できる状態を列挙し、`#### P1: Process ...` から工程を分けます。同じ操作内で `P1` を再利用するとエラーです。起点がない操作（`action.missingTrigger`）や判別できない起点（`action.invalidTrigger`）には警告が出ます。要素の `action`、[Events](./sections.md#events)、送信工程からの応答受信を確認してください。
 
@@ -69,7 +73,9 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 - `state` などの即時効果だけなら工程直下に書けます。実行内容、または `receive`・`result`・`case` による結果の分類と直下の効果を混ぜると警告が出ます。結果に応じた効果は該当する `case` に移してください。
 - 応答を受信しない工程で `case` に `response` を置くと警告が出ます。送信済みなどの説明には `description` を使います。
 
-#### Case and Otherwise
+<div id="case-and-otherwise"></div>
+
+#### 結果ごとの分岐とそれ以外の処理
 
 [Login の入力検証](../guide/actions.md)では、`invalid` は `stop` で終了し、`valid` は `continue` で次の工程に進みます。指定する場合は `case` 直下の最後に一方だけを書きます。両方を書く、`stop` の後に `state` を置く、`Effects` で囲むと警告が出ます。
 
@@ -84,11 +90,15 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 - state: idle
 ```
 
-#### Process conditions
+<div id="process-conditions"></div>
+
+#### 工程の条件
 
 工程直下の `when: idle` が偽なら、`evaluate` は要求全体をスキップします。`skip when: idle` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#条件付き送信) は偽でもそのキーだけを省きます。
 
-#### Parallel and Resolve
+<div id="parallel-and-resolve"></div>
+
+#### 並列処理と結果の集約
 
 独立した工程に同じ `parallel` 名を付けます。集約する工程の名前を `Resolve` で始め、同じ操作内のグループ名を `resolve` に指定します。存在しない名前はエラーです。並列工程の `case` に `stop`、`state`、`navigate` を書くと警告が出ます。`continue` で進み、集約後に遷移先を決めてください。
 
@@ -119,56 +129,62 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 <!-- markvspec-generated:reference-actions:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
-#### Action 直下の structured item
+<div id="action-直下の-structured-item"></div>
 
-| Item | 分類 | 出力 | 診断 | 説明 |
+#### 操作の直下に書く項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `#### Data` | `canonical` | 出力対象 | - | 画面データ宣言。 |
-| `#### From` | `canonical` | 出力対象 | - | Action の遷移元 state subsection。 |
-| `#### Pn: Process` | `canonical` | 出力対象 | - | marker 付き process step subsection。 |
-| `#### Otherwise` | `canonical` | 出力対象 | - | fallback outcome subsection。 |
-| `Triggered` | `non-canonical` | 出力対象外 | `warning` | legacy trigger wrapper。Element の action または Events を使います。 |
+| `#### From` | `canonical` | 出力対象 | - | 操作を開始できる状態。 |
+| `#### Pn: Process` | `canonical` | 出力対象 | - | マーカー付きの工程。 |
+| `#### Otherwise` | `canonical` | 出力対象 | - | どの分岐にも当てはまらない場合の結果。 |
+| `Triggered` | `non-canonical` | 出力対象外 | `warning` | 操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。 |
 
-#### Process 配下の structured item
+<div id="process-配下の-structured-item"></div>
 
-| Item | 分類 | 出力 | 診断 | 説明 |
+#### 工程に書く項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `request` | `canonical` | 出力対象 | - | HTTP request block。 |
-| `receive` | `canonical` | 出力対象 | - | 外部 result block。 |
-| `sync` | `canonical` | 出力対象 | - | 同期 service / calculation detail。 |
-| `server` | `canonical` | 出力対象 | - | server-side service call detail。HTTP method/path は request 配下に置きます。 |
-| `response` | `canonical` | 出力対象 | - | response classification detail。 |
-| `validation` | `canonical` | 出力対象 | - | validation process detail。 |
-| `when` | `canonical` | 出力対象 | - | process guard。 |
-| `skip when` | `canonical` | 出力対象 | - | skip guard。 |
-| `parallel` | `canonical` | 出力対象 | - | parallel process group。 |
-| `resolve` | `canonical` | 出力対象 | - | resolve process group。 |
-| `case` | `canonical` | 出力対象 | - | process result branch。 |
-| `state` | `canonical` | 出力対象 | - | immediate state transition effect。 |
-| `navigate` | `canonical` | 出力対象 | - | immediate navigation effect。 |
-| `display` | `canonical` | 出力対象 | - | display effect block。 |
-| `update` | `canonical` | 出力対象 | - | partial update effect block。 |
-| `model` | `canonical` | 出力対象 | - | structured model side effect。 |
-| `view` | `canonical` | 出力対象 | - | structured view side effect。 |
-| `stop` | `canonical` | 出力対象 | - | process case flow directive。 |
+| `request` | `canonical` | 出力対象 | - | HTTP リクエストの内容。 |
+| `receive` | `canonical` | 出力対象 | - | 外部から受け取る結果。 |
+| `sync` | `canonical` | 出力対象 | - | 同期処理で行うサービス呼び出しや計算。 |
+| `server` | `canonical` | 出力対象 | - | サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。 |
+| `response` | `canonical` | 出力対象 | - | 応答の分類。 |
+| `validation` | `canonical` | 出力対象 | - | 検証の内容。 |
+| `when` | `canonical` | 出力対象 | - | 工程を実行する条件。 |
+| `skip when` | `canonical` | 出力対象 | - | 工程を飛ばす条件。 |
+| `parallel` | `canonical` | 出力対象 | - | 並列に実行する工程のグループ。 |
+| `resolve` | `canonical` | 出力対象 | - | 並列処理の結果を集約するグループ。 |
+| `case` | `canonical` | 出力対象 | - | 工程の結果による分岐。 |
+| `state` | `canonical` | 出力対象 | - | 直ちに切り替える状態。 |
+| `navigate` | `canonical` | 出力対象 | - | 直ちに移動する画面。 |
+| `display` | `canonical` | 出力対象 | - | 表示先と表示する内容。 |
+| `update` | `canonical` | 出力対象 | - | 部分更新の内容。 |
+| `model` | `canonical` | 出力対象 | - | 画面データの変更。 |
+| `view` | `canonical` | 出力対象 | - | 表示用の値の変更。 |
+| `stop` | `canonical` | 出力対象 | - | 分岐後の処理の進め方。 |
 | `save` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `restore` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `consume` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `discard` | `canonical` | 出力対象 | - | ケース別データ受渡し。 |
 | `send when` | `canonical` | 出力対象 | - | 送信項目単位の条件。 |
 | `after initial display` | `canonical` | 出力対象 | - | 初回表示後に一度だけ後続を起動。 |
-| `continue` | `canonical` | 出力対象 | - | process case flow directive。 |
-| `Effects` | `non-canonical` | 出力対象外 | `warning` | legacy effect wrapper。 |
-| `input` | `non-canonical` | 出力対象外 | `warning` | 古い process wrapper label。 |
-| `inputs` | `non-canonical` | 出力対象外 | `warning` | 古い process wrapper label。 |
-| `condition` | `non-canonical` | 出力対象外 | `warning` | 古い process wrapper label。 |
-| `conditions` | `non-canonical` | 出力対象外 | `warning` | 古い process wrapper label。 |
-| `cases` | `non-canonical` | 出力対象外 | `warning` | 古い process wrapper label。 |
+| `continue` | `canonical` | 出力対象 | - | 分岐後の処理の進め方。 |
+| `Effects` | `non-canonical` | 出力対象外 | `warning` | 処理の結果をまとめる旧記法。 |
+| `input` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
+| `inputs` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
+| `condition` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
+| `conditions` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
+| `cases` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
 <!-- markvspec-generated:reference-actions:end -->
 
-### HTTP Request
+<div id="http-request"></div>
 
-HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置き、method/path と request parameter を書きます。`server:` は必要な場合だけ、サーバ側の service call など HTTP request ではない処理を書くために使います。
+### HTTP 要求
+
+HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド、パス、送信するパラメーターを書きます。サーバー側のサービス呼び出しなど、HTTP 要求以外の処理を記述するときだけ `server:` を使います。
 
 この例の `${route.userId}` は、画面の先頭メタデータに `route: /users/:userId` があることを前提とします。
 
@@ -192,7 +208,7 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
   - send when: ${model.検索条件.利用状態} != null
 ```
 
-`evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスの nullable 引数、下位通信の省略は個別の契約です。
+`evaluate` の JSON では `rows.interestList` に `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` 形式の行を順に渡します。`src` の `${data.interestList[].項目}` は反復元を特定する目印です。式の実行はしません。単独のコントロールは `elements` に渡します。参照宣言と行対応を検査し、行ごとに条件が偽なら値を読まずそのキーだけ省略します。条件なし・真なら文字列、整数、真偽値を保持します。未供給、未確定、条件の型違い、通信表現不明の null は要求を保留します。`requests` は各ステップの試算で、実行経路や通信を表しません。供給義務、入口補完、表示 URL、サービスで null を許可する引数、下位通信の省略は個別の契約です。
 
 `send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
 
@@ -204,7 +220,9 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
 
 `evaluate` の `rows` で添字を展開できるのは一段までです。実行対象の多段キーは定数でも元の形で残り、理由付きの `blocked` となります。要求の `ready` は `false` です。外側の行だけを渡しても部分的には展開しません。工程自体をスキップした場合は `skipped` です。
 
-### Receive and result
+<div id="receive-and-result"></div>
+
+### 応答の受信と処理結果
 
 [Login の送信と応答](../guide/actions.md)では、入力検証と HTTP 応答で受信元が変わります。
 
@@ -225,7 +243,9 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
 
 登録時の `409` では `case: business-rule-violation` の下に [`business rule`](./rules.md#action-result-cases) と [`error code`](./rules.md#error-codes) を書きます。`business rule` を `receive` や `result` に入れると警告が出ます。
 
-### Navigation
+<div id="navigation"></div>
+
+### 画面遷移
 
 `state: idle` は同じ画面の状態を変えます。別画面へ進むときは `navigate: SCR-HOME`、パスで指定するなら [Catalog](../../../examples/showcase/catalog.html) の `navigate: /signin` のように書きます。
 
@@ -244,13 +264,13 @@ HTTP request は `#### Pn: Process ...` subsection の `request:` の下に置�
 2. 両方からクエリとフラグメントを除き、大小文字と末尾の `/` を区別して完全一致で比較します。`/account/settings?tab=name#test` は `/account/settings` に一致します。`/account/settings/` や `/Account/settings` は一致せず、`/members/42` も `/members/:memberId` に一致しません。
 3. 一致が1件ならその画面を、0件または複数なら外部（`external`）を示します。複数なら Diagnostics の警告に並ぶ候補から意図した ID を選び、`navigate` に指定してください。
 
-### Partial Update
+<div id="partial-update"></div>
+
+### 部分更新
 
 `display.target` に表示用パネル `P-*` や FormGroup `F-*` を指定するとエラーです。対象領域に `L-*` を付けます。ボタンの `E-SignInButton.error` など入力部品以外の `.error` は警告です。部分画面を埋め込むときの親子の状態対応は [Partial Host](./layout.md#partial-host) を参照してください。
 
-targeted display update は、結果 case の `display` で意味を書きます。これは
-implementation-neutral な契約です。raw framework attributes ではなく、ユーザーに
-見える結果を書きます。
+画面の一部を更新するときは、結果ごとの `case:` に `display` を置きます。実装に使うフレームワークにかかわらず、利用者に何が見えるかを書きます。
 
 ```markdown markvspec-skip reason=requires-action-heading
 #### P1: Process Apply profile response
@@ -264,29 +284,28 @@ implementation-neutral な契約です。raw framework attributes ではなく�
     - partial: PRT-PROFILE-SUMMARY
 ```
 
-`display` の field は次のように使い分けます。
+`display` の各項目は次のように使い分けます。
 
 - `target`: 更新するレイアウトや要素の ID。入力欄のエラーは `E-EmailInput.error` のように指定します。
 - `message`: `V-*.messages` または `R-*.messages` への参照。本文を直接書くと警告が出ます。[入力エラーの例](../guide/actions.md)も参照してください。
 - `element`: 表示する既存の要素またはレイアウトの ID（`E-*` または `L-*`）。
-- `partial`: referenced partial file で target を置き換える場合の `PRT-*` document ID。
-- `content`: diagnostics のために認識されますが、canonical な `display` payload では
-  ありません。raw inline content は書かず、`message:`、`element:` で参照する
-  `E-*` / `L-*`、または `partial:` で参照する `PRT-*` document を使います。
+- `partial` は、指定した領域を部分画面で置き換えるときに使います。部分画面の文書 ID（`PRT-*`）を指定します。
+- `content` は診断のために認識されますが、表示内容の指定には使えません。本文を直接書かずに、`message:` でメッセージ、`element:` で `E-*` または `L-*`、`partial:` で `PRT-*` を参照します。
 - `mode` は `display` の子には指定できません。[部分更新の例](../guide/partial-updates.md)では、`target` と `partial` を指定しています。
 
-`display` には raw HTML、CSS selector、raw framework attributes を書きません。
-MarkVSpec の ID と semantic message で、ユーザーに見える content の結果を書きます。
+`display` に HTML、CSS セレクター、フレームワーク固有の属性は書きません。MarkVSpec の ID とメッセージへの参照で、利用者に見える内容を指定します。
 
-同じ `display` block は、実装方式ごとに次のように読めます。
+同じ `display` の指定でも、実装方式によって更新の仕組みは異なります。
 
 | 実装方式 | 読み方 |
 | --- | --- |
-| Thymeleaf / htmx | server-rendered partial または response content が target 領域に表示される。 |
-| React / Vue / Svelte | state、store、component data が変わり、target の component subtree が再描画される。 |
-| SSR + fetch | fetch の結果で view model または HTML が更新され、target 領域の表示が変わる。 |
+| Thymeleaf / htmx | サーバーで生成した部分画面や応答の内容が指定領域に表示されます。 |
+| React / Vue / Svelte | 状態、ストア、コンポーネントのデータが変わると、対象のコンポーネントとその配下が再描画されます。 |
+| SSR + fetch | `fetch` の結果に応じて表示用のモデルや HTML が更新され、指定領域の表示が変わります。 |
 
-### Update, model and view
+<div id="update-model-and-view"></div>
+
+### 更新先とモデル・表示への代入
 
 利用者に何を見せるかは [`display`](#partial-update) に書きます。更新先と断片名を記録する場合は `update` にまとめます。次は `L-MessageArea`、整数の Screen Data `count`、真偽値の View Context `busy` を宣言した画面内の例です。
 
@@ -323,7 +342,7 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 - ルート名は文書内で一意です。型は `string`、`integer`、`boolean`、`object` です。供給元の `source` と利用範囲の `scope` は必須の説明です。
 - `object` の `fields` には画面で使う直下の項目だけを宣言します。外部の定義を参照するときは `source: external Profile contract` のように書きます。内包する識別子は再宣言不要です。画面間で公開元の構造を確認できない外部項目の診断は `info` です。
-- 二重宣言、未宣言の `${model.顧客}`、未知の子項目 `${model.登録入力.typo}` はエラーです。Template や Partial の同名宣言は使えません。
+- 二重宣言、未宣言の `${model.顧客}`、未知の子項目 `${model.登録入力.typo}` はエラーです。テンプレートや部分画面 の同名宣言は使えません。
 
 ### Action Data
 
@@ -362,9 +381,9 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 ### プレビューと値の判定
 
-宣言による値の生成はありません。既存の Action の `model:` 副作用、表示選択用の View Context、外部式の `src` と区別します。
+宣言による値の生成はありません。操作の `model:` による更新、表示選択用の View Context、外部式の `src` と区別します。
 Screen Data 表の行番号は定義行から使用行を指します。値の情報がないときは未評価です。
-core の `readScreenData("完了情報.number", snapshot)` はスナップショットなしで `unknown`、項目なしで `missing`、明示した null、false、0 を含む値で `supplied` を返します。Screen Data に `optional` はありません。
+`readScreenData("完了情報.number", snapshot)` はスナップショットなしで `unknown`、項目なしで `missing`、明示した null、false、0 を含む値で `supplied` を返します。Screen Data に `optional` はありません。
 
 <div id="entry-points-と受信検証"></div>
 
@@ -387,22 +406,22 @@ core の `readScreenData("完了情報.number", snapshot)` はスナップショ
 [画面データのガイド](../guide/screen-data.md)で使う `page` は、`validation: V-Page` で [Validations](./validations.md#検証対象と実行条件) の `target: ${entry.page}` に結びます。
 
 1. 復号後に一度だけ分類します。キーなしは `on missing`、空文字または Unicode White_Space だけなら `on blank`。補完定数と明示 null は最終検査に直行します。文字列定数は二重引用符で囲みます。
-2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の input が入力範囲です。
-3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。final は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
+2. 文字列の `trim: true` は同じ空白を両端から除去します。整数は ASCII 数字列から安全な整数へ、真偽値は true / false から変換します。`check: digits, input 0..2147483647, final 1..2147483647` の `input` が入力範囲です。
+3. `replace:` の子 `0: 1` などは変換後に同型定数を完全一致で1回だけ置換します。連鎖は禁止です。`final` は最終範囲、`nullable, one of 0|1` は null または列挙した文字列を許可します。全項目成功時のみ格納します。
 
-`input`、`final`、`one of` を同じ check に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
+`input`、`final`、`one of` を同じ `check` に複数書くと、それぞれの段階で全条件を満たす必要があります。記述順には依存しません。既定値と置換先にも最終制約がすべて適用されます。
 
 ## 初回応答の境界
 
-[Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) が server 処理を始めます。初期枠を返す case の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から loading* に移り、後続は From に loading を含めます。主応答確定後は入口値が失効します。stop、continue、navigate とは併記できません。display は不要です。
+[Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) がサーバー側の処理を始めます。初期画面の枠を返す `case` の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から `loading*` に移り、後続の操作の `From` に `loading` を含めます。主応答確定後は入口値が失効します。`stop`、`continue`、`navigate` とは併記できません。`display` は不要です。
 
-server だけ、または表示後の request だけなら境界を省略します。静的画面に Action は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に /content を1回、P1.denied または discarded が true なら0回です。未指定の分岐は未評価です。追加応答は親の receive と display、同じ要求内での子の処理は partial.render と server が担当します。更新では再起動せず再読込で新しい初期化を始めます。
+サーバー側の処理だけ、または表示後の要求 だけなら境界を省略します。静的画面に操作の宣言 は不要です。`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。追加応答は親画面の `receive` と `display`、同じ要求内での子の処理は `partial.render` と `server` が担当します。更新では再起動せず再読込で新しい初期化を始めます。
 
-[工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が initial でも、送信条件と送信値は表示後の時点で再評価し、元の entry や初期処理の判定キャッシュを引き継ぎません。
+[工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が `initial` でも、送信条件と送信値は表示後の時点で再評価し、元の入口の値や初期処理で保存した判定結果を引き継ぎません。
 
 ## ケースごとの画面間データ
 
-[登録](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) をまとめて検証します。case 内の `save: completion = ${model.receipt}` は画面、Action、Process、case、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。case の上から順に適用します。戻る場合の draft と失敗時の attempt は別情報です。再表示は登録処理を実行しません。
+[登録](../../../examples/showcase/enroll.html) → [確認](../../../examples/showcase/review.html) → [完了](../../../examples/showcase/receipt.html) をまとめて検証します。`case` 内の `save: completion = ${model.receipt}` は画面、操作、工程、結果、公開名の組で公開します。`restore: SCR-REVIEW.A-Go.P1.accepted.completion = ${model.receipt}` は受取側に複写し、`consume` は読取後に消費、`discard` は公開パスだけを書いて破棄します。`case` の上から順に適用します。戻る場合の `draft` と失敗時の `attempt` は別情報です。再表示は登録処理を実行しません。
 
 - 公開元の画面とそのパスの `save` はそれぞれ1件必要です。画面 ID が重複する、または公開が見つからないとエラーです。
 - ルート型と受け取る各項目の型を一致させます。例として、送信側の `number: string?` を `string` で受ける、`mail: boolean` を `string` で受けるとエラーです。送信側の `mail` に `required when` があれば、受取側でもルート名を読み替えた同じ条件が必要です。無条件で要求するとエラーです。
@@ -410,19 +429,17 @@ server だけ、または表示後の request だけなら境界を省略しま�
 
 受け渡す値の型、明示的な null、条件付きの供給は [Screen Data](#screen-data) に宣言します。
 
-`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次の snapshot の `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
+`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次のスナップショット の `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
 
 ## 注意点
 
-- action の ID は `A-*` を使います。
-- click などの element event は、対象 element の `action: A-*` で接続します。
-- 画面読み込みなどの lifecycle event は `## Events` に書きます。
-- state 名は `## States` に書いた名前と合わせます。
-- `partial` は参照した置き換え content の意味であり、`hx-*` 属性を書く指示ではありません。
-- `content` は canonical な display payload ではありません。`message`、`element`、
-  `partial` のいずれかで semantic に書きます。
-- display payload は `message`、`element`、`partial` のいずれかで書きます。
-- request の parameter は element value への参照として書くと、AI と reviewer が追いやすくなります。
+- 操作の ID は `A-*` を使います。
+- クリックなど、要素を起点とする操作は、その要素の `action: A-*` で指定します。
+- 画面読み込みなどのイベントは `## Events` に書きます。
+- 状態名は `## States` に書いた名前と合わせます。
+- `partial` は置き換えに使う部分画面を指定します。`hx-*` 属性を指定するものではありません。
+- `display` の表示内容は `message`、`element`、`partial` のいずれかで指定します。`content` は使えません。
+- 要求のパラメーターに要素の値への参照を書くと、レビューする人や AI が値の出所を追いやすくなります。
 - 結果分岐は `#### Pn: Process ...` 配下の `case:` として書きます。
 
 ## 関連ページ

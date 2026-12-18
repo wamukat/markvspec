@@ -110,41 +110,41 @@ export const grammarSectionOrderText = "States, Layout:<viewport>/Slot:<name>, S
 
 export const actionTopLevelItemDefinitions = [
   item("#### Data", "canonical", true, "Screen data declarations.", "画面データ宣言。"),
-  item("#### From", "canonical", true, "Action source states subsection.", "Action の遷移元 state subsection。"),
-  item("#### Pn: Process", "canonical", true, "Marked process step subsection.", "marker 付き process step subsection。"),
-  item("#### Otherwise", "canonical", true, "Fallback outcome subsection.", "fallback outcome subsection。"),
-  item("Triggered", "non-canonical", false, "Legacy trigger wrapper. Use Element action or Events.", "legacy trigger wrapper。Element の action または Events を使います。")
+  item("#### From", "canonical", true, "Action source states subsection.", "操作を開始できる状態。"),
+  item("#### Pn: Process", "canonical", true, "Marked process step subsection.", "マーカー付きの工程。"),
+  item("#### Otherwise", "canonical", true, "Fallback outcome subsection.", "どの分岐にも当てはまらない場合の結果。"),
+  item("Triggered", "non-canonical", false, "Legacy trigger wrapper. Use Element action or Events.", "操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。")
 ] as const satisfies readonly GrammarStructuredItemDefinition[];
 
 export const actionProcessDetailItemDefinitions = [
-  item("request", "canonical", true, "HTTP request block.", "HTTP request block。"),
-  item("receive", "canonical", true, "External result block.", "外部 result block。"),
-  item("sync", "canonical", true, "Synchronous service or calculation detail.", "同期 service / calculation detail。"),
-  item("server", "canonical", true, "Server-side service call detail. HTTP method/path belongs under request.", "server-side service call detail。HTTP method/path は request 配下に置きます。"),
-  item("response", "canonical", true, "Response classification detail.", "response classification detail。"),
-  item("validation", "canonical", true, "Validation process detail.", "validation process detail。"),
-  item("when", "canonical", true, "Process guard.", "process guard。"),
-  item("skip when", "canonical", true, "Skip guard.", "skip guard。"),
-  item("parallel", "canonical", true, "Parallel process group.", "parallel process group。"),
-  item("resolve", "canonical", true, "Resolve process group.", "resolve process group。"),
-  item("case", "canonical", true, "Process result branch.", "process result branch。"),
-  item("state", "canonical", true, "Immediate state transition effect.", "immediate state transition effect。"),
-  item("navigate", "canonical", true, "Immediate navigation effect.", "immediate navigation effect。"),
-  item("display", "canonical", true, "Display effect block.", "display effect block。"),
-  item("update", "canonical", true, "Partial update effect block.", "partial update effect block。"),
-  item("model", "canonical", true, "Structured model side effect.", "structured model side effect。"),
-  item("view", "canonical", true, "Structured view side effect.", "structured view side effect。"),
-  item("stop", "canonical", true, "Process case flow directive.", "process case flow directive。"),
+  item("request", "canonical", true, "HTTP request block.", "HTTP リクエストの内容。"),
+  item("receive", "canonical", true, "External result block.", "外部から受け取る結果。"),
+  item("sync", "canonical", true, "Synchronous service or calculation detail.", "同期処理で行うサービス呼び出しや計算。"),
+  item("server", "canonical", true, "Server-side service call detail. HTTP method/path belongs under request.", "サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。"),
+  item("response", "canonical", true, "Response classification detail.", "応答の分類。"),
+  item("validation", "canonical", true, "Validation process detail.", "検証の内容。"),
+  item("when", "canonical", true, "Process guard.", "工程を実行する条件。"),
+  item("skip when", "canonical", true, "Skip guard.", "工程を飛ばす条件。"),
+  item("parallel", "canonical", true, "Parallel process group.", "並列に実行する工程のグループ。"),
+  item("resolve", "canonical", true, "Resolve process group.", "並列処理の結果を集約するグループ。"),
+  item("case", "canonical", true, "Process result branch.", "工程の結果による分岐。"),
+  item("state", "canonical", true, "Immediate state transition effect.", "直ちに切り替える状態。"),
+  item("navigate", "canonical", true, "Immediate navigation effect.", "直ちに移動する画面。"),
+  item("display", "canonical", true, "Display effect block.", "表示先と表示する内容。"),
+  item("update", "canonical", true, "Partial update effect block.", "部分更新の内容。"),
+  item("model", "canonical", true, "Structured model side effect.", "画面データの変更。"),
+  item("view", "canonical", true, "Structured view side effect.", "表示用の値の変更。"),
+  item("stop", "canonical", true, "Process case flow directive.", "分岐後の処理の進め方。"),
   ...["save", "restore", "consume", "discard"].map(key => item(key, "canonical", true, "Case transfer.", "ケース別データ受渡し。")),
   item("send when", "canonical", true, "Guard one request parameter.", "送信項目単位の条件。"),
   item("after initial display", "canonical", true, "Start an action once after initial display.", "初回表示後に一度だけ後続を起動。"),
-  item("continue", "canonical", true, "Process case flow directive.", "process case flow directive。"),
-  item("Effects", "non-canonical", false, "Legacy effect wrapper.", "legacy effect wrapper。"),
-  item("input", "non-canonical", false, "Old process wrapper label.", "古い process wrapper label。"),
-  item("inputs", "non-canonical", false, "Old process wrapper label.", "古い process wrapper label。"),
-  item("condition", "non-canonical", false, "Old process wrapper label.", "古い process wrapper label。"),
-  item("conditions", "non-canonical", false, "Old process wrapper label.", "古い process wrapper label。"),
-  item("cases", "non-canonical", false, "Old process wrapper label.", "古い process wrapper label。")
+  item("continue", "canonical", true, "Process case flow directive.", "分岐後の処理の進め方。"),
+  item("Effects", "non-canonical", false, "Legacy effect wrapper.", "処理の結果をまとめる旧記法。"),
+  item("input", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
+  item("inputs", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
+  item("condition", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
+  item("conditions", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
+  item("cases", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。")
 ] as const satisfies readonly GrammarStructuredItemDefinition[];
 
 export const processDetailBlockKeys = new Set(["request", "server", "sync", "response", "validation"]);
@@ -219,7 +219,7 @@ export const grammarStructuredItemDefinitionsByContext: Partial<Record<GrammarSt
     "Action process syntax-only block label。"
   ),
   "element.common-property": commonElementPropertyKeys.map((key) =>
-    item(key, "canonical", true, "Common element property.", "Element 共通 property。")
+    item(key, "canonical", true, "Common element property.", "要素に共通する属性。")
   ),
   "layout.metadata": layoutGroupMetadataPropertyKeys.map((key) =>
     item(key, "canonical", true, "Layout group metadata property.", "Layout group metadata property。")
@@ -230,75 +230,75 @@ export const grammarStructuredItemDefinitionsByContext: Partial<Record<GrammarSt
   "form-group.property": canonicalItems(
     ["marker", "description", "purpose", "fields", "submit"],
     "Form Group property.",
-    "Form Group property。"
+    "フォームグループの属性。"
   ),
   "view-context.property": canonicalItems(
     ["type", "values"],
     "View Context property.",
-    "View Context property。"
+    "表示用の値の属性。"
   ),
   "view-context-sample.property": [
-    item("view context key", "represented-extension", true, "Sample value keyed by View Context definition.", "View Context 定義によって key が決まる sample value。")
+    item("view context key", "represented-extension", true, "Sample value keyed by View Context definition.", "`View Context` で宣言した名前をキーとするサンプル値。")
   ],
   "preview-scenario.property": canonicalItems(
     ["state", "model", "view", "route", "samples", "before", "cases"],
     "Preview Scenario property.",
-    "Preview Scenario property。"
+    "表示シナリオの属性。"
   ),
   "preview-scenario.route-property": [
-    item("route parameter key", "represented-extension", true, "Route sample value keyed by screen route parameters.", "screen route parameter によって key が決まる route sample value。")
+    item("route parameter key", "represented-extension", true, "Route sample value keyed by screen route parameters.", "画面のルートパラメーター名をキーとするサンプル値。")
   ],
   "preview-scenario.sample-property": [
-    item("element id", "represented-extension", true, "Sample value keyed by Element id.", "Element id によって key が決まる sample value。"),
-    item("source row key", "represented-extension", true, "Sample row value keyed by source data columns.", "source data column によって key が決まる sample row value。")
+    item("element id", "represented-extension", true, "Sample value keyed by Element id.", "要素 ID をキーとするサンプル値。"),
+    item("source row key", "represented-extension", true, "Sample row value keyed by source data columns.", "元データの列名をキーとするサンプル行の値。")
   ],
   "validation.property": canonicalItems(
     ["marker", "description", "target", "scope", "run", "inputs", "rules", "constraints", "check", "when", "message", "messages", "error code"],
     "Validation property.",
-    "Validation property。"
+    "検証の属性。"
   ),
   "business-rule.property": canonicalItems(
     ["marker", "description", "when", "effect", "message", "messages", "appliesTo", "priority"],
     "Business Rule property.",
-    "Business Rule property。"
+    "業務規則の属性。"
   ),
   "error-code.property": canonicalItems(
     ["marker", "business rule", "target", "message", "display", "tone", "description"],
     "Error Code property.",
-    "Error Code property。"
+    "エラーコードの属性。"
   ),
   "element.tab-item.property": canonicalItems(
     ["panel", "action", "active when"],
     "Tabs item property.",
-    "Tabs item property。"
+    "タブごとの属性。"
   ),
   "element.accordion-item.property": canonicalItems(
     ["panel", "action", "open when"],
     "Accordion item property.",
-    "Accordion item property。"
+    "折りたたみ項目ごとの属性。"
   ),
   "element.action-menu-item.property": canonicalItems(
     ["action", "tone", "disabled when"],
     "ActionMenu item property.",
-    "ActionMenu item property。"
+    "操作メニューの項目ごとの属性。"
   ),
   "element.display-value-property": canonicalItems(
     ["value", "label", "placeholder", "text", "message", "hint", "href", "src", "alt"],
     "Display value property.",
-    "Display value property。"
+    "表示する値の属性。"
   ),
   "element.display-value-metadata": canonicalItems(
     ["kind", "source", "format"],
     "Display value metadata property.",
-    "Display value metadata property。"
+    "表示する値の種類・取得元・書式。"
   ),
   "history-field.property": canonicalItems(
     ["label", "required", "type"],
     "History Field property.",
-    "History Field property。"
+    "履歴に記録する項目の属性。"
   ),
   "history-entry.property": [
-    item("field key", "represented-extension", true, "History entry metadata keyed by History Fields.", "History Fields によって定義される History entry metadata。")
+    item("field key", "represented-extension", true, "History entry metadata keyed by History Fields.", "`History Fields` で定義した項目に記録する値。")
   ]
 };
 

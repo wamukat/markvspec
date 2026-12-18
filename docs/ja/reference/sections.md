@@ -9,7 +9,7 @@
 - **入力と操作**　[フォーム](#form-groups)で対象をまとめ、[検証](#field-and-cross-field-validations)で条件を指定します。初回表示などのきっかけは[イベント](#events)に書きます。
 - **値の参照**　[定義元と使用範囲](#参照式の定義元と使用範囲)で、処理中だけ使える値と後から参照できる値を区別します。
 
-[Layout の配置規則](./layout.md)も参照してください。次の抜粋の下に、節の推奨順を掲載しています。必要な節だけを使ってください。
+[レイアウトの配置規則](./layout.md)も参照してください。次の抜粋の下に、節の推奨順を示します。必要な節だけを使ってください。
 節の順序や必須項目でつまずいたら、[ファイル形式の診断](./file-format.md#diagnostics)を確認します。
 
 ## 書ける構文
@@ -34,12 +34,12 @@
 - E-Submit
 ```
 
-認識される top-level section は次の通りです。
+次の表は、MarkVSpec が認識するレベル2の見出しです。
 
 <!-- markvspec-generated:reference-sections:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
-| Section | Heading pattern | Order |
+| 節 | 見出しの書き方 | 順序 |
 | --- | --- | --- |
 | `## States` | `"States"` | 1 |
 | `## Layout` | `"Layout" \| "Layout:" viewport` | 2 |
@@ -62,9 +62,9 @@
 | `## History Fields` | `"History Fields"` | 17 |
 | `## History` | `"History"` | 18 |
 
-推奨 section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
+節の推奨順 `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
-`## Notes` と `## Open Questions` は structured render model に入る recognized section ではなく、手書き prose として扱います。
+`## Notes` と `## Open Questions` は自由に記述できます。表示用のデータには含まれません。
 <!-- markvspec-generated:reference-sections:end -->
 
 ## States
@@ -120,8 +120,8 @@
 
 対応する名前は次の2つです。呼び出し先は同じ文書の [Actions](./actions.md#blocks) に定義します。
 
-- **画面の初回表示**　[Catalog](../../../examples/showcase/catalog.html) の `page.load: A-Prepare` は、表示前の `before-load+` から P1 でアクセス権を確認します。`+` 付きの[状態](#states)、呼び出し先の From へのその状態の記載、初期状態への遷移を確認してください。欠落は警告の対象です。[初回応答の境界](./actions.md#初回応答の境界)を使う場合は境界自体のエラーにも注意してください。
-- **部分画面の描画**　[Profile Home](../../../examples/showcase/profile-page-with-template.html) の更新要求に対し、[部分画面の仕様書](../../../examples/showcase/profile-summary.partial.html) の Events に `- partial.render: A-BuildProfileSummary` と書きます。子は `fetching` から P1 のサービスを呼びます。親の初回処理は繰り返しません。
+- **画面の初回表示**　[Catalog](../../../examples/showcase/catalog.html) の `page.load: A-Prepare` は、表示前の `before-load+` から P1 でアクセス権を確認します。`+` 付きの[状態](#states)、呼び出し先の `From` にその状態があること、初期状態への遷移を確認してください。欠落は警告の対象です。[初回応答の境界](./actions.md#初回応答の境界)を使う場合は境界自体のエラーにも注意してください。
+- **部分画面の描画**　[Profile Home](../../../examples/showcase/profile-page-with-template.html) の更新要求に対し、[部分画面の仕様書](../../../examples/showcase/profile-summary.partial.html) の `Events` に `- partial.render: A-BuildProfileSummary` と書きます。子は `fetching` から P1 のサービスを呼びます。親の初回処理は繰り返しません。
 
 未定義の操作、非対応の `page.blur`、ユーザー操作の `E-Save.click` はエラーです。`blur` のようにドットのない非対応名は警告です。クリックは要素の `action` に移します。複数の処理を始める例は [Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) を参照してください。
 
@@ -216,9 +216,9 @@ title: Help
 
 次の例では基準のメールアドレスを追加の表示で上書きし、エラーの分岐を選びます。`route:` の例は画面のルートに `:token` がある場合です。
 
-Preview Data は、MarkVSpec が preview/export に渡す表示用データ全体の総称です。
-Element の scalar 表示値、Element の `sample rows:`、Preview Scenario の
-`samples:`、Preview Scenario の `route:`、`## View Context Samples` が含まれます。
+プレビューや出力に使う表示用のデータをまとめて「プレビューデータ」と呼びます。
+要素に指定した単一の表示値や `sample rows:`、シナリオに指定した
+`samples:` や `route:`、`## View Context Samples` が含まれます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Preview Scenarios
@@ -239,9 +239,9 @@ Element の scalar 表示値、Element の `sample rows:`、Preview Scenario の
   - token: expired
 ```
 
-error、empty、dialog、toast、direct link の状態を見せたいときに使います。
-`samples:` は Element ごとの Scenario Preview Data です。`route:` は route
-parameter や hash fragment に使う Route Preview Data です。
+エラーやデータが空の状態、ダイアログや一時通知が出た状態、リンクから直接開いた状態を再現できます。
+`samples:` には要素ごとの表示例を指定します。`route:` には
+ルートパラメーターや URL の `#` 以降の部分に使う値を指定します。
 
 [Scenario Preview Data](../../../examples/showcase/scenario-samples.html) と
 [Display Effects](../../../examples/showcase/display-effects.html) を参照してください。
@@ -278,7 +278,7 @@ parameter や hash fragment に使う Route Preview Data です。
 
 ## Slots
 
-template 側で slot を宣言する場合は `## Slots`、page / partial 側で slot content を
+テンプレートでスロットを宣言する場合は `## Slots`、画面や部分画面からスロットの内容を
 渡す場合は `## Slot: name` を使います。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -302,7 +302,7 @@ template 側で slot を宣言する場合は `## Slots`、page / partial 側で
 - E-Title
 ```
 
-viewport ごとの slot content は `## Slot: name: viewport` と書きます。
+ビューポートごとに内容を変える場合は `## Slot: name: viewport` と書きます。
 [Profile Page With Template](../../../examples/showcase/profile-page-with-template.html) と
 [Responsive Slot Page](../../../examples/showcase/responsive-slot-page.html) を参照してください。
 
@@ -310,7 +310,7 @@ viewport ごとの slot content は `## Slot: name: viewport` と書きます。
 
 ## Error Codes
 
-同じ error に stable code、表示先、表示形式を持たせたい場合は `## Error Codes` を使います。
+同じエラーに共通のコード、表示先、表示形式を指定するには `## Error Codes` を使います。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Error Codes
@@ -329,7 +329,7 @@ viewport ごとの slot content は `## Slot: name: viewport` と書きます。
 
 ## History
 
-history entry の field を定義する場合は `## History Fields`、revision entry は
+履歴に残す項目は `## History Fields` で定義し、改訂ごとの記録は
 `## History` に書きます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -348,7 +348,7 @@ history entry の field を定義する場合は `## History Fields`、revision 
 - reason: Initial version.
 ```
 
-review history を仕様 file に残す場合に使います。
+レビューの履歴を仕様書に残す場合に使います。
 [History And Errors](../../../examples/showcase/history-and-errors.html) を参照してください。
 
 <div id="080-の参照範囲"></div>
@@ -357,8 +357,8 @@ review history を仕様 file に残す場合に使います。
 
 | 参照例 | 定義元 | 使用範囲 |
 | --- | --- | --- |
-| `${entry.restoreInput}` | Entry Points の params | 受信と初回処理。初回応答後に必要なら target を使う |
-| `${model.profile.name}` | Screen Data または Actions の Data | 宣言した scope 内。供給元は source で示す |
+| `${entry.restoreInput}` | Entry Points の params | 受信と初回処理。初回応答後に必要なら `target` を使う |
+| `${model.profile.name}` | Screen Data または Actions の Data | 宣言した範囲内。取得元は `source` で示す |
 | `${view.selectedTab}` | View Context | 表示用の選択状態 |
 | `${input.hasErrors}` | Business Rules の Inputs | 同じルールの Results 内 |
 | `${rule.field}` | Business Rules の Results | 文書内で一意の名前。合成時も重複を確認 |
@@ -386,11 +386,11 @@ review history を仕様 file に残す場合に使います。
 
 ## 注意点
 
-- section heading は英語の固定名を使います。日本語文書でも `## Elements` のように書きます。
-- Markdown 見出しは object 宣言です。見た目の見出し装飾ではありません。
-- object は `### ID Name` または marker 付きの `### marker:ID Name` で宣言します。
-- `#### Items` などの subsection は、直前の object に属します。
-- 未認識 section は prose として扱われる可能性があり、preview や validation の対象にならない場合があります。
+- 節の見出しには英語の固定名を使います。日本語文書でも `## Elements` のように書きます。
+- Markdown の見出しは要素や操作などの宣言に使います。装飾のためだけに使わないでください。
+- 要素や操作は `### ID Name` またはマーカー付きの `### marker:ID Name` で宣言します。
+- `#### Items` などの小見出しは、直前に宣言した対象に属します。
+- 認識されない節は通常の文章として扱われ、プレビューや検証の対象にならない場合があります。
 
 ## 関連ページ
 

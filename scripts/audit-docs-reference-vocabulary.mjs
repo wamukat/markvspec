@@ -79,7 +79,7 @@ function auditElementSourceMetadataCoverage(source, filePath) {
     return;
   }
 
-  const section = extractHeadingSection(source, "Element Source Metadata");
+  const section = extractHeadingSection(source, filePath.startsWith("docs/ja/") ? "表示する値の取得元" : "Element Source Metadata");
   if (!section) {
     failures.push(`${filePath}: missing Element Source Metadata section`);
     return;
