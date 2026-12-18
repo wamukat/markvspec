@@ -40,9 +40,10 @@ You do not need to clone this repository to try MarkVSpec.
 
 ## Where To Go Next
 
+- [Try the registration example in your browser](https://wamukat.github.io/markvspec/en/guide/#workshop)
 - [Website](https://wamukat.github.io/markvspec/)
 - [Start in 5 minutes](https://wamukat.github.io/markvspec/en/start/)
 - [Examples](https://wamukat.github.io/markvspec/examples/)
-- [Guide](https://wamukat.github.io/markvspec/en/guide/)
-- [Reference](https://wamukat.github.io/markvspec/en/reference/)
+- [Edit an existing specification in the Guide](https://wamukat.github.io/markvspec/en/guide/)
+- [Look up property values and constraints in the Reference](https://wamukat.github.io/markvspec/en/reference/)
 - [Recipes](https://wamukat.github.io/markvspec/en/recipes/)

@@ -39,9 +39,10 @@ Markdown で UI 仕様を書く。
 
 ## 次に読むもの
 
+- [ブラウザで見学会の申し込み画面を作る](https://wamukat.github.io/markvspec/ja/guide/#workshop)
 - [Webサイト](https://wamukat.github.io/markvspec/)
 - [5分で試す](https://wamukat.github.io/markvspec/ja/start/)
 - [サンプル](https://wamukat.github.io/markvspec/examples/)
-- [ガイド](https://wamukat.github.io/markvspec/ja/guide/)
-- [リファレンス](https://wamukat.github.io/markvspec/ja/reference/)
+- [既存の仕様書を修正する（ガイド）](https://wamukat.github.io/markvspec/ja/guide/)
+- [属性の値や制約を調べる（リファレンス）](https://wamukat.github.io/markvspec/ja/reference/)
 - [レシピ](https://wamukat.github.io/markvspec/ja/recipes/)
