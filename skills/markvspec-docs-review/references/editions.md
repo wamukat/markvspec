@@ -1,5 +1,7 @@
 # 独立した日本語版の点検
 
+全体点検・再構築・章の移動では、目次を見せる前に[章の欠落と独立試験](chapters.md)を始める。作業の前提を逆にたどり、旧版との比較、欠落と統合の対照試験を別々に記録する。
+
 現行日本語版の全体点検は `node skills/markvspec-docs-review/scripts/headings.mjs extract --current-ja HEAD` で対象版の公開目次に載る原稿だけを抽出し、回答記録を `node skills/markvspec-docs-review/scripts/headings.mjs check --current-ja candidate.json` で照合する。旧稿の混入と提出漏れは失敗。ページ集合が異なる版は版ごとに全件を確認し、移動前後の比較を別に行う。サイトの入口と README はこのオプションの対象外なので別途確認する。
 
 ## 対象を決める
