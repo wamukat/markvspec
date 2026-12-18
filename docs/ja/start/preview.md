@@ -51,7 +51,7 @@ VS Code で `hello.vspec.md` を開き、**F1** でコマンドパレットを�
 - `tone: danger` や `tone: warning` が、状態やメッセージの意図と合っているか。
 - アクションの `#### From`、`#### Pn: Process ...`、`case:` が、状態遷移として読めるか。
 
-文言や構造を変えたら、保存してプレビューを見直します。Markdown の差分 とプレビューの見え方を
+文言や構造を変えたら、保存してプレビューを見直します。Markdown の差分とプレビューの見え方を
 セットで確認すると、レビュー担当者が仕様変更を追いやすくなります。
 
 ## 警告の確認を試す（任意）
@@ -162,11 +162,11 @@ MarkVSpec: Open Preview
 | `MarkVSpec: Format Structure` | 開いている仕様書のうち、MarkVSpec が認識した構造だけを整える。文章、認識されない節、Markdown の表、箇条書きの字下げはそのまま残る。 |
 | `MarkVSpec: Export Static HTML` | 現在の画面またはプロジェクトファイルから、単体で開ける HTML レビュー成果物を書き出す。 |
 | `MarkVSpec: Export PDF` | 互換ブラウザがある環境で、現在の画面またはプロジェクトファイルから PDF レビュー成果物を書き出す。 |
-| `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または 仕様書やラベル辞書 の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
+| `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または仕様書やラベル辞書の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
 
-編集中は `Open Preview` を使い、表示中のプレビュー を手動で再読み込みしたいときは
+編集中は `Open Preview` を使い、表示中のプレビューを手動で再読み込みしたいときは
 `Refresh Preview` を使います。共有用の成果物が必要な場合は `Export Static HTML` または
-`Export PDF` を使います。`Format Structure` は、説明文を書き換えずにMarkVSpec が認識した部分 だけを整える場合に限って使います。
+`Export PDF` を使います。`Format Structure` は、説明文を書き換えずに MarkVSpec が認識した部分だけを整える場合に限って使います。
 
 ## 次
 

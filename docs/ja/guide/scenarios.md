@@ -112,7 +112,7 @@ Preview Scenarios はプレビューデータです。新しい画面、状態�
 
 ## ケースとルート
 
-`cases:` は アクションの処理結果を参照します。形式は `A-ActionId.P-marker.case-name` です。
+`cases:` はアクションの処理結果を参照します。形式は `A-ActionId.P-marker.case-name` です。
 
 ```markdown markvspec-skip reason=requires-preview-scenario-heading
 - cases:

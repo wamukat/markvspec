@@ -183,7 +183,7 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 移行前の `src: ${view.response.name}` が外部式ならそのまま残します。画面の値として扱うなら、[Action Data](../reference/actions.md#action-data) の `#### Data` に `profile: object` を宣言し、source、scope、fields に供給元、有効範囲と `name: string` を記します。共有するときは同じリストを `## Screen Data` へ移し、元の宣言を削除します。
 
-[移行後の入力例](../../../examples/showcase/decisions.html) は `value: ${model.profile.name}` と `label: ${model.profile.caption}` を別々に読みます。固定ラベルに翻訳指定があれば `kind: i18n` を残します。由来が一意なら `source` は省略できます。マスク、結合、コード変換は供給元で明示し、編集の保存は アクションに記述します。表示用の `${view.selectedTab}` は View Context に宣言します。
+[移行後の入力例](../../../examples/showcase/decisions.html) は `value: ${model.profile.name}` と `label: ${model.profile.caption}` を別々に読みます。固定ラベルに翻訳指定があれば `kind: i18n` を残します。由来が一意なら `source` は省略できます。マスク、結合、コード変換は供給元で明示し、編集の保存はアクションに記述します。表示用の `${view.selectedTab}` は View Context に宣言します。
 
 ### 2　自然文から共有する判定だけを抽出する
 
@@ -191,13 +191,13 @@ CLI と VS Code 拡張のバージョンをそろえてください。旧記法�
 
 [名前付き判定結果](../reference/rules.md#名前付き判定結果)の真偽を `map` で `login` と `email` に対応させ、`text: ${rule.notice}` で読みます。自然文や未供給は未評価のまま扱い、`sample` で成功判定しません。番号が明示的に `null` ならメール情報は不要です。
 
-[登録](../../../examples/showcase/enroll.html) の下書き（`draft`）と [確認](../../../examples/showcase/review.html) 失敗時の試行データ（`attempt`） を分けます。成功時だけ完了情報（`completion`） を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
+[登録](../../../examples/showcase/enroll.html) の下書き（`draft`）と [確認](../../../examples/showcase/review.html) 失敗時の試行データ（`attempt`）を分けます。成功時だけ完了情報（`completion`）を保存し、完了画面で一度消費します。再表示では登録を繰り返しません。
 
 ### 3　初回 GET と追加取得を分ける
 
-[一覧例](../../../examples/showcase/catalog.html) では、開いた URL に再度送信していた `request`、その送信結果（`sent`）、以前の応答受信処理（`receive`） を一緒に取り除きます。
+[一覧例](../../../examples/showcase/catalog.html) では、開いた URL に再度送信していた `request`、その送信結果（`sent`）、以前の応答受信処理（`receive`）を一緒に取り除きます。
 
-`Entry Points` で GET リクエストを受け取り、`target` に値を格納します。`page.load` でサーバー側の認証を行い、許可された分岐 にだけ `after initial display: A-Content` を置きます。後続の送信処理（`request`）と、それに対応する応答の受信（`receive`）と表示（`display`） は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。
+`Entry Points` で GET リクエストを受け取り、`target` に値を格納します。`page.load` でサーバー側の認証を行い、許可された分岐にだけ `after initial display: A-Content` を置きます。後続の送信処理（`request`）と、それに対応する応答の受信（`receive`）と表示（`display`）は保持します。親が取得した内容を `partial.render` で再取得しません。未認証なら追加取得はゼロ、再読込では改めて一度です。
 
 表示後は状態切替の `A-Filter` が選択状態とページ1を、ページ移動の `A-Page` が確定済み状態と移動先をそれぞれ `/panel` に送ります。成功応答まで現在の検索条件を保持します。[初回応答の境界](../reference/actions.md#初回応答の境界)を過ぎると `${entry.restoreInput}` は、入力値や業務規則を介しても再評価できません。
 

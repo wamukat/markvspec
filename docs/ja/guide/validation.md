@@ -35,7 +35,7 @@ Business Rule は、入力形式そのものや単純なフィールド比較で
 
 ## クライアント単項目チェック
 
-入力自体に閉じる条件は `## Field Validations` に書きます。入力欄側には ラベル、種類、入力例、最小値・最大値など、表示や入力に関する情報だけを置きます。
+入力自体に閉じる条件は `## Field Validations` に書きます。入力欄側にはラベル、種類、入力例、最小値・最大値など、表示や入力に関する情報だけを置きます。
 
 ```markdown markvspec-fragment section=screen
 ## Elements

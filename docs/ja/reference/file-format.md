@@ -138,7 +138,7 @@ templates:
 - [プレビュー](../start/preview.md): プロジェクトプレビューの表示内容。
 - [出力](../start/export.md): プロジェクト HTML/PDF 出力。
 - [CLI](./cli.md): 一覧用の `export document-list`。
-- [外部入力と設定](configuration.md): 入力の一覧と ラベル辞書の優先順。
+- [外部入力と設定](configuration.md): 入力の一覧とラベル辞書の優先順。
 
 ### 本文
 
@@ -227,7 +227,7 @@ route: /hello
 - Front Matter は YAML ですが、本文を YAML や JSON に寄せないでください。
 - 要素やルールは見出しと箇条書きで定義します。Markdown の表は補足説明に使えます。
 - `type: partial` は再利用する部分画面を表す場合に使います。
-  実装がサーバーで生成する HTML の断片 の場合も、この形式で表せます。
+  実装がサーバーで生成する HTML の断片の場合も、この形式で表せます。
 - `type: project` は、関連する画面とテンプレートを列挙する `.vspec.project.md` にだけ使います。
 - 状態は `## States` の下に箇条書きで書き、初期状態には `*` を1つだけ付けます。
 

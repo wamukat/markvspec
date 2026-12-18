@@ -103,7 +103,7 @@ npx @markvspec/cli@latest export document-list account-project.vspec.project.md 
 
 - プロジェクトファイルに列挙された画面の `Screen` 行。
 - プロジェクトファイルに列挙されたテンプレートの `Template` 行。
-- 宣言済み `references.partials` から到達できる 部分画面の `Partial` 行。
+- 宣言済み `references.partials` から到達できる部分画面の `Partial` 行。
 
 出力テーブルの列は `No.`、`Kind`、`ID`、`Title`、`Summary`、`Route`、
 `Last Updated`、`File`、`Diagnostics` です。`Diagnostics` は詳細本文ではなく、
@@ -188,7 +188,7 @@ npx @markvspec/cli@latest export document-list markvspec.project.md --out markvs
 | `elements`、繰り返しの `rows` | `requests` の送信内容 |
 | [受け渡し](actions.md#ケースごとの画面間データ)の `transferCase`、`handoffs` | `transfer` の反映結果と消費後の値 |
 
-`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。URL のクエリ文字列を指定する `query` を省くと、判定に必要な情報が不足しているものとして扱います。空文字列なら、キーがないと判定します。評価する時点を示す `point` を省くと、GET で画面を開く時点を使います。通信は行いません。
+`markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。URL のクエリ文字列を指定する `query` を省くと、判定に必要な情報が不足しているものとして扱います。空文字列なら、キーがないと判定します。`point` で評価対象の入口を指定します。省略時は `GET route`（GET で画面を開く入口）です。通信は行いません。
 
 <div id="090-で完了案内を評価する"></div>
 
