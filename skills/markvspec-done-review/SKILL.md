@@ -38,6 +38,8 @@ For v3, verify that four independent readers locked their answers before seeing 
 
 At both gates, check the frozen user A–E, environment, exclusions, goal and success criteria per page against both languages. Exclude product developers and maintainers as readers. Apply the editorial policy’s sufficiency and relevance checks separately for each independent reader and editorial reviewer. Hold missing evidence, require correction and reassessment for candidate zeros or declines from the first or previous version, and independently resolve ones and disagreements with evidence. Never override unresolved issues with a total score.
 
+Check opening, prerequisite order and navigation separately against the frozen document purpose. Include menu-only changes. Apply the editorial thresholds to each language and role. Require evidence for exemptions and independent resolution of low scores, declines, disagreement and split applicability. Hold missing or unresolved assessments at both gates.
+
 ## Lane Transitions
 
 Use the `kanbalone-api` skill and HTTP API only. Before a move, read

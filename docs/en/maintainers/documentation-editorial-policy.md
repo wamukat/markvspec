@@ -81,6 +81,20 @@ Even if B answers all questions correctly, a warning about avoiding a developmen
 
 Hold incomplete assessments. Fix and reassess any candidate zero or decline from the first or previous version for either reviewer. Independently review any 1 or disagreement. Fix and reassess remaining obstacles. Record decisions and evidence even for dismissed findings. Never offset a finding with another axis, language or the total. Unresolved findings block handoff and acceptance.
 
+### Put prerequisites before decisions
+
+Before editing, freeze each page’s user, goal, purpose, first question, prerequisites and observable result across languages. The following sequences allow flexible headings and lengths.
+
+- Concepts go from problem to idea to example.
+- Introductions and guides lead from goal to setup, action, result and extension. An exercise may open with a worked example.
+- Recipes show the intended result and requirements before steps, verification and troubleshooting. Warn before an action that could discard edits.
+- Specifications introduce meaning and use, syntax and examples, rules, then constraints and diagnostics. Explain placement before troubleshooting Layout. Limitations can start with symptoms, migrations with versions and dictionaries with direct lookup.
+- For menus and indexes check prerequisite knowledge and distance to a common task. Users can arrange elements before learning about screen data. Source section order serves a different purpose.
+
+Score the opening, prerequisite order in the body and menu paths separately from continuity and placement. Award 4 for clear branches and direct entry, 3 for a complete main path, 2 for backtracking or sorting through exceptions, 1 for a misleading opening or entry, and 0 for contradictions preventing completion.
+
+For each language and target, independently investigate any individual score below 3, decline from the first or previous version, spread of 2 or more or split applicability. Document exemptions and dismissed concerns. Correct and reassess actual obstacles. Missing or unresolved evidence blocks handoff and acceptance regardless of total, structure, motivation or user scores.
+
 ### Check structure and motivation separately
 
 In v3, freeze all four reviewers’ answers based on the text alone. Then supply the navigation and related page information from the same revision without identifying the revision. Score topic coherence, continuity between sections and placement separately from 0 to 4. Keep these scores outside the existing eight dimensions worth 100 points. Recheck placement when navigation or related pages change, even if the text stays the same. Compare only results obtained under the same criteria.
