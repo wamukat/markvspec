@@ -211,7 +211,9 @@ With the last pattern, validation and export can succeed even when they skip top
 
 <div id="evaluate-a-receipt-in-090"></div>
 
-### Evaluate the instructions on a receipt
+<div id="evaluate-the-instructions-on-a-receipt"></div>
+
+### Check which notice appears for a given receipt input
 
 Check which instructions appear on the receipt after the enrollment and review screens pass their data to it.
 

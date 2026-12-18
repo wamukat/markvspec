@@ -20,7 +20,9 @@ Find syntax by what you want to describe. For a first screen, start with the [Gu
 
 Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) to check diagnostics and rendering.
 
-## Common Lookups
+<div id="common-lookups"></div>
+
+## Look up combinations of related definitions
 
 - **Fill a shared frame.** Reference a [template](file-format.md#template) and match [Slots and Slot](sections.md#slots) to content supplied by each screen.
 - **Check a form.** Collect fields in [Form Groups](sections.md#form-groups). Compare [Field Validations and Cross-field Validations](sections.md#field-and-cross-field-validations) with [Validations targets and defaults](validations.md#targets).
