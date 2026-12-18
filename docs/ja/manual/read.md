@@ -25,6 +25,8 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 
 ## 登録済みのアドレスを送ったら
 
+このページ冒頭の見本 PDF なら、20ページの図と30ページの応答処理を開きます。検索で長い名前が見つからない場合は `409` を探します。別の版ではページ番号が変わるので、状態名と操作 ID を使ってください。
+
 **Action Details** の **Process** を上からたどります。各 **Case** は結果ごとの分岐です。今回は必須欄には入力済みで、送信にも成功したものとします。
 
 1. **A1 の P1** で入力を検査します。`valid` の行に `continue process` とあるので P2 へ進みます。
@@ -43,6 +45,8 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 | 送信自体に失敗 | A1 の P2、`send-failed` | `idle-submit-error` でフォームの下の L3（`L-MessageArea`）にエラーを表示します。 |
 | 送信後に一般のエラー応答 | A2 の P1、`failure` | `idle-submit-response-error` で同じ L3 に「Request could not be submitted.」を表示します。 |
 | 登録成功 | A2 の P1、`success` | `201 created` で `SCR-THANK-YOU` へ移動します。遷移先の内容はその画面の仕様で確認します。 |
+
+CLI で出力した HTML では、送信失敗と一般エラーの図に L3 の枠だけが見えることがあります。各表示例の **Display Content Spec** で **5**（`E-SubmitError`）の `text` を読み、**Action Details** でそれぞれの `display` が `L-MessageArea` にその要素を出す指定かを照合します。
 
 状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で `stop`、`display`、`navigate` まで読むと、次の操作を判断できます。
 

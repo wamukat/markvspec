@@ -27,7 +27,7 @@ markvspec export project-summary account --out report
 
 例えば完了画面を変更するときは、`Target` が `SCR-THANK-YOU` の行をすべて拾います。`Source` が遷移元の画面 ID です。`Screens` の `File` から原文を開き、`Action` と `Case` で操作と結果を特定します。`State` は出発時の状態、`Navigate` は原文の指定です。URL から画面 ID に解決した行も確認できるので、原文で ID を検索するだけでは漏れる遷移も追えます。
 
-手元で試すには、会員ページとは別のフォルダーに[申込フォームの原文](../../../examples/editor/form-submit-flow.html)だけを **Download** で保存し、そのフォルダーで次を実行します。
+手元で試すには、会員ページとは別のフォルダーに[申込フォームの原文](../../../examples/editor/form-submit-flow.html)だけを **Download** で保存します。画面 ID が `SCR-FORM-SUBMIT-FLOW` であることを確認し、名前に連番が付いた場合は `form-submit-flow.vspec.md` に戻してから、そのフォルダーで次を実行します。
 
 ```bash
 markvspec export project-summary form-submit-flow.vspec.md --out trace
@@ -141,7 +141,7 @@ markvspec export html account/site.vspec.project.md --out revised
 
 送る人は `markvspec --version` の結果と、出力に使ったコマンド、変更した見出しを添えます。外部の画像やラベル辞書を使った場合は、それらも相対位置を保って渡します。
 
-受け手は[同じ版の CLI](share.md#cli-を用意する) を用意し、受け取った `account` の一つ上で、まだ使っていない出力先を指定します。
+受け手は[同じ版の CLI](share.md#cli-を用意する) を用意し、受け取った `account` の一つ上で、まだ使っていない出力先を指定します。ローカルに導入する場合は、導入したフォルダーの直下に `account` を置き、その親フォルダーで `npx markvspec --version` を確認します。以下も同じ場所で `markvspec` を `npx markvspec` に置き換えます。
 
 ```bash
 markvspec validate account --fail-on-warnings
@@ -149,4 +149,4 @@ markvspec export document-list account/site.vspec.project.md --out received
 markvspec export html account/site.vspec.project.md --out received
 ```
 
-検査が通ったら、送付された一覧と `received/document-list.md` の ID・順番・更新日を比べます。次に `received/site.project.html` で二画面の新しい見出しを確認します。違いがあれば、同名の古い外枠を参照していないか、索引と各画面の `path` をたどってください。
+この例では検査対象が5ファイル、エラーと警告が0件です。索引自体を除いた一覧は4行、出力する HTML は1本です。件数が違えば、余分なコピーや欠けた参照先を調べます。送付された一覧と `received/document-list.md` の ID・順番・更新日・ファイル名（`File`）を比べます。辞書を使っていれば、送付元と同じ [`--messages` または `messages:` の指定](labels.md)で同じ内容のファイルを読んだことも確認します。次に `received/site.project.html` で二画面の新しい見出しを確認します。違いがあれば、同名の古い外枠を参照していないか、索引の `path`、各画面の `template.src` や `references.partials` の参照先をたどってください。

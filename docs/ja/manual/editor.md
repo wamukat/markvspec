@@ -7,9 +7,11 @@ VS Code 1.100 以降の 1.x と [申込フォームの原文](https://github.com
 ## 原文とプレビューを並べる
 
 1. VS Code の「拡張機能」で `@id:wamukat.markvspec` を検索し、発行元が `wamukat` の **MarkVSpec** をインストールします。特定の版を使うときは [GitHub Releases](https://github.com/wamukat/MarkVSpec/releases) の該当版から `markvspec-<版番号>.vsix` を取得し、「拡張機能」の「…」から **Install from VSIX...** を選んでそのファイルを開きます。
-2. 原文を `form-submit-flow.vspec.md` という名前で保存し、VS Code で開きます。画面右下の言語モードが **MarkVSpec** になっていることを確かめます。Markdown と出るときは、ファイル名の末尾に余分な `.md` や `.txt` が付いていないか調べます。
-3. 原文にカーソルを置き、Ctrl+Shift+P（Mac では ⌘⇧P）でコマンドパレットを開いて **MarkVSpec: Open Preview** を実行します。プレビューの目次から **State Views** を開き、`idle` のフォームを探します。
-4. 原文の `### 4:E-SubmitButton Button` の下で `- label: Submit` を `- label: 申し込む` に変更します。すでに「申し込む」なら「このプランで申し込む」に変えてみます。Plan の下のボタンが変わったら原文を保存します。
+2. 見本なら `form-submit-flow.vspec.md` として保存します。手元の画面なら元の名前のまま VS Code で開きます。画面右下の言語モードが **MarkVSpec** になっていることを確かめます。Markdown と出るときは、ファイル名の末尾に余分な `.md` や `.txt` が付いていないか調べます。
+3. 原文にカーソルを置き、Ctrl+Shift+P（Mac では ⌘⇧P）でコマンドパレットを開いて **MarkVSpec: Open Preview** を実行します。プレビューの目次から **State Views**（状態ビュー）を開き、初期状態の図を探します。見本では `idle` です。
+4. 手元の画面では、図にあるボタンの ID を `## Elements` で探し、コピーで `label` だけを変えて同じ ID の表示を確認します。
+
+見本で試す場合は、原文の `### 4:E-SubmitButton Button` の下で `- label: Submit` を `- label: 申し込む` に変更します。すでに「申し込む」なら「このプランで申し込む」に変えてみます。Plan の下のボタンが変わったら原文を保存します。
 
 ## 違う画面や古い文言が見えるとき
 
