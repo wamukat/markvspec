@@ -2,6 +2,10 @@
 
 Give reviewers a record of who changed a screen specification, when and why. For tool upgrades, see [Compatibility and migration](./migration.md).
 
+## When To Add History
+
+Git can be enough to track edits to a draft. Add a revision history when the distributed specification itself must explain the changes for approval or audit.
+
 <div id="authoring-flow"></div>
 
 <div id="example"></div>
@@ -73,10 +77,6 @@ Released the first reviewed account settings specification.
 - Added required-field validation.
 - Added save failure handling.
 ```
-
-## When To Add History
-
-Git can be enough to track edits to a draft. Add a revision history when the distributed specification itself must explain the changes for approval or audit.
 
 ## Next Reading
 

@@ -2,6 +2,10 @@
 
 画面仕様書を渡した相手が、いつ、誰が、なぜ仕様を変えたかを確認できるようにします。ツールの更新手順は[互換性と移行](./migration.md)を参照してください。
 
+## いつ使うか
+
+Git でファイルの差分を追えるだけで十分な下書きなら、履歴は省略できます。承認や監査のため、配布する設計書だけで変更理由を読めるようにしたいときに使います。
+
 <div id="書く流れ"></div>
 
 <div id="example"></div>
@@ -77,10 +81,6 @@ Released the first reviewed account settings specification.
 - Added required-field validation.
 - Added save failure handling.
 ```
-
-## いつ使うか
-
-Git でファイルの差分を追えるだけで十分な下書きなら、履歴は省略できます。承認や監査のため、配布する設計書だけで変更理由を読めるようにしたいときに使います。
 
 ## 次に読む
 
