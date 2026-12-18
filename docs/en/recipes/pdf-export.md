@@ -12,11 +12,13 @@ Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Ins
 2. Export HTML and PDF from the same saved source. Run the CLI examples from the folder containing the file.
 3. Compare the heading and button in `hello.html` and `hello.pdf`. For screens with several states, check the right edge of tables and both sides of page breaks for clipped text.
 
+**Only when comparing VS Code with CLI output**, save the specification, referenced files and dictionary first. Match the locale, accessible resources, browser version and fonts. VS Code includes unsaved edits. The CLI reads the saved files.
+
 ## Export From VS Code
 
 1. Open a `.vspec.md` file in VS Code.
 2. Run `MarkVSpec: Open Preview` and check the preview.
-3. Use the command palette to run HTML or PDF export.
+3. Run `MarkVSpec: Export Static HTML` and `MarkVSpec: Export PDF` from the Command Palette and save both files.
 4. Open the generated HTML / PDF and verify that the screen title, states, wireframe, and messages are readable.
 
 Exporting from VS Code keeps preview and export close together. Prefer this path when sharing one screen from your local workspace.
@@ -50,7 +52,7 @@ message files, output names, and PDF browser details.
 
 ## Match the source and environment before distribution
 
-VS Code uses unsaved edits. Save the source, references and dictionary before comparing with CLI output. Export again with the same locale, accessible resources, browser version and fonts. Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions).
+Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions).
 
 ## Verify
 

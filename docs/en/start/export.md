@@ -5,6 +5,10 @@ Save your [first screen](./index.md#hello-source) and choose a format for the pe
 - Choose [HTML](#html) for browsing the specification and checking states and actions.
 - Choose [PDF](#pdf) for printing or distributing a paginated copy. You’ll need a supported browser.
 
+## Before Exporting
+
+Check the main states, elements and actions in preview. If you use Git, save the source in your working tree.
+
 ## VS Code
 
 Open `hello.vspec.md`. In the Command Palette, run the command for your format.
@@ -45,7 +49,14 @@ or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
 2. If a diagram is missing, confirm destinations in the [transition table](../reference/output.md#transitions). Project PDFs collect [diagnostics](../reference/output.md#diagnostics) after the screens.
 3. Check [links, images and page breaks](../reference/output.md#print). If outputs differ, follow the [PDF recipe](../recipes/pdf-export.md) to reproduce the same conditions.
 
+## Before sharing
+
+- Check that Form Groups, Business Rules, Validations, Error Codes, and Notes that matter to the review appear in the HTML output.
+- Share `.vspec.md` when recipients need to edit; share HTML / PDF when they only need to read.
+
 ## Optional CLI export
+
+For CLI export of multiple files, pass an explicit output directory.
 
 With Node.js 22 or later and npm, run the command for your format in the folder containing `hello.vspec.md`. Use `--out` to choose the output folder.
 
@@ -72,20 +83,14 @@ path beside the source and pass that file to the CLI with `--messages`.
 
 ### Export a project
 
+For a project file, check that the project preview lists the intended screens, templates, and transition graph before exporting.
+
+Use `.vspec.project.md` when recipients need one artifact for a related screen set. Use `document-list` when they only need the inventory.
+
 For a project, CLI HTML collects the loaded screen specifications. VS Code Static HTML shows the project overview, notes, lists, transition graph and transition table.
 
 For a compact inventory of screens, templates, and referenced partials in a
 project file, use CLI `export document-list`. See [CLI reference](../reference/cli.md).
-
-## Before Exporting
-
-- Check in preview that the main states, elements, and actions are readable.
-- For a project file, check that the project preview lists the intended screens, templates, and transition graph before exporting.
-- Check that Form Groups, Business Rules, Validations, Error Codes, and Notes that matter to the review appear in the HTML output.
-- Keep the source in a Git-managed location.
-- Share `.vspec.md` when recipients need to edit; share HTML / PDF when they only need to read.
-- Use `.vspec.project.md` when recipients need one artifact for a related screen set. Use `document-list` when they only need the inventory.
-- For CLI export of multiple files, pass an explicit output directory.
 
 ## Next
 
