@@ -78,6 +78,8 @@ Now focus on the heading definition in Hello Screen.
 
 Edit `label` to change the heading on screen. To explain why you changed it, add a paragraph between `### 1:E-Title Heading` and its bullets. Reviewers can read the explanation without changing the screen text.
 
+To keep a draft note out of the design document, [put the comment on separate lines](../reference/file-format.md#authoring-comments). Anyone with the `.vspec.md` file can still read it.
+
 <div id="terms-title"></div>
 
 ## Terms and placement

@@ -10,6 +10,7 @@
 
 - **配置を決める**　[Layout](layout.md) で並べ方、グループ、親の表示条件を調べます。
 - **要素を定義する**　[Elements](elements.md) で表示する値や入力欄の属性を調べます。
+- **作業メモを出力から除く**　[本文と行を分けて書くコメント](file-format.md#authoring-comments)を使います。
 - **ファイルの構造**　[ファイル形式](file-format.md)で文書の種類を選び、[Sections](sections.md) で節の順番、[ID](ids.md) で接頭辞とマーカー、[Grammar](grammar.md) で文法規則を調べます。
 - **操作を定義する**　[Actions](actions.md) で送信・応答・遷移を確認します。
 - **状態と表示例**　[States](sections.md#states) で初期状態を、[View Context](sections.md#view-context) で表示専用の値を定義します。[見本の値](sections.md#view-context-samples)を [Preview Scenarios](sections.md#preview-scenarios) で使えます。

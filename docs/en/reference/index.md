@@ -10,6 +10,7 @@ Find syntax by what you want to describe. For a first screen, start with the [Gu
 
 - **Arrange a screen.** Check layout modes, groups and parent visibility in [Layout](layout.md).
 - **Define an element.** Look up display values and input properties in [Elements](elements.md).
+- **Keep working notes out of the output.** Put [comments on separate lines](file-format.md#authoring-comments).
 - **Structure a file.** Choose a [file format](file-format.md), check [section order](sections.md), distinguish [IDs and markers](ids.md) or find a rule in the [grammar](grammar.md).
 - **Describe an action.** Find requests, responses and navigation in [Actions](actions.md).
 - **Define states and preview examples.** Set the initial state in [States](sections.md#states) and declare display choices in [View Context](sections.md#view-context). Use [sample values](sections.md#view-context-samples) in [Preview Scenarios](sections.md#preview-scenarios).

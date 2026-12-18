@@ -80,6 +80,8 @@ title: Login
 
 `label` を書き換えると画面の見出しが変わります。変更の理由は `### 1:E-Title Heading` と箇条書きの間に一段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
 
+変更の理由を設計書に残さず、編集する人だけに伝える場合は、[作業メモを本文と別の行に書きます](../reference/file-format.md#authoring-comments)。`.vspec.md` を渡すとメモも読めます。
+
 <div id="terms-title"></div>
 
 ## 説明の置き場所と用語
