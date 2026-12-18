@@ -12,7 +12,7 @@
 
 1. [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse) の `profile-page-with-template.vspec.md` を、`template-shell.vspec.md` と `profile-summary.partial.vspec.md` と同じフォルダーに置き、親画面を VS Code で開きます。
 2. 親の `## Actions` で `A-RefreshProfile` の `P1` を探し、`request` の `path` を `/members/:memberId/profile-summary` から `/members/:memberId/summary` に変えて保存します。冒頭の `route: /members/:memberId` と `params` の `memberId: ${route.memberId}` は残します。
-3. 下の変更前の抜粋で `target` は更新先、`partial` はそこに表示する部分画面の ID です。変更した ID は `references.partials` とレイアウトにも反映します。
+3. 変更前の抜粋と見比べ、成功時の更新先が `target: L-ProfileSummaryHost`、そこに表示する部分画面が `partial: PRT-PROFILE-SUMMARY` のままであることを確認します。
 4. 親で `MarkVSpec: Open Preview` を実行し、[アクション詳細で取得先と更新先を照合](#確認方法)します。状態ビューで親の `idle` が子の `loaded` に対応することを確認します。`fetch-error` では、子に「Profile summary could not be loaded.」、親に「Profile summary could not be refreshed.」が表示されます。
 
 英語の作例から、更新先の概要欄だけを抜き出しました。通常時と取得失敗時で、名前が残ったまま下にエラーが加わることを見比べます。プレビューは実際の取得要求を送りません。
@@ -89,6 +89,7 @@
 
 - `hx-get`, `hx-target`, `hx-swap` のような生の属性を書かない。MarkVSpec は実装属性ではなく、画面の振る舞いの仕様です。
 - `target: #summary` のような CSS セレクターではなく、`L-ProfileSummaryHost` のような MarkVSpec ID を使います。
+- 部分画面の ID 自体を変更する場合は、子ファイルの冒頭の `id` と最初の見出し、親の `references.partials`、レイアウトの `partial` 内の `id`、応答時の `display` 内の `partial` をそろえます。更新先の `L-ProfileSummaryHost` は別の ID です。
 - 成功時の処理だけを書くと、部分更新に失敗したときに何を表示するかが分かりません。
 - 生の HTML だけでは意味が読めません。部分画面の仕様書、要素、メッセージの意味を参照します。
 - 1つの `case:` で表す表示差し替え先は1つにします。独立した複数領域を差し替える場合は、処理の分岐やアクションを分け、表示先と表示内容の対応を明確にします。
