@@ -107,6 +107,16 @@ For guides, ask what problem a beginner faces and what the concept helps them de
 
 Require independent review for a mean below 3, a decline from the first or preceding revision, a spread of at least 2 points, disagreement or changes in applicability, or any failed motivation check. Record why a check does not apply. Hold acceptance for missing evidence or unresolved findings regardless of the overall score.
 
+### Can readers finish the task?
+
+Freeze the scope and success criteria before editing. Record three checks separately from reading scores. Cover affected paths for a change and all paths for a full audit or release.
+
+1. Match features to user tasks. Follow each goal to a worked example and the relevant specification.
+2. Give a first-time reviewer only the goal, environment and starting point. Record route selection, preparation, action, result verification and the predicted effect of one change separately. Direct links count. An index only needs to support the choice.
+3. Include at least one previously unseen task in every round. Keep it fixed across revisions and log it after the comparison.
+
+Compare each language with the initial and previous revisions. Save artifacts, distinguish observations from predictions and explain exclusions. Require independent checks at handoff and acceptance. Resolve missing coverage, failed required steps, regressions, missing evidence and disagreements before proceeding.
+
 ## Before tagging
 
 Run these commands at the repository root. Set the variable to the previous public tag. The diff compares the working tree with that tag. The searches cover tracked files and a historical example respectively.

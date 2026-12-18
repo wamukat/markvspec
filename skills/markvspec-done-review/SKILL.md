@@ -42,6 +42,8 @@ Check opening, prerequisite order and navigation separately against the frozen d
 
 For Japanese user documents, verify the prose assessment against rendered text, lists, headings, tables, alternative text and regenerated content. Confirm why literal UI and DSL terms remain. Require correction and reassessment of ambiguous instructions. Exclude English and maintainer materials from this localization check.
 
+At handoff and acceptance, apply the [three workflow checks](../markvspec-docs-review/references/workflows.md) separately from reading scores. Verify the feature-to-task inventory, independent first-use evidence for all five applicable steps, and at least one previously unseen task per comparison. Check both languages against the frozen plan, initial and previous revisions, task history and actual artifacts. Missing coverage or evidence, required failures, declines and unresolved disagreements block both gates. Repeat after correction.
+
 ## Lane Transitions
 
 Use the `kanbalone-api` skill and HTTP API only. Before a move, read

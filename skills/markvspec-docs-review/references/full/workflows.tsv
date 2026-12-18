@@ -1,0 +1,41 @@
+feature	goal	practice	lookup
+States	送信中の二重操作を防ぐ	guide/states	reference/sections
+Layout	端末ごとに並びを変える	guide/layout	reference/layout
+Slot	各画面の本文だけを差し替える	guide/templates	reference/sections
+Slots	複数画面に共通の枠を作る	guide/templates	reference/sections
+Elements	表示する文言と入力欄の種類を選ぶ	guide/elements	reference/elements
+FormGroups	複数の入力欄を一緒に検査する	guide/validation	reference/sections
+EntryPoints	URLで受け取った値を使う	guide/screen-data	reference/actions
+Events	初回表示時に一覧を取得する	recipes/loading-error	reference/sections
+Actions	送信後に成功と失敗で別の処理をする	guide/actions	reference/actions
+ScreenData	検索値を次の操作まで残す	guide/screen-data	reference/actions
+ViewContext	表示の判定用に値を用意する	guide/scenarios	reference/sections
+ViewContextSamples	判定値の違う表示例を切り替える	guide/scenarios	reference/sections
+PreviewScenarios	同じ状態の二つのエラーを比べる	guide/scenarios	reference/sections
+FieldValidations	入力漏れの文言を指定する	guide/validation	reference/validations
+CrossFieldValidations	パスワードの不一致を伝える	guide/validation	reference/validations
+Validations	検査を行う条件を決める	guide/validation	reference/validations
+BusinessRules	登録を断る業務上の理由を定義する	guide/actions	reference/rules
+ErrorCodes	応答とエラー一覧を対応させる	guide/actions	reference/rules
+HistoryFields	履歴の列を選ぶ	guide/history	reference/history
+History	変更を一件記録する	guide/history	reference/history
+openPreview	最初の画面を開く	start/preview	reference/configuration
+refreshPreview	表示を再読み込みする	start/preview	reference/configuration
+formatStructure	仕様書の構造を整える	start/preview	reference/configuration
+exportHtml	一画面を共有する	start/export	reference/output
+exportPdf	配布用に印刷する	start/export	reference/output
+file	仕様ファイルを作る	start/first-screen	reference/file-format
+ids	参照を保って表示名を直す	guide/document-structure	reference/ids
+partial	概要欄だけを更新する	guide/partial-updates	reference/actions
+project	遷移先とレビュー対象を調べる	guide/project-documents	reference/cli
+diagnostics	警告箇所を探して修正する	start/preview	reference/cli
+messages	出力の言語を選ぶ	recipes/pdf-export	reference/configuration
+limits	表示の制約と記述ミスを切り分ける	guide/migration	reference/limitations
+cli:--version	使っている版を確認する	reference/cli	reference/cli
+cli:validate	手元の仕様書をまとめて検査する	recipes/pdf-export	reference/cli
+cli:evaluate	完了画面の案内を入力値に応じて評価する	reference/cli	reference/cli
+cli:diagnose input	入力資料の問題を調べる	reference/cli	reference/cli
+cli:export document-list	レビュー対象を一覧にする	guide/project-documents	reference/cli
+cli:export project-summary	重複した画面IDを探す	guide/project-documents	reference/cli
+cli:export html	静的な設計書を生成する	recipes/pdf-export	reference/cli
+cli:export pdf	複数画面を印刷用に出力する	recipes/pdf-export	reference/cli

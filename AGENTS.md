@@ -228,6 +228,8 @@ The webview should show a low-fidelity wireframe and update as the document chan
 
 受け入れレビューのチェックリスト:
 
+- 利用者向け文書は [作業別の評価基準](skills/markvspec-docs-review/references/workflows.md) に従い、機能と作業の対応、初見実習、抜き打ち課題を引き渡し時と受入時に独立確認する。
+
 - チケット本文と実装コメントを読む。
 - 独立した sub-agent review が記録されていることを確認する。
 - コメント要約だけでなく、関連 diff または commit を確認する。
