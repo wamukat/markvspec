@@ -42,9 +42,15 @@ For example, have the reader move a button above a paragraph in the guide. Expla
 
 For states, the guide should help readers decide whether to distinguish waiting for authentication from entering credentials. The reference should explain where to put the initial-state marker `*` and what restrictions apply. Check both paths in each language.
 
-## Example of heading and placement
-
 Opening Elements with “Choose display values in 0.8.0” asks beginners to read expressions before defining an element. Show a minimal element with a fixed label first. Then use “Bind labels and values to data” to supply data to that element. Introduce a shared decision for visibility and required checks after the basics of validation.
+
+## What the headings convey
+
+Before readers see the body, use the [heading-only assessment](../../../skills/markvspec-docs-review/references/headings.md) to check the central message and the level of detail among sibling headings separately. Identify examples as such. Product introductions focus on writing one Markdown specification, previewing the screen and agreeing on its behavior. AI is optional. A brief note may explain that explicit conditions and targets leave less room for interpretation even when sharing a specification with an AI assistant. Explain specific AI features where readers need them. At handoff and acceptance, compare both languages before and after editing against independent readings, the body and rendered contents. Resolve omissions, failures, regressions and disagreements.
+
+Introduce the design choice, show a concrete decision and let readers look up details and limits when needed. Readers should understand why button priority matters before they encounter restrictions on dimensions. For direct entry, explain or point to prerequisites before readers need them.
+
+## Example of heading and placement
 
 Name ordinary headings after the task or subject. Updating the number alone leaves the reading order unchanged. Keep version numbers where they help readers decide compatibility, reproduce a CLI result with a pinned command or follow a brief migration link. Explain why the version matters. Identify the affected versions in migration guides and release notes.
 
