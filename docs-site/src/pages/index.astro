@@ -79,6 +79,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         border-radius: 7px;
         text-decoration: none;
       }
+      nav a:nth-child(2) { margin-right: auto; }
       nav a:first-child:hover { background: #20358c; }
       .examples { display: inline-block; margin-top: 24px; }
       @media (max-width: 520px) {
@@ -99,18 +100,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <div class="languages">
           <section lang="ja">
             <h2>日本語ドキュメント</h2>
-            <p>画面の配置と操作の結果を一つの Markdown ファイルに書き、VS Code で仕様書とプレビューを並べて確認できます。</p>
+            <p>画面の配置と操作の結果を一つの Markdown ファイルに書き、プレビューで確認できます。インストールせずに作例を試すか、VS Code で自分の仕様書を作成できます。</p>
             <nav aria-label="日本語ドキュメント">
-              <a href={`${base}/ja/start/`}>はじめる</a>
+              <a href={`${base}/ja/guide/#workshop`}>ブラウザで試す</a>
+              <a href={`${base}/ja/start/`}>VS Code ではじめる</a>
               <a href={`${base}/ja/concepts/`}>考え方</a>
               <a href={`${base}/ja/`}>目次</a>
             </nav>
           </section>
           <section lang="en">
             <h2>English documentation</h2>
-            <p>Describe a screen’s layout and behavior in one Markdown file. Review the specification alongside its live preview in VS Code.</p>
+            <p>Describe a screen’s layout and behavior in one Markdown file. Try a live preview in your browser without installing anything, or create your own specification in VS Code.</p>
             <nav aria-label="English documentation">
-              <a href={`${base}/en/start/`}>Get started</a>
+              <a href={`${base}/en/guide/#workshop`}>Try in your browser</a>
+              <a href={`${base}/en/start/`}>Get started in VS Code</a>
               <a href={`${base}/en/concepts/`}>Concepts</a>
               <a href={`${base}/en/`}>Contents</a>
             </nav>
