@@ -19,11 +19,17 @@ Keep the IDs and `action` unchanged. To move the button, edit the [layout](./lay
 
 Hello Screen uses `label` for its existing heading. For a new heading, use `level` and `text` as shown below. Keep `label` for the button name.
 
-## Concept
+<div id="concept"></div>
+
+## Choose an element type by its role
 
 Types such as `Heading` and `Button` describe roles. Leave colors and fonts to the implementation. The next excerpt shows a heading and a button from a separate sign-in screen.
 
-## Minimal Example
+<div id="minimal-example"></div>
+
+Use `variant` to signal priority and `tone` for meaning such as warning or danger. A change of palette then leaves the role of the main action clear.
+
+## Example: Define a login heading and button
 
 ```markdown markvspec-skip reason=requires-action-definitions
 ## Elements
@@ -42,7 +48,9 @@ Types such as `Heading` and `Button` describe roles. Leave colors and fonts to t
 
 This example defines only a heading and a primary button. The `action` property connects the button to an action in the `Actions` section, so the visible control and the behavior stay linked.
 
-## Common Patterns
+<div id="common-patterns"></div>
+
+## Separate element properties from validation rules
 
 - Use `Heading` with `level: 1..6` for headings.
 - Use `Text` for short labels and values.
@@ -57,7 +65,9 @@ This example defines only a heading and a primary button. The `action` property 
 
 ## Bind labels and values to data
 
-In [Decisions](../../../examples/showcase/decisions.html), `E-Name` uses `label: ${model.profile.caption}` for the caption and `value: ${model.profile.name}` for the input value. `E-Message` uses `text: ${rule.notice}` for its body. To change just the label, trace the supplier of `caption`.
+Start with the first part of the reference. For a screen value (`model`), look up the field and its source in `Screen Data`. For a decision (`rule`), find the matching result under `Business Rules` → `Results`.
+
+In [Decisions](../../../examples/showcase/decisions.html), `E-Name` uses `label: ${model.profile.caption}` for the caption and `value: ${model.profile.name}` for the input value. `E-Message` uses `text: ${rule.notice}` for its body. To change just the label, follow `profile` in `Screen Data` to the registration response and check `caption`. Leave `name` unchanged.
 
 - Use a single reference as the entire value. Omit `source` when the origin is clear. Keep translation and formatting metadata.
 - Preserve external template expressions in `src` until you know their meaning. A `sample` illustrates the display and cannot supply a missing input.

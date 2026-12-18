@@ -4,7 +4,9 @@ How do you change “Hello” to “Welcome” without moving the heading? A Mar
 
 Open [Hello Screen](../../../examples/editor/hello-screen.html) in your browser. If you have edits to keep, choose **Download** to save them first. Then replace the entire source with the example below.
 
-## Minimal Example
+<div id="minimal-example"></div>
+
+## Example: Change the text without moving the heading
 
 ```markdown markvspec
 ---
@@ -50,7 +52,9 @@ Compare the last line under `E-Title` with the preview of this minimal example.
 
 To try this in VS Code, save the file as `hello.vspec.md` and run the extension’s `MarkVSpec: Open Preview` command.
 
-## Concept
+<div id="concept"></div>
+
+## Declare elements with headings and set properties with lists
 
 1. The block between the opening `---` lines gives the screen an ID and a title.
 2. Under `## Layout: mobile`, the `Items` list names each element to display.
@@ -60,7 +64,9 @@ In `1:E-Title`, the [marker](../reference/ids.md#marker-prefixed-headings) `1` h
 
 If you want to keep your changes, save them with **Download** first. Choose **Reset** to restore the paragraph and button.
 
-## Common Patterns
+<div id="common-patterns"></div>
+
+## Write IDs, states and explanatory text
 
 - Use `SCR-*` for screens, `L-*` for layout groups, `E-*` for elements, `A-*` for actions, and `R-*` for rules.
 - Use `### ID Name` or `### marker:ID Name` for objects. The marker is optional; the ID is what references use.

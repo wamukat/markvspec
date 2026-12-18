@@ -102,13 +102,17 @@ Both `Items` lists refer to `E-Email` and `E-Phone`. Change `value: Phone` to `v
 
 Resizing the preview does not switch layouts automatically. Choose the breakpoint when you implement the screen. See [viewport names and selection](../reference/layout.md#viewport).
 
-## Concept
+<div id="concept"></div>
+
+## Group related content with L-*
 
 Use `L-*` layout groups for meaningful units such as forms, headers, lists, detail areas, and message areas. Use `stack` for vertical groups, `row` for horizontal groups, `grid` for grid-like groups, and `inline` for compact inline groups, then use `Items` to state which elements or subgroups belong inside the group.
 
 The next excerpt shows just the layout of a separate login form.
 
-## Minimal Example
+<div id="minimal-example"></div>
+
+## Example: Stack the fields of a login form
 
 ```markdown markvspec-skip reason=requires-element-definitions
 ## Layout: mobile
@@ -127,7 +131,9 @@ The next excerpt shows just the layout of a separate login form.
 
 This example defines a login form as one layout group and fixes the order of the fields with `Items`. Attach labels to element IDs. List a subgroup by ID alone. See [Items syntax](../reference/layout.md#items) and [layout defaults](../reference/layout.md#modes).
 
-## Common Patterns
+<div id="common-patterns"></div>
+
+## Set the order and labels in Items
 
 - Use `L-*` IDs for layout groups.
 - Use `Items` to connect labels with element IDs.

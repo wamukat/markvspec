@@ -19,11 +19,17 @@
 
 Hello Screen では見出しにも `label` を使っています。新しく見出しを作るときは、次の例のように `level` と `text` を指定します。ボタンの名前には `label` を使います。
 
-## 考え方
+<div id="考え方"></div>
+
+## 役割に合わせて要素の型を選ぶ
 
 `Heading` や `Button` は画面上の役割を表します。色やフォントの指定は実装に任せます。次は別のログイン画面から、見出しとボタンを抜き出した例です。
 
-## 最小例
+<div id="最小例"></div>
+
+同じボタンでも、主な操作かどうかは `variant`、警告や危険などの意味は `tone` で伝えます。配色が変わっても操作の優先度が伝わるようにするためです。
+
+## 例：ログイン画面の見出しとボタンを定義する
 
 ```markdown markvspec-skip reason=requires-action-definitions
 ## Elements
@@ -42,7 +48,9 @@ Hello Screen では見出しにも `label` を使っています。新しく見�
 
 この例では、見出しと主ボタンだけを書いています。`action` でボタンとアクションをつなぐと、画面上の操作と `Actions` セクションの処理を対応させられます。
 
-## よくある書き方
+<div id="よくある書き方"></div>
+
+## 要素の属性と検証ルールを書き分ける
 
 - 見出しは `Heading` と `level: 1..6` を使う。
 - 短いラベルや値は `Text` を使う。
@@ -57,7 +65,9 @@ Hello Screen では見出しにも `label` を使っています。新しく見�
 
 ## ラベルと表示値をデータから指定する
 
-[Decisions](../../../examples/showcase/decisions.html) の `E-Name` では `label: ${model.profile.caption}` が項目名、`value: ${model.profile.name}` が入力欄の値です。`E-Message` の本文は `text: ${rule.notice}` です。ラベルだけ変えたい場合は `caption` の供給元を確認します。
+表示する言葉をデータから取るときは、参照の先頭を見ます。`model` は画面で使う値です。`Screen Data` で項目と取得元を確認します。`rule` は業務上の判定結果です。`Business Rules` の `Results` で同じ名前を探します。
+
+[Decisions](../../../examples/showcase/decisions.html) の `E-Name` では `label: ${model.profile.caption}` が項目名、`value: ${model.profile.name}` が入力欄の値です。`E-Message` の本文は `text: ${rule.notice}` です。ラベルだけ変えたい場合は `Screen Data` の `profile` にある `caption` をたどり、登録時の応答で項目名を確認します。入力値の `name` は変えません。
 
 - `value` の参照を評価できない場合は、`initial value` を初期表示に使えます。
 - 値全体を一つの参照式にします。由来が明らかな場合は `source` を省略できます。翻訳や整形の指定は残します。
