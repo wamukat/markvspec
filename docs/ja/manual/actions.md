@@ -1,0 +1,94 @@
+# 操作のきっかけと結果を書く
+
+[申込フォームを開き](../../../examples/editor/form-submit-flow.html)、原文を編集できる状態にします。プランを選び直すと「申込後もプランを変更できます。」とフォームの下に出る仕様を加えます。確認に使うのは、変更後の画面を示すプレビューです。プランを実際に選んで処理を実行する必要はありません。
+
+## プランの変更と案内を結ぶ
+
+1. `## Elements` の `### 3:E-PlanSelect Select` に次の2行を追加します。`options:` の子に入らないよう、`initial value:` の前に置きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- action: A-PlanHelp
+- action event: change
+```
+
+2. 同じ節の末尾、`## Form Groups` の直前に案内を定義します。最初から表示する項目には含めないので、レイアウトの `Items` はそのままにします。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### 6:E-PlanHelp Text
+
+- text: 申込後もプランを変更できます。
+```
+
+3. `## Actions` の末尾に、選択時に起こることを書きます。フォームの下には既に `L-MessageArea` という空の領域があります。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A3:A-PlanHelp プランの説明を表示
+
+#### From
+
+- idle
+
+#### P1: Process 説明を出す
+
+- case: changed
+  - display:
+    - target: L-MessageArea
+    - element: E-PlanHelp
+  - stop
+```
+
+4. 既存の `## Preview Scenarios` の直下に次の見本を加えます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### idle-plan-help
+
+- state: idle
+- cases:
+  - A-PlanHelp.P1.changed
+```
+
+プレビューの `idle` と `idle / idle-plan-help` を見比べます。後者だけに案内が出れば、表示先と内容を確認できました。次に操作の詳細で `A-PlanHelp` の起点がプラン欄の **change** かを確認します。`action event` を消すと、見本には案内が残っていても、起点はクリックになります。
+
+案内が両方に出るときは `Items` に直接置いていないかを調べます。どちらにも出ないときはシナリオの「操作 ID・処理番号・結果名」の順に原文をたどります。最後に、表示先とその親が対象の[画面幅](layout.md)・[状態](views.md)で表示されるかを調べます。
+
+## どの操作から始めるか
+
+要素の `action` に操作 ID を書き、`action event` でタイミングを指定します。
+
+| きっかけ | 指定 |
+|---|---|
+| ボタンを押す | `click`（通常の省略値） |
+| 値が変わる | `change` |
+| フォーカスが入る、離れる | `focus`、`blur` |
+| フォームを送る | `submit`（`custom:Form` の省略値） |
+| 開く、閉じる | `open`、`close` |
+
+[通知設定の例](../../../examples/editor/event-triggers.html)では、メール欄を離れると検証し、ヘルプにフォーカスすると説明を表示します。フォーム自体と送信ボタンの両方に同じ操作を指定しています。複数の入口を設けた場合は、どの入口からも同じ検証を通るか確認してください。
+
+画面を開いたときは [page.load](load.md)、通信の結果を受けたときは [receive の response](response.md) から始めます。
+
+## 処理を続けるか、ここで終えるか
+
+`#### From` の下に、操作を始められる状態を1行ずつ列挙します。申込フォームでは `idle` から送信でき、`submitting` から応答を処理できます。送信中に欄もボタンも使えなくする指定は親の `L-Form` にある `disabled when: submitting` です。開始条件と見た目の両方を確認します。
+
+操作内では `#### P1: Process 入力確認`、`#### P2: Process 送信` のように実行順に書きます。処理を挿入して番号を変えたら、応答元とシナリオの参照も直します。操作が違えば同じ番号を使えます。
+
+- 処理全体の実行条件は `when:`、省略する条件は `skip when:` で指定します。
+- 結果が複数あれば同じ深さに `case:` を並べます。各結果の下に `description:` で判断の根拠を書き、`state:` で次の状態、`navigate:` で遷移先を示します。
+- `continue` は後続処理へ進み、`stop` はここで処理を終えます。送信前の不備で `continue` と書くと、不備を表示したまま送信に進む仕様になります。終了しても、別の操作による応答の受け取りは書けます。
+
+## 表示する場所と内容を選ぶ
+
+`display:` を該当する結果の下に置きます。場所は `target:`、内容は次のいずれかです。
+
+| 表示したいもの | 場所 | 内容 |
+|---|---|---|
+| 入力欄に付くエラー | `E-EmailInput.error` | `message: V-SubmitRequest.messages` |
+| 業務上の拒否理由 | `E-EmailInput.error` | `message: R-EmailMustBeUnique.messages` |
+| 案内やバナー | `L-MessageArea` | `element: E-PlanHelp` など |
+| ダイアログやトースト | `target` を省略 | `element` に Dialog や Toast の ID |
+| 部分更新 | 部分仕様を配置した領域 | `partial` に部分仕様の ID |
+
+検証用の `F-` で始まるグループは表示領域に使えません。[表示方法の見本](../../../examples/editor/display-effects.html)で同じ状態に異なる結果を重ねて比べられます。
+
+次は、[入力を直せば送れる場合と、送った後で拒否される場合](checks.md)を書き分けます。

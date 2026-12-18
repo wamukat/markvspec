@@ -1,0 +1,103 @@
+# 共通部分を一度だけ書く
+
+会員ページの外枠は複数画面で使い、プロフィールだけを読み直せるようにします。[CLI](share.md) と次の原文を使い、プロフィールの氏名を一か所直して、外枠と合成した画面で確認します。
+
+空の `account` フォルダーを作り、リンク先の「Download raw file」で次の三つを同じ名前のまま保存します。コマンドは `account` の一つ上で実行します。
+
+| 保存する原文 | ここで決めること |
+| --- | --- |
+| [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md) | 全画面のナビゲーション、上部の見出し、本文の位置 |
+| [profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md) | 会員画面の本文、プロフィールの表示場所、再取得の操作 |
+| [profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) | プロフィール内の氏名、役割、メール、読込エラー |
+
+## 外枠に本文を差し込む
+
+まず `template-shell.vspec.md` を開きます。先頭の `type: template` と `id: TPL-MYPAGE-SHELL` がこの外枠を識別します。`L-MainColumn` の `Items` で、上部とフッターの間に名前付きの差し込み場所を置いています。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### Items
+
+- L-TopBar
+- slot: content
+- E-Footer
+```
+
+同じファイルの `## Slots` でその場所の扱いを決めます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Slots
+
+### content Main content
+
+- required
+- default: E-EmptySlotMessage
+```
+
+`required` は内容が必要という指定です。この例は画面が本文を渡さないときに使う要素も `default` で指定しています。[本文を省いた画面](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/default-slot-page.vspec.md)では `No content has been assigned to this template slot.` が表示されます。
+
+次に `profile-page-with-template.vspec.md` の先頭を見ます。
+
+```yaml
+template:
+  id: TPL-MYPAGE-SHELL
+  src: ./template-shell.vspec.md
+references:
+  partials:
+    PRT-PROFILE-SUMMARY: ./profile-summary.partial.vspec.md
+```
+
+`template.src` はこの画面から外枠ファイルへの相対パスです。本文側の `## Slot: content` の下に配置を書くと、外枠の `slot: content` の位置にその配置が入ります。名前は `content` でそろえます。
+
+幅別の外枠では、共通の `## Slot: content` を置いた上で `## Slot: content: desktop` を追加すると、desktop のときだけ専用の本文を使えます。[幅別の外枠](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md)と[本文の切り替え例](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md)を対で参照してください。
+
+## 画面の一部を読み直す
+
+`references.partials` が部分仕様の ID とファイルを結び付けます。`type: partial` のファイルにも独自の `States`、`Layout`、`Elements` があります。親画面は `L-ProfileContent` の `Items` に `L-ProfileSummaryHost` を置き、その配置でどの状態を見せるか決めています。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### L2:L-ProfileSummaryHost Profile summary host
+
+- stack
+- partial:
+  - id: PRT-PROFILE-SUMMARY
+  - states:
+    - idle: loaded
+    - fetching: fetching
+    - fetch-error: fetch-error
+```
+
+左が親画面、右が部分仕様の状態です。親が操作待ちの `idle` なら、プロフィールは取得済みの `loaded` です。`fetch-error` では部分仕様の `E-ProfileError` と、親画面の `E-RefreshErrorBanner` がそれぞれ表示対象になります。
+
+再取得に成功したときの更新先は、親の `A-HandleProfileSummaryResponse` の `success` にあります。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- case: success
+  - response: 200 partial HTML
+  - state: idle
+  - display:
+    - target: L-ProfileSummaryHost
+    - partial: PRT-PROFILE-SUMMARY
+  - stop
+```
+
+ここで `target` は親の配置、`partial` はそこに入る内容です。部分仕様側では `partial.render` から `A-BuildProfileSummary` をたどると内容を組み立てる処理を読めます。送信と応答の書き分けは[送信から応答までを追う](response.md)で扱います。
+
+## 氏名を直して合成結果を確認する
+
+```bash
+markvspec validate account --fail-on-warnings
+markvspec export html account/profile-page-with-template.vspec.md --out before
+```
+
+`before/profile-page-with-template.html` の `State Views` で `idle` を開き、`Account workspace` と `Jane Doe` を同じ画面で探します。
+
+部分仕様の `E-ProfileName` の `- sample: Jane Doe` だけを `- sample: Aki Mori` に変更し、保存します。
+
+```bash
+markvspec validate account --fail-on-warnings
+markvspec export html account/profile-page-with-template.vspec.md --out after
+```
+
+`after/profile-page-with-template.html` で外枠は同じまま、氏名が `Aki Mori` になれば成功です。`fetch-error` では `Profile summary could not be loaded.` も探してください。静的な仕様書では状態ごとの図を見比べます。
+
+外枠しか見えないときは `slot` の名前、部分だけがないときは親の `Items`、`partials` のパスと ID、左右の状態名を順に照合します。他の画面の確認が必要なら[変更の影響を調べる](project.md)へ進みます。

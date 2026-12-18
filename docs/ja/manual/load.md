@@ -1,0 +1,113 @@
+# 初回表示とデータ取得を分ける
+
+[商品一覧の例](../../../examples/editor/catalog.html)では、アクセスを許可された人にだけ一覧の枠を見せ、初回表示後に中身を取得します。原文を `catalog.vspec.md` として保存し、[CLI](cli.md) で入口の値と最初の送信先を確認します。
+
+## 開いた URL から何を受け取るか
+
+`/catalog?page=0&usageStatus=` を開いた場合を考えます。ページ番号の 0 は 1 として扱い、空欄の利用状態は「すべて」として後続の検索条件から外します。`## Entry Points` の先頭は次の形です。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Entry Points
+
+### GET route
+
+- params:
+  - page:
+    - target: ${model.検索条件.ページ番号}
+    - on missing: 1
+    - validation: V-Page
+    - replace:
+      - 0: 1
+```
+
+`GET route` は冒頭の `route: /catalog` を使います。別の入口には `### GET /search` や `### POST /confirm` のようにパスを明記します。同じメソッドとパスを二重に宣言しないようにします。
+
+- 後でも使う値は `target` で [Screen Data](views.md) の項目に入れます。型は格納先に従います。ここでは `ページ番号: integer` です。
+- 最初の判断にだけ使う値は `target` の代わりに `type: boolean` などと指定します。例の `restoreInput` は `${entry.restoreInput}` で参照できます。評価時には `"phase":"initial"` が必要です。既定の `display` では期限切れです。
+- 値は `string`、`integer`、`boolean` のいずれかです。`on missing` はキーなし、`on blank` は空文字や空白だけの場合の値です。文字列なら `trim: true` で前後の空白も取り除けます。`"0"`、`0`、`false`、`null` を書き分けます。
+
+例の `## Validations` では、格納先と別に、受信キーに対する検証を書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### V-Page Page number
+
+- target: ${entry.page}
+- check: digits, input 0..2147483647, final 1..2147483647
+- message: Invalid page
+```
+
+整数の文字列は半角数字だけを受け付けます。`input` で置換前の範囲を確かめ、`replace` を1回適用し、`final` で置換後の範囲を確かめます。端の値も範囲に含みます。既定値は最終条件を満たす値にします。置換を連鎖させることはできません。
+
+文字列の候補は `one of 0|1`、`null` を許すなら `nullable, one of 0|1` と書けます。真偽値を URL から渡す場合は小文字の `true` と `false` を使います。
+
+## 表示の前後で処理を分ける
+
+原文を上からたどり、次の4点をそろえます。
+
+1. `## States` の `before-load+` が初回表示前、`loading*` が最初に見せる状態です。
+2. `## Events` の `- page.load: A-Prepare` から、`From` が `before-load` の操作を開始します。
+3. `A-Prepare` のサーバー処理で次のように分けます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### P1: Process Prepare shell
+
+- server:
+  - Check access
+- case: allowed
+  - state: loading
+  - after initial display: A-Content
+- case: denied
+  - navigate: /signin
+  - stop
+```
+
+4. `A-Content` は `loading` から開始し、`GET /content` を送ります。`A-Receive` で `A-Content.P1.response` を受け、成功時は `loaded`、失敗時は `failed` に移ります。
+
+`after initial display` は許可された分岐の最後に1回置き、同じ分岐で `stop`、`continue`、`navigate` を併記しません。呼び出す側の `page.load` に表示後の `request` を混ぜず、呼ばれる側にも独立した起点を付けません。部分更新のたびに初回取得を繰り返す指定ではありません。
+
+## 許可・拒否・不正値を試す
+
+次を `start.json` に保存します。`branch` には初回処理の「処理番号.結果名」を指定します。
+
+```json
+{"query":"page=0&usageStatus=","branch":"P1.allowed"}
+```
+
+```bash
+markvspec evaluate catalog.vspec.md start.json
+```
+
+`input.model.検索条件` でページ番号が `1`、利用状態が `null` になり、`initialization.requests` に `/content` が出ます。`requests` 全体には、フィルター変更など他の操作の候補も含まれます。初回の取得だけを確認するには `initialization` を見ます。
+
+1回に1か所だけ変え、結果を比較します。
+
+| 元の入力からの変更 | 期待する結果 |
+|---|---|
+| `branch` を `P1.denied` にする | `initialization.requests` が空になる |
+| `query` を `page=` にする | `Invalid page`。空欄の置換は未指定 |
+| `query` を `page=1&page=2` にする | 同じキーが複数あり不正 |
+| `query` を空文字にする | 既定値で受理。`query` 自体を省くと受信値が不明 |
+
+別の入口は `point` に見出しの文字列を指定して調べます。アクセス可否の判定自体は外部の処理です。ここでは指定した分岐で起きることを確かめています。
+
+## 複数の結果を待ってから表示する
+
+[並行取得の例](../../../examples/editor/parallel-initial-load.html)は、プロフィールとポイントの両方が必要な画面です。`A-InitialLoad` の P0 で `initializing` に移り、P1 と P2 の両方に `- group: initial-load` を置きます。それぞれに `server` を書き、送信した結果に `continue` を指定します。受け取りは次のようにまとめます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### P1: Process Apply initial load responses
+
+- receive:
+  - response: A-InitialLoad.P1.response
+  - response: A-InitialLoad.P2.response
+- case: ready
+  - response: 両方の取得に成功
+  - state: idle
+  - stop
+- case: failed
+  - response: 片方または両方の取得に失敗
+  - state: initialize-error
+  - stop
+```
+
+ポイントだけ取得できない場合を追ってください。`initialize-error` にはエラー案内が出ます。見本では各パネルに状態による表示制限がないため、見本値も残ります。失敗時に数値を隠す要件なら、`L-PointsPanel` に `- visible when: idle` を加え、初期化中・失敗・成功の3状態を[見比べます](views.md)。

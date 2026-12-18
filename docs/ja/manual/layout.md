@@ -1,0 +1,102 @@
+# 並び方と画面幅を変える
+
+[申込フォーム](screen.md)の `apply.vspec.md` を使います。日付欄を追加した場合はそのまま残せます。広い画面ではメールとプランのラベルを左、入力欄を右にそろえ、狭い画面ではラベルを入力欄の上に移します。
+
+## 二つの配置で同じ項目を使う
+
+`## Layout: desktop` から `## Elements` の直前までを次で置き換えます。日付欄がある場合は、両方の `"プラン"` の行の下に `- "利用開始日": E-Start` を加えます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Layout: desktop
+
+### L-Form 申込欄
+
+- stack
+- gap: md
+
+#### Items
+
+- E-Title
+- L-Fields
+- E-Apply
+
+### L-Fields 契約情報
+
+- grid
+- gap: sm
+
+#### Items
+
+- "メールアドレス": E-Email
+- "プラン": E-Plan
+
+## Layout: mobile
+
+### L-Form 申込欄
+
+- stack
+- gap: md
+
+#### Items
+
+- E-Title
+- L-Fields
+- E-Apply
+
+### L-Fields 契約情報
+
+- stack
+- gap: sm
+
+#### Items
+
+- "メールアドレス": E-Email
+- "プラン": E-Plan
+```
+
+[プレビュー](editor.md)の「状態ビュー」で `desktop` と `mobile` の図を見比べます。`desktop` では二つの入力欄の左端がそろい、`mobile` では「メールアドレス」の下にメール欄、その下に「プラン」が続きます。ウィンドウを縮めなくても、両方の配置を確認できます。切り替えるピクセル数はこの例では決めていません。
+
+`L-Form` は縦に三つの子を持ちます。中央の `L-Fields` だけがさらに子を持ち、ここで入力欄の並びを変えました。`###` の深さは親子で共通です。親の `#### Items` に子の ID を書くことでつながります。
+
+## 並べ方を選ぶ
+
+| 目的 | 配置 | 図で確認すること |
+| --- | --- | --- |
+| 入力欄を一つずつ読む | `stack` | 上から下に並び、ラベルが欄の上に来る |
+| 送信と取消のボタンを並べる | `row` | 左から右に並び、入りきらなければ折り返す |
+| 項目名と値の位置をそろえる | `grid` | `"項目名": E-…` が左のラベルと右の値に分かれる |
+| 短い値と単位を続けて見せる | `inline` | 内容の幅に合わせて横にまとまる |
+
+`grid` のプレビューはラベルと値の二列です。`columns: 3` を記しても三等分の図にはなりません。例えば三つの値を横に置くには、`row` の下に三つの `E-` を並べてみてください。
+
+### 間隔と位置を調整する
+
+配置の種類を書いた次の行から `#### Items` の手前に指定します。例えば左右に離したい二つのボタンなら、親に次を使います。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- row
+- justify: between
+- align: center
+- gap: sm
+```
+
+- `justify` は並ぶ方向の位置です。`row` なら左右、`stack` なら上下です。`center` は中央、`end` は末尾、`between` は項目間、`around` は各項目の両側に余白を配ります。空きが小さければ差も小さくなります。
+- `align` はそれと直交する方向です。`start`、`center`、`end`、`stretch` で先頭、中央、末尾、引き伸ばしを指定します。
+- `gap` は小さい順に `xs`、`sm`、`md`、`lg`、`xl` です。同じ値でも入れ子の深さで図の間隔は変わります。入力欄自体の長さは[要素の幅](elements.md)で調整します。
+- 囲みを目立たせるなら `variant: card`、処理中の表示などを重ねるなら `overlay: area`（領域）または `overlay: screen`（画面）を重ねる側の配置に指定します。重ねる期間は `visible when` で絞ります。
+
+## 親だけに条件を書く
+
+`## States` の `- idle*` の下に `- submitting` を追加します。両方の `L-Fields` に `- disabled when: submitting` を `#### Items` の手前で加えます。`submitting` の図では二つの入力欄がまとめて無効になります。「申し込む」は `L-Fields` の外にあるため、親からこの制限を受けません。ボタンも含めて止めるには条件を `L-Form` に移します。
+
+同じ行を `- hidden when: submitting` に変えると、そのまとまり全体が消えます。子に `visible when: submitting` と書いても隠れた親の中には表示されません。[複数条件の判定](views.md)も確認できます。
+
+親の条件を試し終えたら、両方の `L-Fields` から条件を外し、`States` も `idle*` だけに戻しておきます。
+
+## 配置を参照するときの注意
+
+- 子の配置は同じ幅の中で定義します。`mobile` から `desktop` だけにある `L-Fields` は呼び出せません。共通の `E-` は `Elements` に一度だけ定義します。同じ配置に番号を付ける場合は幅をまたいで番号と ID をそろえます。
+- 単に横に並べるためのまとまりには `### P-Names 氏名` のように `P-` を使えます。親の `Items` に `- P-Names` を置きます。番号、条件、部分仕様の埋め込み、処理の表示先が必要なら `L-` を選びます。
+- タブで切り替える中身は [`panel` から参照](elements.md)します。通常の `Items` にも置くとそちらが優先されます。エラーの表示場所だけ確保したいときは、`- stack` を持つ空の `L-MessageArea` を親の `Items` に置き、[処理結果の表示先](response.md)にします。
+
+片方の図だけで項目が消えたら、その幅の最上位から `Items` をたどります。各段の `visible when` と `hidden when`、最後に要素自身の条件を読みます。親を子から参照し直すと循環するので、目的の要素まで一方向にたどれる形にします。

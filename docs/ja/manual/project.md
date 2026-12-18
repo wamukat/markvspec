@@ -1,0 +1,113 @@
+# 変更の影響を調べる
+
+会員ページの共通見出しを変更するとき、確認すべき画面を洗い出してから修正します。ここでは [CLI](share.md) と二画面を使います。最後に、定義元の履歴と両画面の新しい見出しを照合します。
+
+## 集計する範囲を決める
+
+[共通部分の実習](reuse.md)を済ませた人は `account` に [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を追加します。ここから始める場合は、同じフォルダーに [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md)、[profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md)、[profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) も保存します。
+
+`account` の一つ上から、まずフォルダー全体を調べます。
+
+```bash
+markvspec export project-summary account --out report
+```
+
+`report/project-summary.md` を開きます。
+
+| 節 | 今回の確認結果 |
+| --- | --- |
+| Screens (2) | `SCR-BASIC-SLOT-PAGE` と `SCR-PROFILE-HOME`。File 列から原文へ戻れる |
+| Transitions | `None.`。この二画面に集計対象の遷移はない |
+| Supporting documents | 外枠 `TPL-MYPAGE-SHELL` と部分仕様 `PRT-PROFILE-SUMMARY` |
+| Diagnostics | 問題がなければ `None.` |
+
+`Transitions` は画面間の移動を調べる欄です。遷移先が `missing-screen` なら、先の画面を集計範囲に含めたか、ID が合っているか確認します。
+
+共通部分の利用画面は、`Supporting documents` で ID を拾い、エディターで `account` 全体を検索して特定します。`TPL-MYPAGE-SHELL` を `template.id` で参照する画面は二つ、`PRT-PROFILE-SUMMARY` を `references.partials` に持つ画面はプロフィールだけです。定義自身や同じ画面内の複数の使用箇所は画面数に加えません。
+
+## 配布する順序と対象を固定する
+
+指定した画面だけを同じ順序でレビューしたいときは、次を `account/site.vspec.project.md` として保存します。`path` はこのファイルがある場所を基準にします。
+
+```markdown markvspec
+---
+id: PRJ-ACCOUNT
+type: project
+title: Account
+templates:
+  - id: TPL-MYPAGE-SHELL
+    path: template-shell.vspec.md
+screens:
+  - id: SCR-BASIC-SLOT-PAGE
+    path: basic-slot-page.vspec.md
+  - id: SCR-PROFILE-HOME
+    path: profile-page-with-template.vspec.md
+---
+
+# PRJ-ACCOUNT Account
+```
+
+```bash
+markvspec export document-list account/site.vspec.project.md --out review
+markvspec export project-summary account/site.vspec.project.md --out review
+```
+
+`review/document-list.md` は受け手と対象を照合するための一覧です。`Screen` が二行、`Template` と `Partial` が各一行あります。部分仕様はプロフィールから参照されるため一覧に入ります。`review/project-summary.md` の画面数は二つのままです。
+
+フォルダーから作った `report` と、指定した画面から作った `review` の画面 ID を比べてください。新しい画面を追加した後は配布対象への書き忘れや、配布に含めない下書きを区別できます。
+
+## 診断から定義元を直す
+
+実習用のコピーで、`template-shell.vspec.md` の `L-Sidebar` の `Items` にある `- E-Brand` を一度 `- E-Missing` に変更して保存します。
+
+```bash
+markvspec export project-summary account --out check --fail-on-warnings
+```
+
+この検査は失敗します。`check/project-summary.md` の `Diagnostics` で次の行を確認します。
+
+| File | Line | Severity | Message |
+| --- | --- | --- | --- |
+| template-shell.vspec.md | 38 | error | Layout L-Sidebar contains missing target E-Missing. |
+
+行番号は未編集の作例での位置です。外枠の該当行を `- E-Brand` に戻します。二画面とも同じ定義を使うので、各画面に要素を追加する必要はありません。
+
+## 履歴を残し、二画面を再確認する
+
+同じ外枠で `E-SectionTitle` の `- label: Account workspace` を `- label: Member workspace` に変更します。ファイル末尾に履歴を追加します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## History
+
+### v2
+
+- date: 2026-04-15
+- author: 田中
+- reason: 共通見出しを Member workspace に変更
+```
+
+既存の `History` がある場合は最後に新しい `###` から追記します。最新として使われるのは末尾の記録です。標準では `date` と `author` が必須で、`reviewer` と `reason` も書けます。版名、日付、担当者は実際の内容に置き換えます。
+
+管理番号を追加する場合は `## History` の直前に次を置き、該当する版に `- ticket: AC-42` のように記録します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## History Fields
+
+- ticket
+  label: 管理番号
+  required: false
+  type: string
+```
+
+```bash
+markvspec validate account --fail-on-warnings
+markvspec export project-summary account --out revised --fail-on-warnings
+markvspec export document-list account/site.vspec.project.md --out revised
+markvspec export html account/site.vspec.project.md --out revised
+```
+
+1. `validate` は画面二つ、外枠、部分仕様、索引の計五ファイルを検査します。`revised/project-summary.md` の `Diagnostics` が `None.` に戻ったことを確認します。
+2. `revised/document-list.md` の `Template` 行の `Last Updated` が `2026-04-15` になります。画面自身の履歴を追加した場合は、集計の `Screens` で `Date`、`Author`、`Version` も照合できます。
+3. `revised/site.project.html` を開き、`Basic Slot Page` と `Profile Home` の両方で `Member workspace` を確認します。
+
+[配布時](share.md)は、この HTML と一覧を同じ場所に置き、変更した外枠の版と確認対象の二画面を伝えます。編集を引き継ぐ人には `account` の相対パスを保った原文一式も渡します。

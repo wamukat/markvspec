@@ -1,0 +1,685 @@
+# 部品を見比べる
+
+画面に置きたいものを選び、図の下の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](/markvspec/manual-files/parts.vspec.md)に集めました。図はこのファイルの `desktop`、`ready` をマーカーなしで描画したものです。
+
+[値と制約を調べる](elements.md)　[操作を定義する](actions.md)
+
+## 候補を選ぶ
+
+一つ選ぶ場合は、すべて見せるか、選んだ値だけを小さく置くかで決めます。複数回答を許す場合は、選択の上限も仕様に残してください。
+
+<div id="part-radiogroup"></div>
+
+**RadioGroup**　同時に見比べて一つ選ぶ
+
+![RadioGroup の表示例。同時に見比べて一つ選ぶ](../../assets/manual/RadioGroup.png)
+
+<details>
+<summary>RadioGroup の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-RadioGroup RadioGroup
+
+- initial value: 月払い
+- options:
+  - 月払い
+  - 年払い
+```
+
+</details>
+
+<div id="part-select"></div>
+
+**Select**　閉じたときは一つの値だけを見せる
+
+![Select の表示例。閉じたときは一つの値だけを見せる](../../assets/manual/Select.png)
+
+<details>
+<summary>Select の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Select Select
+
+- initial value: 年払い
+- options:
+  - 月払い
+  - 年払い
+```
+
+</details>
+
+<div id="part-checkboxgroup"></div>
+
+**CheckboxGroup**　複数の通知先を個別に選ぶ
+
+![CheckboxGroup の表示例。複数の通知先を個別に選ぶ](../../assets/manual/CheckboxGroup.png)
+
+<details>
+<summary>CheckboxGroup の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-CheckboxGroup CheckboxGroup
+
+- initial value: メール
+- options:
+  - メール
+  - アプリ
+```
+
+</details>
+
+<div id="part-multiselect"></div>
+
+**MultiSelect**　複数の候補をリストから選ぶ
+
+![MultiSelect の表示例。複数の候補をリストから選ぶ](../../assets/manual/MultiSelect.png)
+
+<details>
+<summary>MultiSelect の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-MultiSelect MultiSelect
+
+- initial value: 入門
+- options:
+  - 入門
+  - 応用
+  - 実践
+```
+
+</details>
+
+<div id="part-checkbox"></div>
+
+**Checkbox**　一つの同意を記録する
+
+![Checkbox の表示例。一つの同意を記録する](../../assets/manual/Checkbox.png)
+
+<details>
+<summary>Checkbox の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Checkbox Checkbox
+
+- label: 規約に同意する
+```
+
+</details>
+
+<div id="part-switch"></div>
+
+**Switch**　機能のオンとオフを切り替える
+
+![Switch の表示例。機能のオンとオフを切り替える](../../assets/manual/Switch.png)
+
+<details>
+<summary>Switch の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Switch Switch
+
+- label: 自動更新
+- initial value: true
+```
+
+</details>
+
+## 情報を入力する
+
+日付やファイルの型は、実装が違っても図では同じ形になることがあります。保存できる値や操作の違いは仕様表と説明に書きます。
+
+<div id="part-input"></div>
+
+**Input**　一行で受け付ける
+
+![Input の表示例。一行で受け付ける](../../assets/manual/Input.png)
+
+<details>
+<summary>Input の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Input Input
+
+- type: email
+- placeholder: name@example.com
+```
+
+</details>
+
+<div id="part-textarea"></div>
+
+**Textarea**　複数行の文章を受け付ける
+
+![Textarea の表示例。複数行の文章を受け付ける](../../assets/manual/Textarea.png)
+
+<details>
+<summary>Textarea の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Textarea Textarea
+
+- rows: 3
+- placeholder: ご要望
+```
+
+</details>
+
+<div id="part-numberinput"></div>
+
+**NumberInput**　上下限と刻みを示す
+
+![NumberInput の表示例。上下限と刻みを示す](../../assets/manual/NumberInput.png)
+
+<details>
+<summary>NumberInput の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-NumberInput NumberInput
+
+- min: 1
+- max: 10
+- step: 1
+- initial value: 2
+```
+
+</details>
+
+<div id="part-dateinput"></div>
+
+**DateInput**　日付の入力欄を置く
+
+![DateInput の表示例。日付の入力欄を置く](../../assets/manual/DateInput.png)
+
+<details>
+<summary>DateInput の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-DateInput DateInput
+
+- min: 2026-01-01
+- initial value: 2026-04-01
+```
+
+</details>
+
+<div id="part-datepicker"></div>
+
+**DatePicker**　日付を選ぶ用途を伝える
+
+![DatePicker の表示例。日付を選ぶ用途を伝える](../../assets/manual/DatePicker.png)
+
+<details>
+<summary>DatePicker の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-DatePicker DatePicker
+
+- initial value: 2026-04-01
+```
+
+</details>
+
+<div id="part-timeinput"></div>
+
+**TimeInput**　時刻を指定する
+
+![TimeInput の表示例。時刻を指定する](../../assets/manual/TimeInput.png)
+
+<details>
+<summary>TimeInput の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-TimeInput TimeInput
+
+- initial value: 09:30
+```
+
+</details>
+
+<div id="part-fileinput"></div>
+
+**FileInput**　ファイルを選ぶ
+
+![FileInput の表示例。ファイルを選ぶ](../../assets/manual/FileInput.png)
+
+<details>
+<summary>FileInput の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-FileInput FileInput
+
+- accept: .pdf
+```
+
+</details>
+
+<div id="part-fileupload"></div>
+
+**FileUpload**　複数の添付を受け付ける
+
+![FileUpload の表示例。複数の添付を受け付ける](../../assets/manual/FileUpload.png)
+
+<details>
+<summary>FileUpload の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-FileUpload FileUpload
+
+- accept: .png
+- multiple
+```
+
+</details>
+
+## 操作を始める
+
+Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移る場合は移動先を直接書きます。
+
+<div id="part-button"></div>
+
+**Button**　主な操作を一つ示す
+
+![Button の表示例。主な操作を一つ示す](../../assets/manual/Button.png)
+
+<details>
+<summary>Button の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Button Button
+
+- label: 申込内容を直す
+- variant: primary
+- action: A-Edit
+```
+
+</details>
+
+<div id="part-link"></div>
+
+**Link**　別の説明を開く
+
+![Link の表示例。別の説明を開く](../../assets/manual/Link.png)
+
+<details>
+<summary>Link の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Link Link
+
+- label: 利用条件
+- href: https://example.com/terms
+```
+
+</details>
+
+<div id="part-actionmenu"></div>
+
+**ActionMenu**　操作の候補をまとめて見せる
+
+![ActionMenu の表示例。操作の候補をまとめて見せる](../../assets/manual/ActionMenu.png)
+
+<details>
+<summary>ActionMenu の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-ActionMenu ActionMenu
+
+- label: 操作
+- open when: ready
+- items:
+  - 編集
+    - action: A-Edit
+```
+
+</details>
+
+## 結果を伝える
+
+入力を直す間も残す指摘には Banner、短時間だけ見せる完了通知には Toast を選びます。図は表示時の見本です。消えるまでの時間やフォーカスの移動は実装で確かめます。
+
+<div id="part-spinner"></div>
+
+**Spinner**　処理の途中であることを示す
+
+![Spinner の表示例。処理の途中であることを示す](../../assets/manual/Spinner.png)
+
+<details>
+<summary>Spinner の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Spinner Spinner
+
+- label: 送信中
+```
+
+</details>
+
+<div id="part-banner"></div>
+
+**Banner**　修正が必要な案内を残す
+
+![Banner の表示例。修正が必要な案内を残す](../../assets/manual/Banner.png)
+
+<details>
+<summary>Banner の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Banner Banner
+
+- tone: warning
+- text: メールを確認してください
+```
+
+</details>
+
+<div id="part-toast"></div>
+
+**Toast**　一時的に保存結果を知らせる
+
+![Toast の表示例。一時的に保存結果を知らせる](../../assets/manual/Toast.png)
+
+<details>
+<summary>Toast の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Toast Toast
+
+- text: 保存しました
+- duration: short
+- placement: top-right
+```
+
+</details>
+
+<div id="part-badge"></div>
+
+**Badge**　項目の横に短い状態を示す
+
+![Badge の表示例。項目の横に短い状態を示す](../../assets/manual/Badge.png)
+
+<details>
+<summary>Badge の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Badge Badge
+
+- text: 受付済み
+- tone: success
+```
+
+</details>
+
+<div id="part-dialog"></div>
+
+**Dialog**　判断を求める内容と操作をまとめる
+
+![Dialog の表示例。判断を求める内容と操作をまとめる](../../assets/manual/Dialog.png)
+
+<details>
+<summary>Dialog の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Dialog Dialog
+
+- title: 申込内容の確認
+- content: 年払いで申し込みます。
+- actions: E-Button
+```
+
+</details>
+
+## 補足を開く・内容を切り替える
+
+短い注釈の基準位置には `anchor` を、内容を切り替えるまとまりには `panel` を指定します。下の見本は `ready` の状態です。
+
+<div id="part-tooltip"></div>
+
+**Tooltip**　入力欄の近くに短いヒントを出す
+
+![Tooltip の表示例。入力欄の近くに短いヒントを出す](../../assets/manual/Tooltip.png)
+
+<details>
+<summary>Tooltip の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Tooltip Tooltip
+
+- anchor: E-Input
+- placement: top
+- text: 連絡先を入力
+```
+
+</details>
+
+<div id="part-popover"></div>
+
+**Popover**　ボタンの近くに補足を出す
+
+![Popover の表示例。ボタンの近くに補足を出す](../../assets/manual/Popover.png)
+
+<details>
+<summary>Popover の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Popover Popover
+
+- anchor: E-Button
+- placement: bottom-start
+- text: 申込後も変更できます
+```
+
+</details>
+
+<div id="part-tabs"></div>
+
+**Tabs**　二つの領域を切り替える
+
+![Tabs の表示例。二つの領域を切り替える](../../assets/manual/Tabs.png)
+
+<details>
+<summary>Tabs の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Tabs Tabs
+
+- items:
+  - 契約
+    - panel: L-Plan
+    - active when: ready
+  - 支払い
+    - panel: L-Pay
+```
+
+</details>
+
+<div id="part-accordion"></div>
+
+**Accordion**　複数の見出しの下で詳細を開く
+
+![Accordion の表示例。複数の見出しの下で詳細を開く](../../assets/manual/Accordion.png)
+
+<details>
+<summary>Accordion の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Accordion Accordion
+
+- items:
+  - 特典
+    - panel: L-Gift
+    - open when: ready
+  - 注意
+    - panel: L-Note
+```
+
+</details>
+
+<div id="part-disclosure"></div>
+
+**Disclosure**　一か所の詳細を開く
+
+![Disclosure の表示例。一か所の詳細を開く](../../assets/manual/Disclosure.png)
+
+<details>
+<summary>Disclosure の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Disclosure Disclosure
+
+- label: 内訳
+- panel: L-Detail
+- open when: ready
+```
+
+</details>
+
+## 文章・画像・一覧を見せる
+
+見出しの階層、短い値、段落を区別します。実際の画像が解決できない環境では代替テキストと参照先を手がかりにします。
+
+<div id="part-heading"></div>
+
+**Heading**　文書内の見出しを置く
+
+![Heading の表示例。文書内の見出しを置く](../../assets/manual/Heading.png)
+
+<details>
+<summary>Heading の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Heading Heading
+
+- level: 2
+- text: 申込内容
+```
+
+</details>
+
+<div id="part-text"></div>
+
+**Text**　短い値を表示する
+
+![Text の表示例。短い値を表示する](../../assets/manual/Text.png)
+
+<details>
+<summary>Text の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Text Text
+
+- text: 年間プラン
+```
+
+</details>
+
+<div id="part-paragraph"></div>
+
+**Paragraph**　まとまった案内文を読ませる
+
+![Paragraph の表示例。まとまった案内文を読ませる](../../assets/manual/Paragraph.png)
+
+<details>
+<summary>Paragraph の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Paragraph Paragraph
+
+- text: 申込内容を確認し、間違いがあれば前の画面で修正してください。
+```
+
+</details>
+
+<div id="part-image"></div>
+
+**Image**　画像の役割と参照先を示す
+
+![Image の表示例。画像の役割と参照先を示す](../../assets/manual/Image.png)
+
+<details>
+<summary>Image の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Image Image
+
+- src: plan.png
+- alt: プランの比較図
+```
+
+</details>
+
+<div id="part-icon"></div>
+
+**Icon**　記号の意味を示す
+
+![Icon の表示例。記号の意味を示す](../../assets/manual/Icon.png)
+
+<details>
+<summary>Icon の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Icon Icon
+
+- name: user-round
+- label: 契約者
+```
+
+</details>
+
+<div id="part-divider"></div>
+
+**Divider**　二つのまとまりを区切る
+
+![Divider の表示例。二つのまとまりを区切る](../../assets/manual/Divider.png)
+
+<details>
+<summary>Divider の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Divider Divider
+```
+
+</details>
+
+<div id="part-list"></div>
+
+**List**　同じ性質の情報を列挙する
+
+![List の表示例。同じ性質の情報を列挙する](../../assets/manual/List.png)
+
+<details>
+<summary>List の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-List List
+
+- items: 本人確認, 連絡先の確認
+```
+
+</details>
+
+<div id="part-table"></div>
+
+**Table**　列をそろえて複数の値を比較する
+
+![Table の表示例。列をそろえて複数の値を比較する](../../assets/manual/Table.png)
+
+<details>
+<summary>Table の記述例</summary>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Table Table
+
+- source: data
+- Columns:
+  - plan: プラン
+  - fee: 月額
+- sample rows:
+  - row:
+    - plan: 入門
+    - fee: 500
+  - row:
+    - plan: 応用
+    - fee: 800
+```
+
+</details>
