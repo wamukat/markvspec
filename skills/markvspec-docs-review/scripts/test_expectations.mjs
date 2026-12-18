@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { parseRows, review } from './expectations.mjs'
+import { checkRelease, parseRows, review } from './expectations.mjs'
 
 test('expect one meaningful decision per number even with identical heading names', () => {
   for (const data of ['1\t一致\t根拠', '1\t一致\t根拠\n1\t部分\t差', '2\t一致\t根拠\n1\t不明\t差',
@@ -24,6 +24,15 @@ test('compare by id, reject rewriting predictions after seeing the body', () => 
     assert.throws(() => review(dir, true))
     put('comparison.tsv', '1\t部分\t手順の前提なし\n2\t一致\t対象と版を明示\n')
     assert.deepEqual(review(dir, false).counts, {部分: 1, 一致: 1})
+    const key = JSON.parse(readFileSync(join(dir, 'key.json'), 'utf8'))
+    for (const bad of ['1\t維持\t根拠', '1\t維持\t理由\n2\t保留\t未確認', '1\t修正\t不足\n2\t維持\t理由']) {
+      put('decisions.tsv', bad)
+      assert.throws(() => checkRelease(dir, key))
+    }
+    put('decisions.tsv', '1\t維持\t親節で説明済み\n2\t維持\t対象が一致')
+    assert.equal(checkRelease(dir, key).count, 2)
+    assert.throws(() => checkRelease(dir, {...key, revision: 'another'}), /Different/)
+    assert.throws(() => checkRelease(dir, {...key, rows: key.rows.slice(1)}), /Different/)
     put('predictions.tsv', '1\t別の手順\n2\t前提')
     assert.throws(() => review(dir, false), /Changed/)
   } finally {
