@@ -7,7 +7,6 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'MarkVSpec',
-      description: 'Write UI specifications in Markdown.',
       logo: {
         src: './src/assets/markvspec-icon.svg',
       },

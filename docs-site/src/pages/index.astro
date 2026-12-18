@@ -8,7 +8,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MarkVSpec</title>
+    <title>MarkVSpec | Markdown で書く画面仕様とライブプレビュー</title>
+    <meta name="description" content="一つの Markdown ファイルで画面仕様を AI に伝え、VS Code で画面を確認。Share a screen specification with AI and preview the same Markdown file in VS Code." />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <style>
       :root {
@@ -52,33 +53,39 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         line-height: 1.1;
       }
 
-      p {
-        margin: 0 0 28px;
-        color: #526178;
-        font-size: 18px;
-        line-height: 1.7;
-      }
-
-      nav {
+      .languages {
         display: grid;
-        gap: 14px;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+        gap: 24px;
       }
 
-      a {
+      section {
+        display: flex;
+        flex-direction: column;
+        padding: clamp(20px, 3vw, 32px);
+        background: white;
         border: 1px solid #d8e1ee;
-        border-radius: 8px;
-        color: var(--brand-blue);
-        display: block;
-        font-size: 18px;
-        font-weight: 700;
-        padding: 18px 20px;
+        border-radius: 12px;
+      }
+
+      h2 { font-size: 22px; margin: 0; }
+      p { margin: 12px 0 24px; line-height: 1.65; color: #41536e; }
+      nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: auto; }
+      a { color: var(--brand-blue); font-weight: 650; text-underline-offset: 4px; }
+      nav a:first-child {
+        color: white;
+        background: var(--brand-blue);
+        padding: 11px 18px;
+        border-radius: 7px;
         text-decoration: none;
       }
-
-      a:hover {
-        border-color: currentColor;
-        background: var(--brand-tint);
+      nav a:first-child:hover { background: #20358c; }
+      .examples { display: inline-block; margin-top: 24px; }
+      @media (max-width: 520px) {
+        main { padding: 24px 16px; }
+        h1 { font-size: 32px; }
+        .brand, .examples { margin-block: 12px 20px; }
+        .languages { gap: 16px; }
       }
     </style>
   </head>
@@ -89,12 +96,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <img src={`${base}/favicon.svg`} alt="" />
           <h1>MarkVSpec</h1>
         </div>
-        <p>Write UI specifications in Markdown.</p>
-        <nav aria-label="Documentation">
-          <a href={`${base}/ja/start/`}>日本語ドキュメント</a>
-          <a href={`${base}/en/start/`}>English documentation</a>
-          <a href={`${base}/examples/`}>Examples</a>
-        </nav>
+        <div class="languages">
+          <section lang="ja">
+            <h2>日本語ドキュメント</h2>
+            <p>画面の配置と動作を一つの Markdown ファイルに書いて AI に伝えます。同じファイルを VS Code でプレビューして、どんな画面になるかを確認できます。</p>
+            <nav aria-label="日本語ドキュメント">
+              <a href={`${base}/ja/start/`}>はじめる</a>
+              <a href={`${base}/ja/concepts/`}>考え方</a>
+              <a href={`${base}/ja/`}>目次</a>
+            </nav>
+          </section>
+          <section lang="en">
+            <h2>English documentation</h2>
+            <p>Describe a screen’s layout and behavior in one Markdown file. Share it with an AI assistant and preview the same file in VS Code to check the result yourself.</p>
+            <nav aria-label="English documentation">
+              <a href={`${base}/en/start/`}>Get started</a>
+              <a href={`${base}/en/concepts/`}>Concepts</a>
+              <a href={`${base}/en/`}>Contents</a>
+            </nav>
+          </section>
+        </div>
+        <a class="examples" href={`${base}/examples/`}>作例を見る · <span lang="en">Examples</span></a>
       </div>
     </main>
   </body>

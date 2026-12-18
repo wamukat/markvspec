@@ -1,5 +1,7 @@
 # MarkVSpec English Documentation
 
+Describe a screen’s layout and behavior in one Markdown file. Share it with an AI assistant and preview the same file in VS Code to check the screen yourself.
+
 ## Documentation
 
 - **Try it out.** [Build a registration screen in your browser](guide/#workshop) or [create a file in VS Code](start/).
