@@ -8,8 +8,6 @@
 - **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。
 - **複数のファイル**　[既定の辞書を探す範囲](#renderer-message-files)は、プレビューと HTML・PDF で異なります。
 
-**URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[画面データ](../manual/load.md)で値の保存先と有効範囲を確認してください。
-
 ## 入力の一覧
 
 | 入力 | 書く場所 | 使う機能 |
@@ -19,6 +17,8 @@
 | 表示ラベルの辞書 | CLI では `--messages`、共通で Front Matter の `messages`、近くの `markvspec.messages.*` ファイル | HTML・PDF 出力と VS Code プレビューのラベル |
 | CLI のオプション | `--out`、`--messages`、`--fail-on-warnings` など | CLI での検証と出力 |
 | VS Code の設定 | [拡張機能専用の設定なし](#vs-code-extension-settings) | ファイルに指定した言語や辞書を反映 |
+
+**URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[画面データ](../manual/load.md)で値の保存先と有効範囲を確認してください。
 
 ## Front Matter
 
@@ -57,7 +57,7 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 1. CLI の `--messages <path>`。相対パスの起点はコマンドの実行ディレクトリです。
 2. [Front Matter](file-format.md#front-matter) の `messages: ./file.yml`。ファイルのディレクトリ内を相対パスで指定します。CLI は絶対パスや範囲外の指定を警告して除外し、既定ファイルを探せます。
-3. ファイルのあるディレクトリから親へ進み、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。近くの共通辞書が親の言語別辞書に優先します。
+3. ファイルのあるフォルダーから[出力別の探索範囲](#既定の辞書を探す範囲)内で、最初に見つけた1ファイルを使います。各階層で `markvspec.messages.<locale>.yml`、同じ名前の `.yaml`、`.json`、次に `markvspec.messages.yml`、`.yaml`、`.json` の順です。親まで探す場合は、近くの共通辞書が親の言語別辞書に優先します。CLI の PDF とプロジェクト HTML は親を探しません。
 
 ### 見出しからキーを引く
 
@@ -153,11 +153,15 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 <div id="pdf-出力に必要な環境"></div>
 
+## PDF の作成に必要なもの
+
+Chrome 互換ブラウザーが必要です。自動検出されない場合は、環境変数 `MARKVSPEC_PDF_BROWSER` に実行ファイルの絶対パスを指定します。[指定例と解除方法](../manual/share.md#pdf-を作れないとき)を確認してください。
+
 <div id="注意点"></div>
 
 ## 関連ページ
 
-- [PDF の作成に必要な Chrome 互換ブラウザと画像の準備](../manual/share.md#pdf-を作れないとき)
+- [PDF に画像を含めるための準備](../manual/share.md#pdf-で図がファイル名に変わったら)
 - [ファイル形式](file-format.md)
 - [CLI](cli.md)
 - [プレビュー](../manual/editor.md)

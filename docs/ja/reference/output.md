@@ -7,7 +7,7 @@
 - **プレビューと PDF** では、`mobile` の `idle-validation-error` を開くと、メールアドレス欄の上に案内が出ます。
 - **CLI の静的 HTML** で「Message area」の枠しか見えない場合は、[表示先と文言を別々に確認](#views)します。表示先は **Action Details** の `A-SubmitLogin` → `P1` → `invalid`、文言は **Display Content Spec** の `E-ValidationMessage` にあります。
 
-複数画面の[プロジェクト出力](#contents)を受け取った場合、VS Code のプロジェクト用 Static HTML には一覧や遷移図が載ります。各画面の本文まで読むには、プロジェクトの PDF または CLI のプロジェクト HTML を使います。
+複数画面の設計書で一覧しか見つからない場合は、[出力形式ごとの収録範囲](#contents)を確認します。
 
 <div id="contents"></div>
 
@@ -79,7 +79,7 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 
 **作成者がプレビューと比べる場合**　プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../manual/views.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
 
-予想と違う場合は、[要素の条件](elements.md#表示参照)と親レイアウトの表示・無効条件、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
+予想と違う場合は、[要素の表示・無効条件](elements.md#disabled-states)と[親レイアウトから引き継ぐ条件](layout.md#conditions)、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
 
 <div id="inputs"></div>
 
@@ -111,12 +111,21 @@ PDF の **属性**（英語では **Properties**）には、フォームグル�
 
 要素の拡張属性はこの表に載りません。[要素の定義](elements.md)と[診断](#diagnostics)を照合してください。
 
+## HTML の画像や関連資料が開けないとき
+
+画面の説明に `![申込手順](steps.png)` と `[補足](docs/rules.pdf)` を書いた場合、出力方法によって読み方が変わります。
+
+- **CLI の HTML** では、この記法が文字で残ります。画像と資料は別ファイルとして開きます。HTML しか届いていなければ、作成者にこの二つのファイルを依頼します。
+- **VS Code の Export Static HTML** では、説明の画像とリンクは HTML を置いた場所からの相対パスです。HTML の隣に `steps.png` があり、同じ場所の `docs` フォルダーに `rules.pdf` があるか確認します。圧縮ファイルで受け取ったときはフォルダーごと展開してください。
+
+図を含む一つのファイルで読みたいときは、画像が表示されることを確認した PDF を依頼します。リンク先の資料は PDF にも同梱されません。
+
 <div id="print"></div>
 
 ## PDF のリンク・画像・改ページ
 
 - Markdown の相対リンクは文言と元のパスを印字します。一時ファイルや出力先から意図しないファイルを開かないようクリックできません。文書内リンクと HTTPS の URL はクリックできます。ワイヤーの相対パスや画面 ID もファイルとしては開かず、仕様表で参照先を確認します。
-- 画像を読み込めない場合は代替テキストとパスが出ます。画像が必要なら、そのパスを作成者に伝え、[画像を含めて再出力](../manual/share.md#pdf-を作れないとき)してもらいます。
+- 画像を読み込めない場合は代替テキストとパスが出ます。画像が必要なら、そのパスを作成者に伝え、[画像を含めて再出力](../manual/share.md#pdf-で図がファイル名に変わったら)してもらいます。
 - 印刷用の用紙設定は A4 横です。履歴の前と目次の後で改ページします。表の行やワイヤーの途中での改ページを避けますが、1ページを超える内容は分割されることがあります。配布前に表の右端と改ページの前後を確認してください。
 
-[出力の始め方](../manual/share.md) · [同じファイルで HTML と PDF を比較する](../manual/share.md)
+[出力の始め方](../manual/share.md) · [同じファイルで HTML と PDF を比較する](../manual/share.md#申込フォームの確認箇所)

@@ -108,6 +108,6 @@ markvspec evaluate flow/review.vspec.md accepted.json
 markvspec evaluate flow/receipt.vspec.md first.json
 ```
 
-`transfer.status` は `applied`、`transfer.model.receipt` に結果が入り、`transfer.handoffs` は空になります。ここで `handoffs` を空にして同じ `first` を指定すると `Missing payload` です。再表示を試すには、直前の `transfer.model` を `model` に写し、`transferCase` を `A-Go.P1.redisplay` に変えます。
+`transfer.status` は `applied`、`transfer.model.receipt` に結果が入り、`transfer.handoffs` は空になります。ここで `handoffs` を空にして同じ `first` を指定すると `Missing payload` です。再表示を試すには、最初に `applied` になった結果の `transfer.model` を `model` に写し、`transferCase` を `A-Go.P1.redisplay` に変えます。
 
 値を渡す画面を増やしたら、[プロジェクト全体で参照と診断を確認](project.md)します。

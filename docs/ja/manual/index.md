@@ -2,7 +2,7 @@
 
 MarkVSpec は、画面の仕様を Markdown で書き、VS Code で原文とプレビューを並べて確認できる拡張機能です。人が読んでも AI に変更を頼んでも、どの行を変えたら画面がどう変わるか、実装前に確かめられます。
 
-[製品コンセプトを読む](../concepts/index.md)　・　[リファレンスを開く](../reference/index.md)
+[製品コンセプトを読む](../concepts/index.md)　・　[導入前の確認](adoption.md)　・　[文書構造を図で見る](structure.md)　・　[リファレンスを開く](../reference/index.md)
 
 ## 一つの画面で試す
 

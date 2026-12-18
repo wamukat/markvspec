@@ -4,7 +4,11 @@
 
 ## 二つの配置で同じ項目を使う
 
-`## Layout: desktop` から `## Elements` の直前までを次で置き換えます。日付欄がある場合は、両方の `"プラン"` の行の下に `- "利用開始日": E-Start` を加えます。
+`## Layout: desktop` から `## Elements` の直前までを次で置き換えます。すでに項目や処理を追加した場合は、次の例と手元の配置を見比べ、両方の幅に追加分を残してください。
+
+- 日付欄があれば、それぞれの `L-Fields` の `Items` の表示したい位置に `- "利用開始日": E-Start` を入れます。
+- [送信と受信](response.md)を加えてあれば、両方の `L-Form` の `- stack` の下に `- disabled when: submitting` を残します。
+- [料金の内訳](elements.md)まで作ってあれば、`L-Form` の `Items` に追加した項目と、そこから使う `L-Prices` の定義も両方の幅に残します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Layout: desktop
@@ -56,7 +60,7 @@
 
 [プレビュー](editor.md)の「状態ビュー」で `desktop` と `mobile` の図を見比べます。`desktop` では二つの入力欄の左端がそろい、`mobile` では「メールアドレス」の下にメール欄、その下に「プラン」が続きます。ウィンドウを縮めなくても、両方の配置を確認できます。`desktop` や `mobile` は配置の名前で、切り替えるピクセル数は設定しません。
 
-`L-Form` は縦に三つの子を持ちます。中央の `L-Fields` だけがさらに子を持ち、ここで入力欄の並びを変えました。`###` の深さは親子で共通です。親の `#### Items` に子の ID を書くことでつながります。
+追加の項目がない上の例では、`L-Form` は縦に三つの子を持ちます。中央の `L-Fields` だけがさらに子を持ち、ここで入力欄の並びを変えました。`###` の深さは親子で共通です。親の `#### Items` に子の ID を書くことでつながります。
 
 ## 並べ方を選ぶ
 
@@ -89,11 +93,15 @@
 
 ## 親だけに条件を書く
 
-`## States` の `- idle*` の下に `- submitting` を追加します。両方の `L-Fields` に `- disabled when: submitting` を `#### Items` の手前で加えます。`submitting` の図では二つの入力欄がまとめて無効になります。「申し込む」は `L-Fields` の外にあるため、親からこの制限を受けません。ボタンも含めて止めるには条件を `L-Form` に移します。
+**送信処理がある場合**は、両方の幅で `idle` のときだけ入力欄と「申し込む」が有効になり、`submitting` ではどちらも無効になることを確認します。条件の範囲を試すには、プロジェクトの外にファイルをコピーし、コピーの両方の `L-Form` から一時的に `disabled when` を外します。
+
+**送信処理がない場合**は、`## States` の `- idle*` の下に `- submitting` を追加します。
+
+両方の `L-Fields` に `- disabled when: submitting` を `#### Items` の手前で加えます。`submitting` の図では二つの入力欄がまとめて無効になります。「申し込む」は `L-Fields` の外にあるため、親からこの制限を受けません。ボタンも含めて止めるには条件を `L-Form` に移します。
 
 同じ行を `- hidden when: submitting` に変えると、そのまとまり全体が消えます。子に `visible when: submitting` と書いても隠れた親の中には表示されません。[複数条件の判定](views.md)も確認できます。
 
-親の条件を試し終えたら、各幅の `L-Fields` と `L-Form` を見直します。条件を移した場合も含め、実際に指定した親から `disabled when` または `hidden when` の行を外し、`States` も `idle*` だけに戻しておきます。
+コピーで試した場合は、両方の `L-Form` に無効化の条件がある元のファイルに戻ります。送信処理がない場合は、各幅の `L-Fields` と `L-Form` を見直し、今回加えた `disabled when` または `hidden when` と、`States` に追加した `- submitting` を外します。
 
 ## 配置を参照するときの注意
 

@@ -15,12 +15,14 @@ markvspec --version
 
 最後にバージョン番号が出れば準備完了です。端末全体にインストールできないときは、作業フォルダーで `npm install --save-dev @markvspec/cli` を実行し、以降の `markvspec` を `npx markvspec` に読み替えます。
 
+他の人の出力を再現する場合は、共有された版番号を使います。例えば 0.9.0 なら、空の作業フォルダーで `npm install --save-dev @markvspec/cli@0.9.0` を実行し、`npx markvspec --version` を照合します。以降のコマンドにも `npx` を付けます。
+
 ## 一画面だけ検査する
 
 - **編集した原文がある場合**　そのファイルを使います。ブラウザーで作業中なら **Download** で保存し、変更した文言が残っているか確かめます。以下の見本を取り直す必要はありません。
 - **初めて出力する場合**　[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。
 
-どちらの場合もファイル名は `form-submit-flow.vspec.md` のままにし、保存先のフォルダーで端末を開きます。
+保存した原文のあるフォルダーで端末を開きます。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
@@ -39,11 +41,24 @@ markvspec export pdf form-submit-flow.vspec.md --out r1
 
 端末で出力先と `Exported 1 HTML file(s).` または `Exported 1 PDF file(s).` を確認します。エラーが出たときは、フォルダーにファイルが残っていても配布を保留します。
 
+初版から、注記、見本の値、画像、ファイルパスに相手へ渡せない情報がないかを調べてください。
+
+### 申込フォームの確認箇所
+
 - `r1/form-submit-flow.html` をブラウザーで開き、`State Views` の `idle` で見出し `Submit request`、Email、Plan を探します。
 - `r1/form-submit-flow.pdf` を PDF ビューアーで開き、目次から `State Views` の `idle-duplicate-email` を探します。メール欄を確認します。未編集なら `This email address is already registered.`、[チームで試す](decide.md)ために変更した原文なら `This address is in use. Try another.` が出ます。文字や表の端が切れていないことも確かめます。`Action Details` の `409 duplicate email` からも結果を追えます。
-- `form-submit-flow.pdf-source.html` は印刷処理に使った中間ファイルです。配布対象から外します。
 
-編集版を配布するときは、変更した部分を原文と照合してください。ボタンの変更なら `idle` の Plan の下を見ます。今回の出力が目的なら、ここで確認した HTML または PDF だけを渡せます。[出力形式ごとの確認箇所](../reference/output.md)も参照してください。
+### 自作の画面の確認箇所
+
+例えば `contact.vspec.md` から作った `r1/contact.html` や `r1/contact.pdf` では、画面 ID が `SCR-CONTACT` であることを確認します。`idle` では連絡先と送信ボタン、`submitting` では両方の無効化を見ます。空欄時の案内は PDF の `empty-contact` で確認します。HTML で図に案内が見えないときは `A-Send` の P1 の `invalid` で表示先 `E-Contact.error` を、検証 `V-Contact` で文言を照合します。
+
+### 配布するファイルを選ぶ
+
+PDF を出力すると、同じフォルダーに `form-submit-flow.pdf-source.html` などの中間ファイルが残ります。仕様の本文や画像を含み、印刷に失敗した場合にも残ることがあります。出力先をそのまま共有せず、確認した HTML や PDF だけを配布先にコピーします。
+
+編集版を配布するときは、変更した部分を原文と照合してください。ボタンの変更なら `idle` の Plan の下を見ます。
+
+説明文に `![申込手順](steps.png)` や `[補足](docs/rules.pdf)` がある場合、CLI の HTML では画面の説明にこの記法が文字で残ります。画像や資料も必要なら別途同梱し、開くファイル名を伝えます。VS Code の **Export Static HTML** で画像やリンクになる場合は、配布する HTML の隣に `steps.png`、その下の `docs` に `rules.pdf` を置きます。配布用フォルダーだけを別の場所にコピーし、画像と資料を開けるか確かめます。[出力形式ごとの確認箇所](../reference/output.md)も参照してください。
 
 ### PDF を作れないとき
 
@@ -63,7 +78,9 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 ## 修正版を渡し、受け取りを確認する
 
-同じファイルをもう一度更新する場合の例です。フォームの見出しを直します。原文の `### 1:E-Title Heading` の下で `- label: Submit request` を `- label: Confirm application` に変更して保存します。操作名はそのまま残します。
+問い合わせ画面なら、`V-Contact` の案内を変更し、出力先を `r2` に替えて検査と出力を繰り返します。受け手には画面 ID と空欄時の文言を尋ね、変更後の原文と比べてください。
+
+以下は申込フォームの見出しを直す例です。原文の `### 1:E-Title Heading` の下で `- label: Submit request` を `- label: Confirm application` に変更して保存します。操作名はそのまま残します。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
@@ -78,5 +95,7 @@ markvspec export pdf form-submit-flow.vspec.md --out r2
 > 申込フォームの r2 を確認してください。開いたファイルの形式、冒頭の画面 ID、初期状態のフォーム見出し、メール重複時にメッセージが出る欄を教えてください。
 
 `PDF、SCR-FORM-SUBMIT-FLOW、Confirm application、Email 欄` と返ってくれば、相手が修正版を開いて該当箇所を読めたと分かります。旧見出しのままなら、`Action Details` の操作名と見間違えていないか、リンクが `r2` を指しているかを順に確認します。
+
+相手も出力し直す場合は、保存した原文と参照先、画像、ラベル辞書を相対位置を保って渡します。CLI の版番号、実行したフォルダーとコマンドも伝えます。受け手は新しい出力先で検査と出力を繰り返し、同じ画面 ID と変更文言を照合します。
 
 受け手には[仕様書から操作の結果を読み取る](read.md)も案内できます。配布先に合わせて文書の見出しを変えるには[ラベルの設定](labels.md)を使います。

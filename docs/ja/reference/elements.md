@@ -10,13 +10,13 @@
 | ボタン名や入力欄の値 | [`label`、`text`、`value` の違い](#textlabelvalue) |
 | 表示するデータの取得元 | [`source` の分類](#element-source-metadata)と[表示参照](#表示参照) |
 | 項目の種類と指定できる属性 | [要素の種類](#common-types)と[共通プロパティ](#common-properties) |
+| メール欄の形式と検証 | [入力欄の種類](#input-type) |
+| 操作の優先度、通知の意味、ボタンの大きさ | [要素の強調と省略時の表示](#element-emphasis) |
 | 複数行の高さと数値の刻み | [`rows` と `step`](#rows-step) |
 | 編集できない項目 | [読み取り専用と操作の無効化](#readonly) |
 | 表示や操作が可能な状態 | [複数の状態で無効にする例](#disabled-states)、[状態](../manual/views.md)と[配置による条件](../manual/layout.md) |
 
 たとえば `authenticating` という状態を定義したら、認証中だけ進捗を表示する要素に `- visible when: authenticating` と書きます。ボタンを表示したまま認証中だけ押せなくするには、そのボタンに `- disabled when: authenticating` と書きます。
-
-[Decisions](../../../examples/showcase/decisions.html) の名前欄では `label` が項目名、`value` が入力値です。項目名を固定する場合は `label: Name`、データから取る場合は `label: ${model.profile.caption}` と書きます。入力値の指定はどちらも `value: ${model.profile.name}` です。入力条件とエラー文は[検証](validations.md)を参照してください。
 
 ## 書ける構文
 
@@ -80,18 +80,36 @@
 | [`Spinner`](../manual/gallery.md#part-spinner) | 読み込み中であることを示す表示。 | — |
 | [`Banner`](../manual/gallery.md#part-banner) | ページや節全体に出すエラー、警告、成功通知、お知らせ。 | — |
 | [`Badge`](../manual/gallery.md#part-badge) | 状態、役割、分類を示す短いラベル。 | — |
-| [`Table`](../manual/gallery.md#part-table) | 行と列を持つ一覧。 | `sample rows` |
+| [`Table`](../manual/gallery.md#part-table) | 行と列を持つ一覧。 | `Columns`、`sample rows` |
 | [`Select`](../manual/gallery.md#part-select) | 選択肢から1つ選ぶ入力。 | `width` |
 | [`Dialog`](../manual/gallery.md#part-dialog) | 操作を中断して確認を求めるダイアログ。 | `title`, `content`, `actions` |
 | [`Toast`](../manual/gallery.md#part-toast) | 操作後に一時的に出す通知。 | `placement`, `duration` |
 | [`Tabs`](../manual/gallery.md#part-tabs) | 同じ画面内で1つずつ切り替えて表示するパネル。 | `active`, `items` |
 | [`ActionMenu`](../manual/gallery.md#part-actionmenu) | 行や項目に応じた操作のメニュー。 | `open`, `open when`, `placement`, `items` |
 
-既存の仕様書で次の属性を調べるときは、型ごとに値を確認します。一覧にない文字列は警告の対象です。
+<div id="input-type"></div>
 
-- `Button` · `size` — `small`, `medium`, `large`
-- `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
-- `Toast` · `duration` — `short`, `medium`, `long`, `manual`
+### 入力欄の種類
+
+`Input` 直下の `type` は HTML の入力欄の種類です。省略すると `text` になります。例えばメールは `email`、パスワードは `password`、検索語は `search` です。出力した HTML の状態ビューで入力欄を調べると、`type="email"` のように確認できます。未知の文字列もそのまま HTML に渡るため、警告の有無だけでは誤記を判別できません。
+
+上の `E-EmailInput` では、`input rule` の下にも `type: email` があります。こちらは入力仕様表の制約です。この行だけを変えても図の入力欄の種類は変わりません。形式違反で送信を止めるには、[検証と操作の分岐](../manual/checks.md#送信前に形式を確かめる)も指定します。
+
+<div id="element-emphasis"></div>
+
+### 要素の強調と省略時の表示
+
+要素の直下に指定します。例えば、主な操作で取り消せない処理を行うボタンには、`- variant: primary` と `- tone: danger` を別々の行に書けます。
+
+| 属性 | 指定できる値 | 省略時 |
+| --- | --- | --- |
+| 優先度 `variant` | `primary`、`secondary`、`tertiary` | 優先度は未指定 |
+| 意味 `tone` | `neutral`、`info`、`success`、`warning`、`danger` | 意味は未指定 |
+| `Button` の `size` | `small`、`medium`、`large` | 図の標準のボタン。サイズの指定は付きません |
+| `Toast` の `placement` | `top-right`、`top-left`、`bottom-right`、`bottom-left`、`top`、`bottom` | `top-right` |
+| `Toast` の `duration` | `short`、`medium`、`long`、`manual` | `medium` |
+
+`variant` と `tone` は独立しています。プレビューでは `primary` のボタンは濃い背景で強調されます。`secondary` と `tertiary`、`neutral` と未指定は見た目だけでは区別できないため、原文を確認します。この二つの属性の値は候補外でも警告されません。`Button` の `size` と `Toast` の `placement`、`duration` は一覧にない文字列を指定すると警告が出ます。
 
 <div id="その他の-showcase-type"></div>
 
@@ -126,7 +144,7 @@
 
 ### 入力幅
 
-表に `width` がある10型で使える目安は `short`、`medium`、`long`、`full` です。[検索欄の例](../../../examples/showcase/event-triggers.html)は `width: medium` です。
+表に `width` がある10型で使える目安は `short`、`medium`、`long`、`full` です。省略時の幅は型と親の配置で決まります。[検索欄の例](../../../examples/showcase/event-triggers.html)は `width: medium` です。
 
 - `Input` に `width: 240px` を指定すると警告、`Button` に `width: medium` を指定すると拡張属性として情報診断が出ます。値はいずれも保持されますが、幅には反映されません。[寸法の制限](limitations.md#既存ファイルの入力幅を読み解く)も参照してください。
 
@@ -154,6 +172,8 @@
 <div id="common-properties"></div>
 
 ### 共通の属性
+
+要素に `action: A-Save` などの操作を割り当てると、`action event` で[起動のタイミング](../manual/actions.md#どの操作から始めるか)を選べます。`click`、`change`、`focus`、`blur`、`submit`、`open`、`close` のいずれかです。省略すると `custom:Form` は `submit`、他の要素は `click` です。
 
 型別の `width` は[入力幅](#width)を参照してください。
 
@@ -303,6 +323,8 @@
 
 ### Text、Label、Value
 
+[Decisions](../../../examples/showcase/decisions.html) の名前欄では `label` が項目名、`value` が入力値です。項目名を固定する場合は `label: Name`、データから取る場合は `label: ${model.profile.caption}` と書きます。入力値の指定はどちらも `value: ${model.profile.name}` です。入力条件とエラー文は[検証](validations.md)を参照してください。
+
 この3つは用途を分けます。
 
 - `text` は読み取り専用の文言です。新しく書く `Heading`、`Paragraph`、`Text`、`Banner`、
@@ -349,7 +371,17 @@
 
 `model`、`rule`、`view` は `evaluate` の JSON に書きます。描画 API を直接使う場合の指定先が `snapshot` です。仕様書の属性や、VS Code のプレビューと CLI の HTML・PDF 出力で指定できるオプションには `snapshot` はありません。
 
-`edits` の要素 ID 別編集値（空文字を含む）が `value` の参照より優先され、モデルに書き戻しません。未評価なら明示した `initial value` を初期表示に使えます。参照の未評価は表に残し、シナリオや `sample` で置換しません。Display references 表で参照先と未評価理由を確認します。親の表示条件は別に確認してください。
+#### 参照した氏名を空欄に編集した場合
+
+[Decisions の氏名欄](../../../examples/showcase/decisions.html)で、元の値が `Alice`、編集後が空欄の場合を考えます。`evaluate` に渡す JSON の `edits` には要素 ID をキーにして、編集後の文字列を直接書きます。
+
+```json
+{"model":{"profile":{"name":"Alice","caption":"氏名"}},"edits":{"E-Name":""}}
+```
+
+出力の `display` で `id` が `E-Name`、`property` が `value` の行を見ます。`result.value` は参照元の `"Alice"` のまま、同じ行の `edit` は `""` です。描画時は空文字も編集済みの値として優先します。モデルや `label` は変わりません。未編集の例に戻すには `edits` からその ID を外します。
+
+`Input` に編集値がない場合は `value` の表示式を使い、未評価なら `initial value` を使います。どちらも得られないと図に `[not evaluated in preview]` が出ます。シナリオの見本や `sample` で参照式を置き換えることはできません。初期値が見えていても、参照先と未評価の理由は Display references 表で確認できます。親の表示条件は別に確認してください。
 
 通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、既定のサンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
 英語の [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) では、**Display Content Spec** の `4`（`E-DisplayName`）に注目してください。`value` 行の `Content` 列には値の例 `Morgan Lee` と取得元 `${data.member.displayName}` が並びます。右の `Source` 列は `kind: data` の分類です。

@@ -21,11 +21,32 @@ markvspec export project-summary account --out report
 | Supporting documents | 外枠 `TPL-MYPAGE-SHELL` と部分仕様 `PRT-PROFILE-SUMMARY` |
 | Diagnostics | 問題がなければ `None.` |
 
+## 遷移先から元の画面を探す
+
 `Transitions` では、操作の結果に書いた `navigate: SCR-THANK-YOU` などの遷移先を調べます。遷移先が `missing-screen` なら、先の画面を集計範囲に含めたか、ID が合っているか確認します。
+
+例えば完了画面を変更するときは、`Target` が `SCR-THANK-YOU` の行をすべて拾います。`Source` が遷移元の画面 ID です。`Screens` の `File` から原文を開き、`Action` と `Case` で操作と結果を特定します。`State` は出発時の状態、`Navigate` は原文の指定です。URL から画面 ID に解決した行も確認できるので、原文で ID を検索するだけでは漏れる遷移も追えます。
+
+手元で試すには、会員ページとは別のフォルダーに[申込フォームの原文](../../../examples/editor/form-submit-flow.html)だけを **Download** で保存し、そのフォルダーで次を実行します。
+
+```bash
+markvspec export project-summary form-submit-flow.vspec.md --out trace
+```
+
+完了画面がないため、コマンドはエラーで終了します。それでも `trace/project-summary.md` の `Transitions` に、`SCR-FORM-SUBMIT-FLOW` の `A-HandleSubmitResponse` が `success` で `SCR-THANK-YOU` に進む行が残ります。原文の `receive` から `A-SubmitRequest.P2.response` をたどり、`action: A-SubmitRequest` を探すと、送信を始める `E-SubmitButton` が見つかります。
 
 URL で遷移する画面を集計する場合は、例えば `/items?sort=date` と `/items#details` はどちらも `route: /items` に一致します。候補が複数なら外部扱いになります。`Diagnostics` に出た候補から目的の画面 ID を選び、`navigate` に指定して再集計します。[URL の照合条件](../reference/actions.md#画面遷移)も確認してください。
 
+## 共通部分を間接的に使う画面まで探す
+
 共通部分の利用画面は、`Supporting documents` で ID を拾い、エディターで `account` 全体を検索して特定します。`TPL-MYPAGE-SHELL` を `template.id` で参照する画面は二つ、`PRT-PROFILE-SUMMARY` を `references.partials` に持つ画面はプロフィールだけです。定義自身や同じ画面内の複数の使用箇所は画面数に加えません。
+
+検索結果に別の部分仕様や外枠があれば、その ID でも参照元を探します。例えば次の二画面はどちらも見出しの変更を受けます。
+
+- `SCR-DIRECT` → `PRT-HEADER`
+- `SCR-INDIRECT` → `PRT-WRAP` → `PRT-HEADER`
+
+`PRT-HEADER` の検索で分かるのは、直接使う画面と、それを含む `PRT-WRAP` までです。次に `PRT-WRAP` を検索すると、もう一つの画面が見つかります。調べた ID を記録し、新しい参照元がなくなるまで繰り返します。参照先のパスと配置を確かめ、見つかった各画面で合成後の見出しを照合します。診断がなくても、意図しない画面の表示まで変わることがあります。
 
 ## 配布する順序と対象を固定する
 
@@ -115,3 +136,17 @@ markvspec export html account/site.vspec.project.md --out revised
 3. `revised/site.project.html` を開き、`Basic Slot Page` と `Profile Home` の両方で `Member workspace` を確認します。
 
 [配布時](share.md)は、この HTML と一覧を同じ場所に置き、変更した外枠の版と確認対象の二画面を伝えます。編集を引き継ぐ人には `account` の相対パスを保った原文一式も渡します。
+
+## 受け手の環境で同じ設計書を作る
+
+送る人は `markvspec --version` の結果と、出力に使ったコマンド、変更した見出しを添えます。外部の画像やラベル辞書を使った場合は、それらも相対位置を保って渡します。
+
+受け手は[同じ版の CLI](share.md#cli-を用意する) を用意し、受け取った `account` の一つ上で、まだ使っていない出力先を指定します。
+
+```bash
+markvspec validate account --fail-on-warnings
+markvspec export document-list account/site.vspec.project.md --out received
+markvspec export html account/site.vspec.project.md --out received
+```
+
+検査が通ったら、送付された一覧と `received/document-list.md` の ID・順番・更新日を比べます。次に `received/site.project.html` で二画面の新しい見出しを確認します。違いがあれば、同名の古い外枠を参照していないか、索引と各画面の `path` をたどってください。

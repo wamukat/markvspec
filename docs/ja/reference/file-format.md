@@ -34,10 +34,21 @@ locale: ja
 
 ## Layout: mobile
 
-### L-Page Login page
+### L-Page ログイン画面
 
 - stack
 - gap: md
+
+#### Items
+
+- E-Title
+
+## Elements
+
+### E-Title Heading
+
+- level: 1
+- text: ログイン
 ```
 
 この例の `## States` では、最初に表示する状態を `idle*` と書いています。`*` を付けるのは1つの状態だけです。[初期状態と表示前の状態](sections.md#states)を参照してください。
@@ -56,12 +67,12 @@ locale: ja
 | `title` | 必須 | 人が読む文書名 |
 | `route` | 任意 | 画面の URL パス |
 | `default-state` | 任意 | [単独で描く図の既定の状態](#default-state) |
-| `template` | 画面のみ | 使う共通枠の `id` と `src` |
+| `template` | 画面で任意 | 使う共通枠の `id` と `src` |
 | `locale` | 任意 | `ja`、`en` などの言語 |
 | `messages` | 任意 | 仕様書からラベル辞書への相対パス |
 | `references.partials` | 任意 | 部分画面の ID とファイルのパスの対応 |
-| `screens` | プロジェクトのみ | `.vspec.project.md` に含める画面の一覧 |
-| `templates` | プロジェクトのみ | `.vspec.project.md` で使う共通枠の一覧 |
+| `screens` | プロジェクトで必須 | [画面の一覧](#プロジェクトファイル)（1件以上、各項目に `id` と `path` が必須） |
+| `templates` | プロジェクトで任意 | 共通枠の一覧（各項目に `id` と `path` が必須） |
 
 Front Matter には要素の項目、アクション、レイアウト項目は書きません。それらは Markdown 本文に書きます。
 
@@ -83,7 +94,7 @@ Front Matter には要素の項目、アクション、レイアウト項目は�
 | --- | --- | --- |
 | 状態を指定せずに一枚だけ描く図 | `loaded` | `default-state` を変更。省略すると `*` の付いた状態、次に最初の状態を使う |
 | HTML 設計書の通常の状態図 | `initializing`、`loading`、`loaded` の順 | 先頭に出す状態に `*` を移す。初期表示前の状態を除き、残りは宣言順 |
-| 親画面に埋め込んだ部分画面 | 親に有効な指定があればそれを優先 | [配置先の指定](layout.md#partial-host)で親の状態ごとの対応、親の既定値を順に確認。該当しなければ部分画面の `default-state`、`*`、先頭の順 |
+| 親画面に埋め込んだ部分画面 | [配置先の `partial.states`](layout.md#partial-host) で親の状態に対応する子の状態 | 該当しなければ部分画面の `default-state`、`*`、先頭の順 |
 
 `default-state` には `*` を付けずに状態名を書きます。未定義の名前を指定したときは、診断の対象になった名前と `## States` の綴りを照合します。
 
@@ -100,7 +111,7 @@ references:
     PRT-PROFILE-SUMMARY: ./profile-summary.partial.vspec.md
 ```
 
-共通枠には [Slot の内容](sections.md#slots)を渡します。[部分画面の配置先](layout.md#partial-host)の `partial.id` や応答の `display.partial` に使う ID が `references.partials` にないとエラーです。
+共通枠には [Slot の内容](sections.md#slots)を渡します。
 
 ### プロジェクトファイル
 
@@ -154,7 +165,7 @@ templates:
 関連:
 
 - [プレビュー](../manual/editor.md): プロジェクトプレビューの表示内容。
-- [出力](../manual/share.md): プロジェクト HTML/PDF 出力。
+- [プロジェクトの HTML と PDF を再生成する](../manual/project.md#受け手の環境で同じ設計書を作る)。
 - [CLI](./cli.md): 一覧用の `export document-list`。
 - [外部入力と設定](configuration.md): 入力の一覧とラベル辞書の優先順。
 
@@ -229,6 +240,16 @@ route: /hello
 ---
 
 # SCR-HELLO Hello Screen
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Title
 
 ## Elements
 

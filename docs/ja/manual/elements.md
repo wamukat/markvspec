@@ -29,13 +29,13 @@
 
 | 入力内容 | 型 | 指定例と確認点 |
 | --- | --- | --- |
-| 一行の文字列 | `Input` | `type` を省略すると `text`。メールなら `email`、伏せ字なら `password` |
+| 一行の文字列 | `Input` | `type` を省略すると `text`。メールなら `email`、伏せ字なら `password`、検索語なら `search` |
 | 備考 | `Textarea` | `rows: 5` で五行分。省略時は三行 |
 | 日と時刻 | `DateInput`、`DatePicker`、`TimeInput` | 日は `2027-04-01`、時刻は `09:30` の形で `initial value`、`min`、`max` を書く。日付の二型は図では同じ日付入力欄 |
 | 人数 | `NumberInput` | `min: 1`、`max: 50`、`step: 1` を別々の行に書く |
 | 添付 | `FileInput`、`FileUpload` | `accept: .pdf,.png`、複数なら値を付けず `- multiple`。両方とも図はファイル選択欄。補足を `hint` で示す |
 
-入力形式や範囲を書いた後に、どの違反でどの文を返すかも伝えるなら[入力の検証](checks.md)を定義します。
+`Input` 直下の `type: email` は図の入力欄の種類を決めます。入力仕様表の制約として形式を残すには、`input rule:` の下にも一段下げて `- type: email` を書きます。入力形式や範囲を書いた後に、どの違反でどの文を返すかも伝えるなら[入力の検証](checks.md)を定義します。
 
 ## 選択肢と初期選択を合わせる
 
@@ -144,10 +144,10 @@
 
 ## 通知や補足を見せる
 
-操作の優先度は `variant`、注意や危険などの意味は `tone` で伝えます。例えば「契約を解除する」が主要な操作なら `variant: primary` とし、取り消せないことを警告する案内に `tone: danger` を付けます。実際の色はデザイン側で決めます。
+操作の優先度は `variant`、注意や危険などの意味は `tone` で伝えます。例えば「契約を解除する」が主要な操作なら `variant: primary` とし、取り消せないことを警告する案内に `tone: danger` を付けます。どちらも省略すると優先度や意味は未指定です。実際の色はデザイン側で決めます。[指定できる値と省略時の表示](../reference/elements.md#element-emphasis)も確認できます。
 
 - `Dialog` は `title`、`content`、`actions: E-Cancel, E-Confirm` で構成します。ボタンはそれぞれ `Elements` で定義します。
 - `Banner` は `text` と `tone` で伝えます。短い通知の `Toast` は `message` を使い、`placement` は `top-right`（既定）、`top-left`、`bottom-right`、`bottom-left`、`top`、`bottom`、`duration` は `short`、`medium`（既定）、`long`、`manual` です。図では通知文を確認でき、消えるまでの時間は仕様の値で読み取ります。
 - `Tooltip` と `Popover` には `anchor: E-Plan` のように既存の要素を指定します。図に基準点と `placement`（省略時 `auto`）が表示されます。`Image` は代替文と参照先、`Icon` は名前が示されます。
 
-同じ料金表に空の例も添えたいときは、次の[状態とシナリオの使い分け](views.md)に進みます。
+空の料金表と明細のある料金表を比べるには、別の確認画面を作る[状態とシナリオの使い分け](views.md)に進みます。

@@ -87,7 +87,7 @@
 
 通常の仕様書の状態図は初期状態から始まります。残りは `+` を除いて宣言順です。例えば `initializing*`、`loading`、`loaded` と書き、先頭のメタデータに `default-state: loaded` を指定しても、最初の図は `initializing` です。`default-state` は[部分画面で表示する状態](layout.md#partial-host)を選ぶときに使われます。
 
-この例では `page.load` が呼ぶ操作の `From` に `before-load` を含め、そこから `loading` へ遷移させます。どちらが欠けても警告が出ます。[状態を分ける判断](../manual/views.md)も参照してください。
+上の `before-load+` と `loading*` の例では、`page.load` が呼ぶ操作の `From` に `before-load` を含め、そこから `loading` へ遷移させます。どちらが欠けても警告が出ます。[状態を分ける判断](../manual/views.md)も参照してください。
 
 ## Form Groups
 
@@ -106,7 +106,7 @@
 
 ログイン、検索、プロフィール、設定などのフォームに使えます。
 [Login Basic](../../../examples/showcase/login-basic.html) と
-[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) を参照してください。
+ここでは `E-SubmitError` にバナーを出します。[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) では同じコードに `target: E-EmailInput.error` と `display: inline` を指定し、メール欄に文言を出します。
 
 `fields` に入力欄以外を含めると警告が出ます。未定義の要素や `submit` の未定義の操作はエラーです。指定した全項目が存在しても、子孫を含めて全項目をまとめるレイアウトが見つからない場合は警告が出ます。プレビューではグループを詳細にだけ表示します。[複合検証の対象](validations.md#targets)も確認してください。
 

@@ -1,7 +1,7 @@
 // Former URLs are used only for incoming links and cross-edition navigation.
 export const legacy = {
   concepts:'decide',start:'try','start/first-screen':'try','start/preview':'editor','start/export':'share',
-  guide:'screen','guide/markdown-model':'screen','guide/document-structure':'screen','guide/layout':'layout',
+  guide:'screen','guide/markdown-model':'screen','guide/document-structure':'structure','guide/layout':'layout',
   'guide/elements':'elements','guide/states':'views','guide/actions':'actions','guide/validation':'checks',
   'guide/screen-data':'load','guide/scenarios':'views','guide/templates':'reuse','guide/partial-updates':'response',
   'guide/project-documents':'project','guide/history':'project','guide/migration':'upgrade',

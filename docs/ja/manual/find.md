@@ -4,10 +4,19 @@
 
 記法の意味、指定できる値、制約を確認するには[リファレンス](../reference/index.md)を開いてください。
 
+[利用条件と原文の扱い](adoption.md)を確認するには、導入前の案内を開きます。
+
+| 探す語 | 書き方 |
+| --- | --- |
+| `source` | [表示する値の取得元](../reference/elements.md#表示参照) |
+| `gap` | [配置と間隔](../reference/layout.md) |
+| Format Structure | [原文の整形](../reference/vscode.md) |
+
 ## ファイルをもらった
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
+| [文書構造と説明の書き分け](structure.md) | 見出し、Section Notes、作業メモ |
 | [PDF のボタンの後に何が起きるか](read.md#ボタンから送信処理を探す) | State Views、Action Details |
 | [図から原文の行へ戻る](editor.md#プレビューから原文を探す) | Open Preview、Line |
 | [誤った参照や表示されない項目を直す](fix.md) | Problems、missing、warning |

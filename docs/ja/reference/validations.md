@@ -146,7 +146,7 @@
 
 印刷用 HTML の入力検証表では、共通の文言は検証全体の行に一度だけ、個別の文言は各制約の行に出ます。操作から `V-*.messages` を表示した図と、各制約にどの文言を対応させたかを示す表の両方を見てください。
 
-エラーメッセージは `## Field Validations` の各制約に `message` として書きます。
+制約ごとに文言を変える場合は、`## Field Validations` の各制約に `message` として書きます。
 
 ```markdown markvspec-skip reason=requires-validation-context
 - constraints:

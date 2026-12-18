@@ -1,5 +1,5 @@
 {
-  "ここから始める": ["index", "concepts/index", "try", "read", "editor", "decide"],
+  "ここから始める": ["index", "concepts/index", "adoption", "try", "structure", "read", "editor", "decide"],
   "一画面を作る": ["screen", "layout", "gallery", "elements", "views"],
   "動きを決める": ["actions", "checks", "response", "load", "handoff"],
   "変更を引き継ぐ": ["ai", "reuse", "project", "upgrade"],

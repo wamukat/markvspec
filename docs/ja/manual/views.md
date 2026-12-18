@@ -143,14 +143,20 @@ route: /apply/:number
         - fee: 500 円
 ```
 
-通常の値は `E-Name: 鈴木 一郎` のように直接書きます。入力欄の `initial value` や解決済みの表示式はサンプルより優先されます。選択欄の選択印は[候補と初期選択](elements.md)で指定します。
+通常の値は `E-Name: 鈴木 一郎` のように直接書きます。`Input` に `initial value` があると見本より優先されます。`value` がモデルの参照式なら、未評価でも見本には切り替わりません。選択欄の選択印は[候補と初期選択](elements.md)で指定します。
 
 ### 画面内の切り替えと経路
 
 - `View Context` は、説明の開閉や選択中のタブなど、同じ状態の中で変わる値を定義します。二択なら `type: boolean` と `true`、`false`、候補名なら `type: enum` と `basic`、`detail` などを `values` に並べます。既定の候補に `*` を付けます。
 - `View Context Samples` に値の組を作り、シナリオの `view` にはその組の名前を書きます。`view` の指定がないときは `### default` があればその組を使います。組にない値には定義の既定値、次いで先頭候補が使われます。
 - `route: /apply/:number` の `:number` に対応する例は、シナリオの `route` の下に `number: M-02` と書きます。画面では `${route.number}` を使います。経路にないパラメーターを指定すると診断が出ます。
-- 追加の図を特定の状態やシナリオの直前に置くには `before: submitting` のように指定します。図の並びだけに効きます。別の状態から推定できるモデル値を使う場合は `model: 状態名` を指定します。ここに任意のデータを列挙することはできません。
+- 追加の図を特定の状態やシナリオの直前に置くには `before: submitting` のように指定します。図の並びだけに効きます。
+
+### シナリオの model で指定できること
+
+追加の図で `model: submitting` と書くと、表示条件に使う真偽値を `submitting` に遷移する操作から推定します。省略するとその図の状態を使います。例えば、操作に `- model: ${model.busy} = true` があれば、`visible when: ${model.busy}` の判定に使われます。分岐を実行して得た値ではないので、どの経路で真になるかは操作の定義で確かめます。
+
+推定の対象は明示的に `true` を設定した項目です。`false` への変更や `${model.total} = 0` のような整数の代入は再現できません。氏名や合計を表示式に渡すには、[画面データを指定して評価](#表示式と画面データ)します。
 
 ## 表示条件を読む
 
@@ -181,7 +187,7 @@ route: /apply/:number
 
 ## 表示式と画面データ
 
-実際の照会結果に含まれる氏名を指定したいときは、最初の例のコピーを `member.vspec.md` として保存します。`E-Name` の `source` と `sample` を `- value: ${model.会員.氏名}` に置き換え、`### idle` から `samples` とその下の契約者名の二行を削ります。`## View Context` の直前に次を加えます。
+実際の照会結果に含まれる氏名を指定したいときは、ほかの画面と同じ ID が重複しないよう、集計対象外の新しいフォルダーに最初の例のコピーを `member.vspec.md` として保存します。`E-Name` の `source` と `sample` を `- value: ${model.会員.氏名}` に置き換え、`### idle` から `samples` とその下の契約者名の二行を削ります。`## View Context` の直前に次を加えます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Screen Data

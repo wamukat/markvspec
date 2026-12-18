@@ -7,10 +7,6 @@
 - **同じ判定を複数の場所で使う**　[名前付き判定結果](#名前付き判定結果)と[入力・対応表](#inputs式対応表)を参照します。
 - **サーバーが判断する**　[応答ケース](#action-result-cases)からルールを参照します。画面の利用者に出すエラーと[仕様書の診断](#validator-diagnostics-との違い)は別です。
 
-[Decisions](../../../examples/showcase/decisions.html) では `R-Field` が名前欄を必須・任意・非表示に分類します。`E-Name` と `V-Name` が同じ `${rule.field}` を参照するので、任意の場合は表示しながら必須チェックを省けます。判定に必要な値が未供給なら、サンプル表示だけで結果を確定できません。
-
-[History And Errors](../../../examples/showcase/history-and-errors.html) では、表示名と通知先の両方がそろうまで保存を許さない方針を `R-ACCOUNT-REQUIRED` に記録しています。実際に2欄の入力を調べる条件は `V-AccountSettings` に書きます。送信前の `A-SaveAccount.P1` がこの検証結果を受け取り、入力不足なら `ERR-ACCOUNT-REQUIRED` を参照し、`L-MessageArea` に `E-ValidationMessage` を表示して止まります。
-
 ## 書ける構文
 
 ```markdown markvspec-fragment section=business-rules
@@ -108,6 +104,8 @@
 
 ## 名前付き判定結果
 
+[Decisions](../../../examples/showcase/decisions.html) では `R-Field` が名前欄を必須・任意・非表示に分類します。`E-Name` と `V-Name` が同じ `${rule.field}` を参照するので、任意の場合は表示しながら必須チェックを省けます。判定に必要な値が未供給なら、サンプル表示だけで結果を確定できません。
+
 `### R-Fields Field policy` などのルール内で、説明やメッセージの後に `#### Results` を置きます。
 通常は結果ごとに名前、型、入力を指定します。
 
@@ -138,7 +136,7 @@
 レイアウトの `visible when: ${rule.会員名区分} != hidden` と検証の `when: ${rule.会員名区分} = required` は同じ結果を参照します。要素や操作でも同じ記法です。
 参照にルール ID は含めません。別ルールに同じ結果名を宣言した場合や、一括展開後の重複、未定義の `${rule.未登録}` はエラーです。
 テンプレートと部分画面では、それぞれの文書内で参照先を決めます。Results 表には入力、定義ルール、定義行と使用行を表示します。
-この宣言だけでは判定を算出しません。自然文はそのまま残り、未算出は未評価として表示されます。
+結果名と型を宣言しても、`from` が自然文なら判定は未評価です。[評価できる式](#rule-inputs)を書いて必要な入力値を渡すと、CLI で判定を確認できます。
 
 [匿名の比較例](../../../examples/showcase/rule-results.html)
 
@@ -148,7 +146,12 @@
 
 [判定例](../../../examples/showcase/decisions.html) の `R-Restore` では任意の `#### Inputs` を使っています。`hasErrors: ${model.profile.errors}` のように取得済みの `model` または `entry` に名前を付け、同じルールの Results で `${input.hasErrors}` と読みます。別名を付けても入出力は発生せず、値の有効期間も延びません。
 
-`from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。比較右辺で裸名を定数として使えるのは左辺の宣言済み列挙値に限ります。文字列は二重引用符で囲み、局所別名は右辺でも `${input.hasErrors}` と書きます。左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。`map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
+`from` は真偽値、状態名、二重引用符の文字列、整数、null、名前空間付き参照を扱います。
+
+- 演算の優先順位は括弧、等値 `=` と不等値 `!=`、NOT、AND、OR の順です。
+- 比較右辺で裸名を定数として使えるのは左辺の宣言済み列挙値に限ります。文字列は二重引用符で囲み、局所別名は右辺でも `${input.hasErrors}` と書きます。
+- 左から短絡評価し、型違い、未供給、未知の値、循環、自然文は必要になった時点で未評価理由を返します。null は明示値です。
+- `map:` は型付き JSON 定数ごとに1行で結果を対応付けます。例は `"0": required` です。
 
 **業務上の判定結果を試すには**　[CLI の評価](./cli.md#評価)では、画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを `evaluate` に渡します。端末に出る結果を確認します。入力用の JSON を仕様書に貼り付ける必要はありません。
 
@@ -161,6 +164,8 @@
 [設計書の表で規則と文言を照合する](output.md#rules)
 
 ## Error Codes
+
+[History And Errors](../../../examples/showcase/history-and-errors.html) では、表示名と通知先の両方がそろうまで保存を許さない方針を `R-ACCOUNT-REQUIRED` に記録しています。実際に2欄の入力を調べる条件は `V-AccountSettings` に書きます。送信前の `A-SaveAccount.P1` がこの検証結果を受け取り、入力不足なら `ERR-ACCOUNT-REQUIRED` を参照し、`L-MessageArea` に `E-ValidationMessage` を表示して止まります。
 
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の `ER1` はマーカー、`ERR-EMAIL-ALREADY-REGISTERED` は操作や検証から参照するコードです。`## Error Codes` の各定義には次の4項目が必須です。どれかが欠けるとエラーになります。
 

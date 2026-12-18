@@ -4,8 +4,8 @@
 
 ボタンの `action` や [`## Events`](./sections.md#events) から処理を呼び出し、`## Actions` に開始条件と結果を書きます。
 
-- **何をきっかけに動くか**　[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
-- **どの階層に書くか**　[操作の直下](#操作の直下に書く項目)と[工程内](#工程に書く項目)の項目を照合します。
+- **何をきっかけに動くか**　要素の [`action event` の値と省略時の動作](elements.md#common-properties)、[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
+- **どの階層に書くか**　[操作の直下](#操作の直下に書く項目)と[工程内](#工程に書く項目)の項目を照合します。工程直下の `result` と、分岐の下に置く `business rule`、`error code` は、[応答の受信と処理結果](#receive-and-result)で階層を確認できます。
 - **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
 - **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[遷移](#navigation)、[部分更新](#partial-update)、[更新と代入](#update-model-and-view)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 

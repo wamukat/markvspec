@@ -42,3 +42,5 @@ reference/sections	C	reference	節の挿入位置を決める	文書種別	所�
 reference/validations	C	reference	入力検査を指定する	対象数	条件とメッセージを定義	個別文と共通文	定義と呼び出しの区別	失敗時の表示先を確認
 reference/vscode	B	reference	プレビューを更新する	拡張と対応ファイル	コマンドを選択	表示内容	自動更新の停止	手動更新
 concepts/index	A	guide	画面仕様をチームで共有する理由を説明する	画面と操作の設計課題	画面単位のMarkdownで記述	図と処理表で合意点を照合	実装や通信の実行とは異なる	一画面で試す
+manual/structure	B	guide	画面の文言と設計理由を書き分ける	Hello Screen	Elementsのlabelと定義直下の段落	図の見出しだけが変わる	配置のIDは参照	節全体はSection Notes
+manual/adoption	A	guide	利用条件と原文の扱いを判断する	利用する環境	ライセンスと送信範囲を確認	外部AIとの境界	配布ファイルにも原文が残り得る	利用方法を選ぶ

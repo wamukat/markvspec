@@ -78,7 +78,8 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-outcome_item = bullet , key_value ;
+outcome_item = bullet , ( key_value | display_block ) ;
+display_block = "display:" , ? indented list of target and payload properties ? ;
 request_item = bullet , http_method , inline_text
              | bullet , "params:" , { request_param }
              | bullet , key_value ;
@@ -95,6 +96,8 @@ service_name = name , { "." , name } ;
 <div id="document"></div>
 
 ## 文書
+
+以下は画面（`type: screen`）の構造です。共通枠、部分画面、プロジェクト索引の先頭見出しには、それぞれの[文書の種類に合う ID](file-format.md) を使います。
 
 ```ebnf
 document = [ front_matter ] , screen_heading , { top_level_block } ;
@@ -517,7 +520,8 @@ parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
 process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
-immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;
+immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "view:" ) , expression
+                 | bullet , display_block ;
 ```
 
 <div id="non-canonical-forms"></div>
@@ -534,7 +538,7 @@ immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | 
 - `conditions`: 工程の項目をまとめる旧記法。
 - `cases`: 工程の項目をまとめる旧記法。
 - `server:` 配下の `POST /login` のような HTTP メソッドとパスの組。`request:` の下に書きます。
-- 仕様書に直接書いた htmx などのフレームワークの属性、CSS セレクター、色の値、幅、高さ、クラスなど、実装時に決める表示指定。
+- 仕様書に直接書いた htmx などのフレームワークの属性、CSS セレクター、色の値、ピクセル幅、高さ、クラスなど、実装時に決める表示指定。[対応する入力欄の幅](elements.md#width)は仕様として指定できます。
 
 <div id="semantic-constraints"></div>
 

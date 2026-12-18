@@ -10,6 +10,14 @@
 
 0.8.0 から 0.9.0 へ移る際は、同じ画面の状態比較表、遷移図、PDF の改ページを見比べてください。送信する項目に `questions[].options[].id` のような二重の繰り返しがあれば、[送信内容の評価](response.md)も確認します。検証を通った項目でも、評価時に二重の行を展開できないと `blocked` になり、要求は `ready: false` です。
 
+## 以前の版で再現する
+
+更新後にだけ問題が出るか、保存しておいた原文一式で調べます。例えば 0.8.0 から 0.9.0 への更新なら、次のように確認します。
+
+- **CLI**　`npx @markvspec/cli@0.8.0 --version` で旧版を確認し、`npx @markvspec/cli@0.8.0 validate apply.vspec.md --fail-on-warnings` を実行します。版の部分だけを `0.9.0` に替え、同じ診断が出るかを比べます。
+- **VS Code 拡張**　[GitHub Releases の v0.8.0](https://github.com/wamukat/MarkVSpec/releases/tag/v0.8.0) の **Assets** から `markvspec-0.8.0.vsix` を取得し、拡張機能の「…」から **Install from VSIX...** で開きます。拡張機能一覧で版を再確認し、同じ原文をプレビューします。確認後は [v0.9.0](https://github.com/wamukat/MarkVSpec/releases/tag/v0.9.0) の `markvspec-0.9.0.vsix` で更新版に戻せます。
+- **AI の作成支援スキル**　登録先と取得時のタグを確認します。タグの記録がなければ、[対象版から取得](ai.md#作成支援スキルを使う場合)した `markvspec-authoring` の `SKILL.md` と `references/` 一式を登録先と比較します。名前だけでは版を特定できません。違いがあれば手元の変更を別に保管し、以前使っていた版のフォルダー一式に登録を切り替えます。AI が読む作例のパスを確認し、生成した差分を同じ版の CLI で検査します。
+
 ## 操作が処理表に出ない
 
 `legacy list-based From syntax` や `legacy list-based Process syntax` は、以前の箇条書きを見出しに直す手がかりです。例えば `- From` の下の `idle` と `- Process P1: 送信` があれば、同じ操作の直下で次の形にします。

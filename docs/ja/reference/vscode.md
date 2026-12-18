@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.vscode -->
 
-[拡張機能を入れた VS Code](../manual/editor.md) で、対象の仕様書のタブを選びます。**F1** を押して `MarkVSpec:` と入力し、目的のコマンドを選んでください。CLI のインストールは不要です。
+[拡張機能を入れた VS Code](../manual/editor.md) で、対象の仕様書のタブを選びます。**F1** を押して `MarkVSpec:` と入力し、目的のコマンドを選んでください。CLI のインストールは不要です。配布前には[参照先を含む未保存の変更](#export-files)を確認してください。
 
 <div id="vs-code-commands"></div>
 
@@ -14,11 +14,19 @@
 | --- | --- |
 | `MarkVSpec: Open Preview` | 現在の `.vspec.md` または `.vspec.project.md` のライブプレビューを開く、または表示中のプレビューに戻る。 |
 | `MarkVSpec: Format Structure` | 仕様書の対象の節で空行を整え、行末の空白を削る。[整形前後の確認](#format-structure)を参照。 |
-| `MarkVSpec: Export Static HTML` | 現在の画面またはプロジェクトファイルから、ブラウザで読める設計書を書き出す。 |
-| `MarkVSpec: Export PDF` | 互換ブラウザがある環境で、現在の画面またはプロジェクトファイルから 印刷用の設計書を書き出す。 |
+| `MarkVSpec: Export Static HTML` | 一画面の設計書、またはプロジェクトの概要だけを HTML にする。索引から各画面の本文も出す場合は CLI を使う。 |
+| `MarkVSpec: Export PDF` | 互換ブラウザがある環境で、現在の画面またはプロジェクトファイルから印刷用の設計書を書き出す。 |
 | `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または仕様書やラベル辞書の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
 
-表示だけを更新するには **Refresh Preview** を使います。**Format Structure** は編集中のファイルを書き換えます。
+### プレビューの対象と更新
+
+[図から原文に戻る](../manual/editor.md#プレビューから原文を探す)には、原文の位置が分かる項目や表の行をダブルクリックするか、フォーカスして Enter を押します。
+
+- **Open Preview** で対象を選びます。開いた後は別の `.vspec.md` のタブに移るとプレビューも切り替わります。`.vspec.project.md` のタブに移ったときは **Open Preview** を実行してください。
+- **Auto update** をオフにすると、表示中の原文を編集しても図は更新されません。別の画面に切り替えると表示は変わります。
+- **Refresh Preview** は今プレビューしている仕様を描き直します。先に対象を確認してください。行を挿入・削除した後に古い図から移動すると、別の行を開くことがあります。更新してから移動し、原文の ID を照合します。
+
+表示の更新では原文は変わりません。**Format Structure** は編集中のファイルを書き換えます。
 
 <div id="format-structure"></div>
 
@@ -26,7 +34,7 @@
 
 **Format Structure** は認識した節の空白を整えます。未知の節とその内容は原文に残ります。整形後に残った記述が図や表に出るとは限りません。保存前にファイルの差分と診断を確認します。
 
-`MarkVSpec: Format Structure` は開いているファイルを書き換えます。対象は `States`、`Layout`、`Elements`、`Actions`、`Validations`、`Field Validations`、`Cross-field Validations`、`Business Rules`、`Error Codes`、`Slots`、`Slot` です。箇条書きの字下げや表の列はそろえませんが、説明文や表でも行末の空白は削ります。**Markdown の強制改行に使う行末の半角スペース2個も消えます。**
+整形の対象は `States`、`Layout`、`Elements`、`Actions`、`Validations`、`Field Validations`、`Cross-field Validations`、`Business Rules`、`Error Codes`、`Slots`、`Slot` です。箇条書きの字下げや表の列はそろえませんが、説明文や表でも行末の空白は削ります。**Markdown の強制改行に使う行末の半角スペース2個も消えます。**
 
 1. 練習用のコピーで、`## Elements` 内の `### E-Title Heading` の下と、ファイル末尾に追加した `## Notes` の下に説明を2行ずつ書きます。各説明の1行目の末尾に半角スペースを2個入れます。保存後も空白が残ることを確認します。
 2. コマンドパレットから `MarkVSpec: Format Structure` を実行します。再び保存する前に、コマンドパレットで「保存済みと比較」を検索して実行します。差分で行末の空白が見えない場合は、設定の `diffEditor.ignoreTrimWhitespace` をオフにします。
@@ -61,3 +69,11 @@ VS Code の「問題」パネルで診断を選び、ファイルと行を確認
 | `export project-summary` | フォルダー全体や索引の遷移と診断を調べたい。 | `project-summary.md` |
 
 [VS Code での保存手順](../manual/editor.md#複数の画面をまとめて渡す)と [CLI のコマンド一覧](./cli.md)で、選んだ形式の出力方法を確認できます。
+
+<div id="export-files"></div>
+
+## 未保存の変更と PDF の中間ファイル
+
+**Export Static HTML** は保存先を選ぶと編集中の内容を書き出します。**Export PDF** が未保存の変更を含めるか尋ねるのは、コマンドの対象ファイルに未保存の変更がある場合です。参照先を VS Code で開いていれば、その編集中の内容も読み込むことがあります。保存済みの索引から PDF を作るときも、各画面や共通部分の下書きが入っていないか確認してください。
+
+PDF 出力では、指定した PDF の保存先とは別に、VS Code が拡張機能ごとに管理するグローバルストレージ（`wamukat.markvspec`）に `*.pdf-source.html` が残ります。印刷前に書き込むため、印刷に失敗した場合も残り得ます。本文や埋め込んだ画像を含むので、PDF と同じ範囲で管理します。中間ファイルも指定したフォルダーで管理したい場合は [CLI の PDF 出力](../manual/share.md)を使います。

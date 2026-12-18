@@ -17,12 +17,15 @@
 
 ## 申込フォームで試行する
 
-1. [申込フォーム](../../../examples/editor/form-submit-flow.html)の原文で、`This email address is already registered.` を2か所とも `This address is in use. Try another.` に変えます。`R-EmailMustBeUnique` の `messages` が欄に出る文言で、`ERR-EMAIL-ALREADY-REGISTERED` の `message` はエラーコードの説明です。この実習では両方をそろえます。[判断とエラーコードの関係](checks.md)も確認できます。
+[申込フォーム](../../../examples/editor/form-submit-flow.html)を開き、編集前に **Download** で原文を保存します。比較用に、作業フォルダーの外に `before.vspec.md` として残してください。
+
+1. ブラウザーの原文で、`This email address is already registered.` を2か所とも `This address is in use. Try another.` に変えます。`R-EmailMustBeUnique` の `messages` が欄に出る文言で、`ERR-EMAIL-ALREADY-REGISTERED` の `message` はエラーコードの説明です。この実習では両方をそろえます。[判断とエラーコードの関係](checks.md)も確認できます。
 2. **Download** で編集後の原文を保存します。空のフォルダーにこのファイルだけを移し、名前を `form-submit-flow.vspec.md` にそろえ、新しい文言が2か所に残っていることを確認してください。ブラウザーの URL を開き直すと元の見本に戻ります。
-3. [保存した原文を検査し PDF を作る](share.md)手順で、手元の編集版を使います。`r1/form-submit-flow.pdf` の `idle-duplicate-email` で新しい文言を確認したら、この PDF を受け手に渡します。ここでの変更はこれだけです。修正版の練習は不要です。
+3. 保存したファイルと `before.vspec.md` をエディターで比較します。変更が上の文言の2か所だけで、成功時の遷移先が `SCR-THANK-YOU` のままなら、[保存した原文を検査し PDF を作る](share.md)手順に進みます。手元の編集版を使います。`r1/form-submit-flow.pdf` の `idle-duplicate-email` で新しい文言を確認したら、この PDF を受け手に渡します。ここでの変更はこれだけです。修正版の練習は不要です。
 4. 受け手に「登録済みのアドレスで申し込むと、どの応答でどの状態に戻り、どの欄に何と出ますか。処理表で判断に迷う点も教えてください」と尋ねます。
 5. 期待する回答は応答 409、戻り先 `idle`、表示先 `E-EmailInput.error`、文言 `This address is in use. Try another.` です。[表と図](read.md)を照合します。409 が一般エラーの条件とも重なるので、どちらを優先するかはチームで決めてください。変更前の文が返ってきたら、まず配布した版を確認します。
-6. [差分の確認](ai.md)で、ほかの案内や正常時の遷移まで変わっていないかを調べます。
+
+別の人や AI に変更を頼む場合は、[依頼していない変更を差分から見つける練習](ai.md)もできます。
 
 ## 使い続けるか判断する
 

@@ -45,14 +45,14 @@ npx @markvspec/cli@latest --version
 
 ### 検証
 
-対象のパターン（glob）に一致するファイルが **0 件** の場合、`validate` は `No MarkVSpec files matched the input.` と表示し、終了値 **1** を返します。`--fail-on-warnings` がなくても失敗です。集計に `Validated 1 file(s)` と出ても、エラーになった入力指定の分を数えており、画面を1件検証できたという意味ではありません。
-
-画面をまとめて確認するときは、対象の仕様書だけを入れた `screens` フォルダーの**一つ上**で実行します。`screens` を指定すると、直下とサブフォルダーの両方を検証します。
+画面をまとめて確認するときは、対象の仕様書だけを入れた `screens` フォルダーの**一つ上**で実行します。`screens` を指定すると、直下とサブフォルダーの両方を検証します。`"screens/**/*.vspec.md"` では直下が抜けるので、[入力の違い](#入力と出力)を確認してください。
 
 ```bash
 npx @markvspec/cli@latest validate form-submit-flow.vspec.md
 npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
+
+対象のパターン（glob）に一致するファイルが **0 件** の場合、`validate` は `No MarkVSpec files matched the input.` と表示し、終了値 **1** を返します。`--fail-on-warnings` がなくても失敗です。集計に `Validated 1 file(s)` と出ても、エラーになった入力指定の分を数えており、画面を1件検証できたという意味ではありません。
 
 ソースファイルを解析、検証し、構文上の不足や参照の問題を確認します。警告でも CI を
 失敗させたい場合は `--fail-on-warnings` を付けます。
@@ -111,8 +111,10 @@ CLI は `<base>.pdf` と同じ場所に、生成用の `<base>.pdf-source.html` 
 
 ### 文書一覧出力
 
+[プロジェクトの実習](../manual/project.md)で作った索引を使う場合は、`account` フォルダーで実行します。手元の索引を使う場合は、以下の `site.vspec.project.md` をそのファイル名に置き換えてください。
+
 ```bash
-npx @markvspec/cli@latest export document-list account-project.vspec.project.md --out markvspec-docs
+npx @markvspec/cli@latest export document-list site.vspec.project.md --out markvspec-docs
 ```
 
 1つのプロジェクトインデックスファイルから `<out>/document-list.md` を生成します。入力は
@@ -143,7 +145,7 @@ npx @markvspec/cli@latest export document-list account-project.vspec.project.md 
 ```bash
 npx @markvspec/cli@latest export project-summary . --out reports
 npx @markvspec/cli@latest export project-summary screens --out reports
-npx @markvspec/cli@latest export project-summary app.vspec.project.md --out reports
+npx @markvspec/cli@latest export project-summary site.vspec.project.md --out reports
 ```
 
 操作、遷移、診断を Markdown で確認するには `project-summary` を使います。
@@ -167,8 +169,7 @@ URL から画面 ID を特定する条件は[プロジェクト文書](../manual
 共通テンプレートに書いた同じ定義の診断は、参照画面の数によらず1回だけ載ります。
 部分画面のファイル自体がない場合は参照エラーが出ます。
 
-画面 ID の重複や解析エラーがある場合は出力後に異常終了します。ルート重複は警告です。
-`--fail-on-warnings` を付けると警告でも異常終了します。
+画面 ID の重複はエラー、ルート重複は警告です。
 集計結果は `project-summary.md` にまとまります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
 
 Transitions の行き先が想定と異なる場合は、[画面 ID と URL の照合規則](actions.md#navigation)を確認し、Diagnostics で重複候補を調べます。
@@ -227,6 +228,29 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 | [受け渡し](actions.md#ケースごとの画面間データ)の `transferCase`、`handoffs` | `transfer` の反映結果と消費後の値 |
 
 `markvspec evaluate screen.vspec.md snapshot.json` は JSON の `{"query":"page=00&sortJoken=1"}` などを受信して結果を出力します。URL のクエリ文字列を指定する `query` を省くと、判定に必要な情報が不足しているものとして扱います。空文字列なら、キーがないと判定します。`point` で評価対象の入口を指定します。省略時は `GET route`（GET で画面を開く入口）です。通信は行いません。
+
+### 入力欄の元の値と編集値を比べる
+
+`edits` には、要素 ID ごとに編集後の**文字列**を指定します。名前の欄を空にした場合と、一度も編集していない場合を区別してみましょう。
+
+[decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/08-contracts/decisions.vspec.md) を保存し、同じフォルダーに次の JSON を `name.json` として保存します。
+
+```json
+{
+  "model": {"profile": {"name": "Alice", "caption": "Name"}},
+  "edits": {"E-Name": ""}
+}
+```
+
+そのフォルダーで次のコマンドを実行します。
+
+```bash
+npx @markvspec/cli@0.9.0 evaluate decisions.vspec.md name.json
+```
+
+出力の `display` 配列で `id` が `E-Name`、`property` が `value` の項目を探します。`result.value` は元の式の値 `"Alice"` のまま、隣の `edit` は空文字列です。次に `edits` の行と直前の行末のカンマを削除して保存し、再実行します。今度は `edit` がありません。
+
+`"edits": {"E-Name": {"value": ""}}` のように値をオブジェクトで囲むのは誤りです。0.9.0 ではそのオブジェクトがそのまま `edit` に出ます。3通りとも終了値は 0 です。名前以外の判定に使う `model.profile.code` などを省いているため、全体の `status` は `unknown` になります。
 
 <div id="090-で完了案内を評価する"></div>
 

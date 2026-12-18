@@ -47,7 +47,7 @@
   - state: idle
 ```
 
-プレビューで `submitting` を選ぶとフォーム全体が無効になります。操作の詳細で、送信できなかった場合は `A-Apply`、送信後に 400 が返った場合は `A-Receive` から `idle` に戻ることを確かめます。この例では失敗の案内を省いています。[表示先と文言](actions.md#表示する場所と内容を選ぶ)は各 `case` に追加できます。
+プレビューで `submitting` を選ぶと入力欄と「申し込む」が無効になります。[後から配置を増やす](layout.md)ときも、幅ごとに `L-Form` の無効化を確かめます。操作の詳細で、送信できなかった場合は `A-Apply`、送信後に 400 が返った場合は `A-Receive` から `idle` に戻ることを確かめます。この例では失敗の案内を省いています。[表示先と文言](actions.md#表示する場所と内容を選ぶ)は各 `case` に追加できます。
 
 `A-Apply.P1.response` の `P1` は**送信した工程**です。入力検査を先頭に追加して送信を P2 に移したら、受信元も `A-Apply.P2.response` に変えます。受信側の工程番号は P1 のままで構いません。
 
@@ -124,6 +124,8 @@
   - response: 制限時間内に応答なし
   - state: unconfirmed
 ```
+
+ブラウザーで編集した場合は **Download** で原文を保存します。編集画面は初期表示だけなので、[VS Code のプレビュー](editor.md)か[保存した原文から出力した PDF](share.md)を開きます。
 
 まず仕様書の **Action Details**（操作詳細）で `A-HandleSubmitResponse` を探します。`failure` の条件に「409 を除く」があり、409 を受け取るのは `business-rule-violation` だけだと確認してください。除外を書き忘れても、次の図ではシナリオが分岐を指定するため、重複を見抜けません。
 
@@ -209,6 +211,9 @@ markvspec evaluate response.vspec.md values.json
   - fragment: profileSummary
 ```
 
-画面内の値を変える場合も、工程に変更を書けます。宣言済みの整数をリセットするなら `- model: ${model.total} = 0`、説明欄を閉じるなら `- view: ${view.showHelp} = false` です。プレビューでは代入を実行しません。変更後の図は[シナリオ](views.md)で確認します。
+画面内の値を変える場合も、工程に変更を書けます。宣言済みの整数をリセットするなら `- model: ${model.total} = 0`、説明欄を閉じるなら `- view: ${view.showHelp} = false` です。プレビューでは代入を実行しません。
+
+- 説明欄を閉じた図を作るには、`## View Context Samples` に `### closed` を作り、`- ${view.showHelp}: false` を書きます。[追加のシナリオ](views.md)で `- view: closed` を指定します。
+- 合計が 0 のときの表示式を確かめるには、`value: ${model.total}` を持つ要素を用意し、[CLI の評価](../reference/cli.md#評価)に `{"model":{"total":0}}` を渡します。その要素の `display` の行で `result.value` が `0` か確認します。シナリオの `model` に整数は指定できません。
 
 初回に複数の領域を同時に取得する場合は[並行処理の例](load.md)へ進みます。

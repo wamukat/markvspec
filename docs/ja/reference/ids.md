@@ -12,6 +12,7 @@
 
 | 接頭辞 | 対象 | 例 |
 | --- | --- | --- |
+| `PRJ-*` | プロジェクト | `PRJ-ACCOUNT` |
 | `SCR-*` | 画面 | `SCR-LOGIN` |
 | `L-*` | レイアウトグループ | `L-LoginForm` |
 | `P-*` | 表示調整用パネル | `P-NameFields` |
@@ -30,7 +31,7 @@
 
 ### 見出しと参照に使える文字
 
-`E-`、`L-`、`P-`、`F-`、`A-`、`V-`、`R-`、`ERR-` の後には、日本語を含む Unicode の文字・数字、半角ハイフンを1文字以上続けます。大文字と小文字を区別します。文書自体の ID は[ファイル形式](file-format.md#front-matter)を参照してください。
+`E-`、`L-`、`P-`、`F-`、`A-`、`V-`、`R-`、`ERR-` の後には、日本語を含む Unicode の文字・数字、半角ハイフンを1文字以上続けます。大文字と小文字を区別します。画面と共通枠の ID には、接頭辞の後に半角英数字、ハイフン、下線を使う[書式を推奨します](grammar.md#lexical-tokens)。文書の種類は[ファイル形式](file-format.md#front-matter)を参照してください。
 
 [Hello Screen](../../../examples/showcase/hello-screen.html) で `### 1:E-Title Heading` と `Items` の `- E-Title` を一緒に書き換えた場合を比べます。
 
