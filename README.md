@@ -20,6 +20,10 @@ For a login screen, compare the form before submission and during authentication
 
 ## Try It
 
+[Try the registration example in your browser](https://wamukat.github.io/markvspec/en/guide/#workshop) without installing anything.
+
+### Preview a file in VS Code
+
 You do not need to clone this repository to try MarkVSpec.
 
 1. Install the VS Code extension from the

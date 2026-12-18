@@ -20,6 +20,10 @@ MarkVSpec では、画面ごとに一つの Markdown ファイルに、項目の
 
 ## まず試す
 
+インストールせずに試すなら、[ブラウザで見学会の申し込み画面を作る](https://wamukat.github.io/markvspec/ja/guide/#workshop)から始められます。
+
+### VS Code でファイルをプレビューする
+
 リポジトリを clone していなくても試せます。
 
 1. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wamukat.markvspec)
