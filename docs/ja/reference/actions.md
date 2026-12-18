@@ -117,7 +117,7 @@ Action は `### A-* Name` で宣言します。preview に action marker を出�
 操作の直下に置く [Data](#action-data) には、[Screen Data](#screen-data) と同じ宣言規則を使います。
 
 <!-- markvspec-generated:reference-actions:start -->
-この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 #### Action 直下の structured item
 

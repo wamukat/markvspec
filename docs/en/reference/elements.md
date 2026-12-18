@@ -121,7 +121,7 @@ The ten types listing `width` accept `short`, `medium`, `long` and `full` as rel
 For type-specific `width`, see [input width](#width).
 
 <!-- markvspec-generated:reference-elements:start -->
-This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |

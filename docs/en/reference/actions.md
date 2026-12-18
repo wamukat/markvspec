@@ -119,7 +119,7 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 [Data under an action](#action-data) follows the [Screen Data](#screen-data) declaration rules.
 
 <!-- markvspec-generated:reference-actions:start -->
-This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 #### Action Top-Level Structured Items
 

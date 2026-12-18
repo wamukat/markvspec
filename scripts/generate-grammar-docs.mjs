@@ -157,10 +157,7 @@ ${ja
 ${ja
     ? "[要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、info が出ます。標準の表示効果は保証されません。Process 直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら Notes に、仕様なら対応する属性に移してください。"
     : "An unknown [element type](./elements.md#common-types) such as `Widget` triggers a warning. An undefined property such as `customFlag: true` on a known element survives in the output as an extension with an info diagnostic. It has no guaranteed visual effect. A line flagged with the `unrepresented-source-text` warning, such as `- raw note` directly under a Process, remains only in the source. Move commentary to Notes or use a supported property for a requirement."}
-
-${ja
-    ? "この節は `packages/core/src/grammar-definition.ts` から生成されます。definition coverage は全 structured section を対象にします。semantic parser の移行は段階的に進めており、移行済み範囲は同じ definition を参照します。"
-    : "This section is generated from `packages/core/src/grammar-definition.ts`. Definition coverage spans every structured section. Semantic parser migration is incremental; migrated scopes use the same definition."}
+<!-- Generated from packages/core/src/grammar-definition.ts. Run npm run docs:grammar after editing the definition. -->
 
 ### Action Top-Level Items
 
@@ -259,14 +256,14 @@ function intro(ja) {
 - **節の位置を調べる**　[文書](#document)から[認識される節](#recognized-sections)へ進み、[節の推奨順](sections.md)と照合します。
 - **処理を調べる**　[アクションの文法](#action-grammar)と[使用例](actions.md)を見比べます。解析できても警告が出る場合は[旧記法などの扱い](#non-canonical-forms)と[意味上の制約](#semantic-constraints)を確認します。
 
-このページは解析と検証の基準です。文法定義 \`packages/core/src/grammar-definition.ts\` と生成スクリプトから作成します。`
+このページで、仕様書の記法と検証時の制約を確認できます。`
     : `MarkVSpec reads headings, lists, tables and paragraphs after Markdown parsing. Heading levels, section titles, list text and nesting determine their meaning. Markdown handles indentation, line wrapping and inline formatting.
 
 - **Read an ID.** Find \`element_id\` under [lexical tokens](#lexical-tokens). The sequence \`"E-" , name\` means a fixed prefix followed by a name. See [IDs and markers](ids.md) for examples.
 - **Place a section.** Follow [document](#document) to [recognized sections](#recognized-sections) and compare the [recommended order](sections.md).
 - **Check a process.** Compare [action grammar](#action-grammar) with [action examples](actions.md). For syntax that parses with a warning, check [non-canonical forms](#non-canonical-forms) and [semantic constraints](#semantic-constraints).
 
-This reference for parsing and validation is generated from \`packages/core/src/grammar-definition.ts\` and the documentation generator.`;
+Use this page to check how MarkVSpec parses and validates a specification.`;
 }
 
 function notation(ja) {

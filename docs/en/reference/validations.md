@@ -64,7 +64,7 @@ Omitting `target` or targeting an undefined `E-*`, `F-*` or `L-*` is an error. A
 The table classifies recognized keys as `canonical`. Field and cross-field sections supply `scope` as `field` and `cross-field` respectively and set `run` to `client`. The general section supplies neither. Diagnostic covers the key itself. Description covers checks on its use.
 
 <!-- markvspec-generated:reference-validations:start -->
-This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |

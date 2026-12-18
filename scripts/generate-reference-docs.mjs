@@ -65,7 +65,7 @@ function replaceGeneratedBlock(content, marker, generated) {
 }
 
 function renderActions(ja) {
-  return `${generatedNotice(ja)}
+  return `${generatedNotice()}
 
 ${ja ? "#### Action 直下の structured item" : "#### Action Top-Level Structured Items"}
 
@@ -77,7 +77,7 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], 
 }
 
 function renderElements(ja) {
-  return `${generatedNotice(ja)}
+  return `${generatedNotice()}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["element.common-property"], ja, {
     variant: (ja ? "優先度" : "Priority") + " — `primary`, `secondary`, `tertiary`",
@@ -104,7 +104,7 @@ function renderSections(ja) {
     `\`${section.heading.pattern}\``,
     String(section.order)
   ]);
-  return `${generatedNotice(ja)}
+  return `${generatedNotice()}
 
 ${table(ja ? ["Section", "Heading pattern", "Order"] : ["Section", "Heading Pattern", "Order"], rows)}
 
@@ -122,13 +122,13 @@ function renderValidations(ja) {
     "error code": ja ? "未定義の [Error Codes](rules.md#error-codes) 参照はエラー。" : "Undefined [error code](rules.md#error-codes) references are errors.",
     target: ja ? "[検証対象](#targets)を省略するとエラー。" : "A missing [target](#targets) is an error."
   };
-  return `${generatedNotice(ja)}
+  return `${generatedNotice()}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["validation.property"], ja, notes)}`;
 }
 
 function renderRules(ja) {
-  return `${generatedNotice(ja)}
+  return `${generatedNotice()}
 
 ${ja ? "#### Business Rule property" : "#### Business Rule Properties"}
 
@@ -181,10 +181,8 @@ function tableCell(value) {
   return String(value).replace(/\|/gu, "\\|");
 }
 
-function generatedNotice(ja) {
-  return ja
-    ? "この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。"
-    : "This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.";
+function generatedNotice() {
+  return "<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->";
 }
 
 function escapeRegExp(value) {

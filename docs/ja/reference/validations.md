@@ -64,7 +64,7 @@ URL の値を検査する順序と保存の条件は[受信検証](actions.md#re
 表の `canonical` は内部で扱うキーの分類です。単項目・複合の節ではそれぞれ `scope` が `field`・`cross-field`、`run` が `client` に設定されます。一般の節ではこの補完はありません。診断列はキー自体の扱いを示し、使い方による診断は説明欄に示します。
 
 <!-- markvspec-generated:reference-validations:start -->
-この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 | Item | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |

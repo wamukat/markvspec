@@ -123,7 +123,7 @@ Element は `### E-* Name Type` で宣言します。preview に marker を出�
 型別の `width` は[入力幅](#width)を参照してください。
 
 <!-- markvspec-generated:reference-elements:start -->
-この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 | Item | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |

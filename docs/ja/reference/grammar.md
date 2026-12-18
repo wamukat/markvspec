@@ -8,7 +8,7 @@ MarkVSpec は Markdown を見出し、リスト、表、段落に分けてから
 - **節の位置を調べる**　[文書](#document)から[認識される節](#recognized-sections)へ進み、[節の推奨順](sections.md)と照合します。
 - **処理を調べる**　[アクションの文法](#action-grammar)と[使用例](actions.md)を見比べます。解析できても警告が出る場合は[旧記法などの扱い](#non-canonical-forms)と[意味上の制約](#semantic-constraints)を確認します。
 
-このページは解析と検証の基準です。文法定義 `packages/core/src/grammar-definition.ts` と生成スクリプトから作成します。
+このページで、仕様書の記法と検証時の制約を確認できます。
 
 ## EBNF Notation
 
@@ -162,8 +162,7 @@ marker prefix は任意です。preview や generated reference views に短い 
 ## Structured Item Classification
 
 [要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、info が出ます。標準の表示効果は保証されません。Process 直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら Notes に、仕様なら対応する属性に移してください。
-
-この節は `packages/core/src/grammar-definition.ts` から生成されます。definition coverage は全 structured section を対象にします。semantic parser の移行は段階的に進めており、移行済み範囲は同じ definition を参照します。
+<!-- Generated from packages/core/src/grammar-definition.ts. Run npm run docs:grammar after editing the definition. -->
 
 ### Action Top-Level Items
 

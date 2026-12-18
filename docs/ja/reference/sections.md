@@ -37,7 +37,7 @@
 認識される top-level section は次の通りです。
 
 <!-- markvspec-generated:reference-sections:start -->
-この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 | Section | Heading pattern | Order |
 | --- | --- | --- |

@@ -42,7 +42,7 @@ Rule は `### R-* Name` の形で宣言します。
 静的 HTML では Business Rules のルール本文で `appliesTo`、`priority`、`when`、`effect` を確認できます。[PDF の属性表](../start/export.md)にも同じ4項目が載ります。これらは説明用で、優先順に処理を実行したり、入力欄を無効にしたりしません。プレビューの「ルール内容」は `description` があるとその説明を優先し、有効な文言はメッセージ欄に表示します。
 
 <!-- markvspec-generated:reference-rules:start -->
-この block は `packages/core/src/grammar-definition.ts` から生成されます。手編集せず、grammar definition を更新して再生成してください。
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 #### Business Rule property
 

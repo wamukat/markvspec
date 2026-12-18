@@ -37,7 +37,7 @@ For ordering warnings and missing fields, see [file diagnostics](./file-format.m
 MarkVSpec recognizes these top-level sections.
 
 <!-- markvspec-generated:reference-sections:start -->
-This block is generated from `packages/core/src/grammar-definition.ts`. Do not hand-edit it; update the grammar definition and regenerate the docs.
+<!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
 | Section | Heading Pattern | Order |
 | --- | --- | --- |
