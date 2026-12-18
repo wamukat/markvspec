@@ -16,7 +16,11 @@
 
 今の画面で概要だけを差し替えるなら [`display`](../reference/actions.md#partial-update) に表示先と内容を書き、[親子の状態](../reference/layout.md#partial-host)を確認します。別の画面を開くなら [`navigate`](../reference/actions.md#navigation) を使います。断片名や値への代入も仕様に残す場合は [`update`、`model`、`view`](../reference/actions.md#update-model-and-view) を参照してください。
 
-## まずこれだけ
+<div id="まずこれだけ"></div>
+
+## 応答に応じて更新先と内容を指定する
+
+応答が成功したときと失敗したときで、表示したい内容は変わります。[アクション](./actions.md)の処理結果を `case` で分け、該当する結果の `display` に更新先（`target`）と表示する内容を書きます。
 
 Profile Home の `## Actions` から、`A-RefreshProfile` の応答を受け取る箇所を抜粋します。
 成功すると親画面が `idle` に戻り、`L-ProfileSummaryHost` の内容が更新されます。
@@ -67,7 +71,9 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 [CLI](../reference/cli.md) の `validate` で対応行の警告も確認してください。
 子に選ばれた状態と同名の[基準シナリオ](./scenarios.md)があれば、そのサンプル値も使われます。
 
-## 書くもの
+<div id="書くもの"></div>
+
+## 部分画面・要素・メッセージを使い分ける
 
 `request` で取得する内容を指定し、結果ごとの `case` に `display` を書きます。更新先の `target` に加えて、次のうち一つを指定します。
 
@@ -75,19 +81,25 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 - `element` は画面内で定義した要素の ID です。
 - `message` は[検証や業務ルール](./validation.md)の `V-*.messages` または `R-*.messages` を参照します。文言を直接書くと警告が出ます。
 
-## 書かないもの
+<div id="書かないもの"></div>
+
+## 表示の指定から実装の詳細を外す
 
 `display` に `mode` や `content` は指定しません。HTML、CSS セレクター、`hx-target` などの属性やフレームワークの API は実装側で決めます。
 
 <div id="考え方"></div>
 
-## 実装方式ごとの読み方
+<div id="実装方式ごとの読み方"></div>
+
+## HTML とデータのどちらを受け取るか
 
 - Thymeleaf と htmx では、サーバーから届いた HTML を対象領域に表示します。
 - React、Vue、Svelte ではデータの変更に応じて対象部分を描き直します。
 - サーバー描画と fetch を組み合わせる場合は、取得したデータや HTML で対象領域を更新します。
 
-## 見る例
+<div id="見る例"></div>
+
+## 部分更新の作例を開く
 
 - [サーバー部分更新](../recipes/server-partial-update.md)
 - [アクション](./actions.md)

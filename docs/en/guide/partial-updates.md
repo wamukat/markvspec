@@ -16,7 +16,11 @@ To try it locally, keep the repository’s [`examples/05-reuse`](https://github.
 
 To replace only the summary, specify the target and content in [`display`](../reference/actions.md#partial-update) and check the [host mapping](../reference/layout.md#partial-host). To open a different screen, use [`navigate`](../reference/actions.md#navigation). To record a fragment name or assignments, see [`update`, `model` and `view`](../reference/actions.md#update-model-and-view).
 
-## Minimal Example
+<div id="minimal-example"></div>
+
+## Choose a target and content for each response
+
+Success and failure call for different content. In the [action](./actions.md), give each outcome its own `case`. Put the region to update (`target`) and the content to show under that case’s `display`.
 
 This excerpt from Profile Home handles the response to `A-RefreshProfile`.
 On success, the screen returns to `idle` and updates `L-ProfileSummaryHost`.
@@ -71,7 +75,9 @@ preview. Check the mapping line with [CLI validation](../reference/cli.md).
 The child also uses samples from its [baseline scenario](./scenarios.md)
 when one shares the selected state's name.
 
-## Common Patterns
+<div id="common-patterns"></div>
+
+## Choose a partial, an element or a message
 
 - Put requests under `request:` inside `#### Pn: Process ...`.
 - Put result-specific partial changes under process `case:` entries with `display`.
@@ -88,7 +94,9 @@ when one shares the selected state's name.
 
 <div id="concept"></div>
 
-## Implementation Readings
+<div id="implementation-readings"></div>
+
+## Compare HTML and data responses
 
 The same specification can guide several implementations.
 
