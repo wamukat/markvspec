@@ -22,7 +22,9 @@ markvspec --version
 - **編集した原文がある場合**　そのファイルを使います。ブラウザーで作業中なら **Download** で保存し、変更した文言が残っているか確かめます。以下の見本を取り直す必要はありません。
 - **初めて出力する場合**　[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。
 
-保存した原文のあるフォルダーで端末を開きます。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
+同じ見本を何度か保存すると、ブラウザーがファイル名に `(1)` などを付けることがあります。ファイルを開いて変更した行を確かめ、新しい空のフォルダーに今回の申込フォームだけを `form-submit-flow.vspec.md` として置きます。元のファイルは上書きしません。
+
+保存した原文のあるフォルダーで端末を開きます。ファイル名に空白や括弧がある場合は `"申込 (1).vspec.md"` のように二重引用符で囲んでください。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
