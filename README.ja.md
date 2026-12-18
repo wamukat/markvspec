@@ -1,51 +1,21 @@
 # MarkVSpec
 
-<p>
-  <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
-</p>
+画面の項目、配置、操作とその結果を Markdown で書くための仕様とツールです。画面ごとに `.vspec.md` を作り、変更した行と、状態ごとにどう見えるかを並べて確認できます。
 
-**画面仕様を Markdown で書き、プレビューで確かめる。**
+## まず一画面で試す
 
-MarkVSpec では、画面ごとに一つの Markdown ファイルに、項目の配置や操作の結果を書きます。VS Code で仕様書と画面を並べて、実装する前にチームで動きを確認できます。
+1. [申込フォームを開く](https://wamukat.github.io/markvspec/examples/editor/form-submit-flow.html)。インストールは不要です。
+2. `E-SubmitButton` の下の `- label: Submit` を `- label: 申し込む` に変え、プレビューのボタンを確認します。処理は `A-SubmitRequest` のままです。
+3. **Download** で保存し、[VS Code で続きを書く](https://wamukat.github.io/markvspec/ja/manual/editor/)手順で開きます。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wamukat.markvspec) から拡張機能 `wamukat.markvspec` をインストールし、F1 で **MarkVSpec: Open Preview** を選ぶと原文と図を並べられます。
 
-[ログイン画面の例](https://wamukat.github.io/markvspec/examples/showcase/login-basic.html)で、入力中（`idle`）と認証中（`authenticating`）を見比べてみましょう。認証中は「Sign in」ボタンを含むフォーム全体が無効になり、「Signing in...」が表示されます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
 
-- 画面のワイヤーフレームをライブプレビューで確認
-- レビュー用の設計書を HTML・PDF に出力
-- Git の差分で仕様の変更箇所を確認
+![申込ボタンを変更したプレビュー](docs/assets/manual/after.png)
 
-英語版は [README.md](README.md) を参照してください。
+## 次に確かめること
 
-![Login 仕様の Markdown ソースと MarkVSpec VS Code プレビュー](assets/MarkVSpec.gif)
+- [仕様書を読む](https://wamukat.github.io/markvspec/ja/manual/read/)と、図に出ていない分岐を表から追えます。プレビューは実際の送信を行いません。
+- [一画面を作る](https://wamukat.github.io/markvspec/ja/manual/screen/)ところから[部品を選ぶ](https://wamukat.github.io/markvspec/ja/manual/gallery/)ところまで、自分で試せます。
+- [書く位置と記号](https://wamukat.github.io/markvspec/ja/manual/syntax/)、[作例](https://wamukat.github.io/markvspec/ja/manual/examples/)、[既存の仕様書の更新](https://wamukat.github.io/markvspec/ja/manual/upgrade/)を目的に合わせて使えます。
+- [検査して配布する](https://wamukat.github.io/markvspec/ja/manual/share/)ときは、相手が手元のファイルだけで期待する動きを説明できるか確認してください。
 
-## まず試す
-
-インストールせずに[ブラウザで見学会の申し込み画面を作れます](https://wamukat.github.io/markvspec/ja/guide/#workshop)。編集内容を残すには、ページを閉じる前に **Download** で `hello-screen.vspec.md` を保存します。
-
-### VS Code でファイルをプレビューする
-
-リポジトリを clone していなくても試せます。
-
-1. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wamukat.markvspec)
-   から MarkVSpec 拡張を入れます。ターミナルから入れる場合は次のコマンドを使います。
-
-   ```sh
-   code --install-extension wamukat.markvspec
-   ```
-
-2. VS Code でダウンロードしたファイルを開きます。新しく作る場合は、任意のフォルダーに `hello.vspec.md` を作り、[5分で試す](https://wamukat.github.io/markvspec/ja/start/) の Hello Screen の全文を貼り付けて保存します。
-
-3. 仕様書を開いたまま **F1** で VS Code のコマンドパレットを開き、`MarkVSpec: Open Preview` を選びます。
-
-Markdown の右隣にプレビューが開きます。見学会の例なら編集した文言が、Hello Screen なら「Hello MarkVSpec」と「Continue」がワイヤーフレームに表示されます。
-
-## 次に読むもの
-
-- [ブラウザで見学会の申し込み画面を作る](https://wamukat.github.io/markvspec/ja/guide/#workshop)
-- [Webサイト](https://wamukat.github.io/markvspec/)
-- [5分で試す](https://wamukat.github.io/markvspec/ja/start/)
-- [サンプル](https://wamukat.github.io/markvspec/examples/)
-- [既存の仕様書を修正する（ガイド）](https://wamukat.github.io/markvspec/ja/guide/)
-- [属性の値や制約を調べる（リファレンス）](https://wamukat.github.io/markvspec/ja/reference/)
-- [以前の版で書いた仕様書を移行する](https://wamukat.github.io/markvspec/ja/guide/migration/)
-- [レシピ](https://wamukat.github.io/markvspec/ja/recipes/)
+[日本語マニュアル](https://wamukat.github.io/markvspec/ja/)　[English](README.md)

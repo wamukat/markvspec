@@ -152,6 +152,8 @@ route: /apply/:number
 
 ## 表示条件を読む
 
+別の例として、検索結果が 0 件のときは条件を変え、取得に失敗したときは再試行できる画面を考えます。二つの操作を同時に見せたくないので、結果を `empty` と `fetch-error` の二つの状態に分けます。条件変更ボタンには `visible when: empty`、再試行ボタンには `visible when: fetch-error` を指定します。取得後の[応答処理](response.md)でも、該当する `case` の下にそれぞれ `state: empty`、`state: fetch-error` と書きます。
+
 `States` の `*` は最初に表示する状態です。初回表示前に処理があるときは別に `before-load+` を置き、[読み込み処理](load.md)の開始点にします。条件には印を外した状態名を書きます。
 
 | 指定 | 図での判定 |

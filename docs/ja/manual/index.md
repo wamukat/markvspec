@@ -4,7 +4,7 @@
 
 MarkVSpec では画面ごとに Markdown で項目と処理を書き、同じファイルから状態別の図と処理表を作ります。文言を一つ変えるところから試してみましょう。
 
-[ブラウザーで申込ボタンの名前を変える](try.md)　・　[この申込フォームの PDF を開く](/markvspec/manual-files/form.pdf)
+[ブラウザーで申込ボタンの名前を変える](try.md)　・　[この申込フォームの PDF を開く](../../../docs-site/public/manual-files/form.pdf)
 
 | この行を書き換える | 図で確かめる |
 | --- | --- |

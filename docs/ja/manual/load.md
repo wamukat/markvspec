@@ -36,7 +36,7 @@
 - message: Invalid page
 ```
 
-整数の文字列は半角数字だけを受け付けます。`input` で置換前の範囲を確かめ、`replace` を1回適用し、`final` で置換後の範囲を確かめます。端の値も範囲に含みます。既定値は最終条件を満たす値にします。置換を連鎖させることはできません。
+整数の文字列は半角数字だけを受け付けます。`input` で置換前の範囲を確かめ、`replace` を1回適用し、`final` で置換後の範囲を確かめます。端の値も範囲に含みます。`on missing` と `on blank` の補完値は置換を通らず、直接 `final` で検査されます。この例で `on missing: 0` にすると、URL に `page=0` を指定したときと違って 1 には変わりません。置換を連鎖させることはできません。
 
 文字列の候補は `one of 0|1`、`null` を許すなら `nullable, one of 0|1` と書けます。真偽値を URL から渡す場合は小文字の `true` と `false` を使います。
 
@@ -110,4 +110,6 @@ markvspec evaluate catalog.vspec.md start.json
   - stop
 ```
 
-ポイントだけ取得できない場合を追ってください。`initialize-error` にはエラー案内が出ます。見本では各パネルに状態による表示制限がないため、見本値も残ります。失敗時に数値を隠す要件なら、`L-PointsPanel` に `- visible when: idle` を加え、初期化中・失敗・成功の3状態を[見比べます](views.md)。
+同じ操作の中で結果をまとめる場合は、並行する各工程に `- parallel: initial-load` を指定し、その後に `#### P3: Process Resolve initial load` を置いて `- resolve: initial-load` と書きます。並行する工程の `case` に `stop`、`state`、`navigate` を書くと警告が出ます。どの状態に進むかは結果がそろってから決めます。
+
+作例に戻り、ポイントだけ取得できない場合を追ってください。`initialize-error` にはエラー案内が出ます。見本では各パネルに状態による表示制限がないため、見本値も残ります。失敗時に数値を隠す要件なら、`L-PointsPanel` に `- visible when: idle` を加え、初期化中・失敗・成功の3状態を[見比べます](views.md)。

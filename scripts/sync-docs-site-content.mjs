@@ -63,7 +63,7 @@ function collectMarkdownFiles(dir) {
 
 function siteRelativePathForSource(lang, sourcePath) {
   const relativePath = toPosixPath(relative(join(docsRoot, lang), sourcePath));
-  if (relativePath === "README.md") {
+  if (relativePath === "README.md" || relativePath === "manual/index.md") {
     return "index.md";
   }
   return relativePath;
@@ -76,7 +76,7 @@ function siteUrlForDocsPath(targetPath) {
     return null;
   }
 
-  if (parts.length === 0 || parts[0] === "README.md") {
+  if (parts.join("/") === "manual/index.md" || parts.length === 0 || parts[0] === "README.md") {
     return `/markvspec/${lang}/`;
   }
 
@@ -118,6 +118,8 @@ function convertHref(sourcePath, rawHref) {
   }
 
   const targetPath = resolve(dirname(sourcePath), hrefPath);
+  const download = toPosixPath(relative(join(root, "docs-site/public/manual-files"), targetPath));
+  if (!download.startsWith("../")) return `/markvspec/manual-files/${download}${hash}`;
   const docsHref = siteUrlForDocsPath(targetPath);
   if (docsHref) {
     return `${docsHref}${hash}`;
@@ -149,37 +151,7 @@ function extractTitle(markdown, sourcePath) {
 }
 
 function indexFrontmatter(lang, title) {
-  if (lang === "ja") {
-    return [
-      "---",
-      `title: ${quoteYaml(title)}`,
-      `description: ${quoteYaml("画面の配置と操作の結果を一つの Markdown ファイルに書き、VS Code で仕様書とプレビューを並べて確認できます。")}`,
-      "template: splash",
-      "hero:",
-      `  title: ${quoteYaml("MarkVSpec")}`,
-      `  tagline: ${quoteYaml("Markdown で画面仕様を書き、プレビューで確かめる")}`,
-      "  image:",
-      "    html: |",
-      '      <figure class="reservation-demo">',
-      '        <figcaption>本の予約 <span>ボタンの表示例</span></figcaption>',
-      '        <code>- disabled when: waiting</code>',
-      '        <div>予約前 <span>この本を予約</span></div>',
-      '        <div>返事待ち <span>この本を予約</span></div>',
-      '      </figure>',
-      "  actions:",
-      `    - text: ${quoteYaml("予約画面を作ってみる")}`,
-      "      link: /markvspec/ja/start/first-screen/#reservation",
-      "      icon: right-arrow",
-      "      variant: primary",
-      `    - text: ${quoteYaml("VS Code ではじめる")}`,
-      "      link: /markvspec/ja/start/",
-      "      variant: secondary",
-      "---",
-      "",
-      "",
-    ].join("\n");
-  }
-
+  if (lang === "ja") return pageFrontmatter(title);
   return [
     "---",
     `title: ${quoteYaml(title)}`,
@@ -209,6 +181,7 @@ function renderSiteMarkdown(lang, sourcePath) {
   const relativePath = siteRelativePathForSource(lang, sourcePath);
   const frontmatter = relativePath === "index.md" ? indexFrontmatter(lang, title) : pageFrontmatter(title);
   let siteBody = convertLinks(sourcePath, body);
+  if (lang === "ja" && relativePath === "index.md") siteBody = siteBody.replaceAll("](../../assets/", "](../assets/");
   if (relativePath === "reference/grammar.md") {
     siteBody = siteBody.replace(/```ebnf/gu, "```text");
   }
@@ -218,7 +191,7 @@ function renderSiteMarkdown(lang, sourcePath) {
 function buildGeneratedFiles() {
   const generated = new Map();
   for (const lang of languages) {
-    const sourceRoot = join(docsRoot, lang);
+    const sourceRoot = join(docsRoot, lang, lang === "ja" ? "manual" : "");
     for (const sourcePath of collectMarkdownFiles(sourceRoot)) {
       const relativePath = siteRelativePathForSource(lang, sourcePath);
       generated.set(`${lang}/${relativePath}`, Buffer.from(renderSiteMarkdown(lang, sourcePath)));

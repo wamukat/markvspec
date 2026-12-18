@@ -8,55 +8,19 @@ import { fileURLToPath } from "node:url";
 import { elementTypeRegistry, parseMarkVSpec, renderMarkVSpecHtml } from "../packages/core/dist/index.js";
 
 const docs = new URL("../docs/", import.meta.url);
-const source = readFileSync(new URL("ja/reference/elements.md", docs), "utf8");
-const samples = [...source.slice(source.indexOf('<div id="gallery">')).matchAll(
-  /^```markdown [^\n]+\n(### E-(\w+) (\w+)\n[\s\S]*?)\n```/gmu
+const source = readFileSync(new URL("ja/manual/gallery.md", docs), "utf8");
+const samples = [...source.matchAll(
+  /^```markdown [^\n]+\n(### E-(\w+) (\w+)\b[\s\S]*?)\n```/gmu
 )];
 const types = samples.map(([, , id, type]) => {
   assert.equal(id, type);
-  assert.ok(source.includes(`(../../assets/elements/${type}.png)`), type);
+  assert.ok(source.includes(`(../../assets/manual/${type}.png)`), type);
   return type;
 });
 assert.deepEqual([...types].sort(), [...elementTypeRegistry.keys()].sort());
 
-// Keep dependencies here so even the fragments that need actions or panels are tested.
-const screen = `---
-id: SCR-GALLERY
-type: screen
-title: 要素見本
-locale: ja
----
-
-# SCR-GALLERY 要素見本
-
-## States
-
-- ready*
-
-## Layout: desktop
-
-### L-Page 見本
-
-- stack
-
-#### Items
-
-${types.map(type => "- E-" + type).join("\n")}
-
-${["Info", "Log", "Steps", "Notes", "Detail"].map(id =>
-  `### L-${id} ${id}\n\n- stack\n\n#### Items\n\n- E-Text`
-).join("\n\n")}
-
-## Elements
-
-${samples.map(([, block]) => block).join("\n\n")}
-
-## Actions
-
-${[["Cancel", "取り消し"], ["Edit", "編集"]].map(([id, title]) =>
-  `### A-${id} ${title}\n\n#### From\n\n- ready\n\n#### P1: Process ${title}\n\n- case: success\n  - state: ready`
-).join("\n\n")}
-`;
+const screen = readFileSync(new URL("../docs-site/public/manual-files/parts.vspec.md", docs), "utf8");
+for (const [, block, id] of samples) assert.ok(screen.includes(block.trim()), id);
 const result = parseMarkVSpec(screen);
 assert.deepEqual(result.diagnostics.filter(d => d.severity !== "info"), []);
 const html = renderMarkVSpecHtml(result, {
@@ -73,7 +37,7 @@ if (process.argv.includes("--capture")) {
     await page.setContent('<!doctype html><meta charset="utf-8">' + html);
     for (const type of types) {
       const element = page.locator(`.mm-wireframe [data-mm-id="E-${type}"]`).first();
-      const path = fileURLToPath(new URL(`assets/elements/${type}.png`, docs));
+      const path = fileURLToPath(new URL(`assets/manual/${type}.png`, docs));
       await element.scrollIntoViewIfNeeded();
       if (type === "Divider") {
         // The caption extends above the divider's bounding box.

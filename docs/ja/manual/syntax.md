@@ -59,7 +59,8 @@ route: /plans
 - `##` は節、`###` は定義、`####` はその中の区切りです。見出しの `#` の後に半角スペースを入れます。
 - `Items` には置く順に ID を書きます。`### 2:E-Email Input` は番号、ID、型の宣言です。表示名だけを直すときは ID を維持します。
 - `max length` は `input rule` の子なので半角スペース二つ分深くします。タブで字下げするとコードとして解釈される場合があります。表を貼り付けても項目の宣言にはなりません。
-- 最初の節より前の段落は文書の説明、節の冒頭はその節の説明です。項目の箇条書きの前には意図を、後には補足を書きます。作業用のコメントは単独の行に `<!-- 要確認 -->` と書きます。配布相手にも読んでほしい未決事項は段落に残します。
+- 最初の節より前の段落は文書の説明、節の冒頭はその節の説明です。項目の箇条書きの前には意図を、後には補足を書きます。作業用のコメントは単独の行に `<!-- 要確認 -->` と書きます。本文と同じ行に書いたコメントは出力に残ることがあります。
+- 最後の項目に続いて節全体への補足を書くときは、`### Section Notes` で区切ります。配布相手にも読んでほしい未決事項は段落に残します。
 
 ## ID と番号の違い
 
@@ -70,9 +71,9 @@ route: /plans
 | 操作、操作内の工程、応答 | `A-Send`、`P1`、`A-Send.P1.response` |
 | 検証、業務ルール、エラーコード | `V-Email`、`R-Unique`、`ERR-DUPLICATE` |
 
-`E-`、`L-`、`P-`、`F-`、`A-`、`R-` の後ろは文字・数字・ハイフンを使います。日本語の文字も使えます。`E-メール2` は一つの ID です。`E-Mail_Box` のような下線や途中の空白は避けます。
+`E-`、`L-`、`P-`、`F-`、`A-`、`V-`、`R-`、`ERR-` の後ろには文字・数字・半角ハイフンを1文字以上続けます。大文字と小文字を区別します。日本語の文字も使えます。`E-メール2` は一つの ID です。`E-Mail_Box` のような下線や途中の空白は避けます。
 
-図で参照する短い番号をマーカーと呼びます。`### 2:E-Email Input` の `2` は任意で、参照するときは `E-Email` だけを書きます。マーカーは英数字で始まる半角英数字、下線、ハイフンの1〜12文字です。例は `2`、`A1`、`L2`。パネル `P-` にレイアウトの番号は付けません。画面幅をまたぐ同じ領域は同じ ID と番号で照合します。
+図で参照する短い番号をマーカーと呼びます。`### 2:E-Email Input` の `2` は任意で、参照するときは `E-Email` だけを書きます。マーカーは英数字で始まる半角英数字、下線、ハイフンの1〜12文字です。例は `2`、`A1`、`L2`。パネル `P-` にレイアウトの番号は付けません。画面幅をまたぐ同じ領域は同じ ID と番号で照合します。同じ幅の中で領域の ID が重複するとエラーです。要素や操作はファイル内で一度だけ定義し、幅が変わっても同じ定義を使います。
 
 ## 節を挿入する順序
 
@@ -95,7 +96,7 @@ route: /plans
 | 11 | `## Preview Scenarios` | [状態、処理結果、サンプルの組み合わせ](views.md) |
 | 12 | `## Field Validations` | [一項目の入力検査](checks.md) |
 | 13 | `## Cross-field Validations` | [複数項目にまたがる検査](checks.md) |
-| 14 | `## Validations` | [従来の検証定義を読む](checks.md) |
+| 14 | `## Validations` | [URL の受信値を調べる](load.md)、[状態に応じて検査する](checks.md#業務上の判断を表示と検証で共有する) |
 | 15 | `## Business Rules` | [業務上の判断と文言](checks.md) |
 | 16 | `## Error Codes` | [エラーの識別と伝え方](checks.md) |
 | 17 | `## History Fields` | [履歴の列定義](project.md) |
@@ -109,7 +110,7 @@ route: /plans
 | --- | --- |
 | 操作の下の見出し | `#### Data`、`#### From`、`#### Pn: Process`、`#### Otherwise` |
 | 工程での処理と分岐 | `request`、`receive`、`sync`、`server`、`response`、`validation`、`when`、`skip when`、`parallel`、`resolve`、`case`、`state`、`navigate`、`display`、`update`、`model`、`view`、`stop`、`save`、`restore`、`consume`、`discard`、`send when`、`after initial display`、`continue` |
-| 工程内のブロック | `content`、`display`、`input`、`params`、`receive`、`result`、`update` |
+| 工程内のブロック | `display`、`params`、`receive`、`result`、`update` |
 | 要素の共通項目 | `marker`、`label`、`label src`、`placeholder src`、`description`、`help`、`help src`、`hint`、`message`、`message src`、`sample`、`source`、`purpose`、`text`、`value`、`src`、`format`、`initial value`、`required`、`readonly`、`optional`、`visible when`、`hidden when`、`disabled when`、`variant`、`tone`、`validation`、`input rule`、`error text`、`action`、`action event` |
 | 配置グループ | `active when`、`align`、`columns`、`description`、`disabled when`、`enabled when`、`gap`、`hidden when`、`justify`、`marker`、`overlay`、`partial`、`purpose`、`selected when`、`variant`、`visible when` |
 | 差し込み先 | `required`、`default`、`purpose`、`description` |
@@ -129,6 +130,8 @@ route: /plans
 | 各表示値の取得元 | `kind`、`source`、`format` |
 | 履歴の列 | `label`、`required`、`type` |
 | 各版の記録 | — |
+
+工程で `input`、`inputs`、`condition`、`conditions`、`cases`、`Effects` を使って項目をまとめるのは旧記法です。[操作の書き直し方](upgrade.md)を確認してください。複数項目の検証に使う `inputs` やシナリオの `cases` はそのまま使えます。
 
 ## 型別の指定
 

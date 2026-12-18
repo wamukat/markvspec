@@ -1,0 +1,8 @@
+{
+ "ここから始める":["index","read","try","editor","decide"],
+ "一画面を作る":["screen","layout","gallery","elements","views"],
+ "動きを決める":["actions","checks","response","load","handoff"],
+ "変更を引き継ぐ":["ai","reuse","project","upgrade"],
+ "検証して渡す":["share","labels","cli"],
+ "調べる・直す":["fix","find","examples","syntax"]
+}

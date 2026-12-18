@@ -45,4 +45,12 @@ VS Code 1.100 以降と [申込フォームの原文](https://github.com/wamukat
 - **MarkVSpec: Export Static HTML** で保存先を選び、**Export** を押します。保存した HTML をブラウザーで開き、ボタンに最後の文言が出ているか確認します。
 - **MarkVSpec: Export PDF** は、未保存の編集を含めるか聞かれたら内容を確認して **Export** を選び、保存先を指定します。Google Chrome、Microsoft Edge、Brave、Chromium のいずれかが必要です。利用できない場合は HTML を出力し、ブラウザーの印刷から PDF に保存します。
 
+## 複数の画面をまとめて渡す
+
+[会員ページの実習](project.md)で作った `account/site.vspec.project.md` を開き、**MarkVSpec: Open Preview** を実行します。画面一覧に Basic Slot Page と Profile Home があることを確認します。
+
+- 一覧や遷移を共有するには、索引を開いたまま **Export Static HTML** を実行します。この HTML に各画面の本文は入りません。
+- 概要と各画面の本文を一冊にまとめるには **Export PDF** を選びます。冒頭の一覧に続いて二画面の本文が索引の順で並ぶことを確認します。
+- 各画面の本文をブラウザーで読んでもらう場合は、[CLI で索引を HTML にする](project.md)と、二画面分の仕様を一つのファイルで渡せます。
+
 別の画面を作るときは[白紙から一画面を作る](screen.md)、配布前に警告も含めて検査するときは[一画面を検証して HTML・PDF を渡す](share.md)に進みます。

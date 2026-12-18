@@ -1,10 +1,48 @@
+import { readFileSync, existsSync, writeFileSync, mkdirSync, unlinkSync } from 'node:fs';
+import sitemap from '@astrojs/sitemap';
+import { legacy } from './src/routes.mjs';
+import manual from './src/manual.json' with {type: 'json'};
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+
+function title(path) {
+  const url = new URL('../docs/' + path, import.meta.url);
+  const file = existsSync(new URL(url.href + '.md')) ? url.href + '.md' : url.href + '/index.md';
+  return readFileSync(new URL(file), 'utf8').match(/^# (.+)$/mu)[1];
+}
+function english(path) {
+  return { label: title('en/' + path), link: '/' + path + '/' };
+}
 
 export default defineConfig({
   site: 'https://wamukat.github.io',
   base: '/markvspec',
   integrations: [
+    sitemap({ filter: url => !url.includes('/en/manual/') }),
+    {
+      name: 'separate-manual-editions',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          // Starlight automatically copies untranslated default-language pages.
+          // Exclude just those files before Pagefind indexes the site.
+          for (const name of Object.values(manual).flat()) {
+            if (name === 'index' || existsSync(new URL('./src/content/docs/en/manual/' + name + '.md', import.meta.url))) continue;
+            const fallback = new URL('en/manual/' + name + '/index.html', dir);
+            if (existsSync(fallback)) unlinkSync(fallback);
+          }
+          const moves = Object.entries(legacy).map(([path, name]) => ['ja/' + path, name]);
+          // This English URL used to show the Japanese VS Code page.
+          moves.push(['en/reference/vscode', 'editor']);
+          for (const [path, name] of moves) {
+            const folder = new URL(path + '/', dir);
+            const href = '/markvspec/ja/manual/' + name + '/';
+            mkdirSync(folder, { recursive: true });
+            writeFileSync(new URL('index.html', folder),
+              `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href}"><title>ページを移動しました</title><a href="${href}">移動先を開く</a></html>`);
+          }
+        },
+      },
+    },
     starlight({
       title: 'MarkVSpec',
       logo: {
@@ -32,95 +70,84 @@ export default defineConfig({
           href: 'https://github.com/wamukat/markvspec',
         },
       ],
+      routeMiddleware: './src/nav.ts',
+      components: { LanguageSelect: './src/Switch.astro' },
       sidebar: [
+        ...Object.entries(manual).map(([label, pages]) => ({
+          label,
+          items: pages.map(name => ({
+            label: title('ja/manual/' + name),
+            link: name === 'index' ? '/' : '/manual/' + name + '/',
+          })),
+        })),
         {
-          label: '何が作れる？',
-          translations: {
-            en: 'Concepts',
-          },
-          items: [{ slug: 'concepts' }],
+          label: 'Concepts',
+          items: [english('concepts')],
         },
         {
-          label: '試して学ぶ',
-          translations: {
-            en: 'Start',
-          },
+          label: 'Start',
           items: [
-            { slug: 'start' },
-            { slug: 'start/first-screen' },
-            { slug: 'start/preview' },
+            english('start'),
+            english('start/first-screen'),
+            english('start/preview'),
           ],
         },
         {
-          label: '画面を作る・直す',
-          translations: {
-            en: 'Guide',
-          },
+          label: 'Guide',
           items: [
-            { slug: 'guide' },
-            { slug: 'guide/markdown-model' },
-            { slug: 'guide/document-structure' },
-            { slug: 'guide/layout' },
-            { slug: 'guide/elements' },
-            { slug: 'guide/states' },
-            { slug: 'guide/actions' },
-            { slug: 'guide/validation' },
-            { slug: 'guide/screen-data' },
-            { slug: 'guide/scenarios' },
-            { slug: 'guide/templates' },
-            { slug: 'guide/partial-updates' },
-            { slug: 'guide/project-documents' },
-            { slug: 'guide/history' },
-            { slug: 'guide/migration' },
+            english('guide'),
+            english('guide/markdown-model'),
+            english('guide/document-structure'),
+            english('guide/layout'),
+            english('guide/elements'),
+            english('guide/states'),
+            english('guide/actions'),
+            english('guide/validation'),
+            english('guide/screen-data'),
+            english('guide/scenarios'),
+            english('guide/templates'),
+            english('guide/partial-updates'),
+            english('guide/project-documents'),
+            english('guide/history'),
+            english('guide/migration'),
           ],
         },
         {
-          label: '共有・レビュー',
-          translations: { en: 'Sharing and review' },
-          items: [{ slug: 'start/export' }, { slug: 'reference/output' }],
+          label: 'Sharing and review',
+          items: [english('start/export'), english('reference/output')],
         },
         {
-          label: '記法・ツール',
-          translations: {
-            en: 'Reference',
-          },
+          label: 'Reference',
           items: [
-            { slug: 'reference' },
-            { slug: 'reference/layout' },
-            { slug: 'reference/elements' },
-            { slug: 'reference/file-format' },
-            { slug: 'reference/sections' },
-            { slug: 'reference/ids' },
-            { slug: 'reference/actions' },
-            { slug: 'reference/validations' },
-            { slug: 'reference/rules' },
-            { slug: 'reference/history' },
-            { slug: 'reference/configuration' },
-            { slug: 'reference/vscode' },
-            { slug: 'reference/cli' },
-            { slug: 'reference/grammar' },
-            { slug: 'reference/limitations' },
+            english('reference'),
+            english('reference/layout'),
+            english('reference/elements'),
+            english('reference/file-format'),
+            english('reference/sections'),
+            english('reference/ids'),
+            english('reference/actions'),
+            english('reference/validations'),
+            english('reference/rules'),
+            english('reference/history'),
+            english('reference/configuration'),
+            english('reference/cli'),
+            english('reference/grammar'),
+            english('reference/limitations'),
           ],
         },
         {
-          label: 'レシピ',
-          translations: {
-            en: 'Recipes',
-          },
+          label: 'Recipes',
           items: [
-            { slug: 'recipes' },
-            { slug: 'recipes/login-form' },
-            { slug: 'recipes/loading-error' },
-            { slug: 'recipes/server-partial-update' },
-            { slug: 'recipes/pdf-export' },
+            english('recipes'),
+            english('recipes/login-form'),
+            english('recipes/loading-error'),
+            english('recipes/server-partial-update'),
+            english('recipes/pdf-export'),
           ],
         },
         {
-          label: '画面例',
-          translations: {
-            en: 'Examples',
-          },
-          items: [{ slug: 'examples' }],
+          label: 'Examples',
+          items: [english('examples')],
         },
       ],
     }),

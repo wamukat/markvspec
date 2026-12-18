@@ -50,6 +50,8 @@ references:
 
 幅別の外枠では、共通の `## Slot: content` を置いた上で `## Slot: content: desktop` を追加すると、desktop のときだけ専用の本文を使えます。[幅別の外枠](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md)と[本文の切り替え例](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md)を対で参照してください。
 
+この例の画面を外枠と一緒に開くと、`desktop` には「Desktop overview」と「Open settings」、`mobile` には「Mobile overview」が出ます。片方の本文が意図と違うときは、その幅を指定した本文、幅を省いた本文、外枠の `default` の順に探します。
+
 ## 画面の一部を読み直す
 
 `references.partials` が部分仕様の ID とファイルを結び付けます。`type: partial` のファイルにも独自の `States`、`Layout`、`Elements` があります。親画面は `L-ProfileContent` の `Items` に `L-ProfileSummaryHost` を置き、その配置でどの状態を見せるか決めています。

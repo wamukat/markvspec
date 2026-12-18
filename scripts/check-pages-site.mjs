@@ -1,4 +1,5 @@
-import { pendingEnglish } from "./docs-pending-translations.mjs";
+import menu from "../docs-site/src/manual.json" with { type: "json" };
+import { legacy } from "../docs-site/src/routes.mjs";
 import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -32,19 +33,19 @@ const requiredFiles = [
   "examples/showcase/hello-screen.html/index.html",
   "pagefind/pagefind.js",
   "pagefind/pagefind-entry.json",
-  "ja/start/index.html",
+  "ja/manual/try/index.html",
   "en/start/index.html",
-  "ja/guide/index.html",
+  "ja/manual/screen/index.html",
   "en/guide/index.html",
-  "ja/guide/project-documents/index.html",
+  "ja/manual/project/index.html",
   "en/guide/project-documents/index.html",
-  "ja/reference/index.html",
+  "ja/manual/syntax/index.html",
   "en/reference/index.html",
-  "ja/recipes/index.html",
+  "ja/manual/handoff/index.html",
   "en/recipes/index.html",
-  "ja/examples/index.html",
+  "ja/manual/examples/index.html",
   "en/examples/index.html",
-  "ja/concepts/index.html",
+  "ja/manual/decide/index.html",
   "en/concepts/index.html",
 ];
 
@@ -64,14 +65,31 @@ for (const filePath of requiredFiles) {
 
 const jaDocs = collectDocsMarkdown("ja");
 const enDocs = collectDocsMarkdown("en");
-for (const path of pendingEnglish) {
-  if (enDocs.includes(path)) failures.push(`Remove translated page from pendingEnglish: ${path}`);
-  const route = path.replace(/\.md$/u, "/index.html");
-  expectFile("ja/" + route);
-  expectFile("en/" + route);
-  expectLocalLinks("ja/" + route);
+const routes = Object.values(menu).flat().map(name => name === "index" ? "index" : "manual/" + name);
+expectSameList(jaDocs, routes.map(path => path + ".md").sort(), "Japanese manual navigation");
+const english = Object.keys(legacy).filter(path => path !== "reference/vscode");
+expectSameList(enDocs, ["index.md", ...english.map(path => path + (path.includes("/") ? ".md" : "/index.md"))].sort(), "English edition");
+for (const path of routes) {
+  const file = path === "index" ? "ja/index.html" : "ja/" + path + "/index.html";
+  expectFile(file);
+  expectLocalLinks(file);
+  const html = readSiteFile(file);
+  for (const other of routes) {
+    const url = base + "/ja/" + (other === "index" ? "" : other + "/");
+    expectContains(html, 'href="' + url + '"', file + " missing " + url);
+  }
+  expectNotContains(html, "/examples/experimental/editor/", file + " links to a legacy editor");
 }
-expectSameList(jaDocs, [...enDocs, ...pendingEnglish], "docs-site ja/en content paths should match");
+expectContains(readSiteFile("ja/manual/try/index.html"), base + "/examples/editor/form-submit-flow.html", "Missing interactive tutorial");
+for (const [path, name] of Object.entries(legacy)) {
+  expectContains(readSiteFile("ja/" + path + "/index.html"), "url=" + base + "/ja/manual/" + name + "/", path + " lost its redirect");
+}
+expectContains(readSiteFile("en/reference/vscode/index.html"), base + "/ja/manual/editor/", "Missing former VS Code fallback");
+for (const route of routes.slice(1)) {
+  if (existsSync(join(siteDir, "en", route, "index.html"))) failures.push("Unexpected fallback " + route);
+}
+expectFile("manual-files/form.pdf");
+expectFile("manual-files/parts.vspec.md");
 
 const examplesHtml = readSiteFile("examples/index.html");
 expectContains(examplesHtml, "MarkVSpec Examples", "_site/examples/index.html should be the examples index.");
@@ -135,11 +153,11 @@ if (showcaseFiles.length !== exampleSources.length) {
 const helloShowcaseHtml = readSiteFile("examples/showcase/hello-screen.html/index.html");
 const projectPreviewHtml = readSiteFile("examples/project/account-project.html/index.html");
 const enGuideHtml = readSiteFile("en/guide/index.html");
-const jaGuideHtml = readSiteFile("ja/guide/index.html");
+const jaGuideHtml = readSiteFile("ja/manual/screen/index.html");
 expectContains(enGuideHtml, `${base}/en/guide/project-documents/`, "_site/en/guide/index.html should include Project Documents in the Starlight guide navigation.");
 expectContains(enGuideHtml, "Project Documents", "_site/en/guide/index.html should show the English Project Documents guide label.");
-expectContains(jaGuideHtml, `${base}/ja/guide/project-documents/`, "_site/ja/guide/index.html should include Project Documents in the Starlight guide navigation.");
-expectContains(jaGuideHtml, "プロジェクト文書", "_site/ja/guide/index.html should show the Japanese Project Documents guide label.");
+expectContains(jaGuideHtml, `${base}/ja/manual/project/`, "_site/ja/manual/screen/index.html should include Project Documents in the Starlight guide navigation.");
+expectContains(jaGuideHtml, "変更の影響を調べる", "_site/ja/manual/screen/index.html should show the Japanese Project Documents guide label.");
 expectContains(helloShowcaseHtml, "Project-Level Examples", "_site/examples/showcase/hello-screen.html should show project-level examples in the sidebar.");
 expectContains(helloShowcaseHtml, "Project Documents", "_site/examples/showcase/hello-screen.html should link the project documents example in the sidebar.");
 expectContains(helloShowcaseHtml, `${base}/examples/project/account-project.html`, "_site/examples/showcase/hello-screen.html should link project examples to the local project preview page.");
@@ -174,9 +192,9 @@ expectNotContains(helloShowcaseHtml, 'href="/markvspec/examples/generated/hello-
 expectContains(helloShowcaseHtml, '<span class="line-no ', "_site/examples/showcase/hello-screen.html should show source line numbers.");
 expectContains(helloShowcaseHtml, "SCR-HELLO", "_site/examples/showcase/hello-screen.html should render source text.");
 expectContains(helloShowcaseHtml, "English: Guide / Markdown Model", "_site/examples/showcase/hello-screen.html should link to related English guide docs.");
-expectContains(helloShowcaseHtml, "Japanese: Guide / Markdown Model", "_site/examples/showcase/hello-screen.html should link to related Japanese guide docs.");
+expectContains(helloShowcaseHtml, "白紙から一画面を作る", "_site/examples/showcase/hello-screen.html should link to related Japanese guide docs.");
 expectContains(helloShowcaseHtml, 'href="/markvspec/en/guide/markdown-model/"', "_site/examples/showcase/hello-screen.html should use the Starlight English guide URL.");
-expectContains(helloShowcaseHtml, 'href="/markvspec/ja/guide/markdown-model/"', "_site/examples/showcase/hello-screen.html should use the Starlight Japanese guide URL.");
+expectContains(helloShowcaseHtml, 'href="/markvspec/ja/manual/screen/"', "_site/examples/showcase/hello-screen.html should use the Starlight Japanese guide URL.");
 expectContains(helloShowcaseHtml, "Async Fetching", "_site/examples/showcase/hello-screen.html should link to the next example.");
 expectContains(projectPreviewHtml, "MarkVSpec Project Preview", "_site/examples/project/account-project.html should be the project preview route.");
 expectContains(projectPreviewHtml, "Project Preview", "_site/examples/project/account-project.html should label the generated preview pane.");
@@ -299,7 +317,7 @@ for (const example of getExamples()) {
     expectContains(editor, token, `${path} lacks ${token}`);
   }
 }
-for (const lang of ["en", "ja"]) {
+for (const lang of ["en"]) {
   for (const section of ["guide", "examples", "reference"]) {
     const path = `${lang}/${section}/index.html`;
     const html = readSiteFile(path);
@@ -319,7 +337,7 @@ if (!editorScriptPath) {
   }
 }
 
-for (const docsExamplesPath of ["ja/examples/index.html", "en/examples/index.html"]) {
+for (const docsExamplesPath of ["ja/manual/examples/index.html", "en/examples/index.html"]) {
   const html = readSiteFile(docsExamplesPath);
   expectContains(html, "/markvspec/examples/", `${docsExamplesPath} should link to the generated example catalog.`);
   expectContains(html, "/markvspec/examples/showcase/hello-screen.html", `${docsExamplesPath} should link to example showcases.`);
@@ -330,11 +348,11 @@ for (const filePath of [
   "examples/index.html",
   "examples/showcase/hello-screen.html/index.html",
   "examples/showcase/scenario-samples.html/index.html",
-  "ja/start/index.html",
+  "ja/manual/try/index.html",
   "en/start/index.html",
-  "ja/guide/index.html",
+  "ja/manual/screen/index.html",
   "en/guide/index.html",
-  "ja/reference/index.html",
+  "ja/manual/syntax/index.html",
   "en/reference/index.html",
 ]) {
   expectLocalLinks(filePath);

@@ -1,6 +1,6 @@
 # 仕様書から操作の結果を読み取る
 
-「登録済みのメールアドレスで申し込むと、どこに何が表示されるか」を調べてみましょう。[申込フォームの PDF](/markvspec/manual-files/form.pdf) か [ブラウザーで見る見本](../../../examples/showcase/form-submit-flow.html)を開きます。PDF があれば、原文や編集環境は不要です。
+「登録済みのメールアドレスで申し込むと、どこに何が表示されるか」を調べてみましょう。[申込フォームの PDF](../../../docs-site/public/manual-files/form.pdf) か [ブラウザーで見る見本](../../../examples/showcase/form-submit-flow.html)を開きます。PDF があれば、原文や編集環境は不要です。
 
 ## 受け取ったものから読み始める
 
@@ -20,6 +20,8 @@
 3. **Action Details**（アクション詳細）で `A-SubmitRequest` の **Trigger** が `E-SubmitButton.click`、**From** が `idle` であることを確認します。これで、待機中にこのボタンを押すと始まる処理だと分かります。
 
 **L2** はフォームの配置範囲です。**Layouts** で `disabled: submitting` を確認できます。**F1** は値をまとめるグループで、**Form Groups** を見ると対象は Email と Plan です。印が省略された資料では、表示名から表を引いて ID で照合します。
+
+PDF の **Properties**（属性）で **F1** を探すと、グループの ID は `F-SubmitRequest` です。属性欄の `-` は、この表に追加で載せる指定がないことを表します。入力欄の一覧は **Form Groups** に戻って確認します。この表には、検証、業務ルール、エラーコードの印や追加の指定も載ります。
 
 ## 登録済みのアドレスを送ったら
 
@@ -43,6 +45,8 @@
 | 登録成功 | A2 の P1、`success` | `201 created` で `SCR-THANK-YOU` へ移動します。遷移先の内容はその画面の仕様で確認します。 |
 
 状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で `stop`、`display`、`navigate` まで読むと、次の操作を判断できます。
+
+見本の **Input Form Spec** では Email の **Required** は `no` です。送信時の検査は別に指定されているため、空欄で送れるかどうかは A1 の P1 と **Validations** の V1 まで確認します。
 
 ## 判断が分かれる点を伝える
 

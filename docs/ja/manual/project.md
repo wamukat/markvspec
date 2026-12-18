@@ -21,7 +21,7 @@ markvspec export project-summary account --out report
 | Supporting documents | 外枠 `TPL-MYPAGE-SHELL` と部分仕様 `PRT-PROFILE-SUMMARY` |
 | Diagnostics | 問題がなければ `None.` |
 
-`Transitions` は画面間の移動を調べる欄です。遷移先が `missing-screen` なら、先の画面を集計範囲に含めたか、ID が合っているか確認します。
+`Transitions` では、操作の結果に書いた `navigate: SCR-THANK-YOU` などの遷移先を調べます。遷移先が `missing-screen` なら、先の画面を集計範囲に含めたか、ID が合っているか確認します。
 
 共通部分の利用画面は、`Supporting documents` で ID を拾い、エディターで `account` 全体を検索して特定します。`TPL-MYPAGE-SHELL` を `template.id` で参照する画面は二つ、`PRT-PROFILE-SUMMARY` を `references.partials` に持つ画面はプロフィールだけです。定義自身や同じ画面内の複数の使用箇所は画面数に加えません。
 
@@ -29,7 +29,7 @@ markvspec export project-summary account --out report
 
 指定した画面だけを同じ順序でレビューしたいときは、次を `account/site.vspec.project.md` として保存します。`path` はこのファイルがある場所を基準にします。
 
-```markdown markvspec
+```markdown markvspec-skip reason=project-file-example
 ---
 id: PRJ-ACCOUNT
 type: project
@@ -86,7 +86,9 @@ markvspec export project-summary account --out check --fail-on-warnings
 - reason: 共通見出しを Member workspace に変更
 ```
 
-既存の `History` がある場合は最後に新しい `###` から追記します。最新として使われるのは末尾の記録です。標準では `date` と `author` が必須で、`reviewer` と `reason` も書けます。版名、日付、担当者は実際の内容に置き換えます。
+既存の `History` がある場合は最後に新しい `###` から追記します。標準では `date` と `author` が必須で、`reviewer` と `reason` も書けます。版名、日付、担当者は実際の内容に置き換えます。
+
+画面の基本情報と `project-summary` の画面一覧には、履歴の最後に書いた版・日付・担当者が載ります。一方、`document-list` の `Last Updated` は、履歴の中で最も新しい日付です。過去の変更を末尾に書き足すと、二つの日付がずれることがあります。
 
 管理番号を追加する場合は `## History` の直前に次を置き、該当する版に `- ticket: AC-42` のように記録します。
 

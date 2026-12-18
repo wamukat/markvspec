@@ -77,6 +77,8 @@
 
 `fields` はグループの構成、`inputs` はその検証が読む項目です。どちらにも要素 ID を使います。`submit` は送信操作との対応を示します。ボタンの `action` も照合します。表示先には[実際の領域か入力欄](actions.md)を選びます。
 
+`target` は必須です。複数の欄を並べた領域 `L-…` を複合検証の対象にすると警告が出ます。比較する欄を `F-…` にまとめて指定します。`range: element` に警告が出たら、入力欄の `min`、`max` を確認してください。どちらか一方があれば範囲が決まります。`step` だけでは決まりません。
+
 ## 登録済みなら応答で拒否する
 
 申込フォームの末尾で `R-EmailMustBeUnique` を探してください。`## Business Rules` の `description` はメールアドレスの重複を認めない方針、`messages` は利用者に示す理由です。応答処理にはその ID を書きます。
@@ -92,7 +94,9 @@
     - message: R-EmailMustBeUnique.messages
 ```
 
-`## Error Codes` の `ER1:ERR-EMAIL-ALREADY-REGISTERED` まで進み、`business rule`、`target`、`message`、`display: inline` を照合します。エラー一覧の文言はこの例では直接書いてあります。翻訳する場合はルールと一覧を両方直し、`idle-duplicate-email` に新しい文言が出るか確認します。
+`## Error Codes` の `ER1:ERR-EMAIL-ALREADY-REGISTERED` まで進み、`business rule`、`target`、`message`、`display: inline` を照合します。コードごとにこの4項目が必須です。`display` には `inline`、`form`、`global`、`banner`、`toast`、`dialog`、`none` のいずれかを指定します。
+
+エラー一覧の文言はこの例では直接書いてあります。翻訳する場合はルールと一覧を両方直し、`idle-duplicate-email` に新しい文言が出るか確認します。
 
 最後に「形式は正しいが登録済み」の1件を追います。P1 の `valid` から P2 に進み、409 で初めてメール欄に拒否理由が出れば意図どおりです。409 は一般の 4xx にも含まれます。[送信と応答](response.md)で条件の重なりを解消します。
 
@@ -119,6 +123,8 @@
 - 結果名は画面内で重複させません。二択なら `boolean`、区分なら異なる値を2つ以上並べた `enum(...)` を使います。`map` の左側では文字列 `"0"` と整数 `0` を区別します。
 - 長い参照は同じルール内の `#### Inputs` で `- code: ${model.profile.code}` と名付け、`from: ${input.code}` で使えます。[複数の欄に同じ区分を使う例](../../../examples/editor/rule-results.html)の `each` は結果名ごとに入力を列挙します。
 - 比較には `=`、`!=`、組み合わせには `AND`、`OR`、`NOT` と丸括弧を使えます。人が読む自由文だけで判断する場合、機械評価では結果を確定できないことがあります。
+
+文字列の比較では `"required"` のように二重引用符で囲みます。`${rule.field} = required` で引用符を省けるのは、左辺の列挙型にその候補があるためです。未登録の候補や `map` にない入力で判定できない場合は、偽と決めずに評価結果の理由を確認します。
 
 例の原文を `decisions.vspec.md` として保存し、次を `rule.json` に保存します。
 

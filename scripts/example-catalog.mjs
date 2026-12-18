@@ -1,3 +1,4 @@
+import { legacy } from "../docs-site/src/routes.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
@@ -115,6 +116,7 @@ export function validateExampleCatalog(catalog, { root, exampleFiles = [] } = {}
 }
 
 export function resolveDocKey(root, lang, group, key) {
+  if (lang === "ja") { key = legacy[group + "/" + key]; group = "manual"; }
   const starlightSpecificPath = join(root, "docs-site", "src", "content", "docs", lang, group, `${key}.md`);
   if (existsSync(starlightSpecificPath)) {
     return { path: starlightSpecificPath };

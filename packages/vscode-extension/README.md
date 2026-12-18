@@ -4,7 +4,7 @@ Describe a screen’s layout and behavior in one Markdown file (`.vspec.md`). Us
 
 [See how MarkVSpec works](https://wamukat.github.io/markvspec/en/concepts/)
 
-画面の配置と動作を一つの Markdown ファイルに書きます。同じファイルを VS Code で開き、仕様書と画面を並べて確認できます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
+画面の配置と動作を一つの Markdown ファイルに書きます。同じファイルを VS Code で開き、仕様書と画面を並べて確認できます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/manual/decide/)
 
 ## Get Started
 

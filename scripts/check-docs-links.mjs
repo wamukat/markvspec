@@ -136,7 +136,7 @@ function resolveSiteTarget(rawHref) {
     return { exists: existsSync(publicTarget) || existsSync(`${publicTarget}.html`) };
   }
 
-  if (sitePath.startsWith("/assets/") || sitePath === "/favicon.svg") {
+  if (sitePath.startsWith("/manual-files/") || sitePath.startsWith("/assets/") || sitePath === "/favicon.svg") {
     return { exists: existsSync(join(docsSitePublicRoot, sitePath)) };
   }
 
@@ -176,10 +176,11 @@ function markdownOrAssetExists(absolutePath) {
 
 function markdownLinks(markdown) {
   const links = [];
-  const pattern = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu;
-  for (const match of markdown.matchAll(pattern)) {
-    links.push({ href: match[1] });
+  function visit(node) {
+    if (node.type === "link" || node.type === "image") links.push({ href: node.url });
+    node.children?.forEach(visit);
   }
+  visit(unified().use(remarkParse).parse(markdown));
   return links;
 }
 

@@ -23,6 +23,8 @@
 
 指定できるのは `Input`、`Textarea`、`Select`、`MultiSelect`、`DateInput`、`DatePicker`、`TimeInput`、`NumberInput`、`FileInput`、`FileUpload` です。ボタンの大きさは `size` に `small`、`medium`、`large` を指定できます。主要な操作を示すには `variant: primary` を使います。
 
+`Input` に `width: 240px` と書くと値が未対応という警告が出ます。`Button` に `width: medium` と書いた場合は、ボタンに幅の指定がないため、拡張項目として情報が出ます。どちらも図の幅は変わりません。
+
 ### 入力内容に合わせる
 
 | 入力内容 | 型 | 指定例と確認点 |
@@ -66,6 +68,8 @@
 | 取得した値の見本を出す | `source: data` と `sample: 田中 花`。複数の例は[シナリオ](views.md)で切り替える |
 | 参照先の値を使う | `value: ${model.会員.氏名}` など、[表示式](views.md)を属性の値全体に書く |
 | 由来を区別する | 翻訳文は `i18n`、経路は `route`、素材は `asset`、外部は `external`、計算結果は `computed` を `source` に書く |
+
+[氏名欄の例](../../../examples/editor/decisions.html)の `E-Name` は、`label: ${model.profile.caption}` で項目名を、`value: ${model.profile.name}` で氏名を受け取ります。「氏名」を「契約者名」にするなら、変更するのは `caption` の中身です。
 
 要素直下の `source` は種類です。式をそこに書くと警告されます。一つの要素で文言と値の由来を分けたいときは、各属性の下に一段下げて記録します。次の例では `kind` と同じ深さにある `source` で、読者に値の参照元を伝えます。
 
@@ -139,6 +143,8 @@
 | `Disclosure`、`ActionMenu` | `open: true` または `open when` が成立すると開く。条件で閉じたいなら常時開く指定を外す。メニューは候補ごとに `action` と `disabled when` を書ける |
 
 ## 通知や補足を見せる
+
+操作の優先度は `variant`、注意や危険などの意味は `tone` で伝えます。例えば「契約を解除する」が主要な操作なら `variant: primary` とし、取り消せないことを警告する案内に `tone: danger` を付けます。実際の色はデザイン側で決めます。
 
 - `Dialog` は `title`、`content`、`actions: E-Cancel, E-Confirm` で構成します。ボタンはそれぞれ `Elements` で定義します。
 - `Banner` は `text` と `tone` で伝えます。短い通知の `Toast` は `message` を使い、`placement` は `top-right`（既定）、`top-left`、`bottom-right`、`bottom-left`、`top`、`bottom`、`duration` は `short`、`medium`（既定）、`long`、`manual` です。図では通知文を確認でき、消えるまでの時間は仕様の値で読み取ります。

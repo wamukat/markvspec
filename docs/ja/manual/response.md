@@ -1,8 +1,73 @@
 # 送信から応答までを追う
 
-[申込フォーム](../../../examples/editor/form-submit-flow.html)の送信先を `POST /subscriptions` と決めたとします。サービス名で書いてある処理を HTTP の仕様に変え、入力した2つの値をどの名前で送るか、送れなかったときと拒否されたときにどう戻るかを確認します。
+送信できたかどうかと、申し込みが受理されたかどうかは別々の操作で扱います。自分で書いた画面には次の例を使います。既に検査がある[申込フォームの送信先を変更する場合](#送信する処理を差し替える)は次の節へ進んでください。
+
+## 白紙から作った画面に送信と受信を加える
+
+[申込フォームを置く](screen.md#申込フォームを置く)で作った `apply.vspec.md` を開きます。メールとプランを送り、受理されたら完了画面へ進む例です。
+
+1. `## States` の `- idle*` の下に `- submitting` を追加します。
+2. `### L-Form 申込欄` の `- stack` の下に `- disabled when: submitting` を追加します。画面幅ごとに配置を作った場合は、どちらの `L-Form` にも追加します。
+3. `### E-Apply Button` の `- variant: primary` の下に `- action: A-Apply` を追加します。
+4. ファイル末尾に次を追記します。利用開始日も追加済みなら、`plan` と同じ深さに `- start: E-Start.value` を加えます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Actions
+
+### A-Apply 申し込む
+
+#### From
+- idle
+
+#### P1: Process 申込を送信
+- request:
+  - method: POST
+  - path: /subscriptions
+  - params:
+    - email: E-Email.value
+    - plan: E-Plan.value
+- case: sent
+  - state: submitting
+- case: send-failed
+  - state: idle
+
+### A-Receive 受付結果を確認する
+
+#### From
+- submitting
+
+#### P1: Process 応答を受け取る
+- receive:
+  - response: A-Apply.P1.response
+- case: success
+  - response: 201 created
+  - navigate: SCR-THANK-YOU
+- case: rejected
+  - response: 400 invalid input
+  - state: idle
+```
+
+プレビューで `submitting` を選ぶとフォーム全体が無効になります。操作の詳細で、送信できなかった場合は `A-Apply`、送信後に 400 が返った場合は `A-Receive` から `idle` に戻ることを確かめます。この例では失敗の案内を省いています。[表示先と文言](actions.md#表示する場所と内容を選ぶ)は各 `case` に追加できます。
+
+`A-Apply.P1.response` の `P1` は**送信した工程**です。入力検査を先頭に追加して送信を P2 に移したら、受信元も `A-Apply.P2.response` に変えます。受信側の工程番号は P1 のままで構いません。
+
+### 送信の条件を確かめる
+
+[CLI](cli.md) で次の二つを確認できます。まず `markvspec validate apply.vspec.md --fail-on-warnings` で記述の誤りを調べます。次に以下を `values.json` として同じフォルダーに保存し、`markvspec evaluate apply.vspec.md values.json` で送る値を確認します。
+
+```json
+{"state":"idle","elements":{"E-Email":{"value":"a@example.com"},"E-Plan":{"value":"標準"}}}
+```
+
+利用開始日も送る場合は、`elements` 内に `"E-Start":{"value":"2027-04-01"}` を加えます。
+
+`A-Apply.P1` のメールとプランはどちらも `send` です。`state` を `submitting` に変えても、結果は変わりません。`From` は操作の開始状態を表します。`evaluate` は操作できるかを判定せず、工程の送信候補を調べます。
+
+工程自体にも条件を付けてみましょう。`- request:` の直前に同じ深さで `- when: idle` を足します。もう一度実行すると、`submitting` では両方が `skipped`、`idle` に戻すと `send` になります。実際の通信は発生しません。
 
 ## 送信する処理を差し替える
+
+ここからは別の[申込フォーム](../../../examples/editor/form-submit-flow.html)を使います。送信先を `POST /subscriptions` と決めたとします。サービス名で書いてある処理を HTTP の仕様に変え、入力した2つの値をどの名前で送るか、送れなかったときと拒否されたときにどう戻るかを確認します。
 
 `A-SubmitRequest` の P1 はそのまま残します。P2 の見出しから次の操作の直前までを置き換えます。
 
@@ -115,11 +180,11 @@ markvspec evaluate response.vspec.md values.json
 {"rows":{"interestList":[{"E-Id":{"value":"A"},"E-Name":{"value":"音楽"},"E-InterestCheckbox":{"checked":false}}]}}
 ```
 
-`interestList[0].interestFlg` は `omitted` です。`true` にすると `send` で文字列 `"1"` になります。値がないときの `blocked` は条件が偽と決まった場合とは区別します。処理全体の `when` や `skip when` で送らない場合は `skipped` になります。[質問と選択肢のような二重の配列](../../../examples/editor/question-options.html)は仕様に書けますが、評価では入れ子の行を展開できず `blocked` になります。
+`interestList[0].interestFlg` は `omitted` です。`true` にすると `send` で文字列 `"1"` になります。条件が偽なら値を読まず、そのキーだけを省きます。条件を判定できない場合や、送る値が未指定または `null` の場合は `blocked` になります。`0`、`false`、空文字は送信できます。処理全体の `when` や `skip when` で送らない場合は `skipped` になります。[質問と選択肢のような二重の配列](../../../examples/editor/question-options.html)は仕様に書けますが、評価では入れ子の行を展開できず `blocked` になります。
 
 ## 画面の一部を更新する
 
-[プロフィール更新の例](../../../examples/editor/profile-page-with-template.html)では、プロフィールの取得に成功した場合だけ次を指定します。
+[プロフィール更新の例](../../../examples/showcase/profile-page-with-template.html)では、プロフィールの取得に成功した場合だけ次を指定します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 - case: success
@@ -131,4 +196,17 @@ markvspec evaluate response.vspec.md values.json
   - stop
 ```
 
-`target` は親画面の領域、`partial` はそこに出す部分仕様です。親の `idle` が部分仕様の `loaded` に対応すること、失敗時の `fetch-error` でも再取得を開始できることを[合成後の画面](reuse.md)で確認します。初回に複数の領域を同時に取得する場合は[並行処理の例](load.md)へ進みます。
+`target` は親画面の領域、`partial` はそこに出す部分仕様です。親の `idle` が部分仕様の `loaded` に対応すること、失敗時の `fetch-error` でも再取得を開始できることを[合成後の画面](reuse.md)で確認します。
+
+差し替える断片の名前まで伝える場合は、工程に次の指定を加えます。更新方法は `replace` に対応しています。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- update:
+  - target: L-ProfileSummaryHost
+  - mode: replace
+  - fragment: profileSummary
+```
+
+画面内の値を変える場合も、工程に変更を書けます。宣言済みの整数をリセットするなら `- model: ${model.total} = 0`、説明欄を閉じるなら `- view: ${view.showHelp} = false` です。プレビューでは代入を実行しません。変更後の図は[シナリオ](views.md)で確認します。
+
+初回に複数の領域を同時に取得する場合は[並行処理の例](load.md)へ進みます。

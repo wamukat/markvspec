@@ -33,7 +33,7 @@ markvspec validate account/basic-slot-page.vspec.md account/profile-page-with-te
 - `export project-summary` は一つの入力を取ります。自動収集では `.vspec.md` から画面とテンプレートを拾い、参照される部分仕様も集計します。出力先の配下と `.git`、`node_modules`、`build`、`dist`、`out`、`output`、`coverage`、`_site`、`export`、`exports` を除きます。索引指定では記載された範囲と順序を使います。
 - `export document-list` は索引一つを取ります。索引は `site.vspec.project.md` のように命名します。`vspec.project.md` という名前も索引専用の処理では認識されますが、上の三コマンドのファイル抽出には接頭辞付きの名前を使ってください。
 
-HTML と PDF は一つの出力先にファイル名をそろえて出します。`a/login.vspec.md` と `b/login.vspec.md` のような同名ファイルをまとめて指定すると `Export output collision` になります。別々の出力先で実行してください。
+HTML と PDF は一つの出力先にファイル名をそろえて出します。`a/login.vspec.md` と `b/login.vspec.md` のような同名ファイルをまとめて指定すると `Export output collision` になります。別々の出力先で実行してください。出力先を使い回すと前回だけ対象だった画面も残ります。配布用には新しいフォルダーを指定し、端末に出たパスと実際のファイルを照合します。
 
 ## 設計前の資料に足りない情報を探す
 

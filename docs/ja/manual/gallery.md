@@ -1,6 +1,6 @@
 # 部品を見比べる
 
-画面に置きたいものを選び、図の下の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](/markvspec/manual-files/parts.vspec.md)に集めました。図はこのファイルの `desktop`、`ready` をマーカーなしで描画したものです。
+画面に置きたいものを選び、図の下の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](../../../docs-site/public/manual-files/parts.vspec.md)に集めました。図はこのファイルの `desktop`、`ready` をマーカーなしで描画したものです。
 
 [値と制約を調べる](elements.md)　[操作を定義する](actions.md)
 

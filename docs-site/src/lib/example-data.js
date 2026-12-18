@@ -1,3 +1,4 @@
+import { legacy } from '../routes.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { loadExampleCatalog } from '../../../scripts/example-catalog.mjs';
@@ -129,9 +130,12 @@ export function relatedDocs(example) {
   for (const [group, keys] of Object.entries(example.docs)) {
     for (const key of keys) {
       for (const lang of ['en', 'ja']) {
+        const slug = legacy[group + '/' + key];
+        const title = lang === 'ja' && readFileSync(join(repoRoot, 'docs/ja/manual', slug + '.md'), 'utf8').split('\n')[0].slice(2);
+        if (title && links.some(link => link.label === title)) continue;
         links.push({
-          href: `/${lang}/${group}/${key}/`,
-          label: `${lang === 'ja' ? 'Japanese' : 'English'}: ${titleize(group)} / ${titleize(key)}`,
+          href: lang === 'ja' ? '/ja/manual/' + slug + '/' : `/en/${group}/${key}/`,
+          label: title || `English: ${titleize(group)} / ${titleize(key)}`,
         });
       }
     }

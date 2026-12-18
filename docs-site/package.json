@@ -15,6 +15,7 @@
     "preview": "astro preview"
   },
   "devDependencies": {
+    "@astrojs/sitemap": "^3.7.2",
     "@astrojs/starlight": "^0.39.2",
     "astro": "^6.3.6"
   },
