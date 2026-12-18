@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { check, outline, hasPeers } from './headings.mjs'
 
 function result(revision, scores = [2, 2], lines = ['h1 Title', 'h2 A', 'h2 B']) {
-  return { revision, pages: { doc: { lines, reading: 'Summary', reason: 'Evidence', scores, verification: 'Compared', progression: [1, 'Explained before use'] } } }
+  return { revision, pages: { doc: { lines, reading: 'Summary', reason: 'Evidence', scores, verification: 'Compared', finding: false, progression: [1, 'Explained before use'] } } }
 }
 
 test('skip front matter, examples and comments, retain depth', () => {
@@ -18,6 +18,9 @@ test('missing observations and invalid exclusions block', () => {
   assert.deepEqual(check([result('a', [2, null], ['h1 Only'])]), [])
   r.pages.doc.progression[0] = 0
   assert.equal(check([r])[0][2], 'prerequisite')
+  r.pages.doc.progression[0] = 1
+  r.pages.doc.finding = true
+  assert.equal(check([r])[0][2], 'mismatch')
   delete r.pages.doc.reading
   assert.throws(() => check([r]))
 })

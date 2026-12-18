@@ -51,7 +51,7 @@ export function check(rounds) {
       throw Error('Check scope, moves and missing pages')
     for (const k of keys) {
       const { lines, reading, scores, reason, verification, progression } = r.pages[k]
-      if (!Array.isArray(progression) || progression.length !== 2 || ![0, 1].includes(progression[0]) ||
+      if (typeof r.pages[k].finding !== 'boolean' || !Array.isArray(progression) || progression.length !== 2 || ![0, 1].includes(progression[0]) ||
           ![reading, reason, verification, progression[1]].every(x => typeof x === 'string' && x.trim()) ||
           !Array.isArray(lines) || !lines.length || !Array.isArray(scores) || scores.length !== 2)
         throw Error('Incomplete evidence for ' + k)
@@ -63,6 +63,7 @@ export function check(rounds) {
   }
   for (const k of keys) {
     const last = rounds.at(-1).pages[k]
+    if (last.finding) issues.push([k, 'verification', 'mismatch'])
     if (!last.progression[0]) issues.push([k, 'progression', 'prerequisite'])
     for (const axis of [0, 1]) {
       const values = rounds.map(r => r.pages[k].scores[axis])
