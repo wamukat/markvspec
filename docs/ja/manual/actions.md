@@ -51,7 +51,7 @@
 
 ブラウザーの見本の編集画面では初期表示だけを確認できます。**Download** で変更後の原文を保存し、[VS Code でプレビューを開きます](editor.md)。拡張を使わない場合は、[CLI で編集後のファイルから PDF を作ります](share.md)。
 
-[原文を確認する欄](screen.md#原文を確認する)では、この案内は図に出ません。CLI で HTML を作った場合も、図だけで判定せず、**Display Content Spec** の `E-PlanHelp` で文言を、**Action Details** の `A-PlanHelp` で起点と表示先を確認してください。
+[原文の入力欄](screen.md#原文を確認する)では、この案内は図に出ません。CLI で HTML を作った場合も、図だけで判定せず、**Display Content Spec** の `E-PlanHelp` で文言を、**Action Details** の `A-PlanHelp` で起点と表示先を確認してください。
 
 VS Code のプレビューまたは PDF で `idle` と `idle / idle-plan-help` を見比べます。後者だけに案内が出れば、表示先と内容を確認できました。次に操作の詳細で `A-PlanHelp` の起点がプラン欄の **change** かを確認します。`action event` を消すと、見本には案内が残っていても、起点はクリックになります。
 

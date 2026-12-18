@@ -2,18 +2,20 @@
 
 | 作りたい一覧 | 用意するもの | 出力と確認箇所 |
 | --- | --- | --- |
-| 画面と遷移先、診断を調べたい | [原文のあるフォルダー](#集計する範囲を決める) | `project-summary.md` の **Screens**。この例では画面2件 |
+| 画面と遷移先、診断を調べたい | [原文のあるフォルダーを指定](#folder-summary) | `project-summary.md` の **Screens**（画面2件）、**Transitions**（遷移先）、**Diagnostics**（診断） |
 | 配布する文書を順に並べたい | [プロジェクト索引を一つ](#配布する順序と対象を固定する) | `document-list.md`。画面2件にテンプレートと部分画面を加えた4件 |
 
-手元の原文で画面だけを一覧にするには、最初のコマンドの `account` を対象フォルダーに置き換えます。配布一覧の例も最初から試す場合は、まず次の節で四つのファイルをそろえてください。
+手元の原文で画面だけを一覧にするには、[集計コマンド](#folder-summary)の `account` を対象フォルダーに置き換えます。配布一覧の例も最初から試す場合は、まず次の節で四つのファイルをそろえてください。
 
-会員ページの共通見出しを変更するとき、確認すべき画面を洗い出してから修正します。ここでは [CLI](share.md) と二画面を使います。最後に、定義元の履歴と両画面の新しい見出しを照合します。
+会員ページの共通見出しを変更するとき、確認すべき画面を洗い出してから修正します。ここでは [CLI](share.md#cli-を用意する) と二画面を使います。最後に、定義元の履歴と両画面の新しい見出しを照合します。
 
 ## 集計する範囲を決める
 
 [共通部分の実習](reuse.md)を済ませた人は `account` に [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を追加します。ここから始める場合は、空の `account` を作り、上の `basic-slot-page.vspec.md` に加えて、 [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md)、[profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md)、[profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) も保存します。
 
-`account` の一つ上から、まずフォルダー全体を調べます。
+<div id="folder-summary"></div>
+
+対象フォルダーの一つ上で次を実行します。手元の原文を使う場合は `account` を自分のフォルダー名に置き換えます。
 
 ```bash
 markvspec export project-summary account --out report

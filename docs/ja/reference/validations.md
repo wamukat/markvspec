@@ -158,7 +158,7 @@
 
 <div id="小さな例"></div>
 
-## 数量と年齢の制約を表で確認する例
+## 数量の必須指定と年齢の範囲指定
 
 ```markdown markvspec-skip reason=requires-validation-context
 ### E-QuantityInput Input

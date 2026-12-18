@@ -341,7 +341,7 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 <div id="小さな例"></div>
 
-## 画面遷移と送信結果の分岐の例
+## 画面遷移と送信前の入力検証による分岐の例
 
 ```markdown markvspec-skip reason=requires-state-action-definitions
 ### A-OpenSettings Open settings
@@ -455,7 +455,7 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 <div id="注意点"></div>
 
-## 操作の起点と分岐を書くときの注意
+## 操作の呼び出し元と分岐に書ける表示内容
 
 - 操作の ID は `A-*` を使います。
 - クリックなど、要素を起点とする操作は、その要素の `action: A-*` で指定します。

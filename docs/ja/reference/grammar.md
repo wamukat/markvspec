@@ -182,6 +182,8 @@ subsection_heading = h4 , inline_text ;
 
 ## 項目の分類と診断
 
+ここでは、項目名がどの位置で認識されるかを調べます。見出しや箇条書きの入れ子を含む記述例は、[節の書き方](sections.md)、[要素](elements.md)、[操作](actions.md)、[履歴](history.md)で確認できます。
+
 表の分類は標準の項目（`canonical`）、標準外の記法（`non-canonical`）、出力に残る拡張項目（`represented-extension`）です。
 
 [要素型](./elements.md#common-types)が未知の `Widget` なら警告です。既知の要素で未定義の属性（例 `customFlag: true`）は拡張項目として出力に残り、情報（`info`）として通知されます。標準の表示効果は保証されません。工程（`Process`）の直下の `- raw note` のように `unrepresented-source-text` の警告が出た行はファイルにだけ残ります。説明なら `Notes` に、仕様なら対応する属性に移してください。

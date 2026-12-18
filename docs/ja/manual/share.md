@@ -26,7 +26,7 @@ markvspec --version
 編集を始めている場合は、見本を取り直さずに作業中の原文を保存します。
 
 - **[見本の編集画面](try.md)**　ページを離れる前に **Download** で保存します。
-- **[原文から状態ごとの図を作る欄](screen.md#原文を確認する)**　この欄には **Download** がありません。ページを閉じる前に欄の全文をコピーし、テキストエディターで新しいファイルに貼り付け、`apply.vspec.md` や `contact.vspec.md` として保存します。
+- **[原文の入力欄](screen.md#原文を確認する)**　この欄には **Download** がありません。ページを閉じる前に欄の全文をコピーし、テキストエディターで新しいファイルに貼り付け、`apply.vspec.md` や `contact.vspec.md` として保存します。
 - **手元で編集中のファイル**　上書き保存した最新版を使います。
 - **まだ原文を持っていない場合**　[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。
 
