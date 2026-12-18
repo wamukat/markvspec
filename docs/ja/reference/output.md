@@ -2,11 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.output -->
 
-[Login](../../../examples/showcase/login-basic.html) を例に、プレビュー、静的 HTML、PDF で同じ項目を探す方法を示します。
+受け取った HTML や PDF で、ログイン送信後の状態は[遷移表](#transitions)、入力エラーの表示先は[状態別ビュー](#views)で確認します。[Login の作例](../../../examples/showcase/login-basic.html)で、プレビューと各出力の違いを見比べられます。
 
 <div id="contents"></div>
-
-受け取った HTML や PDF を開いたら、送信後の状態は[遷移表](#transitions)、入力エラーの表示先は[状態別ビュー](#views)に進みます。
 
 ## 設計書の構成
 

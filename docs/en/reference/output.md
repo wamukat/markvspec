@@ -2,11 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.output -->
 
-The [Login example](../../../examples/showcase/login-basic.html) shows how to match the same items across preview, static HTML and PDF.
+In the HTML or PDF you received, use the [transition table](#transitions) to find the state after a login request and [state views](#views) to locate an input error. The [Login example](../../../examples/showcase/login-basic.html) shows how the preview and both outputs differ.
 
 <div id="contents"></div>
-
-In the HTML or PDF you received, go to the [transition table](#transitions) to trace a submission or to [state views](#views) to locate an input error.
 
 ## Document order
 
