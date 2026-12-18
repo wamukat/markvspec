@@ -21,7 +21,8 @@
     "check:reference-docs": "npm run build -w @markvspec/core && node scripts/generate-reference-docs.mjs --check",
     "check:generated-docs": "npm run check:grammar-docs && npm run check:reference-docs",
     "check:docs-site": "npm run build:pages && npm run check:pages-site",
-    "check:pages-site": "node scripts/check-pages-site.mjs",
+    "check:pages-site": "node scripts/check-pages-site.mjs && npm run check:docs-literals",
+    "check:docs-literals": "node --test scripts/test-docs-literals.mjs && node scripts/check-docs-literals.mjs",
     "check:showcase-browser": "npm run check:docs-site && node scripts/check-showcase-browser-regression.mjs",
     "audit:authoring": "npm run bundle -w @markvspec/cli && node --test scripts/audit-authoring.mjs",
     "audit:docs-code": "npm run build -w @markvspec/core && npm run build -w @markvspec/document-renderer && npm run build -w @markvspec/exporter && node scripts/audit-docs-code.mjs",
@@ -43,6 +44,8 @@
   "devDependencies": {
     "@types/node": "^22.15.3",
     "@types/vscode": "1.100.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "parse5": "^7.3.0",
     "typescript": "^5.8.3"
   },
   "engines": {
