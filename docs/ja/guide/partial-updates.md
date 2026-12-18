@@ -67,9 +67,18 @@ Front Matter では、`references.partials` で `PRT-PROFILE-SUMMARY` に
 この対応表は更新後の状態で何を見せるかを決めます。
 
 有効な対応がない場合、子の `default-state`、初期状態（`*`）、先頭の状態の順で
-表示する状態を探します。右辺を誤記しても画面が表示されることがあるので、
-[CLI](../reference/cli.md) の `validate` で対応行の警告も確認してください。
+表示する状態を探します。
 子に選ばれた状態と同名の[基準シナリオ](./scenarios.md)があれば、そのサンプル値も使われます。
+
+### VS Code で親と部分画面の状態名を照合する
+
+右辺の `loaded` を `loadded` と書き間違えても、プレビューには「Jane Doe」が表示されます。名前が見えるだけでは、正しい状態が選ばれたかは分かりません。
+
+1. 親の `profile-page-with-template.vspec.md` を保存し、**表示 → 問題** を開きます。`missing partial state` の警告を選ぶと、親の対応行に移動できます。
+2. `profile-summary.partial.vspec.md` の `## States` で `loaded*` を確認します。`*` は初期状態の印です。
+3. 親を `idle: loaded` に直して保存します。警告が消え、**State comparison** で `idle` の対応先が `loaded` になったことを確認します。
+
+[CLI](../reference/cli.md) を使う場合は、`validate` でも警告を確認できます。
 
 <div id="書くもの"></div>
 

@@ -70,10 +70,19 @@ as in `fetching: fetching`. On success, `display` identifies the update target.
 The mapping determines what to show in the resulting state.
 
 Without a valid mapping, the preview tries the child's `default-state`, initial
-state (`*`), then first state. A typo on the right can still produce a visible
-preview. Check the mapping line with [CLI validation](../reference/cli.md).
+state (`*`), then first state.
 The child also uses samples from its [baseline scenario](./scenarios.md)
 when one shares the selected state's name.
+
+### Check the parent and partial state names in VS Code
+
+Even if you mistype `loaded` as `loadded` on the right, the preview still shows “Jane Doe”. The name alone cannot tell you whether the mapping is correct.
+
+1. Save the parent, `profile-page-with-template.vspec.md`, and open **View → Problems**. Select the `missing partial state` warning to jump to the mapping in the parent.
+2. Find `loaded*` under `## States` in `profile-summary.partial.vspec.md`. The asterisk marks the initial state.
+3. Correct the parent to `idle: loaded` and save. Check that the warning disappears and **State comparison** maps `idle` to `loaded`.
+
+If you use the [CLI](../reference/cli.md), `validate` also reports the warning.
 
 <div id="common-patterns"></div>
 
