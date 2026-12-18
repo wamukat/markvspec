@@ -1,4 +1,4 @@
-# 導入前に利用条件と原文の扱いを確認する
+# 利用条件と原文の取り扱い
 
 手元の仕様書を用意しなくても、[ブラウザーで見本のボタン名を変える](try.md)ところから試せます。画面仕様書の作成・検査・出力に AI の契約やアカウントは必要ありません。
 
@@ -14,7 +14,7 @@ MarkVSpec 本体と付属文書は [MIT ライセンス](https://github.com/wamu
 | 手元で原文と図を並べる | VS Code 1.100 以降の 1.x と、Marketplace で `@id:wamukat.markvspec` を検索して入手できる拡張機能 | [拡張を導入](editor.md)して `.vspec.md` を開き、**MarkVSpec: Open Preview** で図を見る |
 | 複数の仕様書を一括検査する | Node.js 22 以上と npm | [CLI](cli.md) を `npx @markvspec/cli@0.9.0 --version` で起動し、`0.9.0` と出ることを確認する |
 
-拡張の版を指定する場合は [GitHub Releases の VSIX から導入](upgrade.md)できます。拡張や CLI で PDF を作るには Chrome 互換ブラウザーも必要です。用意できなければ [HTML を出力](share.md)し、ブラウザーで開いて印刷できます。
+拡張の版を指定する場合は [GitHub Releases の VSIX から導入](upgrade.md#以前の版で再現する)できます。拡張や CLI で PDF を作るには Chrome 互換ブラウザーも必要です。用意できなければ [HTML を出力](share.md)し、ブラウザーで開いて印刷できます。
 
 ## 原文をどこまで共有するか
 

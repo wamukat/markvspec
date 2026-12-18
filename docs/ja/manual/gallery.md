@@ -2,6 +2,8 @@
 
 画面に置きたいものを選び、図の下の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](../../../docs-site/public/manual-files/parts.vspec.md)に集めました。図はこのファイルの `desktop`、`ready` をマーカーなしで描画したものです。
 
+例えば [Select の記述例](#part-select)を[申込フォーム](screen.md)に追加するには、`### E-Select Select` から最後の選択肢までを `## Elements` の末尾に貼り付けます。`L-Form` の `#### Items` で `- E-Apply` の前に `- "支払方法": E-Select` を加えます。プレビューでボタンの上に「年払い」の選択欄が出たら成功です。
+
 参照先も一緒に用意します。たとえば Tabs の `L-Plan` と `L-Pay` は、表示する内容を置く配置です。[開閉する領域の例](elements.md#開閉する領域を置く)と同様に、使う画面幅ごとに定義します。既存の配置や操作を使う場合は、見本の ID を自分の画面の ID に置き換えます。
 
 [型と属性のリファレンス](../reference/elements.md)　[値と制約を調べる](elements.md)　[操作を定義する](actions.md)

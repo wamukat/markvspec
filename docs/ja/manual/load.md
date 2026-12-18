@@ -1,6 +1,6 @@
 # 初回表示とデータ取得を分ける
 
-[商品一覧の例](../../../examples/editor/catalog.html)では、アクセスを許可された人にだけ一覧の枠を見せ、初回表示後に中身を取得します。原文を `catalog.vspec.md` として保存し、[CLI](cli.md) で入口の値と最初の送信先を確認します。
+[商品一覧の例](../../../examples/editor/catalog.html)では、アクセスを許可された人にだけ一覧の枠を見せ、初回表示後に中身を取得します。**Download** で原文を `catalog.vspec.md` として保存し、そのフォルダーで[CLI](cli.md) で入口の値と最初の送信先を確認します。
 
 ## 開いた URL から何を受け取るか
 
@@ -79,9 +79,16 @@
 markvspec evaluate catalog.vspec.md start.json
 ```
 
-`input.model.検索条件` でページ番号が `1`、利用状態が `null` になり、`initialization.requests` に `/content` が出ます。`requests` 全体には、フィルター変更など他の操作の候補も含まれます。初回の取得だけを確認するには `initialization` を見ます。
+まず `initialization.requests` に `/content` があることを確認します。次に、空欄の利用状態が送信から外れたかを調べます。
 
-1回に1か所だけ変え、結果を比較します。
+1. `input.model.検索条件` のページ番号は `1`、利用状態は `null` です。ここで分かるのは受け取った値までです。
+2. 原文の `A-Content` の P1 で `path: /content` を探します。`params` の `usageStatus` に付いた `send when: ${model.検索条件.利用状態} != null` が、この項目を送る条件です。
+3. 出力の最上位の `requests` から `step` が `A-Content.P1` のものを選びます。ほかの操作にも同名の項目があります。この工程の `params` で `name` が `usageStatus` の項目を見てください。`status` が `omitted` なら、キーごと送信から外れます。
+4. `start.json` の `query` だけを `page=0&usageStatus=1` に変え、同じコマンドを実行します。同じ項目の `status` が `send`、`value` が文字列の `"1"` に変わります。
+
+最上位の `requests` は送信候補の一覧です。許可されたときだけ初回取得に進むことは、`initialization.requests` で確かめます。
+
+次は毎回、最初の `start.json` に戻してから1か所だけ変え、結果を比較します。
 
 | 元の入力からの変更 | 期待する結果 |
 |---|---|
@@ -98,24 +105,33 @@ markvspec evaluate catalog.vspec.md start.json
 
 ## 複数の結果を待ってから表示する
 
-[並行取得の例](../../../examples/editor/parallel-initial-load.html)は、プロフィールとポイントの両方が必要な画面です。`A-InitialLoad` の P0 で `initializing` に移り、P1 と P2 の両方に `- group: initial-load` を置きます。それぞれに `server` を書き、送信した結果に `continue` を指定します。受け取りは次のようにまとめます。
+[並行取得の例](../../../examples/editor/parallel-initial-load.html)は、プロフィールとポイントの両方が必要な画面です。`A-InitialLoad` の P0 で `initializing` に移り、P1 と P2 の両方に `- group: initial-load` を置きます。それぞれに `server` を書き、送信した結果に `continue` を指定します。
+
+同じ作例の `## Actions` で、送信側の P2 の後にある**別の操作**を確認します。受信側では `From` が `initializing` で、処理番号は再び P1 から始まります。送信側に P1 を追加すると番号が重複します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
+### A2:A-HandleInitialLoadResponse Handle initial load response
+
+#### From
+- initializing
+
 #### P1: Process Apply initial load responses
 
 - receive:
   - response: A-InitialLoad.P1.response
   - response: A-InitialLoad.P2.response
 - case: ready
-  - response: 両方の取得に成功
+  - response: profile and points loaded
   - state: idle
   - stop
 - case: failed
-  - response: 片方または両方の取得に失敗
+  - response: one or more calls failed
   - state: initialize-error
   - stop
 ```
 
-同じ操作の中で結果をまとめる場合は、並行する各工程に `- parallel: initial-load` を指定し、その後に `#### P3: Process Resolve initial load` を置いて `- resolve: initial-load` と書きます。並行する工程の `case` に `stop`、`state`、`navigate` を書くと警告が出ます。どの状態に進むかは結果がそろってから決めます。
+受信操作を確かめるには、この作例全体を `parallel-initial-load.vspec.md` として保存し、`markvspec validate parallel-initial-load.vspec.md --fail-on-warnings` を実行します。上の抜粋はすでに作例に含まれています。
+
+**別の書き方**として、同じ操作の中で結果をまとめる場合は、並行する各工程に `- parallel: initial-load` を指定し、その後に `#### P3: Process Resolve initial load` を置いて `- resolve: initial-load` と書きます。並行する工程の `case` に `stop`、`state`、`navigate` を書くと警告が出ます。どの状態に進むかは結果がそろってから決めます。
 
 作例に戻り、ポイントだけ取得できない場合を追ってください。`initialize-error` にはエラー案内が出ます。見本では各パネルに状態による表示制限がないため、見本値も残ります。失敗時に数値を隠す要件なら、`L-PointsPanel` に `- visible when: idle` を加え、初期化中・失敗・成功の3状態を[見比べます](views.md)。

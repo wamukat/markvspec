@@ -1,17 +1,31 @@
 # VS Code で続きを書く
 
-VS Code 1.100 以降の 1.x と [申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を用意します。[ブラウザーで保存したファイル](try.md)も使えます。原文と画面を並べ、変更が反映されることと、誤った参照を見つけて直せることを確認しましょう。
+VS Code 1.100 以降の 1.x で原文と画面を並べ、ボタン名の変更を確かめます。見本では、誤った参照を見つけて直す練習もできます。
 
-手元の画面を使う場合は名前を変えずに開きます。以下の `idle` は自分の画面の初期状態、`E-SubmitButton` は確認したい項目の ID に読み替えてください。わざと誤りを作る練習には見本のコピーを使います。
+まず、次のいずれかの原文を用意します。
+
+- **見本を初めて使う場合**は、[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)で **Raw** を押します。表示されたテキスト全体をコピーし、VS Code の新規ファイルに貼り付けて `form-submit-flow.vspec.md` として保存します。GitHub の閲覧ページをそのまま保存すると、ページの HTML が混ざります。
+- **[ブラウザーで保存したファイル](try.md)がある場合**は、そのファイルを使えば編集した文言から続けられます。
+- **手元の画面を使う場合**は、ボタンのある `.vspec.md` を選びます。以下の `idle` は自分の画面の初期状態、`E-SubmitButton` は確認したいボタンの ID に読み替えます。
+
+見本は先頭の3行が次のとおりか確かめてください。
+
+```text
+---
+id: SCR-FORM-SUBMIT-FLOW
+type: screen
+```
 
 ## 原文とプレビューを並べる
 
 1. VS Code の「拡張機能」で `@id:wamukat.markvspec` を検索し、発行元が `wamukat` の **MarkVSpec** をインストールします。特定の版を使うときは [GitHub Releases](https://github.com/wamukat/MarkVSpec/releases) の該当版から `markvspec-<版番号>.vsix` を取得し、「拡張機能」の「…」から **Install from VSIX...** を選んでそのファイルを開きます。
-2. 見本なら `form-submit-flow.vspec.md` として保存します。手元の画面なら元の名前のまま VS Code で開きます。画面右下の言語モードが **MarkVSpec** になっていることを確かめます。Markdown と出るときは、ファイル名の末尾に余分な `.md` や `.txt` が付いていないか調べます。
-3. 原文にカーソルを置き、Ctrl+Shift+P（Mac では ⌘⇧P）でコマンドパレットを開いて **MarkVSpec: Open Preview** を実行します。プレビューの目次から **State Views**（状態ビュー）を開き、初期状態の図を探します。見本では `idle` です。
-4. 手元の画面では、図にあるボタンの ID を `## Elements` で探し、コピーで `label` だけを変えて同じ ID の表示を確認します。
+2. **原本を閉じ、作業用のコピーを開きます。** 元のフォルダーの外に新しいフォルダーを作り、ファイル名を変えずに複製します。別ファイルを参照する画面なら、参照先を含むフォルダーごと複製します。VS Code でコピーを開き、タブにポインターを置いて作業用のパスを確認します。
+3. 画面右下の言語モードが **MarkVSpec** になっていることを確かめます。Markdown と出るときは、ファイル名の末尾に余分な `.md` や `.txt` が付いていないか調べます。
+4. コピーの原文にカーソルを置き、Ctrl+Shift+P（Mac では ⌘⇧P）でコマンドパレットを開いて **MarkVSpec: Open Preview** を実行します。プレビューの目次から **State Views**（状態ビュー）を開き、初期状態の図を探します。見本では `idle` です。
 
-見本で試す場合は、原文の `### 4:E-SubmitButton Button` の下で `- label: Submit` を `- label: 申し込む` に変更します。すでに「申し込む」なら「このプランで申し込む」に変えてみます。Plan の下のボタンが変わったら原文を保存します。
+コピーの `## Elements` で対象のボタンを探し、`label` だけを変えて保存します。見本では `### 4:E-SubmitButton Button` の下の `- label: Submit` を `- label: 申し込む` にします。すでに「申し込む」なら「このプランで申し込む」に変えます。
+
+プレビューで同じ ID のボタン（見本では Plan の下）に新しい文言が出たら、原本を別のテキストエディターで開き、元の文言が残っていることを確かめます。原本とコピーは画面 ID が同じなので、続ける前にもう一度 VS Code のタブでパスを確認してください。
 
 ## 違う画面や古い文言が見えるとき
 
@@ -27,7 +41,7 @@ VS Code 1.100 以降の 1.x と [申込フォームの原文](https://github.com
 
 ## 一つの書き間違いで診断が二つ出たら
 
-手元の見本で、ボタンの `- action: A-SubmitRequest` を一度だけ `- action: A-SubmitTypo` に変えてみます。
+この練習には見本のコピーを使います。ボタンの `- action: A-SubmitRequest` を一度だけ `- action: A-SubmitTypo` に変えてみます。
 
 1. 「表示」から「問題」を開き、対象ファイルの MarkVSpec の診断を選びます。`references missing action A-SubmitTypo` は、ボタンが存在しない操作を指しているというエラーです。
 2. `Action A-SubmitRequest has no trigger` という警告も出ます。定義済みの送信操作を呼び出すきっかけがなくなったためです。
@@ -67,4 +81,6 @@ VS Code 1.100 以降の 1.x と [申込フォームの原文](https://github.com
 
 PDF の作成時には、拡張機能の[保存領域に中間 HTML が残ります](../reference/vscode.md#export-files)。仕様書の取り扱いに制限がある場合は、出力前に保存場所を確認してください。
 
-別の画面を作るときは[白紙から一画面を作る](screen.md)、配布前に警告も含めて検査するときは[一画面を検証して HTML・PDF を渡す](share.md)に進みます。
+このまま作成を続けるときは[白紙から一画面を作る](screen.md)、配布前に警告も含めて検査するときは[一画面を検証して HTML・PDF を渡す](share.md)に進みます。
+
+「次へ」からは導入を検討する方向けに、[利用条件と原文の取り扱い](adoption.md)を説明します。

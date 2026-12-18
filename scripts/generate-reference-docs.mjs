@@ -120,7 +120,7 @@ ${table(ja ? ["節", "見出しの書き方", "順序"] : ["Section", "Heading P
 ${ja ? "節の推奨順" : "Recommended section order:"} \`${grammarSectionOrderText}\`
 
 ${ja
-    ? "`## Notes` と `## Open Questions` は自由に記述できます。表示用のデータには含まれません。"
+    ? "`## Notes` と `## Open Questions` は自由記述の節です。画面の図には反映されませんが、HTML 設計書の補足に掲載されます。"
     : "`## Notes` and `## Open Questions` are not recognized sections in the structured render model; they remain hand-written prose."}`;
 }
 

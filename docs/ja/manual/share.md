@@ -19,10 +19,16 @@ markvspec --version
 
 ## 一画面だけ検査する
 
-- **編集した原文がある場合**　そのファイルを使います。ブラウザーで作業中なら **Download** で保存し、変更した文言が残っているか確かめます。以下の見本を取り直す必要はありません。
-- **初めて出力する場合**　[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。
+編集を始めている場合は、見本を取り直さずに作業中の原文を保存します。
 
-同じ見本を何度か保存すると、ブラウザーがファイル名に `(1)` などを付けることがあります。ファイルを開いて変更した行を確かめ、新しい空のフォルダーに今回の申込フォームだけを `form-submit-flow.vspec.md` として置きます。元のファイルは上書きしません。
+- **[見本の編集画面](try.md)**　ページを離れる前に **Download** で保存します。
+- **[原文を確認する欄](screen.md#原文を確認する)**　この欄には **Download** がありません。ページを閉じる前に欄の全文をコピーし、テキストエディターで新しいファイルに貼り付け、`apply.vspec.md` や `contact.vspec.md` として保存します。
+- **手元で編集中のファイル**　上書き保存した最新版を使います。
+- **まだ原文を持っていない場合**　[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を GitHub の「Download raw file」で保存します。
+
+どの方法でも、保存したファイルをテキストエディターで開き直し、冒頭の画面 ID と変更した行を照合してください。
+
+同じ見本を何度か保存すると、ブラウザーがファイル名に `(1)` などを付けることがあります。見本の申込フォームを使う場合は、新しい空のフォルダーに今回のファイルだけを `form-submit-flow.vspec.md` として置きます。元のファイルは上書きしません。
 
 保存した原文のあるフォルダーで端末を開きます。ファイル名に空白や括弧がある場合は `"申込 (1).vspec.md"` のように二重引用符で囲んでください。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
 
@@ -82,15 +88,20 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 問い合わせ画面なら、`V-Contact` の案内を変更し、出力先を `r2` に替えて検査と出力を繰り返します。受け手には画面 ID と空欄時の文言を尋ね、変更後の原文と比べてください。
 
-以下は申込フォームの見出しを直す例です。原文の `### 1:E-Title Heading` の下で `- label: Submit request` を `- label: Confirm application` に変更して保存します。操作名はそのまま残します。
+以下は申込フォームの見出しを直す例です。原文の `### 1:E-Title Heading` の下で `- label: Submit request` を `- label: Confirm application` に変更して保存します。操作名はそのまま残します。検査でエラーや警告が出たら、出力に進む前に修正して再検査します。
 
 ```bash
 markvspec validate form-submit-flow.vspec.md --fail-on-warnings
+```
+
+検査が成功したら、必要な形式だけ出力します。
+
+```bash
 markvspec export html form-submit-flow.vspec.md --out r2
 markvspec export pdf form-submit-flow.vspec.md --out r2
 ```
 
-再検査が成功したら、必要な形式だけ出力します。出力したファイルを開き直して `idle` の新しい見出しを確認します。作例を実際の仕様に置き換えた場合は、サンプル値、注記、ファイルパスに共有範囲外の情報が含まれないかも確認してください。
+出力したファイルを開き直して `idle` の新しい見出しを確認します。作例を実際の仕様に置き換えた場合は、サンプル値、注記、ファイルパスに共有範囲外の情報が含まれないかも確認してください。
 
 共有先に `r2` フォルダーを作り、今回確認したファイルだけを置きます。共有リンクを自分でも開き、受け手に対象と確認事項を伝えます。
 

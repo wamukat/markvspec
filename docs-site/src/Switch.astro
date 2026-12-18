@@ -2,9 +2,9 @@
 import {legacy, isReference} from './routes.mjs';
 const japanese = Astro.locals.starlightRoute.locale === 'ja';
 const slug = Astro.locals.starlightRoute.entry.id.slice(3);
-const target = (isReference(slug) || slug === 'concepts') && slug !== 'reference/vscode'
+const target = (isReference(slug) || slug === 'concepts') && !['reference/vscode', 'reference/structure'].includes(slug)
   ? (japanese ? 'en/' : 'ja/') + slug + '/'
-  : japanese ? 'en/' : legacy[slug] ? 'ja/manual/' + legacy[slug] + '/' : 'ja/';
+  : japanese ? (slug === 'reference/structure' ? 'en/reference/' : 'en/') : legacy[slug] ? 'ja/manual/' + legacy[slug] + '/' : 'ja/';
 ---
 <a href={'/markvspec/' + target} lang={japanese ? 'en' : 'ja'}>{japanese ? 'English' : '日本語'}</a>
 <style>a { text-decoration: none; white-space: nowrap; color: var(--sl-color-text-accent); }</style>

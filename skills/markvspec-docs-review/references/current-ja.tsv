@@ -44,3 +44,4 @@ reference/vscode	B	reference	プレビューを更新する	拡張と対応フ�
 concepts/index	A	guide	画面仕様をチームで共有する理由を説明する	画面と操作の設計課題	画面単位のMarkdownで記述	図と処理表で合意点を照合	実装や通信の実行とは異なる	一画面で試す
 manual/structure	B	guide	画面の文言と設計理由を書き分ける	Hello Screen	Elementsのlabelと定義直下の段落	図の見出しだけが変わる	配置のIDは参照	節全体はSection Notes
 manual/adoption	A	guide	利用条件と原文の扱いを判断する	利用する環境	ライセンスと送信範囲を確認	外部AIとの境界	配布ファイルにも原文が残り得る	利用方法を選ぶ
+reference/structure	B	reference	文書全体から記述場所を選ぶ	画面と共通枠の原文	種類と節を選ぶ	Itemsから要素と操作をたどる	推奨順と必須の区別	部分画面の状態対応へ

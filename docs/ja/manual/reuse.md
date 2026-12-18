@@ -48,13 +48,23 @@ references:
 
 `template.src` はこの画面から外枠ファイルへの相対パスです。本文側の `## Slot: content` の下に配置を書くと、外枠の `slot: content` の位置にその配置が入ります。名前は `content` でそろえます。
 
-幅別の外枠では、共通の `## Slot: content` を置いた上で `## Slot: content: desktop` を追加すると、desktop のときだけ専用の本文を使えます。[幅別の外枠](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md)と[本文の切り替え例](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md)を対で参照してください。
+幅別の外枠では、共通の `## Slot: content` を置いた上で `## Slot: content: desktop` を追加すると、desktop のときだけ専用の本文を使えます。
 
-この例の画面を外枠と一緒に開くと、`desktop` には「Desktop overview」と「Open settings」、`mobile` には「Mobile overview」が出ます。片方の本文が意図と違うときは、その幅を指定した本文、幅を省いた本文、外枠の `default` の順に探します。
+### 別の作例で幅ごとの本文を確認する
+
+`account` の隣に空の `responsive` フォルダーを作ります。[幅別の外枠](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md)と[本文の切り替え例](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md)を「Download raw file」でそれぞれ `responsive-template-shell.vspec.md`、`responsive-slot-page.vspec.md` として `responsive` に保存します。`account` と `responsive` が並ぶ場所で、本文のある画面を指定します。
+
+```bash
+markvspec export html responsive/responsive-slot-page.vspec.md --out widths
+```
+
+`widths/responsive-slot-page.html` の幅別の図を見比べます。`desktop` には「Desktop overview」と「Open settings」、`mobile` には「Mobile overview」が出ます。片方の本文が意図と違うときは、その幅を指定した本文、幅を省いた本文、外枠の `default` の順に探します。
 
 画面で与えた値が共通枠の条件に届かないときは、[値を宣言したファイル](../reference/sections.md#参照式の定義元と使用範囲)を調べます。同名でも二つのファイルの値は独立しています。
 
 ## 画面の一部を読み直す
+
+ここからは会員ページに戻ります。端末は `account` の一つ上のまま、`account/profile-page-with-template.vspec.md` を開きます。
 
 `references.partials` が部分仕様の ID とファイルを結び付けます。`type: partial` のファイルにも独自の `States`、`Layout`、`Elements` があります。親画面は `L-ProfileContent` の `Items` に `L-ProfileSummaryHost` を置き、その配置でどの状態を見せるか決めています。
 
@@ -95,15 +105,22 @@ markvspec validate account --fail-on-warnings
 markvspec export html account/profile-page-with-template.vspec.md --out before
 ```
 
-`before/profile-page-with-template.html` の `State Views` で `idle` を開き、`Account workspace` と `Jane Doe` を同じ画面で探します。
+`before/profile-page-with-template.html` の目次から `State Views` に進みます。静的な HTML では状態ごとの図が縦に並びます。初期状態の見出し `State: idle initial` の下で、`Account workspace` と `Jane Doe` を同じ画面で探します。
 
-部分仕様の `E-ProfileName` の `- sample: Jane Doe` だけを `- sample: Aki Mori` に変更し、保存します。
+`account/profile-summary.partial.vspec.md` の `E-ProfileName` の `- sample: Jane Doe` だけを `- sample: Aki Mori` に変更し、保存します。
 
 ```bash
 markvspec validate account --fail-on-warnings
 markvspec export html account/profile-page-with-template.vspec.md --out after
 ```
 
-`after/profile-page-with-template.html` で外枠は同じまま、氏名が `Aki Mori` になれば成功です。`fetch-error` では `Profile summary could not be loaded.` も探してください。静的な仕様書では状態ごとの図を見比べます。
+`after/profile-page-with-template.html` で外枠は同じまま、氏名が `Aki Mori` になれば成功です。続いて `State: fetch-error` の図で次の二つを確認します。
+
+| 図の中の文言 | 見当たらないときに確認する定義 |
+| --- | --- |
+| `Profile summary could not be loaded.` | 部分仕様の `E-ProfileError`。親からの状態の対応が `fetch-error: fetch-error` か確認 |
+| `Profile summary could not be refreshed.` | 親画面の `E-RefreshErrorBanner`。`L-ProfileContent` の `Items` にあるか確認 |
+
+どちらも表示条件は `visible when: fetch-error` です。片方だけ出ていれば、欠けている側のファイルで条件を確認します。
 
 外枠しか見えないときは `slot` の名前、部分だけがないときは親の `Items`、`partials` のパスと ID、左右の状態名を順に照合します。他の画面の確認が必要なら[変更の影響を調べる](project.md)へ進みます。

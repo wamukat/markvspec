@@ -132,7 +132,7 @@ unknown_section = h2 , inline_text , { markdown_block } ;
 \`\`\`
 
 ${ja
-    ? "認識されない節（`unknown_section`）の本文は可能な限りそのまま残します。表示や検証のためのデータには含めません。"
+    ? "定義用の節として認識されない節（`unknown_section`）も、本文は可能な限りそのまま残します。画面の配置や動作には使いませんが、HTML 設計書の補足に掲載されます。"
     : "`unknown_section` is preserved as source text where possible, but it does not enter the canonical render model or validation model."}
 
 ${heading(ja, "##", "Recognized Sections", "認識される節")}

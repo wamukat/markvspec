@@ -59,15 +59,15 @@
 {"state":"idle","elements":{"E-Email":{"value":"a@example.com"},"E-Plan":{"value":"標準"}}}
 ```
 
-利用開始日も送る場合は、`elements` 内に `"E-Start":{"value":"2027-04-01"}` を加えます。
+利用開始日も送る場合は、`elements` の中で `"E-Plan":{"value":"標準"}` の直後に `,"E-Start":{"value":"2027-04-01"}` を加えます。
 
-`A-Apply.P1` のメールとプランはどちらも `send` です。`state` を `submitting` に変えても、結果は変わりません。`From` は操作の開始状態を表します。`evaluate` は操作できるかを判定せず、工程の送信候補を調べます。
+出力の `requests` で `step` が `A-Apply.P1` の項目を探します。`params` のメールとプランの `status` はどちらも `send` です。`state` を `submitting` に変えても、結果は変わりません。`From` は操作の開始状態を表します。`evaluate` は操作できるかを判定せず、工程の送信候補を調べます。
 
 工程自体にも条件を付けてみましょう。`- request:` の直前に同じ深さで `- when: idle` を足します。もう一度実行すると、`submitting` では両方が `skipped`、`idle` に戻すと `send` になります。実際の通信は発生しません。
 
 ## 送信する処理を差し替える
 
-ここからは別の[申込フォーム](../../../examples/editor/form-submit-flow.html)を使います。送信先を `POST /subscriptions` と決めたとします。サービス名で書いてある処理を HTTP の仕様に変え、入力した2つの値をどの名前で送るか、送れなかったときと拒否されたときにどう戻るかを確認します。
+`apply.vspec.md` は保存して閉じます。ここからは別の[申込フォーム](../../../examples/editor/form-submit-flow.html)を使います。送信先を `POST /subscriptions` と決めたとします。サービス名で書いてある処理を HTTP の仕様に変え、入力した2つの値をどの名前で送るか、送れなかったときと拒否されたときにどう戻るかを確認します。
 
 `A-SubmitRequest` の P1 はそのまま残します。P2 の見出しから次の操作の直前までを置き換えます。
 

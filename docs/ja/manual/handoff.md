@@ -2,7 +2,7 @@
 
 確認画面から「戻る」を選ぶと入力を復元し、申込を確定したら下書きを消して結果だけを完了画面へ渡します。戻って何度も読める値と、一度表示したら使い終わる値を分けて書きます。
 
-[入力](../../../examples/editor/enroll.html)、[確認](../../../examples/editor/review.html)、[完了](../../../examples/editor/receipt.html)の原文を同じ `flow` フォルダーに、それぞれ `enroll.vspec.md`、`review.vspec.md`、`receipt.vspec.md` として保存します。後半の確認には[CLI](cli.md) を使います。
+[入力](../../../examples/editor/enroll.html)、[確認](../../../examples/editor/review.html)、[完了](../../../examples/editor/receipt.html)の各ページで **Download** を押します。新しく作った `flow` フォルダーに3画面の原文を、それぞれ `enroll.vspec.md`、`review.vspec.md`、`receipt.vspec.md` として保存します。後半の確認には[CLI](cli.md) を使います。
 
 ## 戻っても入力を残す
 
@@ -109,5 +109,13 @@ markvspec evaluate flow/receipt.vspec.md first.json
 ```
 
 `transfer.status` は `applied`、`transfer.model.receipt` に結果が入り、`transfer.handoffs` は空になります。ここで `handoffs` を空にして同じ `first` を指定すると `Missing payload` です。再表示を試すには、最初に `applied` になった結果の `transfer.model` を `model` に写し、`transferCase` を `A-Go.P1.redisplay` に変えます。
+
+例えば次を `redisplay.json` に保存し、`markvspec evaluate flow/receipt.vspec.md redisplay.json` を実行します。
+
+```json
+{"transferCase":"A-Go.P1.redisplay","model":{"receipt":{"number":null,"failed":false}},"handoffs":{}}
+```
+
+`transfer.status` が `applied` になり、`transfer.handoffs` が空でも `transfer.model.receipt` に前回の結果が残ります。
 
 値を渡す画面を増やしたら、[プロジェクト全体で参照と診断を確認](project.md)します。

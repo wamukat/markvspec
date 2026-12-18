@@ -4,7 +4,7 @@
 
 ## 集計する範囲を決める
 
-[共通部分の実習](reuse.md)を済ませた人は `account` に [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を追加します。ここから始める場合は、同じフォルダーに [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md)、[profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md)、[profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) も保存します。
+[共通部分の実習](reuse.md)を済ませた人は `account` に [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を追加します。ここから始める場合は、空の `account` を作り、上の `basic-slot-page.vspec.md` に加えて、 [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md)、[profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md)、[profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) も保存します。
 
 `account` の一つ上から、まずフォルダー全体を調べます。
 
@@ -27,7 +27,7 @@ markvspec export project-summary account --out report
 
 例えば完了画面を変更するときは、`Target` が `SCR-THANK-YOU` の行をすべて拾います。`Source` が遷移元の画面 ID です。`Screens` の `File` から原文を開き、`Action` と `Case` で操作と結果を特定します。`State` は出発時の状態、`Navigate` は原文の指定です。URL から画面 ID に解決した行も確認できるので、原文で ID を検索するだけでは漏れる遷移も追えます。
 
-手元で試すには、会員ページとは別のフォルダーに[申込フォームの原文](../../../examples/editor/form-submit-flow.html)だけを **Download** で保存します。画面 ID が `SCR-FORM-SUBMIT-FLOW` であることを確認し、名前に連番が付いた場合は `form-submit-flow.vspec.md` に戻してから、そのフォルダーで次を実行します。
+この調査は省略できます。試す場合は、`account` と同じ階層に空の `signup` フォルダーを作ります。そこに[申込フォームの原文](../../../examples/editor/form-submit-flow.html)だけを **Download** で保存します。画面 ID が `SCR-FORM-SUBMIT-FLOW` であることを確認し、名前に連番が付いた場合は `form-submit-flow.vspec.md` に戻してから、そのフォルダーで次を実行します。
 
 ```bash
 markvspec export project-summary form-submit-flow.vspec.md --out trace
@@ -38,6 +38,8 @@ markvspec export project-summary form-submit-flow.vspec.md --out trace
 URL で遷移する画面を集計する場合は、例えば `/items?sort=date` と `/items#details` はどちらも `route: /items` に一致します。候補が複数なら外部扱いになります。`Diagnostics` に出た候補から目的の画面 ID を選び、`navigate` に指定して再集計します。[URL の照合条件](../reference/actions.md#画面遷移)も確認してください。
 
 ## 共通部分を間接的に使う画面まで探す
+
+ここからは会員ページの作業です。`signup` 内で遷移を調べた場合は、端末で `cd ..` を実行します。調査を省いた場合は移動しません。どちらの場合も、`account` と `report` が並ぶ場所で以降のコマンドを実行します。
 
 共通部分の利用画面は、`Supporting documents` で ID を拾い、エディターで `account` 全体を検索して特定します。`TPL-MYPAGE-SHELL` を `template.id` で参照する画面は二つ、`PRT-PROFILE-SUMMARY` を `references.partials` に持つ画面はプロフィールだけです。定義自身や同じ画面内の複数の使用箇所は画面数に加えません。
 
@@ -50,7 +52,7 @@ URL で遷移する画面を集計する場合は、例えば `/items?sort=date`
 
 ## 配布する順序と対象を固定する
 
-指定した画面だけを同じ順序でレビューしたいときは、次を `account/site.vspec.project.md` として保存します。`path` はこのファイルがある場所を基準にします。
+`account` の一つ上から作業を再開します。指定した画面だけを同じ順序でレビューしたいときは、次を `account/site.vspec.project.md` として保存します。`path` はこのファイルがある場所を基準にします。
 
 ```markdown markvspec-skip reason=project-file-example
 ---

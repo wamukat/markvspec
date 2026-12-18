@@ -47,11 +47,11 @@
 
 ## 仕様の定義に使えない形式
 
-JSON は出力に、Markdown 表は説明に使えますが、どちらも画面の定義には使えません。要素や操作は[見出しと箇条書き](./file-format.md)で定義します。
+JSON は出力形式です。Markdown の表は説明用です。[Table の表示例](../manual/gallery.md#part-table)は `sample rows:` の下に `- row:` と列ごとの値を箇条書きで書きます。要素や操作は[見出しと箇条書き](./file-format.md)で定義します。
 
 ## 関連ページ
 
 - [ファイル形式](./file-format.md)
 - [要素](./elements.md)
 - [アクション](./actions.md)
-- [やりたいことから探す](../manual/find.md)
+- [目的・用語から探す](../manual/find.md)

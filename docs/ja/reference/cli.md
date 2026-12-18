@@ -52,7 +52,9 @@ npx @markvspec/cli@latest validate form-submit-flow.vspec.md
 npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
 
-対象のパターン（glob）に一致するファイルが **0 件** の場合、`validate` は `No MarkVSpec files matched the input.` と表示し、終了値 **1** を返します。`--fail-on-warnings` がなくても失敗です。集計に `Validated 1 file(s)` と出ても、エラーになった入力指定の分を数えており、画面を1件検証できたという意味ではありません。
+指定したすべての対象を合わせて、一致するファイルが **0 件** の場合、`validate` は `No MarkVSpec files matched the input.` と表示し、終了値 **1** を返します。`--fail-on-warnings` がなくても失敗です。集計に `Validated 1 file(s)` と出ても、エラーになった入力指定の分を数えており、画面を1件検証できたという意味ではありません。
+
+複数指定のうち一部のパターン（glob）が 0 件でも、他に一致するファイルがあれば成功することがあります。`--fail-on-warnings` でも変わりません。各パターンに必ず対象があることを確かめるには、パターンごとに `validate` を実行してください。
 
 ソースファイルを解析、検証し、構文上の不足や参照の問題を確認します。警告でも CI を
 失敗させたい場合は `--fail-on-warnings` を付けます。
@@ -129,7 +131,7 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 
 出力テーブルの列は `No.`、`Kind`、`ID`、`Title`、`Summary`、`Route`、
 `Last Updated`、`File`、`Diagnostics` です。`Diagnostics` は詳細本文ではなく、
-`0 errors / 0 warnings` のような件数要約です。
+`0 errors / 0 warnings` のような件数要約です。`Last Updated` は[各版の `date` を比較した結果](history.md#rendering)です。日付に警告がある場合は原文も確認してください。
 
 レビュー担当者が画面、テンプレート、部分画面の一覧を確認したい場合は、この出力を使います。
 プロジェクトの意図、メモ、文書一覧、遷移図を一緒に読みたい場合はプロジェクトプレビューを使います。

@@ -46,7 +46,7 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 | 送信後に一般のエラー応答 | A2 の P1、`failure` | `idle-submit-response-error` で同じ L3 に「Request could not be submitted.」を表示します。 |
 | 登録成功 | A2 の P1、`success` | `201 created` で `SCR-THANK-YOU` へ移動します。遷移先の内容はその画面の仕様で確認します。 |
 
-CLI で出力した HTML では、送信失敗と一般エラーの図に L3 の枠だけが見えることがあります。各表示例の **Display Content Spec** で **5**（`E-SubmitError`）の `text` を読み、**Action Details** でそれぞれの `display` が `L-MessageArea` にその要素を出す指定かを照合します。
+ブラウザーの見本や CLI で出力した HTML では、送信失敗と一般エラーの図に L3 の枠だけが見えることがあります。各表示例の **Display Content Spec** で **5**（`E-SubmitError`）の `text` を読み、**Action Details** でそれぞれの `display` が `L-MessageArea` にその要素を出す指定かを照合します。
 
 状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で `stop`、`display`、`navigate` まで読むと、次の操作を判断できます。
 
@@ -59,3 +59,5 @@ CLI で出力した HTML では、送信失敗と一般エラーの図に L3 の
 > 申込フォームの見本（SCR-FORM-SUBMIT-FLOW）で、idle から Submit を押し、登録済みのアドレスで 409 が返る場合について確認です。A2 の P1 には「4xx or 5xx」と「409 duplicate email」があります。重複時は idle-duplicate-email の図のとおり、Email 欄だけに重複のメッセージを出し、L3 の一般エラーは出さない理解でよいでしょうか。
 
 仕様を書く側で分岐を確かめるときは[送信から応答までを追う](response.md)、エラー文言の定義を調べるときは[入力エラーと業務上の判断を分ける](checks.md)に進みます。
+
+次は[VS Code で続きを書く](editor.md)手順で、見本の原文とプレビューを並べて変更を確かめます。

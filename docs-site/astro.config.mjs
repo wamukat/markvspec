@@ -18,7 +18,7 @@ export default defineConfig({
   site: 'https://wamukat.github.io',
   base: '/markvspec',
   integrations: [
-    sitemap({ filter: url => !url.includes('/en/manual/') && !url.endsWith('/en/reference/vscode/') }),
+    sitemap({ filter: url => !url.includes('/en/manual/') && !url.endsWith('/en/reference/vscode/') && !url.endsWith('/en/reference/structure/') }),
     {
       name: 'separate-manual-editions',
       hooks: {
@@ -26,8 +26,8 @@ export default defineConfig({
           // Starlight automatically copies untranslated default-language pages.
           // Exclude just those files before Pagefind indexes the site.
           for (const name of Object.values(manual).flat()) {
-            if (name.includes('/') || name === 'index' || existsSync(new URL('./src/content/docs/en/manual/' + name + '.md', import.meta.url))) continue;
-            const fallback = new URL('en/manual/' + name + '/index.html', dir);
+            if (name === 'index' || name === 'reference/vscode' || existsSync(new URL('./src/content/docs/en/' + japaneseSource(name) + '.md', import.meta.url))) continue;
+            const fallback = new URL('en/' + japaneseRoute(japaneseSource(name)) + 'index.html', dir);
             if (existsSync(fallback)) unlinkSync(fallback);
           }
           const moves = Object.entries(legacy).filter(([path]) => !isReference(path) && path !== 'concepts').map(([path, name]) => ['ja/' + path, name]);

@@ -4,7 +4,11 @@
 
 ## 一回だけ辞書を指定する
 
+空の作業フォルダーに申込フォームを「Download raw file」で `form-submit-flow.vspec.md` として保存します。以下のコマンドはすべてこのフォルダーで実行します。
+
 `form-submit-flow.vspec.md` の冒頭で `locale: en` を `locale: ja` に変更します。`ja` で始まる言語指定では日本語、それ以外や省略時は英語の標準ラベルを使います。
+
+今回の実行だけに効くのは辞書を選ぶ `--messages` です。原文の言語変更は保存後も残ります。次の実習に進む場合は `ja` のままにし、最後に元の言語で出力したい場合は原文を `locale: en` に戻し、追加した辞書の指定も外します。
 
 同じフォルダーに `labels.yml` を作ります。`messages` の下に、変えたいラベルだけを文字列で書きます。
 
@@ -25,13 +29,21 @@ PDF でも `markvspec export pdf form-submit-flow.vspec.md --out ja --messages l
 
 ## 毎回同じ辞書を使う
 
-一画面に固定するなら、冒頭の `locale: ja` の次の行に `messages: ./labels.yml` を追加して保存します。次のように `--messages` を外しても同じパスが出れば設定できています。
+一画面に固定するなら、原文 `form-submit-flow.vspec.md` を開き、冒頭の `locale: ja` の次の行に `messages: ./labels.yml` を同じ字下げで追加して保存します。辞書 `labels.yml` は変更しません。次のように `--messages` を外しても同じパスが出れば設定できています。
 
 ```bash
 markvspec export html form-submit-flow.vspec.md --out fixed
 ```
 
-複数画面で共有するには `markvspec.messages.ja.yml` という名前で各原文と同じフォルダーに置き、個別の指定を外します。CLI では次の順で一つの辞書を選び、その値で標準ラベルを上書きします。
+同じフォルダーの複数画面で共有するには、`labels.yml` を `markvspec.messages.ja.yml` という名前で原文の隣にコピーします。各原文の冒頭から `messages: ./labels.yml` を削除し、コマンドにも `--messages` を付けません。
+
+```bash
+markvspec export html form-submit-flow.vspec.md --out shared
+```
+
+端末の `messages:` が `markvspec.messages.ja.yml` で終わり、`shared/form-submit-flow.html` に「画面の状態一覧」があれば成功です。原文が `locale: ja-JP` でも、辞書名は `markvspec.messages.ja.yml`、辞書内の指定は `locale: ja` です。
+
+CLI では次の順で一つの辞書を選び、その値で標準ラベルを上書きします。
 
 1. `--messages` のパス。相対パスならコマンドを実行した場所が基準です。
 2. 文書冒頭の `messages`。文書と同じフォルダーかその配下への相対パスを使います。絶対パスやフォルダー外への指定は警告されます。
@@ -44,12 +56,24 @@ markvspec export html form-submit-flow.vspec.md --out fixed
 | CLI でプロジェクト索引を HTML・PDF にする | 索引のフォルダーのみ。言語と辞書の指定も索引のものを使用 |
 | VS Code でフォルダーを開いてプレビューする | 原文のフォルダーから、その原文を含むワークスペースフォルダーまで |
 
-例えば `account` の一つ上で CLI を実行し、そこにだけ辞書を置くと、画面ごとの HTML と PDF で見出しが違う場合があります。両方に同じ辞書を使うには、両方のコマンドに `--messages markvspec.messages.ja.yml` を付けます。
+VS Code のプレビューでは、原文の `messages` が自動探索より優先されます。
+
+例えば原文だけを作業フォルダー内の `screens` に移し、辞書を作業フォルダーに残したとします。作業フォルダーから `screens/form-submit-flow.vspec.md` を指定すると、単体 HTML は親の辞書を使い、単体 PDF は標準ラベルになります。両方に同じ辞書を使うには、両方のコマンドに `--messages markvspec.messages.ja.yml` を付けます。この配置を試した場合は、次の実習の前に原文を作業フォルダーに戻します。
 
 各フォルダーでは `markvspec.messages.ja.yml`、`.ja.yaml`、`.ja.json` の順に探し、次に言語部分を省いた `markvspec.messages.yml`、`.yaml`、`.json` を探します。英語は `ja` を `en` に読み替えます。近いフォルダーの共通辞書が選ばれると、親にある言語別の辞書は使われません。
 
 ## 変更が出力に反映されないとき
 
-`messages:` のパスと、出力時の `warning` を一緒に確認します。指定した辞書が読めなければ場所と拡張子、`Unknown renderer message key` ならキーの綴りを確認します。`must be a string` と出たら、数値や `true` のような値を引用符で囲みます。辞書の `locale` は文書の言語と合わせてください。
+共有用の辞書がある状態で、存在しないファイルを優先して指定してみます。
+
+```bash
+markvspec export html form-submit-flow.vspec.md --out missing --messages missing.yml
+```
+
+- **辞書を読み込めない場合**　`warning:` に `missing.yml` が出ます。採用した辞書がないため `messages:` 行は出ません。下位の共有辞書は使われず、`missing/form-submit-flow.html` の目次には標準の「状態」が出ます。ファイルの場所と拡張子を確認します。
+- **指定を解除した場合**　`--messages missing.yml` を外して再実行すると、共有辞書のパスが出て、目次は「画面の状態一覧」に戻ります。原文の指定も自動探索の候補もなければ、警告も `messages:` 行も出ず、標準の「状態」になります。
+- **一部のキーだけが誤っている場合**　例えば `states` を `statez` と書くと、`Unknown renderer message key` の警告と採用パスが出ます。「状態」は標準のままでも、正しい `wireframe` の「画面案」は反映されます。
+
+[辞書が一部しか反映されないとき](../reference/configuration.md#辞書が一部しか反映されないとき)も参照してください。`must be a string` と出たら、数値や `true` のような値を引用符で囲みます。辞書の `locale` は文書の言語と合わせてください。
 
 警告があっても出力ファイルは作られます。修正後はもう一度同じ形式で出力し、見出しを確認してから[受け手に渡します](share.md)。

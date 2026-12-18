@@ -1,6 +1,6 @@
-# やりたいことから探す
+# 目的・用語から探す
 
-仕様書の中にある英語を手がかりに探すときは、このページで Ctrl+F（Mac では ⌘F）を押します。項目名が分からなければ、[図から部品を選ぶ](gallery.md)こともできます。
+やりたい作業が決まっているときは目次から作業を選びます。仕様書にある英語の意味を調べるときは、このページで Ctrl+F（Mac では ⌘F）を押します。項目名が分からなければ、[図から部品を選ぶ](gallery.md)こともできます。
 
 記法の意味、指定できる値、制約を確認するには[リファレンス](../reference/index.md)を開いてください。
 
@@ -14,15 +14,22 @@
 | `gap` | [配置と間隔](../reference/layout.md) |
 | Format Structure | [原文の整形](../reference/vscode.md) |
 
-## ファイルをもらった
+## 設計を始める前に
+
+| 調べたいこと | 記号・検索語 |
+| --- | --- |
+| [企画資料に足りない情報を調べる](cli.md#設計前の資料に足りない情報を探す) | diagnose input |
+
+<div id="ファイルをもらった"></div>
+
+## ファイルを読む・移行する
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
 | [文書構造と説明の書き分け](structure.md) | 見出し、Section Notes、作業メモ |
 | [PDF のボタンの後に何が起きるか](read.md#ボタンから送信処理を探す) | State Views、Action Details |
-| [図から原文の行へ戻る](editor.md#プレビューから原文を探す) | Open Preview、Line |
 | [誤った参照や表示されない項目を直す](fix.md) | Problems、missing、warning |
-| [古いファイルを更新する](upgrade.md) | legacy、From、Process |
+| [旧版の仕様書を移行する](upgrade.md) | legacy、From、Process |
 
 ## 画面や項目を変える
 
@@ -59,15 +66,20 @@
 | [一部だけ差し替える](response.md#画面の一部を更新する) | display、target、partial、update、fragment |
 | [次の画面で値を受け取る](handoff.md) | navigate、save、restore、consume、discard |
 
+## VS Code で編集・確認する
+
+| 調べたいこと | 記号・検索語 |
+| --- | --- |
+| [図から原文の行へ戻る](editor.md#プレビューから原文を探す) | Open Preview、Line |
+| [VS Code でプレビューを更新する](editor.md#違う画面や古い文言が見えるとき) | Refresh Preview |
+| [VS Code で整形・出力する](editor.md#読みやすく整えて渡す) | Format Structure、Export Static HTML、Export PDF |
+
 ## 変更を渡す
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
-| [企画資料に足りない情報を調べる](cli.md#設計前の資料に足りない情報を探す) | diagnose input |
 | [AI が出した変更を点検する](ai.md#変更を一つに限定する) | diff |
 | [関係する画面、変更履歴を調べる](project.md) | project-summary、History |
 | [出力に使う用語を変える](labels.md) | locale、messages |
-| [VS Code でプレビューを更新する](editor.md#原文とプレビューを並べる) | Refresh Preview |
-| [VS Code で整形・出力する](editor.md#読みやすく整えて渡す) | Format Structure、Export Static HTML、Export PDF |
 | [配布するファイルを選ぶ](share.md) | export html、export pdf |
-| [自動検査や評価を実行する](cli.md) | validate、evaluate、--fail-on-warnings |
+| [自動検査や評価を実行する](cli.md) | validate、evaluate、`--fail-on-warnings` |

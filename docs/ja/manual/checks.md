@@ -27,7 +27,7 @@
     - message: メールアドレスの形式を確認してください。
 ```
 
-`A-SubmitRequest` の P1 で `invalid` の説明を更新します。処理全体は次の形です。
+`A-SubmitRequest` の P1 で `invalid` と `valid` の説明を更新します。P1 全体は次の形です。P2 は残します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 #### P1: Process Check validation
@@ -41,9 +41,11 @@
     - message: V-SubmitRequest.messages
   - stop
 - case: valid
-  - description: all required fields are valid
+  - description: メール入力済みで形式も正しい
   - continue
 ```
+
+`required` は何を検査するかの指定です。空欄で送信を止めるのは `invalid` の `stop` です。`continue` が `valid` の下だけにあるか確かめます。
 
 ブラウザーの見本を編集したら **Download** で原文を保存します。見本の編集画面には初期表示だけが出ます。[編集後の原文から PDF を作り](share.md)、状態別の図と入力検証表を開きます。
 
@@ -54,7 +56,7 @@
 ## 検証の単位を変える
 
 - 1項目の条件が増えたら `constraints` に並べます。[ユーザー名の例](../../../examples/editor/single-field-validation.html)では `input rule` に `min length`、`max length`、`pattern` を置き、`length: element` で長さの定義を再利用します。数値なら `min`、`max` を入力側に書き、`range: element` で参照します。条件ごとに `when`、`message`、`error code` を付けられます。
-- 複数の項目を独立に確かめる場合はそれぞれに検証 ID を付け、同じ `receive` の下に `validation: V-EmailRules.result` を繰り返します。1件でも不合格なら止めるかを `invalid` に書きます。別の欄の不備までメール欄に表示していないか確認します。
+- 複数の項目を独立に確かめる場合はそれぞれに検証 ID を付け、同じ `receive` の下に `- validation: V-EmailRules.result` のような行を検証 ID ごとに1行ずつ書きます。1件でも不合格なら止めるかを `invalid` に書きます。別の欄の不備までメール欄に表示していないか確認します。
 - 組み合わせで決まる条件には `## Cross-field Validations` を使います。下は[ログイン画面](../../../examples/editor/login-basic.html)で2項目をまとめる例です。
 
 ```markdown markvspec-skip reason=requires-cross-section-context

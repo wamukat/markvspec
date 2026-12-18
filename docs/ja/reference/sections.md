@@ -9,7 +9,7 @@
 - **入力と操作**　[フォーム](#form-groups)で対象をまとめ、[検証](#field-and-cross-field-validations)で条件を指定します。初回表示などのきっかけは[イベント](#events)に書きます。
 - **値の参照**　[定義元と使用範囲](#参照式の定義元と使用範囲)で、処理中だけ使える値と後から参照できる値を区別します。
 
-[レイアウトの配置規則](./layout.md)も参照してください。次の抜粋の下に、節の推奨順を示します。必要な節だけを使ってください。
+[レイアウトの配置規則](./layout.md)も参照してください。次の抜粋の下に、節の推奨順を示します。文書の種類と節の対応は[文書構造の全体図](structure.md)で確認できます。必要な節だけを使ってください。
 節の順序や必須項目でつまずいたら、[ファイル形式の診断](./file-format.md#diagnostics)を確認します。
 
 ## 書ける構文
@@ -66,7 +66,7 @@
 
 節の推奨順 `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
-`## Notes` と `## Open Questions` は自由に記述できます。表示用のデータには含まれません。
+`## Notes` と `## Open Questions` は自由記述の節です。画面の図には反映されませんが、HTML 設計書の補足に掲載されます。
 <!-- markvspec-generated:reference-sections:end -->
 
 ## States
@@ -104,9 +104,7 @@
 - submit: A-SubmitLogin
 ```
 
-ログイン、検索、プロフィール、設定などのフォームに使えます。
-[Login Basic](../../../examples/showcase/login-basic.html) と
-ここでは `E-SubmitError` にバナーを出します。[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) では同じコードに `target: E-EmailInput.error` と `display: inline` を指定し、メール欄に文言を出します。
+[Login Basic](../../../examples/showcase/login-basic.html) の `F-LoginForm` には、上の2項目に加えて `E-RememberMe` も入ります。[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の `F-SubmitRequest` は `fields` にメール欄とプラン選択欄を並べ、`submit` を省略しています。
 
 `fields` に入力欄以外を含めると警告が出ます。未定義の要素や `submit` の未定義の操作はエラーです。指定した全項目が存在しても、子孫を含めて全項目をまとめるレイアウトが見つからない場合は警告が出ます。プレビューではグループを詳細にだけ表示します。[複合検証の対象](validations.md#targets)も確認してください。
 
@@ -361,7 +359,7 @@ title: Help
 - display: banner
 ```
 
-[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) を参照してください。
+ここでは `E-SubmitError` にバナーを出す方針を記録します。実際の表示先と内容は操作の `case:` の下で `display:` に指定します。[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) では同じコードに `target: E-EmailInput.error` と `display: inline` を指定し、メール欄に文言を出します。
 
 [Error Codes の必須属性と表示方法](rules.md#error-codes)で、操作側に別途書く内容を確認してください。
 
@@ -427,7 +425,7 @@ title: Help
 - Markdown の見出しは要素や操作などの宣言に使います。装飾のためだけに使わないでください。
 - 要素や操作は `### ID Name` またはマーカー付きの `### marker:ID Name` で宣言します。
 - `#### Items` などの小見出しは、直前に宣言した対象に属します。
-- 認識されない節は通常の文章として扱われ、プレビューや検証の対象にならない場合があります。
+- 節名を誤ると、その節の定義が補足の文章として扱われることがあります。配布しないメモには[独立したコメント](file-format.md#authoring-comments)を使います。
 
 ## 関連ページ
 
