@@ -12,7 +12,7 @@ export const grammarItemNotesJa = {
     message: "通知の文言。Toast では空でない値が text より優先。",
     "message src": "通知文の取得元。",
     sample: "表示を確認するための見本の値。",
-    source: "表示する値を取得する場所や計算元。",
+    source: "要素全体で使う取得元の種類。例 `source: data`。参照式は `value` などに書きます。",
     purpose: "この要素を置く目的。",
     text: "読み取り専用の表示文。例 `text: 保存しました`",
     value: "入力値やデータへの参照。例 `value: ${model.profile.name}`",
