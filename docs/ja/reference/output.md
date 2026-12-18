@@ -103,7 +103,9 @@ PDF の **Client Field Validations** では、検証全体の `message` は検�
 
 <div id="attribute-tables"></div>
 
-## PDF の属性表で ID とマーカーを照合する
+<div id="pdf-の属性表で-id-とマーカーを照合する"></div>
+
+## PDF の属性表でフォームグループ・検証・業務ルール・エラーコードの ID とマーカーを照合する
 
 PDF の **属性**（英語では **Properties**）には、フォームグループ、検証、業務ルール、エラーコードのうち、マーカーまたは専用列に収まらない属性がある項目が載ります。
 

@@ -493,9 +493,13 @@ subsection_heading = h4 , inline_text ;
 | `tone` | canonical | あり | - | 操作の意味。例 `tone: danger` |
 | `disabled when` | canonical | あり | - | この項目を選択できなくする条件。 |
 
+<div id="表示する値の属性"></div>
+
 <div id="element-display-value-properties"></div>
 
-#### 表示する値の属性
+#### 要素の表示内容・リンク先・画像を指定する属性
+
+この表の `label` と `value` は、要素の直下に同じ深さで書きます。`value:` の下に書く `kind`、`source`、`format` は[次の表](#element-display-value-metadata)で確認してください。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |

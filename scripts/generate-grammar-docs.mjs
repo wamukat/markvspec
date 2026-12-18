@@ -359,7 +359,7 @@ function contextTables(ja) {
     "element.tab-item.property": "タブの項目",
     "element.accordion-item.property": "折りたたみの項目",
     "element.action-menu-item.property": "操作メニューの項目",
-    "element.display-value-property": "表示する値の属性",
+    "element.display-value-property": "要素の表示内容・リンク先・画像を指定する属性",
     "element.display-value-metadata": "表示する値の種類・取得元・書式"
   };
   const introductions = ja ? {
@@ -373,6 +373,7 @@ function contextTables(ja) {
     "element.tab-item.property": "[タブの記述例](../manual/gallery.md#part-tabs)では、`items:` の下に `- 契約`、その一段下に `- panel: L-Plan` を書きます。",
     "element.accordion-item.property": "[折りたたみの記述例](../manual/gallery.md#part-accordion)では、「特典」の下に表示先の `panel:` と開く条件の `open when:` を並べます。",
     "element.action-menu-item.property": "[操作メニューの記述例](../manual/gallery.md#part-actionmenu)では、`items:` の下に `- 編集`、その一段下に `- action: A-Edit` を書きます。",
+    "element.display-value-property": "この表の `label` と `value` は、要素の直下に同じ深さで書きます。`value:` の下に書く `kind`、`source`、`format` は[次の表](#element-display-value-metadata)で確認してください。",
     "element.display-value-metadata": "[表示する値の取得元](elements.md#element-source-metadata)で、固定文言を表す `fixed` などの種類と、`value:` の下に `kind: data` を書く例を確認できます。",
     "history-entry.property": "この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)と[項目と変更本文の境目](history.md#項目と変更本文の境目)を参照してください。",
     "preview-scenario.route-property": "シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。",
@@ -381,6 +382,7 @@ function contextTables(ja) {
   const entries = Object.entries(labels);
   const tables = (items) => items
     .map(([context, label]) => [
+      ja && context === "element.display-value-property" ? '<div id="表示する値の属性"></div>' : undefined,
       heading(ja, "####", label, translations[context]),
       introductions[context],
       itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja, context)

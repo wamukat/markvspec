@@ -354,7 +354,9 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 
 <div id="小さな例"></div>
 
-## 画面遷移と送信前の入力検証による分岐の例
+<div id="画面遷移と送信前の入力検証による分岐の例"></div>
+
+## 画面遷移の例と、送信前の入力検証で分岐する例
 
 ```markdown markvspec-skip reason=requires-state-action-definitions
 ### A-OpenSettings Open settings
@@ -362,6 +364,8 @@ HTML の処理詳細には `update L-MessageArea`、`mode replace`、`fragment n
 #### P1: Process Navigate to settings
 - navigate: SCR-SETTINGS
 ```
+
+この例は設定画面へ直接移動します。次は別の操作で、入力に誤りがあると送信を止める例です。
 
 **分岐を探す。** 英語の [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の処理詳細で `A-SubmitRequest` の `P1 Check validation` を探します。`- case: invalid` に対応する `invalid` には、`E-EmailInput.error` に `V-SubmitRequest.messages` を表示して処理を止める指定があります。`valid` では次の処理に進みます。
 

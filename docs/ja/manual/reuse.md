@@ -50,7 +50,9 @@ references:
 
 幅別の外枠では、共通の `## Slot: content` を置いた上で `## Slot: content: desktop` を追加すると、desktop のときだけ専用の本文を使えます。
 
-### 別の作例で幅ごとの本文を確認する
+<div id="別の作例で幅ごとの本文を確認する"></div>
+
+### 別の作例を HTML に出力し、幅ごとの図を見比べる
 
 `account` の隣に空の `responsive` フォルダーを作ります。[幅別の外枠](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md)と[本文の切り替え例](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md)を「Download raw file」でそれぞれ `responsive-template-shell.vspec.md`、`responsive-slot-page.vspec.md` として `responsive` に保存します。`account` と `responsive` が並ぶ場所で、本文のある画面を指定します。
 

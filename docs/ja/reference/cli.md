@@ -18,7 +18,9 @@
 
 [表示ラベルを変える](#表示メッセージ) · [PDF の実行環境](#pdf-環境) · [VS Code から出力する](../manual/editor.md#読みやすく整えて渡す)
 
-## 書ける構文
+<div id="書ける構文"></div>
+
+## バージョン確認・検証・診断・出力の実行例
 
 <!-- markvspec-coverage:external-input.cli-commands -->
 
