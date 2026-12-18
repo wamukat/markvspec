@@ -42,18 +42,21 @@ export function inspect(page, markdown, html, strict = false) {
   const article = [...walk(parse(html))].find(n =>
     n.attrs?.some(a => a.name === "class" && a.value.split(/\s+/).includes("sl-markdown-content")));
   if (!article) throw new Error(page + ": missing rendered article");
-  if (!article.childNodes?.length) throw new Error(page + ": empty article");
+  let hasText = false;
   const tokens = [];
   function collect(n) {
     if (["style", "script", "template"].includes(n.tagName)) return;
     if (n.tagName === "code") {
       const text = [...walk(n)].map(c => ["div", "br"].includes(c.tagName) ? "\n" : c.value ?? "").join("");
+      if (text.trim()) hasText = true;
       tokens.push(...options(text), ...links(text));
     } else if (n.nodeName === "#text") {
+      if (n.value.trim()) hasText = true;
       tokens.push(...options(n.value));
     } else for (const c of n.childNodes ?? []) collect(c);
   }
   collect(article);
+  if (!hasText) throw new Error(page + ": empty article");
   const before = count(source);
   const after = count(tokens);
   const diff = new Map([...new Set([...source, ...tokens])].map(t =>

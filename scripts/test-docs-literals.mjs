@@ -14,6 +14,7 @@ test("reject mutated, missing and duplicated options on unseen pages", () => {
   for (const actual of ["—fresh", "--fresh-extra", "none", "--fresh --fresh"]) {
     assert.ok(inspect("test", "--fresh", article(actual)).errors.length);
   }
+  assert.throws(() => inspect("test", "body", article(" <script>hidden</script> ")), /empty/);
   assert.throws(() => inspect("test", "body", "<main></main>"), /missing/);
 });
 test("catch relative link and image substitutions in sample code", () => {
