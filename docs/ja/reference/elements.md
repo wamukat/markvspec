@@ -11,6 +11,8 @@
 | 項目の種類と指定できる属性 | [要素の種類](#common-types)と[共通プロパティ](#common-properties) |
 | 表示や操作が可能な状態 | [状態](../guide/states.md)と[配置による条件](../guide/layout.md) |
 
+たとえば `authenticating` という状態を定義したら、認証中だけ進捗を表示する要素に `- visible when: authenticating` と書きます。ボタンを表示したまま認証中だけ押せなくするには、そのボタンに `- disabled when: authenticating` と書きます。
+
 [Decisions](../../../examples/showcase/decisions.html) の名前欄では `label` が項目名、`value` が入力値です。項目名を固定する場合は `label: Name`、データから取る場合は `label: ${model.profile.caption}` と書きます。入力値の指定はどちらも `value: ${model.profile.name}` です。入力条件とエラー文は[検証](validations.md)を参照してください。
 
 ## 書ける構文

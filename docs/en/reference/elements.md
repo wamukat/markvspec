@@ -11,6 +11,8 @@ Define each screen item under `## Elements`. Its heading gives the ID and type. 
 | Which properties apply? | [Element types](#common-types) and [common properties](#common-properties) |
 | When is an item visible or enabled? | [States](../guide/states.md) and [layout conditions](../guide/layout.md) |
 
+If your screen defines the `authenticating` state, add `- visible when: authenticating` to a spinner to show it only during sign-in. To keep a button visible but prevent clicks during sign-in, add `- disabled when: authenticating` to the button.
+
 In [Decisions](../../../examples/showcase/decisions.html), the name input uses `label` for the caption and `value` for the input value. Choose `label: Name` for a fixed caption or `label: ${model.profile.caption}` for a data-driven one. Both can use `value: ${model.profile.name}`. See [Validations](validations.md) for input checks and errors.
 
 ## Syntax You Can Write
