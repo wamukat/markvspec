@@ -65,6 +65,8 @@
 
 ### 主な型
 
+選択肢は `- options:` の下に一段下げて並べます。[単一選択・複数選択の記述例](../manual/gallery.md#単一選択複数選択とオンオフ)で、選択肢と初期値の指定を見比べられます。
+
 表には[共通属性](#common-properties)に加えて使えるキーを示します。— は型固有の追加がないことを示します。[入力幅](#width)と[選択・開閉などの専用型](#other-showcase-types)も参照してください。
 
 | 型 | 用途 | 型別の属性 |
@@ -81,7 +83,7 @@
 | [`Banner`](../manual/gallery.md#part-banner) | ページや節全体に出すエラー、警告、成功通知、お知らせ。 | — |
 | [`Badge`](../manual/gallery.md#part-badge) | 状態、役割、分類を示す短いラベル。 | — |
 | [`Table`](../manual/gallery.md#part-table) | 行と列を持つ一覧。 | `Columns`、`sample rows` |
-| [`Select`](../manual/gallery.md#part-select) | 選択肢から1つ選ぶ入力。 | `width` |
+| [`Select`](../manual/gallery.md#part-select) | 選択肢から1つ選ぶ入力。 | `width`、`options` |
 | [`Dialog`](../manual/gallery.md#part-dialog) | 操作を中断して確認を求めるダイアログ。 | `title`, `content`, `actions` |
 | [`Toast`](../manual/gallery.md#part-toast) | 操作後に一時的に出す通知。 | `placement`, `duration` |
 | [`Tabs`](../manual/gallery.md#part-tabs) | 同じ画面内で1つずつ切り替えて表示するパネル。 | `active`, `items` |
@@ -124,15 +126,15 @@
 | 型 | 用途 | 型別の属性 |
 | --- | --- | --- |
 | [`Checkbox`](../manual/gallery.md#part-checkbox) | 単独の同意欄 | `checked` |
-| [`CheckboxGroup`](../manual/gallery.md#part-checkboxgroup) | 複数の候補を一覧で選択 | `name` |
-| [`RadioGroup`](../manual/gallery.md#part-radiogroup) | 一覧から一つだけ選択 | `name` |
+| [`CheckboxGroup`](../manual/gallery.md#part-checkboxgroup) | 複数の候補を一覧で選択 | `name`、`options` |
+| [`RadioGroup`](../manual/gallery.md#part-radiogroup) | 一覧から一つだけ選択 | `name`、`options` |
 | [`Switch`](../manual/gallery.md#part-switch) | 設定のオン・オフ | `checked` |
 | [`Textarea`](../manual/gallery.md#part-textarea) | 複数行の入力 | `placeholder`, `rows`, `width` |
 | [`NumberInput`](../manual/gallery.md#part-numberinput) | 範囲や刻みのある数値 | `min`, `max`, `step`, `placeholder`, `width` |
 | [`DateInput`](../manual/gallery.md#part-dateinput) | 日付を直接入力 | `min`, `max`, `placeholder`, `width` |
 | [`DatePicker`](../manual/gallery.md#part-datepicker) | 日付を選択 | `min`, `max`, `placeholder`, `width` |
 | [`TimeInput`](../manual/gallery.md#part-timeinput) | 時刻を入力 | `min`, `max`, `placeholder`, `width` |
-| [`MultiSelect`](../manual/gallery.md#part-multiselect) | 選択欄で複数選択 | `width` |
+| [`MultiSelect`](../manual/gallery.md#part-multiselect) | 選択欄で複数選択 | `width`、`options` |
 | [`FileInput`](../manual/gallery.md#part-fileinput) | ファイルを選択 | `accept`, `multiple`, `width` |
 | [`FileUpload`](../manual/gallery.md#part-fileupload) | アップロード用の入力欄 | `accept`, `multiple`, `width` |
 | [`Accordion`](../manual/gallery.md#part-accordion) | 複数の折りたたみ項目 | `open`, `items` |

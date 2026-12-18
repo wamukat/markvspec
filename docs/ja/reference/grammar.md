@@ -324,6 +324,8 @@ subsection_heading = h4 , inline_text ;
 
 ### 節別の項目名と診断
 
+表の「診断」は記載した項目についての情報です。Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。
+
 #### Form Groups
 
 [フォームの記入例](sections.md#form-groups)のように、`fields:` の下に入力欄の ID を一つずつ並べます。

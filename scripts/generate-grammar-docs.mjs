@@ -211,7 +211,7 @@ ${ja
 
 ${ja ? '<div id="節別の項目"></div>\n\n' : ""}${heading(ja, "###", "Section Structured Items", "節別の項目名と診断")}
 
-${contextTables(ja)}
+${ja ? "表の「診断」は記載した項目についての情報です。Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : ""}${contextTables(ja)}
 
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
 

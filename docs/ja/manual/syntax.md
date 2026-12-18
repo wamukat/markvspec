@@ -141,7 +141,7 @@ route: /plans
 
 ## 要素の型ごとに使える追加属性
 
-共通項目に加えて型ごとに認識される属性です。型名から宣言と図へ進めます。`options`、`Columns` などの複数行の定義は[値の指定](elements.md)と各見本を確認してください。
+共通項目に加えて型ごとに認識される属性です。型名から宣言と図へ進めます。[選択肢の並べ方](gallery.md#単一選択複数選択とオンオフ)と[表の列の定義](elements.md#料金表に二行入れる)はそれぞれの例を確認してください。
 
 | 型 | 型別の項目 |
 | --- | --- |
@@ -151,7 +151,7 @@ route: /plans
 | [Banner](gallery.md#part-banner) | — |
 | [Button](gallery.md#part-button) | `size` |
 | [Checkbox](gallery.md#part-checkbox) | `checked` |
-| [CheckboxGroup](gallery.md#part-checkboxgroup) | `name` |
+| [CheckboxGroup](gallery.md#part-checkboxgroup) | `name`、`options` |
 | [DateInput](gallery.md#part-dateinput) | `min`、`max`、`placeholder`、`width` |
 | [DatePicker](gallery.md#part-datepicker) | `min`、`max`、`placeholder`、`width` |
 | [Dialog](gallery.md#part-dialog) | `title`、`content`、`actions` |
@@ -165,12 +165,12 @@ route: /plans
 | [Input](gallery.md#part-input) | `type`、`placeholder`、`width` |
 | [Link](gallery.md#part-link) | `href` |
 | [List](gallery.md#part-list) | `items`、`sample rows` |
-| [MultiSelect](gallery.md#part-multiselect) | `width` |
+| [MultiSelect](gallery.md#part-multiselect) | `width`、`options` |
 | [NumberInput](gallery.md#part-numberinput) | `min`、`max`、`step`、`placeholder`、`width` |
 | [Paragraph](gallery.md#part-paragraph) | — |
 | [Popover](gallery.md#part-popover) | `anchor`、`placement` |
-| [RadioGroup](gallery.md#part-radiogroup) | `name` |
-| [Select](gallery.md#part-select) | `width` |
+| [RadioGroup](gallery.md#part-radiogroup) | `name`、`options` |
+| [Select](gallery.md#part-select) | `width`、`options` |
 | [Spinner](gallery.md#part-spinner) | — |
 | [Switch](gallery.md#part-switch) | `checked` |
 | [Table](gallery.md#part-table) | `sample rows` |

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { grammarSectionDefinitions, grammarStructuredItemDefinitionsByContext } from "../packages/core/dist/grammar-definition.js";
-import { elementTypeRegistry } from "../packages/core/dist/index.js";
+import { elementAcceptsOptions, elementTypeRegistry } from "../packages/core/dist/index.js";
 
 const source = readFileSync(new URL("../docs/ja/manual/syntax.md", import.meta.url), "utf8");
 function columnAfter(header) {
@@ -20,6 +20,13 @@ assert.deepEqual(columnAfter("| 場所 | 標準の項目や見出し |"), contex
   keys.filter(key => key.classification === "canonical" &&
     !(context === "action.process-syntax" && ["content", "input"].includes(key.key))).map(key => key.key)));
 const types = [...elementTypeRegistry].sort(([a], [b]) => a.localeCompare(b));
-assert.deepEqual(columnAfter("| 型 | 型別の項目 |"), types.map(([, entry]) => [...entry.properties]));
+assert.deepEqual(columnAfter("| 型 | 型別の項目 |"), types.map(([name, entry]) => [
+  ...entry.properties,
+  // A nested list is handled separately from scalar properties.
+  ...(elementAcceptsOptions(name) ? ["options"] : []),
+]));
+const reference = readFileSync(new URL("../docs/ja/reference/elements.md", import.meta.url), "utf8");
+const withOptions = [...reference.matchAll(/^\| \[`(\w+)`\]\(.*?\|.*?\|[^|]*`options`[^|]*\|$/gmu)].map(m => m[1]);
+assert.deepEqual(withOptions.sort(), types.map(([name]) => name).filter(elementAcceptsOptions).sort());
 assert.deepEqual([...source.matchAll(/^\| \[(\w+)\]\(gallery.md#part-/gmu)].map(m => m[1]), types.map(([name]) => name));
 console.log("Public manual:", grammarSectionDefinitions.length, "sections,", contexts.length, "contexts,", types.length, "types.");
