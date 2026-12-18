@@ -14,8 +14,8 @@
 | 部分更新 | [Profile Home](../../../examples/showcase/profile-page-with-template.html) | アクション結果に応じて画面の対象領域を更新する。 |
 | メニュー | [Action Menu](../../../examples/showcase/action-menu.html) | メニューから操作を選ぶ。 |
 | タブと通知 | [Tabs](../../../examples/showcase/tabs-settings.html) / [Toast](../../../examples/showcase/toast-feedback.html) | タブの切り替えや操作後の通知を確認する。 |
-| 再利用とテンプレート | [Account Shell](../../../examples/showcase/template-shell.html) | 複数画面でシェルや slot を共有する。 |
-| プロジェクトプレビュー / 文書一覧 | [Project Documents](../../../examples/project/account-project.html) | project preview や `export document-list` の入力になる `.vspec.project.md` が必要。 |
+| 再利用とテンプレート | [Account Shell](../../../examples/showcase/template-shell.html) | 複数画面で共通枠や差し込み位置 を共有する。 |
+| プロジェクトプレビュー / 文書一覧 | [Project Documents](../../../examples/project/account-project.html) | プロジェクトプレビュー や `export document-list` の入力になる `.vspec.project.md` が必要。 |
 
 ### 画面内で値を追う
 
@@ -63,8 +63,7 @@ Copy でコピーするか Download でファイルを保存してください�
 ## 自分の画面に使う
 
 - 近い `.vspec.md` を自分の作業ディレクトリにコピーする。
-- プロジェクトプレビューでは、`.vspec.project.md` と列挙された screen、template、partial
-  ファイルをまとめてコピーする。
+- プロジェクトプレビューでは、`.vspec.project.md` とそこに示した画面・共通枠・部分画面のファイルをまとめてコピーする。
 - Front Matter の `id`、`title`、`route` を変える。
 - 状態、レイアウトグループ、要素、アクションを自分の画面名に変える。
 - 実装方法を書く前に、画面で何が変わるかを意味で書く。

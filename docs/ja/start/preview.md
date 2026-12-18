@@ -76,7 +76,7 @@ VS Code で `hello.vspec.md` を開き、**F1** でコマンドパレットを�
 
 次の修正候補は英語の診断文に対応します。プロジェクト索引（`.vspec.project.md`）は対象外です。Hello Screen のように `locale: ja` の場合、区分と起動元の診断は日本語になるため、この2件は手で直します。レイアウト直下の参照の診断は英語のままなので、移動の候補を使えます。
 
-- **区分のない `## Layout`**　同じファイルの他の Layout 見出しで指定した区分が `mobile` の1種類だけなら、`Change to ## Layout: mobile` が表示されます。指定がない場合や複数種類ある場合は候補が出ません。
+- **区分のない `## Layout`**　同じファイルの他のレイアウト見出しで指定した区分が `mobile` の1種類だけなら、`Change to ## Layout: mobile` が表示されます。指定がない場合や複数種類ある場合は候補が出ません。
 - **レイアウト直下の参照**　親を特定できる `- E-Title` などの単独の要素・レイアウト参照は、`#### Items` の先頭に移せます。移した後の順番を確認します。
 - **起動元のないアクション**　対象の見出しで `page.load` を追加できます。画面を開いたときに実行する場合だけ選びます。ボタン操作なら、ボタンの `action` を確認します。
 
@@ -92,9 +92,7 @@ VS Code で `hello.vspec.md` を開き、**F1** でコマンドパレットを�
 ## プロジェクトプレビュー
 
 プロジェクトプレビューは、まとめて確認したい画面とテンプレートを
-`.vspec.project.md` に明示的に列挙している場合に使います。workspace 内のすべての
-`.vspec.md` を自動 discovery する機能ではありません。プロジェクトファイルが明示的な
-index です。
+`.vspec.project.md` に明示的に列挙している場合に使います。このファイルがプロジェクトの索引です。作業フォルダー内のほかの `.vspec.md` は自動では追加されません。
 
 ```markdown markvspec-skip reason=project-file-example
 ---
@@ -144,7 +142,7 @@ MarkVSpec: Open Preview
 
 | 機能 | 使いどころ | 出力 |
 | --- | --- | --- |
-| Project preview | VS Code でプロジェクトの目的、画面とテンプレートの一覧、遷移図、診断結果を確認したい。 | プレビュー画面 |
+| プロジェクトプレビュー | VS Code でプロジェクトの目的、画面とテンプレートの一覧、遷移図、診断結果を確認したい。 | プレビュー画面 |
 | VS Code の Static HTML | プロジェクトの全体像を共有したい。 | 概要、メモ、一覧、遷移図と遷移表 |
 | CLI の HTML / PDF | 一覧にある画面の仕様も共有したい。 | 各画面の仕様を含む HTML または PDF |
 | `export document-list` | 画面、テンプレート、参照する部分仕様を一覧にしたい。 | `document-list.md` |
@@ -161,15 +159,14 @@ MarkVSpec: Open Preview
 | コマンド | 使いどころ |
 | --- | --- |
 | `MarkVSpec: Open Preview` | 現在の `.vspec.md` または `.vspec.project.md` のライブプレビューを開く、または表示中のプレビューに戻る。 |
-| `MarkVSpec: Format Structure` | レビュー前に、開いているソースの認識済み MarkVSpec 構造だけを整理する。一般的な Markdown formatter ではありません。文章、未知のセクション、Markdown tables、list indentation は保持します。 |
+| `MarkVSpec: Format Structure` | 開いている仕様書のうち、MarkVSpec が認識した構造だけを整える。文章、認識されない節、Markdown の表、箇条書きの字下げはそのまま残る。 |
 | `MarkVSpec: Export Static HTML` | 現在の画面またはプロジェクトファイルから、単体で開ける HTML レビュー成果物を書き出す。 |
 | `MarkVSpec: Export PDF` | 互換ブラウザがある環境で、現在の画面またはプロジェクトファイルから PDF レビュー成果物を書き出す。 |
-| `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または source / message file の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
+| `MarkVSpec: Refresh Preview` | 自動更新を止めている、更新が遅れている、または 仕様書やラベル辞書 の変更が反映されない場合に、現在のプレビューを強制的に再描画する。 |
 
-authoring 中は `Open Preview` を使い、既存 preview を手動で再読み込みしたいときは
+編集中は `Open Preview` を使い、表示中のプレビュー を手動で再読み込みしたいときは
 `Refresh Preview` を使います。共有用の成果物が必要な場合は `Export Static HTML` または
-`Export PDF` を使います。`Format Structure` は、説明文を書き換えずに認識済み
-MarkVSpec block だけを整える場合に限って使います。
+`Export PDF` を使います。`Format Structure` は、説明文を書き換えずにMarkVSpec が認識した部分 だけを整える場合に限って使います。
 
 ## 次
 

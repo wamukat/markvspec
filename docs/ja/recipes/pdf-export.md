@@ -39,7 +39,7 @@ CLI は次の場面に向いています。
 - リリース成果物として PDF を作る。
 - ローカルプレビューを使わずに出力だけ確認する。
 
-CI では先に validate し、入力は明示します。
+CI では対象ファイルを明示し、出力の前に `validate` で検証します。
 
 ```bash
 npx @markvspec/cli@latest validate "screens/**/*.vspec.md" --fail-on-warnings

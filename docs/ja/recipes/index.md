@@ -31,6 +31,6 @@
 
 - [ガイド](../guide/index.md): 書く流れを学ぶ。
 - [アクション](../guide/actions.md): リクエスト、分岐、表示更新。
-- [部分更新](../guide/partial-updates.md): framework-neutral な対象領域の表示更新モデル。
+- [部分更新](../guide/partial-updates.md): 使うフレームワークを問わず、指定した領域だけを更新する方法。
 - [CLI](../reference/cli.md): バリデーション、HTML/PDF 出力、プロジェクトの `document-list` 出力。
 - [リファレンス](../reference/index.md): セクション、ID、要素、ルール。
