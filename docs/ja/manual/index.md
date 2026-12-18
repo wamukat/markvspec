@@ -12,7 +12,9 @@ MarkVSpec では画面ごとに Markdown で項目と処理を書き、同じフ
 
 [ブラウザーで申込ボタンの名前を変える](try.md)　・　[この申込フォームの PDF を開く](../../../docs-site/public/manual-files/form.pdf)
 
-| ボタンの定義 `### 4:E-SubmitButton Button` での操作 | 確かめる場所 |
+原文の `## Elements` で `### 4:E-SubmitButton Button` を探します。`4` は図と表を照合する番号、`E-SubmitButton` はボタンの ID です。
+
+| ボタンの定義で行うこと | 確かめる場所 |
 | --- | --- |
 | `- label: Submit` を `- label: 申し込む` に変更 | 図の「Submit」が「申し込む」に変わる |
 | `- action: A-SubmitRequest` はそのまま | 原文の `action` 行で、ボタンから呼ぶ処理が同じことを確認 |
