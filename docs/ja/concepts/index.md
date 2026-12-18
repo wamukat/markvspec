@@ -14,6 +14,7 @@ MarkVSpec では、**画面ごとに一つの Markdown ファイル**に、項�
 
 <div id="ai-と-git-に向いた形式"></div>
 
+<div id="画面単位で書く"></div>
 <div id="画面ごとに原稿を分ける理由"></div>
 
 <div id="画面ごとにファイルを分ける理由"></div>
