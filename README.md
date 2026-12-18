@@ -4,9 +4,9 @@
   <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
 </p>
 
-**Give AI a screen specification you can preview yourself.**
+**Write a screen specification in Markdown and preview it as you edit.**
 
-Write the layout and the outcomes of user actions in one Markdown file per screen. Share that file with your AI assistant when you request a change. Open it in VS Code to review the updated specification and its live preview side by side.
+Describe the layout and the outcome of each action in one Markdown file per screen. Open it in VS Code to review the specification alongside a live preview and agree on the behavior with your team before implementation.
 
 For a login screen, compare the form before submission and during authentication. [How MarkVSpec works](https://wamukat.github.io/markvspec/en/concepts/)
 

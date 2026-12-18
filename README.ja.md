@@ -4,9 +4,9 @@
   <img src="assets/markvspec-icon.svg" alt="MarkVSpec" width="96">
 </p>
 
-**AI に画面仕様を伝え、同じ仕様書から画面を確かめる。**
+**画面仕様を Markdown で書き、プレビューで確かめる。**
 
-MarkVSpec では、画面ごとに一つの Markdown ファイルに、項目の配置や操作の結果を書きます。AI に変更を頼むときは、そのファイルを渡します。変更後は VS Code で仕様書とプレビューを並べて、意図した画面になったかを確認できます。
+MarkVSpec では、画面ごとに一つの Markdown ファイルに、項目の配置や操作の結果を書きます。VS Code で仕様書と画面を並べて、実装する前にチームで動きを確認できます。
 
 ログイン画面なら、入力中と認証中で何が変わるかを見比べられます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
 

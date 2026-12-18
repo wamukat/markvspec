@@ -1,8 +1,10 @@
 # MarkVSpec English Documentation
 
-Describe a screen’s layout and behavior in one Markdown file. Share it with an AI assistant and preview the same file in VS Code to check the screen yourself.
+Describe a screen’s layout and behavior in one Markdown file. Review the specification alongside its live preview in VS Code.
 
-## Documentation
+<div id="documentation"></div>
+
+## Try an example, write a specification or review a screen
 
 - **Try it out.** [Build a registration screen in your browser](guide/#workshop) or [create a file in VS Code](start/).
 - **Adapt an example to your screen.** Compare source and output in [Examples](examples/). Follow a [recipe](recipes/) for a login form or a partial update.
