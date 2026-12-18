@@ -32,7 +32,9 @@
 
 ## 画面の文言だけを変える
 
-[Hello Screen をブラウザーで開く](../../../examples/editor/hello-screen.html)と、見出し、説明文、ボタンが縦に並びます。原文の `## Layout: mobile` には、この順に `E-Title`、`E-Lead`、`E-ContinueButton` が並びます。先頭の ID を `## Elements` で探してください。
+手元のボタン名を変えるときは、[VS Code で原文を開いて](editor.md)、`## Elements` から今のボタン名を探します。`Button` の見出しで ID を確かめ、`label:` の右側だけを書き換えます。たとえば [Hello Screen](../../../examples/editor/hello-screen.html) なら `E-ContinueButton` の `Continue` を「次へ」に変え、`action: A-Continue` は残します。図でボタン名が変わり、原文で処理の ID が変わっていないことを確認してください。
+
+この見本をブラウザーで開くと、見出し、説明文、ボタンが縦に並びます。原文の `## Layout: mobile` には、この順に `E-Title`、`E-Lead`、`E-ContinueButton` が並びます。先頭の ID を `## Elements` で探してください。
 
 次は変更前の見出しです。`### 1:E-Title Heading` にある `label` を `Welcome` に変えます。
 
