@@ -14,11 +14,17 @@ Compare the **mobile** views in the English example. The empty message sits belo
 
 That example starts with **Refresh**. For an automatic request when the screen opens, use the excerpt below.
 
+For an automatic request, separate the [pre-initial and initial states](../reference/sections.md#states). The `+` in `before-load+` marks where `page.load` starts before display. The `*` in `loading*` marks the first view while the request is pending.
+
+The excerpt covers waiting, an empty result, failure and retry. To show rows as well, first locate `E-ItemsTable` under `Elements` in [Async Fetching](../../../examples/showcase/async-loading.html) and its entry in `Layout` → `Items`. The first defines the table and the second places it.
+
 1. Add the excerpt to a new screen. Both `page.load` and the retry button call `A-LoadItems`. This version uses `loading` while waiting and `error` after failure.
 2. Adjust `/items` and the empty and error messages. The excerpt omits the list for `loaded`. Define a table such as `E-ItemsTable` from the example and add it to `Items`.
 3. With the sample text, switch to `empty` and check for “No items yet”. Switch to `error` and check that “Could not load items” replaces it and the Retry button appears.
 
-## Minimal Shape
+<div id="minimal-shape"></div>
+
+## Define the initial request and retry
 
 This is a screen body example. In a new `.vspec.md` file, place it under the
 front matter and `# SCR-* ...` screen heading.

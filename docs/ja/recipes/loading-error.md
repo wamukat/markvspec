@@ -14,11 +14,17 @@
 
 この作例は **Refresh** から取得します。画面を開いたときに読み込む場合は、次の例を使います。
 
+自動取得では[表示前と初期表示の状態](../reference/sections.md#states)を分けます。`before-load+` の `+` は画面が出る前に `page.load` が動き始める位置、`loading*` の `*` は取得を待つ間に最初に表示する状態です。
+
+次の抜粋で試せるのは待機・0件・失敗と再試行です。一覧も表示する場合は、先に [Async Fetching の仕様書](../../../examples/showcase/async-loading.html)で `Elements` の `E-ItemsTable` と `Layout` の `Items` を見比べてください。前者で表を定義し、後者で配置します。
+
 1. 新しい画面の本文に抜粋を入れ、`page.load` と再試行ボタンから `A-LoadItems` を呼びます。待機中は `loading`、失敗時は `error` です。
 2. `/items` と空・失敗時の文言を変更します。`loaded` の一覧は省略しているので、作例の `E-ItemsTable` などを定義し `Items` に加えてください。
 3. 抜粋の文言を使う場合、`empty` では「No items yet」が表示されます。`error` に切り替えると、案内が「Could not load items」に変わり、Retry ボタンが表示されます。
 
-## 最小の書き方
+<div id="最小の書き方"></div>
+
+## 初回読み込みと再試行の処理を書く
 
 以下は画面本文の例です。新規 `.vspec.md` では、先頭メタデータと `# SCR-* ...` の下に置きます。
 

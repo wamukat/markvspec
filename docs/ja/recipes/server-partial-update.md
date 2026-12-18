@@ -8,6 +8,8 @@
 
 [Profile Home](../../../examples/showcase/profile-page-with-template.html) の **Refresh profile** を例にします。成功時は概要欄が更新され、失敗時は元の名前に加えてエラーが表示されます。
 
+概要欄は親画面に埋め込んだ部分画面です。親の `references.partials` が読み込むファイルを指定し、レイアウトがその ID を使って概要欄に配置します。親が待機中でも概要欄は取得済みの内容を示せるように、[親と部分画面の状態を対応付けます](../guide/partial-updates.md)。取得先だけを変える場合、ID はそのままで構いません。
+
 1. [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse) の `profile-page-with-template.vspec.md` を、`template-shell.vspec.md` と `profile-summary.partial.vspec.md` と同じフォルダーに置き、親画面を VS Code で開きます。
 2. `A-RefreshProfile` の取得先を変更します。次の抜粋で `target` は更新先、`partial` はそこに表示する部分画面の ID です。変更した ID は `references.partials` とレイアウトにも反映します。
 3. `MarkVSpec: Open Preview` で親の `idle` が子の `loaded` に対応することを確認します。`fetch-error` では、子に「Profile summary could not be loaded.」、親に「Profile summary could not be refreshed.」が表示されます。

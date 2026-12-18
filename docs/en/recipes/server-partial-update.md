@@ -8,6 +8,8 @@
 
 Start with **Refresh profile** in [Profile Home](../../../examples/showcase/profile-page-with-template.html). Success updates the summary. Failure adds an error while keeping the name visible.
 
+The summary is a partial inside the parent screen. The parent’s `references.partials` identifies the file, and the layout uses the partial ID to place it. [Map the parent and partial states](../guide/partial-updates.md) so an idle parent can show an already loaded summary. Changing only the endpoint leaves the IDs intact.
+
 1. Keep `profile-page-with-template.vspec.md`, `template-shell.vspec.md` and `profile-summary.partial.vspec.md` together from [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse). Open the parent screen in VS Code.
 2. Adapt the endpoint in `A-RefreshProfile`. In the excerpt below, `target` identifies the region and `partial` identifies the document to show. Keep renamed IDs in sync with `references.partials` and the layout.
 3. Run `MarkVSpec: Open Preview`. Check that the parent’s `idle` selects the child’s `loaded`. In `fetch-error`, look for “Profile summary could not be loaded.” in the child and “Profile summary could not be refreshed.” in the parent.
