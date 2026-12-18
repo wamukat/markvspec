@@ -1,7 +1,10 @@
 # MarkVSpec VS Code Extension
 
-MarkVSpec provides live preview, diagnostics, and syntax highlighting for
-`.vspec.md` screen specification files.
+Describe a screen’s layout and behavior in one Markdown file (`.vspec.md`). Share the file with your AI assistant, then use MarkVSpec in VS Code to review the same specification alongside a live wireframe. Diagnostics and syntax highlighting help you edit the file.
+
+[See how MarkVSpec works](https://wamukat.github.io/markvspec/en/concepts/)
+
+画面の配置と動作を一つの Markdown ファイルに書いて AI に伝えます。同じファイルを VS Code で開き、仕様書と画面を並べて確認できます。[MarkVSpec の考え方](https://wamukat.github.io/markvspec/ja/concepts/)
 
 ## Get Started
 

@@ -1,7 +1,7 @@
 {
   "name": "markvspec",
   "displayName": "MarkVSpec",
-  "description": "Live preview and diagnostics for MarkVSpec screen specifications.",
+  "description": "Live preview and diagnostics for Markdown screen specifications you can share with AI.",
   "version": "0.9.0",
   "publisher": "wamukat",
   "icon": "assets/markvspec-icon.png",
