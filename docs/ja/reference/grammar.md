@@ -356,6 +356,8 @@ subsection_heading = h4 , inline_text ;
 
 #### シナリオのルートパラメーター
 
+シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。
+
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `route parameter key` | represented-extension | あり | info | 画面のルートパラメーター名をキーとするサンプル値。 |
@@ -363,6 +365,8 @@ subsection_heading = h4 , inline_text ;
 <div id="preview-scenario-sample-entries"></div>
 
 #### シナリオのサンプル値
+
+シナリオの `- samples:` の下に、要素 ID ごとの値を書きます。表やリストの行はさらに `rows:` の下に置きます。[記入例](sections.md#preview-scenarios)を確認してください。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |

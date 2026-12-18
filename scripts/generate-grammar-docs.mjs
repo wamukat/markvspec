@@ -361,9 +361,17 @@ function contextTables(ja) {
     "element.display-value-property": "表示する値の属性",
     "element.display-value-metadata": "表示する値の種類・取得元・書式"
   };
+  const introductions = ja ? {
+    "preview-scenario.route-property": "シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。",
+    "preview-scenario.sample-property": "シナリオの `- samples:` の下に、要素 ID ごとの値を書きます。表やリストの行はさらに `rows:` の下に置きます。[記入例](sections.md#preview-scenarios)を確認してください。"
+  } : {};
   const entries = Object.entries(labels);
   const tables = (items) => items
-    .map(([context, label]) => `${heading(ja, "####", label, translations[context])}\n\n${itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja, context)}`)
+    .map(([context, label]) => [
+      heading(ja, "####", label, translations[context]),
+      introductions[context],
+      itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja, context)
+    ].filter(Boolean).join("\n\n"))
     .join("\n\n");
   if (!ja) return tables(entries);
   const elementItem = ([context]) => context.startsWith("element.");
