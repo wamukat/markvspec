@@ -1,6 +1,6 @@
 # シナリオ
 
-認証中のように操作できる範囲が変わる場合は[状態](./states.md)を分けます。同じ状態でエラー文やデータだけを変えて確認するには、`## Preview Scenarios` に表示例を用意します。
+認証中のように操作できる範囲が変わる場合は[状態](./states.md)を分けます。同じ状態でエラーの比較をしたり、表示するデータを変えたりするには、`## Preview Scenarios` に表示例を用意します。
 
 <div id="使う場面"></div>
 
@@ -17,7 +17,7 @@
 
 ![E-AuthErrorBanner の表示内容は The email address or password is incorrect.](../../assets/walkthrough/login-denied.png)
 
-次は入力漏れの表示に使うMarkdown の抜粋です。
+次は入力漏れの表示に使う Markdown の抜粋です。
 
 ## 最小例
 
@@ -32,6 +32,8 @@
 ```
 
 `cases` で[送信操作](./actions.md)の分岐を選びます。通信は発生しません。
+
+エラー文が正しくても、どの応答で表示されるかは画面だけでは分かりません。`idle-auth-error` が選ぶ `A-HandleLoginResponse.P1.failure` をたどり、`response: 401` と表示する要素 `E-AuthErrorBanner` が同じ分岐にあることを確認します。
 
 ## 同じ状態でデータを変える
 

@@ -1,6 +1,6 @@
 # Templates
 
-If several screens share a navigation menu, copying it into each screen means editing every file when you add a link. Put the shared frame in a **template** and let each screen supply its own content.
+If you copy a shared header or menu into several screens, adding one link means editing every file. Put the shared frame in a **template** and let each screen supply its own content.
 
 Here you’ll keep the menu on the left and change the heading and paragraph on the right. For a single screen, see [Layout](./layout.md). To replace part of a screen in response to an action, see [Partial updates](./partial-updates.md).
 

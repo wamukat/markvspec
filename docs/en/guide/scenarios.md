@@ -1,6 +1,6 @@
 # Scenarios
 
-Use a separate [state](./states.md) when available operations change, as they do during authentication. Use `## Preview Scenarios` to compare messages or data while keeping the screen in the same state.
+Use a separate [state](./states.md) when available operations change, as they do during authentication. Use `## Preview Scenarios` to compare errors or sample data while keeping the screen in the same state.
 
 <div id="when-to-use"></div>
 
@@ -32,6 +32,8 @@ Here is the missing-input excerpt.
 ```
 
 The `cases` list selects a branch of the [submit action](./actions.md) without sending a request.
+
+The message alone cannot tell you which response triggers it. Follow `idle-auth-error` to `A-HandleLoginResponse.P1.failure`. Check that the same branch specifies `response: 401` and displays `E-AuthErrorBanner`.
 
 ## Change the data in one state
 

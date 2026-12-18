@@ -1,6 +1,6 @@
 # Preview
 
-Check the label you changed in [First Screen](./first-screen.md), then jump from the preview to the line that defines the heading.
+Open the preview in VS Code to see the screen beside your Markdown. Check the button label you changed in [First Screen](./first-screen.md), then jump from the preview to the line that defines the heading.
 
 ## Open Preview
 
