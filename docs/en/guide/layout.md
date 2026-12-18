@@ -38,7 +38,7 @@ You left `## Elements` alone, so the button still says “Continue”. If you’
 
 Keep the same email and phone fields, but place them side by side when there’s more room. A **viewport** names the area you’re designing for. Use one viewport if the arrangement stays the same.
 
-1. In VS Code, save the example below as a new file named `contacts.vspec.md`.
+1. Make sure the [MarkVSpec extension](../start/index.md#step-1-install-the-extension) is installed in VS Code. Save the example below as a new file named `contacts.vspec.md`.
 2. Press **F1** and select `MarkVSpec: Open Preview`. Widen the preview if the contents list on the right is hidden.
 3. Under **State Views**, select **Viewport mobile** and then **Viewport desktop**. Keep the state at `idle` in both views.
 
