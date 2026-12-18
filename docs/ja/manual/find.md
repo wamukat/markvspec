@@ -9,7 +9,8 @@
 | 探す語 | 書き方 |
 | --- | --- |
 | `label`、`text`、`Paragraph` | [画面に出る文言と説明文](structure.md#画面の文言だけを変える) |
-| Entity Lead、Entity Notes | [設計書に書く目的と補足](structure.md#説明の置き場所と用語) |
+| Entity Lead | [項目の箇条書きの前に書く説明](structure.md#説明の置き場所と用語) |
+| Entity Notes | [項目の箇条書きの後に書く、その項目の補足](structure.md#説明の置き場所と用語) |
 | `source` | [表示する値の取得元](../reference/elements.md#表示参照) |
 | `gap` | [配置と間隔](../reference/layout.md) |
 | Format Structure | [原文の整形](../reference/vscode.md) |
