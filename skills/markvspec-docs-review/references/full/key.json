@@ -191,7 +191,7 @@
   "reference/grammar": [
     "角括弧と波括弧",
     "E- と name",
-    "grammar-definition.ts",
+    "丸括弧（parentheses）",
     "縦棒とセミコロン",
     "旧式アクション等の具体例"
   ],
