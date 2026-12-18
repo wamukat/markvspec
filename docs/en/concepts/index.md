@@ -1,49 +1,66 @@
 # Concepts
 
-A reviewer needs to see what changed on a screen and what stayed the same. MarkVSpec keeps one Markdown source per screen and uses it for the preview and the specification you share.
+## Give AI a precise specification and see the screen yourself
+
+A subscription form fails to submit. Should someone who left the email field blank see the same message, in the same place, as someone whose request never reached the server?
+
+With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Give that specification to an AI assistant to explain what should appear and when. Read the same file alongside a live preview in VS Code to check the result yourself.
+
+![In VS Code, the message defined for E-SubmitError on the left appears in a red banner below Submit on the right](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
+
+On the left, find “Request could not be submitted.” under `E-SubmitError`. On the right, the same words appear below **Submit**. Edit the message and the preview updates. You can review the change without redrawing a separate mockup.
 
 <div id="text-first-not-visual-first"></div>
 
 <div id="ai-friendly-and-git-friendly"></div>
 
-## Review a button change
-
-Suppose you change the label of `E-ContinueButton` in [Hello Screen](../../../examples/editor/hello-screen.html). Git shows the edit in two lines.
-
-```diff
--- label: Continue
-+- label: Next
-```
-
-The preview shows **Next**. The source still points to `action: A-Continue`, which stays on the same screen. A reviewer can now ask whether the button should take the user somewhere else.
-
-When asking an AI assistant to make the edit, name the ID and property. Check the diff for unintended changes and the preview for the visible result.
-
 <div id="screen-first-authoring"></div>
 
-## Why one file per screen?
+<div id="why-one-file-per-screen"></div>
 
-Keeping fields, states, actions and outcomes in one `.vspec.md` gives designers, developers and product owners a shared place to review a flow. A shared frame can live in a `type: template` file. A region that updates independently can use a `type: partial` file.
+## Why use Markdown headings and lists?
 
-## Semantic UI Specs
+“Show an error” leaves the message and its location open to interpretation. Headings give fields and actions IDs. Bullets connect each condition to a target. You and your AI assistant can follow the same IDs to see which part of the screen an action affects.
 
-MarkVSpec describes intent instead of raw CSS or framework attributes.
+Keep a screen’s fields, states, actions and outcomes together in a `.vspec.md` file. Explain decisions in prose. A shared frame can live in a separate [template](../guide/templates.md) (`type: template`), and a region that updates independently can use a [partial](../guide/partial-updates.md) (`type: partial`).
 
-- `variant` describes priority, such as `primary` or `secondary`.
-- `tone` describes semantic intent, such as `warning` or `danger`.
-- `#### Pn: Process ...` and `request` / `receive` describe what an action does.
-- `case:` and `display` describe state changes and partial updates.
+## Where should the error appear?
 
-This keeps the document useful across implementation stacks while still being
-structured enough for validation and rendering.
+Open **desktop** under **State Views** in [Form Submit Flow](../../../examples/showcase/form-submit-flow.html). Compare two examples of the same `idle` state.
+
+| What happened | Scenario | What to check |
+| --- | --- | --- |
+| The email field was empty | `idle-validation-error` | The email field prompts for input and submission stops. |
+| The fields were valid but the request could not be sent | `idle-submit-error` | `E-SubmitError` appears in `L-MessageArea` below the form. |
+
+What happens while the request is in progress? Switch to `submitting`. The entire form is disabled. Your team can decide which controls to disable to prevent duplicate submissions before anyone builds the form. The preview shows the specified outcomes without sending a real request.
+
+<div id="review-a-button-change"></div>
+
+## Ask an AI assistant for a change and check the result
+
+Share the file with your preferred AI assistant. For example, ask it to make this edit:
+
+> Change the label on `E-SubmitButton` from “Submit” to “Subscribe”. Keep the submission logic and error locations unchanged.
+
+Review the Git diff. Only the button label should change.
+
+```diff
+-- label: Submit
++- label: Subscribe
+```
+
+Check that the file still says `action: A-SubmitRequest`. In the preview, confirm that the submission error still appears below **Subscribe**. If anything else changed, point the assistant to the affected ID and describe the expected outcome.
+
+<div id="semantic-ui-specs"></div>
 
 <div id="what-markvspec-is-not"></div>
 
 ## When to use it
 
-MarkVSpec suits teams that review screen states and failure paths in Git before implementation. Work locally in VS Code, explain decisions in prose and use headings and bullets for conditions the preview needs to interpret.
+Use MarkVSpec when product owners, designers and developers need to agree on a screen’s content and behavior before implementation. For example, `variant` signals a button’s priority and `tone` conveys meaning such as warning or danger.
 
-Use a design tool for precise styling. Keep CSS, framework attributes, API and database schemas, and the code that performs network requests in their respective designs and implementations.
+Use a design tool for precise colors and spacing. Keep CSS, framework attributes, API and database schemas, and the code that sends requests in their respective designs and implementations.
 
 ## Read Next
 
