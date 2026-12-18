@@ -5,11 +5,9 @@ Save your [first screen](./index.md#hello-source) and choose a format for the pe
 - Choose [HTML](#html) for browsing the specification and checking states and actions.
 - Choose [PDF](#pdf) for printing or distributing a paginated copy. You’ll need a supported browser.
 
-In VS Code, choose where to save the file. Run the CLI examples from the folder containing `hello.vspec.md`. Open `markvspec-html/hello.html` or `markvspec-pdf/hello.pdf` and compare the heading and button with the latest source.
-
 ## VS Code
 
-Run either command from the Command Palette.
+Open `hello.vspec.md`. In the Command Palette, run the command for your format.
 
 ```text
 MarkVSpec: Export Static HTML
@@ -18,15 +16,9 @@ MarkVSpec: Export PDF
 
 ![VS Code Command Palette showing MarkVSpec HTML and PDF export commands](../../assets/walkthrough/export-commands.png)
 
-For a first run, exporting from the VS Code extension is the simplest path.
-
-If you prefer the CLI, see [CLI reference](../reference/cli.md) for options.
+Choose a folder and save the file as `hello.html` or `hello.pdf`. Open the saved file and compare the heading and button with the preview.
 
 ## HTML
-
-```bash
-npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
-```
 
 Open `hello.html` and find `idle` under **State Views → mobile**. In the original Hello Screen, look for the “Hello MarkVSpec” heading and “Continue” button.
 
@@ -36,29 +28,13 @@ Reviewers can open the HTML in a browser without reading Markdown.
 
 Static HTML includes the structured specification that reviewers need outside VS Code: states, layout, elements, actions, Form Groups, Business Rules, Validations, Error Codes, custom Notes, and section/entity lead or notes prose. Treat it as a review artifact generated from the `.vspec.md` source, not as a separate document to edit.
 
-For a project, CLI HTML collects the loaded screen specifications. VS Code Static HTML shows the project overview, notes, lists, transition graph and transition table.
-
-For a compact inventory of screens, templates, and referenced partials in a
-project file, use CLI `export document-list`. See [CLI reference](../reference/cli.md).
-
 ## PDF
 
-VS Code **Export PDF** and CLI `export pdf` use the same print layout. Save the
-document, its references and message files before comparing outputs. VS Code
-uses open editor text, including unsaved changes, without saving it. The CLI
-reads files on disk. Use the same locale, dictionary, accessible resources,
-browser version and fonts. For a custom dictionary, set a relative `messages`
-path beside the source and pass that file to the CLI with `--messages`.
+PDF export needs a Chrome-compatible browser. If the environment has no browser available, use HTML export to inspect the result.
 
-```bash
-npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
-```
-
-Use the contents of `hello.pdf` to open the same state. Match the heading and button to the HTML. If you changed the label to “Next”, both files should show “Next”.
+In the contents of `hello.pdf`, open the mobile `idle` state. Match the heading and button to the preview. If you changed the label to “Next”, the PDF should show “Next”.
 
 ![PDF state view with the same Hello MarkVSpec heading and Continue button](../../assets/walkthrough/hello-pdf-en.png)
-
-PDF export needs a Chrome-compatible browser. If the environment has no browser available, use HTML export to inspect the result.
 
 Use PDF export when you need a fixed artifact for issues, specification reviews,
 or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
@@ -68,6 +44,38 @@ or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
 1. Follow the [document order](../reference/output.md#contents) to find the [state views](../reference/output.md#views). Compare the same state and scenario as in preview.
 2. If a diagram is missing, confirm destinations in the [transition table](../reference/output.md#transitions). Project PDFs collect [diagnostics](../reference/output.md#diagnostics) after the screens.
 3. Check [links, images and page breaks](../reference/output.md#print). If outputs differ, follow the [PDF recipe](../recipes/pdf-export.md) to reproduce the same conditions.
+
+## Optional CLI export
+
+With Node.js 22 or later and npm, run the command for your format in the folder containing `hello.vspec.md`. Use `--out` to choose the output folder.
+
+```bash
+npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
+```
+
+```bash
+npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
+```
+
+Open `markvspec-html/hello.html` or `markvspec-pdf/hello.pdf` and check the state shown above.
+
+If you prefer the CLI, see [CLI reference](../reference/cli.md) for options.
+
+### Compare a PDF with VS Code output
+
+VS Code **Export PDF** and CLI `export pdf` use the same print layout. Save the
+document, its references and message files before comparing outputs. VS Code
+uses open editor text, including unsaved changes, without saving it. The CLI
+reads files on disk. Use the same locale, dictionary, accessible resources,
+browser version and fonts. For a custom dictionary, set a relative `messages`
+path beside the source and pass that file to the CLI with `--messages`.
+
+### Export a project
+
+For a project, CLI HTML collects the loaded screen specifications. VS Code Static HTML shows the project overview, notes, lists, transition graph and transition table.
+
+For a compact inventory of screens, templates, and referenced partials in a
+project file, use CLI `export document-list`. See [CLI reference](../reference/cli.md).
 
 ## Before Exporting
 
