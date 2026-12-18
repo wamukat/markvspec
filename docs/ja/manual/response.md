@@ -146,7 +146,7 @@
 
 ## 実際に送る名前と値を照合する
 
-変更した原文を `response.vspec.md`、次の値を `values.json` として同じ場所に保存し、[CLI](cli.md) で確認します。
+元の見本と同じ画面 ID なので、集計対象外の新しいフォルダーを作ります。変更した原文を `response.vspec.md`、次の値を `response-values.json` としてそこに保存し、[CLI](cli.md) で確認します。
 
 ```json
 {"elements":{"E-EmailInput":{"value":"a@example.com"},"E-PlanSelect":{"value":"Pro"}}}
@@ -154,7 +154,7 @@
 
 ```bash
 markvspec validate response.vspec.md --fail-on-warnings
-markvspec evaluate response.vspec.md values.json
+markvspec evaluate response.vspec.md response-values.json
 ```
 
 `requests` の `A-SubmitRequest.P2` で、`params` に `email` と `a@example.com`、`plan` と `Pro` がそれぞれ対になって現れます。試しに `email: E-PlanSelect.value` と書くと、検査を通っても評価結果は `email` が `Pro` になります。確認したら参照先を戻します。

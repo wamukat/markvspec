@@ -2,6 +2,8 @@
 
 VS Code 1.100 以降の 1.x と [申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を用意します。[ブラウザーで保存したファイル](try.md)も使えます。原文と画面を並べ、変更が反映されることと、誤った参照を見つけて直せることを確認しましょう。
 
+手元の画面を使う場合は名前を変えずに開きます。以下の `idle` は自分の画面の初期状態、`E-SubmitButton` は確認したい項目の ID に読み替えてください。わざと誤りを作る練習には見本のコピーを使います。
+
 ## 原文とプレビューを並べる
 
 1. VS Code の「拡張機能」で `@id:wamukat.markvspec` を検索し、発行元が `wamukat` の **MarkVSpec** をインストールします。特定の版を使うときは [GitHub Releases](https://github.com/wamukat/MarkVSpec/releases) の該当版から `markvspec-<版番号>.vsix` を取得し、「拡張機能」の「…」から **Install from VSIX...** を選んでそのファイルを開きます。

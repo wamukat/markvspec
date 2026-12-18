@@ -103,7 +103,8 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-outcome_item = bullet , key_value ;
+${ja ? `outcome_item = bullet , ( key_value | display_block ) ;
+display_block = "display:" , ? indented list of target and payload properties ? ;` : 'outcome_item = bullet , key_value ;'}
 request_item = bullet , http_method , inline_text
              | bullet , "params:" , { ${ja ? "request_param" : "bullet , key_value"} }
              | bullet , key_value ;
@@ -118,7 +119,7 @@ ${ja
     : "Use \`panel_id\` only for placement in Layout or Slot group headings and child references under \`Items\`. Use \`layout_id\` for a marker or an action \`target\`. See [Layout groups](layout.md#groups)."}
 
 ${heading(ja, "##", "Document", "文書")}
-
+${ja ? "\n以下は画面（`type: screen`）の構造です。共通枠、部分画面、プロジェクト索引の先頭見出しには、それぞれの[文書の種類に合う ID](file-format.md) を使います。\n" : ""}
 \`\`\`${fence}
 document = [ front_matter ] , screen_heading , { top_level_block } ;
 front_matter = "---" , yaml_mapping , "---" ;
@@ -246,7 +247,8 @@ parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
 process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
-immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;
+${ja ? `immediate_effect = bullet , ( "state:" | "navigate:" | "update:" | "model:" | "view:" ) , expression
+                 | bullet , display_block ;` : 'immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;'}
 \`\`\`
 
 ${heading(ja, "##", "Non-Canonical Forms", "旧記法などの扱い")}
@@ -379,7 +381,7 @@ function nonCanonicalList(ja) {
   const extra = ja
     ? [
       "- `server:` 配下の `POST /login` のような HTTP メソッドとパスの組。`request:` の下に書きます。",
-      "- 仕様書に直接書いた htmx などのフレームワークの属性、CSS セレクター、色の値、幅、高さ、クラスなど、実装時に決める表示指定。"
+      "- 仕様書に直接書いた htmx などのフレームワークの属性、CSS セレクター、色の値、ピクセル幅、高さ、クラスなど、実装時に決める表示指定。[対応する入力欄の幅](elements.md#width)は仕様として指定できます。"
     ]
     : [
       "- HTTP method/path entries such as `POST /login` under `server:`. Put them under `request:`.",
