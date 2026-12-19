@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.1
+
+### Fixed
+
+- State comparisons now show when a parent disables controls in nested layouts, including the desktop login button.
+- Static HTML from the CLI shows scenario messages in their target regions.
+- Login and submission examples now agree with their required fields. The submission example handles a duplicate email separately from other HTTP errors.
+
+### Validation
+
+- A comma-separated list of declared state names now triggers a warning. Repeat the condition on a separate line for each state. Check these warnings before running validation with `--fail-on-warnings`.
+
 ## 0.9.0
 
 ### Added

@@ -1,6 +1,6 @@
 # Release Checklist
 
-This document defines the verification gate for the MarkVSpec `0.9.0` release.
+This document defines the verification gate for the MarkVSpec `0.9.1` release.
 Publish `wamukat.markvspec` to VS Code Marketplace and `@markvspec/cli` to npm.
 
 ## Release Scope
@@ -141,7 +141,7 @@ with `isResolved: false`; the user verifies the result before resolving it.
   If any previous ID has already been published, the release owner has a
   deprecation, unpublish, or migration plan before publishing this package.
 - [ ] Package metadata and the VSIX packaging script produce a
-  `dist/markvspec-0.9.0.vsix` artifact for this release.
+  `dist/markvspec-0.9.1.vsix` artifact for this release.
 - [ ] `npm run package:vsix -w packages/vscode-extension` creates the expected
   `dist/markvspec-<version>.vsix` artifact.
 - [ ] `npm run smoke:vscode-vsix` installs the generated VSIX into a clean
@@ -184,9 +184,9 @@ with `isResolved: false`; the user verifies the result before resolving it.
 
 ### npm Workspace Package Dependency Policy
 
-Only `@markvspec/cli` goes to npm for 0.9.0. The CLI bundles core, document-renderer and exporter. Mermaid is a runtime dependency. Test a clean tarball installation and an upgrade from 0.8.0 outside the repository. Verify diagrams in HTML and PDF for both.
+Only `@markvspec/cli` goes to npm for 0.9.1. The CLI bundles core, document-renderer and exporter. Mermaid is a runtime dependency. Test a clean tarball installation and an upgrade from 0.8.0 outside the repository. Verify diagrams in HTML and PDF for both.
 
-Pushing `v0.9.0` or manually dispatching Release publishes to npm, Marketplace and GitHub Releases in that order after checks. A push to main updates Pages separately. Check both migration guides and the example showcase before announcing the release.
+Pushing `v0.9.1` or manually dispatching Release publishes to npm, Marketplace and GitHub Releases in that order after checks. A push to main updates Pages separately. Check both migration guides and the example showcase before announcing the release.
 
 1. Run `npm run build -w @markvspec/cli`.
 2. Run `npm pack --dry-run -w @markvspec/cli` and inspect the package contents.
