@@ -45,3 +45,14 @@ test("submit failures use the banner area while a duplicate email uses only its 
     assert.match(messageArea(html, prefix + scenario), /mm-layout-placeholder/);
   }
 });
+
+test("login recovery and form submission policies reach the exported specification", () => {
+  const login = documentFor("04-real-world-screens/login-basic").replace(/\s+/g, " ");
+  assert.match(login, /Always start with a blank password/);
+  assert.match(login, /Clear the previous error before each attempt/);
+  assert.match(login, /On a 401, a server error \(5xx\), or a timeout.*keep the email and device preference, clear the password/);
+  assert.match(login, /5xx or timeout/);
+  const form = documentFor("03-actions/form-submit-flow").replace(/\s+/g, " ");
+  assert.match(form, /Pressing Enter in Email submits the form. Run this action once per submission/);
+  assert.match(form, /Ignore further submissions while submitting/);
+});

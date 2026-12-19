@@ -12881,3 +12881,11 @@ Missing #{R-MissingRule}.
   assert(!messages.some((message) => message.includes("E-NameInput")));
   assert(!messages.some((message) => message.includes("L-SlotContent")));
 });
+
+test("subscription button and form submit share one idle-only action", () => {
+  const screen = parseMarkVSpec(readFileSync(examplePath("03-actions/form-submit-flow.vspec.md"), "utf8"));
+  const button = screen.elements.find(element => element.id === "E-SubmitButton");
+  assert.equal(button?.properties["action"], "A-SubmitRequest");
+  assert.equal(screen.formGroups.find(group => group.id === "F-SubmitRequest")?.submit?.actionId, "A-SubmitRequest");
+  assert.deepEqual(screen.actions.find(action => action.id === "A-SubmitRequest")?.fromStates, ["idle"]);
+});

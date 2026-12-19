@@ -85,10 +85,15 @@ try to cover non-submit element events.
 
 - marker: F1
 - fields: E-EmailInput, E-PlanSelect
+- submit: A-SubmitRequest
 
 ## Actions
 
 ### A1:A-SubmitRequest Submit request
+
+Pressing Enter in Email submits the form. Run this action once per submission,
+whether triggered by Enter or by clicking Submit. Ignore further submissions
+while submitting. Clear the previous error before running validation again.
 
 #### From
 - idle
