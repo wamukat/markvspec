@@ -78,7 +78,8 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-outcome_item = bullet , ( key_value | display_block | update_block ) ;
+outcome_item = bullet , ( key_value | display_block | update_block | params_block ) ;
+params_block = "params:" , { bullet , ? 引数名 ? , ":" , expression } ;
 display_block = "display:" , ? indented list of target and payload properties ? ;
 update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;
 request_item = bullet , http_method , inline_text
@@ -533,7 +534,7 @@ Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表�
 
 ## アクションの文法
 
-[Data の宣言](./actions.md#action-data)は画面データと同じ書式です。`request_param` の子に `send when` を一つだけ置けます。`result_block` は要求などの結果の説明で、応答の分類には `process_case` の中の `response` を使います。
+[Data の宣言](./actions.md#action-data)は画面データと同じ書式です。[遷移の引数](actions.md#navigation)と[サーバー処理の引数](rules.md#action-result-cases)は `params_block` で表します。`case:` または `server:` の下に `- params:` を置き、引数の行をさらに一段下げます。HTTP 要求の `request:` では `request_param` の子に `send when` を一つだけ置けます。`result_block` は要求などの結果の説明で、応答の分類には `process_case` の中の `response` を使います。
 
 検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。
 
@@ -558,7 +559,7 @@ request_block = bullet , "request:" , { request_item } ;
 result_block = bullet , "result:" , { bullet , inline_text } ;
 receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
 sync_block = bullet , "sync:" , { bullet , sync_detail | bullet , key_value } ;
-server_block = bullet , "server:" , { bullet , service_call | bullet , key_value } ;
+server_block = bullet , "server:" , { bullet , service_call | bullet , key_value | bullet , params_block } ;
 when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;

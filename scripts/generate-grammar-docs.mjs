@@ -103,7 +103,8 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-${ja ? `outcome_item = bullet , ( key_value | display_block | update_block ) ;
+${ja ? `outcome_item = bullet , ( key_value | display_block | update_block | params_block ) ;
+params_block = "params:" , { bullet , ? 引数名 ? , ":" , expression } ;
 display_block = "display:" , ? indented list of target and payload properties ? ;
 update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;` : 'outcome_item = bullet , key_value ;'}
 request_item = bullet , http_method , inline_text
@@ -216,7 +217,7 @@ ${ja ? "表の「診断」の `-` は、項目名を認識した段階では診�
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
 
 ${ja
-    ? "[Data の宣言](./actions.md#action-data)は画面データと同じ書式です。`request_param` の子に `send when` を一つだけ置けます。`result_block` は要求などの結果の説明で、応答の分類には `process_case` の中の `response` を使います。\n\n検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。"
+    ? "[Data の宣言](./actions.md#action-data)は画面データと同じ書式です。[遷移の引数](actions.md#navigation)と[サーバー処理の引数](rules.md#action-result-cases)は `params_block` で表します。`case:` または `server:` の下に `- params:` を置き、引数の行をさらに一段下げます。HTTP 要求の `request:` では `request_param` の子に `send when` を一つだけ置けます。`result_block` は要求などの結果の説明で、応答の分類には `process_case` の中の `response` を使います。\n\n検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。"
     : "To read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result)."}
 
 ${ja
@@ -241,7 +242,7 @@ request_block = bullet , "request:" , { request_item } ;
 ${ja ? `result_block = bullet , "result:" , { bullet , inline_text } ;
 ` : ""}receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
 sync_block = bullet , "sync:" , { bullet , sync_detail | bullet , key_value } ;
-server_block = bullet , "server:" , { bullet , service_call | bullet , key_value } ;
+server_block = bullet , "server:" , { bullet , service_call | bullet , key_value${ja ? " | bullet , params_block" : ""} } ;
 when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;

@@ -121,7 +121,7 @@ markvspec export project-summary account --out check --fail-on-warnings
 
 ## 履歴を残し、二画面を再確認する
 
-[レビュー用の差分を渡す](#変更前後の差分を保存して渡す)場合は、変更前に `account` の隣に空の `before` フォルダーを作り、そこに `account` をフォルダーごとコピーしてください。`before/account/template-shell.vspec.md` に元の見出しがあることを確認します。
+[レビュー用の差分を渡す](#変更前後の差分を保存して渡す)場合は、変更前に `account` の隣に `before` フォルダーを用意します。前の実習で作った `before` に HTML があれば、そのまま残します。`before/account` がまだないことを確かめ、`account` をフォルダーごと `before` にコピーします。既に `before/account` があるときは、今回の控えに別のフォルダー名を使い、下の比較コマンドの `before` もその名前に置き換えてください。`before/account/template-shell.vspec.md` に元の見出しがあることを確認します。
 
 同じ外枠で `E-SectionTitle` の `- label: Account workspace` を `- label: Member workspace` に変更します。ファイル末尾に履歴を追加します。
 
