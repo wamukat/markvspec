@@ -151,7 +151,7 @@
 
 同じ画面の `A-HandleSubmitResponse` では `From` が `submitting`、`receive` の中は `response: A-SubmitRequest.P2.response` です。末尾の `.response` の前までが送信元の操作と処理番号です。
 
-この例の `failure` は「4xx or 5xx」なので、重複を表す 409 も該当します。ここでは 409 はすべてメール重複を表す前提で、`failure` の範囲を狭めます。タイムアウトは登録されたか分からないため、無条件の再送を避ける例も加えます。
+この例では 409 をメール重複として扱い、一般エラーの `failure` から除いています。ここに、登録が成立したか分からないタイムアウトを加えましょう。利用者が結果を確認せず再送するのを防ぐためです。
 
 1. `## States` に `- unconfirmed` を追加し、次の専用案内を `L-Page` の `Items` の末尾に `- E-Unconfirmed` として配置します。
 2. `## Elements` の末尾に次の定義を追加します。

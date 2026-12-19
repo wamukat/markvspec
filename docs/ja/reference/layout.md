@@ -149,6 +149,8 @@
 - **有効・無効**　評価できる `enabled when` があれば、そのどれか1つの成立が必要です。`disabled when` の成立が優先されます。`editing` では要素側が許せばボタンは有効です。`saving` では `L-Actions` の有効条件が成立しても親の無効化を解除できません。
 - **強調**　`selected when` の成立で枠の色が変わり、`active when` の成立で内側に線が付きます。表示・有効化の判定は変わりません。
 
+宣言した状態名を `visible when: idle, submitting` のように並べると、ひとつの条件として扱われ、評価できません。`condition.commaSeparatedStates` が出たら、`- visible when: idle` と `- visible when: submitting` の2行に分けます。
+
 `visible when: user has permission` のように評価できない自由文は、他の制約がなければ表示したままです。同じ自由文では `hidden when` や `disabled when` は成立せず、`enabled when` の判定からも除外されます。確実に試すには `saving` など宣言した[状態](../manual/views.md)の名前を使います。
 
 この例の英語の HTML 出力では、**Layouts** の `Setting/Items` 列で `E-Save` から `L-Actions`、`L-Form` へと親をたどります。右の `Condition` 列で、親の `hidden: closed` を確認できます。

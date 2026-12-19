@@ -75,9 +75,9 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 ![プレビューでの入力漏れメッセージ](../../assets/walkthrough/login-preview-error.png) ![PDF での入力漏れメッセージ](../../assets/walkthrough/login-pdf-error.png)
 
-**CLI の静的 HTML**　この例ではワイヤーフレームに「Message area」の枠だけが残ります。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の `display` と `element` で、文言は **Display Content Spec** の `E-ValidationMessage` で確認します。
+**静的 HTML**　同じシナリオでメールアドレス欄の上の文言を確認します。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の `display` と `element` で、文言は **Display Content Spec** の `E-ValidationMessage` で照合できます。
 
-![HTML の L3 にある Message area の枠](../../assets/walkthrough/login-html-placeholder.png) ![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
+![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
 **作成者がプレビューと比べる場合**　プレビューと出力でビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../manual/views.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
 

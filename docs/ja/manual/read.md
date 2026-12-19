@@ -26,14 +26,14 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 
 ## 登録済みのアドレスを送ったら
 
-このページ冒頭の見本 PDF なら、20ページの図と30ページの応答処理を開きます。検索で長い名前が見つからない場合は `409` を探します。別の版ではページ番号が変わるので、状態名と操作 ID を使ってください。
+見本 PDF の **State Views** で `idle-duplicate-email` の図を、**Action Details** で `A-HandleSubmitResponse` の応答処理を開きます。検索で長い名前が見つからない場合は `409` を探します。
 
 **Action Details** の **Process** を上からたどります。各 **Case** は結果ごとの分岐です。今回は必須欄には入力済みで、送信にも成功したものとします。
 
 1. **A1 の P1** で入力を検査します。`valid` の行に `continue process` とあるので P2 へ進みます。
 2. **A1 の P2** で Email と Plan の値を送ります。`sent` で `submitting` に移り、フォームが無効になります。この時点ではまだ登録結果が分かりません。
 3. **A2** の `A-HandleSubmitResponse` を見ます。**Trigger** が `A-SubmitRequest.P2.response` なので、今の送信に対する応答をここで扱います。`409 duplicate email` を明記した `business-rule-violation` の行を読みます。
-4. 一般エラーの `4xx or 5xx` にも 409 が含まれます。どちらを優先するかは表から断定できません。ここでは重複を明記した行を追います。戻る状態は `idle` です。PDF の display にある **2 E-EmailInput** の `.error` が表示先、message にある **R1 Email must be unique** の `.messages` が文言の参照先です。原文ではそれぞれ `E-EmailInput.error` と `R-EmailMustBeUnique.messages` と書かれています。**Business Rules**（業務ルール）の **R1** と **Error Codes** の **ER1** で文言を照合します。
+4. 一般エラーの `4xx except 409, or 5xx` は 409 を除外しています。重複の場合はメール欄だけにエラーが出ます。戻る状態は `idle` です。PDF の display にある **2 E-EmailInput** の `.error` が表示先、message にある **R1 Email must be unique** の `.messages` が文言の参照先です。原文ではそれぞれ `E-EmailInput.error` と `R-EmailMustBeUnique.messages` と書かれています。**Business Rules**（業務ルール）の **R1** と **Error Codes** の **ER1** で文言を照合します。
 5. **State Views** に戻り、`idle-duplicate-email` を探します。Email 欄に **This email address is already registered.** が表示されます。待機中に戻るので、入力を変更して再度申し込めます。
 
 `idle-duplicate-email` は特定の結果を描いた表示例です。同じ `idle` でも初期表示にこのエラーはありません。画面図と表で確認できるのは仕様に書かれた想定です。実際のサーバーがどの応答を返すかは実機で確認します。
@@ -47,17 +47,17 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 | 一般エラーの応答 | A2 の P1、`failure` | `idle-submit-response-error` でフォーム下の L3（`L-MessageArea`）に「Request could not be submitted.」を表示します。 |
 | 登録成功 | A2 の P1、`success` | `201 created` で `SCR-THANK-YOU` へ移動します。遷移先の内容はその画面の仕様で確認します。 |
 
-ブラウザーの見本や CLI で出力した HTML では、送信失敗と一般エラーの図に L3 の枠だけが見えることがあります。各表示例の **Display Content Spec** で **5**（`E-SubmitError`）の `text` を読み、**Action Details** でそれぞれの `display` が `L-MessageArea` にその要素を出す指定かを照合します。
+送信失敗と一般エラーは同じ文言でも、失敗した時点が違います。図の L3 と **Display Content Spec** の **5**（`E-SubmitError`）を照合し、**Action Details** で送信時の `send-failed` と応答時の `failure` を区別します。
 
 状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で `stop`、`display`、`navigate` まで読むと、次の操作を判断できます。
 
-見本の **Input Form Spec** では Email の **Required** は `no` です。送信時の検査は別に指定されているため、空欄で送れるかどうかは A1 の P1 と **Validations** の V1 まで確認します。
+見本の **Input Form Spec** で **Required** は Email が `yes`、Plan が `no` です。空欄のときにどこで送信を止め、何を表示するかは A1 の P1 と V1 で確認します。
 
 ## 判断が分かれる点を伝える
 
-指摘には、受け取ったファイル名や版、画面 ID、操作前の状態、操作、根拠の行、確認したい点を添えます。たとえば、見本の一般エラーの範囲には 409 も含まれます。処理の優先順位まで確かめたい場合は次のように伝えられます。
+指摘には、受け取ったファイル名や版、画面 ID、操作前の状態、操作、根拠の行、確認したい点を添えます。例えば、別の版で一般エラーから 409 が除外されていなければ、次のように確認します。
 
-> 申込フォームの見本（SCR-FORM-SUBMIT-FLOW）で、idle から Submit を押し、登録済みのアドレスで 409 が返る場合について確認です。A2 の P1 には「4xx or 5xx」と「409 duplicate email」があります。重複時は idle-duplicate-email の図のとおり、Email 欄だけに重複のメッセージを出し、L3 の一般エラーは出さない理解でよいでしょうか。
+> 申込フォームのレビュー版（SCR-FORM-SUBMIT-FLOW）で、idle から Submit を押して 409 が返る場合について確認です。A2 の P1 で「4xx or 5xx」と「409 duplicate email」の両方に当てはまります。Email 欄だけに重複のメッセージを出すなら、一般エラーから 409 を除外してよいでしょうか。
 
 仕様を書く側で分岐を確かめるときは[送信から応答までを追う](response.md)、エラー文言の定義を調べるときは[入力エラーと業務上の判断を分ける](checks.md)に進みます。
 
