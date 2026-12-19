@@ -33,7 +33,7 @@ test('issue only the inspected bytes to a fresh directory', t => {
   const root = fs.mkdtempSync(join(tmpdir(), 'library-review-'))
   t.after(() => fs.rmSync(root, { recursive: true }))
   const write = (n, content) => fs.writeFileSync(join(root, n + '.html'), page(content))
-  const first = hidden.repeat(2) + example.repeat(8)
+  const first = hidden.repeat(3) + example.repeat(8)
   write('library', first)
   write('library-search', hidden.repeat(3) + example.repeat(10))
   write('library-deliver', hidden.repeat(4) + example.repeat(5))

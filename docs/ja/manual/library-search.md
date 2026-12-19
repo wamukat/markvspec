@@ -294,6 +294,8 @@ locale: ja
 
 予約画面の `failed` と `limited` を見比べてください。混雑時にはボタンが残り、上限に達したときは理由だけがボタンの代わりに出ます。`A-Reserve` の `From` にも `limited` が含まれていないことを確認しましょう。
 
+**完了時や上限に達したときもボタンが残る場合**は、`E-Reserve` の `hidden when` を見直します。`done or limited` とつなぐと、プレビューは条件を判定できません。手順3のように、状態ごとに一行ずつ書きます。
+
 <figure class="library-pair">
   <figcaption>予約できなかったときの違い</figcaption>
   <div>

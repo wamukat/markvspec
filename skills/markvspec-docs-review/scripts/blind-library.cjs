@@ -40,7 +40,7 @@ function prepare(source, destination, approved) {
   const pages = chapters.map((slug, i) => {
     const html = readFileSync(join(source, slug + '.html'))
     const { text, removed, blocks } = extract(html)
-    if (removed !== [2, 3, 4][i] || blocks !== [8, 10, 5][i]) {
+    if (removed !== [3, 3, 4][i] || blocks !== [8, 10, 5][i]) {
       throw Error('Check tutorial structure: ' + slug)
     }
     return { slug, removed, blocks, source: hash(html), digest: hash(text), text }
