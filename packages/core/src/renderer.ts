@@ -425,9 +425,15 @@ function renderLayoutGroupOnce(
   const styleAttribute = depthStyle ? ` style="${escapeHtml(depthStyle)}"` : "";
   const childDisabled = parentDisabled || isLayoutDisabled(group, activeState, stateNames, options);
 
-  const partial = group.partial && options.renderPartial?.(group.partial, activeState, options.viewport);
+  // Replace only this view's children, keeping normal visibility, disabled
+  // propagation, markers and cycle protection for the injected element.
+  const replacement = options.layoutDisplayElements?.get(group.id);
+  const contentGroup: MarkVSpecLayoutGroup = replacement
+    ? { ...group, partial: undefined, items: [{ type: "contains", targetId: replacement, location: group.location, raw: replacement }] }
+    : group;
+  const partial = contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, options.viewport);
   const children = partial ?? renderLayoutGroupChildren(
-    group,
+    contentGroup,
     layoutById,
     slotContentsByName,
     elementById,

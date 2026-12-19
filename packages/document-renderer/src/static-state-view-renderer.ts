@@ -94,7 +94,12 @@ function renderStateScreenSection(
   const scenarioOverview = support.renderStaticEntityOverview(result, model.scenarioOverview);
   const scenarioNotes = support.renderStaticEntityNotes(result, model.scenarioNotes);
   const stateMessage = model.message ? `<p class="spec-empty state-message">${support.escapeHtml(model.message)}</p>` : "";
+  const layoutDisplayElements = new Map<string, string>();
+  for (const display of model.displayEffects) {
+    if (display.target && display.element) layoutDisplayElements.set(display.target, display.element);
+  }
   const wireframe = renderMarkVSpecHtml(result, {
+    layoutDisplayElements,
     includeStyles,
     renderPartial: support.renderPartial,
     fieldErrorDisplays: model.displayEffects,

@@ -754,6 +754,8 @@ export interface MarkVSpecRenderOptions {
   snapshot?: import("./display-references.js").DisplayContext;
   /** Scenario display effects used solely for field-targeted message references. */
   fieldErrorDisplays?: readonly Pick<MarkVSpecDisplayEffect, "target" | "message">[];
+  /** Scenario replacements keyed by the target layout ID for this view only. */
+  layoutDisplayElements?: ReadonlyMap<string, string>;
   renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string) => string | undefined;
   state?: string;
   viewport?: string;
