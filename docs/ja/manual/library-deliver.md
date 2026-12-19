@@ -6,7 +6,7 @@
   <figcaption>PDF では蔵書検索の仕様に続き、別のページから本の予約が始まります</figcaption>
   <div>
     <strong>1　蔵書検索</strong>
-    <img src="/markvspec/manual-files/library/figures/wide.png" width="844" height="590" alt="星空市立図書館の館名の下に検索欄、結果の表、予約画面へ進むボタンがある。" />
+    <img src="/markvspec/manual-files/library/figures/wide.png" width="936" height="590" alt="星空市立図書館の館名の下に検索欄、結果の表、予約画面へ進むボタンがある。" />
   </div>
   <div>
     <strong>2　本の予約</strong>
@@ -16,13 +16,13 @@
 
 ## 広い画面だけ検索ボタンを横に並べる
 
-書名を入力したら、そのすぐ右で検索できると便利です。でも、スマートフォンでも横に並べたら、入力欄が窮屈になりそうです。今の縦並びを狭い画面用に残しましょう。
+本のタイトルを入力したら、そのすぐ右で検索できると便利です。でも、スマートフォンでも横に並べたら、入力欄が窮屈になりそうです。今の縦並びを狭い画面用に残しましょう。
 
 `search.vspec.md` の `## Layout: desktop` から `## Elements` の直前までをコピーし、元の配置のすぐ下に貼り付けます。コピーした方の見出しを `## Layout: mobile` に変えます。
 
 元の `desktop` の配置を見てください。ここで `stack` を `row` に変えると、検索結果まで横に並んでしまいます。横に並べたい二つだけを、ひとまとまりにしましょう。
 
-`desktop` の `- "書名": E-Query` と `- E-Search` の二行を `- L-Search` の一行に置き換えます。そのまとまりの中身を、`## Layout: mobile` の直前に追加します。
+`desktop` の `- "本のタイトル": E-Query` と `- E-Search` の二行を `- L-Search` の一行に置き換えます。そのまとまりの中身を、`## Layout: mobile` の直前に追加します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ### L-Search 検索欄
@@ -31,21 +31,21 @@
 
 #### Items
 
-- "書名": E-Query
+- "本のタイトル": E-Query
 - E-Search
 ```
 
-保存して、プレビューの目次で **4.1. ビューポート desktop** と **4.2. ビューポート mobile** の下にある `found` を順に開きます。検索ボタンは `desktop` では書名欄の右、`mobile` では下にありますか。検索結果はどちらでも検索欄の下に残ります。
+保存して、プレビューの目次で **4.1. ビューポート desktop** と **4.2. ビューポート mobile** の下にある `found` を順に開きます。検索ボタンは `desktop` では「本のタイトル」欄の右、`mobile` では下にありますか。検索結果はどちらでも検索欄の下に残ります。
 
 <figure class="library-pair">
   <figcaption>検索ボタンの位置を比べる</figcaption>
   <div>
     <strong>広い画面（desktop）</strong>
-    <img src="/markvspec/manual-files/library/figures/desktop.png" width="844" height="486" alt="書名欄の右に検索ボタンがあり、下に結果の表がある。" />
+    <img src="/markvspec/manual-files/library/figures/desktop.png" width="844" height="486" alt="「本のタイトル」欄の右に検索ボタンがあり、下に結果の表がある。" />
   </div>
   <div>
     <strong>狭い画面（mobile）</strong>
-    <img src="/markvspec/manual-files/library/figures/mobile.png" width="704" height="490" alt="書名欄、検索ボタン、結果の表が上から順に並ぶ。" />
+    <img src="/markvspec/manual-files/library/figures/mobile.png" width="704" height="490" alt="「本のタイトル」欄、検索ボタン、結果の表が上から順に並ぶ。" />
   </div>
 </figure>
 
@@ -117,9 +117,9 @@ template:
 - `## Layout: desktop` → `## Slot: main: desktop`
 - `## Layout: mobile` → `## Slot: main: mobile`
 
-保存して検索画面をプレビューします。どちらの配置でも、書名欄の上に「星空市立図書館」が出たら、次は予約画面です。
+保存して検索画面をプレビューします。どちらの配置でも、「本のタイトル」欄の上に「星空市立図書館」が出たら、次は予約画面です。
 
-`book.vspec.md` にも同じ三行を追加します。予約画面は両方の幅で縦並びにするので、`## Layout: desktop` を幅の指定がない `## Slot: main` に変えます。保存して、館名の下に本の題名が出ることを確認してください。
+`book.vspec.md` にも同じ三行を追加します。予約画面は両方の幅で縦並びにするので、`## Layout: desktop` を幅の指定がない `## Slot: main` に変えます。保存して、館名の下に本のタイトルが出ることを確認してください。
 
 **試してみましょう。** 館名を好きな名前に変えるとしたら、どのファイルのどの行を直しますか。一行だけ変えて保存し、検索と予約の両方を開き直して確かめます。変更した館名のまま先に進みましょう。
 
@@ -199,8 +199,8 @@ markvspec export html library.vspec.project.md --out review
 
 出力した仕様書を開き、原文を閉じて、図書館の担当者の立場で読んでみましょう。[完成例の PDF（約7 MB）](../../../docs-site/public/manual-files/library/16/library.pdf) でも試せます。
 
-- 「蔵書検索」の `found` と「本の予約」の `ready` で、図に出ている書名は一致しますか。
-- 同じ書名の本もあります。検索結果の本の番号は「画面遷移」で `SCR-BOOK` に渡す `bookId` と一致しますか。予約側の「アクション詳細」で `A-Reserve` がその番号をどこに使うかも探しましょう。
+- 「蔵書検索」の `found` と「本の予約」の `ready` で、図に出ている本のタイトルは一致しますか。
+- 本のタイトルだけでは区別できない場合があります。検索結果の本の番号は「画面遷移」で `SCR-BOOK` に渡す `bookId` と一致しますか。予約側の「アクション詳細」で `A-Reserve` がその番号をどこに使うかも探しましょう。
 - `ready`、`waiting`、`limited` のうち、予約ボタンを押せるのはどれですか。押せない二つにはどんな違いがありますか。
 
 <details>
@@ -225,7 +225,7 @@ markvspec export html library.vspec.project.md --out review
 
 ここまでで蔵書検索と予約の仕様書は完成です。今度は見本を閉じ、新しいファイルで、借りている本の返却期限を延ばす画面を作ってみましょう。
 
-書名と返却期限を表示し、延長を申し込めるようにします。返事を待っている間は二重に申し込めず、次の予約が入っているときは延長できない理由を伝えてください。
+本のタイトルと返却期限を表示し、延長を申し込めるようにします。返事を待っている間は二重に申し込めず、次の予約が入っているときは延長できない理由を伝えてください。
 
 書き終えたら、原文を閉じてプレビューで確かめます。
 

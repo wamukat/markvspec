@@ -4,7 +4,7 @@ MarkVSpec は、画面の仕様を Markdown で書き、VS Code で原文とプ�
 
 [製品コンセプトを読む](../concepts/index.md)
 
-**[図書館のチュートリアルを始める](library.md)**　VS Code で書名を一つ表示するところから、蔵書検索と予約の仕様書を作ります。
+**[図書館のチュートリアルを始める](library.md)**　VS Code で本のタイトルを一つ表示するところから、蔵書検索と予約の仕様書を作ります。
 
 [目的から探す](#目的から探す)　・　[利用条件と原文の取り扱い](adoption.md)　・　[一画面の原文を図で読む](structure.md)　・　[リファレンスを開く](../reference/index.md)
 

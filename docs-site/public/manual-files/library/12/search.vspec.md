@@ -23,7 +23,7 @@ locale: ja
 
 #### Items
 
-- "書名": E-Query
+- "本のタイトル": E-Query
 - E-Search
 - E-Results
 - E-Open
@@ -34,7 +34,7 @@ locale: ja
 
 ### E-Query Input
 
-- label: 書名
+- label: 本のタイトル
 - required: true
 - source: data
 - sample: 銀河
@@ -51,7 +51,7 @@ locale: ja
 - source: data
 - Columns:
   - bookId: 本ID
-  - title: 書名
+  - title: 本のタイトル
 - sample rows:
   - row:
     - bookId: 42
@@ -66,7 +66,7 @@ locale: ja
 
 ### E-Empty Text
 
-- value: 該当する本がありません。別の書名で検索してください。
+- value: 該当する本がありません。別の本のタイトルで検索してください。
 - visible when: empty
 
 ### E-Error Banner
@@ -85,7 +85,7 @@ locale: ja
 - empty
 - failed
 
-#### P1: Process 書名を確認する
+#### P1: Process 本のタイトルを確認する
 - receive:
   - validation: V-Query.result
 - case: invalid
@@ -97,7 +97,7 @@ locale: ja
 - case: valid
   - continue
 
-#### P2: Process 書名を送る
+#### P2: Process 本のタイトルを送る
 - request:
   - method: GET
   - path: /books
@@ -137,8 +137,8 @@ locale: ja
 
 ## Validations
 
-### V1:V-Query 書名の入力
+### V1:V-Query 本のタイトルの入力
 
 - target: E-Query
 - check: required
-- message: 書名を入力してください。
+- message: 本のタイトルを入力してください。

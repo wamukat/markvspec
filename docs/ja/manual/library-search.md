@@ -1,6 +1,6 @@
 # 2　蔵書を検索して予約画面へ進む
 
-[前の章](library.md)で作った予約画面には、もう書名が出ています。では、読みたい本の名前を一部しか覚えていない人は、どうやってこの画面にたどり着くのでしょうか。
+[前の章](library.md)で作った予約画面には、「銀河鉄道の夜」と表示されています。本のタイトルを「銀河」までしか覚えていない人は、どうやってこの画面にたどり着くのでしょうか。
 
 「銀河」で検索して「銀河鉄道の夜」が1冊見つかり、その本を予約する場面を設計しましょう。手元の `book.vspec.md` は残し、同じフォルダーに `search.vspec.md` を作ってください。
 
@@ -8,21 +8,23 @@
   <figcaption>「銀河」で検索したときの画面例</figcaption>
   <div>
     <strong>検索前</strong>
-    <img src="/markvspec/manual-files/library/figures/idle.png" width="704" height="270" alt="「銀河」と入力した書名欄の下に「蔵書を検索」ボタンがあり、結果の表はまだない。" />
+    <img src="/markvspec/manual-files/library/figures/idle.png" width="704" height="270" alt="「本のタイトル」欄に「銀河」と入力し、その下に「蔵書を検索」ボタンがあり、結果の表はまだない。" />
   </div>
   <div>
     <strong>1冊見つかったとき</strong>
-    <img src="/markvspec/manual-files/library/figures/find.png" width="704" height="490" alt="書名欄と検索ボタンの下に、本ID 42「銀河鉄道の夜」の行と「この本の予約へ」ボタンが出る。" />
+    <img src="/markvspec/manual-files/library/figures/find.png" width="704" height="490" alt="「本のタイトル」欄と検索ボタンの下に、本ID 42「銀河鉄道の夜」の行と「この本の予約へ」ボタンが出る。" />
   </div>
 </figure>
 
-## 書名欄と検索ボタンを自分で並べる
+<span id="書名欄と検索ボタンを自分で並べる"></span>
 
-前の章の予約ボタンを思い出してください。書名の入力欄を上に、検索ボタンを下に出すには、**どこで順番を決めますか。**
+## 本のタイトルの入力欄と検索ボタンを並べる
+
+前の章の予約ボタンを思い出してください。本のタイトルの入力欄を上に、検索ボタンを下に出すには、**どこで順番を決めますか。**
 
 まず自分で書いてみましょう。`book.vspec.md` の先頭から `## Elements` までを手掛かりにしてください。新しい画面の ID は `SCR-SEARCH`、名前は「蔵書検索」、最初の状態は `idle` です。次の二つを縦に並べます。
 
-- 書名欄は `E-Query Input`。配置には `- "書名": E-Query` と書きます。定義には `- label: 書名` も加えます。`source: data` と `sample: 銀河` で入力例を見せます。`required: true` で必須とします。
+- 「本のタイトル」欄は `E-Query Input`。配置には `- "本のタイトル": E-Query` と書きます。定義には `- label: 本のタイトル` も加えます。`source: data` と `sample: 銀河` で入力例を見せます。`required: true` で必須とします。
 - 検索ボタンは `E-Search Button`。押すと何が起こるか伝わる名前を付けてください。
 
 <details>
@@ -50,14 +52,14 @@ locale: ja
 
 #### Items
 
-- "書名": E-Query
+- "本のタイトル": E-Query
 - E-Search
 
 ## Elements
 
 ### E-Query Input
 
-- label: 書名
+- label: 本のタイトル
 - required: true
 - source: data
 - sample: 銀河
@@ -73,7 +75,7 @@ locale: ja
 
 ## 1冊見つかったときだけ結果を見せる
 
-入力欄には「銀河」を残し、その下に正式な書名を表示したいところです。いつも表が出ていたら、まだ検索していない人にも結果が見えてしまいます。
+入力欄には「銀河」を残し、その下に本のタイトル全体を表示したいところです。いつも表が出ていたら、まだ検索していない人にも結果が見えてしまいます。
 
 `## States` の `- idle*` の下に `- found` を、`#### Items` の末尾に `- E-Results` を足します。`## Elements` の末尾に表の定義を加えてください。
 
@@ -83,7 +85,7 @@ locale: ja
 - source: data
 - Columns:
   - bookId: 本ID
-  - title: 書名
+  - title: 本のタイトル
 - sample rows:
   - row:
     - bookId: 42
@@ -91,15 +93,15 @@ locale: ja
 - visible when: found
 ```
 
-`Columns` で列を決め、`sample rows` に図に載せる1行を書きました。予約画面で書名を変えた人は、表の `title` も合わせましょう。
+`Columns` で列を決め、`sample rows` に図に載せる1行を書きました。予約画面で本のタイトルを変えた人は、表の `title` も合わせましょう。
 
-プレビューの状態ビューで `idle` と `found` を見比べてください。`found` だけに本の番号 `42` と書名が並びます。番号しか見えないときは、表を右にスクロールするか、プレビューの幅を広げてください。
+プレビューの状態ビューで `idle` と `found` を見比べてください。`found` だけに本の番号 `42` と本のタイトルが並びます。番号しか見えないときは、表を右にスクロールするか、プレビューの幅を広げてください。
 
 どの1行がこの違いを作っていますか。最後の `visible when` を一度外し、両方の図を確認してから元に戻しましょう。
 
 ## 0件のときと障害のときで案内を変える
 
-見つからなければ別の書名を試せます。図書館のサーバーが止まっていたら、書名を変えても探せません。この違いを次の行動が分かる文で伝えましょう。
+見つからなければ別の本のタイトルを試せます。図書館のサーバーが止まっていたら、本のタイトルを変えても探せません。この違いを次の行動が分かる文で伝えましょう。
 
 `## States` の `idle*` と `found` の間に `- searching` を、`found` の後に `- empty` と `- failed` を1行ずつ追加します。`#### Items` の末尾には `- E-Empty` と `- E-Error` を追加してください。
 
@@ -111,7 +113,7 @@ locale: ja
 ```markdown markvspec-skip reason=requires-cross-section-context
 ### E-Empty Text
 
-- value: 該当する本がありません。別の書名で検索してください。
+- value: 該当する本がありません。別の本のタイトルで検索してください。
 - visible when: empty
 
 ### E-Error Banner
@@ -125,18 +127,20 @@ locale: ja
 
 `empty` と `failed` の図で、それぞれの案内が一つだけ出ることを確かめます。どちらにも結果の表は出ません。
 
-## 書名が空なら送信を止める
+<span id="書名が空なら送信を止める"></span>
 
-0件と空欄は違います。書名が空のときは検索する前に、どこに何を入れるのかを伝えましょう。ファイルの末尾に入力の検査を書きます。
+## 本のタイトルが空なら送信を止める
+
+0件と空欄は違います。本のタイトルが空のときは検索する前に、どこに何を入れるのかを伝えましょう。ファイルの末尾に入力の検査を書きます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Validations
 
-### V1:V-Query 書名の入力
+### V1:V-Query 本のタイトルの入力
 
 - target: E-Query
 - check: required
-- message: 書名を入力してください。
+- message: 本のタイトルを入力してください。
 ```
 
 `target` が検査する欄、`check: required` が必須の検査です。これをいつ使うか、検索ボタンの処理で決めます。
@@ -156,7 +160,7 @@ locale: ja
 - empty
 - failed
 
-#### P1: Process 書名を確認する
+#### P1: Process 本のタイトルを確認する
 - receive:
   - validation: V-Query.result
 - case: invalid
@@ -170,10 +174,10 @@ locale: ja
 
 ```
 
-検査を通ったら何を送りますか。今の `continue` の下に、書名欄の値を `q` として送る処理を続けて書きます。
+検査を通ったら何を送りますか。今の `continue` の下に、「本のタイトル」欄の値を `q` として送る処理を続けて書きます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
-#### P2: Process 書名を送る
+#### P2: Process 本のタイトルを送る
 - request:
   - method: GET
   - path: /books
@@ -206,13 +210,13 @@ locale: ja
   - state: failed
 ```
 
-ここまで保存したら、プレビューの「5. アクション詳細」で `A-Search` をたどります。最初の処理 `P1` で検査に失敗すると、書名欄に案内を出して `stop` で止まります。通れば `continue` で次の処理 `P2` へ進み、書名欄の値を `q` として送ります。
+ここまで保存したら、プレビューの「5. アクション詳細」で `A-Search` をたどります。空欄なら `P1` で「本のタイトルを入力してください。」を入力欄の下に表示し、`stop` で送信を止めます。入力があれば `continue` で `P2` へ進み、入力した値を `q` として送ります。
 
 返信を読む `A-Receive` が参照するのは、送信した `P2` の応答です。検索が終わって0件なら `empty`、障害で検索できなければ `failed`。それぞれ先ほどの図と合っていますか。プレビューで実際に図書館に問い合わせることはありません。
 
 ## 見つかった本の番号を予約画面に渡す
 
-同じ書名の本が2冊あったら、書名だけでは区別できません。そこで本の番号を使います。今回は結果が1冊の例に絞り、渡す値を `42` に固定します。
+本のタイトルが同じでも、番号が違えば別の本です。予約する本は番号で指定します。今回は結果が1冊の例に絞り、渡す値を `42` に固定します。
 
 `search.vspec.md` の `#### Items` で `- E-Results` の直後に `- E-Open` を加え、`## Elements` の末尾にボタンを定義します。
 
@@ -249,7 +253,7 @@ locale: ja
   - path: /books/${route.bookId}/reservations
 ```
 
-`bookId` に `42` が入ると、送信先は元の `/books/42/reservations` になります。原文で検索結果の番号、`A-Open` の値、予約先の順にたどってみましょう。予約画面の書名は引き続き図の見本です。
+`bookId` に `42` が入ると、送信先は元の `/books/42/reservations` になります。原文で検索結果の番号、`A-Open` の値、予約先の順にたどってみましょう。予約画面の本のタイトルは引き続き図の見本です。
 
 ## 予約の上限に達したらどうするか
 

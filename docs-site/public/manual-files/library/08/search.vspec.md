@@ -20,14 +20,14 @@ locale: ja
 
 #### Items
 
-- "書名": E-Query
+- "本のタイトル": E-Query
 - E-Search
 
 ## Elements
 
 ### E-Query Input
 
-- label: 書名
+- label: 本のタイトル
 - source: data
 - sample: 銀河
 - disabled when: searching
@@ -45,7 +45,7 @@ locale: ja
 #### From
 - idle
 
-#### P1: Process 書名を送る
+#### P1: Process 本のタイトルを送る
 - request:
   - method: GET
   - path: /books

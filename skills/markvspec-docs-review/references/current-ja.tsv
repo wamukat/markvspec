@@ -45,6 +45,6 @@ concepts/index	A	guide	画面仕様をチームで共有する理由を説明す
 manual/structure	B	guide	画面の文言と設計理由を書き分ける	Hello Screen	Elementsのlabelと定義直下の段落	図の見出しだけが変わる	配置のIDは参照	節全体はSection Notes
 manual/adoption	A	guide	利用条件と原文の扱いを判断する	利用する環境	ライセンスと送信範囲を確認	外部AIとの境界	配布ファイルにも原文が残り得る	利用方法を選ぶ
 reference/structure	B	reference	文書全体から記述場所を選ぶ	画面と共通枠の原文	種類と節を選ぶ	Itemsから要素と操作をたどる	推奨順と必須の区別	部分画面の状態対応へ
-manual/library	A	tutorial	書名から予約画面を育てる	VSCodeと拡張	ItemsとElementsに同じIDを追加	書名の下に予約ボタン	送信中は操作不可	混雑時だけ再試行できる理由をHTMLで伝える
+manual/library	A	tutorial	本のタイトルから予約画面を育てる	VSCodeと拡張	ItemsとElementsに同じIDを追加	本のタイトルの下に予約ボタン	送信中は操作不可	混雑時だけ再試行できる理由をHTMLで伝える
 manual/library-search	C	tutorial	蔵書検索から予約へ渡す	自作の予約画面と新規原文	検索欄とボタンを定義	42の本を予約	0件と障害を区別	予約上限を確かめる
 manual/library-deliver	D	tutorial	検索と予約を一冊にまとめる	自作の二画面	幅と共通箇所を編集	二画面への反映	意図しない変更を差分で戻す	両画面をPDFで確認
