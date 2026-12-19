@@ -1,3 +1,4 @@
+import { displayElementDefinition } from "./display-element-definition.js";
 import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
 import { renderStateComparison } from "./state-comparison.js";
 export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
@@ -867,12 +868,12 @@ function renderStaticProcessStepDetailList(
     ...renderStaticProcessStepDetails(messages, step),
     renderStaticProcessDataDetails(messages.result, step.results),
     step.to ? `${escapeHtml(messages.processEffect)} ${renderStaticTransitionEffect(step.to)}` : "",
-    step.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(messages, step.display)}` : "",
+    step.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(result, messages, step.display)}` : "",
     step.target ? `${escapeHtml(messages.processUpdate)} ${escapeHtml(step.target)}` : "",
     step.mode ? `${escapeHtml(messages.processMode)} ${escapeHtml(step.mode)}` : "",
     step.fragment ? `${escapeHtml(messages.processFragment)} ${escapeHtml(step.fragment)}` : "",
     step.content ? `${escapeHtml(messages.processContent)} ${escapeHtml(step.content)}` : "",
-    renderStaticProcessStepCases(messages, step)
+    renderStaticProcessStepCases(result, messages, step)
   ].filter(Boolean);
   return items.length > 0 ? `<ul class="spec-list spec-effect-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "";
 }
@@ -907,6 +908,7 @@ function renderStaticProcessStepDetail(detail: MarkVSpecParseResult["actions"][n
 }
 
 function renderStaticProcessStepCases(
+  result: MarkVSpecParseResult,
   messages: RendererMessages,
   step: MarkVSpecParseResult["actions"][number]["processSteps"][number]
 ): string {
@@ -918,7 +920,7 @@ function renderStaticProcessStepCases(
       outcome.description ? `${escapeHtml(messages.processDescription)}: ${escapeHtml(outcome.description)}` : "",
       outcome.response ? `${escapeHtml(messages.processResponse)} ${escapeHtml(outcome.response.definition)}` : "",
       outcome.to ? `${escapeHtml(messages.processEffect)} ${renderStaticTransitionEffect(outcome.to)}` : "",
-      outcome.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(messages, outcome.display)}` : "",
+      outcome.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(result, messages, outcome.display)}` : "",
       outcome.flow === "stop" ? escapeHtml(messages.processStop) : "",
       outcome.flow === "continue" ? escapeHtml(messages.processContinue) : ""
     ].filter(Boolean);
@@ -933,12 +935,13 @@ function renderStaticTransitionEffect(target: string): string {
 }
 
 function renderStaticDisplayEffect(
+  result: MarkVSpecParseResult,
   messages: RendererMessages,
   display: NonNullable<MarkVSpecParseResult["actions"][number]["outcomes"][number]["display"]>
 ): string {
   const parts = [
     display.target ? escapeHtml(display.target) : "",
-    display.element ? `${escapeHtml(messages.processElement)} ${escapeHtml(display.element)}` : "",
+    display.element ? `${escapeHtml(messages.processElement)} ${escapeHtml(display.element)}${escapeHtml(displayElementDefinition(result, display.element))}` : "",
     display.message ? `${escapeHtml(messages.processMessage)} ${escapeHtml(display.message)}` : "",
     display.partial ? `${escapeHtml(messages.partial)} ${escapeHtml(display.partial)}` : "",
     display.content ? `${escapeHtml(messages.processContent)} ${escapeHtml(display.content)}` : ""

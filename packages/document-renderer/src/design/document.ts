@@ -1,3 +1,4 @@
+import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
 import {
@@ -1913,7 +1914,7 @@ function renderDisplayEffect(
     : "";
  const parts = [
     target,
-    display.element ? `${escapeHtml(label(result, "processElement"))} ${referenceForDetailId(result, display.element)}` : "",
+    display.element ? `${escapeHtml(label(result, "processElement"))} ${referenceForDetailId(result, display.element)}${escapeHtml(displayElementDefinition(result, display.element))}` : "",
     display.message ? `${escapeHtml(label(result, "processMessage"))} ${renderDisplayMessageReference(result, display.message)}` : "",
     display.partial ? `${escapeHtml(label(result, "partial"))} ${referenceForDetailId(result, display.partial)}` : "",
     display.content ? `${escapeHtml(label(result, "processContent"))} ${text(display.content)}` : "",

@@ -7118,7 +7118,7 @@ test("renders process control at the end of process cases", () => {
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const actionDetail = html.match(/<article class="action-detail"[^>]*>\s*<h3 id="action-detail-A-RequestDiscardDialog">[\s\S]*?<\/article>/)?.[0] ?? "";
 
-  assert.match(actionDetail, new RegExp(`<strong>${docLabel("done", "result")}</strong>[\\s\\S]*<li>display <ul class="spec-list spec-effect-list"><li>modal overlay</li><li>element ${detailElementRef("20", "E-DiscardDialog")}</li></ul></li><li>stop process</li>`));
+  assert.match(actionDetail, new RegExp(`<strong>${docLabel("done", "result")}</strong>[\\s\\S]*<li>display <ul class="spec-list spec-effect-list"><li>modal overlay</li><li>element ${detailElementRef("20", "E-DiscardDialog")} \\(Dialog\\)</li></ul></li><li>stop process</li>`));
   assert.doesNotMatch(actionDetail, /<strong><code class="mm-doc-label mm-doc-label-result">done<\/code><\/strong>[\s\S]*<li>stop process<\/li><li>display /);
 });
 
@@ -8927,5 +8927,24 @@ test("Mixed validation checks and constraints retain common and local messages i
       }
       if (cross) assert.match(exported, /required(?:(?!<\/li>).)*Required locally\./u);
     }
+  }
+});
+
+test("action-only display references retain escaped definitions without a preview scenario", () => {
+  const source = readFileSync(resolve(extensionRoot, "../../examples/03-actions/form-submit-flow.vspec.md"), "utf8")
+    .split("## Preview Scenarios")[0]!
+    .replace("Request could not be submitted.", "Retry <now> & later");
+  const screen = parseMarkVSpec(source);
+  assert.equal(screen.previewScenarios.length, 0);
+  for (const render of [
+    (input: typeof screen) => renderDesignDocumentHtml(input, renderMarkVSpecHtml(input, { includeStyles: false })),
+    renderStaticDesignDocumentHtml
+  ]) {
+    const html = render(screen);
+    assert.doesNotMatch(html, /Retry <now>/);
+    assert.ok((html.match(/\(Banner\) — Retry &lt;now&gt; &amp; later/g) ?? []).length >= 2);
+    const missing = render(parseMarkVSpec(source.replaceAll("element: E-SubmitError", "element: E-Unknown")));
+    assert.match(missing, /E-Unknown/);
+    assert.doesNotMatch(missing, /\(Banner\) — Retry/);
   }
 });
