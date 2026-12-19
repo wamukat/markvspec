@@ -336,6 +336,12 @@
   max-width: 22rem;
   height: auto;
 }
+
+.sl-markdown-content .library-pair .preview-image {
+  width: 100%;
+  margin: 0;
+}
+
 /* Keep the two viewport samples at the same scale when side by side. */
 .library-pair:has(img[src$="/mobile.png"]) {
   container-type: inline-size;

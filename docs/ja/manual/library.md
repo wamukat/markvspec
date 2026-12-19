@@ -7,14 +7,14 @@
 最初の目標は、プレビューに**書名を一つ表示する**ことです。
 
 <figure class="library-pair">
-  <figcaption>利用者は本を探してから予約します</figcaption>
+  <figcaption>このチュートリアルで作る二つの画面</figcaption>
   <div>
-    <strong>蔵書検索（次の章）</strong>
-    <img src="/markvspec/manual-files/library/figures/find.png" width="704" height="490" alt="書名欄と検索ボタンの下に、本ID 42「銀河鉄道の夜」の行と「この本の予約へ」ボタンが出る。" />
+    <strong>まず作る「本の予約」</strong>
+    <img src="/markvspec/manual-files/library/figures/book.png" width="704" height="348" alt="「銀河鉄道の夜」の下に、中央館を選んだ受取館の欄と「この本を予約」ボタンが並ぶ。" />
   </div>
   <div>
-    <strong>本の予約（この章）</strong>
-    <img src="/markvspec/manual-files/library/figures/book.png" width="704" height="348" alt="「銀河鉄道の夜」の下に、中央館を選んだ受取館の欄と「この本を予約」ボタンが並ぶ。" />
+    <strong>次に作る「蔵書検索」</strong>
+    <img src="/markvspec/manual-files/library/figures/find.png" width="704" height="490" alt="書名欄と検索ボタンの下に、本ID 42「銀河鉄道の夜」の行と「この本の予約へ」ボタンが出る。" />
   </div>
 </figure>
 
