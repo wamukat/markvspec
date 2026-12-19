@@ -69,7 +69,7 @@
 
 `target` は必須です。`when` と `message` は省略できます。ただし、文言のない検証を操作の `display.message` から参照すると警告が出ます。
 
-表の `canonical` は内部で扱うキーの分類です。単項目・複合の節ではそれぞれ `scope` が `field`・`cross-field`、`run` が `client` に設定されます。一般の節ではこの補完はありません。診断列はキー自体の扱いを示し、使い方による診断は説明欄に示します。
+表の `canonical` は内部で扱うキーの分類です。単項目・複合の節ではそれぞれ `scope` が `field`・`cross-field`、`run` が `client` に設定されます。一般の節ではこの補完はありません。診断列の `-` は、キー自体を認識した時点で診断がないことを示します。`scope` の明記や `run` の値に対する警告は説明欄で確認してください。
 
 <!-- markvspec-generated:reference-validations:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->

@@ -211,7 +211,7 @@ ${ja
 
 ${ja ? '<div id="節別の項目"></div>\n\n' : ""}${heading(ja, "###", "Section Structured Items", "節別の項目名と診断")}
 
-${ja ? "表の「診断」は記載した項目についての情報です。Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : ""}${contextTables(ja)}
+${ja ? "表の「診断」の `-` は、項目名を認識した段階では診断がないことを示します。項目の使い方や値による警告は「説明」で確認してください。\n\nForm Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : ""}${contextTables(ja)}
 
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
 
@@ -367,7 +367,7 @@ function contextTables(ja) {
     "view-context.property": "[表示用の値の宣言例](sections.md#view-context-samples)では、`### open` の下に `type:` と `values:` を書きます。",
     "view-context-sample.property": "[サンプルの記入例](sections.md#view-context-samples)では、`### help-open` の下に `- ${view.open}: true` を書きます。シナリオでは `view: help-open` でこのサンプルを選びます。",
     "preview-scenario.property": "[状態と同名の基準データ](sections.md#preview-scenarios)では `state:` を省き、`samples:` と `route:` だけを指定できます。別の名前で表示を追加するときは、`state:` に既存の状態名を指定します。省略するとエラーです。",
-    "validation.property": "制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。",
+    "validation.property": "例えば `## Field Validations` では `scope` は節から決まるため、`- scope: field` と書くと警告が出ます。`run` も `client` 以外を指定すると警告が出ます。どちらも「診断」欄は `-` です。\n\n制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。",
     "business-rule.property": "判定に使う値は [Inputs](rules.md#rule-inputs)、結果に名前を付ける場合は [Results](rules.md#名前付き判定結果) の記入例を参照してください。",
     "error-code.property": "[エラーコードの宣言例](sections.md#error-codes)では、`ER1` がマーカー、`ERR-EMAIL-ALREADY-REGISTERED` が ID です。",
     "element.tab-item.property": "[タブの記述例](../manual/gallery.md#part-tabs)では、`items:` の下に `- 契約`、その一段下に `- panel: L-Plan` を書きます。",

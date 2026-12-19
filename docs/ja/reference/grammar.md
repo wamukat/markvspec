@@ -324,7 +324,9 @@ subsection_heading = h4 , inline_text ;
 
 ### 節別の項目名と診断
 
-表の「診断」は記載した項目についての情報です。Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。
+表の「診断」の `-` は、項目名を認識した段階では診断がないことを示します。項目の使い方や値による警告は「説明」で確認してください。
+
+Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。
 
 #### Form Groups
 
@@ -391,6 +393,8 @@ subsection_heading = h4 , inline_text ;
 | `source row key` | represented-extension | あり | info | 元データの列名をキーとするサンプル行の値。 |
 
 #### Validations
+
+例えば `## Field Validations` では `scope` は節から決まるため、`- scope: field` と書くと警告が出ます。`run` も `client` 以外を指定すると警告が出ます。どちらも「診断」欄は `-` です。
 
 制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。
 
