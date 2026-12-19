@@ -10,6 +10,8 @@
 | [profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md) | 会員画面の本文、プロフィールの表示場所、再取得の操作 |
 | [profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) | プロフィール内の氏名、役割、メール、読込エラー |
 
+同じ外枠を使う二画面をまとめて確認する場合は、[二画面の原文をそろえて変更の影響を調べる](project.md#集計する範囲を決める)手順に進めます。
+
 ## 外枠に本文を差し込む
 
 まず `template-shell.vspec.md` を開きます。先頭の `type: template` と `id: TPL-MYPAGE-SHELL` がこの外枠を識別します。`L-MainColumn` の `Items` で、上部とフッターの間に名前付きの差し込み場所を置いています。

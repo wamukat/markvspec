@@ -5,6 +5,6 @@
   "変更を引き継ぐ": ["ai", "reuse", "project", "upgrade"],
   "検証して渡す": ["share", "labels", "cli"],
   "調べる・直す": ["fix", "find", "examples", "syntax"],
-  "導入を検討する": ["adoption", "decide"],
-  "リファレンス": ["reference/index", "reference/structure", "reference/file-format", "reference/sections", "reference/ids", "reference/layout", "reference/elements", "reference/actions", "reference/validations", "reference/rules", "reference/history", "reference/configuration", "reference/vscode", "reference/cli", "reference/output", "reference/limitations", "reference/grammar"]
+  "リファレンス": ["reference/index", "reference/structure", "reference/file-format", "reference/sections", "reference/ids", "reference/layout", "reference/elements", "reference/actions", "reference/validations", "reference/rules", "reference/history", "reference/configuration", "reference/vscode", "reference/cli", "reference/output", "reference/limitations", "reference/grammar"],
+  "導入を検討する": ["adoption", "decide"]
 }

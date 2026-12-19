@@ -121,6 +121,8 @@ markvspec export project-summary account --out check --fail-on-warnings
 
 ## 履歴を残し、二画面を再確認する
 
+[レビュー用の差分を渡す](#変更前後の差分を保存して渡す)場合は、変更前に `account` の隣に空の `before` フォルダーを作り、そこに `account` をフォルダーごとコピーしてください。`before/account/template-shell.vspec.md` に元の見出しがあることを確認します。
+
 同じ外枠で `E-SectionTitle` の `- label: Account workspace` を `- label: Member workspace` に変更します。ファイル末尾に履歴を追加します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -163,7 +165,27 @@ markvspec export html account/site.vspec.project.md --out revised
 2. `revised/document-list.md` の `Template` 行の `Last Updated` が外枠の履歴の最新日になっていることを確認します。例のままなら `2026-04-15`、書き換えた日がそれ以前なら既存の日付も含めて比べます。画面自身の履歴を追加した場合は、集計の `Screens` で `Date`、`Author`、`Version` も照合できます。
 3. `revised/site.project.html` を開き、`Basic Slot Page` と `Profile Home` の両方で `Member workspace` を確認します。
 
+二画面を一冊の PDF にする場合は、[索引から PDF を作るコマンド](#受け手の環境で同じ設計書を作る)を使います。目次が `screens` の順で、両画面に変更後の見出しがあることを確認してください。
+
 [配布時](share.md)は、この HTML と一覧を同じ場所に置き、変更した外枠の版と確認対象の二画面を伝えます。編集を引き継ぐ人には `account` の相対パスを保った原文一式も渡します。
+
+### 変更前後の差分を保存して渡す
+
+変更した行も渡したいときは、Git が使える端末で変更前の `before/account` と変更後の `account` を比較します。Git のリポジトリやコミットは不要です。変更前のコピーがない場合は、保管してある元の版を用意してから比較します。
+
+二つのフォルダー `before` と `account` が並ぶ場所で実行します。同名の差分ファイルが既にあれば、出力名を変えてください。
+
+```bash
+git diff --no-index --output=changes.diff -- before/account account
+```
+
+差があれば終了値は `1` で、`changes.diff` に差分が残ります。`0` なら差はありません。変更したはずならコピー元と保存先を確認します。ファイルを開けないなどのエラーが出たら、パスと読み書きの権限を確認してやり直します。
+
+`changes.diff` をエディターで開き、次を確認してから、配布する HTML や PDF に添えます。
+
+- `diff --git` で始まる行で変更したファイルを確認します。この例では `template-shell.vspec.md` だけです。
+- `-` の行で変更前の `Account workspace`、`+` の行で変更後の `Member workspace` と追加した履歴を確認します。
+- 差分には削除した内容や前後の行も含まれます。関係のない変更や共有できない情報があれば、送る前に比較対象を見直します。
 
 ## 受け手の環境で同じ設計書を作る
 
