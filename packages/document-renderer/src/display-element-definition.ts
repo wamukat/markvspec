@@ -1,4 +1,4 @@
-import { isFormControlElement, type MarkVSpecParseResult } from "@markvspec/core";
+import { isFormControlElement, type MarkVSpecParseResult } from "@markvspec/core/browser";
 
 // A display effect may be the only place an element is used. Return plain
 // text for the renderer to escape, without exposing form control values.

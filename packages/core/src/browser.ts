@@ -22,6 +22,7 @@ export { effectiveHistoryFields, latestHistoryBasicInfo } from "./history.js";
 export { createMarkVSpecDiagnostic, renderDiagnosticMessageForLocale, supportedDiagnosticMessageCodes } from "./diagnostic-messages.js";
 export {
   formControlDisplayValue,
+  isFormControlElement,
   formControlSpecForElement
 } from "./element-domain.js";
 export { evaluateMarkVSpecDiagnostics } from "./validation-gate.js";
