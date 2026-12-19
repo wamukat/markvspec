@@ -11,6 +11,7 @@ import {
   stripOpaqueExpressions
 } from "./ids.js";
 import { effectiveHistoryFields } from "./history.js";
+import { isPreviewEvaluableCondition } from "./preview-condition.js";
 import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 import {
   isInputElementType,
@@ -329,6 +330,7 @@ export function validateMarkVSpec(result: MarkVSpecParseResult): MarkVSpecDiagno
             line: item.location.line
           });
         } else if (isConditionProperty(item.key)) {
+          warnCommaSeparatedStates(item.key, item.value, stateNames, diagnostics, item.location.line);
           checkConditionReferences(item.value, localIds, diagnostics, item.location.line, "warning");
         }
       } else if (item.type === "flag" && item.scope === "metadata" && isLayoutItemId(item.value)) {
@@ -414,13 +416,9 @@ export function validateMarkVSpec(result: MarkVSpecParseResult): MarkVSpecDiagno
       ["open when", element.openWhen]
     ] as const) {
       conditions.forEach((condition, index) => {
-        checkConditionReferences(
-          condition,
-          localIds,
-          diagnostics,
-          element.propertyLocations[key]?.[index]?.line ?? element.location.line,
-          "warning"
-        );
+        const line = element.propertyLocations[key]?.[index]?.line ?? element.location.line;
+        if (key !== "open when") warnCommaSeparatedStates(key, condition, stateNames, diagnostics, line);
+        checkConditionReferences(condition, localIds, diagnostics, line, "warning");
       });
     }
   }
@@ -1594,6 +1592,7 @@ function validateLayoutGroups(
           line: item.location.line
         });
       } else if (item.type === "property" && isConditionProperty(item.key)) {
+        warnCommaSeparatedStates(item.key, item.value, stateNames, diagnostics, item.location.line);
         checkConditionReferences(item.value, localIds, diagnostics, item.location.line, "warning");
       } else if (item.type === "flag" && item.scope === "items" && !isLayoutItemId(item.value)) {
         diagnostics.push({
@@ -1849,6 +1848,20 @@ function checkDuplicateMarkers(
       seen.set(marker, item.id);
     }
   }
+}
+
+function warnCommaSeparatedStates(
+  key: string,
+  condition: string,
+  stateNames: ReadonlySet<string>,
+  diagnostics: MarkVSpecDiagnostic[],
+  line: number | undefined
+): boolean {
+  if (!condition.includes(",") || isPreviewEvaluableCondition(condition, stateNames)) return false;
+  const names = condition.split(",").map(name => name.trim());
+  if (!names.every(name => name && stateNames.has(name))) return false;
+  diagnostics.push(createMarkVSpecDiagnostic("warning", "condition.commaSeparatedStates", { key, condition }, line));
+  return true;
 }
 
 function checkConditionReferences(
@@ -2372,6 +2385,7 @@ function validateControlledConditions(
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
   conditions.forEach((condition, index) => {
+    if (warnCommaSeparatedStates(property, condition, stateNames, diagnostics, locations[index]?.line ?? locations[0]?.line)) return;
     if (!isPreviewEvaluableControlledCondition(condition, stateNames)) {
       diagnostics.push({
         severity: "warning",

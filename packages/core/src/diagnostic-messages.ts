@@ -4,6 +4,7 @@ export type MarkVSpecDiagnosticCode =
   | "frontMatter.missingYaml"
   | "frontMatter.missingRequired"
   | "section.recommendedOrder"
+  | "condition.commaSeparatedStates"
   | "layout.missingViewport"
   | "layout.groupIgnoredWithoutViewport"
   | "layout.unsupportedItemsEntry"
@@ -33,6 +34,8 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       `Missing required Front Matter field: ${param(params, "field")}.`,
     "section.recommendedOrder": (params) =>
       `Section ## ${param(params, "section")} appears after a later section. Recommended order is ${param(params, "order")}.`,
+    "condition.commaSeparatedStates": (params) =>
+      `Preview cannot evaluate the comma-separated states in "${param(params, "condition")}". Repeat "${param(params, "key")}" on a separate line for each state.`,
     "layout.missingViewport": () =>
       "Layout section must specify a viewport, for example ## Layout: mobile.",
     "layout.groupIgnoredWithoutViewport": () =>
@@ -73,6 +76,8 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       `必須 Front Matter field ${param(params, "field")} がありません。YAML Front Matter に ${param(params, "field")}: ... を追加してください。`,
     "section.recommendedOrder": (params) =>
       `Section ## ${param(params, "section")} が推奨順より後にあります。推奨順は ${param(params, "order")} です。`,
+    "condition.commaSeparatedStates": (params) =>
+      `「${param(params, "condition")}」のように状態名をカンマで区切ると、プレビューで条件を評価できません。状態ごとに「${param(params, "key")}」を別の行に書いてください。`,
     "layout.missingViewport": () =>
       "Layout section に viewport がありません。## Layout: mobile のように viewport を指定してください。",
     "layout.groupIgnoredWithoutViewport": () =>

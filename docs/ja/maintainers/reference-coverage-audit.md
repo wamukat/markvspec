@@ -293,6 +293,7 @@ diagnostic coverage は `supportedDiagnosticMessageCodes()` を起点にしま�
 | `frontMatter.missingYaml` | warning | YAML Front Matter block がない。 | [ファイル形式](../reference/file-format.md)、[はじめる](../start/index.md) | Covered |
 | `frontMatter.missingRequired` | error | 必須 Front Matter field `id`、`type`、`title` がない。 | [ファイル形式](../reference/file-format.md)、[はじめる](../start/index.md) | Covered |
 | `section.recommendedOrder` | warning | recognized section が推奨順より後にある。 | [Sections](../reference/sections.md)、[Grammar](../reference/grammar.md) | Covered |
+| `condition.commaSeparatedStates` | warning | 条件に宣言済みの状態名をカンマで並べた。 | [Layout](../reference/layout.md) | Covered |
 | `layout.missingViewport` | warning | `## Layout` section に viewport suffix がない。 | [Sections](../reference/sections.md)、[Grammar](../reference/grammar.md) | Covered |
 | `layout.groupIgnoredWithoutViewport` | warning | viewport のない Layout section 配下に layout group がある。 | [Sections](../reference/sections.md) | Covered |
 | `layout.unsupportedItemsEntry` | warning | `#### Items` に `L-*` / `E-*` 以外の entry がある。 | [Sections](../reference/sections.md)、[ID](../reference/ids.md) | Covered |
@@ -337,6 +338,7 @@ classification row にその source を追加しないと audit は fail しま�
 | `frontMatter.missingYaml` | `packages/core/src/markdown-document.ts` | Stable covered | [ファイル形式](../reference/file-format.md)、[はじめる](../start/index.md) | 同じ fix: YAML Front Matter を追加する。 |
 | `frontMatter.missingRequired` | `packages/core/src/parser.ts` | Stable covered | [ファイル形式](../reference/file-format.md)、[はじめる](../start/index.md) | 同じ fix: 必須 Front Matter field を追加する。 |
 | `section.recommendedOrder` | `packages/core/src/markdown-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md)、[Grammar](../reference/grammar.md) | 同じ fix: recognized section を推奨順に並べる。 |
+| `condition.commaSeparatedStates` | `packages/core/src/validator.ts` | Stable covered | [Layout](../reference/layout.md) | 状態ごとに条件を別の行に書く。 |
 | `layout.missingViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md)、[Grammar](../reference/grammar.md) | 同じ fix: viewport suffix を追加する。 |
 | `layout.groupIgnoredWithoutViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md) | 同じ fix: viewport 付き Layout section 配下に group を置く。 |
 | `layout.unsupportedItemsEntry` | `packages/core/src/validator.ts` | Stable covered | [Sections](../reference/sections.md)、[ID](../reference/ids.md) | 同じ fix: `L-*` または `E-*` entry を使う。 |

@@ -308,6 +308,7 @@ go to understand and fix each diagnostic.
 | `frontMatter.missingYaml` | warning | File has no YAML Front Matter block. | [File Format](../reference/file-format.md), [Start](../start/index.md) | Covered |
 | `frontMatter.missingRequired` | error | Required Front Matter field `id`, `type`, or `title` is missing. | [File Format](../reference/file-format.md), [Start](../start/index.md) | Covered |
 | `section.recommendedOrder` | warning | Recognized section appears after a later recommended section. | [Sections](../reference/sections.md), [Grammar](../reference/grammar.md) | Covered |
+| `condition.commaSeparatedStates` | warning | A condition lists declared state names separated by commas. | [Layout](../reference/layout.md) | Covered |
 | `layout.missingViewport` | warning | `## Layout` section lacks a viewport suffix. | [Sections](../reference/sections.md), [Grammar](../reference/grammar.md) | Covered |
 | `layout.groupIgnoredWithoutViewport` | warning | Layout group appears under a Layout section that has no viewport. | [Sections](../reference/sections.md) | Covered |
 | `layout.unsupportedItemsEntry` | warning | `#### Items` contains an entry that is not an `L-*` or `E-*` item. | [Sections](../reference/sections.md), [IDs](../reference/ids.md) | Covered |
@@ -353,6 +354,7 @@ audit fails.
 | `frontMatter.missingYaml` | `packages/core/src/markdown-document.ts` | Stable covered | [File Format](../reference/file-format.md), [Start](../start/index.md) | Same fix: add YAML Front Matter. |
 | `frontMatter.missingRequired` | `packages/core/src/parser.ts` | Stable covered | [File Format](../reference/file-format.md), [Start](../start/index.md) | Same fix: add required Front Matter fields. |
 | `section.recommendedOrder` | `packages/core/src/markdown-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md), [Grammar](../reference/grammar.md) | Same fix: reorder recognized sections. |
+| `condition.commaSeparatedStates` | `packages/core/src/validator.ts` | Stable covered | [Layout](../reference/layout.md) | Repeat the condition on a separate line for each state. |
 | `layout.missingViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md), [Grammar](../reference/grammar.md) | Same fix: add a viewport suffix. |
 | `layout.groupIgnoredWithoutViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md) | Same fix: place the group under a viewported Layout section. |
 | `layout.unsupportedItemsEntry` | `packages/core/src/validator.ts` | Stable covered | [Sections](../reference/sections.md), [IDs](../reference/ids.md) | Same fix: use `L-*` or `E-*` entries. |

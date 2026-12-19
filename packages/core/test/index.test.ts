@@ -11691,6 +11691,7 @@ assert.deepEqual(
     "action.process.mixesExecutionDetailAndImmediateEffects",
     "action.process.mixesResultClassificationAndImmediateEffects",
     "action.process.multipleExecutionDetails",
+    "condition.commaSeparatedStates",
     "element.unknownType",
     "frontMatter.missingRequired",
     "frontMatter.missingYaml",
