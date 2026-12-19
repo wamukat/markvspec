@@ -7118,7 +7118,7 @@ test("renders process control at the end of process cases", () => {
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const actionDetail = html.match(/<article class="action-detail"[^>]*>\s*<h3 id="action-detail-A-RequestDiscardDialog">[\s\S]*?<\/article>/)?.[0] ?? "";
 
-  assert.match(actionDetail, new RegExp(`<strong>${docLabel("done", "result")}</strong>[\\s\\S]*<li>display <ul class="spec-list spec-effect-list"><li>modal overlay</li><li>element ${detailElementRef("20", "E-DiscardDialog")} \\(Dialog\\)</li></ul></li><li>stop process</li>`));
+  assert.match(actionDetail, new RegExp(`<strong>${docLabel("done", "result")}</strong>[\\s\\S]*<li>display <ul class="spec-list spec-effect-list"><li>modal overlay</li><li>element ${detailElementRef("20", "E-DiscardDialog")} \\(Dialog\\) — Discard unsaved changes\\? — Unsaved profile changes will be lost\\.</li></ul></li><li>stop process</li>`));
   assert.doesNotMatch(actionDetail, /<strong><code class="mm-doc-label mm-doc-label-result">done<\/code><\/strong>[\s\S]*<li>stop process<\/li><li>display /);
 });
 
@@ -8946,5 +8946,23 @@ test("action-only display references retain escaped definitions without a previe
     const missing = render(parseMarkVSpec(source.replaceAll("element: E-SubmitError", "element: E-Unknown")));
     assert.match(missing, /E-Unknown/);
     assert.doesNotMatch(missing, /\(Banner\) — Retry/);
+  }
+});
+
+test("action details show dialog, toast and text definitions without scenarios", () => {
+  const source = readFileSync(resolve(extensionRoot, "../../examples/03-actions/display-effects.vspec.md"), "utf8")
+    .split("## Preview Scenarios")[0]!;
+  for (const [type, property, expected] of [
+    ["Toast", "message", "(Toast) — Draft saved."],
+    ["Text", "value", "(Text) — Draft saved."],
+    ["Input", "value", "(Input)"]
+  ] as const) {
+    const result = parseMarkVSpec(source.replace("E-SavedToast Toast", "E-SavedToast " + type)
+      .replace("message: Draft saved.", property + ": Draft saved."));
+    for (const html of [renderDesignDocumentHtml(result, ""), renderStaticDesignDocumentHtml(result)]) {
+      assert.ok(html.includes("(Dialog) — Delete draft? — This targetless dialog is displayed without replacing a layout."));
+      assert.ok(html.includes(expected), expected);
+      assert.ok(!html.includes("(Input) — Draft saved."));
+    }
   }
 });
