@@ -13,9 +13,9 @@ function directory(t) {
 
 function log(cwd, content = '作業方法') {
   return [
-    { type: 'session_meta', payload: {} },
-    { type: 'response_item', payload: { role: 'developer', content } },
-    { type: 'response_item', payload: { role: 'user', content: '初見試験' } },
+    { type: 'session_meta', payload: { id: 'trial', cwd } },
+    { type: 'response_item', payload: { role: 'developer', content: [{ text: content }] } },
+    { type: 'response_item', payload: { role: 'user', content: [{ text: '初見試験' }] } },
     { type: 'turn_context', payload: { cwd, model: 'fixture', effort: 'low' } },
   ].map(row => JSON.stringify(row)).join('\n')
 }
@@ -36,7 +36,11 @@ test('rejects a different room and project instructions above the room', t => {
   const dir = directory(t)
   const room = join(dir, 'room')
   fs.mkdirSync(room)
-  assert.throws(() => inspect(log(dir), room), /Wrong session/)
+  assert.throws(() => inspect(log(dir), room), e =>
+    e.message === 'Wrong session directory' && !e.message.includes(dir))
+  assert.throws(() => inspect(log(room).replace(room, dir), room), /Wrong session/)
+  assert.throws(() => inspect(log(room).replace('trial', ''), room), /session ID/)
+  assert.throws(() => inspect(log(room, '  '), room), /instruction text/)
   fs.writeFileSync(join(dir, 'AGENTS.md'), 'instructions')
   assert.throws(() => inspect(log(room), room), /Project/)
 })

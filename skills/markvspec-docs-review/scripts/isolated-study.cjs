@@ -12,8 +12,12 @@ const markers = [
   /2,400円|電池12本|\.codex\/visualizations/i,
 ]
 
+function checkedPath(value) {
+  try { return fs.realpathSync(value) } catch { throw Error('Invalid session directory') }
+}
+
 function inspect(raw, room) {
-  const root = fs.realpathSync(room)
+  const root = checkedPath(room)
   for (let p = root; ; p = path.dirname(p)) {
     for (const name of ['.git', 'AGENTS.md', 'AGENTS.override.md']) {
       assert(!fs.existsSync(path.join(p, name)), 'Project or instructions in reader path')
@@ -26,15 +30,20 @@ function inspect(raw, room) {
   const context = rows.filter(r => r.type === 'turn_context')
   assert.equal(context.length, 1, 'Need one fresh turn before revealing materials')
   const { cwd, model, effort } = context[0].payload
-  assert.equal(fs.realpathSync(cwd), root, 'Wrong session directory')
+  const meta = rows.filter(r => r.type === 'session_meta')
+  assert.equal(meta.length, 1, 'Missing or duplicate session metadata')
+  const { id, cwd: start } = meta[0].payload
+  assert(typeof id === 'string' && id.trim(), 'Missing session ID')
+  assert(checkedPath(cwd) === root && checkedPath(start) === root, 'Wrong session directory')
   assert(model && effort, 'Missing model or reasoning setting')
-  assert(rows.some(r => r.type === 'session_meta') &&
-    rows.some(r => r.type === 'response_item' && r.payload.role === 'developer') &&
-    rows.some(r => r.type === 'response_item' && r.payload.role === 'user'),
-  'Missing initial session or instruction records')
+  for (const role of ['developer', 'user']) {
+    assert(rows.some(r => r.type === 'response_item' && r.payload.role === role &&
+      Array.isArray(r.payload.content) && r.payload.content.some(c =>
+        typeof c.text === 'string' && c.text.trim())), 'Missing initial instruction text')
+  }
   const normalized = JSON.stringify(rows).normalize('NFKC')
   assert(!markers.some(re => re.test(normalized)), 'Possible prior exposure. Withhold materials.')
-  return { model, effort, bytes: Buffer.byteLength(raw), sha256: digest(raw) }
+  return { session: digest(id), model, effort, bytes: Buffer.byteLength(raw), sha256: digest(raw) }
 }
 
 // Use the inspected plain-text chapters from blind-library.cjs, not the Markdown
