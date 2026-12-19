@@ -3067,7 +3067,7 @@ test("parses the login screen example", () => {
   assert.equal(emailInput?.type, "Input");
   assert.equal(emailInput?.properties["marker"], "3");
   assert.equal(emailInput?.properties["value"], "\${data.email}");
-  assert.equal(emailInput?.properties["required"], undefined);
+  assert.equal(emailInput?.properties["required"], "true");
 
   const passwordInput = result.elements.find((element) => element.id === "E-PasswordInput");
   assert.equal(passwordInput?.properties["value"], "\${data.password}");
@@ -3079,7 +3079,8 @@ test("parses the login screen example", () => {
 
   const button = result.elements.find((element) => element.id === "E-SignInButton");
   assert.equal(button?.properties["variant"], "primary");
-  assert.deepEqual(button?.disabledWhen, ["E-EmailInput is empty", "E-PasswordInput is empty"]);
+  assert.deepEqual(button?.disabledWhen, []);
+  assert.equal(passwordInput?.properties["required"], "true");
 
   const forgotPasswordLink = result.elements.find((element) => element.id === "E-ForgotPasswordLink");
   assert.equal(forgotPasswordLink?.properties["action"], "A-ForgotPassword");
@@ -3150,6 +3151,8 @@ test("parses every release example without diagnostics", () => {
   const exampleFiles = listExampleVspecFiles();
 
   assert.deepEqual(exampleFiles, [
+    "01-basics/book-start.vspec.md",
+    "01-basics/book.vspec.md",
     "01-basics/hello-screen.vspec.md",
     "02-states/async-loading.vspec.md",
     "02-states/presentation-panel.vspec.md",

@@ -57,6 +57,7 @@ try to cover non-submit element events.
 ### 2:E-EmailInput Input
 
 - label: Email
+- required: true
 - placeholder: user@example.com
 
 ### 3:E-PlanSelect Select
@@ -130,7 +131,7 @@ try to cover non-submit element events.
   - response: 201 created
   - navigate: SCR-THANK-YOU
 - case: failure
-  - response: 4xx or 5xx
+  - response: 4xx except 409, or 5xx
   - state: idle
   - display:
     - target: L-MessageArea

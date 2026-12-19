@@ -130,6 +130,7 @@ profile fields and reusable templates are left to later examples.
 ### 3:E-EmailInput Input
 
 - label: Email
+- required: true
 - value: ${data.email}
 - placeholder: user@example.com
 
@@ -141,6 +142,7 @@ profile fields and reusable templates are left to later examples.
 ### 5:E-PasswordInput Input
 
 - label: Password
+- required: true
 - type: password
 - value: ${data.password}
 
@@ -154,8 +156,6 @@ profile fields and reusable templates are left to later examples.
 - label: Sign in
 - variant: primary
 - action: A-SubmitLogin
-- disabled when: E-EmailInput is empty
-- disabled when: E-PasswordInput is empty
 
 ### 8:E-ForgotPasswordLink Link
 
@@ -193,7 +193,7 @@ profile fields and reusable templates are left to later examples.
 
 ### A1:A-SubmitLogin Submit login
 
-Validate required fields and submit the current form values. This action does
+The button and form submit both run P1 even when a field is empty. Validate required fields and submit the current form values. This action does
 not decide whether credentials are correct.
 
 #### From
@@ -287,7 +287,7 @@ success or failure is handled by `A-HandleLoginResponse`.
   - E-EmailInput
   - E-PasswordInput
 - check: email and password are both present
-- message: Email and password are required.
+- message: Enter both email and password.
 
 ## Business Rules
 
