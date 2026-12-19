@@ -170,5 +170,9 @@ export function startLesson() {
   const link = element('a', '完成例を HTML で保存');
   link.download = 'book.html';
   link.href = lessonFile(7,'book.html').href;
-  host.append(link);
+  const preview = element('a', '予約の仕様書を開く（別タブ）');
+  preview.href = link.href;
+  preview.target = '_blank';
+  preview.rel = 'noopener';
+  host.append(preview, link);
 }

@@ -98,11 +98,11 @@ JavaScript を有効にしたブラウザーだけで始められます。
 
 ## 7　予約の仕様書を渡す
 
-[完成した原文](../../../docs-site/public/manual-files/library/07/book.vspec.md)から作った仕様書を保存します。
+[完成した原文](../../../docs-site/public/manual-files/library/07/book.vspec.md)から作った仕様書を開きます。人に渡すときは HTML ファイルを保存して送れます。
 
 <div data-book-export></div>
 
-保存した `book.html` を開き、「状態ビュー」で `waiting` と `failed` を見比べます。受け手に「どちらでもう一度予約できますか」と尋ねてみましょう。
+仕様書の「状態ビュー」で `waiting` と `failed` を見比べます。受け手に「どちらでもう一度予約できますか」と尋ねてみましょう。
 
 <details>
 <summary>答えを確認する</summary>
