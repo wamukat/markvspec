@@ -1,0 +1,87 @@
+---
+id: SCR-SEARCH
+type: screen
+title: 蔵書検索
+locale: ja
+---
+
+# SCR-SEARCH 蔵書検索
+
+## States
+
+- idle*
+- searching
+
+## Layout: desktop
+
+### L-Page 蔵書検索
+
+- stack
+
+#### Items
+
+- "書名": E-Query
+- E-Search
+
+## Elements
+
+### E-Query Input
+
+- label: 書名
+- required: true
+- source: data
+- sample: 銀河
+- disabled when: searching
+
+### E-Search Button
+
+- label: 蔵書を検索
+- action: A-Search
+- disabled when: searching
+
+## Actions
+
+### A-Search 蔵書を検索する
+
+#### From
+- idle
+
+#### P1: Process 書名を確認する
+- receive:
+  - validation: V-Query.result
+- case: invalid
+  - state: idle
+  - display:
+    - target: E-Query.error
+    - message: V-Query.messages
+  - stop
+- case: valid
+  - continue
+
+#### P2: Process 書名を送る
+- request:
+  - method: GET
+  - path: /books
+  - params:
+    - q: E-Query.value
+- case: sent
+  - state: searching
+
+### A-Receive 検索結果を受け取る
+
+#### From
+- searching
+
+#### P1: Process 結果を読み取る
+- receive:
+  - response: A-Search.P2.response
+- case: found
+  - response: 200 1件
+  - state: idle
+## Validations
+
+### V1:V-Query 書名の入力
+
+- target: E-Query
+- check: required
+- message: 入力してください。

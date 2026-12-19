@@ -1,5 +1,7 @@
 {
-  "ここから始める": ["index", "concepts/index", "try", "structure", "read", "editor"],
+  "ここから始める": ["index", "concepts/index"],
+  "チュートリアル｜図書館の予約": ["library", "library-search", "library-deliver"],
+  "基本の操作": ["try", "structure", "read", "editor"],
   "一画面を作る": ["screen", "layout", "gallery", "elements", "views"],
   "動きを決める": ["actions", "checks", "response", "load", "handoff"],
   "変更を引き継ぐ": ["ai", "reuse", "project", "upgrade"],
