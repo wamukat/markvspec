@@ -5,7 +5,7 @@
 [Login の作例](../../../examples/showcase/login-basic.html)を使って、送信後の状態を[遷移表](#transitions)で、入力漏れの案内を[状態別ビュー](#views)で確認します。
 
 - **プレビューと PDF** では、`mobile` の `idle-validation-error` を開くと、メールアドレス欄の上に案内が出ます。
-- 旧版の **CLI の静的 HTML** で「Message area」の枠しか見えない場合は、[表示先と文言を別々に確認](#views)します。表示先は **Action Details** の `A-SubmitLogin` → `P1` → `invalid`、文言は **Display Content Spec** の `E-ValidationMessage` にあります。
+- **CLI 0.9.0 の静的 HTML** で「Message area」の枠しか見えない場合は、[表示先と文言を別々に確認](#views)します。表示先は **Action Details** の `A-SubmitLogin` → `P1` → `invalid`、文言は **Display Content Spec** の `E-ValidationMessage` にあります。
 
 複数画面の設計書で一覧しか見つからない場合は、[出力形式ごとの収録範囲](#contents)を確認します。
 

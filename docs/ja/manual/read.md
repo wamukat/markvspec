@@ -20,6 +20,8 @@
 3. **Action Details**（アクション詳細）で `A-SubmitRequest` の **Trigger** が `E-SubmitButton.click`、**From** が `idle` であることを確認します。これで、待機中にこのボタンを押すと始まる処理だと分かります。
 4. 送信先は同じ **Action Details** で **A1 の P2** を見ます。見本の PDF では29ページです。`SubscriptionService.create()` に `email` と `plan` を渡します。
 
+見本の **Input Form Spec** で **Required** は Email が `yes`、Plan が `no` です。空欄のときにどこで送信を止め、何を表示するかは A1 の P1 と V1 で確認します。
+
 **L2** はフォームの配置範囲です。**Layouts** で `disabled: submitting` を確認できます。**F1** は値をまとめるグループで、**Form Groups** を見ると対象は Email と Plan です。印が省略された資料では、表示名から表を引いて ID で照合します。
 
 PDF の **Properties**（属性）で **F1** を探すと、グループの ID は `F-SubmitRequest` です。属性欄の `-` は、この表に追加で載せる指定がないことを表します。入力欄の一覧は **Form Groups** に戻って確認します。この表には、検証、業務ルール、エラーコードの印や追加の指定も載ります。
@@ -50,8 +52,6 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 送信失敗と一般エラーは同じ文言でも、失敗した時点が違います。図の L3 と **Display Content Spec** の **5**（`E-SubmitError`）を照合し、**Action Details** で送信時の `send-failed` と応答時の `failure` を区別します。
 
 状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で `stop`、`display`、`navigate` まで読むと、次の操作を判断できます。
-
-見本の **Input Form Spec** で **Required** は Email が `yes`、Plan が `no` です。空欄のときにどこで送信を止め、何を表示するかは A1 の P1 と V1 で確認します。
 
 ## 判断が分かれる点を伝える
 
