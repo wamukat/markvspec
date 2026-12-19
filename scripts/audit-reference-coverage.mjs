@@ -1419,13 +1419,17 @@ function generatedTableFirstCellValues(source) {
 }
 
 function elementTypeCatalogEntries(source, gallery) {
+  const anchors = new Set(Array.from(
+    gallery.matchAll(/^<div id="(part-[a-z0-9-]+)"(?:><\/div>| class="gallery-item(?: gallery-wide)?">)\s*$/gmu),
+    (match) => match[1]
+  ));
   const section = markdownSectionBeforeHeading(source, "Common Types", "Common Properties")
     || markdownSectionBeforeHeading(source, "主な型", "共通の属性");
   return new Set(section.split(/\r?\n/u).flatMap((line) => {
     const sample = line.match(/^\|\s*\[`([^`]+)`\]\(\.\.\/manual\/gallery\.md#(part-[a-z0-9-]+)\)\s*\|/u);
     if (sample) {
       const [, type, anchor] = sample;
-      return anchor === `part-${type.toLowerCase()}` && gallery.includes(`<div id="${anchor}"></div>`) ? [type] : [];
+      return anchor === `part-${type.toLowerCase()}` && anchors.has(anchor) ? [type] : [];
     }
     const linked = line.match(/^\|\s*\[`([^`]+)`\]\(#([a-z0-9-]+)\)\s*\|/u);
     if (linked) {

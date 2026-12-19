@@ -1,5 +1,7 @@
 # 文書構造の全体図
 
+<!-- markvspec-coverage:reference.page.structure -->
+
 ボタンの位置は `Layout`、表示する名前は `Elements`、押した後の処理は `Actions` に書きます。[節の一覧](#sections)から記述場所を選び、[ID のたどり方](#references)で関連する定義を確認できます。初めて原文を読むときは、[入門の「文書構造」](../manual/structure.md)で見出しの文言だけを変えてみてください。
 
 ## 文書の種類を選ぶ
