@@ -160,7 +160,7 @@ subsection_heading = h4 , inline_text ;
 \`\`\`
 
 ${ja
-    ? "`action_heading` の定義は[アクションの文法](#action-grammar)にあります。プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。"
+    ? "ID の後の `inline_text` は、要素では型、操作では名前です。`### E-Email Input` の `Input` は入力欄の型、`### A-Save 保存` の「保存」は操作名です。\n\n`action_heading` の定義は[アクションの文法](#action-grammar)にあります。プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。"
     : "The marker prefix is optional. It is used when previews or generated reference views should display a short marker."}
 
 ${heading(ja, "##", "Structured Item Classification", "項目の分類と診断")}

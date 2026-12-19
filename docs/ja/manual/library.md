@@ -57,7 +57,7 @@ JavaScript を有効にしたブラウザーだけで始められます。
 
 <div data-book-step="4"></div>
 
-送る項目は `branch`、送信後の状態は `waiting` です。図が同じでも、何を送るかが仕様に加わりました。
+`branch: E-Branch.value` は、選んだ受取館を `branch` として送る指定です。ここには「中央館」などの実際の値に代わって、値の参照先が表示されます。送信後の状態は `waiting` です。
 
 <details>
 <summary>手順4の原文を開く</summary>

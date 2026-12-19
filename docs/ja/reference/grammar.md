@@ -180,6 +180,8 @@ named_heading = h3 , name , [ inline_text ] ;
 subsection_heading = h4 , inline_text ;
 ```
 
+ID の後の `inline_text` は、要素では型、操作では名前です。`### E-Email Input` の `Input` は入力欄の型、`### A-Save 保存` の「保存」は操作名です。
+
 `action_heading` の定義は[アクションの文法](#action-grammar)にあります。プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。
 
 <div id="structured-item-classification"></div>
