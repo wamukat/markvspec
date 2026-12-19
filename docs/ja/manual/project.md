@@ -7,7 +7,7 @@
 
 手元の原文で画面だけを一覧にするには、[集計コマンド](#folder-summary)の `account` を対象フォルダーに置き換えます。配布一覧の例も最初から試す場合は、まず次の節で四つのファイルをそろえてください。
 
-会員ページの共通見出しを変更するとき、確認すべき画面を洗い出してから修正します。ここでは [CLI](share.md#cli-を用意する) と二画面を使います。最後に、定義元の履歴と両画面の新しい見出しを照合します。
+会員ページの共通見出しを変更するとき、確認すべき画面を洗い出してから修正します。ここでは [CLI](share.md#cli-を用意する) と二画面を使います。最後に、定義元の履歴と両画面の新しい見出しを照合します。配布順を指定した索引があれば、[二画面を一冊の PDF にして渡す](#二画面を一冊の-pdf-にして渡す)手順に進めます。
 
 ## 集計する範囲を決める
 
@@ -165,9 +165,17 @@ markvspec export html account/site.vspec.project.md --out revised
 2. `revised/document-list.md` の `Template` 行の `Last Updated` が外枠の履歴の最新日になっていることを確認します。例のままなら `2026-04-15`、書き換えた日がそれ以前なら既存の日付も含めて比べます。画面自身の履歴を追加した場合は、集計の `Screens` で `Date`、`Author`、`Version` も照合できます。
 3. `revised/site.project.html` を開き、`Basic Slot Page` と `Profile Home` の両方で `Member workspace` を確認します。
 
-二画面を一冊の PDF にする場合は、[索引から PDF を作るコマンド](#受け手の環境で同じ設計書を作る)を使います。目次が `screens` の順で、両画面に変更後の見出しがあることを確認してください。
+### 二画面を一冊の PDF にして渡す
 
-[配布時](share.md)は、この HTML と一覧を同じ場所に置き、変更した外枠の版と確認対象の二画面を伝えます。編集を引き継ぐ人には `account` の相対パスを保った原文一式も渡します。
+[Chrome 互換ブラウザー](share.md#pdf-を作れないとき)を用意し、上と同じ場所で、画面ごとの原文ではなく配布順を決めた索引を指定します。
+
+```bash
+markvspec export pdf account/site.vspec.project.md --out revised
+```
+
+`revised/site.project.pdf` を開き、目次の画面が `screens` の順で、両方に変更後の見出しがあることを確認します。配布するのは PDF です。`site.project.pdf-source.html` は生成途中のファイルで、原文や画像を含むので渡しません。
+
+HTML を[配布する](share.md)場合は、`site.project.html` と一覧を同じ場所に置き、変更した外枠の版と確認対象の二画面を伝えます。編集を引き継ぐ人には `account` の相対パスを保った原文一式も渡します。
 
 ### 変更前後の差分を保存して渡す
 
