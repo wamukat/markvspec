@@ -1,114 +1,216 @@
 # 1　本を一冊予約する
 
-JavaScript を有効にしたブラウザーだけで始められます。
+「銀河鉄道の夜」を中央館で受け取りたい。予約ボタンを押しても、すぐには返事が来ません。もう一度押していいのでしょうか。
 
-## 1　ボタン名を変える
+このチュートリアルでは、蔵書を検索して本を予約するまでの画面仕様書を VS Code で作ります。まず[予約画面の仕様書](https://wamukat.github.io/markvspec/manual-files/library/07/book.html)を一枚書き、次に検索画面をつなぎ、最後に二画面を一冊の PDF にまとめます。
 
-下の入力欄で「予約」を「この本を予約」に変え、「図を更新」を押してください。
+最初の目標は、プレビューに**書名を一つ表示する**ことです。
 
-<div data-book-step="1"></div>
+## 書名を表示する
 
-書名は「銀河鉄道の夜」のまま、ボタンだけが「この本を予約」に変わります。
+1. VS Code の「拡張機能」で `@id:wamukat.markvspec` を検索し、MarkVSpec をインストールします。
+2. 空のフォルダー `library` を作り、VS Code の「フォルダーを開く」で開きます。
+3. `book.vspec.md` を新規作成し、次の原文を先頭の `---` から貼り付けて保存します。
+
+```markdown markvspec
+---
+id: SCR-BOOK
+type: screen
+title: 本の予約
+locale: ja
+---
+
+# SCR-BOOK 本の予約
+
+## Layout: desktop
+
+### L-Page 予約画面
+
+- stack
+
+#### Items
+
+- E-Book
+
+## Elements
+
+### E-Book Heading
+
+- level: 1
+- label: 銀河鉄道の夜
+```
+
+コマンドパレット（Windows・Linux は Ctrl+Shift+P、Mac は ⇧⌘P）で **MarkVSpec: Open Preview** を実行します。「状態ビュー」の図に「銀河鉄道の夜」が出ましたか。
+
+最後の `label` を好きな本の題名に変えて保存してください。図の書名が変わっても、仕様書のタイトルは「本の予約」のままです。以降の例と合わせるため、書名を「銀河鉄道の夜」に戻しておきましょう。
 
 <details>
-<summary>手順1の原文を開く</summary>
+<summary>図が出ない、または変わらないとき</summary>
 
-[開始時の原文](../../../docs-site/public/manual-files/library/01/start/book.vspec.md) ・ [完成した原文](../../../docs-site/public/manual-files/library/01/book.vspec.md)
+ファイル名の末尾が `.vspec.md` であることと、先頭に空行がないことを確認します。`book.vspec.md` を選んで再度 **Open Preview** を実行します。自動更新がオフなら、プレビュー上部の **Refresh preview** で更新できます。[拡張機能の確認手順](editor.md)
 
 </details>
 
-ここまでで、原文の `label` からボタン名が決まることを確認できました。
+## 書名の下に予約ボタンを置く
 
-この先は手順ごとに見本を用意しました。前の入力は引き継ぎません。途中からでも、その手順だけ試せます。入力は保存されません。図は仕様の見本です。実際の予約は行いません。
+この先は同じファイルに少しずつ書き足します。各見出しの前には空行を入れ、`#` の数と箇条書きの字下げを見本に合わせてください。まず `E-Book` が出てくる二か所を探しましょう。
 
-## 2　受取館を選ぶ
+- `Items` は配置するものの一覧です。`stack` では上から順に並びます。
+- `Elements` はそれぞれの中身です。`E-Book` という ID で、配置と中身がつながります。
 
-受取館の選択欄を加えました。最初に選ばれる館を「北館」から「中央館」に変え、「図を更新」を押します。
+ボタンにも `E-Reserve` という ID を付けます。`#### Items` の `- E-Book` のすぐ下に `- E-Reserve` と書き、ファイルの末尾に次の定義を追加してください。
 
-<div data-book-step="2"></div>
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Reserve Button
 
-受取館に「中央館」が出れば成功です。図の中の選択欄は操作できません。
+- label: この本を予約
+```
+
+保存したら、書名の下にボタンがあるか確かめます。今度は**定義を動かさずに、ボタンを書名の上に移せますか。**
 
 <details>
-<summary>手順2の原文を開く</summary>
+<summary>移し方を確認する</summary>
 
-[開始時の原文](../../../docs-site/public/manual-files/library/02/start/book.vspec.md) ・ [完成した原文](../../../docs-site/public/manual-files/library/02/book.vspec.md)
+`Items` の二行を入れ替えます。図でも上下が入れ替わったら、書名が先になるように戻してください。図にボタンが出ないときは、一覧と定義の ID が同じか確かめましょう。
 
 </details>
 
-## 3　二重送信を防ぐ
+## 受取館を選べるようにする
 
-返事を待つ状態を `waiting` と名付けました。この間、受取館は変更できないように設定済みです。予約ボタンを使えなくする条件に `waiting` と入力し、「図を更新」を押します。
+書名とボタンの間に「受取館」という案内と、館を選ぶ欄を入れます。`#### Items` の一覧を次の四行にします。
 
-<div data-book-step="3"></div>
+```markdown markvspec-skip reason=requires-cross-section-context
+- E-Book
+- E-BranchLabel
+- E-Branch
+- E-Reserve
+```
 
-「予約中です」が出て、受取館と予約ボタンが両方とも無効になります。
+次の二つの定義をファイルの末尾に追加します。
 
-<details>
-<summary>手順3の原文を開く</summary>
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-BranchLabel Text
 
-[開始時の原文](../../../docs-site/public/manual-files/library/03/start/book.vspec.md) ・ [完成した原文](../../../docs-site/public/manual-files/library/03/book.vspec.md)
+- value: 受取館
 
-</details>
+### E-Branch Select
 
-## 4　受取館を送る
+- initial value: 中央館
+- options:
+  - 中央館
+  - 北館
+```
 
-予約ボタンに送信処理を加えました。送る値に受取館の選択値 `E-Branch.value` を入力し、「送信内容を確認」を押します。
+プレビューには中央館が出ます。北館を最初に見せるには、どの行を変えますか。選択肢の順序を変えずに試してください。
 
-<div data-book-step="4"></div>
+`initial value` を北館にして表示が変わったら、中央館に戻します。図は仕様を確認するための見本です。図の中で実際に本を予約することはできません。
 
-`branch: E-Branch.value` は、選んだ受取館を `branch` として送る指定です。ここには「中央館」などの実際の値に代わって、値の参照先が表示されます。送信後の状態は `waiting` です。
+## 返事を待つ間は二重送信を防ぐ
 
-<details>
-<summary>手順4の原文を開く</summary>
+最初の問いに戻ります。二度押しを防ぐなら、いつボタンを使えなくすればよいでしょうか。送信前と返事を待つ間を別々の図にしてみます。
 
-[開始時の原文](../../../docs-site/public/manual-files/library/04/start/book.vspec.md) ・ [完成した原文](../../../docs-site/public/manual-files/library/04/book.vspec.md)
+`## Layout: desktop` の直前に次の節を挿入します。`*` は最初の状態を示します。
 
-</details>
+```markdown markvspec-skip reason=requires-cross-section-context
+## States
 
-## 5　受付が済んだらボタンを消す
+- ready*
+- waiting
+```
 
-成功の返事を受けた後の状態を `waiting` から `done` にして、「図を更新」を押します。
+`E-Reserve` の `label` の下に `- disabled when: waiting` を追加します。送信した後に受取館だけ変更できると、どの館に申し込んだのか分からなくなります。`E-Branch` にも同じ条件を加えてください。`- initial value` と行頭をそろえます。
 
-<div data-book-step="5"></div>
+待つ理由も伝えましょう。`Items` の末尾に `- E-Wait` を、`Elements` の末尾に次の定義を追加します。
 
-受付完了の文が出て、受取館と予約ボタンが消えます。
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Wait Text
 
-<details>
-<summary>手順5の原文を開く</summary>
+- value: 予約中です
+- visible when: waiting
+```
 
-[開始時の原文](../../../docs-site/public/manual-files/library/05/start/book.vspec.md) ・ [完成した原文](../../../docs-site/public/manual-files/library/05/book.vspec.md)
+保存して「状態ビュー」の `ready` と `waiting` を見比べます。後者だけに「予約中です」が出て、選択欄とボタンが無効になります。`visible when` は表示する条件、`disabled when` は表示したまま操作を止める条件です。
 
-</details>
+## 予約できたときと、混雑していたときを描き分ける
 
-## 6　混雑したら再試行する
+予約できたら受付完了を伝えます。混雑で失敗したら、受取館を確認して再試行できるようにします。
 
-混雑の返事を受けたら `failed` に移ります。ボタンが見えていても、予約操作を始められるのは今のところ `ready` だけです。開始状態に `failed` を追加し、「図を更新」を押します。
+1. `States` の末尾に `- done` と `- failed` を一行ずつ追加します。
+2. `Items` の `- E-Reserve` の直前に `- E-Error` を、一覧の最後に `- E-Done` を追加します。
+3. `Elements` の末尾に次の定義を追加します。
 
-<div data-book-step="6"></div>
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Done Text
 
-混雑の案内と、もう一度使える予約ボタンが一緒に出ます。操作の開始状態（From）には、最初の `ready` と再試行の `failed` が並びます。
+- value: 予約を受け付けました
+- visible when: done
 
-<details>
-<summary>手順6の原文を開く</summary>
+### E-Error Banner
 
-[開始時の原文](../../../docs-site/public/manual-files/library/06/start/book.vspec.md) ・ [完成した原文](../../../docs-site/public/manual-files/library/06/book.vspec.md)
+- tone: danger
+- text: 受付が混み合っています。少し待ってから、もう一度予約してください。
+- visible when: failed
+```
 
-</details>
+`done` の図を見てください。今のままでは、受付が済んだのにもう一度予約できそうです。`E-BranchLabel`、`E-Branch`、`E-Reserve` の各定義に `- hidden when: done` を追加します。
 
-## 7　予約の仕様書を渡す
+書名と完了の文だけが残りましたか。`failed` には混雑の案内と、使える予約ボタンが残ることも確認してください。
 
-[完成した原文](../../../docs-site/public/manual-files/library/07/book.vspec.md)から作った仕様書を開きます。人に渡すときは HTML ファイルを保存して送れます。
+## ボタンを押した後の流れを決める
 
-<div data-book-export></div>
+図を見れば、どんな状態があるかは分かります。では、どの操作で次の状態に進むのでしょうか。
 
-仕様書の「状態ビュー」で `waiting` と `failed` を見比べます。受け手に「どちらでもう一度予約できますか」と尋ねてみましょう。
+`E-Reserve` の `label` の下に `- action: A-Reserve` を加え、ファイルの末尾に次の節を追加します。
 
-<details>
-<summary>答えを確認する</summary>
+```markdown markvspec-skip reason=requires-cross-section-context
+## Actions
 
-`failed` です。`waiting` ではボタンが無効です。「アクション詳細」で予約操作 `A-Reserve` の「遷移元」を見てください。ここが手順6の `From` です。予約を始められるのは `ready` と `failed` です。
+### A-Reserve 予約を送る
 
-</details>
+#### From
+- ready
 
-一冊の予約画面はこれで完成です。[次は、読みたい本を探す画面を作ります](library-search.md)。
+#### P1: Process 受取館を送る
+- request:
+  - method: POST
+  - path: /books/42/reservations
+  - params:
+    - branch: E-Branch.value
+- case: sent
+  - state: waiting
+```
+
+`From` は操作を始められる状態です。送るのは42番の本の予約で、`branch: E-Branch.value` は受取館の選択値を使う指定です。ここには「中央館」と固定せず、値の参照先を書きます。送信した時点ではまだ `waiting` です。
+
+**混雑の後も予約できるでしょうか。** `failed` の図ではボタンが有効ですが、今の `From` にあるのは `ready` だけです。`#### From` の `- ready` の下に `- failed` を加えて、図と操作の条件をそろえてください。
+
+最後に、返事を読む処理を末尾に追加します。`A-Reserve.P1.response` は先ほどの送信に対する返事です。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A-Receive 予約の返事を読む
+
+#### From
+- waiting
+
+#### P1: Process 受付結果を確認する
+- receive:
+  - response: A-Reserve.P1.response
+- case: success
+  - response: 201 created
+  - state: done
+- case: failure
+  - response: 503 unavailable
+  - state: failed
+```
+
+保存してプレビューの「アクション詳細」で `A-Reserve` の遷移元を確認します。`ready` と `failed` から送信でき、`waiting` からは送信できません。受信側の `A-Receive` では、成功の `201` で `done`、混雑の `503` で `failed` に進みます。ここで書いた通信は仕様書に記録されるだけです。
+
+## 受け手に再試行の条件を伝える
+
+`book.vspec.md` を選んで **MarkVSpec: Export Static HTML** を実行し、保存先を選んで **Export** を押します。保存した HTML をブラウザーで開きます。
+
+原文を閉じて、冒頭の問いに答えてみましょう。「状態ビュー」でボタンの見え方を、「アクション詳細」で予約を始められる条件を確認します。返事を待つ間と、混雑の返事を受けた後の違いを説明できれば、一画面の完成です。
+
+[予約画面の完成例と照合する](../../../docs-site/public/manual-files/library/07/book.vspec.md)
+
+[次は、自分で検索画面を書き、予約画面につなぎます](library-search.md)。今の `book.vspec.md` はそのまま使います。

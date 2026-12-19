@@ -1,65 +1,288 @@
-# 2　蔵書を検索して予約する
+# 2　蔵書を検索して予約画面へ進む
 
-[本の予約](library.md)の前に、読みたい本を探す画面を加えます。各手順の見本はこのページで試せます。入力は次の手順に引き継ぎません。
+[前の章](library.md)で作った予約画面には、もう書名が出ています。では、読みたい本の名前を一部しか覚えていない人は、どうやってこの画面にたどり着くのでしょうか。
 
-## 8　検索ボタンの名前を変える
+「銀河」で検索して「銀河鉄道の夜」が1冊見つかり、その本を予約する場面を設計しましょう。手元の `book.vspec.md` は残し、同じフォルダーに `search.vspec.md` を作ってください。
 
-書名欄には「銀河」と入力してあります。「検索」を「蔵書を検索」に変えて、図を更新してください。
+## 書名欄と検索ボタンを自分で並べる
 
-<div data-book-step="8"></div>
+前の章の予約ボタンを思い出してください。書名の入力欄を上に、検索ボタンを下に出すには、**どこで順番を決めますか。**
 
-書名欄の下に「蔵書を検索」と出れば成功です。検索ボタンを押したときに送るのは書名欄の値です。
+まず自分で書いてみましょう。新しい画面の ID は `SCR-SEARCH`、名前は「蔵書検索」、最初の状態は `idle` です。次の二つを縦に並べます。
+
+- 書名欄は `E-Query Input`。配置には `- "書名": E-Query` と書きます。定義には `- label: 書名` も加えます。`source: data` と `sample: 銀河` で入力例を見せます。`required: true` で必須とします。
+- 検索ボタンは `E-Search Button`。押すと何が起こるか伝わる名前を付けてください。
 
 <details>
-<summary>原文で検索語の送り方を見る</summary>
+<summary>書き出しに迷ったら、ここまでの原文を見る</summary>
 
-[検索画面の原文](../../../docs-site/public/manual-files/library/08/search.vspec.md)で `A-Search` の `q: E-Query.value` を見ます。`q` に書名欄（`E-Query`）の値を渡します。
+```markdown markvspec
+---
+id: SCR-SEARCH
+type: screen
+title: 蔵書検索
+locale: ja
+---
+
+# SCR-SEARCH 蔵書検索
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Page 蔵書検索
+
+- stack
+
+#### Items
+
+- "書名": E-Query
+- E-Search
+
+## Elements
+
+### E-Query Input
+
+- label: 書名
+- required: true
+- source: data
+- sample: 銀河
+
+### E-Search Button
+
+- label: 蔵書を検索
+```
 
 </details>
 
-## 9　書名が空のときの案内を直す
+保存して、検索画面の原文から **MarkVSpec: Open Preview** を実行します。「銀河」の下にボタンが出ましたか。順番が逆なら `#### Items` の2行を入れ替えましょう。`## Elements` で定義を書く順番はそのままで構いません。
 
-「入力してください。」だけでは、何を入れるのか分かりません。「書名を入力してください。」に変えて「検証を確認」を押します。
+## 1冊見つかったときだけ結果を見せる
 
-<div data-book-step="9"></div>
+入力欄には「銀河」を残し、その下に正式な書名を表示したいところです。いつも表が出ていたら、まだ検索していない人にも結果が見えてしまいます。
 
-`target` は書名欄、`check: required` は必須の検査です。空欄なら `message` の文を表示して検索を止めます。
+`## States` の `- idle*` の下に `- found` を、`#### Items` の末尾に `- E-Results` を足します。`## Elements` の末尾に表の定義を加えてください。
 
-## 10　検索結果に書名を表示する
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Results Table
 
-「銀河」で1冊見つかりました。結果の表に正式な書名を出すため、見本の「銀河」を「銀河鉄道の夜」に直し、図を更新します。
+- source: data
+- Columns:
+  - bookId: 本ID
+  - title: 書名
+- sample rows:
+  - row:
+    - bookId: 42
+    - title: 銀河鉄道の夜
+- visible when: found
+```
 
-<div data-book-step="10"></div>
+`Columns` で列を決め、`sample rows` に図に載せる1行を書きました。予約画面で書名を変えた人は、表の `title` も合わせましょう。
 
-結果の同じ行に本の番号 `42` と「銀河鉄道の夜」が並びます。検索欄は「銀河」のままです。
+プレビューの状態ビューで `idle` と `found` を見比べてください。`found` だけに本の番号 `42` と書名が並びます。どの1行がこの違いを作っていますか。最後の `visible when` を一度外し、両方の図を確認してから元に戻しましょう。
 
-## 11　0件と検索の失敗を分ける
+## 0件のときと障害のときで案内を変える
 
-本が見つからないときは別の書名を試せます。サーバーの障害で検索できなかったときも、同じ案内でよいでしょうか。
+見つからなければ別の書名を試せます。図書館のサーバーが止まっていたら、書名を変えても探せません。この違いを次の行動が分かる文で伝えましょう。
 
-障害を表す `503` の行き先を、0件の `empty` から失敗の `failed` に変えて図を更新します。
+`## States` の `idle*` と `found` の間に `- searching` を、`found` の後に `- empty` と `- failed` を1行ずつ追加します。`#### Items` の末尾には `- E-Empty` と `- E-Error` を追加してください。
 
-<div data-book-step="11"></div>
-
-時間を置いて試す案内が出ます。検索が済んで0件だったときの行き先は `empty` のままです。
-
-## 12　予約できない理由を伝える
-
-手順10の検索結果に「この本の予約へ」を追加しました。このボタンで予約画面に本の番号 `42` を渡します。今度は、すでに3冊予約している人が「銀河鉄道の夜」を選びました。
-
-「予約できません。」を、上限が分かる案内に変えて図を更新します。
-
-<div data-book-step="12"></div>
-
-受取館の下に理由が出て、予約ボタンが消えます。混雑したときと違い、すぐには再試行できません。
+`## Elements` の末尾に、0件のときだけ出る `Text` と、障害のときだけ出る `Banner` を自分で定義してみましょう。前の章で混雑を伝えたときの書き方が使えます。
 
 <details>
-<summary>本の番号と予約上限を原文でたどる</summary>
+<summary>二つの案内の書き方を見る</summary>
 
-[検索画面](../../../docs-site/public/manual-files/library/12/search.vspec.md)の `A-Open` は、1件だけ見つかった本の `bookId: 42` を `SCR-BOOK` に渡します。[予約画面](../../../docs-site/public/manual-files/library/12/book.vspec.md)の `/books/${route.bookId}/reservations` は、この例では `/books/42/reservations` になります。
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Empty Text
 
-この練習では表示用の `E-Limit` と業務ルール `R-Limit` の文言を一緒に変更します。自分で編集するときも両方を揃えてください。
+- value: 該当する本がありません。別の書名で検索してください。
+- visible when: empty
+
+### E-Error Banner
+
+- tone: danger
+- text: 検索できません。しばらくしてから再検索してください。
+- visible when: failed
+```
 
 </details>
 
-[次は、検索画面と予約画面を一冊にまとめます](library-deliver.md)。
+`empty` と `failed` の図で、それぞれの案内が一つだけ出ることを確かめます。どちらにも結果の表は出ません。
+
+## 書名が空なら送信を止める
+
+0件と空欄は違います。書名が空のときは検索する前に、どこに何を入れるのかを伝えましょう。ファイルの末尾に入力の検査を書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Validations
+
+### V1:V-Query 書名の入力
+
+- target: E-Query
+- check: required
+- message: 書名を入力してください。
+```
+
+`target` が検査する欄、`check: required` が必須の検査です。これをいつ使うか、検索ボタンの処理で決めます。
+
+1. `E-Query` と `E-Search` の定義に、それぞれ `- disabled when: searching` を足します。検索中の二重送信を防ぎます。
+2. `E-Search` に `- action: A-Search` を足します。
+3. `## Validations` の**直前**に次の処理を入れます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Actions
+
+### A-Search 蔵書を検索する
+
+#### From
+- idle
+- found
+- empty
+- failed
+
+#### P1: Process 書名を確認する
+- receive:
+  - validation: V-Query.result
+- case: invalid
+  - state: idle
+  - display:
+    - target: E-Query.error
+    - message: V-Query.messages
+  - stop
+- case: valid
+  - continue
+
+```
+
+検査を通ったら何を送りますか。今の `continue` の下に、書名欄の値を `q` として送る処理を続けて書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### P2: Process 書名を送る
+- request:
+  - method: GET
+  - path: /books
+  - params:
+    - q: E-Query.value
+- case: sent
+  - state: searching
+
+```
+
+送信まで書けました。次は、返事を受け取る操作を `## Validations` の直前に加えます。返事の参照先は `P1` と `P2` のどちらでしょうか。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A-Receive 検索結果を受け取る
+
+#### From
+- searching
+
+#### P1: Process 結果を読み取る
+- receive:
+  - response: A-Search.P2.response
+- case: found
+  - response: 200 1件
+  - state: found
+- case: empty
+  - response: 200 0件
+  - state: empty
+- case: failure
+  - response: 503 unavailable
+  - state: failed
+```
+
+プレビューのアクション詳細で `A-Search` をたどります。最初の処理 `P1` で検査に失敗すると、書名欄に案内を出して `stop` で止まります。通れば `continue` で次の処理 `P2` へ進み、書名欄の値を `q` として送ります。
+
+返信を読む `A-Receive` が参照するのは、送信した `P2` の応答です。検索が終わって0件なら `empty`、障害で検索できなければ `failed`。それぞれ先ほどの図と合っていますか。プレビューで実際に図書館に問い合わせることはありません。
+
+## 見つかった本の番号を予約画面に渡す
+
+同じ書名の本が2冊あったら、書名だけでは区別できません。そこで本の番号を使います。今回は結果が1冊の例に絞り、渡す値を `42` に固定します。
+
+`search.vspec.md` の `#### Items` で `- E-Results` の直後に `- E-Open` を加え、`## Elements` の末尾にボタンを定義します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Open Button
+
+- label: この本の予約へ
+- action: A-Open
+- visible when: found
+```
+
+`## Actions` の末尾、つまり `## Validations` の直前に、移動先と渡す値を書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A-Open 予約画面を開く
+
+#### From
+- found
+
+#### P1: Process 1件だけ見つかった本のIDを渡す
+- case: selected
+  - navigate: SCR-BOOK
+  - params:
+    - bookId: 42
+```
+
+`found` の図で表の下に「この本の予約へ」が出ることを確かめます。結果を複数行に増やしても、この指定では常に `42` を渡します。
+
+今度は **`book.vspec.md`** を開きます。ファイル先頭の `title` の下に `route: /books/:bookId` を加えて、番号を受け取れるようにします。`A-Reserve` の `path` の行を、字下げを保って次の行に置き換えます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+  - path: /books/${route.bookId}/reservations
+```
+
+`bookId` に `42` が入ると、送信先は元の `/books/42/reservations` になります。原文で検索結果の番号、`A-Open` の値、予約先の順にたどってみましょう。予約画面の書名は引き続き図の見本です。
+
+## 予約の上限に達したらどうするか
+
+3冊まで予約できる図書館で、すでに3冊予約している人がもう1冊予約しようとしました。前の章の混雑時と同じように「少し待ってから」と勧めてよいでしょうか。
+
+`book.vspec.md` に `limited` という状態を作り、理由を表示して再予約を防ぎます。
+
+1. `## States` に `- limited` を追加します。
+2. `#### Items` の `- E-Error` の下に `- E-Limit` を足します。
+3. `E-Reserve` の `- hidden when: done` を残し、その下に `- hidden when: limited` を足します。
+4. `## Elements` の末尾に案内を加えます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Limit Banner
+
+- tone: warning
+- text: 予約は3冊までです。すでに3冊予約しています。
+- visible when: limited
+```
+
+サーバーが上限に達したと知らせる返事を、この例では `409 limit` とします。`A-Receive` の最後の `case` の後に、次の分岐と図書館の規則を追加します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- case: business-rule-violation
+  - response: 409 limit
+  - business rule: R-Limit
+  - state: limited
+  - display:
+    - target: E-Limit
+    - message: R-Limit.messages
+
+## Business Rules
+
+### R1:R-Limit 予約上限
+
+- description: 同時に予約できるのは3冊まで。
+- messages:
+  - 予約は3冊までです。すでに3冊予約しています。
+```
+
+`R-Limit` に規則と案内をまとめ、`display` でその案内を出す場所を指定しました。図の見本は `E-Limit` の `text` に書いた文です。上限を変えるときは規則、メッセージ、図の文が一致するようにします。
+
+予約画面の `failed` と `limited` を見比べてください。混雑時にはボタンが残り、上限に達したときは理由だけがボタンの代わりに出ます。`A-Reserve` の `From` にも `limited` が含まれていないことを確認しましょう。
+
+<details>
+<summary>ここまでの原文を見比べる</summary>
+
+[蔵書検索の例](../../../docs-site/public/manual-files/library/12/search.vspec.md)と[本の予約の例](../../../docs-site/public/manual-files/library/12/book.vspec.md)で、同じ ID の定義と使い方を確認できます。
+
+</details>
+
+二つの画面がつながりました。次は[検索と予約を一冊にまとめます](library-deliver.md)。

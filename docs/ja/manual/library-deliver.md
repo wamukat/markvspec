@@ -1,87 +1,198 @@
-# 3　検索と予約を一冊にまとめる
+# 3　検索と予約を一冊の仕様書にまとめる
 
-[蔵書検索と予約](library-search.md)の二画面を仕上げて、受け手がどこを見ればよいか確かめます。この部からでも始められます。
+[前の章](library-search.md)で作った `search.vspec.md` と `book.vspec.md` を VS Code で開きます。図書館の担当者に、検索した本がどの状態なら予約できるのか、手元の二画面を使って説明できるようにしましょう。
 
-## 13　広い画面だけ横に並べる
+## 広い画面だけ検索ボタンを横に並べる
 
-書名欄と検索ボタンをまとめた `L-Search` の並べ方を、縦の `stack` から横の `row` に変え、図を更新してください。
+書名を入力したら、そのすぐ右で検索できると便利です。でも、スマートフォンでも横に並べたら、入力欄が窮屈になりそうです。今の縦並びを狭い画面用に残しましょう。
 
-<div data-book-step="13"></div>
+`search.vspec.md` の `## Layout: desktop` から `## Elements` の直前までをコピーし、元の配置のすぐ下に貼り付けます。コピーした方の見出しを `## Layout: mobile` に変えます。
 
-広い画面では書名欄の右に、狭い画面では下に「蔵書を検索」があります。変えたのは広い画面の配置だけです。
+元の `desktop` の配置を見てください。ここで `stack` を `row` に変えると、検索結果まで横に並んでしまいます。横に並べたい二つだけを、ひとまとまりにしましょう。
+
+`desktop` の `- "書名": E-Query` と `- E-Search` の二行を `- L-Search` の一行に置き換えます。そのまとまりの中身を、`## Layout: mobile` の直前に追加します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### L-Search 検索欄
+
+- row
+
+#### Items
+
+- "書名": E-Query
+- E-Search
+```
+
+保存してプレビューの「状態ビュー」で `found` を見比べます。検索ボタンは `desktop` では書名欄の右、`mobile` では下にありますか。検索結果はどちらでも検索欄の下に残ります。
+
+## 二画面に同じ館名を出す
+
+館名を両方のファイルに書くと、改称のたびに二か所を直すことになります。共通の外枠を作り、館名の下に各画面の内容を差し込みましょう。
+
+同じフォルダーに `frame.vspec.md` を作り、次の原文を保存します。`slot: main` が差し込み位置です。`required` は、この外枠を使う画面が必ず `main` の中身を用意するという意味です。
+
+```markdown markvspec
+---
+id: TPL-LIBRARY
+type: template
+title: 図書館の共通見出し
+locale: ja
+---
+
+# TPL-LIBRARY 図書館の共通見出し
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Frame 図書館
+
+- stack
+
+#### Items
+
+- E-Library
+- slot: main
+
+## Layout: mobile
+
+### L-Frame 図書館
+
+- stack
+
+#### Items
+
+- E-Library
+- slot: main
+
+## Slots
+
+### main 画面の内容
+
+- required
+
+## Elements
+
+### E-Library Text
+
+- value: 星空市立図書館
+```
+
+まず検索画面に外枠を付けます。`search.vspec.md` の冒頭で、`locale: ja` の下、閉じる `---` の前に次の三行を追加します。
+
+```yaml
+template:
+  id: TPL-LIBRARY
+  src: ./frame.vspec.md
+```
+
+続いて、配置の見出しを二つ書き換えます。中身はそのままです。
+
+- `## Layout: desktop` → `## Slot: main: desktop`
+- `## Layout: mobile` → `## Slot: main: mobile`
+
+保存して検索画面をプレビューします。どちらの配置でも、書名欄の上に「星空市立図書館」が出たら、次は予約画面です。
+
+`book.vspec.md` にも同じ三行を追加します。予約画面は両方の幅で縦並びにするので、`## Layout: desktop` を幅の指定がない `## Slot: main` に変えます。保存して、館名の下に本の題名が出ることを確認してください。
+
+**試してみましょう。** 館名を好きな名前に変えるとしたら、どのファイルのどの行を直しますか。一行だけ変えて保存し、検索と予約の両方を開き直して確かめます。
 
 <details>
-<summary>二つの配置を原文で見比べる</summary>
+<summary>片方にしか館名が出ないとき</summary>
 
-[検索画面](../../../docs-site/public/manual-files/library/13/search.vspec.md)の `## Layout: desktop` は `L-Search` の中に書名欄とボタンを並べます。`## Layout: mobile` では縦に並べたままです。
+館名は `frame.vspec.md` の `E-Library` の `value` です。反映されない画面の `template.src` が同じファイルを指し、`template.id` が外枠の `id` と一致しているか確認します。その画面を選んで **MarkVSpec: Open Preview** を実行してください。
 
 </details>
 
-## 14　館名を一か所で変える
+## 予約ボタンの変更案を点検する
 
-どちらの画面にも同じ館名を出すために、共通の外枠を用意しました。「市立図書館」を「星空市立図書館」に変えて図を更新します。
-
-<div data-book-step="14"></div>
-
-検索画面では書名欄の上、予約画面では「銀河鉄道の夜」の上に、新しい館名が出ます。
-
-<details>
-<summary>共通の外枠を原文で見る</summary>
-
-[外枠](../../../docs-site/public/manual-files/library/14/frame.vspec.md)の `slot: main` に、[検索](../../../docs-site/public/manual-files/library/14/search.vspec.md)と[予約](../../../docs-site/public/manual-files/library/14/book.vspec.md)それぞれの `## Slot: main` の内容が入ります。
-
-</details>
-
-## 15　AI の変更案を確かめる
-
-「選んだ受取館で予約することが伝わるように、予約ボタンの名前だけを変えて」と頼んだとします。次は変更案の例です。ここで AI への送信は行いません。
+「選んだ館で受け取ると分かるように、予約ボタンの名前だけを変えて」と AI に頼んだとします。次の案をそのまま採用できますか。`-` は削除、`+` は追加する行です。
 
 ```diff
 -- label: この本を予約
 +- label: この受取館で予約する
+ - action: A-Reserve
+-- disabled when: waiting
 ```
 
-変更案の「この受取館で予約する」を選び、図を更新してください。
+処理中の図を思い出してください。最後の行を消すと、予約中もボタンが使えるように見えてしまいます。
 
-<div data-book-step="15"></div>
+`book.vspec.md` の `### E-Reserve Button` で `label` だけを「この受取館で予約する」に変えて保存します。`ready` と `waiting` で新しい名前を確認し、`waiting` では引き続きボタンが無効か確かめましょう。
 
-手順14の予約画面と見比べましょう。ボタン名だけが変わり、館名、書名、受取館はそのままです。実際に依頼するときは[原文の差分を確認する手順](ai.md)も使ってください。
+## 検索から予約の順に並べる
 
-## 16　受け手の目で PDF を読む
+作った順番は予約、検索でした。読む人には、利用者が本を探すところから見てもらいたいので、**プロジェクト索引**の `screens` に検索、予約の順で並べます。
 
-[検索と予約の仕様書を開く（PDF、約7 MB）](../../../docs-site/public/manual-files/library/16/library.pdf)
+同じフォルダーに `library.vspec.project.md` を作り、次の原文を保存します。
 
-目次で「蔵書検索」の後に「本の予約」があることを確認します。次に、同じ本の予約画面で、どの状態なら予約を始められるかを図から判断します。ページ番号は PDF ビューアーの表示です。
+```markdown markvspec-skip reason=project-file-example
+---
+id: PRJ-LIBRARY
+type: project
+locale: ja
+title: 図書館の蔵書検索と予約
+templates:
+  - id: TPL-LIBRARY
+    path: frame.vspec.md
+screens:
+  - id: SCR-SEARCH
+    path: search.vspec.md
+  - id: SCR-BOOK
+    path: book.vspec.md
+---
 
-1. 15ページの検索結果と47ページの予約画面で、書名は同じですか。
-2. 47、50、59ページのうち、予約ボタンを押せるのはどれですか。
+# PRJ-LIBRARY 図書館の蔵書検索と予約
+```
+
+索引を選んで、コマンドパレットから **MarkVSpec: Open Preview** を実行します。画面一覧に「蔵書検索」「本の予約」が並びますか。画面が足りなければ、`path` とファイル名、`id` と各原文の先頭の ID を照合します。
+
+## 二画面を一冊の PDF にする
+
+参照先の編集中の内容も出力に入るので、四つの原文をすべて確認して保存します。`library.vspec.project.md` を選び、コマンドパレットで **MarkVSpec: Export PDF** を実行して保存先を指定します。出力には Chrome などの[対応ブラウザー](editor.md#読みやすく整えて渡す)が必要です。
 
 <details>
-<summary>答えを確認する</summary>
+<summary>HTML で渡す場合</summary>
 
-どちらも「銀河鉄道の夜」です。検索結果の番号は `42` です。予約ボタンを押せるのは47ページだけです。50ページは予約中でボタンが無効、59ページは予約上限に達しているのでボタンがなく、代わりに理由が出ています。
+索引から **MarkVSpec: Export Static HTML** を実行すると、一覧と遷移を共有できます。各画面の本文は入りません。画面ごとに本文を渡すときは、各画面の原文を選んで同じコマンドを実行します。
 
-</details>
-
-これで、読みたい本を探して予約するまでの仕様を、二画面にわたって確認できました。
-
-<details>
-<summary>自分の環境で同じ PDF を作る</summary>
-
-[CLI を用意](share.md#cli-を用意する)し、次の原文を同じフォルダーにリンク先の名前で保存します。
-
-- [search.vspec.md](../../../docs-site/public/manual-files/library/16/search.vspec.md)
-- [book.vspec.md](../../../docs-site/public/manual-files/library/16/book.vspec.md)
-- [frame.vspec.md](../../../docs-site/public/manual-files/library/16/frame.vspec.md)
-- [library.vspec.project.md](../../../docs-site/public/manual-files/library/16/library.vspec.project.md)
-
-索引の `screens` に検索、予約の順で二画面を並べています。保存したフォルダーで次のコマンドを実行します。
+二画面の本文を一つの HTML にまとめたい場合は、[CLI を用意](share.md#cli-を用意する)し、索引のあるフォルダーで次を実行します。
 
 ```bash
 markvspec validate library.vspec.project.md --fail-on-warnings
-markvspec export pdf library.vspec.project.md --out review
+markvspec export html library.vspec.project.md --out review
 ```
 
-検査結果がエラー・警告ともに0件であることを確認し、`review/library.project.pdf` を開きます。実行環境でページがずれた場合は目次と状態名の `found`、`ready`、`waiting`、`limited` を使って探してください。
+検査結果がエラー・警告ともに0件であることを確認し、`review/library.project.html` をブラウザーで開きます。
 
 </details>
+
+出力した仕様書を開き、原文を閉じて、図書館の担当者の立場で読んでみましょう。[完成例の PDF（約7 MB）](../../../docs-site/public/manual-files/library/16/library.pdf) でも試せます。
+
+- 「蔵書検索」の `found` に出ている本と、「本の予約」の `ready` に出ている本は同じですか。
+- `ready`、`waiting`、`limited` のうち、予約ボタンを押せるのはどれですか。押せない二つにはどんな違いがありますか。
+
+<details>
+<summary>完成例で答えを確認する</summary>
+
+PDF の15ページの検索結果は42番の「銀河鉄道の夜」です。47ページの予約画面にも同じ書名が出ています。
+
+予約を始められるのは、この三つでは47ページの `ready` だけです。50ページの `waiting` は処理中でボタンが無効です。59ページの `limited` は上限の3冊を予約済みで、ボタンの代わりに理由が表示されます。自分の出力でページがずれたら状態名で探してください。
+
+</details>
+
+<details>
+<summary>仕上がりが違うときに完成例の原文と見比べる</summary>
+
+[索引](../../../docs-site/public/manual-files/library/16/library.vspec.project.md)で画面の順序を、[外枠](../../../docs-site/public/manual-files/library/16/frame.vspec.md)で館名の位置を確認できます。[検索画面](../../../docs-site/public/manual-files/library/16/search.vspec.md)と[予約画面](../../../docs-site/public/manual-files/library/16/book.vspec.md)では、`Slot` の見出しに幅を指定しているかどうかを見比べてください。
+
+</details>
+
+## 自分で「貸出期間の延長」を設計する
+
+ここまでで蔵書検索と予約の仕様書は完成です。今度は見本を閉じ、新しいファイルで、借りている本の返却期限を延ばす画面を作ってみましょう。
+
+書名と返却期限を表示し、延長を申し込めるようにします。返事を待っている間は二重に申し込めず、次の予約が入っているときは延長できない理由を伝えてください。
+
+プレビューだけを見た人が、どの状態で延長を申し込めるか、なぜ申し込めないかを説明できたら成功です。

@@ -1,7 +1,7 @@
 import { parseMarkVSpec, evaluateMarkVSpecDiagnostics, renderDiagnosticMessageForLocale } from '@markvspec/core/browser';
 import { renderBrowserDesignDocumentHtml } from '@markvspec/document-renderer/browser';
 
-export function showViews(source, note, output, { hideMarkers = false } = {}) {
+export function showViews(source, note, output) {
   const result = typeof source === 'string' ? parseMarkVSpec(source) : source;
   const check = evaluateMarkVSpecDiagnostics(result.diagnostics);
   note.textContent = [
@@ -16,7 +16,6 @@ export function showViews(source, note, output, { hideMarkers = false } = {}) {
   for (const view of template.content.querySelectorAll('.state-screen-section')) {
     const diagram = view.querySelector('.mm-wireframe');
     if (!diagram) continue;
-    if (hideMarkers) diagram.querySelectorAll('.mm-id').forEach(marker => marker.remove());
     const title = document.createElement('p');
     title.textContent = [view.dataset.viewport, view.dataset.stateViewTitle || view.dataset.state].filter(Boolean).join(' / ') || '画面図';
     const frame = document.createElement('iframe');

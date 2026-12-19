@@ -59,8 +59,3 @@ const id = Astro.locals.starlightRoute.entry.id;
     };
   }
 </script>
-<script>
-  if (document.querySelector('[data-book-step]')) {
-    import('./lib/book-lesson.js').then(({ startLesson }) => startLesson());
-  }
-</script>
