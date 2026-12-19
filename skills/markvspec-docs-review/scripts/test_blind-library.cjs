@@ -14,7 +14,7 @@ function page(content) {
 }
 
 test('plain text removes answers, attributes, other UI and links, retaining indentation', () => {
-  const { text, removed, blocks } = extract(page(hidden +
+  const { text, removed, blocks } = extract(page(hidden + '<figure class="library-pair">図の説明</figure>' +
     '<p data-copy="秘密">設問<a href="/manual-files/秘密">の続き</a></p>' +
     '<script>秘密</script><aside hidden>秘密</aside><button>秘密</button>' + example))
   assert.equal(text, '題\n\n設問の続き\n\n~~~\nfirst\n\n  - second\n~~~')

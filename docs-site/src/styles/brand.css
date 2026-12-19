@@ -297,3 +297,53 @@
     user-select: none;
   }
 }
+
+/* The two states share a scale. Stack the pair when the article is narrow. */
+.sl-markdown-content .library-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 1rem;
+  margin: 1.5rem 0;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background: var(--sl-color-bg-sidebar);
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.8rem;
+  break-inside: avoid;
+}
+
+.library-pair > figcaption {
+  grid-column: 1 / -1;
+  color: var(--sl-color-white);
+  font-weight: 650;
+}
+
+.sl-markdown-content .library-pair > div {
+  margin: 0;
+  min-width: 0;
+}
+
+.library-pair strong {
+  display: block;
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content .library-pair img {
+  display: block;
+  margin-top: 0.4rem;
+  border-radius: 0.4rem;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+/* Keep the two viewport samples at the same scale when side by side. */
+.library-pair:has(img[src$="/mobile.png"]) {
+  container-type: inline-size;
+}
+
+@container (min-width: 33rem) {
+  .sl-markdown-content .library-pair img[src$="/mobile.png"] {
+    width: 83.4%;
+    max-width: 18.35rem;
+  }
+}

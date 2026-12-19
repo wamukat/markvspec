@@ -6,6 +6,18 @@
 
 最初の目標は、プレビューに**書名を一つ表示する**ことです。
 
+<figure class="library-pair">
+  <figcaption>利用者は本を探してから予約します</figcaption>
+  <div>
+    <strong>蔵書検索（次の章）</strong>
+    <img src="/markvspec/manual-files/library/figures/find.png" width="704" height="490" alt="書名欄と検索ボタンの下に、本ID 42「銀河鉄道の夜」の行と「この本の予約へ」ボタンが出る。" />
+  </div>
+  <div>
+    <strong>本の予約（この章）</strong>
+    <img src="/markvspec/manual-files/library/figures/book.png" width="704" height="348" alt="「銀河鉄道の夜」の下に、中央館を選んだ受取館の欄と「この本を予約」ボタンが並ぶ。" />
+  </div>
+</figure>
+
 ## 書名を表示する
 
 1. VS Code の「拡張機能」で `@id:wamukat.markvspec` を検索し、発行元が `wamukat` の **MarkVSpec** をインストールします。発行元を信頼するか聞かれたら、検索した ID と発行元をもう一度確認してください。
@@ -134,6 +146,18 @@ locale: ja
 ```
 
 保存して「状態ビュー」の `ready` と `waiting` を見比べます。目次の「状態比較」では、操作できない項目に「無効」と表示されます。`waiting` の図だけに「予約中です」が出て、選択欄とボタンが無効になります。`visible when` は表示する条件、`disabled when` は表示したまま操作を止める条件です。
+
+<figure class="library-pair">
+  <figcaption>予約ボタンを押す前と押した後</figcaption>
+  <div>
+    <strong>予約前（ready）</strong>
+    <img src="/markvspec/manual-files/library/figures/book.png" width="704" height="348" alt="「銀河鉄道の夜」の下に、中央館を選んだ受取館の欄と「この本を予約」ボタンが並ぶ。" />
+  </div>
+  <div>
+    <strong>返事待ち（waiting）</strong>
+    <img src="/markvspec/manual-files/library/figures/wait.png" width="704" height="392" alt="受取館と予約ボタンが灰色になり、下に「予約中です」と出る。" />
+  </div>
+</figure>
 
 ## 予約できたときと、混雑していたときを描き分ける
 

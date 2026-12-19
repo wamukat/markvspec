@@ -2,6 +2,18 @@
 
 [前の章](library-search.md)で作った `search.vspec.md` と `book.vspec.md` を VS Code で開きます。図書館の担当者に、検索した本がどの状態なら予約できるのか、手元の二画面を使って説明できるようにしましょう。
 
+<figure class="library-pair">
+  <figcaption>一冊の仕様書に収める二つの画面</figcaption>
+  <div>
+    <strong>1　蔵書検索</strong>
+    <img src="/markvspec/manual-files/library/figures/wide.png" width="844" height="590" alt="星空市立図書館の館名の下に検索欄、結果の表、予約画面へ進むボタンがある。" />
+  </div>
+  <div>
+    <strong>2　本の予約</strong>
+    <img src="/markvspec/manual-files/library/figures/shared.png" width="844" height="468" alt="検索画面と同じ館名の下に「銀河鉄道の夜」、受取館、予約ボタンがある。" />
+  </div>
+</figure>
+
 ## 広い画面だけ検索ボタンを横に並べる
 
 書名を入力したら、そのすぐ右で検索できると便利です。でも、スマートフォンでも横に並べたら、入力欄が窮屈になりそうです。今の縦並びを狭い画面用に残しましょう。
@@ -24,6 +36,18 @@
 ```
 
 保存して、プレビューの目次で **4.1. ビューポート desktop** と **4.2. ビューポート mobile** の下にある `found` を順に開きます。検索ボタンは `desktop` では書名欄の右、`mobile` では下にありますか。検索結果はどちらでも検索欄の下に残ります。
+
+<figure class="library-pair">
+  <figcaption>検索ボタンの位置を比べる</figcaption>
+  <div>
+    <strong>広い画面（desktop）</strong>
+    <img src="/markvspec/manual-files/library/figures/desktop.png" width="844" height="486" alt="書名欄の右に検索ボタンがあり、下に結果の表がある。" />
+  </div>
+  <div>
+    <strong>狭い画面（mobile）</strong>
+    <img src="/markvspec/manual-files/library/figures/mobile.png" width="704" height="490" alt="書名欄、検索ボタン、結果の表が上から順に並ぶ。" />
+  </div>
+</figure>
 
 ## 二画面に同じ館名を出す
 

@@ -13,7 +13,7 @@ function extract(html) {
   const title = $('main h1')
   if (body.length !== 1 || title.length !== 1) throw Error('Unexpected article layout')
   const removed = body.find('details').length
-  const excluded = 'details, summary, script, style, template, button, svg, .sl-anchor-link, [hidden], [aria-hidden="true"]'
+  const excluded = 'details, summary, figure.library-pair, script, style, template, button, svg, .sl-anchor-link, [hidden], [aria-hidden="true"]'
   body.add(title).find(excluded).remove()
   const blocks = body.find('pre')
   blocks.each((_, block) => {

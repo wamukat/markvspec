@@ -4,6 +4,18 @@
 
 「銀河」で検索して「銀河鉄道の夜」が1冊見つかり、その本を予約する場面を設計しましょう。手元の `book.vspec.md` は残し、同じフォルダーに `search.vspec.md` を作ってください。
 
+<figure class="library-pair">
+  <figcaption>「銀河」で検索したときの画面例</figcaption>
+  <div>
+    <strong>検索前</strong>
+    <img src="/markvspec/manual-files/library/figures/idle.png" width="704" height="270" alt="「銀河」と入力した書名欄の下に「蔵書を検索」ボタンがあり、結果の表はまだない。" />
+  </div>
+  <div>
+    <strong>1冊見つかったとき</strong>
+    <img src="/markvspec/manual-files/library/figures/find.png" width="704" height="490" alt="書名欄と検索ボタンの下に、本ID 42「銀河鉄道の夜」の行と「この本の予約へ」ボタンが出る。" />
+  </div>
+</figure>
+
 ## 書名欄と検索ボタンを自分で並べる
 
 前の章の予約ボタンを思い出してください。書名の入力欄を上に、検索ボタンを下に出すには、**どこで順番を決めますか。**
@@ -281,6 +293,18 @@ locale: ja
 `R-Limit` に規則と案内をまとめ、`display` でその案内を出す場所を指定しました。図の見本は `E-Limit` の `text` に書いた文です。上限を変えるときは規則、メッセージ、図の文が一致するようにします。
 
 予約画面の `failed` と `limited` を見比べてください。混雑時にはボタンが残り、上限に達したときは理由だけがボタンの代わりに出ます。`A-Reserve` の `From` にも `limited` が含まれていないことを確認しましょう。
+
+<figure class="library-pair">
+  <figcaption>予約できなかったときの違い</figcaption>
+  <div>
+    <strong>混雑（failed）</strong>
+    <img src="/markvspec/manual-files/library/figures/failed.png" width="704" height="478" alt="混雑の案内の下に「この本を予約」ボタンが残る。" />
+  </div>
+  <div>
+    <strong>予約上限（limited）</strong>
+    <img src="/markvspec/manual-files/library/figures/limited.png" width="704" height="398" alt="すでに3冊予約しているという案内があり、予約ボタンはない。" />
+  </div>
+</figure>
 
 <details>
 <summary>ここまでの原文を見比べる</summary>
