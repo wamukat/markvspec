@@ -6,7 +6,7 @@
 
 | 決めたいこと | 記法と参照先 |
 | --- | --- |
-| 目的に合う部品の見た目と記述例 | [35型のプレビュー](../manual/gallery.md) |
+| 目的に合う部品の見た目と記述例 | [部品ギャラリー（35種類）](../manual/gallery.md) |
 | ボタン名や入力欄の値 | [`label`、`text`、`value` の違い](#textlabelvalue) |
 | 表示するデータの取得元 | [`source` の分類](#element-source-metadata)と[表示参照](#表示参照) |
 | 項目の種類と指定できる属性 | [要素の種類](#common-types)と[共通プロパティ](#common-properties) |

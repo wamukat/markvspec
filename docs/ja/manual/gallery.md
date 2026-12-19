@@ -1,6 +1,8 @@
-# 部品を見比べる
+# 部品ギャラリー
 
-画面に置きたいものを選び、図の下の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](../../../docs-site/public/manual-files/parts.vspec.md)に集めました。図はこのファイルの `desktop`、`ready` をマーカーなしで描画したものです。
+画面に置ける35種類の部品を、用途と見た目で選べます。使いたい部品の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](../../../docs-site/public/manual-files/parts.vspec.md)に集めました。
+
+図はこのファイルの `desktop`、`ready` の表示例です。マーカーを隠し、プレビューの大きさに合わせています。幅に収まらない図は縮小されます。画像を選ぶと拡大できます。
 
 例えば [Select の記述例](#part-select)を[申込フォーム](screen.md)に追加するには、`### E-Select Select` から最後の選択肢までを `## Elements` の末尾に貼り付けます。`L-Form` の `#### Items` で `- E-Apply` の前に `- "支払方法": E-Select` を加えます。プレビューでボタンの上に「年払い」の選択欄が出たら成功です。
 
@@ -14,9 +16,10 @@
 
 一つ選ぶ場合は、すべて見せるか、選んだ値だけを小さく置くかで決めます。複数回答に上限があれば、たとえば `### E-CheckboxGroup CheckboxGroup` の下に `- description: 通知先は二つまで選択できます。` と書き、項目表で確認します。この説明だけでは選択数は制限されません。
 
-<div id="part-radiogroup"></div>
+<div id="part-radiogroup" class="gallery-item">
 
-**RadioGroup**　同時に見比べて一つ選ぶ
+**RadioGroup**
+同時に見比べて一つ選ぶ
 
 ![RadioGroup の表示例。同時に見比べて一つ選ぶ](../../assets/manual/RadioGroup.png)
 
@@ -34,9 +37,12 @@
 
 </details>
 
-<div id="part-select"></div>
+</div>
 
-**Select**　閉じたときは一つの値だけを見せる
+<div id="part-select" class="gallery-item">
+
+**Select**
+閉じたときは一つの値だけを見せる
 
 ![Select の表示例。閉じたときは一つの値だけを見せる](../../assets/manual/Select.png)
 
@@ -54,9 +60,12 @@
 
 </details>
 
-<div id="part-checkboxgroup"></div>
+</div>
 
-**CheckboxGroup**　複数の通知先を個別に選ぶ
+<div id="part-checkboxgroup" class="gallery-item">
+
+**CheckboxGroup**
+複数の通知先を個別に選ぶ
 
 ![CheckboxGroup の表示例。複数の通知先を個別に選ぶ](../../assets/manual/CheckboxGroup.png)
 
@@ -74,9 +83,12 @@
 
 </details>
 
-<div id="part-multiselect"></div>
+</div>
 
-**MultiSelect**　複数の候補をリストから選ぶ
+<div id="part-multiselect" class="gallery-item">
+
+**MultiSelect**
+複数の候補をリストから選ぶ
 
 ![MultiSelect の表示例。複数の候補をリストから選ぶ](../../assets/manual/MultiSelect.png)
 
@@ -95,9 +107,12 @@
 
 </details>
 
-<div id="part-checkbox"></div>
+</div>
 
-**Checkbox**　一つの同意を記録する
+<div id="part-checkbox" class="gallery-item">
+
+**Checkbox**
+一つの同意を記録する
 
 ![Checkbox の表示例。一つの同意を記録する](../../assets/manual/Checkbox.png)
 
@@ -112,9 +127,12 @@
 
 </details>
 
-<div id="part-switch"></div>
+</div>
 
-**Switch**　機能のオンとオフを切り替える
+<div id="part-switch" class="gallery-item">
+
+**Switch**
+機能のオンとオフを切り替える
 
 ![Switch の表示例。機能のオンとオフを切り替える](../../assets/manual/Switch.png)
 
@@ -130,13 +148,16 @@
 
 </details>
 
+</div>
+
 ## 情報を入力する
 
 日付やファイルの型は、実装が違っても図では同じ形になることがあります。保存できる値や操作の違いは仕様表と説明に書きます。
 
-<div id="part-input"></div>
+<div id="part-input" class="gallery-item">
 
-**Input**　一行で受け付ける
+**Input**
+一行で受け付ける
 
 ![Input の表示例。一行で受け付ける](../../assets/manual/Input.png)
 
@@ -152,9 +173,12 @@
 
 </details>
 
-<div id="part-textarea"></div>
+</div>
 
-**Textarea**　複数行の文章を受け付ける
+<div id="part-textarea" class="gallery-item">
+
+**Textarea**
+複数行の文章を受け付ける
 
 ![Textarea の表示例。複数行の文章を受け付ける](../../assets/manual/Textarea.png)
 
@@ -170,9 +194,12 @@
 
 </details>
 
-<div id="part-numberinput"></div>
+</div>
 
-**NumberInput**　上下限と刻みを示す
+<div id="part-numberinput" class="gallery-item">
+
+**NumberInput**
+上下限と刻みを示す
 
 ![NumberInput の表示例。上下限と刻みを示す](../../assets/manual/NumberInput.png)
 
@@ -190,9 +217,12 @@
 
 </details>
 
-<div id="part-dateinput"></div>
+</div>
 
-**DateInput**　日付の入力欄を置く
+<div id="part-dateinput" class="gallery-item">
+
+**DateInput**
+日付の入力欄を置く
 
 ![DateInput の表示例。日付の入力欄を置く](../../assets/manual/DateInput.png)
 
@@ -208,9 +238,12 @@
 
 </details>
 
-<div id="part-datepicker"></div>
+</div>
 
-**DatePicker**　日付を選ぶ用途を伝える
+<div id="part-datepicker" class="gallery-item">
+
+**DatePicker**
+日付を選ぶ用途を伝える
 
 ![DatePicker の表示例。日付を選ぶ用途を伝える](../../assets/manual/DatePicker.png)
 
@@ -225,9 +258,12 @@
 
 </details>
 
-<div id="part-timeinput"></div>
+</div>
 
-**TimeInput**　時刻を指定する
+<div id="part-timeinput" class="gallery-item">
+
+**TimeInput**
+時刻を指定する
 
 ![TimeInput の表示例。時刻を指定する](../../assets/manual/TimeInput.png)
 
@@ -242,9 +278,12 @@
 
 </details>
 
-<div id="part-fileinput"></div>
+</div>
 
-**FileInput**　ファイルを選ぶ
+<div id="part-fileinput" class="gallery-item">
+
+**FileInput**
+ファイルを選ぶ
 
 ![FileInput の表示例。ファイルを選ぶ](../../assets/manual/FileInput.png)
 
@@ -259,9 +298,12 @@
 
 </details>
 
-<div id="part-fileupload"></div>
+</div>
 
-**FileUpload**　複数の添付を受け付ける
+<div id="part-fileupload" class="gallery-item">
+
+**FileUpload**
+複数の添付を受け付ける
 
 ![FileUpload の表示例。複数の添付を受け付ける](../../assets/manual/FileUpload.png)
 
@@ -277,13 +319,16 @@
 
 </details>
 
+</div>
+
 ## 操作を始める
 
 Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移る場合は移動先を直接書きます。
 
-<div id="part-button"></div>
+<div id="part-button" class="gallery-item">
 
-**Button**　主な操作を一つ示す
+**Button**
+主な操作を一つ示す
 
 ![Button の表示例。主な操作を一つ示す](../../assets/manual/Button.png)
 
@@ -300,9 +345,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-link"></div>
+</div>
 
-**Link**　別の説明を開く
+<div id="part-link" class="gallery-item">
+
+**Link**
+別の説明を開く
 
 ![Link の表示例。別の説明を開く](../../assets/manual/Link.png)
 
@@ -318,9 +366,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-actionmenu"></div>
+</div>
 
-**ActionMenu**　操作の候補をまとめて見せる
+<div id="part-actionmenu" class="gallery-item">
+
+**ActionMenu**
+操作の候補をまとめて見せる
 
 ![ActionMenu の表示例。操作の候補をまとめて見せる](../../assets/manual/ActionMenu.png)
 
@@ -339,13 +390,16 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
+</div>
+
 ## 結果を伝える
 
 入力を直す間も残す指摘には Banner、短時間だけ見せる完了通知には Toast を選びます。Banner の意味（`tone`）や Toast の位置（`placement`）と表示時間（`duration`）は[通知や補足を見せる](elements.md#通知や補足を見せる)で確認できます。図は表示時の見本です。消えるまでの時間やフォーカスの移動は実装で確かめます。
 
-<div id="part-spinner"></div>
+<div id="part-spinner" class="gallery-item">
 
-**Spinner**　処理の途中であることを示す
+**Spinner**
+処理の途中であることを示す
 
 ![Spinner の表示例。処理の途中であることを示す](../../assets/manual/Spinner.png)
 
@@ -360,9 +414,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-banner"></div>
+</div>
 
-**Banner**　修正が必要な案内を残す
+<div id="part-banner" class="gallery-item gallery-wide">
+
+**Banner**
+修正が必要な案内を残す
 
 ![Banner の表示例。修正が必要な案内を残す](../../assets/manual/Banner.png)
 
@@ -378,9 +435,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-toast"></div>
+</div>
 
-**Toast**　一時的に保存結果を知らせる
+<div id="part-toast" class="gallery-item">
+
+**Toast**
+一時的に保存結果を知らせる
 
 ![Toast の表示例。一時的に保存結果を知らせる](../../assets/manual/Toast.png)
 
@@ -397,9 +457,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-badge"></div>
+</div>
 
-**Badge**　項目の横に短い状態を示す
+<div id="part-badge" class="gallery-item">
+
+**Badge**
+項目の横に短い状態を示す
 
 ![Badge の表示例。項目の横に短い状態を示す](../../assets/manual/Badge.png)
 
@@ -415,9 +478,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-dialog"></div>
+</div>
 
-**Dialog**　判断を求める内容と操作をまとめる
+<div id="part-dialog" class="gallery-item gallery-wide">
+
+**Dialog**
+判断を求める内容と操作をまとめる
 
 ![Dialog の表示例。判断を求める内容と操作をまとめる](../../assets/manual/Dialog.png)
 
@@ -434,13 +500,16 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
+</div>
+
 ## 補足を開く・内容を切り替える
 
 短い注釈の基準位置には `anchor` を、内容を切り替えるまとまりには `panel` を指定します。下の見本は `ready` の状態です。
 
-<div id="part-tooltip"></div>
+<div id="part-tooltip" class="gallery-item">
 
-**Tooltip**　入力欄の近くに短いヒントを出す
+**Tooltip**
+入力欄の近くに短いヒントを出す
 
 ![Tooltip の表示例。入力欄の近くに短いヒントを出す](../../assets/manual/Tooltip.png)
 
@@ -457,9 +526,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-popover"></div>
+</div>
 
-**Popover**　ボタンの近くに補足を出す
+<div id="part-popover" class="gallery-item">
+
+**Popover**
+ボタンの近くに補足を出す
 
 ![Popover の表示例。ボタンの近くに補足を出す](../../assets/manual/Popover.png)
 
@@ -476,9 +548,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-tabs"></div>
+</div>
 
-**Tabs**　二つの領域を切り替える
+<div id="part-tabs" class="gallery-item gallery-wide">
+
+**Tabs**
+二つの領域を切り替える
 
 ![Tabs の表示例。二つの領域を切り替える](../../assets/manual/Tabs.png)
 
@@ -498,9 +573,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-accordion"></div>
+</div>
 
-**Accordion**　複数の見出しの下で詳細を開く
+<div id="part-accordion" class="gallery-item gallery-wide">
+
+**Accordion**
+複数の見出しの下で詳細を開く
 
 ![Accordion の表示例。複数の見出しの下で詳細を開く](../../assets/manual/Accordion.png)
 
@@ -520,9 +598,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-disclosure"></div>
+</div>
 
-**Disclosure**　一か所の詳細を開く
+<div id="part-disclosure" class="gallery-item gallery-wide">
+
+**Disclosure**
+一か所の詳細を開く
 
 ![Disclosure の表示例。一か所の詳細を開く](../../assets/manual/Disclosure.png)
 
@@ -539,13 +620,16 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
+</div>
+
 ## 文章・画像・一覧を見せる
 
 見出しの階層、短い値、段落を区別します。実際の画像が解決できない環境では代替テキストと参照先を手がかりにします。
 
-<div id="part-heading"></div>
+<div id="part-heading" class="gallery-item">
 
-**Heading**　文書内の見出しを置く
+**Heading**
+文書内の見出しを置く
 
 ![Heading の表示例。文書内の見出しを置く](../../assets/manual/Heading.png)
 
@@ -561,9 +645,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-text"></div>
+</div>
 
-**Text**　短い値を表示する
+<div id="part-text" class="gallery-item">
+
+**Text**
+短い値を表示する
 
 ![Text の表示例。短い値を表示する](../../assets/manual/Text.png)
 
@@ -578,9 +665,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-paragraph"></div>
+</div>
 
-**Paragraph**　まとまった案内文を読ませる
+<div id="part-paragraph" class="gallery-item gallery-wide">
+
+**Paragraph**
+まとまった案内文を読ませる
 
 ![Paragraph の表示例。まとまった案内文を読ませる](../../assets/manual/Paragraph.png)
 
@@ -595,9 +685,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-image"></div>
+</div>
 
-**Image**　画像の役割と参照先を示す
+<div id="part-image" class="gallery-item">
+
+**Image**
+画像の役割と参照先を示す
 
 ![Image の表示例。画像の役割と参照先を示す](../../assets/manual/Image.png)
 
@@ -613,9 +706,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-icon"></div>
+</div>
 
-**Icon**　記号の意味を示す
+<div id="part-icon" class="gallery-item">
+
+**Icon**
+記号の意味を示す
 
 ![Icon の表示例。記号の意味を示す](../../assets/manual/Icon.png)
 
@@ -631,9 +727,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-divider"></div>
+</div>
 
-**Divider**　二つのまとまりを区切る
+<div id="part-divider" class="gallery-item gallery-wide">
+
+**Divider**
+二つのまとまりを区切る
 
 ![Divider の表示例。二つのまとまりを区切る](../../assets/manual/Divider.png)
 
@@ -646,9 +745,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-list"></div>
+</div>
 
-**List**　同じ性質の情報を列挙する
+<div id="part-list" class="gallery-item gallery-wide">
+
+**List**
+同じ性質の情報を列挙する
 
 ![List の表示例。同じ性質の情報を列挙する](../../assets/manual/List.png)
 
@@ -663,9 +765,12 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 
 </details>
 
-<div id="part-table"></div>
+</div>
 
-**Table**　列をそろえて複数の値を比較する
+<div id="part-table" class="gallery-item gallery-wide">
+
+**Table**
+列をそろえて複数の値を比較する
 
 ![Table の表示例。列をそろえて複数の値を比較する](../../assets/manual/Table.png)
 
@@ -689,3 +794,5 @@ Button と ActionMenu の例は `A-Edit` を呼びます。Link で外部へ移�
 ```
 
 </details>
+
+</div>

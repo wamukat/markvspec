@@ -148,3 +148,59 @@
   background: var(--sl-color-gray-6);
   color: var(--sl-color-gray-2);
 }
+
+/* The gallery captures each rendered element at two device pixels per CSS pixel. */
+.sl-markdown-content .gallery-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .8rem 1.5rem;
+  border-top: 1px solid var(--sl-color-hairline);
+  padding-block: 1.25rem;
+  scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+}
+
+.sl-markdown-content .gallery-item + .gallery-item,
+.sl-markdown-content .gallery-item > * {
+  margin-block: 0;
+  min-width: 0;
+}
+
+.gallery-item > p:first-child {
+  font-size: .94rem;
+  color: var(--sl-color-gray-2);
+}
+
+.gallery-item > p:first-child strong {
+  display: block;
+  font-size: 1.06rem;
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content .gallery-item .preview-image {
+  margin: 0;
+  zoom: .5;
+}
+
+.sl-markdown-content .gallery-item .preview-image img {
+  border: 0;
+  border-radius: 0;
+}
+
+.sl-markdown-content .gallery-item > details {
+  grid-column: 1 / -1;
+  font-size: .9rem;
+  padding: 0;
+  border: 0;
+}
+
+.sl-markdown-content .gallery-item > details > summary {
+  color: var(--sl-color-text-accent);
+  font-weight: 500;
+}
+
+@media (min-width: 42rem) {
+  .sl-markdown-content .gallery-item:not(.gallery-wide) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}

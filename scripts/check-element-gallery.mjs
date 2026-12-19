@@ -19,6 +19,11 @@ const types = samples.map(([, , id, type]) => {
 });
 assert.deepEqual([...types].sort(), [...elementTypeRegistry.keys()].sort());
 
+assert.ok(source.includes(`${types.length}種類の部品`), "Gallery count must match registered elements");
+const entries = [...source.matchAll(/<div id="part-([a-z0-9]+)" class="gallery-item(?: gallery-wide)?">/gu)];
+assert.deepEqual(entries.map(entry => entry[1]), types.map(type => type.toLowerCase()));
+assert.equal([...source.matchAll(/<summary>[^<]+の記述例<\/summary>/gu)].length, types.length);
+
 const screen = readFileSync(new URL("../docs-site/public/manual-files/parts.vspec.md", docs), "utf8");
 for (const [, block, id] of samples) assert.ok(screen.includes(block.trim()), id);
 const result = parseMarkVSpec(screen);
@@ -33,7 +38,8 @@ if (process.argv.includes("--capture")) {
   const { chromium } = createRequire(import.meta.url)("playwright-core");
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 540, height: 1200 }, locale: "ja-JP" });
+    // brand.css displays these high-density captures at half their pixel dimensions.
+    const page = await browser.newPage({ viewport: { width: 540, height: 1200 }, deviceScaleFactor: 2, locale: "ja-JP" });
     await page.setContent('<!doctype html><meta charset="utf-8">' + html);
     for (const type of types) {
       const element = page.locator(`.mm-wireframe [data-mm-id="E-${type}"]`).first();
