@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2
+
+### Fixed
+
+- Action details now show the type and wording of referenced display elements, including banners, dialogs and toasts, even without a preview scenario.
+- The login example clarifies initial values, retry behavior and recovery from server errors and timeouts. The submission example connects Enter and the submit button to the same action.
+- The Japanese library tutorial now uses a consistent book title label across instructions, examples, illustrations and the downloadable PDF.
+
 ## 0.9.1
 
 ### Fixed

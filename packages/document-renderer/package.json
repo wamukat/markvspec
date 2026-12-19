@@ -1,6 +1,6 @@
 {
   "name": "@markvspec/document-renderer",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -28,6 +28,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@markvspec/core": "0.9.1"
+    "@markvspec/core": "0.9.2"
   }
 }
