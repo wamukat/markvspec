@@ -25,7 +25,8 @@ test("login errors replace the wireframe placeholder only in the matching scenar
     for (const [scenario, text] of [
       ["idle-validation-error", "Enter both email and password."],
       ["idle-request-error", "The login request could not be sent."],
-      ["idle-auth-error", "The email address or password is incorrect."]
+      ["idle-auth-error", "The email address or password is incorrect."],
+      ["idle-service-error", "Sign-in is temporarily unavailable. Please try again."]
     ] as const) {
       const area = messageArea(html, prefix + scenario);
       assert.ok(area.includes(text), prefix + scenario);

@@ -13,6 +13,10 @@ responsive `## Layout`, required input `## Cross-field Validations`, form `## Ac
 request parameters, response cases, disabled controls, and navigation; richer
 profile fields and reusable templates are left to later examples.
 
+Use the saved email and device preference for the initial form. If none are
+available, start with a blank email and an unchecked box. Always start with
+a blank password.
+
 ## States
 
 - idle*
@@ -131,6 +135,7 @@ profile fields and reusable templates are left to later examples.
 
 - label: Email
 - required: true
+- source: data
 - value: ${data.email}
 - placeholder: user@example.com
 
@@ -144,11 +149,11 @@ profile fields and reusable templates are left to later examples.
 - label: Password
 - required: true
 - type: password
-- value: ${data.password}
 
 ### 6:E-RememberMe Checkbox
 
 - label: Remember this device
+- source: data
 - value: ${data.rememberMe}
 
 ### 7:E-SignInButton Button
@@ -178,6 +183,11 @@ profile fields and reusable templates are left to later examples.
 - label: Signing in...
 - visible when: authenticating
 
+### 12:E-ServiceErrorBanner Banner
+
+- tone: danger
+- text: Sign-in is temporarily unavailable. Please try again.
+
 ## Form Groups
 
 ### F-LoginForm Login form
@@ -194,7 +204,8 @@ profile fields and reusable templates are left to later examples.
 ### A1:A-SubmitLogin Submit login
 
 The button and form submit both run P1 even when a field is empty. Validate required fields and submit the current form values. This action does
-not decide whether credentials are correct.
+not decide whether credentials are correct. Clear the previous error before
+each attempt. If either field is empty, show the required-fields message.
 
 #### From
 - idle
@@ -235,6 +246,10 @@ success or failure is handled by `A-HandleLoginResponse`.
 
 ### A2:A-HandleLoginResponse Handle login response
 
+On a 401, a server error (5xx), or a timeout waiting for a response, keep
+the email and device preference, clear the password and allow another attempt.
+A timeout means no response arrived. Ignore any late response to that attempt.
+
 #### From
 - authenticating
 #### P1: Process Handle response
@@ -249,6 +264,12 @@ success or failure is handled by `A-HandleLoginResponse`.
   - display:
     - target: L-MessageArea
     - element: E-AuthErrorBanner
+- case: unavailable
+  - response: 5xx or timeout
+  - state: idle
+  - display:
+    - target: L-MessageArea
+    - element: E-ServiceErrorBanner
 
 ### A3:A-ForgotPassword Open password reset
 
@@ -276,6 +297,12 @@ success or failure is handled by `A-HandleLoginResponse`.
 - state: idle
 - cases:
   - A-HandleLoginResponse.P1.failure
+
+### idle-service-error
+
+- state: idle
+- cases:
+  - A-HandleLoginResponse.P1.unavailable
 
 ## Cross-field Validations
 

@@ -3067,15 +3067,17 @@ test("parses the login screen example", () => {
   assert.equal(emailInput?.type, "Input");
   assert.equal(emailInput?.properties["marker"], "3");
   assert.equal(emailInput?.properties["value"], "\${data.email}");
+  assert.equal(emailInput?.properties["source"], "data");
   assert.equal(emailInput?.properties["required"], "true");
 
   const passwordInput = result.elements.find((element) => element.id === "E-PasswordInput");
-  assert.equal(passwordInput?.properties["value"], "\${data.password}");
+  assert.equal(passwordInput?.properties["value"], undefined);
 
   const rememberMe = result.elements.find((element) => element.id === "E-RememberMe");
   assert.equal(rememberMe?.type, "Checkbox");
   assert.equal(rememberMe?.properties["marker"], "6");
   assert.equal(rememberMe?.properties["value"], "\${data.rememberMe}");
+  assert.equal(rememberMe?.properties["source"], "data");
 
   const button = result.elements.find((element) => element.id === "E-SignInButton");
   assert.equal(button?.properties["variant"], "primary");
@@ -3125,7 +3127,8 @@ test("parses the login screen example", () => {
   assert.equal(responseAction?.triggeredBy, "A-SubmitLogin.P2.response");
   assert.deepEqual(responseAction?.transitions.map((transition) => [transition.from, transition.result, transition.to]), [
     ["authenticating", "success", "SCR-HOME"],
-    ["authenticating", "failure", "idle"]
+    ["authenticating", "failure", "idle"],
+    ["authenticating", "unavailable", "idle"]
   ]);
 
   assert.deepEqual(result.previewScenarios.map((scenario) => [
@@ -3135,7 +3138,8 @@ test("parses the login screen example", () => {
   ]), [
     ["idle-validation-error", "idle", [["A-SubmitLogin", "P1", "invalid"]]],
     ["idle-request-error", "idle", [["A-SubmitLogin", "P2", "send-failed"]]],
-    ["idle-auth-error", "idle", [["A-HandleLoginResponse", "P1", "failure"]]]
+    ["idle-auth-error", "idle", [["A-HandleLoginResponse", "P1", "failure"]]],
+    ["idle-service-error", "idle", [["A-HandleLoginResponse", "P1", "unavailable"]]]
   ]);
 
   const forgotPasswordAction = result.actions.find((candidate) => candidate.id === "A-ForgotPassword");
