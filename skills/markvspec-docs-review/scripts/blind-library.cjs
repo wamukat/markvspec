@@ -24,7 +24,18 @@ function extract(html) {
     const code = lines.map(line => $(line).text().replace(/\n$/, '').replaceAll('\u00a0', ' '))
     $(block).text('\n~~~\n' + code.join('\n') + '\n~~~\n')
   })
-  body.find('li').prepend('\n・')
+  body.find('ul > li').prepend('\n・')
+  body.find('ol').each((_, list) => {
+    const items = $(list).children('li')
+    const reversed = $(list).is('[reversed]')
+    let n = Number($(list).attr('start') ?? (reversed ? items.length : 1))
+    items.each((_, item) => {
+      n = Number($(item).attr('value') ?? n)
+      if (!Number.isInteger(n)) throw Error('Check step numbering')
+      $(item).prepend('\n' + n + '. ')
+      n += reversed ? -1 : 1
+    })
+  })
   // Emit text only. Keep the introductory noun phrase but never its href.
   const text = [title.text(), ...body.children().toArray().map(el => $(el).text().trim())]
     .join('\n\n')

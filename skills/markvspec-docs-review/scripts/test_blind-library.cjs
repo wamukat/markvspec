@@ -49,3 +49,10 @@ test('issue only the inspected bytes to a fresh directory', t => {
   assert.deepEqual(fs.readdirSync(dir).sort(), ['1.txt', '2.txt', '3.txt'])
   assert.throws(() => prepare(root, dir, digest), { code: 'EEXIST' })
 })
+
+test('keep step numbers, nested bullets and numbering resets', () => {
+  const {text} = extract(page('<ol start="2"><li>続き<ul><li>補足</li></ul></li>' +
+    '<li>条件</li><li value="6">末尾</li></ol><ol><li>別の手順</li></ol>'))
+  assert.match(text, /2\. 続き\n・補足\n3\. 条件\n6\. 末尾/)
+  assert.match(text, /1\. 別の手順/)
+})
