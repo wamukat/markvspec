@@ -36,6 +36,8 @@ export interface RenderedIds {
   knownConditions?: Set<string>;
   /** Distinct visible placements. An empty path means no conditional layout applies. */
   visibilityPaths?: Map<string, VisibilityPath[]>;
+  /** Actual visible ancestor chains, including unconditional and disabled layouts. */
+  layoutAncestors?: Map<string, string[][]>;
   layoutIds: Set<string>;
   elementIds: Set<string>;
 }
@@ -1008,6 +1010,7 @@ function stateScreenRenderedIdsFromReadModel(
 ): RenderedIds {
   const elementIds = new Set<string>();
   const visibilityPaths = new Map<string, VisibilityPath[]>();
+  const layoutAncestors = new Map<string, string[][]>();
   const layoutIds = new Set<string>();
   const stateNames = new Set(result.states.map((state) => state.name));
   const knownConditions = new Set<string>();
@@ -1019,7 +1022,7 @@ function stateScreenRenderedIdsFromReadModel(
   const elementById = new Map(result.elements.map((element) => [element.id, element]));
   const slotContentsByName = stateScreenSlotContentsByName(result.slotContents);
 
-  const visitElement = (elementId: string, path: VisibilityPath = []) => {
+  const visitElement = (elementId: string, path: VisibilityPath = [], parents: string[] = []) => {
     const element = elementById.get(elementId);
     if (!element || !isStateScreenElementVisible(element, stateName, stateNames, documentModelOptions(element, options))) {
       return;
@@ -1035,7 +1038,7 @@ function stateScreenRenderedIdsFromReadModel(
     for (const panelId of stateScreenControlledPanelIdsForElement(element, stateName, stateNames, documentModelOptions(element, options))) {
       const panelLayout = layoutById.get(panelId);
       if (panelLayout) {
-        visitLayout(panelLayout, layoutById, activeViewport ?? "", new Set(), path);
+        visitLayout(panelLayout, layoutById, activeViewport ?? "", new Set(), path, parents);
       }
     }
   };
@@ -1045,7 +1048,8 @@ function stateScreenRenderedIdsFromReadModel(
     currentLayoutById: Map<string, ParsedLayout>,
     currentViewport: string,
     visited: Set<string>,
-    ancestors: VisibilityPath = []
+    ancestors: VisibilityPath = [],
+    parents: string[] = []
   ) => {
     if (!isStateScreenLayoutVisible(group, stateName, stateNames, documentModelOptions(group, options))) {
       return;
@@ -1058,8 +1062,12 @@ function stateScreenRenderedIdsFromReadModel(
     nextVisited.add(group.id);
     if (group.id.startsWith("L-")) {
       layoutIds.add(group.id);
+      const paths = layoutAncestors.get(group.id) ?? [];
+      paths.push(parents);
+      layoutAncestors.set(group.id, paths);
     }
 
+    const childParents = [...parents, group.id];
     const path = group.id.startsWith("L-") && layoutHasVisibilityConditions(group)
       ? [...ancestors, { id: group.id, marker: layoutDisplaySettings(group).marker }]
       : ancestors;
@@ -1067,12 +1075,12 @@ function stateScreenRenderedIdsFromReadModel(
       if (item.type === "contains") {
         const childLayout = currentLayoutById.get(item.targetId);
         if (childLayout) {
-          visitLayout(childLayout, currentLayoutById, currentViewport, nextVisited, path);
+          visitLayout(childLayout, currentLayoutById, currentViewport, nextVisited, path, childParents);
         } else {
-          visitElement(item.targetId, path);
+          visitElement(item.targetId, path, childParents);
         }
       } else if (item.type === "field") {
-        visitElement(item.elementId, path);
+        visitElement(item.elementId, path, childParents);
       } else if (item.type === "slot") {
         const slotContent = resolveStateScreenSlotContent(slotContentsByName, item.name, group.viewport || currentViewport);
         if (!slotContent) {
@@ -1080,7 +1088,7 @@ function stateScreenRenderedIdsFromReadModel(
         }
         const slotLayoutById = new Map(slotContent.layoutGroups.map((slotGroup) => [slotGroup.id, slotGroup]));
         for (const rootGroup of stateScreenRootLayouts(slotContent.layoutGroups, slotLayoutById)) {
-          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, new Set(), path);
+          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, new Set(), path, childParents);
         }
       }
     }
@@ -1100,6 +1108,7 @@ function stateScreenRenderedIdsFromReadModel(
     elementIds,
     knownConditions,
     visibilityPaths,
+    layoutAncestors,
     layoutIds
   };
 }

@@ -19,22 +19,29 @@ function layoutConditions(layout: Layout): string[] {
 }
 
 function comparisonCell(result: Spec, layout: Layout, model: View, elements: Map<string, Spec["elements"][number]>,
-  layouts: Map<string, Layout>, messages: RendererMessages): string {
+  layouts: Map<string, Layout>, parents: string[], messages: RendererMessages): string {
   const ids = model.renderedIds;
   const unknown = (conditions: string[]) => conditions.some(c =>
     !ids.knownConditions?.has(c) && !isPreviewEvaluableCondition(c, model.stateNames));
   const parts: string[] = [];
   if (unknown(layoutConditions(layout))) parts.push(messages.conditionNotEvaluated);
-  if (!ids.layoutIds.has(layout.id)) return parts.join(" ") || "—";
+  const paths = ids.layoutAncestors?.get(layout.id);
+  if (!ids.layoutIds.has(layout.id) || (paths && !paths.some(path =>
+    path.length === parents.length && path.every((id, i) => id === parents[i])))) return parts.join(" ") || "—";
+  const ancestors = parents.map(id => layouts.get(id)).filter((group): group is Layout => !!group);
 
   const options = {
     modelValues: model.modelValues, viewValues: model.viewValues, routeValues: scenarioRouteValues(model.scenarioRoute),
     ruleVisibility: ruleVisibility(result, model.stateName)
   };
   const status = previewLayoutStatus(layout, model.stateName, model.stateNames, options);
-  const availability = [...layoutConditionValues(layout, "disabled when"), ...layoutConditionValues(layout, "enabled when")];
-  if (availability.length) parts.push(unknown(availability) ? messages.conditionNotEvaluated :
-    status.disabled ? messages.conditionDisabledShort : messages.conditionEnabledShort);
+  const availability = [...ancestors, layout].flatMap(group =>
+    [...layoutConditionValues(group, "disabled when"), ...layoutConditionValues(group, "enabled when")]);
+  const disabled = status.disabled || ancestors.some(group =>
+    previewLayoutStatus(group, model.stateName, model.stateNames, options).disabled);
+  if (disabled) parts.push(messages.conditionDisabledShort);
+  else if (availability.length && !unknown(availability)) parts.push(messages.conditionEnabledShort);
+  if (unknown(availability)) parts.push(messages.conditionNotEvaluated);
   if (status.selected) parts.push(messages.comparisonSelected);
   if (status.active) parts.push(messages.controlledActiveInThisState);
   if (layout.partial?.id) {
@@ -45,11 +52,7 @@ function comparisonCell(result: Spec, layout: Layout, model: View, elements: Map
     const id = item.type === "field" ? item.elementId : item.type === "contains" ? item.targetId : undefined;
     const element = id && elements.get(id);
     if (!element || !ids.elementIds.has(element.id)) continue;
-    const conditionalParent = ids.visibilityPaths?.get(element.id)?.some(path =>
-      path.some(parent => {
-        const group = layouts.get(parent.id);
-        return group && unknown(layoutConditions(group));
-      }));
+    const conditionalParent = [...ancestors, layout].some(group => unknown(layoutConditions(group)));
     const uncertain = conditionalParent || unknown([...element.visibleWhen, ...element.hiddenWhen, ...element.disabledWhen,
       ...element.openWhen, ...element.tabs.flatMap(item => item.activeWhen), ...element.accordionItems.flatMap(item => item.openWhen),
       ...element.actionMenuItems.flatMap(item => item.disabledWhen)]);
@@ -70,10 +73,20 @@ export function renderStateComparison(result: Spec, views: Viewport[], messages:
     if (states.length < 2) return "";
     const layouts = new Map(states.flatMap(model =>
       stateScreenLayoutsForModel(result, model).map(layout => [layout.id, layout] as const)));
-    const columns = [...layouts.values()].map(layout => ({
-      heading: [propertyString(layout, "marker"), layout.name, layout.id].filter(Boolean).join(" · "),
-      cells: states.map(model => comparisonCell(result, layout, model, elements, layouts, messages))
-    })).filter(column => new Set(column.cells).size > 1);
+    const columns = [...layouts.values()].flatMap(layout => {
+      // A reusable group can be enabled in one branch and disabled in another.
+      const paths = new Map<string, string[]>();
+      for (const model of states) {
+        for (const path of model.renderedIds.layoutAncestors?.get(layout.id) ?? []) {
+          paths.set(JSON.stringify(path), path);
+        }
+      }
+      const heading = [propertyString(layout, "marker"), layout.name, layout.id].filter(Boolean).join(" · ");
+      return [...paths.values()].map(parents => ({
+        heading: paths.size > 1 ? [...parents, heading].join(" → ") : heading,
+        cells: states.map(model => comparisonCell(result, layout, model, elements, layouts, parents, messages))
+      }));
+    }).filter(column => new Set(column.cells).size > 1);
     const tables: string[] = [];
     // Repeat the state axis for each printable group. Keep a state index even with no changing placements.
     for (let offset = 0; offset < Math.max(1, columns.length); offset += 4) {
