@@ -50,7 +50,7 @@
 - 保存したファイルが見つからないときは、編集画面を閉じずに[原文をコピーして保存](#編集した原文を残す)します。**Retry** は保存をやり直すボタンではありません。
 
 - 見本の取得に失敗したら、接続を確認して **Retry** を押します。取得後に描画に失敗した場合、**Retry** は編集中の原文で描画し直します。
-- 状態名のカンマ区切りを指摘されたら、例えば `visible when: idle, submitting` を `- visible when: idle` と `- visible when: submitting` の2行に分けます。もう一度図を作り、[表示条件](../reference/layout.md)を指定した状態と、それ以外の状態を見比べます。
+- 状態名のカンマ区切りを指摘されたら、例えば `visible when: idle, submitting` を `- visible when: idle` と `- visible when: submitting` の2行に分けます。もう一度図を作り、両方の状態で表示されることを確認します。3つ目の状態があれば、そこでは隠れることも確かめます。詳しくは[表示条件](../reference/layout.md)を参照してください。
 - 診断がなくても `No visible items` と出るときは、[最初の状態と項目の配置](fix.md#原文は見えるが図が出ない)を確認します。
 - 見出しが変わったら、`E-Title` の `label` を `Submit request` に戻し、`E-SubmitButton` のほうを編集します。
 - `Preview paused` と出たら、プレビュー下の行番号付きの診断を押します。原文の該当箇所が選択されるので、上の例と比べます。特に `label:` の後ろの半角スペースと、`action` のつづりを確認してください。
