@@ -4,7 +4,7 @@
 
 [申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) と [CLI](share.md#cli-を用意する) を使い、出力した仕様書の「状態」を「画面の状態一覧」に変えます。ボタンやエラーに書いた文言は原文どおり残ります。
 
-**自分の画面で試す場合**は、`## States` のある原文のフォルダーで以下のコマンドを実行し、`form-submit-flow.vspec.md` を自分のファイル名に置き換えます。言語の指定がなければ冒頭の `---` で囲まれた範囲に `locale: ja` を追加します。すでに `locale: ja` なら、[必要なキー](../reference/configuration.md#見出しからキーを引く)を選び、`labels.yml` の作成から始めます。
+**自分の画面で試す場合**は、`## States` のある原文のフォルダーで以下のコマンドを実行し、`form-submit-flow.vspec.md` を自分のファイル名に置き換えます。言語の指定がなければ冒頭の区切り線（半角ハイフン3個）で囲まれた範囲に `locale: ja` を追加します。すでに `locale: ja` なら、[必要なキー](../reference/configuration.md#見出しからキーを引く)を選び、`labels.yml` の作成から始めます。
 
 ## 一回だけ辞書を指定する
 
@@ -23,6 +23,8 @@ messages:
   wireframe: 画面案
 ```
 
+出力先を `ja` にして、末尾に `--messages labels.yml` を付けます。
+
 ```bash
 markvspec export html form-submit-flow.vspec.md --out ja --messages labels.yml
 ```
@@ -33,13 +35,13 @@ PDF でも `markvspec export pdf form-submit-flow.vspec.md --out ja --messages l
 
 ## 毎回同じ辞書を使う
 
-一画面に固定するなら、原文 `form-submit-flow.vspec.md` を開き、冒頭の `locale: ja` の次の行に `messages: ./labels.yml` を同じ字下げで追加して保存します。辞書 `labels.yml` は変更しません。次のように `--messages` を外しても同じパスが出れば設定できています。
+一画面に固定するなら、原文 `form-submit-flow.vspec.md` を開き、冒頭の `locale: ja` の次の行に `messages: ./labels.yml` を同じ字下げで追加して保存します。辞書 `labels.yml` は変更しません。出力先を `fixed` に変え、`--messages labels.yml` を外します。端末に同じ辞書のパスが出れば設定できています。
 
 ```bash
 markvspec export html form-submit-flow.vspec.md --out fixed
 ```
 
-同じフォルダーの複数画面で共有するには、`labels.yml` を `markvspec.messages.ja.yml` という名前で原文の隣にコピーします。各原文の冒頭から `messages: ./labels.yml` を削除し、コマンドにも `--messages` を付けません。
+同じフォルダーの複数画面で共有するには、`labels.yml` を `markvspec.messages.ja.yml` という名前で原文の隣にコピーします。各原文の冒頭から `messages: ./labels.yml` を削除し、コマンドにも `--messages` を付けません。出力先は `shared` です。
 
 ```bash
 markvspec export html form-submit-flow.vspec.md --out shared

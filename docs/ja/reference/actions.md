@@ -11,7 +11,7 @@
 
 ## 書ける構文
 
-[Login](../../../examples/showcase/login-basic.html) の `E-SignInButton` は `A-SubmitLogin` を呼びます。以下は `P1` の入力検証を通過した後の抜粋です。`P2` の `sent` で応答待ちになり、次のアクションが `A-SubmitLogin.P2.response` を受け取ります。`401` では `display` の `target` が表示先、`element` がエラーの内容を指定します。
+[Login](../../../examples/showcase/login-basic.html) の `E-SignInButton` は `A-SubmitLogin` を呼びます。以下は `P1` の入力検証を通過した後の抜粋です。`P2` の `sent` で応答待ちになり、次のアクションが応答を受け取ります。`receive` の下の `response` は受信元（`A-SubmitLogin.P2.response`）、`case` の下の `response` は応答条件です。`401` では `display` の `target` が表示先、`element` がエラーの内容を指定します。
 
 ```markdown markvspec-skip reason=requires-actions-context
 #### P2: Process Submit login

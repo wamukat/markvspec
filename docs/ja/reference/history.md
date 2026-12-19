@@ -4,8 +4,8 @@
 
 `## History` に設計書の変更を記録します。見出しは日本語のファイルでも英語表記を使います。初めての一画面には[標準の列で記録する](#標準の列で記録する)の例を使います。
 
-- **変更を記録する**　[履歴](#history)の `### 0.2` が版、[標準項目](#標準-field)の `date` と `author` が既定の必須項目です。項目の後の本文が `Changes` 列になります。
-- **列を追加する**　[History Fields](#history-fields) でキーと列名を定義します。[作例](#example)の `ticket` は `Ticket` 列に `DOC-118` を表示します。
+- **変更を記録する**　最初の例の `### 0.1` が版、[標準項目](#標準-field)の `date` と `author` が既定の必須項目です。項目の後の本文が `Changes` 列になります。
+- **列を追加する**　[History Fields](#history-fields) でキーと列名を定義します。[履歴](#history)の版 `0.2` では、[作例](#example)の `ticket` は `Ticket` 列に `DOC-118` を表示します。
 - **日付が違う**　[出力の規則](#rendering)を確認します。基本情報はファイルの最後の履歴、文書一覧は各版の `date` のうち最も新しい値を使います。日付の[診断](#validation)は列の型と必須指定によって変わります。
 
 ## 標準の列で記録する
@@ -113,7 +113,7 @@
 Added custom History Fields for release review.
 ```
 
-英語の HTML 出力で `0.2` の行を右にたどります。`label: Ticket` が列名に、`- ticket: DOC-118` の値がその列のセルに入ります。
+下の図を選んで拡大し、英語の HTML 出力で `0.2` の行を右にたどります。`label: Ticket` が列名に、`- ticket: DOC-118` の値がその列のセルに入ります。
 
 ![履歴の Ticket 列に DOC-118 が表示され、その右の Changes 列には変更内容が入る](../../assets/walkthrough/ref-ticket.png)
 

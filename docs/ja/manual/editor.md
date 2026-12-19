@@ -16,7 +16,9 @@ id: SCR-FORM-SUBMIT-FLOW
 type: screen
 ```
 
-## 原文とプレビューを並べる
+<div id="原文とプレビューを並べる"></div>
+
+## 拡張をインストールしてプレビューを開く
 
 1. VS Code の「拡張機能」で `@id:wamukat.markvspec` を検索し、発行元が `wamukat` の **MarkVSpec** をインストールします。特定の版を使うときは [GitHub Releases](https://github.com/wamukat/MarkVSpec/releases) の該当版から `markvspec-<版番号>.vsix` を取得し、「拡張機能」の「…」から **Install from VSIX...** を選んでそのファイルを開きます。
 2. **原本を閉じ、作業用のコピーを開きます。** 元のフォルダーの外に新しいフォルダーを作り、ファイル名を変えずに複製します。別ファイルを参照する画面なら、参照先を含むフォルダーごと複製します。VS Code でコピーを開き、タブにポインターを置いて作業用のパスを確認します。

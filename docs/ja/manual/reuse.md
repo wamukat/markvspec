@@ -106,6 +106,8 @@ markvspec export html responsive/responsive-slot-page.vspec.md --out widths
 
 ## 氏名を直して合成結果を確認する
 
+変更前の HTML を `--out before` で残します。
+
 ```bash
 markvspec validate account --fail-on-warnings
 markvspec export html account/profile-page-with-template.vspec.md --out before
@@ -113,7 +115,7 @@ markvspec export html account/profile-page-with-template.vspec.md --out before
 
 `before/profile-page-with-template.html` の目次から `State Views` に進みます。静的な HTML では状態ごとの図が縦に並びます。初期状態の見出し `State: idle initial` の下で、`Account workspace` と `Jane Doe` を同じ画面で探します。
 
-`account/profile-summary.partial.vspec.md` の `E-ProfileName` の `- sample: Jane Doe` だけを `- sample: Aki Mori` に変更し、保存します。
+`account/profile-summary.partial.vspec.md` の `E-ProfileName` の `- sample: Jane Doe` だけを `- sample: Aki Mori` に変更し、保存します。今度は出力先だけを `--out after` に変えます。
 
 ```bash
 markvspec validate account --fail-on-warnings

@@ -47,10 +47,15 @@ npx @markvspec/cli@latest --version
 
 ### 検証
 
-画面をまとめて確認するときは、対象の仕様書だけを入れた `screens` フォルダーの**一つ上**で実行します。`screens` を指定すると、直下とサブフォルダーの両方を検証します。`"screens/**/*.vspec.md"` では直下が抜けるので、[入力の違い](#入力と出力)を確認してください。
+一画面だけ検証する場合は、原文のあるフォルダーでファイル名を指定します。
 
 ```bash
 npx @markvspec/cli@latest validate form-submit-flow.vspec.md
+```
+
+画面をまとめて確認するときは、対象の仕様書だけを入れた `screens` フォルダーの**一つ上**で実行します。`screens` を指定すると、直下とサブフォルダーの両方を検証します。`"screens/**/*.vspec.md"` では直下が抜けるので、[入力の違い](#入力と出力)を確認してください。
+
+```bash
 npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
 

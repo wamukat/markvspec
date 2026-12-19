@@ -116,7 +116,7 @@ title: Login
 
 ![Sign in ボタンの右に要素の目印 5 と操作の目印 A1](../../assets/walkthrough/ref-sign-in.png)
 
-**Display Content Spec** で `5` の行を見ると、`Items` に書く ID は `E-SignInButton` だと分かります。
+下の表を選んで拡大し、**Display Content Spec** の `Marker/ID` 列で `5` を探します。同じ行を見ると、`Items` に書く ID は `E-SignInButton` だと分かります。
 
 ![Marker/ID 列の 5 と E-SignInButton が同じ Sign in を指す](../../assets/walkthrough/ref-markers.png)
 

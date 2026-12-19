@@ -1,3 +1,4 @@
+import manualTables from './src/lib/manual-tables.mjs';
 import { readFileSync, existsSync, writeFileSync, mkdirSync, unlinkSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import { legacy, isReference, japaneseSource, japaneseRoute } from './src/routes.mjs';
@@ -41,6 +42,7 @@ function redirect(path, href) {
 }
 
 export default defineConfig({
+  markdown: { rehypePlugins: [manualTables] },
   site: 'https://wamukat.github.io',
   base: '/markvspec',
   integrations: [

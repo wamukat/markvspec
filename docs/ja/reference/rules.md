@@ -53,7 +53,7 @@
 
 静的 HTML では Business Rules のルール本文で `appliesTo`、`priority`、`when`、`effect` を確認できます。[PDF の属性表](output.md#attribute-tables)にも同じ4項目が載ります。これらは説明用で、優先順に処理を実行したり、入力欄を無効にしたりしません。プレビューの「ルール内容」は `description` があるとその説明を優先し、有効な文言はメッセージ欄に表示します。
 
-業務ルールの表にある属性はすべて任意です。エラーコードでは説明欄に「必須」とある4項目を指定します。診断欄の `-` は省略できるかどうかを示すものではありません。
+業務ルールの表にある属性はすべて任意です。エラーコードでは `business rule`、`target`、`message`、`display` の4項目が必須です。診断欄の `-` は省略できるかどうかを示すものではありません。
 
 <!-- markvspec-generated:reference-rules:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->

@@ -7,7 +7,7 @@
 次の図は、見本「Hello Screen」の文書構造です。一段深くなると、上の項目の中に入ります。例えば `label` は `E-Title` の指定で、`E-Title` は `Elements` に属します。
 
 ```text
---- … ---             ファイルの種類、ID、タイトル
+--- … ---             種類、ID、タイトル
 # SCR-HELLO …         画面
 ├─ ## States         画面の状態
 ├─ ## Layout: mobile どこに置くか

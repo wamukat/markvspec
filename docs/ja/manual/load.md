@@ -4,7 +4,7 @@
 
 ## 開いた URL から何を受け取るか
 
-`/catalog?page=0&usageStatus=` を開いた場合を考えます。ページ番号の 0 は 1 として扱い、空欄の利用状態は「すべて」として後続の検索条件から外します。`## Entry Points` の先頭は次の形です。
+`/catalog?page=0&usageStatus=` を開いた場合を考えます。ページ番号の 0 は 1 として扱い、空欄の利用状態は「すべて」として扱います。次の `GET /content` には `usageStatus` を送りません（`status` は `omitted`）。`## Entry Points` の先頭は次の形です。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Entry Points

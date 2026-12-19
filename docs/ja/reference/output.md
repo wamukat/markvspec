@@ -57,9 +57,11 @@ CLI の HTML では診断があるときだけ末尾に表が出ます。各行�
 
 ![状態遷移表の右上にある A1 Submit login と sent](../../assets/walkthrough/login-matrix.png)
 
-**CLI の静的 HTML と PDF**　次の順に同じ遷移の行を示します。左から遷移元、遷移先、ケース、起点の操作を読みます。
+**CLI の静的 HTML と PDF**　図を選ぶと拡大できます。HTML の行を左から読み、遷移元 `idle`、遷移先 `authenticating`、ケース `sent`、操作 `A1` を確認します。
 
 ![HTML の遷移詳細で idle、authenticating、sent、A1 を確認](../../assets/walkthrough/login-html-case.png)
+
+PDF でも `idle` から `authenticating` に進む行のケースが `sent`、操作が `A1` なら同じ遷移です。
 
 ![PDF の State Transitions · Case にも同じ遷移がある](../../assets/walkthrough/login-pdf-case.png)
 

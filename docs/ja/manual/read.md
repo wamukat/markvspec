@@ -44,7 +44,7 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 | --- | --- | --- |
 | Email が空欄 | A1 の P1、`invalid` | `stop process` で送信前に終了。**Validations**（HTML では **Validation** の場合もあります）の V1 が必須入力の文言を定め、`idle-validation-error` の Email 欄に出ます。 |
 | 送信自体に失敗 | A1 の P2、`send-failed` | `idle-submit-error` でフォームの下の L3（`L-MessageArea`）にエラーを表示します。 |
-| 送信後に一般のエラー応答 | A2 の P1、`failure` | `idle-submit-response-error` で同じ L3 に「Request could not be submitted.」を表示します。 |
+| 一般エラーの応答 | A2 の P1、`failure` | `idle-submit-response-error` でフォーム下の L3（`L-MessageArea`）に「Request could not be submitted.」を表示します。 |
 | 登録成功 | A2 の P1、`success` | `201 created` で `SCR-THANK-YOU` へ移動します。遷移先の内容はその画面の仕様で確認します。 |
 
 ブラウザーの見本や CLI で出力した HTML では、送信失敗と一般エラーの図に L3 の枠だけが見えることがあります。各表示例の **Display Content Spec** で **5**（`E-SubmitError`）の `text` を読み、**Action Details** でそれぞれの `display` が `L-MessageArea` にその要素を出す指定かを照合します。

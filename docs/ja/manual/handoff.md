@@ -2,7 +2,11 @@
 
 確認画面から「戻る」を選ぶと入力を復元し、申込を確定したら下書きを消して結果だけを完了画面へ渡します。戻って何度も読める値と、一度表示したら使い終わる値を分けて書きます。
 
-[入力](../../../examples/editor/enroll.html)、[確認](../../../examples/editor/review.html)、[完了](../../../examples/editor/receipt.html)の各ページで **Download** を押します。新しく作った `flow` フォルダーに3画面の原文を、それぞれ `enroll.vspec.md`、`review.vspec.md`、`receipt.vspec.md` として保存します。後半の確認には[CLI](cli.md) を使います。
+新しいフォルダー `flow` を作り、各ページの **Download** で原文を保存します。後半の確認には [CLI](cli.md) を使います。
+
+- [入力画面](../../../examples/editor/enroll.html) → `enroll.vspec.md`
+- [確認画面](../../../examples/editor/review.html) → `review.vspec.md`
+- [完了画面](../../../examples/editor/receipt.html) → `receipt.vspec.md`
 
 ## 戻っても入力を残す
 
@@ -26,7 +30,7 @@
 
 `save` の左側は保存名、右側は今の画面のデータです。`navigate` はどこへ進むかだけを指定します。保存先の識別には **画面 ID・操作 ID・処理番号・結果名・保存名** を使います。この例では `SCR-ENROLL.A-Go.P1.next.draft` です。
 
-確認画面で読み込むときは、左に保存先の識別子、右に受け取る画面のデータを書きます。
+確認画面で読み込むときは、`restore` の左辺に上の識別子、右辺に確認画面の受け取り先 `${model.draft}` を書きます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 - case: read
