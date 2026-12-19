@@ -3,7 +3,7 @@
 [前の章](library-search.md)で作った `search.vspec.md` と `book.vspec.md` を VS Code で開きます。図書館の担当者に、検索した本がどの状態なら予約できるのか、手元の二画面を使って説明できるようにしましょう。
 
 <figure class="library-pair">
-  <figcaption>一冊の仕様書に収める二つの画面</figcaption>
+  <figcaption>PDF では蔵書検索の仕様に続き、別のページから本の予約が始まります</figcaption>
   <div>
     <strong>1　蔵書検索</strong>
     <img src="/markvspec/manual-files/library/figures/wide.png" width="844" height="590" alt="星空市立図書館の館名の下に検索欄、結果の表、予約画面へ進むボタンがある。" />
