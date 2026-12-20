@@ -147,6 +147,10 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     return row;
   }
 
+  // A fragment inserted into a dialog action starts a new disabled context.
+  // Retain the full source path, including restrictions outside the dialog.
+  let dialogFragment: { owner: Element; depth: number } | undefined;
+
   function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement, output = placements) {
     const status = previewElementStatus(element, stateName, stateNames, options);
     let visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
@@ -154,7 +158,8 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     const target = plan && !display && visibleInPreview ? replacements.get(element.id) : undefined;
     if (target) { replacedBy = target; visibleInPreview = false; }
     const parentDisabled = path.some(p => p.disabledInPreview);
-    const disabledInPreview = status.disabled || (!dialog && parentDisabled);
+    const inherited = dialogFragment ? path.slice(dialogFragment.depth).some(p => p.disabledInPreview) : parentDisabled;
+    const disabledInPreview = status.disabled || (!dialog && inherited);
     const panels = [...element.tabs, ...element.accordionItems].map(item => ({
       item, conditions: (["active when", "open when"] as const).flatMap(key =>
         (key === "active when" ? item.activeWhen : item.openWhen).map((value, i) =>
@@ -195,7 +200,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     ];
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
       condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
-    const placed: ReaderPlacement = { element, dialog: dialog?.element, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
+    const placed: ReaderPlacement = { element, dialog: dialog?.element ?? dialogFragment?.owner, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
     output.push(placed);
     if (element.type === "Dialog") {
       for (const id of String(element.properties.actions ?? "").split(",")) {
@@ -209,10 +214,12 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     }
     function inject(effect: Display) {
       if (!effect.element) return;
+      if (dialog) dialogFragment = { owner: dialog.element, depth: path.length };
       const replacement = elements.get(effect.element);
       if (replacement) withPanels(replacement, index, path, item, effect);
       const layout = index.get(effect.element);
       if (layout) visit(layout, index, path, item, undefined, effect);
+      if (dialog) dialogFragment = undefined;
     }
     return { placed, status };
   }

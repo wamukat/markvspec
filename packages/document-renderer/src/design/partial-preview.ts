@@ -115,10 +115,12 @@ function embedPartialPreviewsForResult(
   const modalDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Dialog");
   const toastDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Toast");
   const { replacements } = documentDisplayPlan(result, displayEffects);
-  for (const target of [
-    ...partialTargets(result, viewport),
-    ...partialTargetsFromDisplayEffects(displayEffects)
-  ]) {
+  const hosts = partialTargets(result, viewport);
+  // A refresh selects the declared host again. A second unscoped insertion
+  // would discard its state mapping and overwrite same-named sibling slots.
+  const additional = partialTargetsFromDisplayEffects(displayEffects).filter(target =>
+    !target.partialId || !hosts.some(host => host.targetId === target.targetId && host.partialId === target.partialId));
+  for (const target of [...hosts, ...additional]) {
     const { targetId, partialId } = target;
     if (replacements.has(targetId)) continue;
     if (target.content && !partialId) {

@@ -441,3 +441,38 @@ test("design displays preserve each host restriction and distinguish field error
     }
   }
 });
+
+test("a dialog action replacement keeps its parent's restriction separate from its own disabled flag", () => {
+  const text = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
+    .replace("- stack", "- stack\n- disabled when: idle")
+    .replace("- E-Title\n", "- E-Title\n- E-DeleteDialog\n")
+    .replace("target: L-MessageArea\n    - element: E-FormBanner", "target: E-CancelDeleteButton\n    - element: E-SubmitButton");
+  const result = buildReaderModel({ entry, sources: new Map([[entry, text]]) });
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const doc = result.model.documents.get(entry)!;
+  const i = doc.views.findIndex(v => v.view.title === "idle-layout-element");
+  const buttons = doc.views[i].documentPreview.placements.filter(p => p.visibleInPreview && p.element.id === "E-SubmitButton");
+  assert.deepEqual(buttons.map(b => [b.dialog?.id, b.parentDisabled, b.triggers[0].disabledInPreview]),
+    [["E-DeleteDialog", true, false], [undefined, true, true]]);
+  const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+  const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
+  assert.deepEqual(Array.from(wire.matchAll(/<button [^>]*data-mm-id="E-SubmitButton"([^>]*)>/gu), m => m[1]), ["", " disabled"]);
+});
+
+test("an explicit partial refresh keeps the host's mapping instead of falling back to the child default", () => {
+  const read = (name: string) => readFileSync("../../examples/05-reuse/" + name, "utf8");
+  const entry = "profile-page-with-template.vspec.md", child = "profile-summary.partial.vspec.md", template = "template-shell.vspec.md";
+  const text = read(entry).replace("idle: loaded", "idle: fetch-error") +
+    "\n## Preview Scenarios\n\n### refreshed\n\n- state: idle\n- cases:\n  - A-HandleProfileSummaryResponse.P1.success\n";
+  const result = buildReaderModel({ entry, sources: new Map([[entry, text], [child, read(child)], [template, read(template)]]) });
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const doc = result.model.documents.get(entry)!;
+  registerPartialPreviews(doc.composed, new Map(result.model.partialsFor(entry)), new Map());
+  const i = doc.views.findIndex(v => v.view.title === "refreshed");
+  const view = doc.views[i].documentPreview;
+  assert.equal(view.view.displayEffects[0].partial, "PRT-PROFILE-SUMMARY");
+  assert.equal(readerPartialViews(result.model, view)[0].state?.name, "fetch-error");
+  const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+  const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
+  assert.match(wire, /data-mm-id="E-ProfileError"/u);
+});
