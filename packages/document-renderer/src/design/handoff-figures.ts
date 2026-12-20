@@ -1,15 +1,43 @@
-import { resolveDisplayMessageReference, displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
+import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
 import { registerPartialPreviews } from "./partial-preview.js";
 import { type HandoffContext, esc, figureId, figureName, link, table } from "./handoff-common.js";
 
+type Element = DefaultTreeAdapterMap["element"];
+const attr = (node: Element, key: string) => node.attrs.find(a => a.name === key)?.value;
+
+// Read only the payload of this insertion after composition. In particular,
+// a control caption, an action marker or a placeholder is not a message.
+function drawnText(root: Element, effect: { element?: string; message?: string }) {
+  const parts: string[] = [];
+  function collect(node: Element) {
+    const classes = attr(node, "class")?.split(/\s+/u) ?? [];
+    if (effect.message && (classes.includes("mm-display-message") || classes.includes("mm-field-error-message"))) {
+      for (const child of node.childNodes) if ("value" in child) parts.push(child.value);
+      return;
+    }
+    if (effect.element && attr(node, "data-mm-id") === effect.element) {
+      for (const child of node.childNodes) {
+        if ("value" in child) parts.push(child.value);
+        if ("tagName" in child && ["mm-toast-message","mm-dialog-title","mm-dialog-body"].includes(attr(child,"class") ?? "")) {
+          for (const text of child.childNodes) if ("value" in text) parts.push(text.value);
+        }
+      }
+      return;
+    }
+    for (const child of node.childNodes) if ("tagName" in child) collect(child);
+  }
+  collect(root);
+  return parts.filter(part => part.trim());
+}
+
 // Only keep presentation. In particular, links and form controls in the
 // source are illustrations, not navigation or editable data in this file.
 function drawing(html: string) {
   const root = parseFragment(html);
-  const applied = new Set<number>();
-  const overlays: string[] = [];
+  const applied = new Map<number,Element>();
+  const overlays: { id: string; node: Element }[] = [];
   function visit(node: DefaultTreeAdapterMap["parentNode"]) {
     node.childNodes = node.childNodes.filter(child => child.nodeName !== "#comment");
     for (const child of node.childNodes) {
@@ -17,8 +45,8 @@ function drawing(html: string) {
       if (/^(script|style|object|embed|link|iframe|base|meta|template|form|svg|math)$/iu.test(child.tagName))
         throw new Error("Unsupported content in handoff drawing");
       for (const attr of child.attrs) {
-        if (attr.name === "data-mm-display-index") applied.add(Number(attr.value));
-        if (attr.name === "data-mm-display-modal" || attr.name === "data-mm-display-toast") overlays.push(attr.value);
+        if (attr.name === "data-mm-display-index") applied.set(Number(attr.value),child);
+        if (attr.name === "data-mm-display-modal" || attr.name === "data-mm-display-toast") overlays.push({ id: attr.value, node: child });
       }
       child.attrs = child.attrs.filter(a => a.name !== "data-mm-display-index");
       child.attrs = child.attrs.filter(a => /^(class|type|rows|cols|disabled|value|selected|checked|multiple|placeholder|size|min|max|step|role|colspan|rowspan|data-mm-[\w-]+|aria-[\w-]+)$/u.test(a.name)
@@ -77,7 +105,9 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
     for (const p of [...s.placements,...s.previewOverlays]) {
       const e = p.element;
       const visible = p.visibleInPreview;
-      const label = displayLabelForElement(e);
+      // A replacement has its own content in the figure notice. Do not
+      // present a fallback label as the text of that occurrence.
+      const label = p.display || p.replacedBy ? undefined : displayLabelForElement(e);
       const title = c.ref(e, [badge(c, e), e.id].filter(Boolean).join(" "));
       const reason = p.replacedBy ? c.ref(p.replacedBy,t("置換元","Replaced")) :
         p.display ? c.ref(p.display,t("差し込み","Inserted")) : "";
@@ -112,7 +142,7 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
   const note = baseline && differences.length !== rows.length ?
     '<p class="meta">' + t("操作と変更箇所を掲載。その他の項目の表示・条件は ","Controls and changes shown. For unchanged appearance and conditions see ") +
       baseline.label + t(" の配置表を参照。","." ) + '</p>' : "";
-  const html = note + table([t("項目・定義","Item / definition"),t("図の表示・項目の条件","Appearance / own conditions"),
+  const html = note + table([t("項目・定義上の名称や文言","Item / name or text in definition"),t("図の表示・項目の条件","Appearance / own conditions"),
     t("親の配置・条件","Parent path / conditions"),t("操作・開始条件","Trigger / start")],differences,[23,24,26,27]);
   return { html, rows };
 }
@@ -153,20 +183,20 @@ export function renderFigures(c: HandoffContext) {
       return layouts.map(g => c.ref(g, value + (layouts.length > 1 ? " · L" + g.location.line : ""))).join(" / ")
         || esc(value) + " (" + t("この画面幅で未解決","Unresolved in this viewport") + ")";
     }
-    function explain(effect: typeof v.displayEffects[number]) {
+    function explain(effect: typeof v.displayEffects[number], insertion?: Element) {
       const source = effect.message ?? effect.element ?? effect.partial ?? effect.content;
-      const text = effect.message ? resolveDisplayMessageReference(effect.message,result)?.textSummary.join(" / ")
-        : effect.element ? result.elements.filter(e => e.id === effect.element).map(e => displayLabelForElement(e)).join(" / ") : "";
+      const text = insertion ? drawnText(insertion, effect) : [];
+      const shown = text.length ? " · " + t("図の文言","Shown ") +
+        text.map(part => t("「","“") + esc(part) + t("」","”")).join(" / ") : "";
       return c.ref(effect,t("表示指定","Display instruction")) + " " + scopedRef(effect.target ?? t("重ねて表示","Overlay")) +
-        " ← " + scopedRef(source ?? "—") + (text ? " · " + esc(text) : "");
+        " ← " + scopedRef(source ?? "—") + shown;
     }
     const effects = v.displayEffects.map((effect,index) => {
       // Each targetless command produces its own overlay. A normal placement
       // with the same element ID does not count, nor can an overlay count twice.
-      const overlay = !effect.target && effect.element ? wire.overlays.indexOf(effect.element) : -1;
-      if (overlay >= 0) wire.overlays.splice(overlay,1);
-      const present = wire.applied.has(index) || overlay >= 0;
-      return explain(effect) + (!present ? ' <span class="warn">' +
+      const overlay = !effect.target && effect.element ? wire.overlays.findIndex(x => x.id === effect.element) : -1;
+      const insertion = overlay >= 0 ? wire.overlays.splice(overlay,1)[0].node : wire.applied.get(index);
+      return explain(effect,insertion) + (!insertion ? ' <span class="warn">' +
         t("図での位置・内容は未確認","Position and content not verified in drawing") + "</span>" : "");
     });
     // An outcome returning to the base state does not apply its effect
@@ -196,7 +226,7 @@ export function renderFigures(c: HandoffContext) {
       result.screen.template ? t("T· はテンプレートの記号または ID","T· denotes a template marker or ID") : "",
       sample ? c.ref(sample,t("表示例の定義","Example definition")) : "",
       cases.length ? t("起点 ","Origin ") + esc(v.sourceStateId ?? t("未確定","Unknown")) + " · " + cases.join(" / ") : "",
-      data.length ? t("表示用の値 ","Example values ") + data.join(" / ") : "",
+      data.length ? t("表示例の指定値 ","Example inputs ") + data.join(" / ") : "",
       ...effects, ...v.scenarioOverview.map(esc), ...v.scenarioNotes.map(esc)
     ].filter(Boolean);
     return `<h3 id="${fig}">${esc(name)}</h3>` +

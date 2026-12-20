@@ -66,3 +66,47 @@ test("a partial cannot verify an insertion in its parent by reusing the same IDs
   assert.ok(view.find('[data-mm-partial-id] [data-mm-id="L-MessageArea"] [data-mm-id="E-AuthErrorBanner"]').length);
   assert.equal(view.prev().find(".warn").length,1);
 });
+
+test("display notes quote the inserted text, while definitions retain their own values (#8052)", async () => {
+  const original = "The email address or password is incorrect.";
+  const sample = "Too many attempts. Try again later.";
+  for (const language of ["ja","en"]) {
+    const $ = await render(login.replace("locale: en","locale: " + language)
+      .replace("### idle-auth-error\n\n- state: idle", "$&\n- samples:\n  - E-AuthErrorBanner: " + sample));
+    for (const index of [3,9]) {
+      const figure = $("figure").eq(index);
+      const note = figure.prev();
+      const actual = figure.find('[data-mm-id="L-MessageArea"] [role=status]').text();
+      assert.equal(actual,sample);
+      assert.ok(note.text().includes(language === "ja" ? "図の文言「" + actual + "」" : "Shown “" + actual + "”"));
+      assert.ok(!note.text().includes(original));
+      const row = figure.nextAll("table").first().find("tr").filter((_,r) => $(r).text().includes("E-AuthErrorBanner"));
+      assert.equal(row.length,1);
+      assert.ok(!row.text().includes(original));
+      const definition = $(row.find("a").first().attr("href")!);
+      assert.ok(definition.nextAll("table").first().text().includes(original));
+      assert.ok(!definition.nextAll("table").first().text().includes(sample));
+      assert.ok(!$("figure").eq(index - 3).prev().text().includes(sample));
+    }
+  }
+});
+
+test("a caption is not the inserted text, and overlay actions are not dialog or toast messages", async () => {
+  const $ = await render(display.replace("6:E-FormBanner Banner","$&\n\n- label: Accepted")
+    .replace("10:E-SavedToast Toast","$&\n\n- label: Draft"));
+  const views = $("figure");
+  assert.match(views.eq(3).prev().text(),/Shown “Check the highlighted fields before submitting\.”/u);
+  assert.doesNotMatch(views.eq(3).prev().text(),/Accepted/u);
+  assert.match(views.eq(4).prev().text(),/Shown “Delete draft\?” \/ “This targetless dialog .*layout\.”$/u);
+  assert.match(views.eq(5).prev().text(),/Shown “Draft saved\.”$/u);
+  assert.match(views.eq(1).prev().text(),/Shown “Email is required\.”/u);
+  assert.match(views.eq(2).prev().text(),/Shown “This email address is already registered\.”/u);
+  assert.doesNotMatch(views.first().prev().text(),/Shown “/u);
+});
+
+test("unapplied commands cannot borrow text from an identical visible message", async () => {
+  const $ = await render(hidden(multiple));
+  const note = $("figure").eq(2).prev().text();
+  assert.equal(note.match(/Shown “/gu)?.length,1);
+  assert.match(note,/L-MessageArea ← R-EmailMustBeUnique.messages Position and content not verified/u);
+});
