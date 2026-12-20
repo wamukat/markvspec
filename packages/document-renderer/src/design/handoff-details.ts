@@ -83,6 +83,7 @@ export function definitionDetails(c: HandoffContext): string {
   const parents = parentLinks(c);
   const extensions = new Map<number, string>();
   for (const diagnostic of spec.diagnostics) {
+    if (diagnostic.line === undefined) continue;
     if (diagnostic.message.startsWith("Unknown structured item in ")) {
       extensions.set(diagnostic.line, t("未対応の指定（原文のみ）", "Unsupported setting (source only)"));
     } else if (diagnostic.message.startsWith("Extension item in ")) {
