@@ -14,13 +14,35 @@ function inside(root: string, file: string) {
   return !isAbsolute(name) && name !== ".." && !name.startsWith(".." + sep);
 }
 
+// Compare existing files without assuming a case-insensitive file system.
+// Device and inode also identify hard links. Never merge unavailable files.
+export function handoffFileIdentity(path: string): string {
+  const info = statSync(path, { bigint: true });
+  return info.ino === 0n ? realpathSync.native(path) : `${info.dev}:${info.ino}`;
+}
+
+// Keep relative references in the spelling used by the caller. A workspace
+// may itself be a symlink (e.g. /tmp on macOS). Stop at the closest root.
+function handoffLimit(source: string, roots: readonly string[]) {
+  const candidates = new Set<string>();
+  for (const root of roots) {
+    try { candidates.add(handoffFileIdentity(root)); }
+    catch { /* An unavailable workspace cannot grant access. */ }
+  }
+  for (let dir = dirname(source); candidates.size; dir = dirname(dir)) {
+    if (candidates.has(handoffFileIdentity(dir))) return dir;
+    if (dirname(dir) === dir) break;
+  }
+  return dirname(source);
+}
+
 // Resolve only files explicitly requested by the reader. Start with the
 // shortest aliases, widening for sibling folders only within the caller's root.
-export function prepareHandoff(sourcePath: string, outputPath: string, root: string,
+export function prepareHandoff(sourcePath: string, outputPath: string, root: string | readonly string[],
   editorText?: (path: string) => string | undefined): HandoffFile {
   const source = resolve(sourcePath);
-  const limit = inside(root, source) ? resolve(root) : dirname(source);
-  const boundary = realpathSync(limit);
+  const limit = handoffLimit(source, typeof root === "string" ? [root] : root);
+  const boundary = realpathSync.native(limit);
   const cache = new Map<string, string>();
   for (let dir = dirname(source); ; dir = dirname(dir)) {
     const entry = relative(dir, source).split(sep).join("/");
@@ -31,7 +53,7 @@ export function prepareHandoff(sourcePath: string, outputPath: string, root: str
         if (cache.has(file)) return cache.get(file);
         let real: string;
         try {
-          real = realpathSync(file);
+          real = realpathSync.native(file);
           if (!inside(boundary, real) || !statSync(real).isFile()) return;
         } catch { return undefined; }
         const text = editorText?.(file) ?? readFileSync(real, "utf8");

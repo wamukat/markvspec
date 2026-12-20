@@ -12,15 +12,37 @@ export async function exportHandoffDocument(document: vscode.TextDocument, forma
   const source = document.uri.fsPath;
   const action = t("出力", "Export");
   try {
-    const { prepareHandoff, publishHandoffs, handoffMessages } = await import("@markvspec/exporter");
-    const root = vscode.workspace.getWorkspaceFolder(document.uri)?.uri.fsPath ?? dirname(source);
+    const { handoffFileIdentity, prepareHandoff, publishHandoffs, handoffMessages } = await import("@markvspec/exporter");
+    const roots = (vscode.workspace.workspaceFolders ?? [])
+      .filter(folder => folder.uri.scheme === "file").map(folder => folder.uri.fsPath);
+    const editors = new Map<string, vscode.TextDocument[]>();
+    for (const editor of new Set([document, ...vscode.workspace.textDocuments])) {
+      if (editor.uri.scheme !== "file" || (editor !== document && !editor.isDirty)) continue;
+      let key: string;
+      try { key = handoffFileIdentity(editor.uri.fsPath); }
+      catch {
+        if (editor === document) throw new Error(t("原文を確認できません。", "Cannot access source file: ") + source);
+        continue;
+      }
+      const group = editors.get(key) ?? [];
+      group.push(editor);
+      editors.set(key, group);
+    }
     const destination = join(dirname(source), defaultExportHtmlBaseName(source) + ".handoff." + format);
     const dirty = new Set<string>();
-    const file = prepareHandoff(source, destination, root, path => {
-      const editor = path === source ? document : vscode.workspace.textDocuments.find(d =>
-        d.uri.scheme === "file" && d.uri.fsPath === path);
-      if (editor?.isDirty) dirty.add(path);
-      return editor?.getText();
+    const file = prepareHandoff(source, destination, roots, path => {
+      const group = editors.get(handoffFileIdentity(path));
+      if (!group) return;
+      const changed = group.filter(editor => editor.isDirty);
+      if (!changed.length) return group[0].getText();
+      const text = changed[0].getText();
+      if (changed.some(editor => editor.getText() !== text)) {
+        throw new Error(t("同じファイルに異なる未保存の変更があります。内容を確認してください。",
+          "Conflicting unsaved edits to the same file. Review these editors: ") +
+          changed.map(editor => editor.uri.fsPath).join(", "));
+      }
+      for (const editor of changed) dirty.add(editor.uri.fsPath);
+      return text;
     });
     const messages = handoffMessages(file, vscode.env.language);
     if (!file.result.ok) {

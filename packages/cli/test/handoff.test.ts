@@ -77,3 +77,25 @@ test("the bare project index is not skipped when exporting it alongside its scre
   assert.match(readFileSync(join(root,"vspec.project.handoff.html"),"utf8"),/SCR-HELLO/u);
   assert.ok(readdirSync(root).includes("hello.handoff.html"));
 });
+
+test("handoff resolves sibling sources when the CLI input uses a workspace alias", async t => {
+  const original = process.cwd();
+  const root = mkdtempSync(join(tmpdir(), "markvspec-root-"));
+  t.after(() => {
+    process.chdir(original);
+    rmSync(root, { recursive: true, force: true });
+  });
+  const work = join(root, "work");
+  const alias = join(root, "alias");
+  mkdirSync(join(work, "index"), { recursive: true });
+  symlinkSync(work, alias, "junction");
+  writeFileSync(join(work, "hello.vspec.md"), readFileSync("../../examples/01-basics/hello-screen.vspec.md"));
+  const file = join(alias, "index", "vspec.project.md");
+  writeFileSync(file, [
+    "---","id: PRJ-TEST","type: project","title: Test","screens:",
+    "  - id: SCR-HELLO","    path: ../hello.vspec.md","---","","# PRJ-TEST Test"
+  ].join("\n"));
+  process.chdir(work);
+  assert.equal(await main(["export", "html", file, "--out", root, "--format", "handoff"]), 0);
+  assert.match(readFileSync(join(root, "vspec.project.handoff.html"), "utf8"), /Hello MarkVSpec/u);
+});

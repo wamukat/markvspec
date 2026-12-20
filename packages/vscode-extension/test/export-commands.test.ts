@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as vscode from "vscode";
@@ -296,4 +296,73 @@ test("both handoff commands accept a bare project index opened as Markdown", asy
   vscodeMock.saveDialogResult = vscode.Uri.file(target);
   await command("markvspec.exportHtml")();
   assert.match(readFileSync(target,"utf8"),/SCR-HELLO/u);
+});
+
+test("handoff resolves an aliased workspace and confirms dirty aliases without crossing its boundary", async t => {
+  const root = mkdtempSync(join(tmpdir(), "markvspec-alias-"));
+  const workspace = vscode.workspace as unknown as { workspaceFolders?: unknown[]; textDocuments: vscode.TextDocument[] };
+  const before = { workspaceFolders: workspace.workspaceFolders, textDocuments: workspace.textDocuments };
+  t.after(() => {
+    Object.assign(workspace, before);
+    vscodeMock.reset();
+    rmSync(root, { recursive: true, force: true });
+  });
+  const work = join(root, "work");
+  const alias = join(root, "alias");
+  mkdirSync(join(work, "index"), { recursive: true });
+  symlinkSync(work, alias, "junction");
+  const path = join(work, "index", "vspec.project.md");
+  const child = join(work, "hello.vspec.md");
+  const original = readFileSync("../../examples/01-basics/hello-screen.vspec.md", "utf8");
+  writeFileSync(child, original);
+  const project = (file: string) => ["---","id: PRJ-TEST","type: project","title: Test","screens:",
+    "  - id: SCR-HELLO","    path: ../" + file,"---","","# PRJ-TEST Test"].join("\n");
+  writeFileSync(path, project("hello.vspec.md"));
+  workspace.workspaceFolders = [{ uri: vscode.Uri.file(alias) }];
+  const dirty = (file: string, label: string) => Object.assign(textDocument(file), {
+    isDirty: true, getText: () => original.replaceAll("Hello MarkVSpec", label)
+  });
+  workspace.textDocuments = [dirty(join(alias, "hello.vspec.md"), "Changed title")];
+  vscodeMock.reset();
+  vscodeMock.activeTextEditor = { document: Object.assign(textDocument(path), { getText: () => readFileSync(path, "utf8") }) };
+  vscodeMock.exportFormat = "handoff";
+  registerExports();
+  const target = join(root, "result.html");
+  writeFileSync(target, "prior");
+  vscodeMock.saveDialogResult = vscode.Uri.file(target);
+  for (const format of ["Html", "Pdf"]) {
+    await command("markvspec.export" + format)();
+    assert.match(vscodeMock.informationMessages.at(-1) ?? "", /unsaved/u);
+    assert.equal(vscodeMock.saveDialogCalls.length, 0);
+    assert.equal(readFileSync(target, "utf8"), "prior");
+  }
+  vscodeMock.confirmation = "Export";
+  const run = command("markvspec.exportHtml");
+  await run();
+  const output = readFileSync(target, "utf8");
+  assert.match(output, /Changed title/u);
+  assert.equal(readFileSync(child, "utf8"), original);
+  workspace.textDocuments.push(dirty(child, "Conflict"));
+  await run();
+  assert.match(vscodeMock.warningMessages.at(-1) ?? "", /conflicting/i);
+  assert.equal(readFileSync(target, "utf8"), output);
+  // A different case can name either the same file or a distinct file.
+  const upper = join(work, "HELLO.vspec.md");
+  const sameFile = existsSync(upper);
+  if (!sameFile) writeFileSync(upper, original);
+  workspace.textDocuments = [dirty(upper, "Case-sensitive test")];
+  await run();
+  assert.equal(readFileSync(target, "utf8").includes("Case-sensitive test"), sameFile);
+  workspace.textDocuments = [];
+  const prior = readFileSync(target, "utf8");
+  const calls = vscodeMock.saveDialogCalls.length;
+  assert.equal(calls, 2);
+  mkdirSync(join(root, "outside"));
+  writeFileSync(join(root, "outside", "hello.vspec.md"), original);
+  symlinkSync(join(root, "outside"), join(work, "escape"), "junction");
+  writeFileSync(path, project("escape/hello.vspec.md"));
+  await run();
+  assert.match(vscodeMock.warningMessages.at(-1) ?? "", /Cannot generate/u);
+  assert.equal(vscodeMock.saveDialogCalls.length, calls);
+  assert.equal(readFileSync(target, "utf8"), prior);
 });
