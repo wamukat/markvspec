@@ -1,4 +1,4 @@
-import { citation } from "./handoff-evidence.js";
+import { citation, badge, type Marked } from "./handoff-evidence.js";
 import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
@@ -75,19 +75,6 @@ function condition(c: HandoffContext, owner: object, test: ReaderCondition) {
     : test.matched ? t("成立","true") : t("不成立","false");
   const source = c.id(owner).replace(/-l\d+$/u,"-l" + test.line);
   return link(source, names.get(test.key) ?? test.key) + " " + esc(test.expression) + " (" + status + ")";
-}
-
-// Composition deliberately suppresses template badges in live preview.
-// Reattach them only on the drawing copy, using the defining occurrence
-// (the same layout ID can be used in several viewports).
-type Marked = { id: string; documentRole?: "template"; properties: { marker?: unknown } };
-function badge(c: HandoffContext, record: Marked) {
-  if (record.documentRole !== "template") return record.properties.marker;
-  const origin = c.model.origin(record);
-  const source = origin && c.model.documents.get(origin.file)?.definition;
-  const original = source && [...source.layoutGroups, ...source.elements, ...source.actions, ...source.formGroups]
-    .find(item => item.id === record.id && item.location.line === origin.occurrence.line);
-  return "T·" + (original?.properties.marker || record.id);
 }
 
 function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows: string[][]; label: string }) {

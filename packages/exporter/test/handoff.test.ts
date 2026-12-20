@@ -192,7 +192,7 @@ test("outcome index separates inherited conditions, trigger events, checks and i
   assert.ok(cells.eq(3).find(back.attr("href")!).length);
 });
 
-test("outcome index keeps whole inserted text and links separately to both required inputs", async () => {
+test("outcome index links to long text in full and separately to both required inputs", async () => {
   const name = "06-structured-sections/history-and-errors.vspec.md";
   const text = "begin " + "an <example> & a word ".repeat(260) + "end";
   const $ = await render(name, new Map([[name, examples.get(name)!.replace(
@@ -200,7 +200,9 @@ test("outcome index keeps whole inserted text and links separately to both requi
   const index = $("table").first();
   const row = index.find('a[href="#d1-l103"]').closest("tr");
   for (const n of [153,154,155,108,109,74]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length,1);
-  assert.ok(row.text().includes(text));
+  assert.match(row.text(), /See definition for full text/u);
+  assert.ok($("#d1-l74").closest("tr").text().includes(text));
+  assert.ok(!row.text().includes("begin "));
   assert.equal(row.find("example").length,0);
   assert.doesNotMatch(row.text(), /could not be saved/u);
   assert.match(index.text(), /send-failed.*Account settings could not be saved/u);
@@ -215,4 +217,55 @@ test("a template link and an unbound button stay distinct in the composed placem
   const button = rows.filter((_, node) => $(node).text().includes("Open settings"));
   assert.match(button.text(), /No action specified/u);
   assert.doesNotMatch(button.text(), /Link to/u);
+});
+
+test("step execution and validation applicability cite their own guards", async () => {
+  const entry = "06-structured-sections/rule-results.vspec.md";
+  const text = examples.get(entry)!.replace("- case: checked", "- receive:\n  - validation: V-Name.result\n$&");
+  const $ = await render(entry, new Map([[entry, text]]));
+  const checks = $("table").first().find("tbody td").eq(1);
+  assert.match(checks.text(), /Run step when .*確認可能.*\[L61\].*Validate when .*会員名区分.*required \[L81\].*E-Name.value is present/u);
+  for (const n of [61,81]) assert.equal(checks.find('a[href="#d1-l' + n + '"]').length,1);
+});
+
+test("business rule messages cite each plural message line, separately from a field validation", async () => {
+  const entry = "03-actions/display-effects.vspec.md";
+  const text = examples.get(entry)!.replace("This email address is already registered.", "$&\n  - Try a different address.");
+  const $ = await render(entry, new Map([[entry, text]]));
+  const index = $("table").first();
+  const duplicate = index.find('a[href="#d1-l230"]').closest("tr");
+  assert.match(duplicate.text(), /duplicate.*registered\. \[L230\].*Try a different address\. \[L231\]/u);
+  assert.equal(duplicate.find('a[href="#d1-l231"]').length,1);
+  assert.equal(duplicate.find('a[href="#d1-l221"]').length,0);
+  assert.equal(index.find('a[href="#d1-l221"]').length,1);
+});
+
+test("template actions and displays have separate indexes per composition and cite the declaring file", async () => {
+  const template = "05-reuse/responsive-template-shell.vspec.md";
+  const entry = "05-reuse/responsive-slot-page.vspec.md";
+  const text = examples.get(template)!.replace("- href: /account/settings", "$&\n- action: A-Settings\n- action event: click\n- disabled when: idle") +
+    "\n## Actions\n\n### A1:A-Settings Show\n\n#### From\n- idle\n\n#### P1: Process Show\n- case: shown\n  - state: idle\n  - display:\n    - target: L-DesktopShell\n    - element: E-ResponsiveDefaultMessage\n  - stop\n";
+  const $ = await render(entry, new Map([[entry, examples.get(entry)!], [template, text]]));
+  for (const prefix of ["d1","d2"]) {
+    const row = $('[id^="outcomes-' + prefix + '-"]').closest("tr");
+    assert.equal(row.length, 1);
+    assert.ok(row.find('a[href="#d2-l83"]').length);
+    assert.ok(row.find('[id^="display-' + prefix + '-"]').length);
+    assert.match(row.text(), /Responsive shell default content/u);
+  }
+  assert.ok($('a[href^="#display-d2-"]').length);
+});
+
+test("static display quotations respect text fallbacks, dialog content and toast captions", async () => {
+  const history = "06-structured-sections/history-and-errors.vspec.md";
+  const $ = await render(history, new Map([[history, examples.get(history)!.replaceAll("- text:", "- label:")]]));
+  assert.match($("table").first().text(), /Display name and notification email are required\. \[L74\].*Account settings could not be saved\. \[L79\]/u);
+  const entry = "03-actions/display-effects.vspec.md";
+  const text = examples.get(entry)!.replace("- message: This targetless", "- content: This targetless")
+    .replace("- message: Draft saved.", "$&\n- label: Undo\n- action: A-CloseDeleteDialog");
+  const index = (await render(entry, new Map([[entry, text]])))("table").first();
+  assert.match(index.text(), /Delete draft\?.*This targetless dialog.*\[L92\]/u);
+  const toast = index.find('a[href="#d1-l111"]').closest("tr");
+  assert.match(toast.text(), /Draft saved\./u);
+  assert.doesNotMatch(toast.text(), /Undo/u);
 });

@@ -46,13 +46,13 @@ export function actionSummary(c: HandoffContext): string {
         !destinations.length && effect.to ? c.refs(effect.to) : "",
         ...(b?.outcome.errorCodes ?? []).map(c.refs),
         ...displayEvidence(c, (b ?? p?.direct)?.explicitDisplay).map((value, i) =>
-          i || !effect.display ? value : '<span id="display-' + c.id(effect.display) + '">' + value + '</span>')
+          i || !effect.display ? value : '<span id="display-' + c.prefix + '-' + c.id(effect.display) + '">' + value + '</span>')
       ].filter(Boolean);
       const label = b ? [b.outcome.result, b.outcome.response?.definition].filter(Boolean).join(" · ")
         : effect.to || effect.display || effect.sideEffects.length ? t("直接効果", "Direct effects") : t("工程", "Step");
       const checks = p && !seen.has(p) ? stepChecks(c, p) : [];
       if (p) seen.add(p);
-      const key = "outcomes-" + c.id(a.location);
+      const key = "outcomes-" + c.prefix + "-" + c.id(a.location);
       const title = first ? '<b id="' + key + '">' + action + '</b>' : action;
       rows.push([[title, from, ...(first ? triggers : [])].join("<br>"),
         [p ? c.ref(p.step, stepName(p)) : "", ...checks].join("<br>"),
@@ -86,7 +86,7 @@ function origins(c: HandoffContext, a: ReaderAction) {
     '<p class="form-submit"><b>' + t("フォーム送信の指定", "Form submission binding") + '</b>　' +
     c.ref(group, group.id + ".submit") + " · " + c.source(submit) + '</p>').join("");
   return '<p class="starts"><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) +
-    (a.steps.length || a.otherwise.length ? " · " + link("outcomes-" + c.id(a.location), t("起点の条件・検査と表示文", "Trigger conditions, checks and display text")) : "") + '</p>' + forms +
+    (a.steps.length || a.otherwise.length ? " · " + link("outcomes-" + c.prefix + "-" + c.id(a.location), t("起点の条件・検査と表示文", "Trigger conditions, checks and display text")) : "") + '</p>' + forms +
     (rows.length ? table([t("起点", "Trigger"), t("明示イベント", "Explicit event"),
       t("プレビュー", "Preview"), t("原文", "Source")], rows, [32, 23, 20, 25])
       : forms ? "" : '<p>' + t("項目・イベントからの起点指定なし", "No element or event binding specified") + '</p>');
@@ -192,7 +192,7 @@ export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): st
     if (row.kind === "code") return '<code style="white-space:pre-wrap">' + esc(row.raw) + '</code>';
     const display = owner?.display;
     if (display && (display.element || display.message || display.target || display.partial) && display.location.line === n) {
-      return c.refs(value) + " " + link("display-" + c.id(display), t("表示先と内容を確認", "See display details"));
+      return c.refs(value) + " " + link("display-" + c.prefix + "-" + c.id(display), t("表示先と内容を確認", "See display details"));
     }
     return c.refs(value) + (step ? parameterStatus(c, step, n) : "");
   }
