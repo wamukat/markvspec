@@ -59,10 +59,13 @@ function origins(c: HandoffContext, a: ReaderAction) {
       esc(explicitEvent ?? t("指定なし", "Unspecified")), esc(previewEvent), c.source(location)];
   });
   for (const event of a.events) rows.push([t("イベント", "Event"), esc(event.event), "—", c.source(event)]);
-  return '<p class="starts"><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) + '</p>' +
+  const forms = a.formSubmissions.map(({ group, submit }) =>
+    '<p class="form-submit"><b>' + t("フォーム送信の指定", "Form submission binding") + '</b>　' +
+    c.ref(group, group.id + ".submit") + " · " + c.source(submit) + '</p>').join("");
+  return '<p class="starts"><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) + '</p>' + forms +
     (rows.length ? table([t("起点", "Trigger"), t("明示イベント", "Explicit event"),
       t("プレビュー", "Preview"), t("原文", "Source")], rows, [32, 23, 20, 25])
-      : '<p>' + t("項目・イベントからの起点指定なし", "No element or event binding specified") + '</p>');
+      : forms ? "" : '<p>' + t("項目・イベントからの起点指定なし", "No element or event binding specified") + '</p>');
 }
 
 function decision(c: HandoffContext, p: ReaderStep) {

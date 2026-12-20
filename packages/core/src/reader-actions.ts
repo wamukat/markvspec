@@ -82,6 +82,9 @@ export function readerActions(spec: MarkVSpecParseResult, context: ReaderActionC
       })),
       // The parser's canonical trigger can refer to just the first of several buttons.
       bindings: spec.elements.flatMap(element => bindings(element, action.id)),
+      // A form group's submit declaration does not imply a preview event.
+      formSubmissions: spec.formGroups.flatMap(group =>
+        group.submit?.actionId === action.id ? [{ group, submit: group.submit }] : []),
       events: spec.events.filter(event => event.actionId === action.id),
       steps: action.processSteps.map(step => {
         const { kind, execution } = buildMarkVSpecProcessStepReadModel(step);

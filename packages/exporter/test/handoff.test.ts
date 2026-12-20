@@ -103,3 +103,41 @@ test("embedded partials retain their own item markers inside the host", async ()
   const partial = $("figure .mm-partial-preview").first();
   assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["L1", "1", "2", "3"]);
 });
+
+test("form submissions link each declaring group to the action and back, separately from preview events", async () => {
+  let count = 0;
+  for (const [entry, text] of examples) {
+    const lines = text.split("\n");
+    if (!lines.some(line => line.startsWith("- submit: "))) continue;
+    const $ = await render(entry);
+    let form = "", heading = 0;
+    for (const [n,line] of lines.entries()) {
+      const group = /^### (F-\S+)/u.exec(line);
+      if (group) { form = group[1]; heading = n + 1; }
+      const action = /^- submit: (A-\S+)/u.exec(line)?.[1];
+      if (!action) continue;
+      const start = $('h3[data-action="' + action + '"]');
+      const declaration = start.nextUntil("h3,h4").filter(".form-submit").has('a[href="#d1-l' + heading + '"]');
+      assert.equal(declaration.length,1,entry);
+      assert.equal(declaration.find("a").text(), form + ".submit");
+      assert.ok(declaration.text().includes(" · L" + (n + 1)));
+      assert.ok($("#d1-l" + (n+1)).closest("tr").find('a[href="#' + start.attr("id") + '"]').length);
+      assert.equal(declaration.closest("table").length,0);
+      count++;
+    }
+  }
+  assert.ok(count >= 6);
+});
+
+test("a form-only action lists all submit declarations without inventing a preview trigger", async () => {
+  const entry = "account.vspec.md";
+  const text = examples.get("06-structured-sections/history-and-errors.vspec.md")!
+    .replace("locale: en","locale: ja").replace("- action: A-SaveAccount","")
+    .replace("## Actions", "### F-Other Other\n\n- marker: F2\n- fields: E-DisplayNameInput\n- submit: A-SaveAccount\n\n## Actions");
+  const $ = await render(entry,new Map([[entry,text]]));
+  const origin = $('h3[data-action="A-SaveAccount"]').nextUntil("h3,h4");
+  assert.deepEqual(origin.filter(".form-submit").find("a").toArray().map(node => $(node).text()),
+    ["F-AccountSettings.submit","F-Other.submit"]);
+  assert.match(origin.text(),/フォーム送信の指定/u);
+  assert.doesNotMatch(origin.text(),/起点指定なし|click|Enter/u);
+});
