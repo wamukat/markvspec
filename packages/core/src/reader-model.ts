@@ -180,6 +180,10 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
       return 1;
     };
   }
+  function matches(edge: ReaderUse, child: ReaderDocument) {
+    const { screen } = child.definition;
+    return screen.type === edge.kind && (!edge.id || screen.id === edge.id);
+  }
   function read(file: string, from?: ReaderUse, depth = 0): ReaderDocument | undefined {
     const owner = from?.from.file ?? file;
     const line = from?.from.occurrence.line ?? 1;
@@ -205,12 +209,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     checked.set(file, arrivals);
     function descend(edge: ReaderUse) {
       const child = read(edge.to, edge, depth + (edge.kind === "partial" ? 1 : 0));
-      if (child && (child.definition.screen.type !== edge.kind || (edge.id && child.definition.screen.id !== edge.id))) {
-        collect(edge.from.file, [{ severity: "error", code: "reader.identity", line: edge.from.occurrence.line,
-          message: "Referenced " + edge.kind + " does not match its declaration: " + edge.to }]);
-        return;
-      }
-      return child;
+      return child && matches(edge, child) ? child : undefined;
     }
     if (prior) {
       active.add(file);
@@ -366,6 +365,17 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
   } else read(entry);
 
+  // An edge over budget can still point at a definition read through a
+  // different alias. Validate all declarations against the completed cache.
+  for (const edges of dependencies.values()) {
+    for (const edge of edges) {
+      const child = documents.get(edge.to);
+      if (child && !matches(edge, child)) {
+        error(edge.from.file, edge.from.occurrence.line, "identity",
+          "Referenced " + edge.kind + " does not match its declaration: " + edge.to);
+      }
+    }
+  }
   // State maps need the complete set of definitions, not the subset seen
   // on the first path to a shared parent.
   for (const doc of documents.values()) {

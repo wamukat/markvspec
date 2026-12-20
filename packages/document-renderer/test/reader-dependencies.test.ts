@@ -246,3 +246,19 @@ test("a cyclic entry cannot hide conflicts on independent branches", () => {
   assert.deepEqual(result.diagnostics.filter(d => d.message.includes("Conflicting definitions"))
     .map(d => d.sourcePath).sort(), ["left.md", "right.md"]);
 });
+
+test("even an over-limit declaration is checked against a file known through another ID", () => {
+  const sources = new Map<string, string>();
+  for (let i = 1; i <= 10; i++) {
+    sources.set(i + ".md", page("PRT-N" + i, i < 10 ? [["N" + (i + 1), "./" + (i + 1) + ".md"]] : [["End", "./leaf.md"]]));
+  }
+  sources.set("leaf.md", page("PRT-Other", []));
+  const refs: [string, string][] = [["N1", "./1.md"], ["Other", "./leaf.md"]];
+  for (const order of [refs, [...refs].reverse()]) {
+    sources.set(entry, page("SCR-Root", order));
+    const r = buildReaderModel({ entry, sources });
+    assert.ok(!r.ok);
+    assert.deepEqual(r.diagnostics.map(d => [d.sourcePath, d.line, d.code]).sort(),
+      [["10.md", 8, "reader.dependency"], ["10.md", 8, "reader.identity"]]);
+  }
+});
