@@ -155,3 +155,51 @@ test("related handoff matches complete publications without following navigation
   assert.match(read(),/SCR-REVIEW.A-Go.P1.accepted.draft/u);
   assert.match(read(),/No use declared in supplied screens/u);
 });
+
+test("related diagnostics use the owning screen even for colliding relative file names", async t => {
+  const root = mkdtempSync(join(tmpdir(),"markvspec-sources-"));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  const sub = join(root,"other");
+  mkdirSync(sub);
+  const fixture = (name:string) => readFileSync("../../examples/" + name + ".vspec.md","utf8");
+  const source = join(root,"enroll.vspec.md");
+  writeFileSync(source,fixture("08-contracts/enroll"));
+  const args = ["export","html",source,"--format","handoff","--out",root,"--related"];
+  const output = () => readFileSync(join(root,"enroll.handoff.html"),"utf8");
+  for (const name of ["review.vspec.md","enroll.vspec.md"]) {
+    const target = join(sub,name);
+    writeFileSync(target,fixture("08-contracts/review").replace("name: string","name: string\n    - extra: string"));
+    assert.equal(await main([...args,target]),0);
+    assert.ok(output().includes('href="#transfer-1-42">SCR-REVIEW · ' + name + ' · L42</a>'));
+    assert.ok(!output().includes(root));
+  }
+  const host = join(sub,"profile.vspec.md");
+  writeFileSync(host,fixture("05-reuse/profile-page-with-template"));
+  writeFileSync(join(sub,"template-shell.vspec.md"),fixture("05-reuse/template-shell"));
+  writeFileSync(join(sub,"enroll.vspec.md"),fixture("05-reuse/profile-summary.partial")
+    .replace("locale: en","locale: en\ncustom: value"));
+  writeFileSync(host,readFileSync(host,"utf8").replace("profile-summary.partial.vspec.md","enroll.vspec.md"));
+  assert.equal(await main([...args,host]),0);
+  const diagnostics = output().split('id="diagnostics"')[1].split('id="transfers"')[0];
+  assert.match(diagnostics,/SCR-[^ ]+ · enroll\.vspec\.md · L6/u);
+  assert.doesNotMatch(diagnostics,/href="#d1-l6"/u);
+  assert.ok(!output().includes(root));
+});
+
+test("related exports reject parent paths that resolve through a different symlink target", async t => {
+  if (process.platform === "win32") return t.skip("POSIX symlink traversal");
+  const root = mkdtempSync(join(tmpdir(),"markvspec-alias-"));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  mkdirSync(join(root,"foo","bar"),{recursive:true});
+  symlinkSync(join(root,"foo","bar"),join(root,"alias"));
+  const selected = root + "/alias/../review.vspec.md";
+  const review = readFileSync("../../examples/08-contracts/review.vspec.md","utf8");
+  const source = join(root,"enroll.vspec.md");
+  writeFileSync(source,readFileSync("../../examples/08-contracts/enroll.vspec.md","utf8"));
+  writeFileSync(join(root,"foo","review.vspec.md"),review);
+  writeFileSync(join(root,"review.vspec.md"),review.replace("Through confirmation","PRIVATE_SCOPE"));
+  for (const [entry,related] of [[source,selected],[selected,source]]) {
+    assert.equal(await main(["export","html",entry,"--format","handoff","--related",related,"--out",root]),1);
+  }
+  assert.ok(!readdirSync(root).some(file => file.endsWith(".html")));
+});

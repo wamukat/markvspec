@@ -1,6 +1,6 @@
 import { transferAppendix } from "./handoff-transfers.js";
 import {
-  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type ReaderDocument, type ReaderResult
+  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type MarkVSpecDiagnostic, type ReaderDocument, type ReaderResult
 } from "@markvspec/core";
 import { actionDetails, actionSummary } from "./handoff-actions.js";
 import { contexts, esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
@@ -9,6 +9,13 @@ import { renderFigures } from "./handoff-figures.js";
 import { handoffStyle } from "./handoff-style.js";
 
 type Accepted = Extract<ReaderResult, { ok: true }>;
+
+// A reader file name is local to one screen's source set. The same
+// relative name in another set is not a reference to the root document.
+export interface RelatedScreens {
+  screens: ReaderDocument[];
+  owners: Map<MarkVSpecDiagnostic, ReaderDocument>;
+}
 
 function overview(c: HandoffContext) {
   const { doc, t, prefix, model } = c;
@@ -74,7 +81,8 @@ function checkAnchors(html: string, all: HandoffContext[]) {
 }
 
 /** Generate a self-contained document from an already validated, bounded input set. */
-export function renderHandoffHtml({ model, diagnostics }: Accepted, screens?: ReaderDocument[]) {
+export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: RelatedScreens) {
+  const screens = related?.screens;
   const index = model.index;
   const root = index?.project.project ?? model.documents.get(model.entry)?.definition.screen;
   const ja = /^ja(?:[-_]|$)/iu.test(root?.frontMatter.locale ?? "");
@@ -108,8 +116,13 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, screens?: Re
   parts.push('<h2 id="diagnostics">' + t("5　診断","5　Diagnostics") + '</h2>',
     table([t("種類","Severity"), t("原文","Source"),t("内容","Message")],diagnostics.map(d => {
       const file = d.sourcePath ?? model.entry;
-      const c = all.find(item => item.doc.file === file);
-      const label = d.line ? file + " · L" + d.line : file;
+      const owner = related?.owners.get(d);
+      const c = owner ? undefined : all.find(item => item.doc.file === file);
+      const label = (owner ? owner.definition.screen.id + " · " : "") + file + (d.line ? " · L" + d.line : "");
+      if (owner && owner.file === file && owner.definition.transfers?.some(op => op.line === d.line)) {
+        const target = "transfer-" + related!.screens.indexOf(owner) + "-" + d.line;
+        return [esc(d.severity) + " " + esc(d.code), link(target,label), esc(renderDiagnosticMessageForLocale(d,lang))];
+      }
       const row = c?.doc.source.lines[(d.line ?? 0)-1];
       return [esc(d.severity) + " " + esc(d.code), c && row && !["blank","comment"].includes(row.kind)
         ? link(c.line(row.line),label) : esc(label), esc(renderDiagnosticMessageForLocale(d,lang))];

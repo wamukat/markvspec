@@ -1,13 +1,14 @@
 import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { buildReaderModel, renderDiagnosticMessageForLocale, transferDiagnostics, type ReaderDocument, type ReaderResult } from "@markvspec/core";
+import type { RelatedScreens } from "@markvspec/document-renderer/design/handoff";
 import { renderHandoffBytes } from "./handoff.js";
 
 export interface HandoffFile {
   sourcePath: string;
   outputPath: string;
   result: ReaderResult;
-  screens?: ReaderDocument[];
+  related?: RelatedScreens;
 }
 
 function inside(root: string, file: string) {
@@ -48,34 +49,47 @@ export function prepareHandoff(sourcePath: string, outputPath: string, root: str
     if (!/\.vspec\.md$/iu.test(path) || !statSync(path,{throwIfNoEntry:false})?.isFile())
       throw new Error("Expected a single screen file / 画面ファイルを1件指定してください (#" + (i+1) + ")");
     const key = handoffFileIdentity(path);
+    // A lexical ".." can back out of a symlink rather than its target.
+    // Never validate one file and then read a different normalized path.
+    const normalized = resolve(path);
+    if (path !== normalized && (!statSync(normalized,{throwIfNoEntry:false})?.isFile() ||
+        handoffFileIdentity(normalized) !== key || realpathSync.native(path) !== realpathSync.native(normalized)))
+      throw new Error("Ambiguous screen path / 画面の実体を特定できません (#" + (i+1) + ")");
     if (seen.has(key)) throw new Error("Duplicate screen file / 同じファイルの重複指定 (#" + (i+1) + ")");
     seen.add(key);
   }
   const files = inputs.map(path => readDocument(path,outputPath,root,editorText));
   const diagnostics = files.flatMap(f => f.result.diagnostics);
   const screens: ReaderDocument[] = [];
-  for (const {result} of files) {
+  const owners: RelatedScreens["owners"] = new Map();
+  for (const [i,{result}] of files.entries()) {
     if (!result.ok) continue;
     const doc = result.model.documents.get(result.model.entry);
     if (!doc || doc.definition.screen.type !== "screen")
       throw new Error("Only screens can be related / 関連指定には画面だけを使用できます。");
     screens.push(doc);
+    if (i) for (const d of result.diagnostics) owners.set(d, doc);
   }
   const specs = screens.map(doc => doc.definition);
   const ids = new Set(specs.map(spec => spec.screen.id));
-  for (const {definition:spec,file} of screens) {
+  for (const doc of screens) {
+    const {definition:spec,file} = doc;
     if (specs.filter(s => s.screen.id === spec.screen.id).length > 1) {
       diagnostics.push({severity:"error",sourcePath:file,line:1,message:"Duplicate screen ID / 画面IDの重複: " + spec.screen.id});
     }
     // Only an absent owner is outside the check. A missing publication on
     // a provided screen still fails the same checks as a complete project.
     const transfers = spec.transfers?.filter(t => ids.has(t.endpoint.split(".")[0]));
-    for (const d of transferDiagnostics({...spec,transfers},specs)) diagnostics.push({...d,sourcePath:file});
+    for (const d of transferDiagnostics({...spec,transfers},specs)) {
+      const diagnostic = {...d,sourcePath:file};
+      diagnostics.push(diagnostic);
+      if (doc !== screens[0]) owners.set(diagnostic, doc);
+    }
   }
   const first = files[0].result;
   const result: ReaderResult = !first.ok || diagnostics.some(d => d.severity === "error")
     ? {ok:false,diagnostics} : {...first,diagnostics};
-  return {sourcePath,outputPath,result,screens};
+  return {sourcePath,outputPath,result,related:{screens,owners}};
 }
 
 function readDocument(sourcePath: string, outputPath: string, root: string | readonly string[],
@@ -110,7 +124,8 @@ function readDocument(sourcePath: string, outputPath: string, root: string | rea
 
 export function handoffMessages(file: HandoffFile, locale: string) {
   return file.result.diagnostics.map(d => {
-    const path = d.sourcePath ?? file.sourcePath;
+    const owner = file.related?.owners.get(d);
+    const path = (owner ? owner.definition.screen.id + " · " : "") + (d.sourcePath ?? file.sourcePath);
     const ja = /^ja/iu.test(locale);
     const guidance = d.code === "reader.path" || d.code === "reader.missing"
       ? (ja ? "参照元と参照先を含むフォルダーを作業ディレクトリまたはワークスペースにし、相対パスを確認してください。"
@@ -142,11 +157,11 @@ export async function publishHandoffs(files: HandoffFile[], format: "html" | "pd
   let installed = 0;
   let keep = false;
   try {
-    for (const { result, outputPath, screens } of files) {
+    for (const { result, outputPath, related } of files) {
       if (!result.ok) throw new Error("Invalid handoff input");
       const target = resolve(outputPath);
       const path = join(stage, String(pending.length));
-      const bytes = await renderHandoffBytes(result, format, screens).catch(error => {
+      const bytes = await renderHandoffBytes(result, format, related).catch(error => {
         if (format === "pdf" && error instanceof Error && /Invalid MARKVSPEC_PDF_BROWSER|No compatible PDF browser|spawn .*ENOENT/u.test(error.message)) {
           throw new Error("PDF requires Chrome, Edge, Brave or Chromium / PDF 出力には対応ブラウザーが必要です。 " + error.message, { cause: error });
         }
