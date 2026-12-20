@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梱包台の確保 · SCR-PACK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:960px;padding:3%;font:16px/1.55 system-ui;color:#183144;overflow-wrap:anywhere}
+header{border-top:5px solid #086866;padding-top:10px;color:#086866;font-weight:650;letter-spacing:.04em}
+h1,h2,h3,p{margin:.55em 0}h1{font-size:2em}h2{font-size:1.25em;border-bottom:2px solid #183144;padding-bottom:.3em}h3{font-size:1.05em}
+a{color:#005f69;text-underline-offset:3px}a:hover,:target{background:#fff1be}
+section,article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding:1em 0;border-bottom:1px solid #b7c6ca}
+article{grid-template-columns:31% 65%;align-items:start}
+figure{background:#edf3f5;border:1px solid #92aab3;border-radius:5px;padding:1em;margin:0;text-align:center}
+strong{display:inline-block;color:white;background:#24495d;padding:.35em .9em;border-radius:4px}
+small,footer{font-size:.9em;color:#455f70}footer{margin:1em 0}
+aside{padding:.55em;background:#fff4de;border-left:3px solid #985600}
+@media screen and (max-width:660px){section,article{display:block}figure{margin-bottom:.7em}}
+@page{size:A4;margin:15mm}
+@media print{body{padding:0;font-size:10.5pt;print-color-adjust:exact}main+main{break-before:page}section,article{break-inside:avoid}a{color:inherit}}
+nav{display:flex;flex-wrap:wrap;gap:.35em 1em}
+nav a,span{white-space:nowrap}
+figure a{font-size:.9em}strong a{color:white}strong a:hover{color:#183144}
+@media screen and (max-width:660px){section{display:flex;flex-direction:column;gap:0;align-items:stretch}section div{display:contents}section div>b{order:-1;margin-bottom:.4em}}
+</style>
+<main id="top">
+<header>SCR-PACK　 /　 desktop　 ·　 new.vspec.md　<span>1–16</span></header>
+<h1>梱包台の確保</h1>
+<nav><a href="#views">01　状態別の図</a><a href="#actions">02　処理と分岐</a><a href="#items">03　定義</a><a href="#checks">04　診断</a></nav>
+<p>初期状態は ready。送信後は pending で応答を待つ。<br>送信できなければ再送できる。競合時に別の台を選ぶ方法は未記載。</p>
+<h2 id="views">01　標準表示と操作　<small><a href="#items">丸数字は文書内の項目番号</a>。番号・角括弧は図の注記</small></h2>
+<section id="ready">
+<figure><b><a href="#e1">①</a> 第3梱包台</b><p><strong><a href="#e2">②</a> この台を確保</strong></p></figure>
+<div><b>ready　初期</b><p>② E-Claim を押す → <a href="#claim">A-Claim（2頁）</a><br>無効化条件の指定なし。</p>
+送信済み → <a href="#pending">pending</a><br>送信失敗 → <a href="#offline">offline</a></div>
+</section>
+<section id="pending">
+<figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e3">③</a> 空き状況を確認中</p></figure>
+<div><b>pending　応答待ち</b><p>ボタンは非表示。<a href="#receive">A-Allocation（2頁）</a></p>
+201 → <a href="#assigned">assigned</a>　409 → <a href="#occupied">occupied</a></div>
+</section>
+<section id="offline">
+<figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e4">④</a> [警告] 送信できませんでした。端末の接続を確認してください。</p><strong><a href="#e5">⑤</a> 再送する</strong></figure>
+<div><b>offline　送信失敗</b><p>⑤ E-Retry を押す → <a href="#claim">A-Claim（2頁）</a><br>無効化条件の指定なし。</p>
+送信済み → <a href="#pending">pending</a><br>再び送信失敗 → offline に戻る</div>
+</section>
+<section id="assigned">
+<figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e7">⑦</a> [成功] 確保しました。荷物を載せてください。</p></figure>
+<div><b>assigned　確保成功</b><p><a href="#receive">201 の応答（2頁）</a>で表示。<br>操作の指定なし。</p></div>
+</section>
+<section id="occupied">
+<figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e6">⑥</a> [危険] 他の作業者が使用中です。別の台を選んでください。</p></figure>
+<div><b>occupied　競合</b><p><a href="#receive">409 の応答（2頁）</a>で表示。<br>別の台を選ぶ操作の指定なし。</p></div>
+</section>
+<footer>④⑥⑦ は状態に応じた表示。表示命令の指定なし。　1 / 2</footer>
+</main>
+<main>
+<header>SCR-PACK　 /　 <a href="#top">梱包台の確保 ↑</a>　 ·　 new.vspec.md　数字の範囲は原文行</header>
+<h2 id="actions">02　処理と分岐　<small>状態名から1頁の図へ</small></h2>
+<article id="claim">
+<div><b>A-Claim</b><br>台を確保する<br><small><span>85–98</span></small></div>
+<div><a href="#ready">ready ②</a> または <a href="#offline">offline ⑤</a> のクリックで開始
+<h3>P1　確保を要求する</h3>
+POST /packing-stations/3/claims<br>
+sent　送信済み → <a href="#pending">pending</a> → <a href="#receive">応答の処理へ</a><br>
+send-failed　送信失敗 → <a href="#offline">offline</a></div>
+</article>
+<article id="receive">
+<div><b>A-Allocation</b><br>割当結果を確認する<br><small><span>100–113</span></small></div>
+<div><a href="#pending">pending</a> で <a href="#claim">A-Claim.P1.response</a> を受信
+<h3>P1　確保の成否を判定する</h3>
+success　201 created → <a href="#assigned">assigned</a><br>
+failure　409 occupied → <a href="#occupied">occupied</a></div>
+</article>
+<aside>上記以外の応答の扱いは記載なし。</aside>
+<h2 id="items">03　配置と項目　<small>丸数字で <a href="#views">1頁の図 ↑</a> と照合</small></h2>
+<p><b>L-Station</b> 作業台　縦積み ① ② ③ L-Retry ⑥ ⑦　<span>18–31</span><br>
+<b>L-Retry</b> 未送信時の操作　縦積み ④ ⑤　<a href="#offline">offline</a> のみ　<span>33–41</span></p>
+<p><b id="e1">①</b> E-Title　見出し（レベル1）　第3梱包台　全状態　<span>45–48</span><br>
+<b id="e2">②</b> E-Claim　ボタン「この台を確保」　<a href="#ready">ready</a> のみ → <a href="#claim">A-Claim</a>　<span>50–54</span><br>
+<b id="e3">③</b> E-Progress　テキスト「空き状況を確認中」　<a href="#pending">pending</a> のみ　<span>56–59</span><br>
+<b id="e4">④</b> E-Network　警告バナー　親 L-Retry に従い <a href="#offline">offline</a> のみ　<span>61–64</span><br>
+送信できませんでした。端末の接続を確認してください。<br>
+<b id="e5">⑤</b> E-Retry　ボタン「再送する」　親 L-Retry に従い <a href="#offline">offline</a> のみ → <a href="#claim">A-Claim</a>　<span>66–69</span><br>
+<b id="e6">⑥</b> E-Busy　危険バナー　<a href="#occupied">occupied</a> のみ　<span>71–75</span><br>
+他の作業者が使用中です。別の台を選んでください。<br>
+<b id="e7">⑦</b> E-Go　成功バナー　<a href="#assigned">assigned</a> のみ　<span>77–81</span><br>
+確保しました。荷物を載せてください。</p>
+<h3>シナリオ別の表示例　<small>指定状態の標準図と同じ表示</small></h3>
+<p>disconnected → <a href="#offline">offline</a>　A-Claim.P1.send-failed　<span>117–121</span><br>
+claimed-by-colleague → <a href="#occupied">occupied</a>　A-Allocation.P1.failure　<span>123–127</span></p>
+<h2 id="checks">04　診断</h2>
+<footer>エラー 0 件・警告 0 件　 /　 <a href="#top">先頭へ ↑</a>　2 / 2</footer>
+</main>
+</html>

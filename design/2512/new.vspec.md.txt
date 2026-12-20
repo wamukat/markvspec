@@ -1,0 +1,127 @@
+---
+id: SCR-PACK
+type: screen
+title: 梱包台の確保
+locale: ja
+---
+
+# SCR-PACK 梱包台の確保
+
+## States
+
+- ready*
+- pending
+- offline
+- occupied
+- assigned
+
+## Layout: desktop
+
+### L-Station 作業台
+
+- stack
+
+#### Items
+
+- E-Title
+- E-Claim
+- E-Progress
+- L-Retry
+- E-Busy
+- E-Go
+
+### L-Retry 未送信時の操作
+
+- stack
+- visible when: offline
+
+#### Items
+
+- E-Network
+- E-Retry
+
+## Elements
+
+### E-Title Heading
+
+- level: 1
+- label: 第3梱包台
+
+### E-Claim Button
+
+- label: この台を確保
+- visible when: ready
+- action: A-Claim
+
+### E-Progress Text
+
+- value: 空き状況を確認中
+- visible when: pending
+
+### E-Network Banner
+
+- tone: warning
+- text: 送信できませんでした。端末の接続を確認してください。
+
+### E-Retry Button
+
+- label: 再送する
+- action: A-Claim
+
+### E-Busy Banner
+
+- tone: danger
+- text: 他の作業者が使用中です。別の台を選んでください。
+- visible when: occupied
+
+### E-Go Banner
+
+- tone: success
+- text: 確保しました。荷物を載せてください。
+- visible when: assigned
+
+## Actions
+
+### A-Claim 台を確保する
+
+#### From
+- ready
+- offline
+
+#### P1: Process 確保を要求する
+- request:
+  - method: POST
+  - path: /packing-stations/3/claims
+- case: sent
+  - state: pending
+- case: send-failed
+  - state: offline
+
+### A-Allocation 割当結果を確認する
+
+#### From
+- pending
+
+#### P1: Process 確保の成否を判定する
+- receive:
+  - response: A-Claim.P1.response
+- case: success
+  - response: 201 created
+  - state: assigned
+- case: failure
+  - response: 409 occupied
+  - state: occupied
+
+## Preview Scenarios
+
+### disconnected
+
+- state: offline
+- cases:
+  - A-Claim.P1.send-failed
+
+### claimed-by-colleague
+
+- state: occupied
+- cases:
+  - A-Allocation.P1.failure

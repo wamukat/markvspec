@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello Screen · SCR-HELLO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:960px;padding:3%;font:16px/1.55 system-ui;color:#183144;overflow-wrap:anywhere}
+header{border-top:5px solid #086866;padding-top:10px;color:#086866;font-weight:650;letter-spacing:.04em}
+h1,h2,h3,p{margin:.55em 0}h1{font-size:2em}h2{font-size:1.25em;border-bottom:2px solid #183144;padding-bottom:.3em}h3{font-size:1.05em}
+a{color:#005f69;text-underline-offset:3px}a:hover,:target{background:#fff1be}
+section,article{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding:1em 0;border-bottom:1px solid #b7c6ca}
+article{grid-template-columns:31% 65%;align-items:start}
+figure{background:#edf3f5;border:1px solid #92aab3;border-radius:5px;padding:1em;margin:0;text-align:center}
+strong{display:inline-block;color:white;background:#24495d;padding:.35em .9em;border-radius:4px}
+small,footer{font-size:.9em;color:#455f70}footer{margin:1em 0}
+aside{padding:.55em;background:#fff4de;border-left:3px solid #985600}
+@media screen and (max-width:660px){section,article{display:block}figure{margin-bottom:.7em}}
+@page{size:A4;margin:15mm}
+@media print{body{padding:0;font-size:10.5pt;print-color-adjust:exact}main+main{break-before:page}section,article{break-inside:avoid}a{color:inherit}}
+nav{display:flex;flex-wrap:wrap;gap:.35em 1em}
+nav a,span{white-space:nowrap}
+figure a{font-size:.9em}strong a{color:white}strong a:hover{color:#183144}
+@media screen and (max-width:660px){section{display:flex;flex-direction:column;gap:0;align-items:stretch}section div{display:contents}section div>b{order:-1;margin-bottom:.4em}}
+</style>
+<main id="top">
+<header>SCR-HELLO　 /hello　 ·　 hello-screen.vspec.md　 <span>1–13</span></header>
+<h1>Hello Screen</h1>
+<p>This example teaches the smallest useful MarkVSpec document. Read the metadata,
+<code>## States</code>, <code>## Layout</code>, <code>## Elements</code>, and one click-triggered <code>## Actions</code>
+entry; it intentionally avoids validation, model data, and response handling.</p>
+<nav><a href="#view">01 View</a> <a href="#action">02 Action</a> <a href="#items">03 Definitions</a> <a href="#checks">04 Checks</a></nav>
+<h2 id="view">01　Mobile · idle (initial, line 17)</h2>
+<p>Numbers and bracketed IDs are annotations, separate from screen text.</p>
+<section>
+<figure><small>[L1]</small><br><b><a href="#e1">①</a> Hello MarkVSpec</b><p><a href="#e2">②</a> This is the minimum screen specification that still renders a useful preview.</p><strong><a href="#e3">③</a> Continue <a href="#action">[A1]</a></strong></figure>
+<div><b>③ Continue · E-ContinueButton</b><p>Visible. No disabling condition specified. Click to stay in idle.</p><a href="#action">A1 · Continue ↓</a>　<a href="#items">①–③ Details ↓</a></div>
+</section>
+<h2 id="action">02　A1 · A-Continue　<small><span>52–60</span></small></h2>
+<p>From <a href="#view">idle · ③</a> → P1 Stay on the current screen → <b>idle</b>. The process sets the state directly. No request or branch is specified.</p>
+<p>This example keeps the action intentionally small so the marker appears in the
+wireframe and Action Details without introducing request handling.</p>
+<h2 id="items">03　Definitions　<small>Numbers match the <a href="#view">view ↑</a> · ranges are source lines</small></h2>
+<p><b>L1 · L-Page</b>　Hello page · stack ① ② ③ · gap md · center　<span>19–31</span></p>
+<p><b id="e1">①</b> E-Title · Heading level 1 · Hello MarkVSpec　<span>35–38</span><br>
+<b id="e2">②</b> E-Lead · Paragraph · This is the minimum screen specification that still renders a useful preview.　<span>40–42</span><br>
+<b id="e3">③</b> E-ContinueButton · Button · Continue · primary · <a href="#action">A1</a>　<span>44–48</span></p>
+<h2 id="checks">04　Checks</h2>
+<footer>0 errors · 0 warnings　 /　 <a href="#top">Back to Hello Screen</a>　 ·　 <span>1 / 1</span></footer>
+</main>
+</html>
