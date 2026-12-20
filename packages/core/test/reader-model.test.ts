@@ -26,6 +26,7 @@ test("all examples preserve every source line and resolve repeated uses to defin
         const html = renderMarkVSpecHtml(doc.composed, {
           state: view.stateName, viewport: view.viewport, includeStyles: false,
           modelValues: view.modelValues, viewValues: view.viewValues, routeValues: scenarioRouteValues(view.scenarioRoute),
+          renderPartial: ref => ref.id ? "<b>partial</b>" : undefined,
           fieldErrorDisplays: view.displayEffects,
           layoutDisplayElements: new Map(view.displayEffects.flatMap(d => d.target && d.element ? [[d.target, d.element]] : []))
         });
@@ -276,5 +277,34 @@ test("replacing a partial hides only its content at the affected host, with the 
     assert.equal(hosts.filter(h => h.visibleInPreview).length, html.split("<b>PARTIAL</b>").length - 1);
     assert.equal(html.includes('data-mm-id="E-Notice"'), fresh);
     assert.equal(v.placements.some(p => p.visibleInPreview && p.display?.element === "E-Notice"), fresh);
+  }
+});
+
+test("a resolved partial suppresses fallback Items and nested actions without losing their source", () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  for (const nested of [false, true]) {
+    const sources = examples();
+    const wrapper = nested ? "- L-Fallback\n\n### L-Fallback Controls\n\n- stack\n\n#### Items\n\n" : "";
+    sources.set(entry, sources.get(entry)!.replace("- E-RefreshProfileButton\n", "")
+      .replace("## Elements", "#### Items\n\n" + wrapper + "- E-RefreshProfileButton\n\n## Elements"));
+    const model = build(entry, sources);
+    const doc = model.documents.get(entry)!;
+    for (const screen of doc.views) {
+      const [host] = readerPartialViews(model, screen);
+      assert.ok(host.visibleInPreview);
+      const options = { state: screen.view.stateName, viewport: screen.view.viewport };
+      const html = renderMarkVSpecHtml(doc.composed, {
+        ...options, renderPartial: () => renderMarkVSpecHtml(model.documents.get(host.file)!.composed,
+          { state: host.state?.name, viewport: screen.view.viewport, includeStyles: false })
+      });
+      assert.match(html, /data-mm-id="E-ProfileName"/u);
+      assert.doesNotMatch(html, /data-mm-id="E-RefreshProfileButton"/u);
+      assert.match(renderMarkVSpecHtml(doc.composed, options), /data-mm-id="E-RefreshProfileButton"/u);
+      const button = screen.placements.find(p => p.element.id === "E-RefreshProfileButton")!;
+      assert.equal(button.visibleInPreview, false);
+      assert.equal(button.triggers[0].visibleInPreview, false);
+      assert.equal(button.triggers[0].actionId, "A-RefreshProfile");
+      assert.equal(model.origin(button.item!)!.file, entry);
+    }
   }
 });

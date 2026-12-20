@@ -31,6 +31,8 @@ export interface ReaderAncestor {
   controllerConditions?: ReaderCondition[];
   /** Only the children are replaced. The host remains in the wireframe. */
   contentsReplacedBy?: Display;
+  /** The resolved partial takes precedence over fallback Items at this host. */
+  rendersPartial: boolean;
   layout: Layout;
   item?: Item;
   conditions: ReaderCondition[];
@@ -77,12 +79,12 @@ export interface ReaderPlacementView {
 /** Retain individual uses, even when several controls bind to the same action or share a label.
  * The original objects provide source locations and document roles for the composition layer.
  * No process eligibility is inferred from a visible or enabled preview control. */
-export function readerPlacements(result: Spec): ReaderPlacementView[] {
+export function readerPlacements(result: Spec, hasPartial: (layout: Layout) => boolean = () => false): ReaderPlacementView[] {
   return buildViewportStateScreenReadModels(result, result).flatMap(({ models }) =>
-    models.map(view => forView(result, view)));
+    models.map(view => forView(result, view, hasPartial)));
 }
 
-function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView {
+function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean): ReaderPlacementView {
   const hosts: ReaderAncestor[][] = [];
   const placements: ReaderPlacement[] = [];
   const { stateName, stateNames } = view;
@@ -129,7 +131,7 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
 
   function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement) {
     const status = previewElementStatus(element, stateName, stateNames, options);
-    const visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview)
+    const visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
       && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
     const parentDisabled = path.some(p => p.disabledInPreview);
     const disabledInPreview = status.disabled || (!dialog && parentDisabled);
@@ -191,10 +193,11 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
     const keys = ["visible when", "hidden when", "disabled when", "enabled when", "selected when", "active when"] as const;
     const conditions = keys.flatMap(key => layoutConditionValues(layout, key).map((value, i) =>
       condition(layout, key, value, layout.propertyLocations[key]?.[i]?.line ?? layout.location.line)));
-    const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview) && (!control || control.active && control.owner.visibleInPreview)
+    const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview && !p.rendersPartial) && (!control || control.active && control.owner.visibleInPreview)
       && isLayoutVisible(layout, stateName, stateNames, options);
     const replacement = visibleInPreview ? replacements.get(layout.id) : undefined;
     const path: ReaderAncestor[] = [...parents, {
+      rendersPartial: visibleInPreview && !replacement && !!layout.partial?.id && hasPartial(layout),
       contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control?.conditions,
       layout, item, conditions, visibleInPreview, controller: control?.owner.element,
       disabledInPreview: !!control?.owner.disabledInPreview || previewLayoutStatus(layout, stateName, stateNames, options).disabled

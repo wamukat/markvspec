@@ -340,6 +340,10 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
       ...doc.composed, previewScenarios: doc.composed.previewScenarios.map(s => ({
         ...s, cases: s.cases.filter(c => !unresolved.has(c))
       }))
+    }, layout => {
+      const file = trace.origin(layout)?.file;
+      const id = layout.partial?.id;
+      return !!(file && id && documents.get(file)?.partials.has(id));
     });
     doc.views = orderViews(doc.composed, projected);
     if (doc.views.length !== projected.length) {
@@ -389,7 +393,7 @@ export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderPl
     return [{
       layout, path, ref, file: child.file, mapped, state, target,
       replacedBy: path.at(-1)?.contentsReplacedBy,
-      visibleInPreview: !path.at(-1)?.contentsReplacedBy && path.every(p => p.visibleInPreview),
+      visibleInPreview: path.at(-1)!.rendersPartial,
       disabledInPreview: path.some(p => p.disabledInPreview)
     }];
   });
