@@ -31,7 +31,7 @@
 
 <article id="p3"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 デスクトップ</span><span>プランの申込み　 ·　 03 / 05</span></header>
 <section><h1>入力欄のエラー</h1><h3 id="invalid">必須項目が未入力　idle　<small>idle-validation-error　／　155–159行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form1.png" alt="メールアドレス欄の下に未入力のメッセージ。"></div><figcaption><a href="#send">A-SubmitRequest.P1.invalid</a>　→　E-EmailInput.error　／　<a href="#required">入力検証 V1</a></figcaption></figure><p>「メールアドレスを入力してください。」　検証で処理を停止する。</p>
-<h3 id="dup">登録済みのアドレス　idle　<small>idle-duplicate-email　／　173–177行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form4.png" alt="メールアドレス欄の下に登録済みのメッセージ。"></div><figcaption><a href="#receive">A-HandleSubmitResponse.P1.business-rule-violation</a>　→　E-EmailInput.error</figcaption></figure><p>「このメールアドレスは登録済みです。」　<a href="#rule">業務規則 R1 とコード ER1</a></p>
+<h3 id="dup">登録済みのアドレス　idle　<small>idle-duplicate-email　／　173–177行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form4.png" alt="メールアドレス欄の下に登録済みのメッセージ。"></div><figcaption><a href="#receive">A-HandleSubmitResponse.P1.business-rule-violation</a>　→　E-EmailInput.error</figcaption></figure><p>「このメールアドレスは登録済みです。」　<a href="#rule">業務規則 R1</a> と<a href="#code">コード ER1</a></p>
 <aside>上は送信前の入力検証、下は送信後の 409 応答による表示例。両方とも <a href="#idle">標準図</a> と状態名が同じ。</aside></section>
 <footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>3 / 5</b></footer></article>
 
@@ -50,7 +50,7 @@
 <h3>P1　サーバーの応答を判定する <small>128–134行</small></h3><p><a href="#pending">submitting</a> で <a href="#send">A-SubmitRequest.P2.response</a> を受け取る。</p><table><colgroup><col style="width:24%"><col style="width:23%"><col style="width:39%"><col style="width:14%"></colgroup><thead><tr><th scope="col">分岐</th><th scope="col">応答条件</th><th scope="col">処理と表示先</th><th scope="col">原文行</th></tr></thead><tbody>
 <tr><th scope="row">成功　success</th><td data-label="応答条件"><div>201 created</div></td><td data-label="処理と表示先"><div>SCR-THANK-YOU へ移動</div></td><td data-label="原文行"><div>135–137</div></td></tr>
 <tr><th scope="row">失敗　failure</th><td data-label="応答条件"><div>409 以外の 4xx、または 5xx<br><small>4xx except 409, or 5xx</small></div></td><td data-label="処理と表示先"><div>idle に戻り <a href="#banner">L-MessageArea に E-SubmitError を表示</a></div></td><td data-label="原文行"><div>138–143</div></td></tr>
-<tr><th scope="row">業務規則違反<br>business-rule-violation</th><td data-label="応答条件"><div>409 duplicate email</div></td><td data-label="処理と表示先"><div>idle に戻り <a href="#dup">E-EmailInput.error</a> に R-EmailMustBeUnique.messages を表示。<a href="#rule">コード ER1</a></div></td><td data-label="原文行"><div>144–151</div></td></tr>
+<tr><th scope="row">業務規則違反<br>business-rule-violation</th><td data-label="応答条件"><div>409 duplicate email</div></td><td data-label="処理と表示先"><div>idle に戻り <a href="#dup">E-EmailInput.error</a> に <a href="#rule">R-EmailMustBeUnique.messages</a> を表示。<a href="#code">コード ER1</a></div></td><td data-label="原文行"><div>144–151</div></td></tr>
 </tbody></table><p><small>この工程の応答条件は上記3件。表示例は第2節と第3節を参照。</small></p></section>
 <footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>4 / 5</b></footer></article>
 
@@ -68,7 +68,7 @@
 </tbody></table><h2 id="required">入力検証・業務規則・エラーコード</h2><table><colgroup><col style="width:34%"><col style="width:53%"><col style="width:13%"></colgroup><thead><tr><th scope="col">記号・識別子</th><th scope="col">条件・文言</th><th scope="col">原文行</th></tr></thead><tbody>
 <tr><th scope="row">V1　V-SubmitRequest</th><td data-label="条件・文言"><div>申込みにはメールアドレスが必要。E-EmailInput が必須。<a href="#invalid">「メールアドレスを入力してください。」</a></div></td><td data-label="原文行"><div>181–186</div></td></tr>
 <tr><th scope="row"><b id="rule">R1</b>　R-EmailMustBeUnique</th><td data-label="条件・文言"><div>メールアドレスの重複禁止。登録済みのメールアドレスでは申し込めない。<a href="#dup">「このメールアドレスは登録済みです。」</a></div></td><td data-label="原文行"><div>190–194</div></td></tr>
-<tr><th scope="row">ER1　ERR-EMAIL-ALREADY-REGISTERED</th><td data-label="条件・文言"><div>メールアドレス登録済み。R1 に対応。E-EmailInput.error にインライン表示。「このメールアドレスは登録済みです。」</div></td><td data-label="原文行"><div>198–203</div></td></tr>
+<tr><th scope="row" id="code">ER1　ERR-EMAIL-ALREADY-REGISTERED</th><td data-label="条件・文言"><div>メールアドレス登録済み。R1 に対応。E-EmailInput.error にインライン表示。「このメールアドレスは登録済みです。」</div></td><td data-label="原文行"><div>198–203</div></td></tr>
 </tbody></table><p><small><a href="#receive">409 の表示指示</a> は R1 の文言を参照。ER1 の文言は別に定義されている。</small></p>
 <h3>画面の説明　<small>原文 11–14行</small></h3><p>この例では、フォームの入力検証からサーバーの応答までを扱う。フォームの構成、検証結果の受け取り、送信する値、サーバー側の処理、停止と続行の条件、画面遷移を示す。申込み以外のイベントは扱わない。</p>
 <h3>単体の診断　<small>エラー 0件　／　警告 0件　／　情報 0件</small></h3>
