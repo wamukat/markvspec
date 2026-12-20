@@ -1,3 +1,4 @@
+import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
 import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
 import { renderStateComparison } from "./state-comparison.js";
@@ -1034,19 +1035,6 @@ function flowLabel(value: string): string {
   return value.replace(/["#&<>|`%;\\]/gu, char => `#${char.codePointAt(0)};`).replace(/[\r\n]/g, " ");
 }
 
-function collectStaticStateFlowNodes(result: MarkVSpecParseResult): string[] {
-  const names = new Set(result.states.map((state) => state.name));
-  for (const action of result.actions) {
-    for (const transition of action.transitions) {
-      names.add(transition.from);
-      if (!isStaticTerminalTransitionTarget(transition.to)) {
-        names.add(transition.to);
-      }
-    }
-  }
-  return [...names];
-}
-
 function renderStaticActionTransitionSource(
   result: MarkVSpecParseResult,
   action: MarkVSpecParseResult["actions"][number],
@@ -1118,10 +1106,6 @@ function renderStaticResultLabel(value: string): string {
 
 function isStaticDocumentLifecycleTrigger(trigger: string | undefined): trigger is string {
   return trigger === "page.load" || trigger === "partial.render" || trigger === "screen.load";
-}
-
-function isStaticTerminalTransitionTarget(target: string): boolean {
-  return target.startsWith("SCR-") || target.startsWith("/") || /^https?:\/\//u.test(target);
 }
 
 function renderHistorySection(result: MarkVSpecParseResult, messages: RendererMessages): string {
