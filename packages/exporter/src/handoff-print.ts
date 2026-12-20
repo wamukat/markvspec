@@ -33,7 +33,11 @@ main figure.drawing .mm-wireframe { min-width:0!important; width:100%!important;
 main figure.drawing .mm-layout-row { flex-wrap:wrap }
 main .print-frame > tbody > tr { break-inside:auto }
 main .print-frame > tbody > tr > td { padding:0; border:none; background:white }
-main > :is(.note,.meta,.starts):not(.back) { break-after:avoid }
+/* Keep compact lists with their labels. Oversized lists are promoted to
+   print frames below, where the heading repeats and splitting is allowed. */
+main > :is(header,p,div.meta,nav) { break-inside:avoid }
+main > :is(header,.note,.meta,.starts):not(.back) { break-after:avoid }
+main > header + p { break-after:avoid }
 main > .print-frame { border-collapse:collapse; margin:.45em 0 }
 main > .print-frame > tbody > tr > td > :is(p,pre) { margin:.25em 0 }
 main .print-context, main .spec tr:nth-child(odd) .print-context { padding:.25em .45em; font-size:10pt; text-align:left; background:#edf2f7; color:#152b43 }
@@ -109,6 +113,9 @@ document.fonts.ready.then(() => {
     } else title.textContent = text;
   }
   const blocks = Array.from(document.querySelector("main").children);
+  // The figure preflight also assigns inline styles to short notes.
+  // Only the source renderer's preformatted paragraphs belong to prose.
+  const proseSelector = 'p[style*="white-space"],pre';
   const tallRows = Array.from(document.querySelectorAll("main table.spec tbody > tr")).filter(row => row.offsetHeight > 800);
   for (const row of tallRows) row.style.breakInside = "auto";
   let section = "", action = "", detail = "", start = "", doc = "";
@@ -135,7 +142,7 @@ document.fonts.ready.then(() => {
     if (!heading) continue;
     if (block.matches("table.spec")) {
       repeat(block, heading);
-    } else if (block.matches("p[style],pre") ||
+    } else if (block.matches(proseSelector) ||
                (block.matches("p,div.meta,nav") && block.offsetHeight > 440)) {
       // A paragraph, code listing or a long list of uses can span pages
       // without a specification table. Keep the original nodes and IDs.
@@ -144,12 +151,12 @@ document.fonts.ready.then(() => {
       block.before(frame);
       repeat(frame, heading);
       const body = frame.createTBody();
-      const prose = block.matches("p[style],pre");
+      const prose = block.matches(proseSelector);
       do {
         const item = blocks[i];
         item.style.breakInside = "auto";
         body.insertRow().insertCell().append(item);
-        if (!prose || !blocks[i + 1]?.matches("p[style],pre")) break;
+        if (!prose || !blocks[i + 1]?.matches(proseSelector)) break;
         i++;
       } while (true);
     }

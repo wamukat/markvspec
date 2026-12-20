@@ -48,6 +48,9 @@ test("printed tables and continued paragraphs link back to their own headings", 
     <h2>Definitions</h2>
     <h4 id="field">E-${"Long".repeat(50)}</h4>
     <p style="white-space:pre-wrap">${"First line.\n".repeat(170)}</p>
+    <div style="break-before:page;height:900px"><a href="#first">First</a> <a href="#last">Last</a></div>
+    <div class="meta" style="line-height:22px"><span id="first">Used in</span><br>
+      ${"Item<br>".repeat(8)}<span id="last">Last reference</span></div>
     <h2 id="end">End</h2>`)));
   const pages = pdf.getPages();
   function linkedPages(id: string) {
@@ -63,4 +66,7 @@ test("printed tables and continued paragraphs link back to their own headings", 
   assert.ok(linkedPages("figure").length >= 2);
   assert.ok(linkedPages("action").length >= 3);
   assert.ok(new Set(linkedPages("field")).size >= 3);
+  const destinations = pdf.catalog.lookup(PDFName.of("Dests"), PDFDict);
+  const pageOf = (name: string) => destinations.lookup(PDFName.of(name), PDFArray).get(0);
+  assert.equal(pageOf("first"), pageOf("last"), "short use lists must not split after their label");
 });
