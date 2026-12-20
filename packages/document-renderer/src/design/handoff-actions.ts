@@ -1,3 +1,4 @@
+import { citation, displayEvidence, marked, stepChecks, triggerConditions } from "./handoff-evidence.js";
 import type { ReaderDocument, ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
 import { type HandoffContext, esc, link, table } from "./handoff-common.js";
 
@@ -18,7 +19,19 @@ export function actionSummary(c: HandoffContext): string {
   const { t } = c;
   const rows: string[][] = [];
   for (const [i, a] of c.doc.actions.entries()) {
-    const action = c.ref(c.doc.composed.actions[i], a.id);
+    const action = marked(c, c.doc.composed.actions[i]);
+    const triggers = a.bindings.map(binding => {
+      const { element, item, explicitEvent, previewEvent, location } = binding;
+      const event = explicitEvent ? esc(explicitEvent) + citation(c, element, element.propertyLocations["action event"]?.[0]?.line)
+        : t("指定なし・図の例 ", "Unspecified · preview ") + esc(previewEvent);
+      return [marked(c, element) + (item ? " · " + esc(item.label) : "") + citation(c, element, location.line),
+        event, ...triggerConditions(c, binding)].join("<br>");
+    });
+    for (const event of a.events) triggers.push(c.ref(event, event.event));
+    for (const { group, submit } of a.formSubmissions)
+      triggers.push(t("送信宣言 ", "Form binding ") + marked(c, group, ".submit") + citation(c, group, submit.location.line));
+    let first = true;
+    const seen = new Set<ReaderStep>();
     function add(p?: ReaderStep, b?: ReaderBranch) {
       const effect = b?.outcome ?? p?.step;
       if (!effect) return;
@@ -31,12 +44,20 @@ export function actionSummary(c: HandoffContext): string {
         ...destinations.filter(edge => edge.from === edge.to && !edge.raw.startsWith("navigate:"))
           .map(edge => t("自己遷移 ", "Self-transition ") + esc(edge.from)),
         !destinations.length && effect.to ? c.refs(effect.to) : "",
-        effect.display?.target ? t("表示先 ", "Display in ") + c.refs(effect.display.target) : ""
+        ...(b?.outcome.errorCodes ?? []).map(c.refs),
+        ...displayEvidence(c, (b ?? p?.direct)?.explicitDisplay).map((value, i) =>
+          i || !effect.display ? value : '<span id="display-' + c.id(effect.display) + '">' + value + '</span>')
       ].filter(Boolean);
       const label = b ? [b.outcome.result, b.outcome.response?.definition].filter(Boolean).join(" · ")
         : effect.to || effect.display || effect.sideEffects.length ? t("直接効果", "Direct effects") : t("工程", "Step");
-      rows.push([from, action + (p ? "<br>" + c.ref(p.step, stepName(p)) : ""),
+      const checks = p && !seen.has(p) ? stepChecks(c, p) : [];
+      if (p) seen.add(p);
+      const key = "outcomes-" + c.id(a.location);
+      const title = first ? '<b id="' + key + '">' + action + '</b>' : action;
+      rows.push([[title, from, ...(first ? triggers : [])].join("<br>"),
+        [p ? c.ref(p.step, stepName(p)) : "", ...checks].join("<br>"),
         c.ref(effect, label), result.join("<br>") || t("効果の詳細を参照", "See details")]);
+      first = false;
     }
     for (const p of a.steps) {
       const s = p.step;
@@ -47,8 +68,10 @@ export function actionSummary(c: HandoffContext): string {
   }
   if (!rows.length) return "";
   return '<h3>' + t("結果早見表", "Outcome index") + '</h3>' +
-    table([t("開始状態", "From"), t("操作・工程", "Action / step"), t("分岐", "Case"), t("結果", "Result")],
-      rows, [19, 29, 26, 26]);
+    '<p class="meta">' + t("起点は操作の先頭行、検査・実行条件は工程の先頭行に掲載。図ごとの有効・無効は第2節、処理順は第3節を参照。[L数字] は原文行、親の条件は配置別です。",
+      "Triggers appear on the first row of each action, checks and guards on the first row of each step. See §2 for enabled controls and §3 for sequence. Parent conditions depend on placement. [L…] cites source lines.") + '</p>' +
+    table([t("操作・開始状態・起点", "Action / from / triggers"), t("工程・条件", "Step / checks"), t("分岐", "Case"), t("結果・表示指定", "Result / explicit display")],
+      rows, [28, 24, 16, 32]);
 }
 
 function origins(c: HandoffContext, a: ReaderAction) {
@@ -62,7 +85,8 @@ function origins(c: HandoffContext, a: ReaderAction) {
   const forms = a.formSubmissions.map(({ group, submit }) =>
     '<p class="form-submit"><b>' + t("フォーム送信の指定", "Form submission binding") + '</b>　' +
     c.ref(group, group.id + ".submit") + " · " + c.source(submit) + '</p>').join("");
-  return '<p class="starts"><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) + '</p>' + forms +
+  return '<p class="starts"><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) +
+    (a.steps.length || a.otherwise.length ? " · " + link("outcomes-" + c.id(a.location), t("起点の条件・検査と表示文", "Trigger conditions, checks and display text")) : "") + '</p>' + forms +
     (rows.length ? table([t("起点", "Trigger"), t("明示イベント", "Explicit event"),
       t("プレビュー", "Preview"), t("原文", "Source")], rows, [32, 23, 20, 25])
       : forms ? "" : '<p>' + t("項目・イベントからの起点指定なし", "No element or event binding specified") + '</p>');
@@ -166,6 +190,10 @@ export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): st
     const flow = branch?.outcome.flowDirectives.find(f => f.location.line === n);
     if (flow) return "<b>" + flowLabel(c, flow.value) + "</b> (" + flow.value + ")";
     if (row.kind === "code") return '<code style="white-space:pre-wrap">' + esc(row.raw) + '</code>';
+    const display = owner?.display;
+    if (display && (display.element || display.message || display.target || display.partial) && display.location.line === n) {
+      return c.refs(value) + " " + link("display-" + c.id(display), t("表示先と内容を確認", "See display details"));
+    }
     return c.refs(value) + (step ? parameterStatus(c, step, n) : "");
   }
 

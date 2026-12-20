@@ -1,3 +1,4 @@
+import { citation } from "./handoff-evidence.js";
 import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
@@ -129,6 +130,11 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
           a.disabledInPreview ? t("無効","Disabled") : t("有効","Enabled")) + "<br>" : "";
         return item + event + " → " + name + "<br>" + match + a.conditions.map(test => "<br>" + condition(c,e,test)).join("");
       });
+      if (typeof e.properties.href === "string") {
+        triggers.push(t("リンク先 ", "Link to ") + esc(e.properties.href) + citation(c, e, e.propertyLocations.href?.[0]?.line));
+      } else if (e.type === "Link") triggers.push(t("リンク先の指定なし", "No href specified"));
+      if (!p.triggers.length && !e.properties.action && (e.type === "Link" || e.type === "Button"))
+        triggers.push(t("操作の指定なし", "No action specified"));
       const owner = p.dialog ? c.ref(p.dialog,p.dialog.id) : "";
       const row = [title + (label && label !== e.id ? "<br>" + esc(label) : ""),
         ["<b>" + status + "</b>",reason,...p.conditions.map(x => condition(c,e,x))].filter(Boolean).join("<br>"),

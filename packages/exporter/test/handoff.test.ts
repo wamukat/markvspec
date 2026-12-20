@@ -176,3 +176,43 @@ test("only the parser assigns history property owners, including compact, unknow
     }
   }
 });
+
+test("outcome index separates inherited conditions, trigger events, checks and inserted copy", async () => {
+  const $ = await render("03-actions/event-triggers.vspec.md");
+  const row = $("table").first().find("tr").filter((_, node) =>
+    $(node).text().includes("A-SubmitPreferences") && $(node).text().includes("invalid"));
+  assert.equal(row.length, 1);
+  const cells = row.find("td");
+  assert.match(cells.eq(0).text(), /idle.*E-PreferencesForm \[L122\]submit \[L123\].*Disable when initializing \[L54\].*E-SubmitButton.*Unspecified.*preview click.*F-PreferencesForm.submit/u);
+  assert.match(cells.eq(1).text(), /V-PreferencesForm.*E-EmailInput.*present and uses a valid email format/u);
+  assert.match(cells.eq(3).text(), /Stop.*L5 L-ValidationArea.*4 E-ValidationBanner.*Enter a valid notification email before saving\./u);
+  assert.doesNotMatch(row.text(), /Notification email is required/u);
+  assert.ok(row.find('a[href="#d1-l105"]').length);
+  const back = $("#d1-l313").closest("tr").find('a[href^="#display-"]');
+  assert.ok(cells.eq(3).find(back.attr("href")!).length);
+});
+
+test("outcome index keeps whole inserted text and links separately to both required inputs", async () => {
+  const name = "06-structured-sections/history-and-errors.vspec.md";
+  const text = "begin " + "an <example> & a word ".repeat(260) + "end";
+  const $ = await render(name, new Map([[name, examples.get(name)!.replace(
+    "text: Display name and notification email are required.", "text: " + text)]]));
+  const index = $("table").first();
+  const row = index.find('a[href="#d1-l103"]').closest("tr");
+  for (const n of [153,154,155,108,109,74]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length,1);
+  assert.ok(row.text().includes(text));
+  assert.equal(row.find("example").length,0);
+  assert.doesNotMatch(row.text(), /could not be saved/u);
+  assert.match(index.text(), /send-failed.*Account settings could not be saved/u);
+});
+
+test("a template link and an unbound button stay distinct in the composed placement table", async () => {
+  const $ = await render("05-reuse/responsive-slot-page.vspec.md");
+  const rows = $("#d1-f2").nextUntil("h2,h3").filter("table").find("tr");
+  const link = rows.filter((_, node) => $(node).text().includes("E-SettingsLink"));
+  assert.match(link.text(), /Link to \/account\/settings .*No action specified/u);
+  assert.equal(link.find('a[href="#d2-l80"]').length,1);
+  const button = rows.filter((_, node) => $(node).text().includes("Open settings"));
+  assert.match(button.text(), /No action specified/u);
+  assert.doesNotMatch(button.text(), /Link to/u);
+});
