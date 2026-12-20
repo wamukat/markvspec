@@ -141,3 +141,21 @@ test("a form-only action lists all submit declarations without inventing a previ
   assert.match(origin.text(),/フォーム送信の指定/u);
   assert.doesNotMatch(origin.text(),/起点指定なし|click|Enter/u);
 });
+
+test("history field continuation rows identify the declaring key across page breaks", async () => {
+  const entry = "06-structured-sections/history-and-errors.vspec.md";
+  const original = examples.get(entry)!;
+  for (const text of [original, original.replaceAll(/^  (label|required|type):/gmu,"  - $1:")]) {
+    const $ = await render(entry,new Map([[entry,text]]));
+    const lines = text.split("\n");
+    for (const [n, key] of [[191,"date"],[196,"author"],[201,"ticket"],[206,"approvedBy"]] as const) {
+      for (const child of [n+1,n+2,n+3]) {
+        const cells = $("#d1-l" + child).closest("tr").children();
+        assert.equal(cells.first().find("a").attr("href"),"#d1-l" + n);
+        assert.equal(cells.first().text(),key);
+        assert.equal(cells.eq(1).text(),lines[child-1].trim());
+        assert.equal(cells.last().text(),String(child));
+      }
+    }
+  }
+});

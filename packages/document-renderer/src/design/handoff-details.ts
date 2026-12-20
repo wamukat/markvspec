@@ -75,6 +75,8 @@ export function definitionDetails(c: HandoffContext): string {
     spec.screenData ?? [], spec.entryPoints ?? []]) {
     for (const item of group) declarations.set("location" in item ? item.location.line : item.line, item);
   }
+  const historyFields = new Map(spec.historyFields.map(field => [field.location.line, field]));
+  let historyField: typeof spec.historyFields[number] | undefined;
   const states = new Map(spec.states.map(state => [state.location.line, state]));
   const elements = new Map(spec.elements.map(element => [element.location.line, element]));
   const layoutItems = new Map(layoutScopes.flatMap(scope => scope.flatMap(layout =>
@@ -146,6 +148,14 @@ export function definitionDetails(c: HandoffContext): string {
     const at = row.line;
     const label = row.value ?? row.raw;
     const definition = declarations.get(at);
+    // History field properties can be plain continuation lines or nested bullets.
+    // Keep the declaring key visible even when printing splits the table.
+    if (historyField && row.sectionKind === "HistoryFields" && (row.kind === "prose" || row.kind === "property")
+        && /^\s*(?:-\s+)?(?:label|required|type)\s*:/iu.test(row.raw)) {
+      rows.push([anchor(at) + c.ref(historyField, historyField.key), esc(row.raw.trim()), String(at)]);
+      continue;
+    }
+    historyField = historyFields.get(at);
     if (row.kind === "heading" && (row.depth ?? 0) <= 3) {
       flush();
       const section = row.depth === 2;
