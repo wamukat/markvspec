@@ -1,5 +1,6 @@
+import { transferAppendix } from "./handoff-transfers.js";
 import {
-  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type ReaderResult
+  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type ReaderDocument, type ReaderResult
 } from "@markvspec/core";
 import { actionDetails, actionSummary } from "./handoff-actions.js";
 import { contexts, esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
@@ -73,7 +74,7 @@ function checkAnchors(html: string, all: HandoffContext[]) {
 }
 
 /** Generate a self-contained document from an already validated, bounded input set. */
-export function renderHandoffHtml({ model, diagnostics }: Accepted) {
+export function renderHandoffHtml({ model, diagnostics }: Accepted, screens?: ReaderDocument[]) {
   const index = model.index;
   const root = index?.project.project ?? model.documents.get(model.entry)?.definition.screen;
   const ja = /^ja(?:[-_]|$)/iu.test(root?.frontMatter.locale ?? "");
@@ -84,7 +85,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted) {
   const styles = renderDefaultStyles();
   const parts = [
     '<div id="top" class="meta">MarkVSpec · ' + t("画面設計書","Screen specification") +
-      "　" + link("diagnostics", t("診断 ","Diagnostics ") + diagnostics.length) + '</div>',
+      "　" + link("diagnostics", t("診断 ","Diagnostics ") + diagnostics.length) + (screens ? " · " + link("transfers",t("関連画面の受渡し","Transfers across screens")) : "") + '</div>',
     index ? '<h1>' + esc(title) + '</h1>' : "",
     all.length > 1 || index ? '<nav>' + all.map(c => link(c.prefix,c.doc.definition.screen.title ?? c.doc.file)).join(" ") + '</nav>' : ""
   ];
@@ -100,7 +101,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted) {
   for (const c of all) {
     parts.push(overview(c), views(c),
       '<h2 id="' + c.prefix + '-actions">' + t("3　処理と分岐","3　Actions and cases") + '</h2>',
-      actionDetails(c) || '<p>' + t("この文書に操作の定義なし","No actions defined in this document") + '</p>',
+      actionDetails(c, screens && c.doc === screens[0] ? screens : undefined) || '<p>' + t("この文書に操作の定義なし","No actions defined in this document") + '</p>',
       '<h2 id="' + c.prefix + '-definitions">' + t("4　詳細仕様","4　Definitions") + '</h2>',
       definitionDetails(c), '<p class="back">' + link(c.prefix,t("概要に戻る","Overview")) + " · " + link("top",t("先頭","Top")) + '</p>');
   }
@@ -115,6 +116,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted) {
     })) || '<p>' + t("診断はありません。未記載の仕様がないことを保証するものではありません。",
       "No diagnostics. This does not guarantee that the specification is complete.") + '</p>',
     '<p class="back">' + link("top",t("先頭へ","Back to top")) + '</p>');
+  if (screens) parts.push(transferAppendix(all[0],screens));
   const body = parts.join("\n");
   checkAnchors(body,all);
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">

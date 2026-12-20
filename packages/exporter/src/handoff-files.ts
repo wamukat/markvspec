@@ -1,12 +1,13 @@
 import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { buildReaderModel, renderDiagnosticMessageForLocale, type ReaderResult } from "@markvspec/core";
+import { buildReaderModel, renderDiagnosticMessageForLocale, transferDiagnostics, type ReaderDocument, type ReaderResult } from "@markvspec/core";
 import { renderHandoffBytes } from "./handoff.js";
 
 export interface HandoffFile {
   sourcePath: string;
   outputPath: string;
   result: ReaderResult;
+  screens?: ReaderDocument[];
 }
 
 function inside(root: string, file: string) {
@@ -39,6 +40,45 @@ function handoffLimit(source: string, roots: readonly string[]) {
 // Resolve only files explicitly requested by the reader. Start with the
 // shortest aliases, widening for sibling folders only within the caller's root.
 export function prepareHandoff(sourcePath: string, outputPath: string, root: string | readonly string[],
+  editorText?: (path: string) => string | undefined, related: readonly string[] = []): HandoffFile {
+  if (!related.length) return readDocument(sourcePath, outputPath, root, editorText);
+  const inputs = [sourcePath, ...related];
+  const seen = new Set<string>();
+  for (const [i,path] of inputs.entries()) {
+    if (!/\.vspec\.md$/iu.test(path) || !statSync(path,{throwIfNoEntry:false})?.isFile())
+      throw new Error("Expected a single screen file / 画面ファイルを1件指定してください (#" + (i+1) + ")");
+    const key = handoffFileIdentity(path);
+    if (seen.has(key)) throw new Error("Duplicate screen file / 同じファイルの重複指定 (#" + (i+1) + ")");
+    seen.add(key);
+  }
+  const files = inputs.map(path => readDocument(path,outputPath,root,editorText));
+  const diagnostics = files.flatMap(f => f.result.diagnostics);
+  const screens: ReaderDocument[] = [];
+  for (const {result} of files) {
+    if (!result.ok) continue;
+    const doc = result.model.documents.get(result.model.entry);
+    if (!doc || doc.definition.screen.type !== "screen")
+      throw new Error("Only screens can be related / 関連指定には画面だけを使用できます。");
+    screens.push(doc);
+  }
+  const specs = screens.map(doc => doc.definition);
+  const ids = new Set(specs.map(spec => spec.screen.id));
+  for (const {definition:spec,file} of screens) {
+    if (specs.filter(s => s.screen.id === spec.screen.id).length > 1) {
+      diagnostics.push({severity:"error",sourcePath:file,line:1,message:"Duplicate screen ID / 画面IDの重複: " + spec.screen.id});
+    }
+    // Only an absent owner is outside the check. A missing publication on
+    // a provided screen still fails the same checks as a complete project.
+    const transfers = spec.transfers?.filter(t => ids.has(t.endpoint.split(".")[0]));
+    for (const d of transferDiagnostics({...spec,transfers},specs)) diagnostics.push({...d,sourcePath:file});
+  }
+  const first = files[0].result;
+  const result: ReaderResult = !first.ok || diagnostics.some(d => d.severity === "error")
+    ? {ok:false,diagnostics} : {...first,diagnostics};
+  return {sourcePath,outputPath,result,screens};
+}
+
+function readDocument(sourcePath: string, outputPath: string, root: string | readonly string[],
   editorText?: (path: string) => string | undefined): HandoffFile {
   const source = resolve(sourcePath);
   const limit = handoffLimit(source, typeof root === "string" ? [root] : root);
@@ -82,7 +122,7 @@ export function handoffMessages(file: HandoffFile, locale: string) {
 
 // Stage the entire batch next to its destinations. Rendering, browser and
 // write failures must never truncate a previously delivered document.
-export async function publishHandoffs(files: HandoffFile[], format: "html" | "pdf") {
+export async function publishHandoffs(files: HandoffFile[], format: "html" | "pdf", beforeCommit?: () => void) {
   if (!files.length) return;
   const dir = dirname(resolve(files[0].outputPath));
   const names = new Set<string>();
@@ -102,11 +142,11 @@ export async function publishHandoffs(files: HandoffFile[], format: "html" | "pd
   let installed = 0;
   let keep = false;
   try {
-    for (const { result, outputPath } of files) {
+    for (const { result, outputPath, screens } of files) {
       if (!result.ok) throw new Error("Invalid handoff input");
       const target = resolve(outputPath);
       const path = join(stage, String(pending.length));
-      const bytes = await renderHandoffBytes(result, format).catch(error => {
+      const bytes = await renderHandoffBytes(result, format, screens).catch(error => {
         if (format === "pdf" && error instanceof Error && /Invalid MARKVSPEC_PDF_BROWSER|No compatible PDF browser|spawn .*ENOENT/u.test(error.message)) {
           throw new Error("PDF requires Chrome, Edge, Brave or Chromium / PDF 出力には対応ブラウザーが必要です。 " + error.message, { cause: error });
         }
@@ -117,6 +157,7 @@ export async function publishHandoffs(files: HandoffFile[], format: "html" | "pd
       if (backup) copyFileSync(target, backup);
       pending.push({ target, path, backup });
     }
+    beforeCommit?.();
     for (const item of pending) {
       renameSync(item.path, item.target);
       installed++;

@@ -18,6 +18,7 @@ type VscodeMock = {
   saveDialogCalls: Array<{ defaultUri?: vscode.Uri; filters?: Record<string, string[]>; saveLabel?: string }>;
   activeTextEditor?: { document: vscode.TextDocument };
   saveDialogResult?: vscode.Uri;
+  openDialogResult?: vscode.Uri[];
   openedDocuments: Map<string, vscode.TextDocument>;
   reset(): void;
 };
@@ -365,4 +366,36 @@ test("handoff resolves an aliased workspace and confirms dirty aliases without c
   assert.match(vscodeMock.warningMessages.at(-1) ?? "", /Cannot generate/u);
   assert.equal(vscodeMock.saveDialogCalls.length, calls);
   assert.equal(readFileSync(target, "utf8"), prior);
+});
+
+test("related commands require explicit selection and confirm edits to the selected screens", async t => {
+  vscodeMock.reset();
+  const root = mkdtempSync(join(tmpdir(),"markvspec-multiple-"));
+  const workspace = vscode.workspace as unknown as { textDocuments: vscode.TextDocument[] };
+  t.after(() => { workspace.textDocuments = []; vscodeMock.reset(); rmSync(root,{recursive:true,force:true}); });
+  const docs = ["enroll","review","receipt"].map(name => {
+    const file = name + ".vspec.md";
+    const text = readFileSync("../../examples/08-contracts/" + file,"utf8");
+    writeFileSync(join(root,file),text);
+    return Object.assign(textDocument(join(root,file)),{getText: () => text});
+  });
+  registerExports();
+  vscodeMock.activeTextEditor = {document: docs[0]};
+  const run = command("markvspec.exportRelatedHtml");
+  await run();
+  assert.equal(vscodeMock.saveDialogCalls.length,0);
+  vscodeMock.openDialogResult = docs.slice(1).map(doc => doc.uri);
+  const changed = docs[1].getText().replace("Through confirmation","Editor scope");
+  workspace.textDocuments = [Object.assign(docs[1],{isDirty:true,getText:() => changed})];
+  await command("markvspec.exportRelatedPdf")();
+  assert.match(vscodeMock.informationMessages.at(-1) ?? "",/unsaved/u);
+  assert.equal(vscodeMock.saveDialogCalls.length,0);
+  vscodeMock.confirmation = "Export";
+  const target = join(root,"result.html");
+  vscodeMock.saveDialogResult = vscode.Uri.file(target);
+  await run();
+  const html = readFileSync(target,"utf8");
+  assert.match(html,/Editor scope/u);
+  assert.match(html,/Restore and consume · SCR-RECEIPT/u);
+  assert.ok(!html.includes(root));
 });

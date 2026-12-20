@@ -1,5 +1,5 @@
-import type { ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
-import { type HandoffContext, esc, table } from "./handoff-common.js";
+import type { ReaderDocument, ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
+import { type HandoffContext, esc, link, table } from "./handoff-common.js";
 
 function flowLabel({ t }: HandoffContext, value: string) {
   return value === "stop" ? t("処理を停止", "Stop") : t("処理を続行", "Continue");
@@ -126,7 +126,7 @@ function connections(c: HandoffContext, a: ReaderAction, p: ReaderStep) {
 
 // Keep the original order, including direct effects after a case, author notes
 // and unknown extension properties. Only semantic records determine links and flow.
-export function actionDetails(c: HandoffContext): string {
+export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): string {
   const { t, doc } = c;
   const labels = terms(c);
   const parts: string[] = [];
@@ -144,6 +144,10 @@ export function actionDetails(c: HandoffContext): string {
   function renderValue(row: ReaderSourceLine) {
     const n = row.line;
     const value = row.value ?? row.raw;
+    const transfer = doc.definition.transfers?.find(op => op.line === n);
+    if (transfer && screens) return link("transfer-0-" + n,value);
+    if (transfer && !c.model.index && transfer.operation !== "save" && transfer.endpoint.split(".")[0] !== doc.definition.screen.id)
+      return esc(value) + " · " + t("公開元の画面は未提供","Publishing screen not supplied");
     const received = step?.receives.find(r => r.input.location.line === n);
     if (received?.sources.length) return received.sources.map(sender => c.ref(sender.location,value)).join(" / ");
     const owner = branch?.outcome ?? step?.step;

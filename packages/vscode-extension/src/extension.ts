@@ -474,7 +474,7 @@ export function activate(context: vscode.ExtensionContext): void {
     onDidSaveTextDocument,
     onDidCloseTextDocument,
     onMessageFileChange,
-    exportCommandDisposables: [exportCommands.exportHtml, exportCommands.exportPdf]
+    exportCommandDisposables: [exportCommands.exportHtml, exportCommands.exportPdf, ...exportCommands.related]
   });
   logDuration("activate", activationStart);
 }

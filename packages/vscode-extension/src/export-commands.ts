@@ -18,6 +18,7 @@ export interface RegisterMarkVSpecExportCommandsOptions {
 export interface MarkVSpecExportCommands {
   exportHtml: vscode.Disposable;
   exportPdf: vscode.Disposable;
+  related: vscode.Disposable[];
 }
 
 export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExportCommandsOptions): MarkVSpecExportCommands {
@@ -110,7 +111,27 @@ export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExport
     void vscode.window.showInformationMessage(`Exported MarkVSpec PDF to ${targetUri.fsPath}.`);
   });
 
-  return { exportHtml, exportPdf };
+  const related = (["html", "pdf"] as const).map(format => vscode.commands.registerCommand(
+    format === "html" ? "markvspec.exportRelatedHtml" : "markvspec.exportRelatedPdf", async (resource?: vscode.Uri) => {
+      const document = await exportDocumentForResource(resource);
+      const ja = /^ja/iu.test(vscode.env.language);
+      if (!document || document.uri.scheme !== "file" || !options.isMarkVSpecDocument(document)) {
+        void vscode.window.showWarningMessage(ja ? "起点の画面ファイルを開いてください。" : "Open a local screen file first.");
+        return;
+      }
+      const selected = await vscode.window.showOpenDialog({
+        title: ja ? "関連画面を選択（複数可）" : "Select related screens",
+        defaultUri: vscode.Uri.file(dirname(document.uri.fsPath)),
+        canSelectMany: true, canSelectFolders: false, canSelectFiles: true, filters: {MarkVSpec:["md"]}
+      });
+      if (!selected?.length) return;
+      if (selected.some(uri => uri.scheme !== "file")) {
+        void vscode.window.showWarningMessage(ja ? "ローカルファイルを選択してください。" : "Choose local files.");
+        return;
+      }
+      return exportHandoffDocument(document, format, selected.map(uri => uri.fsPath));
+    }));
+  return { exportHtml, exportPdf, related };
 }
 
 async function exportDocumentForResource(resource: vscode.Uri | undefined): Promise<vscode.TextDocument | undefined> {

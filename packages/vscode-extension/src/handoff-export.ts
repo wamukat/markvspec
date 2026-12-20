@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import * as vscode from "vscode";
 import { defaultExportHtmlBaseName } from "./preview-shell.js";
@@ -6,7 +7,7 @@ export function useHandoff(document: vscode.TextDocument) {
   return vscode.workspace.getConfiguration("markvspec", document.uri).get("exportFormat") === "handoff";
 }
 
-export async function exportHandoffDocument(document: vscode.TextDocument, format: "html" | "pdf") {
+export async function exportHandoffDocument(document: vscode.TextDocument, format: "html" | "pdf", related: string[] = []) {
   const ja = /^ja/iu.test(vscode.env.language);
   const t = (jp: string, en: string) => ja ? jp : en;
   const source = document.uri.fsPath;
@@ -30,7 +31,8 @@ export async function exportHandoffDocument(document: vscode.TextDocument, forma
     }
     const destination = join(dirname(source), defaultExportHtmlBaseName(source) + ".handoff." + format);
     const dirty = new Set<string>();
-    const file = prepareHandoff(source, destination, roots, path => {
+    const inputs = new Map<string, {key:string; text:string}>();
+    function editorSource(path: string) {
       const group = editors.get(handoffFileIdentity(path));
       if (!group) return;
       const changed = group.filter(editor => editor.isDirty);
@@ -43,7 +45,24 @@ export async function exportHandoffDocument(document: vscode.TextDocument, forma
       }
       for (const editor of changed) dirty.add(editor.uri.fsPath);
       return text;
-    });
+    }
+    const file = prepareHandoff(source, destination, roots, path => {
+      const value = editorSource(path);
+      if (related.length) inputs.set(path, {key: handoffFileIdentity(path), text:value ?? readFileSync(path,"utf8")});
+      return inputs.get(path)?.text ?? value;
+    }, related);
+    function checkInputs() {
+      const changed = () => new Error(t("入力が変更されました。もう一度出力してください。", "Inputs changed. Please export again."));
+      for (const [path,{key,text}] of inputs) {
+        if (handoffFileIdentity(path) !== key || (editorSource(path) ?? readFileSync(path,"utf8")) !== text) throw changed();
+        for (const editor of vscode.workspace.textDocuments) {
+          if (!editor.isDirty || editor.uri.scheme !== "file") continue;
+          let id: string;
+          try { id = handoffFileIdentity(editor.uri.fsPath); } catch { continue; }
+          if (id === key && editor.getText() !== text) throw changed();
+        }
+      }
+    }
     const messages = handoffMessages(file, vscode.env.language);
     if (!file.result.ok) {
       void vscode.window.showWarningMessage(t("画面設計書を生成できません。", "Cannot generate the screen specification."),
@@ -61,7 +80,7 @@ export async function exportHandoffDocument(document: vscode.TextDocument, forma
     });
     if (!uri) return;
     if (uri.scheme !== "file") throw new Error(t("ローカルファイルを選択してください。","Choose a local file."));
-    await publishHandoffs([{ ...file, outputPath: uri.fsPath }], format);
+    await publishHandoffs([{ ...file, outputPath: uri.fsPath }], format, related.length ? checkInputs : undefined);
     const done = t("画面設計書を出力しました。", "Exported screen specification to ") + uri.fsPath;
     if (messages.length) void vscode.window.showWarningMessage(done, { modal: true, detail: messages.join("\n") });
     else void vscode.window.showInformationMessage(done);

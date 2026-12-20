@@ -17,6 +17,7 @@ interface ParsedArgs {
   command?: string;
   subcommand?: string;
   patterns: string[];
+  related: string[];
   outDir?: string;
   failOnWarnings: boolean;
   messagesPath?: string;
@@ -103,15 +104,16 @@ async function runHandoff(args: ParsedArgs, format: "html" | "pdf") {
   const out = requireOutDir(args);
   if (!args.patterns.length) throw new Error("Specify a file or glob / 入力ファイルまたはパターンを指定してください。");
   if (args.messagesPath !== undefined) throw new Error("--messages requires classic / --messages は classic 専用です。");
-  const files = requireHandoffFiles(args.patterns).map(source =>
-    prepareHandoff(source, join(out, defaultExportHtmlBaseName(source) + ".handoff." + format), process.cwd()));
+  const sources = args.related.length ? args.patterns : requireHandoffFiles(args.patterns);
+  const files = sources.map(source =>
+    prepareHandoff(source, join(out, defaultExportHtmlBaseName(source) + ".handoff." + format), process.cwd(), undefined, args.related));
   const locale = /^ja/iu.test(process.env.LC_ALL || process.env.LANG || "") ? "ja" : "en";
   for (const file of files) {
-    for (const message of handoffMessages(file, locale)) console.log(file.sourcePath + " → " + message);
+    for (const message of handoffMessages(file, locale)) console.log(args.related.length ? message : file.sourcePath + " → " + message);
   }
   if (files.some(f => !f.result.ok || args.failOnWarnings && f.result.diagnostics.some(d => d.severity === "warning"))) return 1;
   await publishHandoffs(files, format);
-  for (const file of files) console.log(file.sourcePath + " -> " + file.outputPath);
+  for (const file of files) console.log(args.related.length ? "Exported / 出力完了" : file.sourcePath + " -> " + file.outputPath);
   return 0;
 }
 
@@ -164,6 +166,7 @@ function parseArgs(argv: string[]): ParsedArgs {
     command,
     subcommand: command === "export" || command === "diagnose" ? maybeSubcommand : undefined,
     patterns: [],
+    related: [],
     failOnWarnings: false,
     version: false
   };
@@ -183,6 +186,10 @@ function parseArgs(argv: string[]): ParsedArgs {
         throw new Error("export html/pdf: --format classic|handoff (once / 1回だけ指定)");
       }
       args.format = format;
+    } else if (value === "--related" || value.startsWith("--related=")) {
+      const path = value === "--related" ? values[++index] : value.slice("--related=".length);
+      if (!path || path.startsWith("-")) throw new Error("Missing --related <screen> / 関連画面を指定してください。");
+      args.related.push(path);
     } else if (value === "--out" || value === "-o") {
       if (values[index + 1]?.startsWith("--")) throw new Error("Missing required --out <dir>.");
       args.outDir = values[index + 1];
@@ -200,6 +207,8 @@ function parseArgs(argv: string[]): ParsedArgs {
     }
   }
 
+  if (args.related.length && (args.format !== "handoff" || args.patterns.length !== 1))
+    throw new Error("--related requires --format handoff and one screen / 起点画面を1件指定してください。");
   return args;
 }
 
@@ -230,6 +239,7 @@ function printUsage(): void {
   markvspec export project-summary <directory-or-glob-or-project> --out <dir> [--fail-on-warnings]
   markvspec export html <file-or-glob> --out <dir> [--format classic|handoff] [--messages <path>]
   markvspec export pdf <file-or-glob> --out <dir> [--format classic|handoff] [--messages <path>]
+  --format handoff --related <screen> ... (repeatable for one screen / 起点1件に複数指定可)
   classic (default / 既定) · handoff (screen specification / 画面設計書)
   --messages: classic only / classic 専用`);
 }

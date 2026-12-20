@@ -29,6 +29,7 @@ export async function resolve(specifier, context, nextResolve) {
             this.shownDocuments.length = 0;
             this.revealedRanges.length = 0;
             this.activeTextEditor = undefined;
+            this.openDialogResult = undefined;
             this.saveDialogResult = undefined;
             this.openedDocuments.clear();
           }
@@ -64,6 +65,7 @@ export async function resolve(specifier, context, nextResolve) {
           set activeTextEditor(value) {
             __vscodeMock.activeTextEditor = value;
           },
+          showOpenDialog: async () => __vscodeMock.openDialogResult,
           showSaveDialog: async (options) => {
             __vscodeMock.saveDialogCalls.push(options);
             return __vscodeMock.saveDialogResult;

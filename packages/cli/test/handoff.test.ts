@@ -99,3 +99,59 @@ test("handoff resolves sibling sources when the CLI input uses a workspace alias
   assert.equal(await main(["export", "html", file, "--out", root, "--format", "handoff"]), 0);
   assert.match(readFileSync(join(root, "vspec.project.handoff.html"), "utf8"), /Hello MarkVSpec/u);
 });
+
+test("related handoff matches complete publications without following navigation or scanning siblings", async t => {
+  const root = mkdtempSync(join(tmpdir(), "markvspec-related-"));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  const fixture = (name: string) => readFileSync("../../examples/08-contracts/" + name + ".vspec.md","utf8");
+  const screen = (name: string, text = fixture(name)) => {
+    const path = join(root,name + ".vspec.md");
+    writeFileSync(path,text);
+    return path;
+  };
+  const enroll = screen("enroll"), review = screen("review"), receipt = screen("receipt");
+  screen("private",fixture("enroll").replaceAll("SCR-ENROLL","SCR-PRIVATE"));
+  const target = join(root,"enroll.handoff.html");
+  const read = () => readFileSync(target,"utf8");
+  const args = ["export","html",enroll,"--out",root,"--format=handoff"];
+  const run = (...others:string[]) => main([...args,...others.flatMap(path => ["--related",path])]);
+  assert.equal(await run(),0);
+  assert.match(read(),/Publishing screen not supplied/u);
+  assert.doesNotMatch(read(),/id="transfers"/u);
+  assert.equal(await run(receipt),0);
+  assert.match(read(),/Publishing screen not supplied/u);
+  assert.doesNotMatch(read(),/review\.vspec\.md/u);
+  assert.equal(await run(review,receipt),0);
+  const output = read();
+  assert.equal(output.match(/id="transfer-\d+-\d+"/gu)?.length,8);
+  assert.match(output,/href="#transfer-1-42">Restore · SCR-REVIEW.A-Go.P1.read/u);
+  assert.match(output,/href="#transfer-1-51">Discard · SCR-REVIEW.A-Go.P1.accepted/u);
+  assert.match(output,/Restore and consume · SCR-RECEIPT/u);
+  assert.match(output,/Transfer order in case 2/u);
+  assert.doesNotMatch(output,/PRIVATE|private\.vspec|Publishing screen not supplied/u);
+  assert.ok(!output.includes(root));
+  const index = join(root,"vspec.project.md");
+  writeFileSync(index,"# Index");
+  const alias = screen("duplicate",fixture("enroll"));
+  for (const paths of [[review,enroll],[review,review],[root],[index],[alias],["*.vspec.md"]]) {
+    assert.equal(await run(...paths),1);
+  }
+  assert.equal(await main([...args,review,"--related",receipt]),1);
+  assert.equal(await main([...args.slice(0,-1),"--related",review]),1);
+  for (const invalid of [
+    fixture("review").replace("P1.next.draft","P1.other.draft"),
+    fixture("review").replace("name: string","name: boolean"),
+    fixture("review").replace("draft: object","draft: string"),
+    fixture("review").replace("  - save: attempt","  - save: attempt = ${model.draft}\n  - save: attempt")
+  ]) {
+    screen("review",invalid);
+    assert.equal(await run(review),1);
+    assert.equal(read(),output);
+  }
+  // A second publication with the same last component and a distinct scope.
+  screen("review",fixture("review").replace("save: completion","save: draft").replace("Through confirmation","Other scope"));
+  assert.equal(await run(review),0);
+  assert.match(read(),/Other scope/u);
+  assert.match(read(),/SCR-REVIEW.A-Go.P1.accepted.draft/u);
+  assert.match(read(),/No use declared in supplied screens/u);
+});
