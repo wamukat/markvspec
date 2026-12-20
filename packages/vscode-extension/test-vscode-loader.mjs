@@ -4,6 +4,8 @@ export async function resolve(specifier, context, nextResolve) {
       shortCircuit: true,
       url: "data:text/javascript," + encodeURIComponent(`
         export const __vscodeMock = {
+          exportFormat: undefined,
+          confirmation: undefined,
           commands: new Map(),
           informationMessages: [],
           warningMessages: [],
@@ -16,6 +18,8 @@ export async function resolve(specifier, context, nextResolve) {
           saveDialogResult: undefined,
           openedDocuments: new Map(),
           reset() {
+            this.exportFormat = undefined;
+            this.confirmation = undefined;
             this.commands.clear();
             this.informationMessages.length = 0;
             this.warningMessages.length = 0;
@@ -31,6 +35,7 @@ export async function resolve(specifier, context, nextResolve) {
         };
         function uriFromPath(path) {
           return {
+            scheme: "file",
             fsPath: path,
             path,
             toString() {
@@ -63,7 +68,8 @@ export async function resolve(specifier, context, nextResolve) {
             __vscodeMock.saveDialogCalls.push(options);
             return __vscodeMock.saveDialogResult;
           },
-          showInformationMessage: async (message) => {
+          showInformationMessage: async (message, options) => {
+            if (options?.modal && __vscodeMock.confirmation) return __vscodeMock.confirmation;
             __vscodeMock.informationMessages.push(message);
             return message;
           },
@@ -85,7 +91,11 @@ export async function resolve(specifier, context, nextResolve) {
             return editor;
           }
         };
+        export const env = { language: "en" };
         export const workspace = {
+          textDocuments: [],
+          getWorkspaceFolder: () => undefined,
+          getConfiguration: () => ({ get: key => key === "exportFormat" ? __vscodeMock.exportFormat : undefined }),
           fs: {
             createDirectory: async (uri) => {
               __vscodeMock.createdDirectories.push(uri);

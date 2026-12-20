@@ -1,4 +1,4 @@
-import { buildReaderModel, type ReaderInput } from "@markvspec/core";
+import { buildReaderModel, type ReaderInput, type ReaderResult } from "@markvspec/core";
 import { renderHandoffHtml } from "@markvspec/document-renderer/design/handoff";
 import { printHandoffPdf } from "./handoff-print.js";
 
@@ -6,7 +6,11 @@ import { printHandoffPdf } from "./handoff-print.js";
 export async function exportHandoff(input: ReaderInput, format: "html" | "pdf") {
   const result = buildReaderModel(input);
   if (!result.ok) return result;
-  const html = renderHandoffHtml(result);
-  const bytes = format === "pdf" ? await printHandoffPdf(html) : new TextEncoder().encode(html);
+  const bytes = await renderHandoffBytes(result, format);
   return { ok: true as const, diagnostics: result.diagnostics, bytes };
+}
+
+export async function renderHandoffBytes(result: Extract<ReaderResult, { ok: true }>, format: "html" | "pdf") {
+  const html = renderHandoffHtml(result);
+  return format === "pdf" ? printHandoffPdf(html) : new TextEncoder().encode(html);
 }

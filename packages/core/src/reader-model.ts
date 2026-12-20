@@ -146,7 +146,7 @@ function orderViews(spec: Spec, views: ReaderPlacementView[]): ReaderPlacementVi
   return result;
 }
 
-export function buildReaderModel(input: ReaderInput): ReaderResult {
+export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources: Pick<ReaderInput["sources"], "get"> }): ReaderResult {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   const documents = new Map<string, ReaderDocument>();
   const uses: ReaderUse[] = [];

@@ -1,0 +1,104 @@
+import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { buildReaderModel, renderDiagnosticMessageForLocale, type ReaderResult } from "@markvspec/core";
+import { renderHandoffBytes } from "./handoff.js";
+
+export interface HandoffFile {
+  sourcePath: string;
+  outputPath: string;
+  result: ReaderResult;
+}
+
+function inside(root: string, file: string) {
+  const name = relative(root, file);
+  return !isAbsolute(name) && name !== ".." && !name.startsWith(".." + sep);
+}
+
+// Resolve only files explicitly requested by the reader. Start with the
+// shortest aliases, widening for sibling folders only within the caller's root.
+export function prepareHandoff(sourcePath: string, outputPath: string, root: string,
+  editorText?: (path: string) => string | undefined): HandoffFile {
+  const source = resolve(sourcePath);
+  const limit = inside(root, source) ? resolve(root) : dirname(source);
+  const boundary = realpathSync(limit);
+  const cache = new Map<string, string>();
+  for (let dir = dirname(source); ; dir = dirname(dir)) {
+    const entry = relative(dir, source).split(sep).join("/");
+    const sources = {
+      get(name: string) {
+        const file = resolve(dir, name);
+        if (!inside(dir, file) || !/(?:^|[./])vspec(?:\.project)?\.md$/iu.test(name) || /[:\\\0]/u.test(name)) return;
+        if (cache.has(file)) return cache.get(file);
+        let real: string;
+        try {
+          real = realpathSync(file);
+          if (!inside(boundary, real) || !statSync(real).isFile()) return;
+        } catch { return undefined; }
+        const text = editorText?.(file) ?? readFileSync(real, "utf8");
+        cache.set(file, text);
+        return text;
+      }
+    };
+    const result = buildReaderModel({ entry, sources });
+    if (relative(limit, dir) === "" || dirname(dir) === dir || result.ok || !result.diagnostics.some(d => d.code === "reader.path")) {
+      return { sourcePath, outputPath, result };
+    }
+  }
+}
+
+export function handoffMessages(file: HandoffFile, locale: string) {
+  return file.result.diagnostics.map(d => {
+    const path = d.sourcePath ?? file.sourcePath;
+    return path + (d.line ? ":" + d.line : "") + " " + d.severity + ": " + renderDiagnosticMessageForLocale(d, locale);
+  });
+}
+
+// Stage the entire batch next to its destinations. Rendering, browser and
+// write failures must never truncate a previously delivered document.
+export async function publishHandoffs(files: HandoffFile[], format: "html" | "pdf") {
+  if (!files.length) return;
+  const dir = dirname(resolve(files[0].outputPath));
+  const names = new Set<string>();
+  for (const { result, outputPath } of files) {
+    const target = resolve(outputPath);
+    if (!result.ok || dirname(target) !== dir || !(format === "html" ? /\.html?$/iu : /\.pdf$/iu).test(target))
+      throw new Error("Invalid handoff output: " + target);
+    const key = target.normalize("NFC").toLowerCase();
+    if (names.has(key)) throw new Error("Export output collision / 出力名の重複: " + target);
+    names.add(key);
+    const existing = lstatSync(target, { throwIfNoEntry: false });
+    if (existing && !existing.isFile()) throw new Error("Not a regular output file / 通常ファイルではありません: " + target);
+  }
+  mkdirSync(dir, { recursive: true });
+  const stage = mkdtempSync(join(dir, ".markvspec-"));
+  const pending: { target: string; path: string; backup?: string }[] = [];
+  let installed = 0;
+  let keep = false;
+  try {
+    for (const { result, outputPath } of files) {
+      if (!result.ok) throw new Error("Invalid handoff input");
+      const target = resolve(outputPath);
+      const path = join(stage, String(pending.length));
+      writeFileSync(path, await renderHandoffBytes(result, format));
+      const backup = lstatSync(target, { throwIfNoEntry: false }) ? path + ".old" : undefined;
+      if (backup) copyFileSync(target, backup);
+      pending.push({ target, path, backup });
+    }
+    for (const item of pending) {
+      renameSync(item.path, item.target);
+      installed++;
+    }
+  } catch (error) {
+    while (installed) {
+      const { target, backup } = pending[--installed];
+      try {
+        if (backup) renameSync(backup, target);
+        else rmSync(target);
+      } catch { keep = true; }
+    }
+    if (keep) throw new Error("Restore failed. Backups / 復旧用ファイル: " + stage, { cause: error });
+    throw error;
+  } finally {
+    if (!keep) rmSync(stage, { recursive: true, force: true, maxRetries: 3 });
+  }
+}

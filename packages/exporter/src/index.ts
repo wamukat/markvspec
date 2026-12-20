@@ -692,7 +692,7 @@ function resolveMarkVSpecFileInputs(patterns: readonly string[]): { files: strin
   return { files, diagnostics };
 }
 
-function requireMarkVSpecFiles(patterns: readonly string[]): string[] {
+export function requireMarkVSpecFiles(patterns: readonly string[]): string[] {
   const input = resolveMarkVSpecFileInputs(patterns);
   if (input.diagnostics.length > 0) {
     throw new Error(input.diagnostics.map((entry) => entry.diagnostic.message).join("\n"));
@@ -1210,3 +1210,4 @@ function escapeHtml(value: string): string {
   return value.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;").replace(/"/gu, "&quot;");
 }
 export { exportHandoff } from "./handoff.js";
+export { prepareHandoff, publishHandoffs, handoffMessages } from "./handoff-files.js";

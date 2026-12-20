@@ -1,3 +1,4 @@
+import { useHandoff, exportHandoffDocument } from "./handoff-export.js";
 import * as vscode from "vscode";
 import { dirname, join } from "node:path";
 import type { PdfBrowserCommand } from "@markvspec/exporter";
@@ -28,6 +29,7 @@ export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExport
       return;
     }
 
+    if (useHandoff(document)) return exportHandoffDocument(document, "html");
     const defaultUri = vscode.Uri.file(join(dirname(document.uri.fsPath), `${defaultExportHtmlBaseName(document.uri.fsPath)}.html`));
     const targetUri = await vscode.window.showSaveDialog({
       defaultUri,
@@ -54,6 +56,7 @@ export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExport
       return;
     }
 
+    if (useHandoff(document)) return exportHandoffDocument(document, "pdf");
     if (document.isDirty) {
       const proceed = await vscode.window.showInformationMessage(
         "Export the current editor text, including unsaved changes?", { modal: true }, "Export"

@@ -48,6 +48,19 @@
     "onCommand:markvspec.refreshPreview"
   ],
   "contributes": {
+    "configuration": {
+      "title": "MarkVSpec",
+      "properties": {
+        "markvspec.exportFormat": {
+          "type": "string",
+          "scope": "resource",
+          "default": "classic",
+          "enum": ["classic", "handoff"],
+          "description": "%exportFormat.description%",
+          "enumDescriptions": ["%exportFormat.classic%", "%exportFormat.handoff%"]
+        }
+      }
+    },
     "languages": [
       {
         "id": "markvspec",

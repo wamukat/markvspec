@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseMarkVSpec, evaluateScreen } from "@markvspec/core";
 import {
+  defaultExportHtmlBaseName, handoffMessages, prepareHandoff, publishHandoffs, requireMarkVSpecFiles,
   exportMarkVSpecDocumentList,
   exportMarkVSpecProjectSummary,
   exportMarkVSpecHtmlFiles,
@@ -9,6 +10,7 @@ import {
 } from "@markvspec/exporter";
 import { diagnoseAiDesignInputDocument, evaluateMarkVSpecDiagnostics, renderDiagnosticMessageForLocale } from "@markvspec/core";
 import { readFileSync, realpathSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 interface ParsedArgs {
@@ -19,14 +21,19 @@ interface ParsedArgs {
   failOnWarnings: boolean;
   messagesPath?: string;
   version: boolean;
+  format?: "classic" | "handoff";
 }
 
 export async function main(argv = process.argv.slice(2)): Promise<number> {
-  const args = parseArgs(argv);
   try {
+    const args = parseArgs(argv);
     if (args.version) {
       console.log(readPackageVersion());
       return 0;
+    }
+
+    if (args.format === "handoff" && (args.subcommand === "html" || args.subcommand === "pdf")) {
+      return await runHandoff(args, args.subcommand);
     }
 
     if (args.command === "evaluate") {
@@ -92,6 +99,29 @@ function runValidate(args: ParsedArgs): number {
   return result.exitCode;
 }
 
+async function runHandoff(args: ParsedArgs, format: "html" | "pdf") {
+  const out = requireOutDir(args);
+  if (!args.patterns.length) throw new Error("Specify a file or glob / 入力ファイルまたはパターンを指定してください。");
+  if (args.messagesPath !== undefined) throw new Error("--messages requires classic / --messages は classic 専用です。");
+  const files = requireMarkVSpecFiles(args.patterns).map(source =>
+    prepareHandoff(source, join(out, defaultExportHtmlBaseName(source) + ".handoff." + format), process.cwd()));
+  const locale = /^ja/iu.test(process.env.LC_ALL || process.env.LANG || "") ? "ja" : "en";
+  for (const file of files) {
+    for (const message of handoffMessages(file, locale)) console.log(file.sourcePath + " → " + message);
+  }
+  if (files.some(f => !f.result.ok || args.failOnWarnings && f.result.diagnostics.some(d => d.severity === "warning"))) return 1;
+  try {
+    await publishHandoffs(files, format);
+  } catch (error) {
+    if (format === "pdf") console.error(locale === "ja"
+      ? "PDF 出力には Chrome、Edge、Brave または Chromium が必要です。"
+      : "PDF export requires Chrome, Edge, Brave or Chromium.");
+    throw error;
+  }
+  for (const file of files) console.log(file.sourcePath + " -> " + file.outputPath);
+  return 0;
+}
+
 function runExportHtml(args: ParsedArgs): number {
   const outDir = requireOutDir(args);
   const results = exportMarkVSpecHtmlFiles(args.patterns, outDir, { messagesPath: args.messagesPath });
@@ -153,10 +183,19 @@ function parseArgs(argv: string[]): ParsedArgs {
 
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
-    if (value === "--out" || value === "-o") {
+    if (value === "--format" || value.startsWith("--format=")) {
+      const format = value === "--format" ? values[++index] : value.slice("--format=".length);
+      if (command !== "export" || !["html", "pdf"].includes(maybeSubcommand) || args.format ||
+          (format !== "classic" && format !== "handoff")) {
+        throw new Error("export html/pdf: --format classic|handoff (once / 1回だけ指定)");
+      }
+      args.format = format;
+    } else if (value === "--out" || value === "-o") {
+      if (values[index + 1]?.startsWith("--")) throw new Error("Missing required --out <dir>.");
       args.outDir = values[index + 1];
       index += 1;
     } else if (value === "--messages") {
+      if (!values[index + 1] || values[index + 1].startsWith("--")) throw new Error("Missing --messages <path>.");
       args.messagesPath = values[index + 1];
       index += 1;
     } else if (value === "--fail-on-warnings") {
@@ -196,8 +235,10 @@ function printUsage(): void {
   markvspec diagnose input <markdown-file>
   markvspec export document-list <project-file> --out <dir>
   markvspec export project-summary <directory-or-glob-or-project> --out <dir> [--fail-on-warnings]
-  markvspec export html <file-or-glob> --out <dir> [--messages <path>]
-  markvspec export pdf <file-or-glob> --out <dir> [--messages <path>]`);
+  markvspec export html <file-or-glob> --out <dir> [--format classic|handoff] [--messages <path>]
+  markvspec export pdf <file-or-glob> --out <dir> [--format classic|handoff] [--messages <path>]
+  classic (default / 既定) · handoff (screen specification / 画面設計書)
+  --messages: classic only / classic 専用`);
 }
 
 function readPackageVersion(): string {

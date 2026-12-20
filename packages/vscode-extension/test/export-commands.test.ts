@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import * as vscode from "vscode";
 import type { PdfBrowserCommand } from "@markvspec/exporter";
 import { registerMarkVSpecExportCommands } from "../src/export-commands.js";
 
 type VscodeMock = {
+  exportFormat?: string;
+  confirmation?: string;
   commands: Map<string, (resource?: vscode.Uri) => Promise<void>>;
   informationMessages: string[];
   warningMessages: string[];
@@ -177,4 +182,64 @@ test("cancelling the unsaved PDF prompt leaves the editor and output untouched",
   assert.equal(vscodeMock.saveDialogCalls.length, 0);
   assert.equal(vscodeMock.writtenFiles.length, 0);
   assert.equal(document.isDirty, true);
+});
+
+test("handoff HTML uses confirmed editor text, with independent cancel and diagnostic paths", async t => {
+  vscodeMock.reset();
+  const root = mkdtempSync(join(tmpdir(),"markvspec-editor-"));
+  t.after(() => { vscodeMock.reset(); rmSync(root,{recursive:true,force:true}); });
+  const src = join(root,"screen.vspec.md");
+  const target = join(root,"screen.handoff.html");
+  const original = readFileSync("../../examples/01-basics/hello-screen.vspec.md","utf8");
+  writeFileSync(src,original);
+  writeFileSync(target,"prior");
+  let text = original.replaceAll("Hello MarkVSpec","Unsaved caption");
+  const document = Object.assign(textDocument(src),{ isDirty: true, getText: () => text });
+  vscodeMock.activeTextEditor = { document };
+  vscodeMock.exportFormat = "handoff";
+  registerExports({ renderHtml: () => assert.fail("classic renderer called") });
+  const run = command("markvspec.exportHtml");
+  await run();
+  assert.equal(vscodeMock.saveDialogCalls.length,0);
+  vscodeMock.confirmation = "Export";
+  await run();
+  assert.equal(vscodeMock.saveDialogCalls[0].defaultUri?.fsPath,target);
+  assert.equal(readFileSync(target,"utf8"),"prior");
+  vscodeMock.saveDialogResult = vscode.Uri.file(target);
+  await run();
+  const output = readFileSync(target,"utf8");
+  assert.match(output,/Unsaved caption/u);
+  assert.equal(readFileSync(src,"utf8"),original);
+  text = "# Invalid";
+  await run();
+  assert.match(vscodeMock.warningMessages.at(-1)!, /Cannot generate/u);
+  assert.equal(readFileSync(target,"utf8"),output);
+});
+
+test("handoff PDF cancellation and browser failure leave an existing file intact", async t => {
+  vscodeMock.reset();
+  const root = mkdtempSync(join(tmpdir(),"markvspec-editor-"));
+  const previous = process.env.MARKVSPEC_PDF_BROWSER;
+  t.after(() => {
+    if (previous === undefined) delete process.env.MARKVSPEC_PDF_BROWSER;
+    else process.env.MARKVSPEC_PDF_BROWSER = previous;
+    vscodeMock.reset();
+    rmSync(root,{recursive:true,force:true});
+  });
+  const path = join(root,"screen.vspec.md");
+  const text = readFileSync("../../examples/01-basics/hello-screen.vspec.md","utf8");
+  writeFileSync(path,text);
+  const target = join(root,"screen.handoff.pdf");
+  writeFileSync(target,"prior");
+  vscodeMock.activeTextEditor = { document: Object.assign(textDocument(path), { getText: () => text }) };
+  vscodeMock.exportFormat = "handoff";
+  process.env.MARKVSPEC_PDF_BROWSER = join(root,"absent");
+  registerExports();
+  await command("markvspec.exportPdf")();
+  assert.equal(vscodeMock.warningMessages.length,0);
+  vscodeMock.saveDialogResult = vscode.Uri.file(target);
+  await command("markvspec.exportPdf")();
+  assert.match(vscodeMock.warningMessages[0],/Chrome/u);
+  assert.equal(readFileSync(target,"utf8"),"prior");
+  assert.equal(readdirSync(root).length,2);
 });

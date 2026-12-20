@@ -1,0 +1,5 @@
+{
+  "exportFormat.description": "Export Static HTML と Export PDF で使用する設計書の形式を選択します。",
+  "exportFormat.classic": "従来の構成とファイル名で出力します。",
+  "exportFormat.handoff": "図・操作・定義を相互参照できる画面設計書を出力します（.handoff.html または .handoff.pdf）。"
+}

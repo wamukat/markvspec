@@ -1,0 +1,5 @@
+{
+  "exportFormat.description": "Document format used by Export Static HTML and Export PDF.",
+  "exportFormat.classic": "Keep the existing layout and file names.",
+  "exportFormat.handoff": "Link screen figures, actions and definitions in an offline screen specification (.handoff.html or .handoff.pdf)."
+}
