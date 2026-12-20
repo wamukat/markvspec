@@ -11,6 +11,7 @@ import {
 } from "@markvspec/core";
 import type {
   MarkVSpecParseResult,
+  MarkVSpecRenderOptions,
   RendererMessages
 } from "@markvspec/core";
 import { escapeHtml } from "./design-document-renderer.js";
@@ -28,6 +29,7 @@ interface EmbedPartialPreviewOptions {
   viewport: string | undefined;
   screenState: string | undefined;
   displayEffects?: MarkVSpecDisplayEffect[];
+  fragmentValues?: Pick<MarkVSpecRenderOptions, "modelValues" | "viewValues" | "routeValues" | "sampleOverrides">;
   messagesForResult: (result: MarkVSpecParseResult) => RendererMessages;
   markerLink?: (id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined;
 }
@@ -83,7 +85,7 @@ export function embedPartialPreviews(options: EmbedPartialPreviewOptions): strin
   return embedPartialPreviewsForResult(
     options.result,
     options.html,
-    options.viewport,
+    resolveViewport(options.result, options.viewport),
     options.screenState,
     partials ?? new Map(),
     paths,
@@ -91,7 +93,8 @@ export function embedPartialPreviews(options: EmbedPartialPreviewOptions): strin
     options.markerLink,
     displayEffects,
     [],
-    0
+    0,
+    options.fragmentValues
   );
 }
 
@@ -106,7 +109,8 @@ function embedPartialPreviewsForResult(
   markerLink: ((id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined) | undefined,
   displayEffects: MarkVSpecDisplayEffect[],
   stack: string[],
-  depth: number
+  depth: number,
+  fragmentValues?: EmbedPartialPreviewOptions["fragmentValues"]
 ): string {
   let output = html;
   const modalDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Dialog");
@@ -116,7 +120,7 @@ function embedPartialPreviewsForResult(
     if (!fieldErrorElementId) {
       continue;
     }
-    const content = renderFieldErrorDisplayContent(result, display, viewport, screenState, messagesForResult, markerLink);
+    const content = renderFieldErrorDisplayContent(result, display, viewport, screenState, messagesForResult, markerLink, fragmentValues);
     if (content) {
       output = insertFieldErrorContent(output, fieldErrorElementId, content);
     }
@@ -140,6 +144,7 @@ function embedPartialPreviewsForResult(
         ? `layout:${viewport ?? ""}:${target.elementId}`
         : `element:${target.elementId}`;
       const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
+        ...fragmentValues,
         includeConditionalContent: false,
         viewport,
         state: screenState,
@@ -193,6 +198,7 @@ function embedPartialPreviewsForResult(
     }
     const renderKey = `element:${elementId}`;
     const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
+      ...fragmentValues,
       includeConditionalContent: false,
       viewport,
       state: screenState,
@@ -212,6 +218,7 @@ function embedPartialPreviewsForResult(
     }
     const renderKey = `element:${elementId}`;
     const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
+      ...fragmentValues,
       includeConditionalContent: false,
       viewport,
       state: screenState,
@@ -367,7 +374,8 @@ function renderFieldErrorDisplayContent(
   viewport: string | undefined,
   screenState: string | undefined,
   messagesForResult: (result: MarkVSpecParseResult) => RendererMessages,
-  markerLink: ((id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined) | undefined
+  markerLink: ((id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined) | undefined,
+  fragmentValues?: EmbedPartialPreviewOptions["fragmentValues"]
 ): string {
   if (display.message) {
     return renderDisplayMessageContent(result, display.message, "mm-field-error-message");
@@ -380,6 +388,7 @@ function renderFieldErrorDisplayContent(
     ? `layout:${viewport ?? ""}:${display.element}`
     : `element:${display.element}`;
   const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
+    ...fragmentValues,
     includeConditionalContent: false,
     viewport,
     state: screenState,

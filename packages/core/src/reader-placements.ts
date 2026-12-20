@@ -72,7 +72,10 @@ export interface ReaderPlacement {
 
 export interface ReaderPlacementView {
   view: StateScreenReadModel;
+  /** Controls in the static wireframe, including replacements. */
   placements: ReaderPlacement[];
+  /** Additional surfaces in design preview and print. Never imply a static layout target. */
+  previewOverlays: ReaderPlacement[];
   hosts: ReaderAncestor[][];
 }
 
@@ -87,6 +90,7 @@ export function readerPlacements(result: Spec, hasPartial: (layout: Layout) => b
 function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean): ReaderPlacementView {
   const hosts: ReaderAncestor[][] = [];
   const placements: ReaderPlacement[] = [];
+  const previewOverlays: ReaderPlacement[] = [];
   const { stateName, stateNames } = view;
   const elements = new Map(result.elements.map(e => [e.id, e]));
   const groups = result.layoutGroups.filter(g => g.viewport === view.viewport);
@@ -129,7 +133,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     return row;
   }
 
-  function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement) {
+  function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement, output = placements) {
     const status = previewElementStatus(element, stateName, stateNames, options);
     const visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
       && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
@@ -176,11 +180,11 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
       condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
     const placed: ReaderPlacement = { element, dialog: dialog?.element, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
-    placements.push(placed);
+    output.push(placed);
     if (element.type === "Dialog") {
       for (const id of String(element.properties.actions ?? "").split(",")) {
         const button = elements.get(id.trim());
-        if (button?.type === "Button") place(button, path, item, display, replacedBy, placed);
+        if (button?.type === "Button") place(button, path, item, display, replacedBy, placed, output);
       }
     }
     return { placed, status };
@@ -264,5 +268,14 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
   const roots = rootLayoutGroups(groups, nested);
   for (const root of roots) visit(root, index, []);
   if (!roots.length) for (const element of result.elements) withPanels(element, index, []);
-  return { view, placements, hosts };
+  // Targetless dialogs and notifications are rendered as separate fragments.
+  // Keep their bindings and conditions, including those of dialog buttons.
+  for (const display of view.displayEffects) {
+    if (display.target || !display.element) continue;
+    const element = elements.get(display.element);
+    if (element?.type === "Dialog" || element?.type === "Toast") {
+      place(element, [], undefined, display, undefined, undefined, previewOverlays);
+    }
+  }
+  return { view, placements, previewOverlays, hosts };
 }

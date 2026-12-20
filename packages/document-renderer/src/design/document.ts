@@ -333,6 +333,8 @@ function renderWireframeFor(
     html,
     viewport,
     screenState: state,
+    fragmentValues: { modelValues, viewValues, routeValues: scenarioRouteValues(scenarioRoute),
+      sampleOverrides: sampleOverridesFromScenarioSamples(scenarioSamples) },
     displayEffects,
     messagesForResult: rendererMessagesForResult,
     markerLink: (id, category) => category === "action" ? `#${actionDetailAnchor(id)}` : undefined

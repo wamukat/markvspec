@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { previewDesignDocumentRenderer } from "../src/design/document.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { embedPartialPreviews, registerPartialPreviews } from "../src/design/partial-preview.js";
@@ -351,17 +353,43 @@ test("overwritten partial declarations and invalid default metadata cannot silen
 });
 
 test("preview replaces every host occurrence without rewriting a nested partial's same-named layout", () => {
-  const root = page("SCR-Root", [["A", "./a.md"], ["B", "./b.md"]]).replace("- L-A\n", "- L-A\n- L-A\n");
-  const sources = new Map([[entry, root], ["a.md", page("PRT-A", []).replace("L-Root", "L-B")], ["b.md", page("PRT-B", [])]]);
+  const root = page("SCR-Root", [["A", "./a.md"], ["B", "./b.md"]]).replace("- L-A\n", "- L-A\n- L-A\n")
+    .replace("desktop", "mobile");
+  const sources = new Map([[entry, root], ["a.md", page("PRT-A", []).replace("L-Root", "L-B").replace("## Layout: desktop",
+    "## Layout: desktop\n\n### L-Empty Empty\n\n- stack\n\n## Layout: mobile")], ["b.md", page("PRT-B", [])]]);
   const r = buildReaderModel({ entry, sources });
   assert.ok(r.ok, JSON.stringify(r.diagnostics));
   const result = r.model.documents.get(entry)!.composed;
   registerPartialPreviews(result, new Map(r.model.partialsFor(entry)), new Map());
   const preview = embedPartialPreviews({
-    result, html: renderMarkVSpecHtml(result), viewport: "desktop", screenState: "ready",
+    result, html: renderMarkVSpecHtml(result), viewport: undefined, screenState: "ready",
     messagesForResult: () => messagesForLocale("en")
   });
   const expected = ["Pick PRT-A", "Pick PRT-A", "Pick PRT-B"];
   assert.deepEqual(paths(r.model).map(p => p.label), expected);
   assert.deepEqual(Array.from(preview.matchAll(/<button [^>]*>([^<]*)<\/button>/gu), m => m[1]), expected);
+});
+
+test("targetless preview overlays retain scenario-dependent controls separately from static placements", () => {
+  const text = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
+    .replace("- label: Cancel", "- label: Cancel\n- disabled when: ${route.hash} = locked")
+    .replace("### idle-dialog\n\n- state: idle", "### idle-dialog\n\n- state: idle\n- route:\n  - hash: locked");
+  const result = buildReaderModel({entry, sources: new Map([[entry, text]])});
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const doc = result.model.documents.get(entry)!;
+  const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+  const all = doc.views.flatMap(v => v.previewOverlays);
+  assert.deepEqual(all.map(p => p.element.id).sort(),
+    ["E-CancelDeleteButton", "E-ConfirmDeleteButton", "E-DeleteDialog", "E-SavedToast"]);
+  for (const p of all) {
+    assert.ok(p.visibleInPreview && p.display);
+    assert.ok(result.model.origin(p.element));
+    assert.ok(preview.includes('data-mm-id="' + p.element.id + '"'));
+    assert.ok(!doc.views.some(v => v.placements.some(row => row.element === p.element)));
+  }
+  const cancel = all.find(p => p.element.id === "E-CancelDeleteButton")!;
+  assert.equal(cancel.dialog?.id, "E-DeleteDialog");
+  assert.equal(cancel.triggers[0].actionId, "A-CloseDeleteDialog");
+  assert.ok(cancel.triggers[0].disabledInPreview);
+  assert.match(preview, /<button [^>]*data-mm-id="E-CancelDeleteButton" disabled/u);
 });
