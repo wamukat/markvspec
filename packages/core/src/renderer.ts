@@ -887,7 +887,7 @@ function stringProperty(element: MarkVSpecElement, key: string): string {
   return propertyString(element, key) ?? "";
 }
 
-function routeValuesFromScreenRoute(route: string | undefined): Record<string, string> {
+export function routeValuesFromScreenRoute(route: string | undefined): Record<string, string> {
   if (!route) {
     return {};
   }

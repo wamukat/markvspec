@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { composeMarkVSpecTemplate } from "../src/project-loader.js";
 import { parseMarkVSpec } from "../src/parser.js";
+import { renderMarkVSpecHtml } from "../src/renderer.js";
 import { readerPlacements } from "../src/reader-placements.js";
 
 const example = (name: string) => readFileSync("../../examples/04-real-world-screens/" + name + ".vspec.md", "utf8");
@@ -128,22 +129,35 @@ test("slot defaults are placed at the template slot with their original declarat
   assert.equal(empty.visibleInPreview, true);
 });
 
-test("scenario replacements preserve original placements without advertising replaced triggers", () => {
-  const text = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
-    .replace("target: L-MessageArea\n    - element: E-FormBanner", "target: E-SubmitButton\n    - element: E-FormBanner");
-  const views = readerPlacements(parseMarkVSpec(text));
-  const uses = (title: string) => views.find(v => v.view.title === title)!.placements;
-  const before = uses("idle-field-error").find(p => p.element.id === "E-SubmitButton")!;
-  assert.ok(before.visibleInPreview);
-  const after = uses("idle-layout-element");
-  const original = after.find(p => p.element.id === "E-SubmitButton")!;
-  assert.equal(original.triggers[0].visibleInPreview, false);
-  const replacement = after.find(p => p.element.id === "E-FormBanner")!;
-  assert.equal(replacement.display?.target, "E-SubmitButton");
-  assert.equal(original.replacedBy, replacement.display);
-  assert.equal(replacement.visibleInPreview, true);
-  const dialog = uses("idle-dialog").filter(p => p.display?.element === "E-DeleteDialog");
-  assert.deepEqual(dialog.map(p => p.element.id), ["E-DeleteDialog", "E-CancelDeleteButton", "E-ConfirmDeleteButton"]);
+test("commands without a layout destination do not fabricate placements or suppress actions", () => {
+  const spec = parseMarkVSpec(readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
+    .replace("target: L-MessageArea\n    - element: E-FormBanner", "target: E-SubmitButton\n    - element: E-FormBanner"));
+  for (const { view, placements } of readerPlacements(spec)) {
+    const html = renderMarkVSpecHtml(spec, {
+      state: view.stateName, viewport: view.viewport, fieldErrorDisplays: view.displayEffects,
+      layoutDisplayElements: new Map(view.displayEffects.flatMap(d => d.target && d.element ? [[d.target, d.element]] : []))
+    });
+    for (const id of ["E-SubmitButton", "E-FormBanner", "E-DeleteDialog", "E-SavedToast", "E-ConfirmDeleteButton"]) {
+      const visible = placements.some(p => p.element.id === id && p.visibleInPreview);
+      assert.equal(visible, html.includes('data-mm-id="' + id + '"'), view.title + " " + id);
+    }
+    assert.ok(placements.find(p => p.element.id === "E-SubmitButton")!.triggers[0].visibleInPreview);
+    if (view.title === "idle-layout-element") assert.equal(view.displayEffects[0].target, "E-SubmitButton");
+    if (view.title === "idle-dialog") assert.equal(view.displayEffects[0].element, "E-DeleteDialog");
+    if (view.title === "idle-toast") assert.equal(view.displayEffects[0].element, "E-SavedToast");
+    if (view.title === "idle-field-error") assert.match(html, /data-mm-field-error-for="E-EmailInput"/u);
+  }
+});
+
+test("panel conditions keep their own source and distinguish an absent hash from a scenario value", () => {
+  const source = example("tabs-settings");
+  for (const { view, placements } of readerPlacements(parseMarkVSpec(source))) {
+    const panel = placements.find(p => p.element.id === "E-BillingHeading")!.path.at(-1)!;
+    const hash = panel.controllerConditions!.find(c => c.expression.includes("route.hash"))!;
+    assert.ok(source.split("\n")[hash.line - 1].includes(hash.expression));
+    assert.equal(hash.unevaluated, view.scenarioRoute?.length ? undefined : "missing-value");
+    assert.equal(hash.matched, view.scenarioRoute?.length ? true : undefined);
+  }
 });
 
 test("tab selection is by occurrence, and normally placed panels appear only at the declared placement", () => {
@@ -207,9 +221,9 @@ test("replacing a parent clears earlier child payloads and prevents later use of
     const text = source.replace("  - A-Submit.P1.missing-form-data", order.map(c => "  - " + c).join("\n"));
     const view = readerPlacements(parseMarkVSpec(text)).find(v => v.view.title === "idle-layout-element")!;
     assert.deepEqual(view.placements.filter(p => p.visibleInPreview).map(p => p.element.id), ["E-SaveButton"]);
-    const banner = view.placements.find(p => p.element.id === "E-FormBanner");
-    if (order[0].includes("Submit")) assert.equal(banner?.replacedBy?.target, "L-Page");
-    else assert.equal(banner, undefined);
+    assert.equal(view.placements.some(p => p.element.id === "E-FormBanner"), false);
+    assert.equal(view.view.displayEffects.length, 2);
+    assert.ok(view.placements.some(p => p.replacedBy?.target === "L-Page"));
   }
 });
 
@@ -223,4 +237,27 @@ test("accordion labels and detached dialog controls reflect the actual preview, 
   const buttons = readerPlacements(parseMarkVSpec(text)).find(v => !v.view.scenario)!.placements.filter(p => p.dialog);
   assert.equal(buttons.length, 2);
   assert.ok(buttons.every(p => p.parentDisabled && !p.disabledInPreview && p.visibleInPreview));
+});
+
+test("wireframe parity across target types, duplicate placements, hidden and disabled ancestors", () => {
+  const source = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8");
+  for (const target of ["L-Page", "L-Form", "L-MessageArea", "E-SubmitButton", "E-EmailInput"]) {
+    for (const payload of ["E-FormBanner", "E-DeleteDialog", "E-SavedToast", "E-SaveButton"]) {
+      for (const restriction of ["", "\n- hidden when: idle", "\n- disabled when: idle"]) {
+        const spec = parseMarkVSpec(source.replace("- L-Form\n", "- L-Form\n- L-Form\n")
+          .replace("- gap: sm", "- gap: sm" + restriction)
+          .replace("target: L-MessageArea\n    - element: E-FormBanner", "target: " + target + "\n    - element: " + payload));
+        const screen = readerPlacements(spec).find(v => v.view.title === "idle-layout-element")!;
+        const html = renderMarkVSpecHtml(spec, {
+          state: "idle", viewport: "desktop", includeStyles: false,
+          layoutDisplayElements: new Map([[target, payload]])
+        });
+        const actual = screen.placements.filter(p => p.visibleInPreview);
+        const expected = Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
+        assert.deepEqual(actual.map(p => p.element.id), expected, [target, payload, restriction].join(" "));
+        assert.deepEqual(actual.filter(p => p.element.type === "Button" && p.disabledInPreview).map(p => p.element.id),
+          Array.from(html.matchAll(/<button [^>]*data-mm-id="(E-[^"]+)"[^>]* disabled/gu), m => m[1]));
+      }
+    }
+  }
 });

@@ -7,7 +7,7 @@ import {
   controlledPanelLayoutIdsFor, mapSlotContentsByName, normallyContainedLayoutIdsFor, resolveSlotContent,
   rootLayoutGroups, slotContentLayoutPlan, slotDefaultId
 } from "./renderer-slot-orchestration.js";
-import { isLayoutVisible, previewLayoutStatus } from "./renderer.js";
+import { isLayoutVisible, previewLayoutStatus, routeValuesFromScreenRoute } from "./renderer.js";
 import { buildViewportStateScreenReadModels, scenarioRouteValues, type StateScreenReadModel } from "./state-views-read-model.js";
 import type {
   MarkVSpecElement as Element, MarkVSpecLayoutGroup as Layout, MarkVSpecLayoutItem as Item,
@@ -28,6 +28,9 @@ type Display = StateScreenReadModel["displayEffects"][number];
 export interface ReaderAncestor {
   visibleInPreview: boolean;
   controller?: Element;
+  controllerConditions?: ReaderCondition[];
+  /** Only the children are replaced. The host remains in the wireframe. */
+  contentsReplacedBy?: Display;
   layout: Layout;
   item?: Item;
   conditions: ReaderCondition[];
@@ -62,6 +65,7 @@ export interface ReaderPlacement {
   visibleInPreview: boolean;
   disabledInPreview: boolean;
   triggers: ReaderTrigger[];
+  panels: { item: Element["tabs"][number]; conditions: ReaderCondition[] }[];
 }
 
 export interface ReaderPlacementView {
@@ -86,43 +90,17 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
   const groups = result.layoutGroups.filter(g => g.viewport === view.viewport);
   const index = new Map(groups.map(g => [g.id, g]));
   const slots = mapSlotContentsByName(result.slotContents);
-  // References are per use. A child payload can be inserted long after its parent's
-  // original contents were laid out, so an interval of placement indices is insufficient.
-  type Target = {
-    path: ReaderAncestor[];
-    active: boolean;
-    children: Target[];
-    contents: ReaderPlacement[];
-    layout?: ReaderAncestor;
-  };
-  let current: Target | undefined;
-  const targets = new Map<string, Target[]>();
-  function addTarget(id: string, path: ReaderAncestor[], layout?: ReaderAncestor) {
-    const target: Target = { path, active: true, children: [], contents: [], layout };
-    current?.children.push(target);
-    const occurrences = targets.get(id) ?? [];
-    occurrences.push(target);
-    targets.set(id, occurrences);
-    return target;
-  }
-  function replace(target: Target, display: Display) {
-    for (const child of target.children) {
-      child.active = false;
-      if (child.layout) child.layout.visibleInPreview = false;
-      replace(child, display);
-    }
-    for (const original of target.contents) {
-      original.replacedBy = display;
-      original.visibleInPreview = false;
-      for (const trigger of original.triggers) trigger.visibleInPreview = false;
-    }
-    target.children = [];
-    target.contents = [];
+  // The static renderer selects one element per layout before traversing the
+  // tree. A command targeting a control, a field message or a standalone
+  // notification remains in view.displayEffects without creating a placement.
+  const replacements = new Map<string, Display>();
+  for (const effect of view.displayEffects) {
+    if (effect.target && effect.element) replacements.set(effect.target, effect);
   }
   const contained = new Map([[index, normallyContainedLayoutIdsFor(groups, index, result)]]);
   const options = {
     modelValues: view.modelValues, viewValues: view.viewValues,
-    routeValues: scenarioRouteValues(view.scenarioRoute) ?? {},
+    routeValues: { ...routeValuesFromScreenRoute(result.screen.route), ...scenarioRouteValues(view.scenarioRoute) },
     ruleVisibility: ruleVisibility(result, stateName)
   };
 
@@ -149,14 +127,17 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
     return row;
   }
 
-  function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, dialog?: Element) {
+  function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement) {
     const status = previewElementStatus(element, stateName, stateNames, options);
-    const visibleInPreview = path.every(p => p.visibleInPreview)
+    const visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview)
       && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
     const parentDisabled = path.some(p => p.disabledInPreview);
     const disabledInPreview = status.disabled || (!dialog && parentDisabled);
-    const outer = current;
-    if (visibleInPreview) current = addTarget(element.id, path);
+    const panels = [...element.tabs, ...element.accordionItems].map(item => ({
+      item, conditions: (["active when", "open when"] as const).flatMap(key =>
+        (key === "active when" ? item.activeWhen : item.openWhen).map((value, i) =>
+          condition(element, key, value, item.propertyLocations[key][i]?.line ?? item.location.line)))
+    }));
     const triggers: ReaderTrigger[] = [];
     const event = element.properties["action event"];
     const explicitEvent = typeof event === "string" && event.trim() ? event.trim() : undefined;
@@ -183,7 +164,7 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
         bind(part.action, line, part.label, menu.open, !!menu.disabledItems.length, part.disabledWhen.map((value, i) =>
           condition(element, "disabled when", value, part.propertyLocations["disabled when"][i]?.line ?? part.location.line)));
       } else {
-        bind(part.action, line, part.label);
+        bind(part.action, line, part.label, true, false, panels.find(p => p.item === part)?.conditions);
       }
     }
     const entries: [string, string[]][] = [
@@ -192,103 +173,84 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
     ];
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
       condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
-    const placed = { element, dialog, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display };
+    const placed: ReaderPlacement = { element, dialog: dialog?.element, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
     placements.push(placed);
-    current?.contents.push(placed);
-    if (visibleInPreview && element.type === "Dialog") {
+    if (element.type === "Dialog") {
       for (const id of String(element.properties.actions ?? "").split(",")) {
         const button = elements.get(id.trim());
-        if (button?.type === "Button") place(button, path, item, display, element);
+        if (button?.type === "Button") place(button, path, item, display, replacedBy, placed);
       }
     }
-    const ownerTarget = current;
-    current = outer;
-    return { placed, status, ownerTarget };
+    return { placed, status };
   }
 
   function visit(layout: Layout, local: Map<string, Layout>, parents: ReaderAncestor[], item?: Item,
-    control?: { owner: ReaderPlacement; active: boolean }, display?: Display) {
+    control?: { owner: ReaderPlacement; active: boolean; conditions: ReaderCondition[] },
+    display?: Display, replacedBy?: Display) {
     if (parents.some(p => p.layout === layout)) return;
-    const keys = ["visible when", "hidden when", "disabled when", "enabled when"] as const;
+    const keys = ["visible when", "hidden when", "disabled when", "enabled when", "selected when", "active when"] as const;
     const conditions = keys.flatMap(key => layoutConditionValues(layout, key).map((value, i) =>
       condition(layout, key, value, layout.propertyLocations[key]?.[i]?.line ?? layout.location.line)));
-    const visibleInPreview = parents.every(p => p.visibleInPreview) && (!control || control.active && control.owner.visibleInPreview)
+    const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview) && (!control || control.active && control.owner.visibleInPreview)
       && isLayoutVisible(layout, stateName, stateNames, options);
-    const path = [...parents, {
+    const replacement = visibleInPreview ? replacements.get(layout.id) : undefined;
+    const path: ReaderAncestor[] = [...parents, {
+      contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control?.conditions,
       layout, item, conditions, visibleInPreview, controller: control?.owner.element,
       disabledInPreview: !!control?.owner.disabledInPreview || previewLayoutStatus(layout, stateName, stateNames, options).disabled
     }];
     if (layout.partial) hosts.push(path);
-    const outer = current;
-    if (visibleInPreview) current = addTarget(layout.id, path, path.at(-1));
+    // Keep original occurrences for provenance, even when their entire subtree
+    // disappears. Injected controls follow the same panel and dialog rules.
     for (const child of layout.items) {
-      let id: string;
       if (child.type === "slot") {
         const slot = resolveSlotContent(slots, child.name, layout.viewport || view.viewport || "");
         if (slot) {
           const plan = slotContentLayoutPlan(slot, result.elements);
           contained.set(plan.layoutById, plan.normallyContainedLayoutIds);
-          for (const root of plan.rootGroups) visit(root, plan.layoutById, path, child, undefined, display);
-          continue;
+          for (const root of plan.rootGroups) visit(root, plan.layoutById, path, child, undefined, display, replacement ?? replacedBy);
+        } else {
+          childAt(slotDefaultId(result, child.name), child, display, replacement ?? replacedBy);
         }
-        id = slotDefaultId(result, child.name);
-      } else if (child.type === "field") id = child.elementId;
-      else if (child.type === "contains") id = child.targetId;
-      else continue;
-      const group = local.get(id);
-      if (group) {
-        visit(group, local, path, child, undefined, display);
-        continue;
-      }
-      const element = elements.get(id);
-      if (!element) continue;
-      const { placed, status, ownerTarget } = place(element, path, child, display);
-      const selected = activeControlledPanelReferences(element, {
-        isConditionActive: value => isActiveCondition(value, stateName, stateNames, documentModelOptions(element, options))
-      });
-      for (const ref of controlledPanelReferences(element)) {
-        const panel = ref.panelId && local.get(ref.panelId);
-        if (!panel || contained.get(local)?.has(panel.id)) continue;
-        // The preview expands accordions by label but renders just the selected tab.
-        const active = ref.kind === "disclosure" ? status.open :
-          ref.kind === "accordion" ? status.accordion === ref.label :
-          selected.some(choice => choice.location === ref.location);
-        const container = current;
-        current = ownerTarget;
-        visit(panel, local, path, child, { owner: placed, active }, display);
-        current = container;
+      } else if (child.type === "field" || child.type === "contains") {
+        childAt(child.type === "field" ? child.elementId : child.targetId, child, display, replacement ?? replacedBy);
       }
     }
-    current = outer;
+    if (replacement?.element) childAt(replacement.element, undefined, replacement);
+
+    function childAt(id: string, child?: Item, effect?: Display, removed?: Display) {
+      const group = local.get(id);
+      if (group) {
+        visit(group, local, path, child, undefined, effect, removed);
+        return;
+      }
+      const element = elements.get(id);
+      if (element) withPanels(element, local, path, child, effect, removed);
+    }
+  }
+
+  function withPanels(element: Element, local: Map<string, Layout>, path: ReaderAncestor[], child?: Item,
+    display?: Display, replacedBy?: Display) {
+    const { placed, status } = place(element, path, child, display, replacedBy);
+    const selected = activeControlledPanelReferences(element, {
+      isConditionActive: value => isActiveCondition(value, stateName, stateNames, documentModelOptions(element, options))
+    });
+    for (const [i, ref] of controlledPanelReferences(element).entries()) {
+      const panel = ref.panelId && local.get(ref.panelId);
+      if (!panel || contained.get(local)?.has(panel.id)) continue;
+      // The preview expands accordions by label but renders just the selected tab.
+      const active = ref.kind === "disclosure" ? status.open :
+        ref.kind === "accordion" ? status.accordion === ref.label :
+        selected.some(choice => choice.location === ref.location);
+      const conditions = placed.panels[i]?.conditions ?? placed.conditions.filter(c => c.key === "open when");
+      visit(panel, local, path, child, { owner: placed, active, conditions }, display, replacedBy);
+    }
   }
 
   const nested = new Set(contained.get(index));
   for (const id of controlledPanelLayoutIdsFor(result.elements, index)) nested.add(id);
-  for (const root of rootLayoutGroups(groups, nested)) visit(root, index, []);
-  if (!groups.length) for (const element of result.elements) place(element, []);
-
-  // A field error supplements an input. Replacing a container, in contrast, suppresses
-  // its former contents. Preserve the distinction between placement and display command.
-  for (const display of view.displayEffects) {
-    // Snapshot the destinations before inserting the payload. A new child with
-    // the same ID is not an additional destination for this display command.
-    const destinations = display.target ? [...(targets.get(display.target) ?? [])] : [undefined];
-    for (const target of destinations) {
-      if (target) {
-        if (!target.active) continue;
-        replace(target, display);
-      }
-      if (!display.element) continue;
-      current = target;
-      const path = target?.path ?? [];
-      const layout = index.get(display.element);
-      if (layout && target) visit(layout, index, path, undefined, undefined, display);
-      const element = elements.get(display.element);
-      if (element && (target || element.type === "Dialog" || element.type === "Toast")) {
-        place(element, path, undefined, display);
-      }
-      current = undefined;
-    }
-  }
+  const roots = rootLayoutGroups(groups, nested);
+  for (const root of roots) visit(root, index, []);
+  if (!roots.length) for (const element of result.elements) withPanels(element, index, []);
   return { view, placements, hosts };
 }

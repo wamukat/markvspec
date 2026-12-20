@@ -388,7 +388,8 @@ export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderPl
     const target = matches.find(v => v.view.viewport === view.viewport) ?? matches[0];
     return [{
       layout, path, ref, file: child.file, mapped, state, target,
-      visibleInPreview: path.every(p => p.visibleInPreview),
+      replacedBy: path.at(-1)?.contentsReplacedBy,
+      visibleInPreview: !path.at(-1)?.contentsReplacedBy && path.every(p => p.visibleInPreview),
       disabledInPreview: path.some(p => p.disabledInPreview)
     }];
   });

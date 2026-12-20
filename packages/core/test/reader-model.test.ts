@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
-import { buildReaderModel, readerPartialViews, parseMarkVSpec, type ReaderModel } from "../src/index.js";
+import { buildReaderModel, readerPartialViews, parseMarkVSpec, renderMarkVSpecHtml, scenarioRouteValues, type ReaderModel } from "../src/index.js";
 
 function examples() {
   return new Map(readdirSync("../../examples", { recursive: true, encoding: "utf8" })
@@ -22,6 +22,16 @@ test("all examples preserve every source line and resolve repeated uses to defin
     for (const [file, doc] of model.documents) {
       assert.deepEqual(doc.source.lines.map(l => l.raw), sources.get(file)!.split(/\r?\n/u));
       for (const v of doc.views) {
+        const { view } = v;
+        const html = renderMarkVSpecHtml(doc.composed, {
+          state: view.stateName, viewport: view.viewport, includeStyles: false,
+          modelValues: view.modelValues, viewValues: view.viewValues, routeValues: scenarioRouteValues(view.scenarioRoute),
+          fieldErrorDisplays: view.displayEffects,
+          layoutDisplayElements: new Map(view.displayEffects.flatMap(d => d.target && d.element ? [[d.target, d.element]] : []))
+        });
+        const ids = Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
+        assert.deepEqual(v.placements.filter(p => p.visibleInPreview).map(p => p.element.id).sort(),
+          ids.sort(), file + " " + view.stateViewTitle);
         for (const p of v.placements) {
           for (const node of [p.element, ...p.path.map(a => a.layout)]) {
             const origin = model.origin(node);
@@ -238,5 +248,33 @@ test("slot contracts and local layouts cannot silently discard same-name declara
       : text.replace("### content Main content", "### content Extra\n\n- default: E-Brand\n\n### content Main content"));
     const bad = buildReaderModel({entry, sources});
     assert.ok(!bad.ok && bad.diagnostics.some(d => d.sourcePath === file && d.code === "reader.ambiguousSlot"));
+  }
+});
+
+test("replacing a partial hides only its content at the affected host, with the original path retained", () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const sources = examples();
+  sources.set(entry, sources.get(entry)!
+    .replace("- L-ProfileSummaryHost\n", "- L-ProfileSummaryHost\n- L-OtherHost\n")
+    .replace("## Elements", "### L-OtherHost Other\n\n- stack\n- partial:\n  - id: PRT-PROFILE-SUMMARY\n\n## Elements")
+    .replace("partial: PRT-PROFILE-SUMMARY", "element: E-Notice")
+    .replace("## Actions", "### E-Notice Banner\n\n- text: Updated\n\n## Actions") +
+    "\n## Preview Scenarios\n\n### fresh\n\n- state: idle\n- cases:\n  - A-HandleProfileSummaryResponse.P1.success\n");
+  const model = build(entry, sources);
+  const doc = model.documents.get(entry)!;
+  for (const fresh of [true, false]) {
+    const v = doc.views.find(v => v.view.stateName === "idle" && !!v.view.scenario === fresh)!;
+    const hosts = readerPartialViews(model, v);
+    const html = renderMarkVSpecHtml(doc.composed, {
+      state: "idle", viewport: v.view.viewport, renderPartial: () => "<b>PARTIAL</b>",
+      layoutDisplayElements: new Map(v.view.displayEffects.map(d => [d.target!, d.element!]))
+    });
+    assert.equal(hosts.length, 2);
+    assert.deepEqual(hosts.map(h => h.visibleInPreview), [!fresh, true]);
+    assert.equal(hosts[0].replacedBy?.element, fresh ? "E-Notice" : undefined);
+    assert.equal(hosts[0].path.at(-1)?.visibleInPreview, true);
+    assert.equal(hosts.filter(h => h.visibleInPreview).length, html.split("<b>PARTIAL</b>").length - 1);
+    assert.equal(html.includes('data-mm-id="E-Notice"'), fresh);
+    assert.equal(v.placements.some(p => p.visibleInPreview && p.display?.element === "E-Notice"), fresh);
   }
 });
