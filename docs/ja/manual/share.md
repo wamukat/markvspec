@@ -2,6 +2,8 @@
 
 申込フォームの仕様を、ブラウザーで読める HTML と、紙面を固定した PDF にします。受け手は MarkVSpec をインストールせずに、申込時のエラー表示まで確認できます。
 
+通常は既定の `classic` で出力します。図から失敗の原因をたどりたいときは、[画面設計書を作る](#画面設計書を作る)手順を使います。すでに画面設計書を受け取った方は、[図から失敗時の処理を読む](#図から失敗時の処理を読む)に進んでください。
+
 **VS Code で開いている一画面を渡す**場合は、[拡張機能から HTML・PDF を出力](editor.md#読みやすく整えて渡す)できます。CLI の導入は不要です。PDF には Chrome などの対応ブラウザーが必要です。
 
 **保存した原文を警告も含めて検査してから渡す**場合は、以下の CLI の手順を使います。導入済みなら[一画面の検査](#一画面だけ検査する)から始めます。
@@ -120,3 +122,33 @@ markvspec export pdf form-submit-flow.vspec.md --out r2
 相手も出力し直す場合は、保存した原文と参照先、画像、ラベル辞書を相対位置を保って渡します。CLI の版番号、実行したフォルダーとコマンドも伝えます。受け手は新しい出力先で検査と出力を繰り返し、同じ画面 ID と変更文言を照合します。
 
 受け手には[仕様書から操作の結果を読み取る](read.md)も案内できます。配布先に合わせて文書の見出しを変えるには[ラベルの設定](labels.md)を使います。
+
+## 画面設計書を作る
+
+申込フォームのメール欄に出るエラーを、入力漏れと登録済みのどちらかまで調べられる資料にします。[申込フォームの原文を用意](#一画面だけ検査する)し、PDF には Chrome などの対応ブラウザーを用意します。別ファイルを参照する場合は、両方を含むフォルダーを VS Code または端末で開きます。
+
+CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` があるか、拡張機能の設定に `handoff` があるか、使う方で確認してください。選べない版では上の既定形式の手順を使ってください。
+
+- **VS Code** では設定で `markvspec.exportFormat` を検索し、`handoff` を選びます。原文を開いてコマンドパレットから **MarkVSpec: Export Static HTML** または **MarkVSpec: Export PDF** を実行します。未保存の変更を含めるか聞かれたら、一覧を確認します。保存済みの版を渡す場合は取り消して内容をそろえます。保存先は原文の隣が候補です。新しい場所を選び、次から通常の形式に戻すには設定を `classic` に戻します。
+- **[CLI](#cli-を用意する)** では保存済みの原文を使います。次のうち必要な行だけ実行します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
+
+```bash
+markvspec export html form-submit-flow.vspec.md --format handoff --out review-1
+markvspec export pdf form-submit-flow.vspec.md --format handoff --out review-1
+```
+
+### 配布前に版と診断を確認する
+
+1. CLI では入力と出力のパスを、VS Code では完了通知を確認します。エラーで出力に失敗しても前回のファイルが残ることがあります。診断に示された原文と行を直し、新しい出力先でやり直します。
+2. 今回の `form-submit-flow.handoff.html` または `form-submit-flow.handoff.pdf` を開き、画面 ID `SCR-FORM-SUBMIT-FLOW` と変更した文言を照合します。警告があっても出力できるため、末尾の **5 Diagnostics**（診断）も確認します。警告で出力を止めるには上のコマンドに `--fail-on-warnings` を加えます。
+3. 見本は確認した HTML または PDF だけで読めます。この形式の PDF に中間 HTML は残りません。自分の仕様では、原文のファイル名や見本の値を共有してよいか確認し、別途必要な参考資料だけを添えます。
+
+## 図から失敗時の処理を読む
+
+申込フォームの画面設計書で、メール欄のエラーがいつ出るかを調べます。HTML ではリンク、PDF では参照先のページ番号を使います。
+
+1. **2 Views and controls**（状態と操作）で `idle` の表示例 `idle-duplicate-email` を開きます。図の上の **Origin** で応答待ちの `submitting` から来たことを確認し、**Branch** から処理の分岐へ進みます。
+2. **3 Actions and cases**（処理と分岐）の `A-HandleSubmitResponse` の P1 で `409 duplicate email` を探します。`idle` に戻り、`E-EmailInput.error` に表示します。**4 Definitions**（詳細仕様）の `R-EmailMustBeUnique` と図の文言を照合します。未編集なら「This email address is already registered.」です。
+3. 未入力の図 `idle-validation-error` は同じメール欄に表示しますが、`A-SubmitRequest` の P1 の `invalid` で入力検証 `V-SubmitRequest` のメッセージを出し、送信前に止まります。
+
+図は表示例です。未評価の条件が実際に成立するかや、成功後の遷移先 `SCR-THANK-YOU` で何が表示されるかは、この一画面からは分かりません。条件の判定に使う値や遷移先の仕様を作成者に確認してください。

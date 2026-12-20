@@ -6,6 +6,8 @@
 
 ## Prepare a PDF for distribution
 
+The steps below use the default `classic` format. To trace a field error to its cause, [export a screen specification](#export-a-screen-specification). Already have one? [Trace a failure from the wireframe](#trace-a-failure-from-the-wireframe).
+
 Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Install Chrome, Edge, Brave or Chromium for PDF generation.
 
 1. Choose [VS Code](#export-from-vs-code) for a single screen or the [CLI](#export-from-the-cli) for repeatable exports.
@@ -82,6 +84,36 @@ In the PDF contents, follow **State Views → mobile → idle**. In this example
 - Do not edit source and export artifacts separately. Change `.vspec.md`, then export again.
 - PDF export needs Chrome, Edge, Brave, or Chromium. Prepare the browser dependency in CI.
 - Two files named `login.vspec.md` in different folders would both produce `login.pdf`, so the batch fails. Export each input file separately to a different directory.
+
+## Export a screen specification
+
+Use `handoff` when reviewers need to tell a missing email address from one already registered. Save the [Form Submit Flow source](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) as `form-submit-flow.vspec.md`. For PDF, install Chrome or another supported browser. If your screen references other files, open their common parent folder in VS Code or your terminal.
+
+Check that your tool supports this format. Look for `--format classic|handoff` in the usage text from `npx @markvspec/cli` with no arguments, or for `handoff` in the extension setting below. If unavailable, use the default instructions above.
+
+- **VS Code** — Search Settings for `markvspec.exportFormat` and choose `handoff`. Open the source and run **MarkVSpec: Export Static HTML** or **MarkVSpec: Export PDF** from the Command Palette. If prompted to include unsaved changes, review the files listed. To share the saved version, cancel and reconcile the edits first. The suggested location is beside the source. Choose a fresh destination. Switch the setting back to `classic` to restore the default.
+- **[CLI](#export-from-the-cli)** — Run either command below against the saved file. Omit `--format` or use `--format classic` to return to the default. Custom dictionaries via `--messages` require `classic`.
+
+```bash
+npx @markvspec/cli export html form-submit-flow.vspec.md --format handoff --out review-1
+npx @markvspec/cli export pdf form-submit-flow.vspec.md --format handoff --out review-1
+```
+
+### Check the revision and diagnostics before sharing
+
+1. Check the input and output paths in the terminal or the completion notice in VS Code. An old file can survive a failed export. Correct the source at the reported line and retry in a new directory.
+2. Open this run’s `form-submit-flow.handoff.html` or `form-submit-flow.handoff.pdf`. Check the screen ID `SCR-FORM-SUBMIT-FLOW` and any text you changed. Warnings can still produce a file, so check **5 Diagnostics** at the end. Add `--fail-on-warnings` to either command to stop on warnings.
+3. For this example, share just the verified HTML or PDF. A handoff PDF leaves no intermediate HTML. For your own screen, check that recipients may see the source filenames and sample values. Include any separate reference material they need.
+
+## Trace a failure from the wireframe
+
+In the Form Submit Flow screen specification, follow links in HTML or page references in PDF.
+
+1. In **2 Views and controls**, open the `idle-duplicate-email` example under `idle`. Above the wireframe, **Origin** shows that the screen was waiting for a response in `submitting`. Follow **Branch**.
+2. In **3 Actions and cases**, find `409 duplicate email` in P1 of `A-HandleSubmitResponse`. The screen returns to `idle` and displays the message at `E-EmailInput.error`. Compare `R-EmailMustBeUnique` in **4 Definitions** with the wireframe. The original reads “This email address is already registered.”
+3. The `idle-validation-error` example uses the same field for a missing email. Here the `invalid` case in P1 of `A-SubmitRequest` displays the validation message from `V-SubmitRequest` and stops before submission.
+
+A wireframe shows an example. This screen alone cannot tell you whether an unevaluated condition holds at runtime or what appears on `SCR-THANK-YOU` after success. Ask the author for the values used to evaluate the condition and the destination screen’s specification.
 
 ## Related Example
 
