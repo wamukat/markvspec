@@ -114,7 +114,6 @@ function embedPartialPreviewsForResult(
   let output = html;
   const modalDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Dialog");
   const toastDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Toast");
-  const { replacements } = documentDisplayPlan(result, displayEffects);
   const hosts = partialTargets(result, viewport);
   // A refresh selects the declared host again. A second unscoped insertion
   // would discard its state mapping and overwrite same-named sibling slots.
@@ -122,7 +121,6 @@ function embedPartialPreviewsForResult(
     !target.partialId || !hosts.some(host => host.targetId === target.targetId && host.partialId === target.partialId));
   for (const target of [...hosts, ...additional]) {
     const { targetId, partialId } = target;
-    if (replacements.has(targetId)) continue;
     if (target.content && !partialId) {
       output = replaceTargetContents(output, targetId, `<div class="mm-display-override">${escapeHtml(target.content)}</div>`, undefined, undefined);
       continue;
@@ -412,6 +410,8 @@ function replaceLayoutContents(html: string, layoutId: string, content: string, 
   while ((match = sections.exec(html))) {
     const tag = match[0];
     if (!tag.includes(marker) || tag.includes('data-mm-render-key="partial-content:')) continue;
+    // Skip only the replaced instance. Keep scanning inside its fragment.
+    if (tag.includes('data-mm-display-replaced="true"')) continue;
     if (matchesLayout && !matchesLayout(tag)) continue;
     const close = findMatchingSectionClose(html, match.index);
     if (close < 0) break;

@@ -291,7 +291,7 @@ export function buildStateScreenReadModels(
         ? scenarioSourceStateId(wireframeResult, display.scenario, display.state.name)
         : display.state.name;
       const displayStateId = display.state.name;
-      const scenarioMode: StateScreenScenarioMode | undefined = display.scenario
+      const scenarioMode: StateScreenScenarioMode | undefined = display.scenario && sourceStateId !== undefined
         ? sourceStateId === displayStateId ? "overlap" : "state-override"
         : undefined;
       return {

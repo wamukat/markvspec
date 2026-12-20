@@ -85,6 +85,8 @@ test("same-name outcomes retain independent effects and locations without changi
   const doc = model.documents.get(entry)!;
   assert.equal(doc.actions[1].id, "A-Reply");
   assert.equal(doc.cases[0].status, "ambiguous");
+  assert.equal(doc.views.find(v => v.view.scenario)!.view.sourceStateId, undefined);
+  assert.equal(doc.views.find(v => v.view.scenario)!.view.scenarioMode, undefined);
   assert.deepEqual(doc.cases[0].candidates.map(c => c.to), ["overlap", "unavailable"]);
   assert.deepEqual(doc.views.find(v => v.view.scenario)?.view.displayEffects, []);
   assert.equal(doc.composed.previewScenarios[0].cases.length, 1);
@@ -306,5 +308,31 @@ test("a resolved partial suppresses fallback Items and nested actions without lo
       assert.equal(button.triggers[0].actionId, "A-RefreshProfile");
       assert.equal(model.origin(button.item!)!.file, entry);
     }
+  }
+});
+
+test("a scenario has a source only when its selected branches identify one state", () => {
+  const entry = "page.vspec.md";
+  const ref = "  - A-Receive.P1.business-rule-violation";
+  for (const states of ["pending\n- overlap", "overlap\n- pending"]) {
+    for (const from of ["pending", "overlap", undefined]) {
+      const source = transfer.replace("#### From\n- pending", "#### From\n- " + states)
+        .replace("  - response: 409", (from ? "  - from: " + from + "\n" : "") + "  - response: 409");
+      const doc = build(entry, new Map([[entry, source]])).documents.get(entry)!;
+      const view = doc.views.find(v => v.view.scenario)!.view;
+      assert.equal(view.sourceStateId, from);
+      assert.equal(view.displayStateId, "overlap");
+      assert.equal(view.scenarioMode, !from ? undefined : from === "pending" ? "state-override" : "overlap");
+      assert.equal(view.displayEffects.length, 1);
+      assert.deepEqual(doc.actions[1].steps[0].branches[1].transitions.map(t => t.from),
+        from ? [from] : states.split("\n- "));
+    }
+  }
+  for (const extra of ["A-Transfer.P2.sent", "A-Receive.P1.failure"]) {
+    const source = transfer.replace(ref, ref + "\n  - " + extra);
+    const doc = build(entry, new Map([[entry, source]])).documents.get(entry)!;
+    const view = doc.views.find(v => v.view.scenario)!.view;
+    assert.equal(view.sourceStateId, extra.includes("Receive") ? "pending" : undefined);
+    assert.equal(view.displayEffects.length, 1);
   }
 });

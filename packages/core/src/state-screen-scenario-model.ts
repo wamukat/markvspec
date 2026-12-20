@@ -382,15 +382,25 @@ function lastIndexWhere<T>(items: T[], predicate: (item: T) => boolean): number 
   return -1;
 }
 
+export function scenarioCaseCandidates(result: MarkVSpecParseResult, ref: ParsedPreviewScenario["cases"][number]) {
+  return result.actions.filter(action => action.id === ref.actionId)
+    .flatMap(action => action.processSteps.filter(step => step.marker === ref.processMarker)
+      .flatMap(step => step.outcomes.filter(outcome => outcome.result === ref.caseName)
+        .map(outcome => ({ action, step, outcome }))));
+}
+
+function resolveScenarioCase(result: MarkVSpecParseResult, ref: ParsedPreviewScenario["cases"][number]) {
+  const matches = scenarioCaseCandidates(result, ref);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 function displayEffectsForScenarioCases(
   result: MarkVSpecParseResult,
   cases: ParsedPreviewScenario["cases"]
 ): ParsedDisplayEffect[] {
-  return cases.flatMap((caseRef) => {
-    const action = result.actions.find((candidate) => candidate.id === caseRef.actionId);
-    const step = action?.processSteps.find((candidate) => candidate.marker === caseRef.processMarker);
-    const outcome = step?.outcomes.find((candidate) => candidate.result === caseRef.caseName);
-    return outcome?.display ? [outcome.display] : [];
+  return cases.flatMap(ref => {
+    const display = resolveScenarioCase(result, ref)?.outcome.display;
+    return display ? [display] : [];
   });
 }
 
@@ -398,27 +408,22 @@ export function scenarioSourceStateId(
   result: MarkVSpecParseResult,
   scenario: ParsedPreviewScenario,
   displayStateId: string
-): string {
+): string | undefined {
+  if (!scenario.cases.length) return scenario.state ?? displayStateId;
+  // The displayed state is not evidence of the origin. Every selected
+  // branch must identify the same concrete source, independently of order.
   const candidates = new Set<string>();
-  for (const caseRef of scenario.cases) {
-    const action = result.actions.find((candidate) => candidate.id === caseRef.actionId);
-    const step = action?.processSteps.find((candidate) => candidate.marker === caseRef.processMarker);
-    const outcome = step?.outcomes.find((candidate) => candidate.result === caseRef.caseName);
-    if (outcome?.from) {
-      candidates.add(outcome.from);
+  for (const ref of scenario.cases) {
+    const match = resolveScenarioCase(result, ref);
+    if (!match) return undefined;
+    const sources = match.outcome.from ? [match.outcome.from] : match.action.fromStates;
+    if (!sources?.length) return undefined;
+    for (const source of sources) {
+      if (source === "*" || !result.states.some(state => state.name === source)) return undefined;
+      candidates.add(source);
     }
-    for (const fromState of action?.fromStates ?? []) {
-      candidates.add(fromState);
-    }
   }
-  const concreteCandidates = [...candidates].filter((candidate) => candidate && candidate !== "*");
-  if (concreteCandidates.length === 1) {
-    return concreteCandidates[0];
-  }
-  if (concreteCandidates.includes(displayStateId)) {
-    return displayStateId;
-  }
-  return concreteCandidates[0] ?? scenario.state ?? displayStateId;
+  return candidates.size === 1 ? [...candidates][0] : undefined;
 }
 
 function displayExplanationsForScenarioCases(
@@ -432,11 +437,11 @@ function displayExplanationsForScenarioCases(
   const layoutsById = new Map(result.layoutGroups.map((layout) => [layout.id, layout]));
 
   for (const caseRef of cases) {
-    const action = result.actions.find((candidate) => candidate.id === caseRef.actionId);
-    const step = action?.processSteps.find((candidate) => candidate.marker === caseRef.processMarker);
-    const outcome = step?.outcomes.find((candidate) => candidate.result === caseRef.caseName);
-    const display = outcome?.display;
-    if (!action || !step || !display || (!display.message && !display.element && !display.partial)) {
+    const match = resolveScenarioCase(result, caseRef);
+    if (!match) continue;
+    const { action, step, outcome } = match;
+    const display = outcome.display;
+    if (!display || (!display.message && !display.element && !display.partial)) {
       continue;
     }
 

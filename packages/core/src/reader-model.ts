@@ -1,3 +1,4 @@
+import { scenarioCaseCandidates } from "./state-screen-scenario-model.js";
 import { isNode, LineCounter, parseDocument } from "yaml";
 import { parseMarkVSpec, parseReaderDocument } from "./parser.js";
 import { parseMarkVSpecProject } from "./project-parser.js";
@@ -298,9 +299,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     const cases: ReaderCaseReference[] = [];
     for (const scenario of composed.previewScenarios) {
       for (const reference of scenario.cases) {
-        const candidates = composed.actions.filter(a => a.id === reference.actionId)
-          .flatMap(a => a.processSteps.filter(p => p.marker === reference.processMarker))
-          .flatMap(p => p.outcomes.filter(o => o.result === reference.caseName));
+        const candidates = scenarioCaseCandidates(composed, reference).map(match => match.outcome);
         const status = candidates.length === 1 ? "resolved" : candidates.length ? "ambiguous" : "missing";
         cases.push({ scenario, reference, candidates, status });
         if (status === "ambiguous") {
@@ -394,14 +393,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
   if (!evaluateMarkVSpecDiagnostics(diagnostics).passed) return { ok: false, diagnostics };
   for (const doc of documents.values()) {
     doc.actions = doc.actionsFor({});
-    // The legacy preview looks up the first case by name. Never pass an
-    // ambiguous reference to that projection or discard its original record.
-    const unresolved = new Set(doc.cases.filter(c => c.status !== "resolved").map(c => c.reference));
-    const projected = readerPlacements(!unresolved.size ? doc.composed : {
-      ...doc.composed, previewScenarios: doc.composed.previewScenarios.map(s => ({
-        ...s, cases: s.cases.filter(c => !unresolved.has(c))
-      }))
-    }, layout => {
+    const projected = readerPlacements(doc.composed, layout => {
       const file = trace.origin(layout)?.file;
       const id = layout.partial?.id;
       return !!(file && id && documents.get(file)?.partials.has(id));

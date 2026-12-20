@@ -448,8 +448,10 @@ function renderLayoutGroupOnce(
     ...(context.formGroupMarkersByLayoutId?.get(group.id) ?? []).map((formGroupMarker) => renderMarker(formGroupMarker.id, formGroupMarker.marker, "form-group", options))
   ].join("");
   const renderKey = renderKeyOverride ?? layoutRenderKey(group, context);
+  // A display fragment can itself contain a fresh instance of this host.
+  const replaced = injected === undefined ? "" : ' data-mm-display-replaced="true"';
 
-  return `<!--mm-render-key:${escapeHtml(renderKey)}--><section class="${classes}"${styleAttribute} data-mm-id="${escapeHtml(group.id)}" data-mm-render-key="${escapeHtml(renderKey)}">${marker}${children || placeholder}</section>`;
+  return `<!--mm-render-key:${escapeHtml(renderKey)}--><section class="${classes}"${styleAttribute} data-mm-id="${escapeHtml(group.id)}" data-mm-render-key="${escapeHtml(renderKey)}"${replaced}>${marker}${children || placeholder}</section>`;
 }
 
 function renderLayoutGroupChildren(

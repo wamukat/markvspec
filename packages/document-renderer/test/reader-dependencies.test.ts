@@ -476,3 +476,40 @@ test("an explicit partial refresh keeps the host's mapping instead of falling ba
   const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
   assert.match(wire, /data-mm-id="E-ProfileError"/u);
 });
+
+test("a display replaces only the original hosts, including when its payload contains the same host", () => {
+  const child = "panel.partial.vspec.md";
+  const parent = page("SCR-TEST", [["Panel", child]])
+    .replace("- L-Panel\n", "- L-Panel\n- E-Pick\n- L-Panel\n")
+    .replace("- state: ready", `- case: copy
+  - display:
+    - target: E-Pick
+    - element: L-Panel
+  - stop
+- case: replace
+  - display:
+    - target: L-Panel
+    - element: E-Pick
+  - stop
+- case: self
+  - display:
+    - target: L-Panel
+    - element: L-Panel
+  - stop`);
+  for (const [cases, count] of [[["copy"], 3], [["self"], 2], [["copy", "replace"], 1], [["replace", "copy"], 1]] as const) {
+    const text = parent + "\n## Preview Scenarios\n\n### moved\n\n- state: ready\n- cases:\n" +
+      cases.map(name => "  - A-Pick.P1." + name + "\n").join("");
+    const result = buildReaderModel({ entry, sources: new Map([[entry, text], [child, page("PRT-Panel", [])]]) });
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    const doc = result.model.documents.get(entry)!;
+    registerPartialPreviews(doc.composed, new Map(result.model.partialsFor(entry)), new Map());
+    const i = doc.views.findIndex(v => v.view.title === "moved");
+    const hosts = readerPartialViews(result.model, doc.views[i].documentPreview).filter(h => h.visibleInPreview);
+    assert.equal(hosts.length, count);
+    for (const host of hosts) assert.equal(host.target?.placements[0].triggers[0].fromStateMatches, true);
+    const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+    const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
+    assert.equal(wire.match(/data-mm-partial-id="PRT-Panel"/gu)?.length, count);
+    assert.equal(wire.match(/Pick PRT-Panel/gu)?.length, count);
+  }
+});
