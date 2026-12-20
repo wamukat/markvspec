@@ -69,6 +69,17 @@ function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseRe
   connectInitialDisplay(document, result);
   parseTransfers(document, result);
   checkSending(document, result);
+  if (preserveCases) {
+    let previous: number | undefined;
+    for (const [key, line] of document.frontMatterLines) {
+      if (key !== "default-state" && key !== "default state") continue;
+      if (previous) diagnostics.push({ severity: "error", code: "reader.displayState", line,
+        message: `Multiple default state declarations at lines ${previous} and ${line}.` });
+      if (!document.frontMatter[key]?.trim()) diagnostics.push({ severity: "error", code: "reader.displayState", line,
+        message: "Expected a state name for " + key + "." });
+      previous = line;
+    }
+  }
   const key = document.frontMatter["default-state"] !== undefined ? "default-state" : "default state";
   validateMarkVSpec(result, document.frontMatterLines.get(key));
   return result;

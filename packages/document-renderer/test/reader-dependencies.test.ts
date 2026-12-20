@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildReaderModel, readerPartialViews, type ReaderModel, type ReaderDocument } from "@markvspec/core";
+import { embedPartialPreviews, registerPartialPreviews } from "../src/design/partial-preview.js";
+import { buildReaderModel, messagesForLocale, readerPartialViews, renderMarkVSpecHtml, type ReaderModel, type ReaderDocument } from "@markvspec/core";
 import { renderStaticDesignDocumentHtml, PARTIAL_PREVIEW_MAX_DEPTH as limit } from "../src/index.js";
 
 function page(id: string, refs: [string, string][], order = refs) {
@@ -331,4 +332,36 @@ test("nested partials inherit the resolved viewport and apply their own baseline
     const wire = html.split('class="wireframe-section">')[1].split('class="state-screen-subheading"')[0];
     assert.equal(wire.includes('data-mm-id="E-Pick"'), hash === "details");
   }
+});
+
+test("overwritten partial declarations and invalid default metadata cannot silently select a child", () => {
+  const parent = page("SCR-Root", [["Child", "./child.md"]]);
+  const child = page("PRT-Child", []);
+  for (const [root, leaf, file, bad] of [
+    [parent.replace("id: PRT-Child", "id: PRT-Missing\n- partial:\n  - id: PRT-Child"), child, entry, "- partial:"],
+    [parent, child.replace("locale: en", "locale: en\ndefault-state: ready\ndefault state: before"), "child.md", "default state: before"],
+    [parent, child.replace("locale: en", "locale: en\ndefault-state: [ready]"), "child.md", "default-state: [ready]"]
+  ]) {
+    const sources = new Map([[entry, root], ["child.md", leaf]]);
+    const r = buildReaderModel({ entry, sources });
+    assert.ok(!r.ok && !("model" in r));
+    const line = sources.get(file)!.split("\n").lastIndexOf(bad) + 1;
+    assert.ok(line && r.diagnostics.some(d => d.sourcePath === file && d.line === line && d.severity === "error"));
+  }
+});
+
+test("preview replaces every host occurrence without rewriting a nested partial's same-named layout", () => {
+  const root = page("SCR-Root", [["A", "./a.md"], ["B", "./b.md"]]).replace("- L-A\n", "- L-A\n- L-A\n");
+  const sources = new Map([[entry, root], ["a.md", page("PRT-A", []).replace("L-Root", "L-B")], ["b.md", page("PRT-B", [])]]);
+  const r = buildReaderModel({ entry, sources });
+  assert.ok(r.ok, JSON.stringify(r.diagnostics));
+  const result = r.model.documents.get(entry)!.composed;
+  registerPartialPreviews(result, new Map(r.model.partialsFor(entry)), new Map());
+  const preview = embedPartialPreviews({
+    result, html: renderMarkVSpecHtml(result), viewport: "desktop", screenState: "ready",
+    messagesForResult: () => messagesForLocale("en")
+  });
+  const expected = ["Pick PRT-A", "Pick PRT-A", "Pick PRT-B"];
+  assert.deepEqual(paths(r.model).map(p => p.label), expected);
+  assert.deepEqual(Array.from(preview.matchAll(/<button [^>]*>([^<]*)<\/button>/gu), m => m[1]), expected);
 });

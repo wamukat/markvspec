@@ -2,7 +2,6 @@ import { isPartialId } from "./references.js";
 import { partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "../index.js";
 import { pathToFileURL } from "node:url";
 import {
-  allResolvedLayoutGroups,
   baselineRenderOptions,
   resolveViewport,
   parseFieldErrorTarget,
@@ -35,16 +34,13 @@ interface EmbedPartialPreviewOptions {
 
 interface PartialTarget {
   targetId: string;
+  matchesLayout?: (tag: string) => boolean;
   partialId: string;
   stateByScreenState: Map<string, string>;
   defaultState?: string;
   content?: string;
   elementId?: string;
   line?: number;
-}
-
-interface PartialTargetOptions {
-  resolveViewportFallback?: boolean;
 }
 
 const partialPreviewsByResult = new WeakMap<MarkVSpecParseResult, Map<string, MarkVSpecParseResult>>();
@@ -135,7 +131,7 @@ function embedPartialPreviewsForResult(
     }
   }
   for (const target of [
-    ...partialTargets(result, viewport, { resolveViewportFallback: true }),
+    ...partialTargets(result, viewport),
     ...partialTargetsFromDisplayEffects(displayEffects)
   ]) {
     const { targetId, partialId } = target;
@@ -165,16 +161,16 @@ function embedPartialPreviewsForResult(
       continue;
     }
     if (stack.includes(partialId)) {
-      output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Circular partial reference: ${[...stack, partialId].join(" -> ")}`), partialId, paths?.get(partialId));
+      output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Circular partial reference: ${[...stack, partialId].join(" -> ")}`), partialId, paths?.get(partialId), target.matchesLayout);
       continue;
     }
     if (depth >= PARTIAL_PREVIEW_MAX_DEPTH) {
-      output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Partial nesting exceeds maximum depth ${PARTIAL_PREVIEW_MAX_DEPTH}: ${partialId}`), partialId, paths?.get(partialId));
+      output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Partial nesting exceeds maximum depth ${PARTIAL_PREVIEW_MAX_DEPTH}: ${partialId}`), partialId, paths?.get(partialId), target.matchesLayout);
       continue;
     }
     const partial = partials.get(partialId);
     if (!partial) {
-      output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Missing partial: ${partialId}`), partialId, paths?.get(partialId));
+      output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Missing partial: ${partialId}`), partialId, paths?.get(partialId), target.matchesLayout);
       continue;
     }
     const partialState = partialStateForTarget(target, partial, screenState);
@@ -188,7 +184,7 @@ function embedPartialPreviewsForResult(
       markerLink,
       includeStyles: false
     }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1);
-    output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId));
+    output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId), target.matchesLayout);
   }
   for (const display of modalDisplays) {
     const elementId = display.element;
@@ -288,22 +284,28 @@ function namespacePartialPreviewRenderKeys(html: string, targetId: string, parti
   return namespacePreviewRenderKeys(html, prefix);
 }
 
-function partialTargets(result: MarkVSpecParseResult, viewport?: string, options: PartialTargetOptions = {}): PartialTarget[] {
+function partialTargets(result: MarkVSpecParseResult, viewport?: string): PartialTarget[] {
   const targets: PartialTarget[] = [];
   const seen = new Set<string>();
-  for (const group of layoutGroupsForPartialTargets(result, viewport, options)) {
-    if (!options.resolveViewportFallback && viewport && group.viewport && group.viewport !== viewport) {
-      continue;
-    }
-    const partialId = group.partial?.id;
-    if (!partialId || !isPartialId(partialId)) {
-      continue;
-    }
+  const active = resolveViewport(result, viewport);
+  function add(group: MarkVSpecParseResult["layoutGroups"][number], matchesLayout?: (tag: string) => boolean) {
+    if (!group.partial?.id || !isPartialId(group.partial.id)) return;
     const target = partialTargetFromLayout(group);
-    const key = `${target.targetId}:${target.partialId}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      targets.push(target);
+    targets.push({ ...target, matchesLayout });
+    seen.add(`${target.targetId}:${target.partialId}`);
+  }
+  const slotKeys = new Set<string>();
+  for (const slot of result.slotContents) {
+    if (slot.viewport && slot.viewport !== active) continue;
+    for (const group of slot.layoutGroups) {
+      const key = escapeHtml(`slot-content:${slot.name}:${slot.viewport ?? "default"}:${group.id}`);
+      slotKeys.add(key);
+      add(group, tag => tag.includes(`data-mm-render-key="${key}"`));
+    }
+  }
+  for (const group of result.layoutGroups) {
+    if (!active || !group.viewport || group.viewport === active) {
+      add(group, tag => !slotKeys.has(/data-mm-render-key="([^"]*)"/u.exec(tag)?.[1] ?? ""));
     }
   }
   for (const action of result.actions) {
@@ -404,22 +406,6 @@ function insertFieldErrorContent(html: string, elementId: string, content: strin
   return insertHtmlIntoElementRenderKey(html, `element:${elementId}`, `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(elementId)}">${content}</div>`);
 }
 
-function layoutGroupsForPartialTargets(
-  result: MarkVSpecParseResult,
-  viewport: string | undefined,
-  options: PartialTargetOptions
-): MarkVSpecParseResult["layoutGroups"] {
-  const groups = allResolvedLayoutGroups(result);
-  if (!options.resolveViewportFallback) {
-    return groups;
-  }
-
-  const activeViewport = resolveViewport(result, viewport);
-  return activeViewport === undefined
-    ? groups
-    : groups.filter((group) => group.viewport === activeViewport || !group.viewport);
-}
-
 function partialTargetFromLayout(group: MarkVSpecParseResult["layoutGroups"][number]): PartialTarget {
   const stateByScreenState = new Map(Object.entries(group.partial?.states ?? {}));
 
@@ -438,36 +424,34 @@ function firstPropertyLine(
   return owner.propertyLocations[key]?.[0]?.line;
 }
 
-function replaceTargetContents(html: string, targetId: string, content: string, partialId: string | undefined, partialPath: string | undefined): string {
+function replaceTargetContents(html: string, targetId: string, content: string, partialId: string | undefined, partialPath: string | undefined, matchesLayout?: (tag: string) => boolean): string {
   if (targetId.startsWith("E-")) {
     return replaceElementContents(html, targetId, content, partialId, partialPath);
   }
-  return replaceLayoutContents(html, targetId, content, partialId, partialPath);
+  return replaceLayoutContents(html, targetId, content, partialId, partialPath, matchesLayout);
 }
 
-function replaceLayoutContents(html: string, layoutId: string, content: string, partialId: string | undefined, partialPath: string | undefined): string {
+function replaceLayoutContents(html: string, layoutId: string, content: string, partialId: string | undefined, partialPath: string | undefined, matchesLayout?: (tag: string) => boolean): string {
   const marker = `data-mm-id="${escapeHtml(layoutId)}"`;
-  const markerIndex = html.indexOf(marker);
-  if (markerIndex === -1) {
-    return html;
-  }
-  const openStart = html.lastIndexOf("<section", markerIndex);
-  if (openStart === -1) {
-    return html;
-  }
-  const openEnd = html.indexOf(">", markerIndex);
-  if (openEnd === -1) {
-    return html;
-  }
-  const closeStart = findMatchingSectionClose(html, openStart);
-  if (closeStart === -1) {
-    return html;
-  }
-  const layoutMarker = extractLeadingLayoutMarker(html.slice(openEnd + 1, closeStart));
   const embedded = partialId
     ? `<div class="mm-partial-preview" data-mm-partial-preview="true" data-mm-partial-id="${escapeHtml(partialId)}">${renderPartialPreviewBadge(partialId, partialPath)}${content}</div>`
     : `<div class="mm-partial-preview mm-display-preview" data-mm-display-preview="true">${content}</div>`;
-  return `${html.slice(0, openEnd + 1)}${layoutMarker}${embedded}${html.slice(closeStart)}`;
+  // Scan only the original wireframe. A nested partial may reuse the same
+  // layout ID, and the same host can appear more than once in Items.
+  const sections = /<section\b[^>]*>/gu;
+  let output = "";
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  while ((match = sections.exec(html))) {
+    const tag = match[0];
+    if (!tag.includes(marker) || tag.includes('data-mm-render-key="partial-content:')) continue;
+    if (matchesLayout && !matchesLayout(tag)) continue;
+    const close = findMatchingSectionClose(html, match.index);
+    if (close < 0) break;
+    output += html.slice(cursor, sections.lastIndex) + extractLeadingLayoutMarker(html.slice(sections.lastIndex, close)) + embedded;
+    cursor = sections.lastIndex = close;
+  }
+  return output + html.slice(cursor);
 }
 
 function replaceElementContents(html: string, elementId: string, content: string, partialId: string | undefined, partialPath: string | undefined): string {

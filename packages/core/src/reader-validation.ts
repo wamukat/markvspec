@@ -160,6 +160,7 @@ export function readerDiagnostics(spec: Spec, source?: ReaderSource): MarkVSpecD
     }
   }
   for (const layout of [...spec.layoutGroups, ...spec.slotContents.flatMap(slot => slot.layoutGroups)]) {
+    single(layout.id, layout.propertyLocations, "partial");
     const locations = layout.partial?.propertyLocations;
     if (!locations) continue;
     for (const key of Object.keys(locations)) {
