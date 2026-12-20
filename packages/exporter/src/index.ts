@@ -1209,3 +1209,4 @@ function escapeRegex(value: string): string {
 function escapeHtml(value: string): string {
   return value.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;").replace(/"/gu, "&quot;");
 }
+export { exportHandoff } from "./handoff.js";

@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import { load } from "cheerio";
+import { exportHandoff } from "../src/index.js";
+
+const examples = new Map(readdirSync("../../examples", { recursive: true, encoding: "utf8" })
+  .filter(f => /vspec(?:\.project)?\.md$/u.test(f))
+  .map(f => [f.replaceAll("\\","/"),readFileSync("../../examples/"+f,"utf8")]));
+
+async function render(entry: string, sources = examples) {
+  const result = await exportHandoff({entry,sources},"html");
+  assert.ok(result.ok,entry + " " + JSON.stringify(result.diagnostics));
+  return load(new TextDecoder().decode(result.bytes));
+}
+
+test("every example and project has unique offline targets and no live content", async () => {
+  for (const entry of examples.keys()) {
+    const $ = await render(entry);
+    const ids = $("[id]").toArray().map(node => $(node).attr("id"));
+    const targets = new Set(ids);
+    assert.equal(targets.size,ids.length,entry);
+    for (const node of $("[href]")) {
+      const href = $(node).attr("href")!;
+      assert.ok(href.startsWith("#") && targets.has(href.slice(1)),entry + " " + href);
+    }
+    assert.equal($("script, [src], iframe, [onclick], [onerror], object, form").length,0);
+    assert.ok($("main figure").length,entry);
+  }
+});
+
+test("login errors are local to the corresponding mobile and desktop examples (#2505)", async () => {
+  const $ = await render("04-real-world-screens/login-basic.vspec.md");
+  const views = $("figure");
+  assert.equal(views.length,12);
+  for (const [id, example] of [["E-AuthErrorBanner","idle-auth-error"],["E-RequestErrorBanner","idle-request-error"],
+    ["E-ValidationMessage","idle-validation-error"]]) {
+    const found = views.filter((_,node) => $(node).find('[data-mm-id="L-MessageArea"] [data-mm-id="'+id+'"]').length > 0);
+    assert.equal(found.length,2,id);
+    for (const node of found) assert.ok($(node).find("figcaption").text().includes(example));
+  }
+  assert.match(views.eq(3).text(),/The email address or password is incorrect/u);
+  assert.ok(views.first().prev().text().includes("Not applied to the standard view"));
+});
+
+test("Japanese outcome links reach the branch, its definition and the return figure", async () => {
+  const text = readFileSync("../../design/2512/automatic/transfer.vspec.md.txt","utf8");
+  const $ = await render("sample.vspec.md", new Map([["sample.vspec.md",text]]));
+  assert.equal($("html").attr("lang"),"ja");
+  const summary = $("table").first();
+  for (const [label, name] of [["invalid","invalid"],["send-failed","send-failed"],["409","business-rule-violation"],["503","failure"]]) {
+    const a = summary.find("td:nth-child(3) a").filter((_,node) => $(node).text().includes(label));
+    assert.equal(a.length,1,label);
+    assert.ok($(a.attr("href")!).is("h5"));
+    assert.ok($(a.attr("href")!).text().includes(name));
+  }
+  assert.equal($("#d1-open").length,1);
+  assert.ok($("#d1-l100").closest("tr").find('a[href="#d1-f2"]').length);
+  assert.match($("#d1-f2").next().text(),/標準図には未適用.*V-Member.messages/u);
+  assert.match($("#d1-l113").closest("tr").text(),/入力値を指定していません/u);
+  assert.equal($("h4").filter((_,node) => $(node).text().includes("E-Member Input")).length,1);
+});
+
+test("multi-paragraph explanations survive; source markup is never live (#2366)", async () => {
+  const input = examples.get("01-basics/hello-screen.vspec.md")!
+    .replace("### 1:E-Title Heading","### 1:E-Title Heading\n\nFirst explanation.\n\nSecond explanation.")
+    .replace("Hello MarkVSpec",'<img src="file:///tmp/x" onerror="alert(1)">')
+    .replace("title: Hello Screen",'title: "</title><script>alert(1)</script>"');
+  const $ = await render("sample",new Map([["sample",input]]));
+  assert.match($("main").text(),/First explanation\.[\s\S]*Second explanation\./u);
+  assert.match($("main").text(),/<img src=/u);
+  assert.equal($("img,script,[onerror],[src]").length,0);
+  assert.match($('meta[http-equiv="Content-Security-Policy"]').attr("content")!,/default-src 'none'/u);
+});
+
+test("missing dependencies fail before printing and do not return a partial file", async () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const r = await exportHandoff({entry,sources:new Map([[entry,examples.get(entry)!]])},"pdf");
+  assert.ok(!r.ok && r.diagnostics.length);
+  assert.ok(!("bytes" in r));
+});

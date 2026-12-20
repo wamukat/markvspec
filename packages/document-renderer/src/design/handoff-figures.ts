@@ -1,0 +1,162 @@
+import { resolveDisplayMessageReference, displayLabelForElement, readerPartialViews, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
+import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
+import { renderWireframeFor } from "./document.js";
+import { registerPartialPreviews } from "./partial-preview.js";
+import { type HandoffContext, esc, figureId, figureName, link, table } from "./handoff-common.js";
+
+// Only keep presentation. In particular, links and form controls in the
+// source are illustrations, not navigation or editable data in this file.
+function drawing(html: string) {
+  const root = parseFragment(html);
+  const messages = new Set<string>();
+  const shown = new Set<string>();
+  function visit(node: DefaultTreeAdapterMap["parentNode"]) {
+    node.childNodes = node.childNodes.filter(child => child.nodeName !== "#comment");
+    for (const child of node.childNodes) {
+      if (!("tagName" in child)) continue;
+      if (/^(script|style|object|embed|link|iframe|base|meta|template|form|svg|math)$/iu.test(child.tagName))
+        throw new Error("Unsupported content in handoff drawing");
+      child.attrs = child.attrs.filter(a => /^(class|type|rows|cols|disabled|value|selected|checked|multiple|placeholder|size|min|max|step|role|colspan|rowspan|data-mm-[\w-]+|aria-[\w-]+)$/u.test(a.name)
+        || (a.name === "style" && /^[a-zA-Z0-9:.;% -]+$/u.test(a.value)));
+      for (const attr of child.attrs) if (attr.name === "data-mm-display-source") messages.add(attr.value);
+      for (const attr of child.attrs) if (attr.name === "data-mm-id") shown.add(attr.value);
+      if (child.tagName === "a") child.tagName = child.nodeName = "span";
+      visit(child);
+    }
+  }
+  visit(root);
+  return { html: serialize(root), messages, shown };
+}
+
+function condition(c: HandoffContext, owner: object, test: ReaderCondition) {
+  const { t } = c;
+  const names = new Map([
+    ["visible when",t("表示","Show")], ["hidden when",t("非表示","Hide")],
+    ["disabled when",t("無効","Disable")], ["enabled when",t("有効","Enable")],
+    ["active when",t("アクティブ","Active")], ["open when",t("開く","Open")], ["selected when",t("選択","Select")]
+  ]);
+  const reason = {
+    "unstructured": t("自由記述","free text"), "missing-value": t("値なし","missing value"),
+    "unknown-state": t("状態不明","unknown state"), "unknown-rule": t("規則不明","unknown rule")
+  };
+  const status = test.unevaluated ? t("未評価","Not evaluated") + " · " + reason[test.unevaluated]
+    : test.matched ? t("成立","true") : t("不成立","false");
+  const source = c.id(owner).replace(/-l\d+$/u,"-l" + test.line);
+  return link(source, names.get(test.key) ?? test.key) + " " + esc(test.expression) + " (" + status + ")";
+}
+
+function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows: string[][]; label: string }) {
+  const { t, model } = c;
+  const rows: string[][] = [];
+  function walk(doc: ReaderDocument, s: ReaderSurface, prefix: string) {
+    function trail(path: typeof s.hosts[number]) {
+      return prefix + path.map(a => {
+        const constraints = a.conditions.map(test => condition(c,a.layout,test));
+        if (a.controller) constraints.push(c.ref(a.controller,a.controller.id));
+        const marker = a.layout.properties.marker;
+        return c.ref(a.layout,(marker ? marker + " " : "") + a.layout.id) +
+          (constraints.length ? " [" + constraints.join(" · ") + "]" : "");
+      }).join(" › ");
+    }
+    for (const p of [...s.placements,...s.previewOverlays]) {
+      const e = p.element;
+      const visible = p.visibleInPreview;
+      const label = displayLabelForElement(e);
+      const title = c.ref(e, [e.properties.marker, e.id].filter(Boolean).join(" "));
+      const reason = p.replacedBy ? c.ref(p.replacedBy,t("置換元","Replaced")) :
+        p.display ? c.ref(p.display,t("差し込み","Inserted")) : "";
+      const status = !visible ? t("非表示","Hidden") : p.disabledInPreview ? t("表示・無効","Visible · disabled") :
+        p.triggers.length ? t("表示・有効","Visible · enabled") : t("表示","Visible");
+      const triggers = p.triggers.map(a => {
+        const matches = doc.composed.actions.filter(x => x.id === a.actionId);
+        const name = matches.length === 1 ? c.ref(matches[0],a.actionId) : esc(a.actionId);
+        const event = a.explicitEvent ? esc(a.explicitEvent) : t("図の動作例 ","Preview ") + esc(a.previewEvent);
+        const match = a.fromStateMatches === undefined ? t("開始条件未確定","Start unknown") :
+          a.fromStateMatches ? t("開始状態に一致","Start state matches") : t("開始状態外","Outside start states");
+        const item = a.label ? esc(a.label) + " · " + (!a.visibleInPreview ? t("非表示","Hidden") :
+          a.disabledInPreview ? t("無効","Disabled") : t("有効","Enabled")) + "<br>" : "";
+        return item + event + " → " + name + "<br>" + match + a.conditions.map(test => "<br>" + condition(c,e,test)).join("");
+      });
+      const owner = p.dialog ? c.ref(p.dialog,p.dialog.id) : "";
+      rows.push([title + (label && label !== e.id ? "<br>" + esc(label) : ""),
+        ["<b>" + status + "</b>",reason,...p.conditions.map(x => condition(c,e,x))].filter(Boolean).join("<br>"),
+        [trail(p.path),owner].filter(Boolean).join(" › "),triggers.join("<br>")]);
+    }
+    for (const host of readerPartialViews(model,s)) {
+      if (!host.visibleInPreview || !host.target) continue;
+      const child = model.documents.get(host.file)!;
+      walk(child,host.target,trail(host.path) + " › " + esc(host.ref.id) + " (" + esc(host.state?.name ?? "—") + ") › ");
+    }
+  }
+  walk(c.doc,surface,"");
+  // Compare only columns shown here. Never reuse drawings, bindings, sample
+  // values or branch effects on the basis of matching placement summaries.
+  const differences = rows.filter((row,i) => row[3] || !baseline || row.some((value,j) => baseline.rows[i]?.[j] !== value));
+  const note = baseline && differences.length !== rows.length ?
+    '<p class="meta">' + t("操作と変更箇所を掲載。その他の項目の表示・条件は ","Controls and changes shown. For unchanged appearance and conditions see ") +
+      baseline.label + t(" の配置表を参照。","." ) + '</p>' : "";
+  const html = note + table([t("項目・定義","Item / definition"),t("図の表示・項目の条件","Appearance / own conditions"),
+    t("親の配置・条件","Parent path / conditions"),t("操作・開始条件","Trigger / start")],differences,[23,24,26,27]);
+  return { html, rows };
+}
+
+export function renderFigures(c: HandoffContext) {
+  const { doc, t } = c;
+  const result = { ...doc.composed };
+  registerPartialPreviews(result,new Map(c.model.partialsFor(doc.file)),new Map());
+  const base = new Map<string | undefined, { rows: string[][]; label: string }>();
+  return doc.views.map(({ documentPreview: s },i) => {
+    const v = s.view;
+    const fig = figureId(c,i);
+    const placement = placements(c,s,base.get(v.viewport));
+    if (!base.has(v.viewport) && !v.scenario) base.set(v.viewport,{ rows: placement.rows, label: link(fig,figureName(c,i)) });
+    const sample = v.scenario ? result.previewScenarios.find(x => x.name === v.title) : undefined;
+    const name = [figureName(c,i),result.screen.id,v.viewport,v.stateName,
+      v.scenario ? t("表示例 ","Example ") + v.title : t("標準図","Standard view")].filter(Boolean).join(" · ");
+    const wire = drawing(renderWireframeFor(result,v.viewport,v.stateName,false,undefined,
+      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute));
+    const cases = doc.cases.filter(x => x.scenario === sample).map(x =>
+      c.ref(x.reference,x.reference.raw) + " → " + (x.status === "resolved"
+        ? c.ref(x.candidates[0],t("処理分岐","Branch")) : t("参照未確定","Unresolved")));
+    const data = [...v.scenarioSamples.map(x => c.ref(x,x.elementId + " = " + (x.value ?? t("表","Rows")))),
+      ...v.scenarioRoute.map(x => c.ref(x,x.key + " = " + x.value))];
+    function explain(effect: typeof v.displayEffects[number]) {
+      const source = effect.message ?? effect.element ?? effect.partial ?? effect.content;
+      const text = effect.message ? resolveDisplayMessageReference(effect.message,result)?.textSummary.join(" / ")
+        : effect.element ? result.elements.filter(e => e.id === effect.element).map(e => displayLabelForElement(e)).join(" / ") : "";
+      return c.ref(effect,t("表示指定","Display instruction")) + " " + c.refs(effect.target ?? t("重ねて表示","Overlay")) +
+        " ← " + c.refs(source ?? "—") + (text ? " · " + esc(text) : "");
+    }
+    const effects = v.displayEffects.map(effect => {
+      const present = effect.message ? wire.messages.has(effect.message.split(".")[0])
+        : effect.element && wire.shown.has(effect.element);
+      return explain(effect) + (!present ? ' <span class="warn">' +
+        t("図での位置・内容は未確認","Position and content not verified in drawing") + "</span>" : "");
+    });
+    // An outcome returning to the base state does not apply its effect
+    // to every visit to that state. Link to the particular occurrence.
+    if (!v.scenario && v.stateName) for (const action of doc.actions) {
+      for (const step of action.steps) for (const owner of [step.direct,...step.branches]) {
+        const effect = owner.explicitDisplay?.command;
+        if (!effect || !owner.transitions.some(edge => edge.to === v.stateName && !edge.raw.startsWith("navigate:"))) continue;
+        const branch = "outcome" in owner ? (owner as typeof step.branches[number]).outcome : undefined;
+        effects.push(t("標準図には未適用 ","Not applied to the standard view ") +
+          c.ref(branch ?? step.step, [action.id,step.step.marker,branch?.result].filter(Boolean).join(" · ")) + "　" + explain(effect));
+      }
+    }
+    const others = doc.views.flatMap(({view},j) => i !== j && view.viewport === v.viewport && view.stateName === v.stateName ?
+      [link(figureId(c,j),figureName(c,j) + " " + (view.scenario ? view.title : t("標準図","Standard")))] : []);
+    const notices = [
+      sample ? c.ref(sample,t("表示例の定義","Example definition")) : "",
+      cases.length ? t("起点 ","Origin ") + esc(v.sourceStateId ?? t("未確定","Unknown")) + " · " + cases.join(" / ") : "",
+      data.length ? t("表示用の値 ","Example values ") + data.join(" / ") : "",
+      ...effects, ...v.scenarioOverview.map(esc), ...v.scenarioNotes.map(esc)
+    ].filter(Boolean);
+    return `<h3 id="${fig}">${esc(name)}</h3>` +
+      (notices.length ? '<p class="note">' + notices.join("<br>") + "</p>" : "") +
+      `<figure class="drawing"><figcaption>${esc(name)} · ${t("枠／項目／操作の記号は下表を参照","Layout, item and action keys below")}</figcaption><div inert>${wire.html}</div></figure>` +
+      (others.length ? '<p>' + t("同じ状態 ","Same state ") + others.join(" · ") + "</p>" : "") +
+      placement.html + '<p class="back">' + link(c.prefix,t("概要に戻る","Back to overview")) + " · " +
+      link(c.prefix + "-actions",t("処理・分岐","Actions and outcomes")) + "</p>";
+  }).join("");
+}

@@ -83,6 +83,15 @@ function parameterStatus(c: HandoffContext, p: ReaderStep, n: number) {
   if (!param) return "";
   const status = param.status === "send" ? t("送信", "Send") : param.status === "omitted" ? t("省略", "Omit")
     : param.status === "skipped" ? t("工程をスキップ", "Step skipped") : t("保留", "Pending");
+  if (param.status === "blocked") {
+    const id = /^Missing or invalid control (E-[^.]+)\.(?:value|checked)$/u.exec(param.reason)?.[1];
+    if (id) {
+      const matches = c.doc.composed.elements.filter(e => e.id === id);
+      const why = matches.length === 1 ? t("この判定例では入力値を指定していません", "No control value supplied for this example")
+        : t("参照する項目を特定できません", "Control reference cannot be resolved");
+      return " · " + why;
+    }
+  }
   return ' · <b>' + status + '</b> ' + esc("value" in param ? JSON.stringify(param.value) : param.reason);
 }
 
@@ -197,8 +206,8 @@ export function actionDetails(c: HandoffContext): string {
     const parent = row.parentLine && doc.source.lines[row.parentLine - 1];
     const key = row.key === "group" ? step?.step.resolveGroup ? "resolve" : "parallel" : row.key;
     const label = parent && parent.key === "params" ? row.key : key ? labels.get(key) ?? key
-      : row.kind === "code" ? t("コード", "Code") : row.kind === "prose" ? t("説明", "Description") : "—";
-    const prefix = parent && parent.key ? esc(labels.get(parent.key) ?? parent.key) + " / " : "";
+      : row.kind === "item" ? t("指定", "Directive") : row.kind === "code" ? t("コード", "Code") : row.kind === "prose" ? t("説明", "Description") : "—";
+    const prefix = parent && parent.key && parent.key !== "case" ? esc(labels.get(parent.key) ?? parent.key) + " / " : "";
     rows.push(['<span id="' + id + '">' + prefix + esc(label) + '</span>', renderValue(row), "L" + n]);
   }
   flush();

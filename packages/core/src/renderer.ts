@@ -1094,7 +1094,7 @@ function cssClass(prefix: string, value: string): string {
   return `${prefix}-${token || "unknown"}`;
 }
 
-function renderDefaultStyles(): string {
+export function renderDefaultStyles(): string {
   return `<style>
 .mm-wireframe{box-sizing:border-box;color:#1f2937;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.4;max-width:760px;padding:24px;position:relative}
 .mm-wireframe *{box-sizing:border-box}

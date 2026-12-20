@@ -299,7 +299,7 @@ function stateViewsRenderContext(
   };
 }
 
-function renderWireframeFor(
+export function renderWireframeFor(
   result: ReturnType<typeof parseMarkVSpec>,
   viewport: string | undefined,
   state: string | undefined,

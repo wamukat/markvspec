@@ -258,7 +258,7 @@ export type {
 } from "./entity-marker-read-model.js";
 export { tableColumnSampleKeys } from "./table-columns.js";
 export { renderMarkVSpecHtml };
-export { renderMarkVSpecHtmlFragment, renderMarkVSpecHtmlFragments } from "./renderer.js";
+export { renderDefaultStyles, renderMarkVSpecHtmlFragment, renderMarkVSpecHtmlFragments } from "./renderer.js";
 export { computeMarkVSpecRenderInvalidation };
 export { parseMarkVSpecProject } from "./project-parser.js";
 export { affectedProjectScreenPathsForDocumentChange, composeMarkVSpecTemplate, isProjectReferenceAllowed, loadMarkVSpecProject, resolveProjectPath } from "./project-loader.js";
