@@ -31,7 +31,7 @@ export interface MarkVSpecProjectLoaderOptions {
   readFile(path: string): string | undefined;
 }
 
-const PARTIAL_REFERENCE_MAX_DEPTH = 10;
+export const PARTIAL_REFERENCE_MAX_DEPTH = 10;
 const slotDefaultIdRegex = new RegExp(String.raw`^(?:${elementIdPattern}|${layoutIdPattern})$`, "u");
 
 export function loadMarkVSpecProject(

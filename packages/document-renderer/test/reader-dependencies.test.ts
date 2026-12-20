@@ -1,0 +1,171 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { buildReaderModel, readerPartialViews, type ReaderModel } from "@markvspec/core";
+import { renderStaticDesignDocumentHtml, PARTIAL_PREVIEW_MAX_DEPTH as limit } from "../src/index.js";
+
+function page(id: string, refs: [string, string][], order = refs) {
+  const header = refs.length ? "references:\n  partials:\n" +
+    refs.map(([name, path]) => "    PRT-" + name + ": " + path).join("\n") + "\n" : "";
+  return `---
+id: ${id}
+type: ${id.startsWith("SCR-") ? "screen" : "partial"}
+title: Example
+locale: en
+${header}---
+
+# ${id} Example
+
+## States
+
+- ready*
+
+## Layout: desktop
+
+### L-Root Root
+
+- stack
+
+#### Items
+
+${order.length ? order.map(([name]) => "- L-" + name).join("\n") : "- E-Pick"}
+${order.map(([name]) => `
+### L-${name} Host
+
+- stack
+- partial:
+  - id: PRT-${name}
+
+#### Items
+
+- E-Pick
+`).join("")}
+## Elements
+
+### E-Pick Button
+
+- label: Pick ${id}
+- action: A-Pick
+
+## Actions
+
+### A-Pick Pick
+
+#### From
+- ready
+
+#### P1: Process Apply
+- state: ready
+`;
+}
+
+function paths(model: ReaderModel) {
+  const doc = model.documents.get(model.entry)!;
+  const partials = new Map([...model.documents.values()].filter(d => d.definition.screen.type === "partial")
+    .map(d => [d.definition.screen.id!, d.composed]));
+  const html = renderStaticDesignDocumentHtml(doc.composed, { partials, documentResult: doc.definition });
+  const wire = html.split('class="wireframe-section">')[1].split('class="state-screen-subheading"')[0];
+  const expected = readerPartialViews(model, doc.views[0]).map(first => {
+    const ids: string[] = [];
+    let current = first;
+    for (;;) {
+      assert.ok(current.visibleInPreview && current.target);
+      ids.push(current.ref.id!);
+      const next = readerPartialViews(model, current.target);
+      if (!next.length) {
+        const [button] = current.target.placements.filter(p => p.visibleInPreview);
+        assert.equal(model.origin(button.element)?.file, current.file);
+        assert.equal(button.triggers[0].fromStateMatches, true);
+        return { ids, label: button.element.properties.label };
+      }
+      assert.equal(current.target.placements.some(p => p.visibleInPreview), false);
+      current = next[0];
+    }
+  });
+  const actual = [];
+  let ids: string[] = [];
+  for (const token of wire.matchAll(/data-mm-partial-id="([^"]+)"|<button [^>]*data-mm-id="E-Pick"[^>]*>([^<]*)<\/button>/gu)) {
+    if (token[1]) ids.push(token[1]);
+    else {
+      actual.push({ ids, label: token[2] });
+      ids = [];
+    }
+  }
+  assert.deepEqual(actual, expected);
+  return actual;
+}
+
+const entry = "main.vspec.md";
+test("shared suffixes respect the rendering limit on each path, independent of all three orderings", () => {
+  for (const depth of [limit, limit + 1]) {
+    const files = new Map<string, string>();
+    for (let i = 1; i <= depth; i++) {
+      files.set(i + ".md", page("PRT-N" + i, i === depth ? [] : [["N" + (i + 1), "./" + (i + 1) + ".md"]]));
+    }
+    for (let mask = 0; mask < 8; mask++) {
+      const refs: [string, string][] = [["N1", "./1.md"], ["N6", "./6.md"]];
+      files.set(entry, page("SCR-Root", mask & 1 ? [...refs].reverse() : refs, mask & 2 ? [...refs].reverse() : refs));
+      const result = buildReaderModel({ entry, sources: mask & 4 ? new Map([...files].reverse()) : files });
+      if (depth > limit) {
+        assert.ok(!result.ok && !("model" in result));
+        assert.deepEqual(result.diagnostics.map(d => [d.code, d.sourcePath, d.line]), [["reader.dependency", "10.md", 8]]);
+      } else {
+        assert.ok(result.ok, JSON.stringify(result.diagnostics));
+        assert.equal(result.model.documents.size, limit + 1);
+        assert.deepEqual(paths(result.model).map(p => p.ids.length), mask & 2 ? [5, 10] : [10, 5]);
+      }
+    }
+  }
+});
+
+test("one screen cannot silently select between different sources of the same partial ID", () => {
+  const refs: [string, string][] = [["Left", "./left.md"], ["Right", "./right.md"]];
+  const sources = new Map([
+    ["left.md", page("PRT-Left", [["Shared", "./x.md"]])],
+    ["right.md", page("PRT-Right", [["Shared", "./y.md"]])],
+    ["x.md", page("PRT-Shared", [])], ["y.md", page("PRT-Shared", [])]
+  ]);
+  for (const order of [refs, [...refs].reverse()]) {
+    sources.set(entry, page("SCR-Root", order));
+    const r = buildReaderModel({ entry, sources });
+    assert.ok(!r.ok);
+    assert.deepEqual(r.diagnostics.map(d => d.sourcePath).sort(), ["left.md", "right.md"]);
+    for (const d of r.diagnostics) assert.match(d.message, /left.md:8 -> x.md, right.md:8 -> y.md/u);
+  }
+  sources.set("right.md", page("PRT-Right", [["Shared", "./sub/../x.md"]]));
+  const shared = buildReaderModel({ entry, sources });
+  assert.ok(shared.ok, JSON.stringify(shared.diagnostics));
+  assert.equal(paths(shared.model).length, 2);
+});
+
+test("a project does not mix independent screens with the same local partial ID", () => {
+  const project = "vspec.project.md";
+  const sources = new Map<string, string>();
+  for (const side of ["Left", "Right"]) {
+    sources.set(side + "/main.md", page("SCR-" + side, [["Shared", "./child.md"]]));
+    sources.set(side + "/child.md", page("PRT-Shared", []).replace("Pick PRT-Shared", side));
+  }
+  for (const order of [["Left", "Right"], ["Right", "Left"]]) {
+    sources.set(project, "---\nid: PRJ-Test\ntype: project\ntitle: Test\nscreens:\n" +
+      order.map(side => "  - id: SCR-" + side + "\n    path: " + side + "/main.md").join("\n") +
+      "\n---\n\n# PRJ-Test Test\n");
+    const r = buildReaderModel({ entry: project, sources });
+    assert.ok(r.ok, JSON.stringify(r.diagnostics));
+    for (const side of order) {
+      const screen = r.model.documents.get(side + "/main.md")!;
+      const [host] = readerPartialViews(r.model, screen.views[0]);
+      assert.equal(host.file, side + "/child.md");
+      assert.equal(host.target?.placements[0].element.properties.label, side);
+    }
+  }
+});
+
+test("different files cannot re-enter the same partial ID in a single composition", () => {
+  const sources = new Map([
+    [entry, page("SCR-Root", [["Branch", "./a.md"]])],
+    ["a.md", page("PRT-Branch", [["Branch", "./b.md"]])],
+    ["b.md", page("PRT-Branch", [])]
+  ]);
+  const result = buildReaderModel({ entry, sources });
+  assert.ok(!result.ok && !("model" in result));
+  assert.ok(result.diagnostics.some(d => d.sourcePath === "a.md" && d.line === 8 && d.message.includes("PRT-Branch")));
+});
