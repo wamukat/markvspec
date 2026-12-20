@@ -19,7 +19,7 @@ aside{padding:.55em;background:#fff4de;border-left:3px solid #985600}
 nav{display:flex;flex-wrap:wrap;gap:.35em 1em}
 nav a,span{white-space:nowrap}
 figure a{font-size:.9em}strong a{color:white}strong a:hover{color:#183144}
-@media screen and (max-width:660px){section{display:flex;flex-direction:column;gap:0;align-items:stretch}section div{display:contents}section div>b{order:-1;margin-bottom:.4em}}
+@media screen and (max-width:660px){section{display:flex;flex-direction:column;gap:0;align-items:stretch}section>div{display:contents}section>div>b{order:-1;margin-bottom:.4em}}
 </style>
 <main id="top">
 <header>SCR-PACK　 /　 desktop　 ·　 new.vspec.md　<span>1–16</span></header>
@@ -29,26 +29,26 @@ figure a{font-size:.9em}strong a{color:white}strong a:hover{color:#183144}
 <h2 id="views">01　標準表示と操作　<small><a href="#items">丸数字は文書内の項目番号</a>。番号・角括弧は図の注記</small></h2>
 <section id="ready">
 <figure><b><a href="#e1">①</a> 第3梱包台</b><p><strong><a href="#e2">②</a> この台を確保</strong></p></figure>
-<div><b>ready　初期</b><p>② E-Claim を押す → <a href="#claim">A-Claim（2頁）</a><br>無効化条件の指定なし。</p>
-送信済み → <a href="#pending">pending</a><br>送信失敗 → <a href="#offline">offline</a></div>
+<div><b>ready　初期</b><div><p>② E-Claim を押す → <a href="#claim">A-Claim（2頁）</a><br>無効化条件の指定なし。</p>
+送信済み → <a href="#pending">pending</a><br>送信失敗 → <a href="#offline">offline</a></div></div>
 </section>
 <section id="pending">
 <figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e3">③</a> 空き状況を確認中</p></figure>
-<div><b>pending　応答待ち</b><p>ボタンは非表示。<a href="#receive">A-Allocation（2頁）</a></p>
-201 → <a href="#assigned">assigned</a>　409 → <a href="#occupied">occupied</a></div>
+<div><b>pending　応答待ち</b><div><p>ボタンは非表示。<a href="#receive">A-Allocation（2頁）</a></p>
+201 → <a href="#assigned">assigned</a>　409 → <a href="#occupied">occupied</a></div></div>
 </section>
 <section id="offline">
 <figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e4">④</a> [警告] 送信できませんでした。端末の接続を確認してください。</p><strong><a href="#e5">⑤</a> 再送する</strong></figure>
-<div><b>offline　送信失敗</b><p>⑤ E-Retry を押す → <a href="#claim">A-Claim（2頁）</a><br>無効化条件の指定なし。</p>
-送信済み → <a href="#pending">pending</a><br>再び送信失敗 → offline に戻る</div>
-</section>
-<section id="assigned">
-<figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e7">⑦</a> [成功] 確保しました。荷物を載せてください。</p></figure>
-<div><b>assigned　確保成功</b><p><a href="#receive">201 の応答（2頁）</a>で表示。<br>操作の指定なし。</p></div>
+<div><b>offline　送信失敗</b><div><p>⑤ E-Retry を押す → <a href="#claim">A-Claim（2頁）</a><br>無効化条件の指定なし。</p>
+送信済み → <a href="#pending">pending</a><br>再び送信失敗 → offline に戻る</div></div>
 </section>
 <section id="occupied">
 <figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e6">⑥</a> [危険] 他の作業者が使用中です。別の台を選んでください。</p></figure>
-<div><b>occupied　競合</b><p><a href="#receive">409 の応答（2頁）</a>で表示。<br>別の台を選ぶ操作の指定なし。</p></div>
+<div><b>occupied　競合</b><div><p><a href="#receive">409 の応答（2頁）</a>で表示。<br>別の台を選ぶ操作の指定なし。</p></div></div>
+</section>
+<section id="assigned">
+<figure><b><a href="#e1">①</a> 第3梱包台</b><p><a href="#e7">⑦</a> [成功] 確保しました。荷物を載せてください。</p></figure>
+<div><b>assigned　確保成功</b><div><p><a href="#receive">201 の応答（2頁）</a>で表示。<br>操作の指定なし。</p></div></div>
 </section>
 <footer>④⑥⑦ は状態に応じた表示。表示命令の指定なし。　1 / 2</footer>
 </main>
