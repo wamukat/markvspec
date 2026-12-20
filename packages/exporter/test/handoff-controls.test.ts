@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { parseMarkVSpec, renderMarkVSpecHtml } from "@markvspec/core";
 import { load } from "cheerio";
 import { exportHandoff } from "../src/index.js";
 
@@ -72,4 +73,92 @@ test("a reference alone leaves choices unresolved, and a missing initial switch 
   assert.match($('figure [data-mm-id="E-EmailSwitch"]').text(),/Initial selection unspecified/u);
   const off = await render(profile.replace("- initial value: true", "- initial value: false"));
   assert.match(off('figure [data-mm-id="E-EmailSwitch"]').text(),/Not selected/u);
+});
+
+test("checkbox and switch declarations take priority over initial state, not their submitted value or sample", async () => {
+  const variants = [
+    ["Bare", "- checked", true],
+    ["True", "- checked: true\n- initial value: false", true],
+    ["False", "- checked: false\n- initial value: true", false],
+    ["Fallback", "- initial value: true", true],
+    ["Missing", "", undefined]
+  ] as const;
+  const controls = ["Checkbox", "Switch"].flatMap(type => variants.map(([suffix, declaration, expected]) =>
+    ({id: "E-" + type + suffix, type, declaration, expected})));
+  const text = `---
+id: SCR-CHOICES
+type: screen
+title: Choices
+locale: en
+---
+
+# SCR-CHOICES Choices
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Choices Choices
+
+- stack
+
+#### Items
+
+${controls.map(c => "- " + c.id).join("\n")}
+
+## Elements
+
+${controls.map(c => "### " + c.id + " " + c.type + "\n\n- label: Flag\n- value: true\n" + c.declaration).join("\n\n")}
+
+## Preview Scenarios
+
+### draft
+
+- state: idle
+- samples:
+  - E-CheckboxMissing: true
+  - E-SwitchTrue: false
+`;
+  const $ = await render(text);
+  const preview = load(renderMarkVSpecHtml(parseMarkVSpec(text)));
+  assert.equal($("figure.drawing").length,2);
+  for (const {id,expected} of controls) {
+    const selector = '[data-mm-id="' + id + '"]';
+    assert.equal(preview(selector + ' input').is("[checked]"), expected === true, id);
+    for (const figure of $("figure.drawing")) {
+      const lines = $(figure).find(selector + ' b').toArray().map(node => $(node).text());
+      assert.ok(lines.includes(expected === undefined ? "Initial selection unspecified" : expected ? "Selected" : "Not selected"),id);
+    }
+  }
+  assert.match($('figure [data-mm-id="E-CheckboxMissing"]').last().text(), /Sample not applied true/u);
+});
+
+test("file samples are not selections, and a copied initial value is a resolved reference", async () => {
+  const text = example("03-actions/toast-feedback")
+    .replace("- E-SaveButton\n", "- E-SaveButton\n- E-File\n- E-Copy\n")
+    .replace("- value: E-DisplayNameInput.value", "- initial value: 24/12")
+    .replace("## Elements", `## Elements
+
+### E-File FileInput
+
+- label: Upload
+- hint: Attach PDF
+
+### E-Copy Input
+
+- source: element
+- value: E-DisplayNameInput.value`)
+    .replace("### idle-saved-toast\n\n- state: idle", `### idle-saved-toast
+
+- state: idle
+- samples:
+  - E-File: File-draft.pdf
+  - E-DisplayNameInput: 25/12`);
+  const $ = await render(text);
+  const view = $("figure.drawing").eq(1);
+  assert.match(view.find('[data-mm-id="E-File"]').text(), /File selection unspecifiedExample value \(not applied to file selection\) File-draft.pdf/u);
+  assert.match(view.find('[data-mm-id="E-DisplayNameInput"]').text(),/Initial value 24\/12.*Sample not applied 25\/12/u);
+  assert.match(view.find('[data-mm-id="E-Copy"]').text(),/Reference E-DisplayNameInput.valueResolved value 24\/12/u);
 });

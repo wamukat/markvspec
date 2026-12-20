@@ -5,7 +5,7 @@ import { isNamespacedCondition, isStateScopedCondition } from "./preview-conditi
 import { opaqueExpressionBody } from "./ids.js";
 import { tableColumnSampleKeys } from "./table-columns.js";
 import { sourceTypeForElement } from "./source-types.js";
-import { propertyString } from "./property-accessor.js";
+import { propertyBoolean, propertyString } from "./property-accessor.js";
 import {
   anchoredOverlayReference,
   displayLabelForElement,
@@ -139,7 +139,9 @@ export function renderElement(
   const initial = stringProperty(element, "initial value");
   const inputValue = refs.value ?? (initial || sample || inputLiteralValue(value));
   const selectedValue = refs.value ?? (initial || inputLiteralValue(value));
-  const isChecked = element.properties.checked === true || isTruthyInitialValue(initial);
+  // A declared checked flag takes precedence over the initial fallback.
+  // Neither the submitted value nor a sample is a declaration of selection.
+  const isChecked = propertyBoolean(element, "checked", isTruthyInitialValue(initial));
 
   if (options.renderControl && ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput",
     "Select", "MultiSelect", "CheckboxGroup", "RadioGroup", "Checkbox", "Switch", "FileUpload", "FileInput"].includes(element.type)) {
@@ -147,8 +149,9 @@ export function renderElement(
     const multiple = element.type === "MultiSelect" || element.type === "CheckboxGroup";
     const toggle = element.type === "Checkbox" || element.type === "Switch";
     const content = choice ? selectedValue : inputValue;
+    const sampleOrigin = sampleOverride?.value !== undefined ? "override" : formattedSourceValue ? "resolved" : "sample";
     const origin = refs.valueOrigin ?? (initial ? "initial" :
-      !choice && sample ? sampleOverride?.value !== undefined ? "override" : "sample" : content ? "value" : "none");
+      !choice && sample ? sampleOrigin : content ? "value" : "none");
     const control = options.renderControl({
       element, classes, disabled, caption: label || textValue,
       value: content, origin,

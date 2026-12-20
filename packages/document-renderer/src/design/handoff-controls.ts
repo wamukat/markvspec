@@ -33,7 +33,8 @@ export function drawingControl(t: HandoffContext["t"]): NonNullable<MarkVSpecRen
     } else {
       if (file) rows.push(line(t("ファイル選択の指定なし","File selection unspecified")));
       if (!onlyReference && !(file && origin === "none")) {
-        rows.push(line(sources[origin], origin === "unknown" ? undefined : value));
+        const source = file ? sources[origin] + t("（ファイル選択には未適用）", " (not applied to file selection)") : sources[origin];
+        rows.push(line(source, origin === "unknown" ? undefined : value));
       }
       if (placeholder) rows.push(line(t("プレースホルダー","Placeholder"), placeholder));
       if (file && hint) rows.push(line(t("補足","Hint"), hint));
