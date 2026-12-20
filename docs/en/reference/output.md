@@ -2,7 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.output -->
 
-In the HTML or PDF you received, use the [transition table](#transitions) to find the state after a login request and [state views](#views) to locate an input error. The [Login example](../../../examples/showcase/login-basic.html) shows how the preview and both outputs differ.
+If your HTML or PDF has a section called **2　Views and controls** (**2　状態と操作**), [trace a failure in the handoff](../recipes/pdf-export.md#trace-a-failure-in-a-handoff-you-received). In Form Submit Flow, look for **Branch** (処理分岐) above the duplicate email example. If you see **State Views** (状態ビュー), follow the classic instructions on this page.
+
+Use the [transition table](#transitions) to find the state after a login request and [state views](#views) to locate an input error. The [Login example](../../../examples/showcase/login-basic.html) shows how the preview and both outputs differ.
 
 <div id="contents"></div>
 

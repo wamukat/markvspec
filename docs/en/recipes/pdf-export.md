@@ -4,7 +4,14 @@
 
 <div id="target-result"></div>
 
-## Prepare a PDF for distribution
+## Choose a format for your review
+
+- To check the layout and text, [prepare a classic PDF](#prepare-a-classic-pdf-for-distribution). This is the default.
+- To trace a field error to its cause, [export a handoff PDF or HTML file](#prepare-a-handoff-pdf-or-html-file-for-distribution). Already have one? [Trace a failure from the wireframe](#trace-a-failure-in-a-handoff-you-received).
+
+<div id="prepare-a-pdf-for-distribution"></div>
+
+## Prepare a classic PDF for distribution
 
 Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Install Chrome, Edge, Brave or Chromium for PDF generation.
 
@@ -14,7 +21,7 @@ Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Ins
 
 **Only when comparing VS Code with CLI output**, save the specification, referenced files and dictionary first. Match the locale, accessible resources, browser version and fonts. VS Code includes unsaved edits. The CLI reads the saved files.
 
-## Export From VS Code
+### Export From VS Code
 
 1. Open a `.vspec.md` file in VS Code.
 2. Run `MarkVSpec: Open Preview` and check the preview.
@@ -23,7 +30,7 @@ Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Ins
 
 Exporting from VS Code keeps preview and export close together. Prefer this path when sharing one screen from your local workspace.
 
-## Export From The CLI
+### Export From The CLI
 
 For CLI export, install Node.js 22 or later and npm in addition to a supported browser. npm includes `npx`.
 
@@ -48,7 +55,9 @@ npx @markvspec/cli@latest validate screens --fail-on-warnings
 npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
-### Choose the PDFs to share
+<div id="choose-the-pdfs-to-share"></div>
+
+### Select the PDFs from a CLI batch
 
 1. Choose a new output directory for each run. Keep the previous `hello.pdf` and write this batch to `review-02`.
 2. Stop distribution if the exit code is nonzero. A failed run can leave old PDFs or incomplete files in place.
@@ -60,11 +69,13 @@ Use `--messages <path>` when exported labels need a custom message file. See
 [CLI Reference](../reference/cli.md) for `diagnose input`, input patterns,
 message files, output names, and PDF browser details.
 
-## Match the source and environment before distribution
+### Match the source and environment before distribution
 
 Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions).
 
-## Verify
+<div id="verify"></div>
+
+### Check the classic PDF against the Hello Screen
 
 In the PDF contents, follow **State Views → mobile → idle**. In this example, the “Hello MarkVSpec” heading, the end of the paragraph (“useful preview.”) and the “Continue” button all fit on one page. Page numbers may vary.
 
@@ -76,14 +87,57 @@ In the PDF contents, follow **State Views → mobile → idle**. In this example
 - For CI usage, command, output directory, and browser dependency are clear.
 - When sharing artifacts, include a link to the source `.vspec.md` when useful.
 
-## Common Pitfalls
+<div id="common-pitfalls"></div>
+
+### Avoid common classic export problems
 
 - Checking only PDF makes layout issues harder to debug. Verify HTML export first.
 - Do not edit source and export artifacts separately. Change `.vspec.md`, then export again.
 - PDF export needs Chrome, Edge, Brave, or Chromium. Prepare the browser dependency in CI.
 - Two files named `login.vspec.md` in different folders would both produce `login.pdf`, so the batch fails. Export each input file separately to a different directory.
 
-## Related Example
+<div id="export-a-screen-specification"></div>
+
+## Prepare a handoff PDF or HTML file for distribution
+
+Use `handoff` when reviewers need to tell a missing email address from one already registered. Save the [Form Submit Flow source](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) as `form-submit-flow.vspec.md`. For PDF, install Chrome or another supported browser. If your screen references other files, open their common parent folder in VS Code or your terminal.
+
+Check that your tool supports this format. Look for `--format classic|handoff` in the usage text from `npx @markvspec/cli` with no arguments, or for `handoff` in the extension setting below. If unavailable, use the default instructions above.
+
+### Export a handoff from VS Code
+
+Search Settings for `markvspec.exportFormat` and choose `handoff`. Open the source and run **MarkVSpec: Export Static HTML** or **MarkVSpec: Export PDF** from the Command Palette. If prompted to include unsaved changes, review the files listed. To share the saved version, cancel and reconcile the edits first. The suggested location is beside the source. Choose a fresh destination. Switch the setting back to `classic` to restore the default.
+
+### Export a handoff from the CLI
+
+Install Node.js 22 or later and npm. Run either command below in the folder containing the saved file. Omit `--format` or use `--format classic` to return to the default. Custom dictionaries via `--messages` require `classic`.
+
+```bash
+npx @markvspec/cli export html form-submit-flow.vspec.md --format handoff --out review-1
+npx @markvspec/cli export pdf form-submit-flow.vspec.md --format handoff --out review-1
+```
+
+### Check the revision and diagnostics before sharing
+
+1. Check the input and output paths printed by the CLI or the output path shown in the VS Code completion notice. An old file can survive a failed export. Correct the source at the reported line and retry in a new directory.
+2. Open this run’s `form-submit-flow.handoff.html` or `form-submit-flow.handoff.pdf`. Check the screen ID `SCR-FORM-SUBMIT-FLOW` and any text you changed. Warnings can still produce a file, so check **5 Diagnostics** at the end. Add `--fail-on-warnings` to either command to stop on warnings.
+3. For this example, share just the verified HTML or PDF. A handoff PDF leaves no intermediate HTML. For your own screen, check that recipients may see the source filenames and sample values. Include any separate reference material they need.
+
+<div id="trace-a-failure-from-the-wireframe"></div>
+
+## Trace a failure in a handoff you received
+
+In the Form Submit Flow screen specification, follow links in HTML or page references in PDF.
+
+1. In **2 Views and controls**, open the `idle-duplicate-email` example under `idle`. Above the wireframe, **Origin** shows that the screen was waiting for a response in `submitting`. Follow **Branch**.
+2. In **3 Actions and cases**, find `409 duplicate email` in P1 of `A-HandleSubmitResponse`. The screen returns to `idle` and displays the message at `E-EmailInput.error`. Compare `R-EmailMustBeUnique` in **4 Definitions** with the wireframe. The original reads “This email address is already registered.”
+3. The `idle-validation-error` example uses the same field for a missing email. Here the `invalid` case in P1 of `A-SubmitRequest` displays the validation message from `V-SubmitRequest` and stops before submission.
+
+A wireframe shows an example. This screen alone cannot tell you whether an unevaluated condition holds at runtime or what appears on `SCR-THANK-YOU` after success. Ask the author for the values used to evaluate the condition and the destination screen’s specification.
+
+## Find examples and reference material
+
+### Related Example
 
 These examples show the source and the browser preview. Save the source and export a PDF to check page breaks.
 
@@ -91,7 +145,7 @@ These examples show the source and the browser preview. Save the source and expo
 - [Login](../../../examples/showcase/login-basic.html): A screen with form and action behavior.
 - [Async Fetching](../../../examples/showcase/async-loading.html): A screen with multiple states.
 
-## Related Reference
+### Related Reference
 
 - [Export Start](../start/export.md)
 - [CLI Reference](../reference/cli.md)
