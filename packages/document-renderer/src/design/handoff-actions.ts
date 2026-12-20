@@ -1,4 +1,4 @@
-import { citation, displayEvidence, marked, stepChecks, triggerConditions } from "./handoff-evidence.js";
+import { citation, displayEvidence, executionEvidence, viewEvidence, marked, stepChecks, triggerConditions } from "./handoff-evidence.js";
 import type { ReaderDocument, ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
 import { type HandoffContext, esc, link, table } from "./handoff-common.js";
 
@@ -37,7 +37,10 @@ export function actionSummary(c: HandoffContext): string {
       if (!effect) return;
       const destinations = (b ?? p?.direct)?.transitions ?? [];
       const from = b?.outcome.from ? esc(b.outcome.from) : starts(c, a);
+      const states = new Set(destinations.filter(edge => !edge.raw.startsWith("navigate:")).map(edge => edge.to));
+      if (effect.propertyLocations.state?.length && effect.to) states.add(effect.to);
       const result = [
+        ...(b?.outcome.businessRules ?? []).map(c.refs),
         ...(b?.outcome.flowDirectives.map(f => flowLabel(c, f.value)) ?? []),
         ...new Set(destinations.map(edge => edge.raw.startsWith("navigate:")
           ? t("別画面 ", "Screen ") + c.refs(edge.to) : esc(edge.to))),
@@ -48,14 +51,34 @@ export function actionSummary(c: HandoffContext): string {
         ...displayEvidence(c, (b ?? p?.direct)?.explicitDisplay).map((value, i) =>
           i || !effect.display ? value : '<span id="display-' + c.prefix + '-' + c.id(effect.display) + '">' + value + '</span>')
       ].filter(Boolean);
+      if (effect.display) result.push(t("表示指定は標準図には未適用", "Display instruction not applied to standard views"));
+      result.push(...viewEvidence(c, states, b));
       const label = b ? [b.outcome.result, b.outcome.response?.definition].filter(Boolean).join(" · ")
         : effect.to || effect.display || effect.sideEffects.length ? t("直接効果", "Direct effects") : t("工程", "Step");
       const checks = p && !seen.has(p) ? stepChecks(c, p) : [];
+      const stepAnchor = p ? "checks-" + c.prefix + "-" + c.id(p.step) : "";
+      const validationCount = p?.receives.filter(r => r.input.key === "validation").length ?? 0;
+      // Multiple validations in a single narrow cell can span pages and lose
+      // the action and step context. Give each contract its own labelled row.
+      const contracts = validationCount > 1 && checks.length ? checks.splice(-validationCount) : [];
+      const evidence = p && !seen.has(p)
+        ? ['<span id="' + stepAnchor + '">' + executionEvidence(c, p) + '</span>', ...checks]
+        : p ? [link(stepAnchor, t("通信指定・条件", "Calls and checks"))] : [];
       if (p) seen.add(p);
       const key = "outcomes-" + c.prefix + "-" + c.id(a.location);
-      const title = first ? '<b id="' + key + '">' + action + '</b>' : action;
+      let title = first ? '<b id="' + key + '">' + action + '</b>' : action;
+      if (p && contracts.length) {
+        for (const [i, contract] of contracts.entries()) {
+          rows.push([[title, from, ...(first ? triggers : [])].join("<br>"),
+            [c.ref(p.step, stepName(p)), ...evidence].join("<br>"),
+            t("検証 ", "Check ") + (i + 1) + "/" + contracts.length, contract]);
+          title = action;
+          first = false;
+          evidence.splice(0, evidence.length, link(stepAnchor, t("通信指定・条件", "Calls and checks")));
+        }
+      }
       rows.push([[title, from, ...(first ? triggers : [])].join("<br>"),
-        [p ? c.ref(p.step, stepName(p)) : "", ...checks].join("<br>"),
+        [p ? c.ref(p.step, stepName(p)) : "", ...evidence].join("<br>"),
         c.ref(effect, label), result.join("<br>") || t("効果の詳細を参照", "See details")]);
       first = false;
     }
@@ -68,9 +91,11 @@ export function actionSummary(c: HandoffContext): string {
   }
   if (!rows.length) return "";
   return '<h3>' + t("結果早見表", "Outcome index") + '</h3>' +
-    '<p class="meta">' + t("起点は操作の先頭行、検査・実行条件は工程の先頭行に掲載。図ごとの有効・無効は第2節、処理順は第3節を参照。[L数字] は原文行、親の条件は配置別です。",
-      "Triggers appear on the first row of each action, checks and guards on the first row of each step. See §2 for enabled controls and §3 for sequence. Parent conditions depend on placement. [L…] cites source lines.") + '</p>' +
-    table([t("操作・開始状態・起点", "Action / from / triggers"), t("工程・条件", "Step / checks"), t("分岐", "Case"), t("結果・表示指定", "Result / explicit display")],
+    '<p class="meta">' + t("起点は操作の先頭行、通信指定・実行条件は工程の先頭行に掲載。複数の検証は分岐の前に列挙します。図ごとの有効・無効は第2節、処理順は第3節を参照。[L数字] は原文行、親の条件は配置別です。",
+      "Triggers appear on the first row of each action, calls and guards on the first row of each step. Multiple checks precede the cases. See §2 for enabled controls and §3 for sequence. Parent conditions depend on placement. [L…] cites source lines.") + '</p>' +
+    '<p class="meta">' + t("工程名は説明です。通信指定は工程ごとに示します。実行や値の保持は保証しません。引数の条件やその他の効果は工程・分岐のリンク先で確認してください。表示例の値は実際の取得値ではありません。",
+      "Step names describe intent. Calls are listed per step. Execution and value retention are not guaranteed. Follow step and case links for parameter conditions and other effects. Samples do not supply runtime values.") + '</p>' +
+    table([t("操作・開始状態・起点", "Action / from / triggers"), t("工程・条件", "Step / checks"), t("検証・分岐", "Check / case"), t("検証内容・結果・表示指定", "Criteria / result / explicit display")],
       rows, [28, 24, 16, 32]);
 }
 
@@ -228,7 +253,7 @@ export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): st
         : row.value === "Otherwise" ? t("その他の場合（操作全体）", "Otherwise (entire action)")
         : step ? stepName(step) : row.value;
       parts.push('<h4 id="' + id + '">' + esc(heading) + ' <span class="meta">' + c.source(row) + '</span></h4>');
-      if (step && action) parts.push(connections(c, action, step), decision(c, step));
+      if (step && action) parts.push(link("checks-" + c.prefix + "-" + c.id(step.step), t("早見表へ戻る", "Back to outcome index")), connections(c, action, step), decision(c, step));
       continue;
     }
     if (branch && step && n > doc.source.lines[branch.outcome.location!.line - 1].endLine) branch = undefined;

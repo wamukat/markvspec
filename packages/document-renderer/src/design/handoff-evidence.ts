@@ -1,5 +1,5 @@
 import { resolveDisplayMessageReference, validationRuleChildProperty, validationRuleTargets, type ReaderAction, type ReaderStep } from "@markvspec/core";
-import { type HandoffContext, esc, link } from "./handoff-common.js";
+import { type HandoffContext, esc, figureId, figureName, link } from "./handoff-common.js";
 
 // Property spans are relative to the defining file, even in a composed screen.
 export function citation(c: HandoffContext, owner: object, line?: number) {
@@ -93,6 +93,26 @@ export function stepChecks(c: HandoffContext, p: ReaderStep) {
         : key === "when" ? t("検証条件 ", "Validate when ") : t("検査 ", "Check ");
       return [values].flat().map((value, i) => label + c.refs(value) + citation(c, v, v.propertyLocations[key]?.[i]?.line));
     });
+    const targets = new Set([v.properties.target, v.properties.input, ...v.rules.flatMap(validationRuleTargets)]
+      .flat().filter(Boolean).map(value => value.split(".")[0]));
+    for (const id of targets) {
+      const matches = c.doc.composed.elements.filter(e => e.id === id);
+      if (matches.length !== 1) continue;
+      const element = matches[0];
+      const fields = [
+        ["initial value", t("初期値", "Initial")], ["min", t("最小", "Min")], ["max", t("最大", "Max")],
+        ["step", t("刻み", "Step size")], ["required", t("必須", "Required")], ["required when", t("必須条件", "Required when")],
+        ["source", t("取得元", "Source")], ["src", "src"], ["value", t("値", "Value")]
+      ];
+      const constraints = fields.flatMap(([key, label]) => {
+        const value = element.properties[key];
+        return value === undefined ? [] : [label + " " + esc(value) +
+          citation(c, element, element.propertyLocations[key]?.at(-1)?.line)];
+      });
+      for (const rule of element.inputRules)
+        constraints.push(esc(rule.key) + " " + esc(rule.value) + citation(c, element, rule.location.line));
+      if (constraints.length) details.push(t("入力欄 ", "Field ") + marked(c, element) + " · " + constraints.join(" · "));
+    }
     const source = c.model.documents.get(c.model.origin(v)?.file ?? c.doc.file)?.source;
     for (const rule of v.rules) {
       // A validation-level guard may follow the last constraint. Only the
@@ -168,4 +188,54 @@ export function displayEvidence(c: HandoffContext, display: ReaderStep["direct"]
   }
   if (command.partial) result.push(c.refs(command.partial));
   return result;
+}
+
+// Only declarations count. A process title can describe a remote operation
+// without specifying a server call or an HTTP request.
+export function executionEvidence(c: HandoffContext, p: ReaderStep) {
+  const { t } = c;
+  const calls = p.step.details.filter(d => /^(server|request)(\.|$)/u.test(d.key));
+  if (!calls.length) return t("HTTP・サーバー処理の指定なし", "No HTTP request or server call specified");
+  const parts = calls.map(d => {
+    const [root, ...path] = d.key.split(".");
+    const key = root === "server" ? t("サーバー処理", "Server call") : "HTTP";
+    return [key, esc(path.join(".")), c.refs(d.value)].filter(Boolean).join(" ") + citation(c, p.step, d.location.line) +
+      (d.sendWhen ? t(" 送信条件 ", " Send when ") + c.refs(d.sendWhen) : "");
+  });
+  if (!p.request) parts.push(t("HTTP要求の指定なし", "No HTTP request specified"));
+  return parts.join("<br>");
+}
+
+// A scenario for the same state need not exercise this particular case.
+export function viewEvidence(c: HandoffContext, states: Set<string>, branch?: ReaderStep["branches"][number]) {
+  const { t, doc } = c;
+  const result = new Set<string>();
+  const examples = new Map<string, string[]>();
+  for (const [i, {view}] of doc.views.entries()) {
+    const figure = link(figureId(c, i), figureName(c, i));
+    const same = view.stateName && states.has(view.stateName);
+    const scenario = doc.composed.previewScenarios.find(x => x.name === (view.scenario ? view.title : view.stateName));
+    const matches = branch && doc.cases.some(x => x.status === "resolved" && x.scenario === scenario &&
+      x.candidates[0] === branch.outcome);
+    if (!matches && (!same || (view.scenario && scenario?.cases.length))) continue;
+    const title = view.scenario
+      ? (matches ? t("分岐を指定した表示例 ", "Example citing case ") :
+        t("同じ状態の表示例 ", "Same-state example ")) + esc(view.title)
+      : t("標準図", "Standard view");
+    const links = examples.get(title) ?? [];
+    links.push(figure);
+    examples.set(title, links);
+    for (const sample of view.scenarioSamples) {
+      const elements = doc.composed.elements.filter(e => e.id === sample.elementId);
+      const e = elements.length === 1 ? elements[0] : undefined;
+      const source = e && ["source", "src", "value"].flatMap(key => e.properties[key] ?
+        [esc(e.properties[key]) + citation(c, e, e.propertyLocations[key]?.at(-1)?.line)] : []);
+      const owner = doc.composed.previewScenarios.find(x => x.samples.includes(sample));
+      const name = owner ? c.ref(owner, owner.name) : "";
+      result.add(t("表示例 ", "Example ") + name + " · " + c.refs(sample.elementId) +
+        t(" の例示値 ", " sample ") + quotation(c, sample, sample.value ?? t("表", "Rows"), sample.location.line) +
+        (source?.length ? t(" · 取得元・定義値 ", " · Source / declared value ") + source.join(" ") : ""));
+    }
+  }
+  return [...Array.from(examples, ([title, figures]) => title + " · " + figures.join(" ")), ...result];
 }
