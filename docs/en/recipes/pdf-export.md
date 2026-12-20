@@ -110,17 +110,35 @@ Search Settings for `markvspec.exportFormat` and choose `handoff`. Open the sour
 
 ### Export a handoff from the CLI
 
-Install Node.js 22 or later and npm. Run either command below in the folder containing the saved file. Omit `--format` or use `--format classic` to return to the default. Custom dictionaries via `--messages` require `classic`.
+Install Node.js 22 or later and npm. For the standalone form, run either command below in the folder containing the saved file. For a screen that uses sibling folders, [start in their common parent](#export-a-handoff-that-references-other-folders). Omit `--format` or use `--format classic` to return to the default. Custom dictionaries via `--messages` require `classic`.
 
 ```bash
 npx @markvspec/cli export html form-submit-flow.vspec.md --format handoff --out review-1
 npx @markvspec/cli export pdf form-submit-flow.vspec.md --format handoff --out review-1
 ```
 
+### Export a handoff that references other folders
+
+A handoff can only use files inside the directory where you run the CLI. In the [Account Dashboard example](https://github.com/wamukat/MarkVSpec/tree/main/examples/07-project-documents), validating `account-dashboard.vspec.md` from `screens` succeeds, but handoff export reports `Reference must be relative and within the supplied source set.` Both `../templates` and `../partials` fall outside that directory.
+
+Open a terminal in `07-project-documents`, the parent of all three folders. Keep the references in the source intact. Give the CLI the path from this directory to the screen.
+
+```bash
+npx @markvspec/cli validate screens/account-dashboard.vspec.md --fail-on-warnings
+```
+
+If there are no errors or warnings, export from the same directory to a fresh destination.
+
+```bash
+npx @markvspec/cli export pdf screens/account-dashboard.vspec.md --format handoff --out review-2
+```
+
+On success, open `review-2/account-dashboard.handoff.pdf` under `07-project-documents`. Check `SCR-ACCOUNT-DASHBOARD`, “Acme Workspace” in `idle`, and **5 Diagnostics** at the end. If export fails, withhold any previous PDF, correct the problem and retry in a new directory.
+
 ### Check the revision and diagnostics before sharing
 
 1. Check the input and output paths printed by the CLI or the output path shown in the VS Code completion notice. An old file can survive a failed export. Correct the source at the reported line and retry in a new directory.
-2. Open this run’s `form-submit-flow.handoff.html` or `form-submit-flow.handoff.pdf`. Check the screen ID `SCR-FORM-SUBMIT-FLOW` and any text you changed. Warnings can still produce a file, so check **5 Diagnostics** at the end. Add `--fail-on-warnings` to either command to stop on warnings.
+2. For the form, open this run’s `form-submit-flow.handoff.html` or `form-submit-flow.handoff.pdf`. Check the screen ID `SCR-FORM-SUBMIT-FLOW` and any text you changed. Warnings can still produce a file, so check **5 Diagnostics** at the end. Add `--fail-on-warnings` to either command to stop on warnings.
 3. For this example, share just the verified HTML or PDF. A handoff PDF leaves no intermediate HTML. For your own screen, check that recipients may see the source filenames and sample values. Include any separate reference material they need.
 
 <div id="trace-a-failure-from-the-wireframe"></div>

@@ -43,7 +43,7 @@ markvspec --version
 
 同じ見本を何度か保存すると、ブラウザーがファイル名に `(1)` などを付けることがあります。見本の申込フォームを使う場合は、新しい空のフォルダーに今回のファイルだけを `form-submit-flow.vspec.md` として置きます。元のファイルは上書きしません。
 
-保存した原文のあるフォルダーで端末を開きます。`npx` を使う場合は、ここで `npx markvspec --version` が先ほどと同じ版を示すことを確認します。インストールを求められたら中止し、端末を開いた場所を確認してください。
+原文が一つなら、保存したフォルダーで端末を開きます。別フォルダーのファイルを参照する画面設計書では、[共通の親フォルダーから検査と出力](#別フォルダーを参照する画面を-cli-で出力する)を行います。`npx` を使う場合は、ここで `npx markvspec --version` が先ほどと同じ版を示すことを確認します。インストールを求められたら中止し、端末を開いた場所を確認してください。
 
 ファイル名に空白や括弧がある場合は `"申込 (1).vspec.md"` のように二重引用符で囲んでください。以下は申込フォームの例です。自分の原文は改名せず、各コマンドの `form-submit-flow.vspec.md` を手元のファイル名に置き換えてください。[問い合わせ画面](screen.md)なら `markvspec validate contact.vspec.md --fail-on-warnings` です。
 
@@ -129,17 +129,35 @@ CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` 
 
 ### CLI で画面設計書を出力する
 
-[CLI](#cli-を用意する) では保存済みの原文を使います。次のうち必要な行だけ実行します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
+[CLI](#cli-を用意する) では保存済みの原文を使います。申込フォームのあるフォルダーで、次のうち必要な行だけ実行します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
 
 ```bash
 markvspec export html form-submit-flow.vspec.md --format handoff --out review-1
 markvspec export pdf form-submit-flow.vspec.md --format handoff --out review-1
 ```
 
+### 別フォルダーを参照する画面を CLI で出力する
+
+画面設計書形式では、CLI を実行したフォルダーの外にあるファイルを参照できません。[アカウント画面の作例一式](https://github.com/wamukat/MarkVSpec/tree/main/examples/07-project-documents)では、`screens` の中で `account-dashboard.vspec.md` の検査に通っても、出力時に `Reference must be relative and within the supplied source set.` と出ます。原文の `../templates` と `../partials` がこの範囲を外れるためです。
+
+三つのフォルダーを含む `07-project-documents` で端末を開きます。原文の参照はそのままにし、ここから画面までの相対パスを指定します。
+
+```bash
+markvspec validate screens/account-dashboard.vspec.md --fail-on-warnings
+```
+
+エラーも警告もなければ、同じ場所で新しい出力先を指定します。
+
+```bash
+markvspec export pdf screens/account-dashboard.vspec.md --format handoff --out review-2
+```
+
+成功したら `07-project-documents` 直下の `review-2/account-dashboard.handoff.pdf` を開き、`SCR-ACCOUNT-DASHBOARD`、`idle` の「Acme Workspace」、末尾の **5 Diagnostics** を確認します。失敗したら以前の PDF は渡さず、原因を直して別の出力先でやり直します。
+
 ### 配布前に版と診断を確認する
 
 1. CLI では入力と出力のパスを、VS Code では完了通知を確認します。エラーで出力に失敗しても前回のファイルが残ることがあります。診断に示された原文と行を直し、新しい出力先でやり直します。
-2. 今回の `form-submit-flow.handoff.html` または `form-submit-flow.handoff.pdf` を開き、画面 ID `SCR-FORM-SUBMIT-FLOW` と変更した文言を照合します。警告があっても出力できるため、末尾の **5 Diagnostics**（診断）も確認します。警告で出力を止めるには上のコマンドに `--fail-on-warnings` を加えます。
+2. 申込フォームなら今回の `form-submit-flow.handoff.html` または `form-submit-flow.handoff.pdf` を開き、画面 ID `SCR-FORM-SUBMIT-FLOW` と変更した文言を照合します。警告があっても出力できるため、末尾の **5 Diagnostics**（診断）も確認します。警告で出力を止めるには上のコマンドに `--fail-on-warnings` を加えます。
 3. 見本は確認した HTML または PDF だけで読めます。この形式の PDF に中間 HTML は残りません。自分の仕様では、原文のファイル名や見本の値を共有してよいか確認し、別途必要な参考資料だけを添えます。
 
 ## 修正版を渡し、受け取りを確認する
