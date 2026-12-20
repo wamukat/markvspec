@@ -1,5 +1,5 @@
-import { controlledPanelReferences } from "./element-domain.js";
-import { isElementVisible, previewElementStatus } from "./element-renderer.js";
+import { activeControlledPanelReferences, controlledPanelReferences } from "./element-domain.js";
+import { isActiveCondition, isElementVisible, previewElementStatus } from "./element-renderer.js";
 import { layoutConditionValues } from "./layout-domain.js";
 import { documentModelOptions } from "./model-paths.js";
 import { isNamespacedCondition, ruleVisibility } from "./preview-condition.js";
@@ -18,7 +18,8 @@ export interface ReaderCondition {
   key: string;
   expression: string;
   line: number;
-  /** Absence means that the input was available to the preview, never a runtime guarantee. */
+  /** Condition truth for this view only. Unavailable inputs have no truth value. */
+  matched?: boolean;
   unevaluated?: "missing-value" | "unknown-state" | "unknown-rule" | "unstructured";
 }
 
@@ -47,6 +48,10 @@ export interface ReaderTrigger {
 }
 
 export interface ReaderPlacement {
+  /** Dialog controls are rendered as a separate surface. Preserve the enclosing
+   * restriction even where legacy preview does not propagate it to the button. */
+  dialog?: Element;
+  parentDisabled: boolean;
   /** The source placement survives replacement. The projected use links to its command. */
   replacedBy?: Display;
   display?: Display;
@@ -62,6 +67,7 @@ export interface ReaderPlacement {
 export interface ReaderPlacementView {
   view: StateScreenReadModel;
   placements: ReaderPlacement[];
+  hosts: ReaderAncestor[][];
 }
 
 /** Retain individual uses, even when several controls bind to the same action or share a label.
@@ -69,17 +75,51 @@ export interface ReaderPlacementView {
  * No process eligibility is inferred from a visible or enabled preview control. */
 export function readerPlacements(result: Spec): ReaderPlacementView[] {
   return buildViewportStateScreenReadModels(result, result).flatMap(({ models }) =>
-    models.map(view => ({ view, placements: forView(result, view) })));
+    models.map(view => forView(result, view)));
 }
 
-function forView(result: Spec, view: StateScreenReadModel): ReaderPlacement[] {
+function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView {
+  const hosts: ReaderAncestor[][] = [];
   const placements: ReaderPlacement[] = [];
   const { stateName, stateNames } = view;
   const elements = new Map(result.elements.map(e => [e.id, e]));
   const groups = result.layoutGroups.filter(g => g.viewport === view.viewport);
   const index = new Map(groups.map(g => [g.id, g]));
   const slots = mapSlotContentsByName(result.slotContents);
-  const targets = new Map<string, { path: ReaderAncestor[]; start: number; end: number }>();
+  // References are per use. A child payload can be inserted long after its parent's
+  // original contents were laid out, so an interval of placement indices is insufficient.
+  type Target = {
+    path: ReaderAncestor[];
+    active: boolean;
+    children: Target[];
+    contents: ReaderPlacement[];
+    layout?: ReaderAncestor;
+  };
+  let current: Target | undefined;
+  const targets = new Map<string, Target[]>();
+  function addTarget(id: string, path: ReaderAncestor[], layout?: ReaderAncestor) {
+    const target: Target = { path, active: true, children: [], contents: [], layout };
+    current?.children.push(target);
+    const occurrences = targets.get(id) ?? [];
+    occurrences.push(target);
+    targets.set(id, occurrences);
+    return target;
+  }
+  function replace(target: Target, display: Display) {
+    for (const child of target.children) {
+      child.active = false;
+      if (child.layout) child.layout.visibleInPreview = false;
+      replace(child, display);
+    }
+    for (const original of target.contents) {
+      original.replacedBy = display;
+      original.visibleInPreview = false;
+      for (const trigger of original.triggers) trigger.visibleInPreview = false;
+    }
+    target.children = [];
+    target.contents = [];
+  }
+  const contained = new Map([[index, normallyContainedLayoutIdsFor(groups, index, result)]]);
   const options = {
     modelValues: view.modelValues, viewValues: view.viewValues,
     routeValues: scenarioRouteValues(view.scenarioRoute) ?? {},
@@ -105,17 +145,18 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacement[] {
     } else if (!stateNames.has(text.replace(/^state is /u, ""))) {
       row.unevaluated = text.startsWith("state is ") ? "unknown-state" : "unstructured";
     }
+    if (!row.unevaluated) row.matched = isActiveCondition(text, stateName, stateNames, context);
     return row;
   }
 
-  function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display) {
+  function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, dialog?: Element) {
     const status = previewElementStatus(element, stateName, stateNames, options);
     const visibleInPreview = path.every(p => p.visibleInPreview)
       && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
-    const disabledInPreview = status.disabled || path.some(p => p.disabledInPreview);
-    if (visibleInPreview && !targets.has(element.id)) {
-      targets.set(element.id, { path, start: placements.length, end: placements.length + 1 });
-    }
+    const parentDisabled = path.some(p => p.disabledInPreview);
+    const disabledInPreview = status.disabled || (!dialog && parentDisabled);
+    const outer = current;
+    if (visibleInPreview) current = addTarget(element.id, path);
     const triggers: ReaderTrigger[] = [];
     const event = element.properties["action event"];
     const explicitEvent = typeof event === "string" && event.trim() ? event.trim() : undefined;
@@ -151,9 +192,18 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacement[] {
     ];
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
       condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
-    const placed = { element, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display };
+    const placed = { element, dialog, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display };
     placements.push(placed);
-    return { placed, status };
+    current?.contents.push(placed);
+    if (visibleInPreview && element.type === "Dialog") {
+      for (const id of String(element.properties.actions ?? "").split(",")) {
+        const button = elements.get(id.trim());
+        if (button?.type === "Button") place(button, path, item, display, element);
+      }
+    }
+    const ownerTarget = current;
+    current = outer;
+    return { placed, status, ownerTarget };
   }
 
   function visit(layout: Layout, local: Map<string, Layout>, parents: ReaderAncestor[], item?: Item,
@@ -168,14 +218,16 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacement[] {
       layout, item, conditions, visibleInPreview, controller: control?.owner.element,
       disabledInPreview: !!control?.owner.disabledInPreview || previewLayoutStatus(layout, stateName, stateNames, options).disabled
     }];
-    const target = { path, start: placements.length, end: placements.length };
-    if (visibleInPreview && !targets.has(layout.id)) targets.set(layout.id, target);
+    if (layout.partial) hosts.push(path);
+    const outer = current;
+    if (visibleInPreview) current = addTarget(layout.id, path, path.at(-1));
     for (const child of layout.items) {
       let id: string;
       if (child.type === "slot") {
         const slot = resolveSlotContent(slots, child.name, layout.viewport || view.viewport || "");
         if (slot) {
           const plan = slotContentLayoutPlan(slot, result.elements);
+          contained.set(plan.layoutById, plan.normallyContainedLayoutIds);
           for (const root of plan.rootGroups) visit(root, plan.layoutById, path, child, undefined, display);
           continue;
         }
@@ -190,18 +242,27 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacement[] {
       }
       const element = elements.get(id);
       if (!element) continue;
-      const { placed, status } = place(element, path, child, display);
+      const { placed, status, ownerTarget } = place(element, path, child, display);
+      const selected = activeControlledPanelReferences(element, {
+        isConditionActive: value => isActiveCondition(value, stateName, stateNames, documentModelOptions(element, options))
+      });
       for (const ref of controlledPanelReferences(element)) {
         const panel = ref.panelId && local.get(ref.panelId);
-        const active = ref.kind === "tabs" ? status.tab === ref.label
-          : ref.kind === "accordion" ? status.accordion === ref.label : status.open;
-        if (panel) visit(panel, local, path, child, { owner: placed, active }, display);
+        if (!panel || contained.get(local)?.has(panel.id)) continue;
+        // The preview expands accordions by label but renders just the selected tab.
+        const active = ref.kind === "disclosure" ? status.open :
+          ref.kind === "accordion" ? status.accordion === ref.label :
+          selected.some(choice => choice.location === ref.location);
+        const container = current;
+        current = ownerTarget;
+        visit(panel, local, path, child, { owner: placed, active }, display);
+        current = container;
       }
     }
-    target.end = placements.length;
+    current = outer;
   }
 
-  const nested = normallyContainedLayoutIdsFor(groups, index, result);
+  const nested = new Set(contained.get(index));
   for (const id of controlledPanelLayoutIdsFor(result.elements, index)) nested.add(id);
   for (const root of rootLayoutGroups(groups, nested)) visit(root, index, []);
   if (!groups.length) for (const element of result.elements) place(element, []);
@@ -209,28 +270,25 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacement[] {
   // A field error supplements an input. Replacing a container, in contrast, suppresses
   // its former contents. Preserve the distinction between placement and display command.
   for (const display of view.displayEffects) {
-    const target = display.target ? targets.get(display.target) : undefined;
-    if (display.target && !target) continue;
-    if (target) {
-      for (const original of placements.slice(target.start, target.end)) {
-        original.replacedBy = display;
-        original.visibleInPreview = false;
-        for (const trigger of original.triggers) trigger.visibleInPreview = false;
+    // Snapshot the destinations before inserting the payload. A new child with
+    // the same ID is not an additional destination for this display command.
+    const destinations = display.target ? [...(targets.get(display.target) ?? [])] : [undefined];
+    for (const target of destinations) {
+      if (target) {
+        if (!target.active) continue;
+        replace(target, display);
       }
-    }
-    if (!display.element) continue;
-    const path = target?.path ?? [];
-    const layout = index.get(display.element);
-    if (layout && target) visit(layout, index, path, undefined, undefined, display);
-    const element = elements.get(display.element);
-    if (!element || (!target && element.type !== "Dialog" && element.type !== "Toast")) continue;
-    const { placed } = place(element, path, undefined, display);
-    if (element.type === "Dialog" && placed.visibleInPreview) {
-      for (const id of String(element.properties.actions ?? "").split(",")) {
-        const button = elements.get(id.trim());
-        if (button) place(button, path, undefined, display);
+      if (!display.element) continue;
+      current = target;
+      const path = target?.path ?? [];
+      const layout = index.get(display.element);
+      if (layout && target) visit(layout, index, path, undefined, undefined, display);
+      const element = elements.get(display.element);
+      if (element && (target || element.type === "Dialog" || element.type === "Toast")) {
+        place(element, path, undefined, display);
       }
+      current = undefined;
     }
   }
-  return placements;
+  return { view, placements, hosts };
 }

@@ -97,6 +97,8 @@ export function readerActions(spec: MarkVSpecParseResult, context: ReaderActionC
           } : undefined,
           receives: step.receives.map(input => ({
             input,
+            validations: input.key === "validation"
+              ? spec.validations.filter(v => input.value === v.id + ".result") : [],
             sources: input.key === "response" ? spec.actions.flatMap(sender =>
               sender.processSteps.filter(p => p.marker && input.value === sender.id + "." + p.marker + ".response")
                 .map(p => ({ action: sender.id, actionLocation: sender.location, marker: p.marker, location: p.location }))

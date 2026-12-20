@@ -499,7 +499,7 @@ function isShownForCondition(condition: string | undefined, activeState: string 
   return isActiveStateCondition(condition, activeState, stateNames);
 }
 
-function isActiveCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+export function isActiveCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
   if (!condition) {
     return false;
   }

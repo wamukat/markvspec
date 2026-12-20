@@ -1,7 +1,9 @@
-import { parseReaderDocument } from "./parser.js";
+import { isNode, LineCounter, parseDocument } from "yaml";
+import { parseMarkVSpec, parseReaderDocument } from "./parser.js";
+import { parseMarkVSpecProject } from "./project-parser.js";
 import { composeMarkVSpecTemplate, loadMarkVSpecProject, resolveProjectPath } from "./project-loader.js";
 import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
-import { allResolvedLayoutGroups, resolveLayoutGroupsForViewport } from "./layout-resolution.js";
+import { allResolvedLayoutGroups } from "./layout-resolution.js";
 import { defaultDisplayState } from "./state-views-read-model.js";
 import { evaluateMarkVSpecDiagnostics } from "./validation-gate.js";
 import { readerActions, type ReaderAction, type ReaderActionContext } from "./reader-actions.js";
@@ -23,6 +25,13 @@ export interface ReaderOrigin {
   occurrence: ReaderSourceLine;
 }
 
+export interface ReaderCaseReference {
+  scenario: Spec["previewScenarios"][number];
+  reference: Spec["previewScenarios"][number]["cases"][number];
+  candidates: Spec["actions"][number]["processSteps"][number]["outcomes"];
+  status: "resolved" | "missing" | "ambiguous";
+}
+
 export interface ReaderDocument {
   file: string;
   source: ReaderSource;
@@ -31,6 +40,7 @@ export interface ReaderDocument {
   composed: Spec;
   template?: string;
   partials: ReadonlyMap<string, string>;
+  cases: ReaderCaseReference[];
   actions: ReaderAction[];
   views: ReaderPlacementView[];
   /** Re-evaluate for a specific input/row. Never infer input from an example image. */
@@ -44,11 +54,18 @@ export interface ReaderUse {
   id?: string;
 }
 
+export interface ReaderCoverage extends ReaderOrigin {
+  /** Supplementary text remains mandatory, even without a normalized property. */
+  disposition: "linked" | "supplement" | "blank" | "comment";
+  records: readonly object[];
+}
+
 export interface ReaderModel {
   entry: string;
   index?: { source: ReaderSource; project: MarkVSpecProjectParseResult };
   documents: ReadonlyMap<string, ReaderDocument>;
   uses: ReaderUse[];
+  coverage: ReaderCoverage[];
   /** All records located on an occurrence, including nested properties. */
   records(file: string, line: number): readonly object[];
   /** Accepts a definition, a placement's source object, or a property location. */
@@ -93,6 +110,38 @@ function provenance() {
   return { add, origin, records };
 }
 
+// Preview may order two variants targeting the same state in reverse, because
+// variants carry that same state ID. Here only the standard view is that node.
+function orderViews(spec: Spec, views: ReaderPlacementView[]): ReaderPlacementView[] {
+  const result: ReaderPlacementView[] = [];
+  for (const width of new Set(views.map(v => v.view.viewport))) {
+    const group = views.filter(v => v.view.viewport === width);
+    const variants = new Map(group.filter(v => v.view.scenario).map(v => [v.view.title, v]));
+    const before = new Map<string, ReaderPlacementView[]>();
+    const after = new Map<string, ReaderPlacementView[]>();
+    for (const scenario of spec.previewScenarios) {
+      const variant = variants.get(scenario.name);
+      if (!variant || !scenario.state) continue;
+      const edges = scenario.before ? before : after;
+      const key = scenario.before ?? scenario.state;
+      const targets = edges.get(key) ?? [];
+      targets.push(variant);
+      edges.set(key, targets);
+    }
+    const seen = new Set<ReaderPlacementView>();
+    function emit(item: ReaderPlacementView) {
+      if (seen.has(item)) return;
+      seen.add(item);
+      const key = item.view.scenario ? item.view.title : item.view.stateName;
+      if (key) for (const child of before.get(key) ?? []) emit(child);
+      result.push(item);
+      if (key && !item.view.scenario) for (const child of after.get(key) ?? []) emit(child);
+    }
+    for (const item of group) if (!item.view.scenario) emit(item);
+  }
+  return result;
+}
+
 export function buildReaderModel(input: ReaderInput): ReaderResult {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   const documents = new Map<string, ReaderDocument>();
@@ -110,6 +159,22 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
         d.severity === item.severity && d.code === item.code)) diagnostics.push({ ...item, sourcePath });
     }
   }
+  function metadata(file: string, source: ReaderSource) {
+    const raw = source.lines.filter(l => l.kind === "frontMatter").slice(1, -1).map(l => l.raw).join("\n");
+    const counter = new LineCounter();
+    const yaml = parseDocument(raw, { lineCounter: counter });
+    for (const issue of yaml.errors) {
+      if (issue.code === "DUPLICATE_KEY") {
+        error(file, counter.linePos(issue.pos[0]).line + 1, "duplicateKey", "Repeated YAML key would overwrite a definition.");
+      }
+    }
+    return (...path: string[]) => {
+      const node = yaml.getIn(path, true);
+      if (isNode(node) && node.range) return counter.linePos(node.range[0]).line + 1;
+      error(file, 1, "location", "Cannot locate the declaration of " + path.join("."));
+      return 1;
+    };
+  }
   function read(file: string, from?: ReaderUse): ReaderDocument | undefined {
     const owner = from?.from.file ?? file;
     const line = from?.from.occurrence.line ?? 1;
@@ -126,10 +191,16 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
     active.add(file);
     const source = readerSource(text);
+    const fieldLine = metadata(file, source);
     const definition = parseReaderDocument(text);
     const { screen } = definition;
     trace.add(file, source, definition);
     collect(file, definition.diagnostics);
+    if (definition.actions.some(a => a.processSteps.some(p =>
+      new Set(p.outcomes.map(o => o.result)).size !== p.outcomes.length))) {
+      // Preserve diagnostics that came from the original, merged projection too.
+      collect(file, parseMarkVSpec(text).diagnostics);
+    }
     const partials = new Map<string, string>();
     function resolve(path: string, id: string | undefined, kind: "template" | "partial", at: number) {
       const target = resolveProjectPath(file, path);
@@ -148,13 +219,13 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
     const indexed = indexedTemplates.get(file);
     let template = screen.templateSrc ? resolve(screen.templateSrc, screen.template, "template",
-      source.lines.find(l => l.kind === "frontMatter" && l.raw.trimStart().startsWith("src:"))?.line ?? 1) : undefined;
+      fieldLine("template", "src")) : undefined;
     if (!screen.templateSrc && indexed) {
       uses.push(indexed);
       template = read(indexed.to, indexed);
     }
     for (const [id, path] of Object.entries(screen.references.partials)) {
-      const at = source.lines.find(l => l.kind === "frontMatter" && l.raw.trimStart().startsWith(id + ":"))?.line ?? 1;
+      const at = fieldLine("references", "partials", id);
       const child = resolve(path, id, "partial", at);
       if (child) partials.set(id, child.file);
     }
@@ -175,7 +246,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
     collect(file, partialStateDiagnostics(definition, new Map([...partials].map(([id, path]) =>
       [id, documents.get(path)!.definition]))));
-    const composed = template ? composeMarkVSpecTemplate(template.definition, definition) : definition;
+    const composed = template ? composeMarkVSpecTemplate(template.definition, definition, template.file) : definition;
     if (template) {
       collect(file, composed.diagnostics.slice(template.definition.diagnostics.length + definition.diagnostics.length));
       for (const item of [...composed.layoutGroups, ...composed.elements, ...composed.formGroups, ...composed.actions]) {
@@ -186,8 +257,25 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
     collect(file, readerDiagnostics(definition, source));
     if (template && !diagnostics.some(d => d.severity === "error")) collect(file, readerDiagnostics(composed));
+    const cases: ReaderCaseReference[] = [];
+    for (const scenario of composed.previewScenarios) {
+      for (const reference of scenario.cases) {
+        const candidates = composed.actions.filter(a => a.id === reference.actionId)
+          .flatMap(a => a.processSteps.filter(p => p.marker === reference.processMarker))
+          .flatMap(p => p.outcomes.filter(o => o.result === reference.caseName));
+        const status = candidates.length === 1 ? "resolved" : candidates.length ? "ambiguous" : "missing";
+        cases.push({ scenario, reference, candidates, status });
+        if (status === "ambiguous") {
+          const locations = candidates.map(c => trace.origin(c)).map(o => o && o.file + ":" + o.occurrence.line);
+          collect(trace.origin(reference)?.file ?? file, [{
+            severity: "warning", line: reference.location.line, code: "reader.ambiguousCase",
+            message: `Multiple occurrences of ${reference.raw} (${locations.join(", ")}). No display effect selected.`
+          }]);
+        }
+      }
+    }
     const doc: ReaderDocument = {
-      file, source, definition, composed, template: template?.file, partials,
+      file, source, definition, composed, template: template?.file, partials, cases,
       actions: [], views: [], actionsFor: context => readerActions(composed, context)
     };
     active.delete(file);
@@ -199,12 +287,25 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
   const text = input.sources.get(entry);
   if (!validAlias(entry) || resolveProjectPath(undefined, entry) !== entry || text === undefined) {
     error("input", 1, "entry", "A canonical source name and its content are required.");
-  } else if (input.project ?? /(?:^|\.)vspec\.project\.md$/iu.test(entry)) {
-    const loaded = loadMarkVSpecProject(text, {
+  } else if (input.project ?? /(?:^|[.\/])vspec\.project\.md$/iu.test(entry)) {
+    index = { source: readerSource(text), project: parseMarkVSpecProject(text) };
+    const indexLine = metadata(entry, index.source);
+    for (const group of ["templates", "screens"] as const) {
+      for (const [i, row] of index.project[group].entries()) {
+        if (index.source.lines[row.location.line - 1]?.kind !== "frontMatter") continue;
+        row.location = { line: indexLine(group, String(i)) };
+        for (const key of ["path", "id", "template", "title"] as const) {
+          if (row[key] !== undefined) row.propertyLocations[key] = [{ line: indexLine(group, String(i), key) }];
+        }
+      }
+    }
+    const loaded = loadMarkVSpecProject(index.project, {
       projectPath: entry, readFile: path => validAlias(path) ? input.sources.get(path) : undefined
     });
-    collect(entry, loaded.diagnostics);
-    index = { source: readerSource(text), project: loaded.project };
+    // Recompose below with definition paths. Project-loader's original slot
+    // diagnostics have no path and would otherwise be attributed to the index.
+    const inherited = new Set(loaded.screens.flatMap(item => item.result?.diagnostics ?? []));
+    collect(entry, loaded.diagnostics.filter(d => !inherited.has(d)));
     trace.add(entry, index.source, loaded.project);
     for (const item of loaded.screens) {
       if (!item.index.template || !item.resolvedPath || item.sourceResult?.screen.templateSrc) continue;
@@ -221,7 +322,8 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
         error(entry, item.index.location.line, "path", "Invalid project entry.");
         continue;
       }
-      const from = { file: entry, occurrence: index.source.lines[item.index.location.line - 1] };
+      const location = item.index.propertyLocations.path?.[0] ?? item.index.location;
+      const from = { file: entry, occurrence: index.source.lines[location.line - 1] };
       const use: ReaderUse = { from, to: item.resolvedPath, kind: "registration", id: item.index.id };
       uses.push(use);
       read(item.resolvedPath, use);
@@ -231,12 +333,35 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
   if (!evaluateMarkVSpecDiagnostics(diagnostics).passed) return { ok: false, diagnostics };
   for (const doc of documents.values()) {
     doc.actions = doc.actionsFor({});
-    doc.views = readerPlacements(doc.composed);
+    // The legacy preview looks up the first case by name. Never pass an
+    // ambiguous reference to that projection or discard its original record.
+    const unresolved = new Set(doc.cases.filter(c => c.status !== "resolved").map(c => c.reference));
+    const projected = readerPlacements(!unresolved.size ? doc.composed : {
+      ...doc.composed, previewScenarios: doc.composed.previewScenarios.map(s => ({
+        ...s, cases: s.cases.filter(c => !unresolved.has(c))
+      }))
+    });
+    doc.views = orderViews(doc.composed, projected);
+    if (doc.views.length !== projected.length) {
+      error(doc.file, 1, "order", "Could not place every preview scenario.");
+      return { ok: false, diagnostics };
+    }
   }
+  const coverage: ReaderCoverage[] = [];
+  function account(file: string, source: ReaderSource) {
+    for (const occurrence of source.lines) {
+      const records = trace.records.get(occurrence) ?? [];
+      const kind = occurrence.kind;
+      const disposition = kind === "comment" || kind === "blank" ? kind : records.length ? "linked" : "supplement";
+      coverage.push({ file, occurrence, disposition, records });
+    }
+  }
+  if (index) account(entry, index.source);
+  for (const doc of documents.values()) account(doc.file, doc.source);
   return {
     ok: true, diagnostics,
     model: {
-      entry, index, documents, uses, origin: trace.origin,
+      entry, index, documents, uses, coverage, origin: trace.origin,
       records(file, line) {
         const source = file === entry && index ? index.source : documents.get(file)?.source;
         const occurrence = source?.lines[line - 1];
@@ -247,12 +372,11 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
 }
 
 /** State selection at a host is local to this placement. Never mutate the partial's default. */
-export function readerPartialViews(model: ReaderModel, doc: ReaderDocument, { view }: ReaderPlacementView) {
-  return resolveLayoutGroupsForViewport(doc.composed, {
-    viewport: view.viewport, includeTemplateLayouts: true, includePresentationPanels: true
-  }).flatMap(layout => {
+export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderPlacementView) {
+  return hosts.flatMap(path => {
+    const layout = path.at(-1)!.layout;
     const ref = layout.partial;
-    if (!ref?.id || !view.renderedIds.layoutIds.has(layout.id)) return [];
+    if (!ref?.id) return [];
     const file = model.origin(layout)?.file;
     const to = file && model.documents.get(file)?.partials.get(ref.id);
     const child = to && model.documents.get(to);
@@ -262,6 +386,10 @@ export function readerPartialViews(model: ReaderModel, doc: ReaderDocument, { vi
       ?? child.definition.states.find(s => s.initial) ?? child.definition.states.find(s => !s.preInitial);
     const matches = child.views.filter(v => !v.view.scenario && v.view.stateName === state?.name);
     const target = matches.find(v => v.view.viewport === view.viewport) ?? matches[0];
-    return [{ layout, ref, file: child.file, mapped, state, target }];
+    return [{
+      layout, path, ref, file: child.file, mapped, state, target,
+      visibleInPreview: path.every(p => p.visibleInPreview),
+      disabledInPreview: path.some(p => p.disabledInPreview)
+    }];
   });
 }

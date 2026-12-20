@@ -61,6 +61,7 @@ function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseRe
   applyLayoutSectionSemantics(result, parseLayoutSectionSemantics(document));
   applyElementSectionSemantics(result, parseElementSectionSemantics(document));
   applyActionSectionSemantics(result, parseActionSectionSemantics(document, preserveCases));
+  if (preserveCases) finalizeReaderTransitions(result);
   applySmallSectionSemantics(result, parseSmallSectionSemantics(document));
   resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);
@@ -70,6 +71,22 @@ function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseRe
   checkSending(document, result);
   validateMarkVSpec(result);
   return result;
+}
+
+// A case can restrict its source after declaring its destination. Do not let
+// bullet order determine the transitions that validation or the reader sees.
+function finalizeReaderTransitions(result: MarkVSpecParseResult): void {
+  for (const action of result.actions) {
+    const owners = [...action.outcomes, ...action.processSteps.flatMap(p => [p, ...p.outcomes])];
+    action.transitions = owners.flatMap(owner => {
+      const to = owner.to;
+      if (!to) return [];
+      const starts = "from" in owner && owner.from ? [owner.from] : action.fromStates;
+      const branch = "result" in owner ? { result: owner.result } : {};
+      return ["state", "navigate"].flatMap(key => (owner.propertyLocations[key] ?? []).flatMap(location =>
+        starts.map(from => ({ from, to, ...branch, location, raw: key + ": " + to }))));
+    }).sort((a, b) => a.location.line - b.location.line);
+  }
 }
 
 const screenFrontMatterKeys = new Set([

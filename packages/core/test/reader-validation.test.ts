@@ -94,3 +94,38 @@ test("single display target cannot be overwritten or borrowed from another block
   assert.equal(combined.code, "reader.multipleDisplays");
   assert.deepEqual(diagnostics(body + "    - element: E-Content\n- case: failure\n  - display:\n    - target: L-Second\n    - element: E-Content\n"), []);
 });
+
+test("reader rejects circular ordering but accepts forward references and a shared baseline", () => {
+  const base = "## Preview Scenarios\n\n### first\n\n- state: idle\n- before: second\n\n### second\n\n- state: ready\n";
+  const [cycle] = diagnostics(base + "- before: first\n");
+  assert.equal(cycle.code, "reader.scenarioCycle");
+  assert.equal(cycle.line, (header + base).split("\n").length);
+  assert.deepEqual(diagnostics(base + "- before: idle\n\n### idle\n"), []);
+  assert.equal(diagnostics(base + "- before: idle\n\n### idle\n\n- state: idle\n")[0].code, "reader.scenarioOrder");
+  assert.equal(diagnostics(base + "- before: idle\n- before: ready\n")[0].code, "reader.scenarioOrder");
+});
+
+test("a pre-initial state can neither own a display nor serve as a before target", () => {
+  const base = header.replace("- idle*", "- loading+\n- idle*") + "## Preview Scenarios\n\n### variant\n\n";
+  for (const spec of ["- state: loading", "- state: idle\n- before: loading"]) {
+    const source = base + spec + "\n";
+    const [issue] = readerDiagnostics(parseReaderDocument(source), readerSource(source));
+    assert.equal(issue.code, "reader.scenarioOrder");
+    assert.equal(issue.line, source.split("\n").length - 1);
+  }
+});
+
+test("rejects overwritten trigger declarations within each independent control", () => {
+  const elements = "## Elements\n\n### E-Submit Button\n\n";
+  for (const key of ["action", "action event"]) {
+    const body = elements + `- ${key}: A-Go\n- ${key}: A-Return\n`;
+    const [error] = diagnostics(body);
+    assert.equal(error.code, "reader.overwrittenEffect");
+    assert.equal(error.line, (header + body).split("\n").length - 1);
+  }
+  for (const kind of ["Tabs", "Accordion", "ActionMenu"]) {
+    const block = `## Elements\n\n### E-Tools ${kind}\n\n- items:\n  - First\n    - action: A-Go\n`;
+    assert.deepEqual(diagnostics(block + "  - Second\n    - action: A-Return\n"), []);
+    assert.equal(diagnostics(block + "    - action: A-Return\n")[0].code, "reader.overwrittenEffect");
+  }
+});

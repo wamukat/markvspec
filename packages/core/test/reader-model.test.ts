@@ -43,7 +43,7 @@ test("slot, template, host mapping and effect reference retain separate source i
   const model = build(entry, sources);
   const doc = model.documents.get(entry)!;
   assert.equal(model.documents.size, 3);
-  const hosts = doc.views.flatMap(v => readerPartialViews(model, doc, v));
+  const hosts = doc.views.flatMap(v => readerPartialViews(model, v));
   assert.deepEqual(hosts.map(h => h.target?.view.stateName), ["loaded", "fetching", "fetch-error"]);
   assert.equal(new Set(hosts.map(h => h.file)).size, 1);
   assert.deepEqual(model.uses.map(u => u.kind), ["template", "partial", "display"]);
@@ -73,6 +73,12 @@ test("same-name outcomes retain independent effects and locations without changi
   const model = build(entry, new Map([[entry, source]]));
   const doc = model.documents.get(entry)!;
   assert.equal(doc.actions[1].id, "A-Reply");
+  assert.equal(doc.cases[0].status, "ambiguous");
+  assert.deepEqual(doc.cases[0].candidates.map(c => c.to), ["overlap", "unavailable"]);
+  assert.deepEqual(doc.views.find(v => v.view.scenario)?.view.displayEffects, []);
+  assert.equal(doc.composed.previewScenarios[0].cases.length, 1);
+  const check = buildReaderModel({entry, sources: new Map([[entry, source]])});
+  assert.ok(check.diagnostics.some(d => d.code === "reader.ambiguousCase" && d.line === doc.cases[0].reference.location.line));
   const [, first, second] = doc.actions[1].steps[0].branches;
   assert.equal(first.outcome.to, "overlap");
   assert.equal(second.outcome.to, "unavailable");
@@ -112,4 +118,125 @@ test("an unmarked initial state retains the warning and distinguishes fallback f
   const doc = result.model.documents.get("a")!;
   assert.ok(!doc.definition.states.some(s => s.initial));
   assert.equal(doc.views[0].view.stateName, "editing");
+});
+
+test("two uses of an empty partial host keep both incoming edges and inherited restrictions", () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const sources = examples();
+  sources.set(entry, sources.get(entry)!.replace("- L-ProfileSummaryHost", "- L-ProfileSummaryHost\n- L-ProfileSummaryHost")
+    .replace("- gap: md", "- gap: md\n- disabled when: fetching"));
+  const model = build(entry, sources);
+  const view = model.documents.get(entry)!.views.find(v => v.view.stateName === "fetching")!;
+  const hosts = readerPartialViews(model, view);
+  assert.equal(hosts.length, 2);
+  assert.equal(hosts[0].target, hosts[1].target);
+  assert.notEqual(hosts[0].path.at(-1)?.item?.location.line, hosts[1].path.at(-1)?.item?.location.line);
+  assert.ok(hosts.every(h => h.visibleInPreview && h.disabledInPreview));
+});
+
+test("variants targeting a state retain declaration order and a cycle blocks generation", () => {
+  const source = transfer.replace(/### overlapping-reservation[\s\S]*?## Field Validations/u,
+    "### A\n\n- state: overlap\n- before: overlap\n\n### B\n\n- state: overlap\n- before: overlap\n\n## Field Validations");
+  const model = build("a", new Map([["a", source]]));
+  const names = model.documents.get("a")!.views.filter(v => v.view.stateName === "overlap").map(v => v.view.title);
+  assert.deepEqual(names, ["A", "B", "overlap"]);
+  const cycle = source.replace("before: overlap", "before: B").replace("before: overlap", "before: A");
+  assert.equal(buildReaderModel({entry:"a", sources: new Map([["a", cycle]])}).ok, false);
+});
+
+test("a late branch source is validated and restricts the same transition as an early source", () => {
+  const late = transfer.replace("  - state: pending", "  - state: pending\n  - from: invalid");
+  const early = transfer.replace("  - state: pending", "  - from: invalid\n  - state: pending");
+  for (const source of [late, early]) {
+    const doc = build("a", new Map([["a", source]])).documents.get("a")!;
+    assert.deepEqual(doc.actions[0].steps[1].branches[0].transitions.map(t => t.from), ["invalid"]);
+    assert.equal(doc.actions[0].steps[0].receives[0].validations[0].id, "V-Member");
+    const bad = source.replace("  - from: invalid", "  - from: nonexistent");
+    const result = buildReaderModel({ entry: "a", sources: new Map([["a", bad]]) });
+    assert.equal(result.ok, false);
+  }
+});
+
+test("inline YAML, shadowed dependencies, template diagnostics and repeated state mappings", () => {
+  const sources = examples();
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const template = "05-reuse/template-shell.vspec.md";
+  const original = sources.get(entry)!;
+  sources.set(entry, original.replace(/template:\n  id: .*\n  src: .*/u,
+    "template: {id: TPL-MYPAGE-SHELL, src: ./template-shell.vspec.md}"));
+  const model = build(entry, sources);
+  assert.match(model.uses[0].from.occurrence.raw, /^template: \{/);
+  sources.set(entry, original.replace("  src:", "  src: wrong.vspec.md\n  src:"));
+  assert.ok(buildReaderModel({entry, sources}).diagnostics.some(d => d.code === "reader.duplicateKey"));
+  sources.set(entry, original.replace("- idle: loaded", "- idle: fetching\n    - idle: loaded"));
+  assert.ok(buildReaderModel({entry, sources}).diagnostics.some(d => d.code === "reader.overwrittenEffect"));
+  sources.set(entry, original);
+  sources.set(template, sources.get(template)!.replace("- default: E-EmptySlotMessage", "- default: E-Nothing"));
+  const invalid = buildReaderModel({entry, sources});
+  assert.ok(invalid.diagnostics.some(d => d.sourcePath === template && d.line &&
+    sources.get(template)!.split("\n")[d.line - 1].includes("E-Nothing")));
+});
+
+test("every occurrence is classified, including source-only prose, comments and metadata", () => {
+  const text = transfer + "\n<!-- private -->\n";
+  const model = build("a", new Map([["a", text]]));
+  assert.equal(model.coverage.length, text.split("\n").length);
+  assert.equal(model.coverage.find(l => l.occurrence.raw.includes("メール"))?.disposition, "supplement");
+  assert.equal(model.coverage.find(l => l.occurrence.raw.includes("private"))?.disposition, "comment");
+  assert.ok(model.coverage.filter(l => l.disposition === "linked").every(l => l.records.length > 0));
+});
+
+test("a project index never claims the line of a referenced template", () => {
+  const sources = examples();
+  const entry = "07-project-documents/vspec.project.md";
+  const template = "07-project-documents/templates/account-shell.vspec.md";
+  sources.set(entry, sources.get("07-project-documents/account-project.vspec.project.md")!
+    .replace("screens:", "screens: # comment")
+    .replace(/templates:\n  - id: .*\n    path: .*/u, "templates: [{id: TPL-ACCOUNT-SHELL, path: templates/account-shell.vspec.md}]"));
+  const model = build(entry, sources);
+  const registrations = model.uses.filter(u => u.kind === "registration");
+  assert.equal(registrations.length, 3);
+  const missing = new Map(sources);
+  missing.delete(registrations[1].to);
+  const failed = buildReaderModel({ entry, sources: missing });
+  assert.ok(!failed.ok && failed.diagnostics.every(d => d.sourcePath !== entry || d.line !== 1));
+  for (const use of registrations) assert.ok(use.from.occurrence.raw.includes("path:"));
+  sources.set(template, sources.get(template)!.replace("- slot: content", "- slot: abc"));
+  const bad = buildReaderModel({entry, sources});
+  const diagnostics = bad.diagnostics.filter(d => d.message.includes("renders slot abc"));
+  assert.ok(diagnostics.length && diagnostics.every(d => d.sourcePath === template));
+});
+
+test("reject merged requests, groups and update targets instead of picking one value", () => {
+  for (const source of [
+    transfer.replace("- request:", "- request:\n  - method: DELETE\n  - path: /other\n- request:"),
+    transfer.replace("- request:", "- parallel: alpha\n- group: beta\n- request:"),
+    transfer.replace("  - method: POST", "  - method: GET\n  - method: POST"),
+    transfer.replace("  - state: pending", "  - state: pending\n  - update:\n    - target: L-Page\n    - target: L-Form")
+  ]) {
+    const result = buildReaderModel({ entry: "a", sources: new Map([["a", source]]) });
+    assert.ok(!result.ok && result.diagnostics.some(d => d.code === "reader.overwrittenEffect"));
+  }
+});
+
+test("a second slot for the same name and viewport cannot mask its sibling", () => {
+  const sources = examples();
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  sources.set(entry, sources.get(entry)! + "\n## Slot: content\n\n### L-Extra Other\n\n- stack\n\n#### Items\n\n- E-MemberIdText\n");
+  const bad = buildReaderModel({entry, sources});
+  assert.ok(!bad.ok && bad.diagnostics.some(d => d.code === "reader.ambiguousSlot"));
+});
+
+test("slot contracts and local layouts cannot silently discard same-name declarations", () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const template = "05-reuse/template-shell.vspec.md";
+  for (const file of [entry, template]) {
+    const sources = examples();
+    const text = sources.get(file)!;
+    sources.set(file, file === entry
+      ? text.replace("### L2:L-ProfileSummaryHost", "### L-ProfileSummaryHost Other\n\n- stack\n\n#### Items\n\n- E-MemberIdText\n\n### L2:L-ProfileSummaryHost")
+      : text.replace("### content Main content", "### content Extra\n\n- default: E-Brand\n\n### content Main content"));
+    const bad = buildReaderModel({entry, sources});
+    assert.ok(!bad.ok && bad.diagnostics.some(d => d.sourcePath === file && d.code === "reader.ambiguousSlot"));
+  }
 });

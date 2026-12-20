@@ -354,7 +354,7 @@ export function renderMarkVSpecHtmlWithInvalidation(
 }
 
 export { buildReaderModel, readerPartialViews } from "./reader-model.js";
-export type { ReaderInput, ReaderResult, ReaderModel, ReaderDocument, ReaderOrigin, ReaderUse } from "./reader-model.js";
+export type { ReaderInput, ReaderResult, ReaderCoverage, ReaderCaseReference, ReaderModel, ReaderDocument, ReaderOrigin, ReaderUse } from "./reader-model.js";
 export type { ReaderSource, ReaderSourceLine, ReaderSourceKind } from "./reader-source.js";
 export type { ReaderAction, ReaderStep, ReaderBranch, ReaderActionContext } from "./reader-actions.js";
 export type { ReaderPlacementView, ReaderPlacement, ReaderTrigger, ReaderAncestor, ReaderCondition } from "./reader-placements.js";

@@ -603,7 +603,7 @@ function loadProjectEntries(
   return loadedEntries;
 }
 
-export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen: MarkVSpecParseResult): MarkVSpecParseResult {
+export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen: MarkVSpecParseResult, templateSourcePath?: string): MarkVSpecParseResult {
   const diagnostics = [...template.diagnostics, ...screen.diagnostics];
   addCrossDocumentDuplicateDiagnostics(template.elements, screen.elements, "element", diagnostics);
   addCrossDocumentDuplicateDiagnostics(template.formGroups, screen.formGroups, "form group", diagnostics);
@@ -611,7 +611,7 @@ export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen:
   addCrossDocumentDuplicateDiagnostics(template.validations, screen.validations, "validation", diagnostics);
   addCrossDocumentDuplicateDiagnostics(template.rules, screen.rules, "rule", diagnostics);
   addCrossDocumentDuplicateDiagnostics(template.errorCodes, screen.errorCodes, "error code", diagnostics);
-  validateTemplateSlotContract(template, screen, diagnostics);
+  validateTemplateSlotContract(template, screen, diagnostics, templateSourcePath);
   const states = screen.states.length > 0 ? screen.states : template.states;
 
   return {
@@ -653,7 +653,8 @@ export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen:
 function validateTemplateSlotContract(
   template: MarkVSpecParseResult,
   screen: MarkVSpecParseResult,
-  diagnostics: MarkVSpecDiagnostic[]
+  diagnostics: MarkVSpecDiagnostic[],
+  templateSourcePath?: string
 ): void {
   const templateId = template.screen.id ?? "template";
   const screenId = screen.screen.id ?? "screen";
@@ -689,6 +690,8 @@ function validateTemplateSlotContract(
     }
   }
 
+  // All subsequent diagnostics refer to slot uses or defaults in the template.
+  const firstTemplateDiagnostic = diagnostics.length;
   for (const layout of template.layoutGroups) {
     for (const item of layout.items) {
       if (item.type !== "slot") {
@@ -738,6 +741,9 @@ function validateTemplateSlotContract(
         line: slotDefinition.location.line
       });
     }
+  }
+  if (templateSourcePath) {
+    for (const diagnostic of diagnostics.slice(firstTemplateDiagnostic)) diagnostic.sourcePath = templateSourcePath;
   }
 }
 
