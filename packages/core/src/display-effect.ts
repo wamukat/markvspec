@@ -1,3 +1,4 @@
+import { layoutRenderKey, mapSlotContentsByName, resolveSlotContent } from "./renderer-slot-orchestration.js";
 import { isInputElementType } from "./element-validator.js";
 import {
   elementIdPattern,
@@ -201,5 +202,22 @@ export function documentDisplayPlan(result: MarkVSpecParseResult, effects: reado
       replacements.set(target, effect);
     }
   }
-  return { replacements, errors };
+  const slots = mapSlotContentsByName(result.slotContents);
+  function layoutFragment(id: string, viewport = "", slotName?: string) {
+    // Resolve in the target's slot first. Never choose between unrelated
+    // same-named slots by declaration order.
+    const matches = [...slots.keys()].flatMap(name => {
+      const slot = resolveSlotContent(slots, name, viewport);
+      const group = slot?.layoutGroups.find(layout => layout.id === id);
+      return slot && group ? [{ slot, group, key: layoutRenderKey(group, {
+        slotName: name, slotRenderViewport: slot.viewport ?? "default"
+      }) }] : [];
+    });
+    const local = matches.find(match => match.slot.name === slotName);
+    if (local) return local;
+    const group = result.layoutGroups.find(layout => layout.viewport === viewport && layout.id === id);
+    if (group) return { group, slot: undefined, key: layoutRenderKey(group, {}) };
+    return matches.length === 1 ? matches[0] : undefined;
+  }
+  return { replacements, errors, layoutFragment };
 }

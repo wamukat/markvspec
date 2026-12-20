@@ -151,6 +151,15 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
   // Retain the full source path, including restrictions outside the dialog.
   let dialogFragment: { owner: Element; depth: number } | undefined;
 
+  function injectLayout(id: string, path: ReaderAncestor[], display: Display, item?: Item) {
+    const slot = [...path].reverse().find(parent => parent.item?.type === "slot")?.item;
+    const fragment = plan?.layoutFragment(id, view.viewport, slot?.type === "slot" ? slot.name : undefined);
+    if (!fragment) return;
+    const local = fragment.slot && slotContentLayoutPlan(fragment.slot, result.elements);
+    if (local) contained.set(local.layoutById, local.normallyContainedLayoutIds);
+    visit(fragment.group, local?.layoutById ?? index, path, item, undefined, display);
+  }
+
   function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement, output = placements) {
     const status = previewElementStatus(element, stateName, stateNames, options);
     let visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
@@ -217,8 +226,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       if (dialog) dialogFragment = { owner: dialog.element, depth: path.length };
       const replacement = elements.get(effect.element);
       if (replacement) withPanels(replacement, index, path, item, effect);
-      const layout = index.get(effect.element);
-      if (layout) visit(layout, index, path, item, undefined, effect);
+      else injectLayout(effect.element, path, effect, item);
       if (dialog) dialogFragment = undefined;
     }
     return { placed, status };
@@ -262,10 +270,9 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     }
     if (replacement?.element) {
       if (plan) {
-        const group = index.get(replacement.element);
         const element = elements.get(replacement.element);
-        if (group) visit(group, index, path, undefined, undefined, replacement);
         if (element) withPanels(element, index, path, undefined, replacement);
+        else injectLayout(replacement.element, path, replacement);
       } else childAt(replacement.element, undefined, replacement);
     }
 

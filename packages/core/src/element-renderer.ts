@@ -76,9 +76,9 @@ export function renderElement(
     return "";
   }
 
-  const replacement = options.renderDisplay?.(element.id, forceDisabled);
+  const replacement = options.renderDisplay?.(element.id, forceDisabled, false, context.slotName);
   if (replacement !== undefined) return replacement;
-  const errors = options.renderDisplay?.(element.id, forceDisabled, true)
+  const errors = options.renderDisplay?.(element.id, forceDisabled, true, context.slotName)
     ?? renderFieldMessages(element.id, options.fieldErrorDisplays, context.result);
   const renderAnnotatedElement = (markers: string, elementType: string, html: string, style?: string) =>
     wrapElement(markers, elementType,

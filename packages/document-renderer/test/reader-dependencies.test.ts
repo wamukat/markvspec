@@ -513,3 +513,29 @@ test("a display replaces only the original hosts, including when its payload con
     assert.equal(wire.match(/Pick PRT-Panel/gu)?.length, count);
   }
 });
+
+test("display fragments resolve partial hosts and their descendants inside the template slot", () => {
+  const read = (name: string) => readFileSync("../../examples/05-reuse/" + name, "utf8");
+  const entry = "profile-page-with-template.vspec.md", child = "profile-summary.partial.vspec.md", template = "template-shell.vspec.md";
+  for (const target of ["L-ProfileSummaryHost", "E-MemberIdText"]) {
+    for (const payload of ["L-ProfileSummaryHost", "L-Wrapper"]) {
+      const text = read(entry).replace("idle: loaded", "idle: fetch-error")
+        .replace("- L-ProfileSummaryHost\n", "- L-Wrapper\n- L-Wrapper\n")
+        .replace("### L2:", "### L-Wrapper Summary\n\n- stack\n\n#### Items\n\n- L-ProfileSummaryHost\n\n### L2:")
+        .replace("target: L-ProfileSummaryHost\n    - partial: PRT-PROFILE-SUMMARY", "target: " + target + "\n    - element: " + payload) +
+        "\n## Preview Scenarios\n\n### refreshed\n\n- state: idle\n- cases:\n  - A-HandleProfileSummaryResponse.P1.success\n";
+      const result = buildReaderModel({ entry, sources: new Map([[entry, text], [child, read(child)], [template, read(template)]]) });
+      assert.ok(result.ok, JSON.stringify(result.diagnostics));
+      const doc = result.model.documents.get(entry)!;
+      registerPartialPreviews(doc.composed, new Map(result.model.partialsFor(entry)), new Map());
+      const i = doc.views.findIndex(v => v.view.title === "refreshed");
+      const hosts = readerPartialViews(result.model, doc.views[i].documentPreview).filter(h => h.visibleInPreview);
+      const expected = target === "L-ProfileSummaryHost" ? 2 : 3;
+      assert.equal(hosts.length, expected);
+      assert.ok(hosts.every(h => h.state?.name === "fetch-error"));
+      const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+      const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
+      assert.equal(wire.match(/data-mm-id="E-ProfileError"/gu)?.length, expected);
+    }
+  }
+});

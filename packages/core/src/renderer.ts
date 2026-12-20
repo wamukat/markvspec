@@ -197,7 +197,11 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
       return undefined;
     }
 
-    const insertionContexts = slotInsertionContextsFor(slotName, layoutGroups, activeState, stateNames, options);
+    // A display inserts a new occurrence at its destination. Only incremental
+    // updates to the original slot require a unique existing insertion point.
+    const insertionContexts = options.fragmentParentDisabled === undefined
+      ? slotInsertionContextsFor(slotName, layoutGroups, activeState, stateNames, options)
+      : [{ depth: 0, parentDisabled: options.fragmentParentDisabled }];
     if (insertionContexts.length !== 1) {
       return undefined;
     }
@@ -233,6 +237,8 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
           formGroupMarkersByLayoutId,
           normallyContainedLayoutIds,
           controlledPanelLayoutIds,
+          slotName,
+          slotRenderViewport: slotViewport,
           slotViewport: slotViewport === "default" ? activeViewport : slotViewport
         }),
         insertionContext.parentDisabled,
@@ -424,7 +430,7 @@ function renderLayoutGroupOnce(
   const contentGroup: MarkVSpecLayoutGroup = replacement
     ? { ...group, partial: undefined, items: [{ type: "contains", targetId: replacement, location: group.location, raw: replacement }] }
     : group;
-  const injected = options.renderDisplay?.(group.id, childDisabled);
+  const injected = options.renderDisplay?.(group.id, childDisabled, false, context.slotName);
   const partial = injected ?? (contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, group.viewport || context.slotViewport || options.viewport));
   const children = partial ?? renderLayoutGroupChildren(
     contentGroup,
