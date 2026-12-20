@@ -207,9 +207,9 @@ export function executionEvidence(c: HandoffContext, p: ReaderStep) {
 }
 
 // A scenario for the same state need not exercise this particular case.
-export function viewEvidence(c: HandoffContext, states: Set<string>, branch?: ReaderStep["branches"][number]) {
+export function viewEvidence(c: HandoffContext, states: Set<string>, quotedSamples: Set<string>, branch?: ReaderStep["branches"][number]) {
   const { t, doc } = c;
-  const result = new Set<string>();
+  const samples = new Set<typeof doc.composed.previewScenarios[number]["samples"][number]>();
   const examples = new Map<string, string[]>();
   for (const [i, {view}] of doc.views.entries()) {
     const figure = link(figureId(c, i), figureName(c, i));
@@ -225,17 +225,31 @@ export function viewEvidence(c: HandoffContext, states: Set<string>, branch?: Re
     const links = examples.get(title) ?? [];
     links.push(figure);
     examples.set(title, links);
-    for (const sample of view.scenarioSamples) {
-      const elements = doc.composed.elements.filter(e => e.id === sample.elementId);
-      const e = elements.length === 1 ? elements[0] : undefined;
-      const source = e && ["source", "src", "value"].flatMap(key => e.properties[key] ?
-        [esc(e.properties[key]) + citation(c, e, e.propertyLocations[key]?.at(-1)?.line)] : []);
-      const owner = doc.composed.previewScenarios.find(x => x.samples.includes(sample));
-      const name = owner ? c.ref(owner, owner.name) : "";
-      result.add(t("表示例 ", "Example ") + name + " · " + c.refs(sample.elementId) +
-        t(" の例示値 ", " sample ") + quotation(c, sample, sample.value ?? t("表", "Rows"), sample.location.line) +
-        (source?.length ? t(" · 取得元・定義値 ", " · Source / declared value ") + source.join(" ") : ""));
-    }
+    for (const sample of view.scenarioSamples) samples.add(sample);
   }
-  return [...Array.from(examples, ([title, figures]) => title + " · " + figures.join(" ")), ...result];
+
+  const result = Array.from(examples, ([title, figures]) => title + " · " + figures.join(" "));
+  // A standard view and variants may share samples across viewports and
+  // branches. Quote one short scalar at most once in the index. Otherwise
+  // keep each defining scenario and the first relevant value on paper.
+  for (const owner of doc.composed.previewScenarios) {
+    const sample = owner.samples.find(item => samples.has(item));
+    if (!sample) continue;
+    const name = c.ref(owner, owner.name);
+    const id = c.id(sample);
+    if (samples.size > 1 || sample.rows || !sample.value || sample.value.includes("\n") ||
+        Array.from(sample.value).length > 80 || quotedSamples.has(id)) {
+      result.push(t("例示値の全文 ", "Full sample values ") + name + citation(c, sample, sample.location.line));
+      continue;
+    }
+    quotedSamples.add(id);
+    const elements = doc.composed.elements.filter(e => e.id === sample.elementId);
+    const e = elements.length === 1 ? elements[0] : undefined;
+    const source = e && ["source", "src", "value"].flatMap(key => e.properties[key] ?
+      [quotation(c, e, String(e.properties[key]), e.propertyLocations[key]?.at(-1)?.line)] : []);
+    result.push(t("表示例 ", "Example ") + name + " · " + c.refs(sample.elementId) +
+      t(" の例示値 ", " sample ") + quotation(c, sample, sample.value, sample.location.line) +
+      (source?.length ? t(" · 取得元・定義値 ", " · Source / declared value ") + source.join(" ") : ""));
+  }
+  return result;
 }

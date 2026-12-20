@@ -18,6 +18,7 @@ function stepName({ step }: ReaderStep) {
 export function actionSummary(c: HandoffContext): string {
   const { t } = c;
   const rows: string[][] = [];
+  const quotedSamples = new Set<string>();
   for (const [i, a] of c.doc.actions.entries()) {
     const action = marked(c, c.doc.composed.actions[i]);
     const triggers = a.bindings.map(binding => {
@@ -52,7 +53,7 @@ export function actionSummary(c: HandoffContext): string {
           i || !effect.display ? value : '<span id="display-' + c.prefix + '-' + c.id(effect.display) + '">' + value + '</span>')
       ].filter(Boolean);
       if (effect.display) result.push(t("表示指定は標準図には未適用", "Display instruction not applied to standard views"));
-      result.push(...viewEvidence(c, states, b));
+      result.push(...viewEvidence(c, states, quotedSamples, b));
       const label = b ? [b.outcome.result, b.outcome.response?.definition].filter(Boolean).join(" · ")
         : effect.to || effect.display || effect.sideEffects.length ? t("直接効果", "Direct effects") : t("工程", "Step");
       const checks = p && !seen.has(p) ? stepChecks(c, p) : [];
