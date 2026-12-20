@@ -40,6 +40,8 @@ module.exports = function actions(doc,h) {
     }
     const action=doc.r.actions.find(a=>a.location.line===chunk.at)
     const title=chunk.heading.replace(/^([A-Z]*\d+):/,'$1　')||'操作の説明'
+    // Anchor by source occurrence; two branches may share a name or result.
+    const destinations=new Set(action?.processSteps.flatMap(p=>[p,...p.outcomes].map(x=>x.location.line)))
     const start=rows.length
     let group='', step='', marker='', tokens=[], stack=[], fence='', lead=[...sectionHeaders,chunk.at]
     sectionHeaders=[]
@@ -48,7 +50,8 @@ module.exports = function actions(doc,h) {
       const label=group||'説明'
       let lines=lead, parts=[],length=0
       function emit(){
-        rows.push({section:'操作と分岐',title,
+        const aliases=lines.filter(n=>destinations.delete(n)).map(n=>h.id(doc,'action-line-'+n))
+        rows.push({section:'操作と分岐',title,aliases,
           cols:['工程・分岐','条件・処理・結果','原文行'], widths:[26,60,14],
           cells:[esc(label),parts.join('')||'記載なし', h.ref(lines)],lines})
         lines=[];parts=[];length=0

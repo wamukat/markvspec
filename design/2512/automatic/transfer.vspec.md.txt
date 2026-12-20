@@ -1,0 +1,171 @@
+---
+id: SCR-TRANSFER
+type: screen
+title: 天文台の観測枠の譲渡
+locale: ja
+---
+
+# SCR-TRANSFER 天文台の観測枠の譲渡
+
+## States
+
+- editing*
+- invalid
+- unsent
+- pending
+- overlap
+- unavailable
+- transferred
+
+## Layout: desktop
+
+### L-Page 観測枠の譲渡
+
+- stack
+
+#### Items
+
+- E-Title
+- L-Form
+- E-Unsent
+- E-Pending
+- E-Unavailable
+- E-Done
+
+### L-Form 譲渡先の指定
+
+- stack
+- disabled when: pending
+- hidden when: transferred
+
+#### Items
+
+- "譲渡先の会員番号": E-Member
+- E-Transfer
+
+## Elements
+
+### E-Title Heading
+
+- level: 1
+- label: 第2ドームの観測枠を譲る（1月15日 20時〜22時）
+
+### E-Member Input
+
+- label: 譲渡先の会員番号
+
+### E-Transfer Button
+
+- label: この会員に譲る
+- action: A-Transfer
+
+### E-Unsent Banner
+
+- tone: danger
+- text: 申請を送信できませんでした。接続を確認して再度お試しください。
+- visible when: unsent
+
+### E-Pending Text
+
+- value: 譲渡の結果を待っています。
+- visible when: pending
+
+### E-Unavailable Banner
+
+- tone: warning
+- text: 予約システムが停止中です。時間をおいて再度お試しください。
+- visible when: unavailable
+
+### E-Done Banner
+
+- tone: success
+- text: 観測枠を譲渡しました。
+- visible when: transferred
+
+## Actions
+
+### A-Transfer 譲渡を申請する
+
+#### From
+- editing
+- invalid
+- unsent
+- overlap
+- unavailable
+
+#### P1: Process 会員番号の入力を確認する
+- receive:
+  - validation: V-Member.result
+- case: invalid
+  - state: invalid
+  - display:
+    - target: E-Member.error
+    - message: V-Member.messages
+  - stop
+- case: valid
+  - continue
+
+#### P2: Process 譲渡先を送信する
+- request:
+  - method: POST
+  - path: /observations/slots/D2-0115-20/transfers
+  - params:
+    - recipientId: E-Member.value
+- case: sent
+  - state: pending
+- case: send-failed
+  - state: unsent
+  - stop
+
+### A-Receive 譲渡結果を反映する
+
+#### From
+- pending
+
+#### P1: Process 予約システムの応答を確認する
+- receive:
+  - response: A-Transfer.P2.response
+- case: success
+  - response: 201 譲渡完了
+  - state: transferred
+- case: business-rule-violation
+  - response: 409 譲渡先の予約と重複
+  - business rule: R-NoOverlap
+  - state: overlap
+  - display:
+    - target: E-Member.error
+    - message: R-NoOverlap.messages
+- case: failure
+  - response: 503 予約システム停止中
+  - state: unavailable
+
+## Preview Scenarios
+
+### overlapping-reservation
+
+- state: overlap
+- cases:
+  - A-Receive.P1.business-rule-violation
+- samples:
+  - E-Member: M-482
+
+## Field Validations
+
+### V1:V-Member 会員番号の入力
+
+- target: E-Member
+- constraints:
+  - required:
+    - message: 譲渡先の会員番号を入力してください。
+
+## Business Rules
+
+### R1:R-NoOverlap 観測時間の重複禁止
+
+- description: 譲渡先の会員が予約した観測時間と少しでも重なる枠は譲渡できない。
+- messages:
+  - この会員には同じ時間帯に別の予約があります。別の会員を指定してください。
+
+## Open Questions
+
+譲渡が完了したとき、天文台から譲渡先の会員にメールで知らせるか。

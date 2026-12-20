@@ -1,6 +1,8 @@
 # #2512　自動生成で比較する実験
 
-製品には組み込まない設計検証用の差分。基準は auto-ce/generator.zip（SHA-256 6669659f71ee63bd6d5d6312d98288877cd05a418911472122535a01ea25ef76）。先行版のエンジン・依存関係・撮影・生成コードを変更せず、同一の撮影から両版を作成する。配布用 generator.zip には両版を同梱した。
+製品には組み込まない設計検証用の差分。基準は auto-ce/generator.zip（SHA-256 6669659f71ee63bd6d5d6312d98288877cd05a418911472122535a01ea25ef76）。先行版のエンジン・依存関係・撮影・生成コードを変更せず、同一の出力HTMLから両版を作成する。横並びボタンの注釈がある図だけ今回案で再撮影する。配布用 generator.zip には両版を同梱した。
+
+[実装へ渡す仕様と自由抽出試験](implementation.md)に改修版の結果を記載した。以下の表は改修前の記録。
 
 ## 再現
 
@@ -15,9 +17,11 @@ mkdir "$dest/kit/input"
 cp design/2512/ja/application.vspec.md.txt "$dest/kit/input/application.vspec.md"
 cp examples/01-basics/book.vspec.md "$dest/kit/input/"
 cp design/2512/new.vspec.md.txt "$dest/kit/input/new.vspec.md"
+cp design/2512/automatic/transfer.vspec.md.txt "$dest/kit/input/transfer.vspec.md"
 cd "$dest/kit"
 npm ci --ignore-scripts --no-audit --no-fund
 node src/run.cjs input/*.vspec.md
+node src/check.cjs generated/candidate
 node src/compare.cjs generated
 (cd generated && python3 ../src/compare.py)
 ```

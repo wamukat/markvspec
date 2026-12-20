@@ -39,9 +39,10 @@ function graph(d,h){
  if(edges.length<2||edges.length>12||edges.some(({t})=>!t.from||!t.to||Math.max(t.from.length,t.to.length,(t.result||'').length)>18))return []
  const rows=[]
  for(const {a,t,starts} of edges){
-  const out=a.processSteps.flatMap(p=>p.outcomes).find(o=>o.result===t.result&&Object.values(o.propertyLocations||{}).flat().some(l=>l.line===t.location.line))
-  const step=out?.response?.definition||t.result
-  const desc=h.link(d,a.id,a.properties?.marker||a.id)+(step?'　'+safe(step):'')
+  const match=a.processSteps.flatMap(p=>[p,...p.outcomes].map(o=>({p,o}))).find(({o})=>
+   o.result===t.result&&Object.values(o.propertyLocations||{}).flat().some(l=>l.line===t.location.line))
+  const label=[a.properties?.marker||a.id,match?.p.marker,match?.o.response?.definition||t.result].filter(Boolean).join('　')
+  const desc=h.link(d,match?'action-line-'+match.o.location.line:a.id,label)
   const target=t.raw?.startsWith('navigate:')?'別画面 '+safe(t.to):h.state(d,t.to)
   rows.push({section:'操作と結果',title:'状態遷移　／　遷移先の指定がある処理',html:'<div class="arrow"><span>'+starts.map(k=>h.state(d,k)).join('・')+'</span><div>'+desc+'</div><span>'+target+(starts.length===1&&t.from===t.to?'（同じ状態）':'')+'</span></div>'})
  }

@@ -26,7 +26,8 @@ if(!['both','candidate','capture','replay'].includes(mode))throw Error('unknown 
  if(mode==='capture')continue
  const meta=JSON.parse(fs.readFileSync(path.join(dir,'meta.json')))
  for(const v of (mode==='both'||process.env.BASELINE==='1')?['poc','candidate']:['candidate']){
- const data=require(v==='poc'?'./model.cjs':'./handoff.cjs').build(file,meta,dir)
+ const view=v==='candidate'?await require('./annotations.cjs')(b,dir,meta):meta
+ const data=require(v==='poc'?'./model.cjs':'./handoff.cjs').build(file,view,dir)
  const res=await require(v==='poc'?'./auto.cjs':'./print.cjs').render(b,data,path.join(root,v,n))
  console.log('OK',v,n,res.pages,res.figs,res.mobile,data.diagnostics.length)
  if(meta.diagnostics.some(x=>x.severity==='error')||data.diagnostics.length>meta.diagnostics.length)process.exitCode=2

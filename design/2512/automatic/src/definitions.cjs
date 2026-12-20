@@ -36,6 +36,27 @@ module.exports=function definitions(doc,h){
     doc.r.rules,doc.r.errorCodes,doc.r.slotDefinitions]){
     for(const x of list||[])if(x.id&&x.location?.line)declarations.set(x.location.line,x)
   }
+  // Context only. Different placements or viewports can have different gates.
+  function parents(key){
+    const result=new Set()
+    for(const vp of new Set(doc.r.layoutGroups.map(g=>g.viewport))){
+      const groups=doc.r.layoutGroups.filter(g=>g.viewport===vp)
+      const pending=[key],visited=new Set()
+      for(const child of pending){
+        if(visited.has(child))continue
+        visited.add(child)
+        for(const g of groups){
+          if(!g.items.some(i=>(i.targetId||i.elementId)===child))continue
+          if(Object.keys(g.properties).some(k=>k.endsWith(' when'))){
+            const label=(vp?vp+' ／ ':'')+g.id
+            result.add(h.link(doc,'layout-line-'+g.location.line,label))
+          }
+          pending.push(g.id)
+        }
+      }
+    }
+    return [...result]
+  }
   function refs(text){
     let out='',pos=0
     for(const m of text.matchAll(ids)){
@@ -65,18 +86,24 @@ module.exports=function definitions(doc,h){
     const name=header?head.slice(head.split(/\s+/)[0].length).trim():''
     const layout=base==='Layout'||base==='Slot'
     let anchor,parentKey=''
-    if(key&&!seen.has(key)){anchor=h.id(doc,key);seen.add(key)}
+    if(key&&!seen.has(key)){
+      if(!layout||doc.r.layoutGroups.filter(x=>x.id===key).length===1)anchor=h.id(doc,key)
+      seen.add(key)
+    }
     let nums=inherited,text=[],reason=[],count=0,part=0,context='',fence='',yaml=false
     inherited=[]
     const label=Array.from(first).slice(0,96).join('')
     function flush(){
       if(!nums.length)return
       const lines=[...new Set(nums)],col=safe(label)+(part?'（続き）':'')
-      const row={section:'定義と根拠',title,id:part?undefined:anchor,lines}
+      const row={section:base==='Open Questions'?'未決事項':'定義と根拠',title,id:part?undefined:anchor,lines}
+      if(layout&&key&&!part)row.aliases=[h.id(doc,'layout-line-'+c.at)]
       const body=text.join('　').replace(/　<div/g,'<div').replace(/<\/div>　/g,'</div>')||'—'
       if(element){
-        Object.assign(row,{cols:['記号・項目','種別と設定','条件の指定','原文行'],widths:[23,42,23,12],
-          cells:[col,body,reason.join('<br>')||'—',h.ref(lines)]})
+        const upper=part?[]:parents(key)
+        if(upper.length)reason.push('親の条件を参照<br>'+upper.join('<br>'))
+        Object.assign(row,{cols:['記号・項目','種別と設定','項目の条件・親の参照','原文行'],widths:[23,42,23,12],
+          cells:[col,body,reason.join('<br>')||'この行に指定なし',h.ref(lines)]})
       }else Object.assign(row,{cols:['記号・定義','内容と参照先','原文行'],widths:[27,61,12],
         cells:[col,body,h.ref(lines)]})
       rows.push(row);part++;nums=[];text=[];reason=[];count=0

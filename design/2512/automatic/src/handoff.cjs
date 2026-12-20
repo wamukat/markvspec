@@ -11,7 +11,7 @@ function ref(lines){
 }
 function helpers(docs,meta){
  const id=(doc,key)=>'d'+docs.indexOf(doc)+'-'+Buffer.from(String(key)).toString('base64url')
- const link=(doc,key,label)=>'<a href="#'+id(doc,key)+'">'+safe(label??key)+'</a>'
+ const link=(doc,key,label)=>'<a href="#'+id(doc,key)+'">'+safe(label??key)+(/^action-line-\d+$/.test(key)?'<small class="page">000頁</small>':'')+'</a>'
  const fig=i=>'fig'+(i+1)
  function state(doc,key){
   const matches=meta.figs.map((x,i)=>({...x,i})).filter(x=>x.id===doc.s.id&&x.state===key&&x.title===x.state)
@@ -52,19 +52,23 @@ function overview(doc,h){
    if(step.to||step.display||step.flow)effects.unshift(step)
    for(const o of effects){
     const words=new Map([['sent','送信済み'],['send-failed','送信失敗'],['success','成功'],['failure','失敗']])
+    if(step.receives.some(x=>x.key==='validation')){
+     words.set('valid','検証成功');words.set('invalid','検証失敗')
+    }
     const cond=o.response?.definition||o.description||words.get(o.result)||o.result||'直接効果'
+    const label=[step.marker,cond].filter(Boolean).join('　')
     const to=o.to?(o.propertyLocations?.navigate?'遷移先 '+safe(o.to):h.state(doc,o.to)):''
     const disp=o.display
     const target=disp?[field(disp.target),field(disp.element||disp.message||disp.partial,true)].filter(Boolean).join(' ← '):''
     const flow=o.flow==='stop'?'停止':o.flow==='continue'?'続行':safe(o.flow)
-    branches.push([safe(cond),[to,target,flow].filter(Boolean).join(' ／ ')||'詳細を参照'])
+    branches.push([h.link(doc,'action-line-'+o.location.line,label),[to,target,flow].filter(Boolean).join(' ／ ')||'詳細を参照'])
    }
   }
   if(!branches.length)branches.push(['処理',h.link(doc,a.id,'詳細を参照')])
   const groups=branches
   for(let i=0;i<groups.length;i+=4){
    const part=groups.slice(i,i+4)
-   rows.push({section:'操作と結果',title:'状態と操作の早見表',cols:['処理の開始状態','操作・処理','分岐 → 結果・表示先'],widths:[18,29,53],
+   rows.push({section:'操作と結果',title:'状態と操作の早見表',cols:['処理の開始状態','操作・処理','工程・分岐 → 結果・表示先'],widths:[18,29,53],
     cells:[starts,title+(i?'（続き）':''),part.map(([k,v])=>'<div class="edge">'+k+' <b>→</b> '+v+'</div>').join('')]})
   }
  }

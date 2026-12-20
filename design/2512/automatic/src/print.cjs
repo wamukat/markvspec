@@ -62,7 +62,11 @@ async function render(browser,data,dest){
   nav.querySelectorAll('span').forEach((s,i)=>s.textContent=refs[sections[i]]+'頁')
   const ids=new Map()
   for(const e of document.querySelectorAll('[id]')){if(ids.has(e.id)){ids.set(e.id,null);e.removeAttribute('id')}else ids.set(e.id,e)}
-  for(const a of document.links?Array.from(document.links):[])if(!ids.get(a.hash.slice(1)))a.replaceWith(a.textContent)
+  for(const a of document.links?Array.from(document.links):[])if(!ids.get(a.hash.slice(1))){a.querySelector('small.page')?.remove();a.replaceWith(a.textContent)}
+  for(const el of document.querySelectorAll('a small.page')){
+   const target=ids.get(el.parentElement.hash.slice(1))
+   el.textContent=target.closest('article').id.slice(1)+'頁'
+  }
   const pages=[]
   for(const [i,a] of [...document.querySelectorAll('article')].entries()){
    const titles=[...a.querySelectorAll('h2,h3')].map(e=>e.textContent)
@@ -75,7 +79,12 @@ async function render(browser,data,dest){
  },data)
  await page.pdf({path:dest+'.pdf',preferCSSPageSize:true,printBackground:true})
  await page.emulateMedia({media:'screen'})
- await page.setViewportSize({width:390,height:850})
+ for(const width of [1280,801,390]){
+  await page.setViewportSize({width,height:850})
+  const gap=await page.evaluate(()=>Math.min(...Array.from(document.querySelectorAll('article'),
+   x=>x.querySelector('footer').getBoundingClientRect().top-x.querySelector('main').getBoundingClientRect().bottom)))
+  if(gap<4)throw Error('screen footer overlap '+width+' gap '+gap)
+ }
  report.mobile=await page.evaluate(()=>document.documentElement.scrollWidth)
  if(report.mobile>390)throw Error('mobile overflow '+report.mobile)
  fs.writeFileSync(dest+'.html',await page.content())

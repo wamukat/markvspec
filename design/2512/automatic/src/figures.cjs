@@ -51,13 +51,38 @@ module.exports=function figures(docs,meta,dir,h){
   const standard=examples[0].scenario&&groups.find(b=>b.doc===doc&&b.f.viewport===f.viewport&&b.f.state===f.state&&b.f.title===f.state&&b.i<i)
   let omitted=false
   const initial=r?.states.find(s=>s.initial)?.name
-  const title=['図'+(number+1),docs.length>1?f.id:'',examples[0].scenario||f.title===f.state?f.state:f.title,f.state&&initial===f.state&&f.title===f.state?'初期表示':examples[0].scenario?'表示例 '+examples.length+'件':'',f.viewport].filter(Boolean).join('　／　')
+  const base=f.title===f.state
+  const kind=base?(f.state&&initial===f.state?'標準図（初期表示）':'標準図'):examples[0].scenario?'表示例 '+examples.length+'件':''
+  const title=['図'+(number+1),docs.length>1?f.id:'',examples[0].scenario||base?f.state:f.title,kind,f.viewport].filter(Boolean).join('　／　')
   if(!node||!doc)lines.push('図中の記号と定義の対応は未確認')
   else{
    const $frame=$(node)
+   if(base){
+    const related=[]
+    for(const [n,b] of groups.entries()){
+     if(b!==g&&b.doc===doc&&b.f.viewport===f.viewport&&b.f.state===f.state&&b.examples[0].scenario)
+      related.push('<a href="#'+h.fig(b.i)+'">図'+(n+1)+'</a>')
+    }
+    const incoming=[]
+    for(const a of r.actions)for(const step of a.processSteps){
+     for(const o of [step,...step.outcomes]){
+      if(!f.state||o.to!==f.state||o.propertyLocations?.navigate)continue
+      const name=[a.id,step.marker,o===step?'':o.result].filter(Boolean).join('.')
+      const detail=[o.display?'図とは別に表示指定を確認':'',o.flow==='stop'?'停止':o.flow==='continue'?'続行':''].filter(Boolean)
+      incoming.push(link(doc,'action-line-'+o.location.line,name)+(detail.length?'（'+detail.join('・')+'）':''))
+     }
+    }
+    if(related.length)lines.push('同じ状態の表示例　'+related.join('、'))
+    for(let i=0;i<incoming.length;i+=2)lines.push('この状態への処理　'+incoming.slice(i,i+2).join('、'))
+   }
    for(const {scenario} of examples){
     if(!scenario){if(examples.length>1)lines.push('標準図と以下の表示例を共用');continue}
-    const refs=scenario.cases.map(c=>link(doc,c.actionId,c.raw))
+    const refs=scenario.cases.map(c=>{
+     const act=unique(r.actions.filter(a=>a.id===c.actionId))
+     const step=act&&unique(act.processSteps.filter(p=>p.marker===c.processMarker))
+     const o=step&&unique(step.outcomes.filter(o=>o.result===c.caseName))
+     return link(doc,o?'action-line-'+o.location.line:c.actionId,c.raw)
+    })
     lines.push('表示例　'+safe(scenario.name)+(refs.length?'　／　'+refs.join('、'):'')+'　原文'+h.ref([scenario.location.line])+'行')
    }
    const conditions=(obj,el)=>{
@@ -100,7 +125,7 @@ module.exports=function figures(docs,meta,dir,h){
     const parentPath=parents.map(a=>{
      const obj=$(a),pid=obj.attr('data-mm-id')
      const owner=unique(docs.flatMap(t=>t.r.layoutGroups?.filter(k=>k.id===pid&&k.viewport===f.viewport).map(k=>({t,k}))||[]))
-     return owner?link(owner.t,pid,pid)+conditions(owner.k,obj):safe(pid)
+     return owner?link(owner.t,'layout-line-'+owner.k.location.line,pid)+conditions(owner.k,obj):safe(pid)
     }).join(' › ')
     const label=e.closest('.mm-field').children('.mm-field-label').first().text()
     const desc=[x.type==='Banner'?({danger:'危険',warning:'警告',success:'成功',info:'情報'}[p.tone]||'バナー')+'「'+short(e.text(),48)+'」':short(label||p.label||p.value,36),id].filter(Boolean).join(' ')
