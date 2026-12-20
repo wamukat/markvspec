@@ -119,7 +119,7 @@ npx @markvspec/cli export pdf form-submit-flow.vspec.md --format handoff --out r
 
 ### Check the revision and diagnostics before sharing
 
-1. Check the input and output paths in the terminal or the completion notice in VS Code. An old file can survive a failed export. Correct the source at the reported line and retry in a new directory.
+1. Check the input and output paths printed by the CLI or the output path shown in the VS Code completion notice. An old file can survive a failed export. Correct the source at the reported line and retry in a new directory.
 2. Open this run’s `form-submit-flow.handoff.html` or `form-submit-flow.handoff.pdf`. Check the screen ID `SCR-FORM-SUBMIT-FLOW` and any text you changed. Warnings can still produce a file, so check **5 Diagnostics** at the end. Add `--fail-on-warnings` to either command to stop on warnings.
 3. For this example, share just the verified HTML or PDF. A handoff PDF leaves no intermediate HTML. For your own screen, check that recipients may see the source filenames and sample values. Include any separate reference material they need.
 
