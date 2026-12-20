@@ -1,3 +1,4 @@
+import { drawingControl } from "./handoff-controls.js";
 import { citation, badge, type Marked } from "./handoff-evidence.js";
 import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
@@ -167,7 +168,7 @@ export function renderFigures(c: HandoffContext) {
     const name = [figureName(c,i),result.screen.id,v.viewport,v.stateName,
       v.scenario ? t("表示例 ","Example ") + v.title : t("標準図","Standard view")].filter(Boolean).join(" · ");
     const wire = drawing(renderWireframeFor(result,v.viewport,v.stateName,false,undefined,
-      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true));
+      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true,drawingControl(t)));
     const cases = doc.cases.filter(x => x.scenario === sample).map(x =>
       c.ref(x.reference,x.reference.raw) + " → " + (x.status === "resolved"
         ? c.ref(x.candidates[0],t("処理分岐","Branch")) : t("参照未確定","Unresolved")));

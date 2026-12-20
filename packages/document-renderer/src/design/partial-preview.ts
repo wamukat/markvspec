@@ -28,7 +28,7 @@ interface EmbedPartialPreviewOptions {
   viewport: string | undefined;
   screenState: string | undefined;
   displayEffects?: MarkVSpecDisplayEffect[];
-  fragmentValues?: Pick<MarkVSpecRenderOptions, "modelValues" | "viewValues" | "routeValues" | "sampleOverrides">;
+  fragmentValues?: Pick<MarkVSpecRenderOptions, "modelValues" | "viewValues" | "routeValues" | "sampleOverrides" | "renderControl">;
   messagesForResult: (result: MarkVSpecParseResult) => RendererMessages;
   markerLink?: (id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined;
 }
@@ -147,12 +147,14 @@ function embedPartialPreviewsForResult(
     const partialHtml = embedPartialPreviewsForResult(partial, renderMarkVSpecHtml(partial, {
       includeConditionalContent: false,
       viewport: childViewport,
+      renderControl: fragmentValues?.renderControl,
       ...baselineRenderOptions(partial, partialState),
       messages: messagesForResult(partial),
       markerVisibility: { layout: showPartialMarkers, element: showPartialMarkers, action: showPartialMarkers },
       markerLink,
       includeStyles: false
-    }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1, undefined, showPartialMarkers);
+    }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1,
+      { renderControl: fragmentValues?.renderControl }, showPartialMarkers);
     output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId), target.matchesLayout);
   }
   for (const display of modalDisplays) {

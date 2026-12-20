@@ -136,24 +136,46 @@ export function renderElement(
     return renderAnnotatedElement(markers, element.type, `<span class="${classes}" data-mm-id="${escapeHtml(element.id)}">${escapeHtml(displayValue)}</span>`);
   }
 
+  const initial = stringProperty(element, "initial value");
+  const inputValue = refs.value ?? (initial || sample || inputLiteralValue(value));
+  const selectedValue = refs.value ?? (initial || inputLiteralValue(value));
+  const isChecked = element.properties.checked === true || isTruthyInitialValue(initial);
+
+  if (options.renderControl && ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput",
+    "Select", "MultiSelect", "CheckboxGroup", "RadioGroup", "Checkbox", "Switch", "FileUpload", "FileInput"].includes(element.type)) {
+    const choice = ["Select", "MultiSelect", "CheckboxGroup", "RadioGroup"].includes(element.type);
+    const multiple = element.type === "MultiSelect" || element.type === "CheckboxGroup";
+    const toggle = element.type === "Checkbox" || element.type === "Switch";
+    const content = choice ? selectedValue : inputValue;
+    const origin = refs.valueOrigin ?? (initial ? "initial" :
+      !choice && sample ? sampleOverride?.value !== undefined ? "override" : "sample" : content ? "value" : "none");
+    const control = options.renderControl({
+      element, classes, disabled, caption: label || textValue,
+      value: content, origin,
+      unusedSample: toggle || origin !== "override" ? sampleOverride?.value : undefined,
+      selected: multiple ? selectedValueSet(content) : new Set(content ? [content] : []),
+      checked: toggle ? isChecked : undefined,
+      placeholder: routeResolvedStringProperty(element, "placeholder", context),
+      hint: routeResolvedStringProperty(element, "hint", context)
+    });
+    return renderAnnotatedElement(markers, element.type, control, elementWidthWrapperStyle(element));
+  }
+
   if (element.type === "Input") {
     const type = stringProperty(element, "type") || "text";
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
     const control = `<input class="${classes}" data-mm-id="${escapeHtml(element.id)}" type="${escapeHtml(type)}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(inputValue)}"${disabledAttribute}>`;
     return renderAnnotatedElement(markers, element.type, control, elementWidthWrapperStyle(element));
   }
 
   if (element.type === "Textarea") {
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
     const rows = normalizePositiveInteger(stringProperty(element, "rows"), 3);
     return renderAnnotatedElement(markers, element.type, `<textarea class="${classes}" data-mm-id="${escapeHtml(element.id)}" rows="${rows}" placeholder="${escapeHtml(placeholder)}"${disabledAttribute}>${escapeHtml(inputValue)}</textarea>`, elementWidthWrapperStyle(element));
   }
 
   if (element.type === "DatePicker" || element.type === "DateInput" || element.type === "TimeInput" || element.type === "NumberInput") {
     const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const inputValue = refs.value ?? (stringProperty(element, "initial value") || sample || inputLiteralValue(value));
     const min = stringProperty(element, "min");
     const max = stringProperty(element, "max");
     const step = stringProperty(element, "step");
@@ -174,7 +196,6 @@ export function renderElement(
   }
 
   if (element.type === "Select") {
-    const selectedValue = refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value));
     const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
     if (refs.value !== undefined && !options.some(o => o.value === selectedValue)) {
       options.unshift({ value: selectedValue, label: selectedValue });
@@ -186,7 +207,7 @@ export function renderElement(
   }
 
   if (element.type === "MultiSelect") {
-    const selectedValues = selectedValueSet(refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value)));
+    const selectedValues = selectedValueSet(selectedValue);
     const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
     const optionHtml = options.length > 0
       ? options.map((option) => renderMultiSelectOption(option, selectedValues)).join("")
@@ -195,18 +216,17 @@ export function renderElement(
   }
 
   if (element.type === "Checkbox") {
-    const checked = element.properties["checked"] === true || isTruthyInitialValue(stringProperty(element, "initial value")) ? " checked" : "";
+    const checked = isChecked ? " checked" : "";
     const inputValue = value ? ` value="${escapeHtml(value)}"` : "";
     return renderAnnotatedElement(markers, element.type, `<label class="${classes}" data-mm-id="${escapeHtml(element.id)}"${ariaDisabled}><input type="checkbox"${inputValue}${checked}${disabledAttribute}>${escapeHtml(displayLabel || element.id)}</label>`);
   }
 
   if (element.type === "Switch") {
-    const checked = element.properties["checked"] === true || isTruthyInitialValue(stringProperty(element, "initial value")) ? " checked" : "";
+    const checked = isChecked ? " checked" : "";
     return renderAnnotatedElement(markers, element.type, `<label class="${classes}" data-mm-id="${escapeHtml(element.id)}"${ariaDisabled}><input type="checkbox" role="switch"${checked}${disabledAttribute}><span class="mm-switch-track"><span class="mm-switch-thumb"></span></span>${escapeHtml(displayLabel || element.id)}</label>`);
   }
 
   if (element.type === "RadioGroup" || element.type === "CheckboxGroup") {
-    const selectedValue = refs.value ?? (stringProperty(element, "initial value") || inputLiteralValue(value));
     const selectedValues = selectedValueSet(selectedValue);
     const name = stringProperty(element, "name") || element.id;
     const options = element.selectOptions.length > 0 ? element.selectOptions.map((option) => option.label) : [selectedValue || displayLabel || "Option"];

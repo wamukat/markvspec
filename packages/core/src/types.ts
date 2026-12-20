@@ -760,6 +760,20 @@ export interface MarkVSpecRenderOptions {
   layoutDisplayElements?: ReadonlyMap<string, string>;
   /** Document-only replacements must be applied while the host context is available. */
   renderDisplay?: (target: string, parentDisabled: boolean, fieldError?: boolean, slotName?: string) => string | undefined;
+  /** Optional static representation of a form control in a document drawing. */
+  renderControl?: (control: {
+    element: MarkVSpecElement;
+    classes: string;
+    disabled: boolean;
+    caption: string;
+    value: string;
+    unusedSample?: string;
+    origin: "initial" | "sample" | "override" | "resolved" | "unknown" | "value" | "none";
+    placeholder: string;
+    hint: string;
+    selected: ReadonlySet<string>;
+    checked?: boolean;
+  }) => string;
   fragmentParentDisabled?: boolean;
   renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string) => string | undefined;
   state?: string;
