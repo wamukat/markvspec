@@ -1,6 +1,6 @@
 import { useHandoff, exportHandoffDocument } from "./handoff-export.js";
 import * as vscode from "vscode";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { PdfBrowserCommand } from "@markvspec/exporter";
 import { defaultExportHtmlBaseName } from "./preview-shell.js";
 
@@ -21,15 +21,23 @@ export interface MarkVSpecExportCommands {
 }
 
 export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExportCommandsOptions): MarkVSpecExportCommands {
+  // VS Code identifies the bare index as Markdown. Accept it only for
+  // handoff exports, without changing language mode or classic behavior.
+  function supports(document: vscode.TextDocument, handoff: boolean) {
+    return options.isMarkVSpecDocument(document) ||
+      (handoff && document.uri.scheme === "file" && basename(document.uri.fsPath) === "vspec.project.md");
+  }
+
   const exportHtml = vscode.commands.registerCommand("markvspec.exportHtml", async (resource?: vscode.Uri) => {
     const started = Date.now();
     const document = await exportDocumentForResource(resource);
-    if (!document || !options.isMarkVSpecDocument(document)) {
+    const handoff = !!document && useHandoff(document);
+    if (!document || !supports(document, handoff)) {
       void vscode.window.showWarningMessage("Open a MarkVSpec document before exporting HTML.");
       return;
     }
 
-    if (useHandoff(document)) return exportHandoffDocument(document, "html");
+    if (handoff) return exportHandoffDocument(document, "html");
     const defaultUri = vscode.Uri.file(join(dirname(document.uri.fsPath), `${defaultExportHtmlBaseName(document.uri.fsPath)}.html`));
     const targetUri = await vscode.window.showSaveDialog({
       defaultUri,
@@ -51,12 +59,13 @@ export function registerMarkVSpecExportCommands(options: RegisterMarkVSpecExport
   const exportPdf = vscode.commands.registerCommand("markvspec.exportPdf", async (resource?: vscode.Uri) => {
     const started = Date.now();
     const document = await exportDocumentForResource(resource);
-    if (!document || !options.isMarkVSpecDocument(document)) {
+    const handoff = !!document && useHandoff(document);
+    if (!document || !supports(document, handoff)) {
       void vscode.window.showWarningMessage("Open a MarkVSpec document before exporting PDF.");
       return;
     }
 
-    if (useHandoff(document)) return exportHandoffDocument(document, "pdf");
+    if (handoff) return exportHandoffDocument(document, "pdf");
     if (document.isDirty) {
       const proceed = await vscode.window.showInformationMessage(
         "Export the current editor text, including unsaved changes?", { modal: true }, "Export"

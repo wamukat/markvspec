@@ -275,3 +275,25 @@ test("Japanese handoff prompts and missing browser guidance are localized", asyn
   assert.match(vscodeMock.warningMessages[0],/対応ブラウザー/u);
   assert.deepEqual(readdirSync(root),["screen.vspec.md"]);
 });
+
+test("both handoff commands accept a bare project index opened as Markdown", async t => {
+  const root = mkdtempSync(join(tmpdir(),"markvspec-project-"));
+  t.after(() => { vscodeMock.reset(); rmSync(root,{recursive:true,force:true}); });
+  const path = join(root,"vspec.project.md");
+  const text = ["---","id: PRJ-TEST","type: project","title: Test","screens:",
+    "  - id: SCR-HELLO","    path: hello.vspec.md","---","","# PRJ-TEST Test"].join("\n");
+  writeFileSync(path,text);
+  writeFileSync(join(root,"hello.vspec.md"), readFileSync("../../examples/01-basics/hello-screen.vspec.md","utf8"));
+  vscodeMock.reset();
+  vscodeMock.activeTextEditor = { document: Object.assign(textDocument(path), { languageId: "markdown", getText: () => text }) };
+  registerExports({ isMarkVSpecDocument: () => false });
+  await command("markvspec.exportHtml")();
+  assert.equal(vscodeMock.saveDialogCalls.length,0);
+  vscodeMock.exportFormat = "handoff";
+  await command("markvspec.exportPdf")();
+  assert.equal(vscodeMock.saveDialogCalls[0].defaultUri?.fsPath,join(root,"vspec.project.handoff.pdf"));
+  const target = join(root,"vspec.project.handoff.html");
+  vscodeMock.saveDialogResult = vscode.Uri.file(target);
+  await command("markvspec.exportHtml")();
+  assert.match(readFileSync(target,"utf8"),/SCR-HELLO/u);
+});

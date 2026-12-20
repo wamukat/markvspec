@@ -70,10 +70,10 @@ test("the bare project index is not skipped when exporting it alongside its scre
   const file = join(root,"vspec.project.md");
   writeFileSync(file,[
     "---","id: PRJ-TEST","type: project","title: Test","screens:",
-    "  - id: SCR-LOGIN","    path: login.vspec.md","---","","# PRJ-TEST Test"
+    "  - id: SCR-HELLO","    path: hello.vspec.md","---","","# PRJ-TEST Test"
   ].join("\n"));
-  writeFileSync(join(root,"login.vspec.md"), example);
+  writeFileSync(join(root,"hello.vspec.md"), readFileSync("../../examples/01-basics/hello-screen.vspec.md","utf8"));
   assert.equal(await main(["export","html",root,"--out",root,"--format","handoff"]),0);
-  assert.match(readFileSync(join(root,"vspec.project.handoff.html"),"utf8"),/SCR-LOGIN/u);
-  assert.ok(readdirSync(root).includes("login.handoff.html"));
+  assert.match(readFileSync(join(root,"vspec.project.handoff.html"),"utf8"),/SCR-HELLO/u);
+  assert.ok(readdirSync(root).includes("hello.handoff.html"));
 });
