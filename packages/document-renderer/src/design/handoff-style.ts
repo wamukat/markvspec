@@ -54,6 +54,9 @@ h1{font-size:1.6em}
 .spec td{display:block;padding:.5em}
 .spec td:before{display:block;content:attr(data-label);color:#45677b;font-weight:600;font-size:.85em}
 .drawing{overflow:auto}
+.drawing .mm-partial-preview{min-width:0;padding-inline:3px}
+.drawing .mm-partial-preview .mm-layout{padding-inline:3px}
+.drawing .mm-partial-preview .mm-wireframe{padding-inline:1px}
 .drawing>.mm-wireframe,.drawing>div>.mm-wireframe{min-width:0;padding:5px}
 }
 @media print{

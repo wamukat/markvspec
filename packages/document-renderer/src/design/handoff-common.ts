@@ -1,4 +1,4 @@
-import type { ReaderDocument, ReaderModel, ReaderSurface } from "@markvspec/core";
+import type { ReaderBranch, ReaderStep, ReaderDocument, ReaderModel, ReaderSurface } from "@markvspec/core";
 import { readerPartialViews } from "@markvspec/core";
 
 export function esc(value: unknown): string {
@@ -130,14 +130,19 @@ export function contexts(model: ReaderModel, ja: boolean) {
     }
     for (const a of c.doc.actions) {
       for (const binding of a.bindings) use(binding.element, c.ref(a.location,a.id));
+      const displayUse = (step?: ReaderStep, branch?: ReaderBranch) => {
+        const display = (branch ?? step?.direct)?.explicitDisplay;
+        const location = branch?.outcome ?? step?.step;
+        if (!display || !location) return;
+        const label = [a.id, step?.step.marker, branch?.outcome.result].filter(Boolean).join(" ");
+        const back = c.ref(location, label);
+        for (const target of [...display.targets, ...display.elements, ...display.messageOwners]) use(target, back);
+      };
       for (const step of a.steps) {
-        for (const owner of [step.direct,...step.branches]) {
-          const display = owner.explicitDisplay;
-          if (!display) continue;
-          const back = c.ref("outcome" in owner ? owner.outcome as object : step.step, a.id + " " + (step.step.marker ?? ""));
-          for (const target of [...display.targets,...display.elements,...display.messageOwners]) use(target,back);
-        }
+        displayUse(step);
+        for (const branch of step.branches) displayUse(step, branch);
       }
+      for (const branch of a.otherwise) displayUse(undefined, branch);
     }
   }
   return all;

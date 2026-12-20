@@ -54,6 +54,13 @@ document.fonts.ready.then(() => {
     const content = table.createTBody().insertRow().insertCell();
     content.append(...figure.childNodes);
     figure.append(table);
+    // Keep a short drawing together with its example and destination.
+    // Taller drawings can split between children under a repeated caption.
+    if (figure.offsetHeight < 860) {
+      figure.style.breakInside = "avoid";
+      const note = figure.previousElementSibling;
+      if (note?.matches(".note")) note.style.breakAfter = "avoid";
+    }
   }
   const blocks = document.querySelectorAll("main > :is(h2,h3,h4,table)");
   const tallTables = new Set(Array.from(blocks).filter(block => block.tagName === "TABLE" && block.offsetHeight > 300));

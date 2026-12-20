@@ -46,6 +46,11 @@ test("login errors are local to the corresponding mobile and desktop examples (#
     const targets = views.eq(offset+3).prev().find("a").filter((_,a) => $(a).text() === "L-MessageArea");
     assert.equal(targets.length,1);
     assert.equal(targets.attr("href"),offset ? "#d1-l109" : "#d1-l55");
+    for (const result of ["failure", "unavailable"]) {
+      const back = $("a").filter((_, node) => $(node).text() === "A-HandleLoginResponse P1 " + result);
+      assert.ok(back.length);
+      assert.ok($(back.attr("href")!).text().includes(result));
+    }
   }
 });
 
@@ -88,6 +93,13 @@ test("missing dependencies fail before printing and do not return a partial file
 
 test("embedded partials retain their own item markers inside the host", async () => {
   const $ = await render("05-reuse/profile-page-with-template.vspec.md");
+  const drawing = $("figure").first();
+  for (const [id, marker] of [["L-TopBar", "T·L4"], ["E-SectionTitle", "T·6"], ["E-LanguageSelect", "T·7"]]) {
+    const item = drawing.find('[data-mm-id="' + id + '"]').first();
+    assert.equal(item.closest(".mm-layout, .mm-element-wrap").find(".mm-marker").first().text(), marker);
+    const target = $("td a").filter((_, node) => $(node).text() === marker + " " + id).first();
+    assert.ok($(target.attr("href")!).text().includes(id));
+  }
   const partial = $("figure .mm-partial-preview").first();
   assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["L1", "1", "2", "3"]);
 });

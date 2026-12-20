@@ -45,6 +45,19 @@ function condition(c: HandoffContext, owner: object, test: ReaderCondition) {
   return link(source, names.get(test.key) ?? test.key) + " " + esc(test.expression) + " (" + status + ")";
 }
 
+// Composition deliberately suppresses template badges in live preview.
+// Reattach them only on the drawing copy, using the defining occurrence
+// (the same layout ID can be used in several viewports).
+type Marked = { id: string; documentRole?: "template"; properties: { marker?: unknown } };
+function badge(c: HandoffContext, record: Marked) {
+  if (record.documentRole !== "template") return record.properties.marker;
+  const origin = c.model.origin(record);
+  const source = origin && c.model.documents.get(origin.file)?.definition;
+  const original = source && [...source.layoutGroups, ...source.elements, ...source.actions, ...source.formGroups]
+    .find(item => item.id === record.id && item.location.line === origin.occurrence.line);
+  return "T·" + (original?.properties.marker || record.id);
+}
+
 function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows: string[][]; label: string }) {
   const { t, model } = c;
   const rows: string[][] = [];
@@ -53,7 +66,7 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
       return prefix + path.map(a => {
         const constraints = a.conditions.map(test => condition(c,a.layout,test));
         if (a.controller) constraints.push(c.ref(a.controller,a.controller.id));
-        const marker = a.layout.properties.marker;
+        const marker = badge(c, a.layout);
         return c.ref(a.layout,(marker ? marker + " " : "") + a.layout.id) +
           (constraints.length ? " [" + constraints.join(" · ") + "]" : "");
       }).join(" › ");
@@ -62,14 +75,15 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
       const e = p.element;
       const visible = p.visibleInPreview;
       const label = displayLabelForElement(e);
-      const title = c.ref(e, [e.properties.marker, e.id].filter(Boolean).join(" "));
+      const title = c.ref(e, [badge(c, e), e.id].filter(Boolean).join(" "));
       const reason = p.replacedBy ? c.ref(p.replacedBy,t("置換元","Replaced")) :
         p.display ? c.ref(p.display,t("差し込み","Inserted")) : "";
       const status = !visible ? t("非表示","Hidden") : p.disabledInPreview ? t("表示・無効","Visible · disabled") :
         p.triggers.length ? t("表示・有効","Visible · enabled") : t("表示","Visible");
       const triggers = p.triggers.map(a => {
         const matches = doc.composed.actions.filter(x => x.id === a.actionId);
-        const name = matches.length === 1 ? c.ref(matches[0],a.actionId) : esc(a.actionId);
+        const action = matches.length === 1 ? matches[0] : undefined;
+        const name = action ? c.ref(action, [badge(c, action), a.actionId].filter(Boolean).join(" ")) : esc(a.actionId);
         const event = a.explicitEvent ? esc(a.explicitEvent) : t("図の動作例 ","Preview ") + esc(a.previewEvent);
         const match = a.fromStateMatches === undefined ? t("開始条件未確定","Start unknown") :
           a.fromStateMatches ? t("開始状態に一致","Start state matches") : t("開始状態外","Outside start states");
@@ -102,7 +116,13 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
 
 export function renderFigures(c: HandoffContext) {
   const { doc, t } = c;
-  const result = { ...doc.composed };
+  const copy = <T extends Marked>(item: T): T => item.documentRole !== "template" ? item : {
+    ...item, documentRole: undefined, properties: { ...item.properties, marker: badge(c, item) }
+  };
+  const result = { ...doc.composed,
+    elements: doc.composed.elements.map(copy), layoutGroups: doc.composed.layoutGroups.map(copy),
+    formGroups: doc.composed.formGroups.map(copy), actions: doc.composed.actions.map(copy)
+  };
   registerPartialPreviews(result,new Map(c.model.partialsFor(doc.file)),new Map());
   const base = new Map<string | undefined, { rows: string[][]; label: string }>();
   return doc.views.map(({ documentPreview: s },i) => {
@@ -167,6 +187,7 @@ export function renderFigures(c: HandoffContext) {
     const others = doc.views.flatMap(({view},j) => i !== j && view.viewport === v.viewport && view.stateName === v.stateName ?
       [link(figureId(c,j),figureName(c,j) + " " + (view.scenario ? view.title : t("標準図","Standard")))] : []);
     const notices = [
+      result.screen.template ? t("T· はテンプレートの記号または ID","T· denotes a template marker or ID") : "",
       sample ? c.ref(sample,t("表示例の定義","Example definition")) : "",
       cases.length ? t("起点 ","Origin ") + esc(v.sourceStateId ?? t("未確定","Unknown")) + " · " + cases.join(" / ") : "",
       data.length ? t("表示用の値 ","Example values ") + data.join(" / ") : "",
