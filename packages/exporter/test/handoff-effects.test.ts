@@ -98,8 +98,13 @@ test("a caption is not the inserted text, and overlay actions are not dialog or 
   assert.match(views.eq(3).prev().text(),/Shown “Check the highlighted fields before submitting\.”/u);
   assert.doesNotMatch(views.eq(3).prev().text(),/Accepted/u);
   assert.match(views.eq(4).prev().text(),/Shown “Delete draft\?” \/ “This targetless dialog .*layout\.”$/u);
+  const dialogRows = views.eq(4).nextAll("table").first().find("td:first-child");
+  assert.ok(dialogRows.toArray().some(cell => $(cell).text().endsWith("E-CancelDeleteButtonCancel")));
   assert.match(views.eq(5).prev().text(),/Shown “Draft saved\.”$/u);
   assert.match(views.eq(1).prev().text(),/Shown “Email is required\.”/u);
+  const errorRow = views.eq(1).nextAll("table").first().find("tr").filter((_,row) => $(row).text().includes("E-EmailInput"));
+  assert.equal(errorRow.length,1);
+  assert.match(errorRow.text(),/L-Form/u);
   assert.match(views.eq(2).prev().text(),/Shown “This email address is already registered\.”/u);
   assert.doesNotMatch(views.first().prev().text(),/Shown “/u);
 });

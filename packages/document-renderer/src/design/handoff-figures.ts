@@ -92,6 +92,11 @@ function badge(c: HandoffContext, record: Marked) {
 function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows: string[][]; label: string }) {
   const { t, model } = c;
   const rows: string[][] = [];
+  const fieldTargets = new Set<string[]>();
+  // A field error can change without changing the field’s own visibility
+  // or conditions. Keep its row for navigation, even for an unverified
+  // instruction. Only the drawing notice confirms what was rendered.
+  const targets = new Set(surface.view.displayEffects.map(effect => effect.target));
   function walk(doc: ReaderDocument, s: ReaderSurface, prefix: string) {
     function trail(path: typeof s.hosts[number]) {
       return prefix + path.map(a => {
@@ -107,7 +112,7 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
       const visible = p.visibleInPreview;
       // A replacement has its own content in the figure notice. Do not
       // present a fallback label as the text of that occurrence.
-      const label = p.display || p.replacedBy ? undefined : displayLabelForElement(e);
+      const label = p.display?.element === e.id ? undefined : displayLabelForElement(e);
       const title = c.ref(e, [badge(c, e), e.id].filter(Boolean).join(" "));
       const reason = p.replacedBy ? c.ref(p.replacedBy,t("置換元","Replaced")) :
         p.display ? c.ref(p.display,t("差し込み","Inserted")) : "";
@@ -125,9 +130,11 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
         return item + event + " → " + name + "<br>" + match + a.conditions.map(test => "<br>" + condition(c,e,test)).join("");
       });
       const owner = p.dialog ? c.ref(p.dialog,p.dialog.id) : "";
-      rows.push([title + (label && label !== e.id ? "<br>" + esc(label) : ""),
+      const row = [title + (label && label !== e.id ? "<br>" + esc(label) : ""),
         ["<b>" + status + "</b>",reason,...p.conditions.map(x => condition(c,e,x))].filter(Boolean).join("<br>"),
-        [trail(p.path),owner].filter(Boolean).join(" › "),triggers.join("<br>")]);
+        [trail(p.path),owner].filter(Boolean).join(" › "),triggers.join("<br>")];
+      if (s === surface && !p.display && targets.has(e.id + ".error")) fieldTargets.add(row);
+      rows.push(row);
     }
     for (const host of readerPartialViews(model,s)) {
       if (!host.visibleInPreview || !host.target) continue;
@@ -138,7 +145,7 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
   walk(c.doc,surface,"");
   // Compare only columns shown here. Never reuse drawings, bindings, sample
   // values or branch effects on the basis of matching placement summaries.
-  const differences = rows.filter((row,i) => row[3] || !baseline || row.some((value,j) => baseline.rows[i]?.[j] !== value));
+  const differences = rows.filter((row,i) => row[3] || fieldTargets.has(row) || !baseline || row.some((value,j) => baseline.rows[i]?.[j] !== value));
   const note = baseline && differences.length !== rows.length ?
     '<p class="meta">' + t("操作と変更箇所を掲載。その他の項目の表示・条件は ","Controls and changes shown. For unchanged appearance and conditions see ") +
       baseline.label + t(" の配置表を参照。","." ) + '</p>' : "";
