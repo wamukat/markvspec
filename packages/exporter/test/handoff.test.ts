@@ -176,3 +176,126 @@ test("only the parser assigns history property owners, including compact, unknow
     }
   }
 });
+
+test("outcome index separates inherited conditions, trigger events, checks and inserted copy", async () => {
+  const $ = await render("03-actions/event-triggers.vspec.md");
+  const row = $("table").first().find("tr").filter((_, node) =>
+    $(node).text().includes("A-SubmitPreferences") && $(node).text().includes("invalid"));
+  assert.equal(row.length, 1);
+  const cells = row.find("td");
+  assert.match(cells.eq(0).text(), /idle.*E-PreferencesForm \[L122\]submit \[L123\].*Disable when initializing \[L54\].*E-SubmitButton.*Unspecified.*preview click.*F-PreferencesForm.submit/u);
+  assert.match(cells.eq(1).text(), /V-PreferencesForm.*E-EmailInput.*present and uses a valid email format/u);
+  assert.match(cells.eq(3).text(), /Stop.*L5 L-ValidationArea.*4 E-ValidationBanner.*Enter a valid notification email before saving\./u);
+  assert.doesNotMatch(row.text(), /Notification email is required/u);
+  assert.ok(row.find('a[href="#d1-l105"]').length);
+  const back = $("#d1-l313").closest("tr").find('a[href^="#display-"]');
+  assert.ok(cells.eq(3).find(back.attr("href")!).length);
+});
+
+test("outcome index links to long text in full and separately to both required inputs", async () => {
+  const name = "06-structured-sections/history-and-errors.vspec.md";
+  const text = "begin " + "an <example> & a word ".repeat(260) + "end";
+  const $ = await render(name, new Map([[name, examples.get(name)!.replace(
+    "text: Display name and notification email are required.", "text: " + text)]]));
+  const index = $("table").first();
+  const row = index.find('a[href="#d1-l103"]').closest("tr");
+  for (const n of [153,154,155,108,109,74]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length,1);
+  assert.match(row.text(), /See definition for full text/u);
+  assert.ok($("#d1-l74").closest("tr").text().includes(text));
+  assert.ok(!row.text().includes("begin "));
+  assert.equal(row.find("example").length,0);
+  assert.doesNotMatch(row.text(), /could not be saved/u);
+  assert.match(index.text(), /send-failed.*Account settings could not be saved/u);
+});
+
+test("a template link and an unbound button stay distinct in the composed placement table", async () => {
+  const $ = await render("05-reuse/responsive-slot-page.vspec.md");
+  const rows = $("#d1-f2").nextUntil("h2,h3").filter("table").find("tr");
+  const link = rows.filter((_, node) => $(node).text().includes("E-SettingsLink"));
+  assert.match(link.text(), /Link to \/account\/settings .*No action specified/u);
+  assert.equal(link.find('a[href="#d2-l80"]').length,1);
+  const button = rows.filter((_, node) => $(node).text().includes("Open settings"));
+  assert.match(button.text(), /No action specified/u);
+  assert.doesNotMatch(button.text(), /Link to/u);
+});
+
+test("step execution and validation applicability cite their own guards", async () => {
+  const entry = "06-structured-sections/rule-results.vspec.md";
+  const text = examples.get(entry)!.replace("- case: checked", "- receive:\n  - validation: V-Name.result\n$&");
+  const $ = await render(entry, new Map([[entry, text]]));
+  const checks = $("table").first().find("tbody td").eq(1);
+  assert.match(checks.text(), /Run step when .*確認可能.*\[L61\].*Validate when .*会員名区分.*required \[L81\].*E-Name.value is present/u);
+  for (const n of [61,81]) assert.equal(checks.find('a[href="#d1-l' + n + '"]').length,1);
+});
+
+test("business rule messages cite each plural message line, separately from a field validation", async () => {
+  const entry = "03-actions/display-effects.vspec.md";
+  const text = examples.get(entry)!.replace("This email address is already registered.", "$&\n  - Try a different address.");
+  const $ = await render(entry, new Map([[entry, text]]));
+  const index = $("table").first();
+  const duplicate = index.find('a[href="#d1-l230"]').closest("tr");
+  assert.match(duplicate.text(), /duplicate.*registered\. \[L230\].*Try a different address\. \[L231\]/u);
+  assert.equal(duplicate.find('a[href="#d1-l231"]').length,1);
+  assert.equal(duplicate.find('a[href="#d1-l221"]').length,0);
+  assert.equal(index.find('a[href="#d1-l221"]').length,1);
+});
+
+test("template actions and displays have separate indexes per composition and cite the declaring file", async () => {
+  const template = "05-reuse/responsive-template-shell.vspec.md";
+  const entry = "05-reuse/responsive-slot-page.vspec.md";
+  const text = examples.get(template)!.replace("- href: /account/settings", "$&\n- action: A-Settings\n- action event: click\n- disabled when: idle") +
+    "\n## Actions\n\n### A1:A-Settings Show\n\n#### From\n- idle\n\n#### P1: Process Show\n- case: shown\n  - state: idle\n  - display:\n    - target: L-DesktopShell\n    - element: E-ResponsiveDefaultMessage\n  - stop\n";
+  const $ = await render(entry, new Map([[entry, examples.get(entry)!], [template, text]]));
+  for (const prefix of ["d1","d2"]) {
+    const row = $('[id^="outcomes-' + prefix + '-"]').closest("tr");
+    assert.equal(row.length, 1);
+    assert.ok(row.find('a[href="#d2-l83"]').length);
+    assert.ok(row.find('[id^="display-' + prefix + '-"]').length);
+    assert.match(row.text(), /Responsive shell default content/u);
+  }
+  assert.ok($('a[href^="#display-d2-"]').length);
+});
+
+test("static display quotations respect text fallbacks, dialog content and toast captions", async () => {
+  const history = "06-structured-sections/history-and-errors.vspec.md";
+  const $ = await render(history, new Map([[history, examples.get(history)!.replaceAll("- text:", "- label:")]]));
+  assert.match($("table").first().text(), /Display name and notification email are required\. \[L74\].*Account settings could not be saved\. \[L79\]/u);
+  const entry = "03-actions/display-effects.vspec.md";
+  const text = examples.get(entry)!.replace("- message: This targetless", "- content: This targetless")
+    .replace("- message: Draft saved.", "$&\n- label: Undo\n- action: A-CloseDeleteDialog");
+  const index = (await render(entry, new Map([[entry, text]])))("table").first();
+  assert.match(index.text(), /Delete draft\?.*This targetless dialog.*\[L92\]/u);
+  const toast = index.find('a[href="#d1-l111"]').closest("tr");
+  assert.match(toast.text(), /Draft saved\./u);
+  assert.doesNotMatch(toast.text(), /Undo/u);
+});
+
+test("unplaced bindings retain own conditions and scalar references point to the effective occurrence", async () => {
+  const entry = "06-structured-sections/history-and-errors.vspec.md";
+  const text = examples.get(entry)!.replace("- E-SaveButton\n", "\n")
+    .replace("- action: A-SaveAccount", "$&\n- action event: click\n- visible when: idle")
+    .replace("- text: Display name", "- text: Older text\n- text: Display name");
+  const $ = await render(entry, new Map([[entry, text]]));
+  const index = $("table").first();
+  assert.match(index.text(), /E-SaveButton \[L70\]click \[L71\]No placement in these figures.*Show when idle \[L72\]/u);
+  assert.match(index.text(), /Display name and notification email are required\. \[L77\]/u);
+  assert.doesNotMatch(index.text(), /Older text/u);
+});
+
+test("a replaced href cites the final declaration in the template", async () => {
+  const entry = "05-reuse/responsive-slot-page.vspec.md";
+  const template = "05-reuse/responsive-template-shell.vspec.md";
+  const text = examples.get(template)!.replace("- href: /account/settings","$&\n- href: /revised");
+  const $ = await render(entry, new Map([[entry,examples.get(entry)!], [template,text]]));
+  const row = $("#d1-f2").nextUntil("h2,h3").filter("table").find('a[href="#d2-l81"]').closest("tr");
+  assert.match(row.text(), /Link to \/revised \[L81\]/u);
+});
+
+test("a guard following constraints does not replace the constraint's own when", async () => {
+  const entry = "03-actions/single-field-validation.vspec.md";
+  const text = examples.get(entry)!.trimEnd() + "\n- when: idle\n";
+  const $ = await render(entry, new Map([[entry, text]]));
+  const index = $("table").first();
+  assert.match(index.text(), /Validate when idle \[L169\].*Apply constraint when E-AgeInput.value is present \[L167\]/u);
+  assert.doesNotMatch(index.text(), /Apply constraint when idle/u);
+});

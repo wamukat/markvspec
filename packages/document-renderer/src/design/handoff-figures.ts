@@ -1,3 +1,4 @@
+import { citation, badge, type Marked } from "./handoff-evidence.js";
 import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
@@ -76,19 +77,6 @@ function condition(c: HandoffContext, owner: object, test: ReaderCondition) {
   return link(source, names.get(test.key) ?? test.key) + " " + esc(test.expression) + " (" + status + ")";
 }
 
-// Composition deliberately suppresses template badges in live preview.
-// Reattach them only on the drawing copy, using the defining occurrence
-// (the same layout ID can be used in several viewports).
-type Marked = { id: string; documentRole?: "template"; properties: { marker?: unknown } };
-function badge(c: HandoffContext, record: Marked) {
-  if (record.documentRole !== "template") return record.properties.marker;
-  const origin = c.model.origin(record);
-  const source = origin && c.model.documents.get(origin.file)?.definition;
-  const original = source && [...source.layoutGroups, ...source.elements, ...source.actions, ...source.formGroups]
-    .find(item => item.id === record.id && item.location.line === origin.occurrence.line);
-  return "T·" + (original?.properties.marker || record.id);
-}
-
 function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows: string[][]; label: string }) {
   const { t, model } = c;
   const rows: string[][] = [];
@@ -129,6 +117,11 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
           a.disabledInPreview ? t("無効","Disabled") : t("有効","Enabled")) + "<br>" : "";
         return item + event + " → " + name + "<br>" + match + a.conditions.map(test => "<br>" + condition(c,e,test)).join("");
       });
+      if (typeof e.properties.href === "string") {
+        triggers.push(t("リンク先 ", "Link to ") + esc(e.properties.href) + citation(c, e, e.propertyLocations.href?.at(-1)?.line));
+      } else if (e.type === "Link") triggers.push(t("リンク先の指定なし", "No href specified"));
+      if (!p.triggers.length && !e.properties.action && (e.type === "Link" || e.type === "Button"))
+        triggers.push(t("操作の指定なし", "No action specified"));
       const owner = p.dialog ? c.ref(p.dialog,p.dialog.id) : "";
       const row = [title + (label && label !== e.id ? "<br>" + esc(label) : ""),
         ["<b>" + status + "</b>",reason,...p.conditions.map(x => condition(c,e,x))].filter(Boolean).join("<br>"),
