@@ -746,7 +746,7 @@ function renderSlotDefault(
   return "";
 }
 
-function isLayoutVisible(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+export function isLayoutVisible(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
   options = documentModelOptions(group, options);
   const visibleWhen = layoutConditionValues(group, "visible when");
   if (visibleWhen.length > 0 && !visibleWhen.some((condition) => isShownForCondition(condition, activeState, stateNames, options))) {

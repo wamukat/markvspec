@@ -431,7 +431,7 @@ function renderDialogActionButtons(
     .join("");
 }
 
-function isElementVisible(element: MarkVSpecElement, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
+export function isElementVisible(element: MarkVSpecElement, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
   if (element.visibleWhen.length > 0 && !element.visibleWhen.some((condition) => isShownForCondition(condition, activeState, stateNames, options))) {
     return false;
   }

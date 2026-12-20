@@ -17,6 +17,15 @@ import type {
 } from "./types.js";
 
 export function parseMarkVSpec(source: string): MarkVSpecParseResult {
+  return parseDocument(source, false);
+}
+
+/** Internal to the reader model. Keep the legacy JSON projection unchanged. */
+export function parseReaderDocument(source: string): MarkVSpecParseResult {
+  return parseDocument(source, true);
+}
+
+function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseResult {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   const document = parseMarkdownDocument(source, diagnostics);
   addUnknownFrontMatterDiagnostics(document, screenFrontMatterKeys, diagnostics);
@@ -51,7 +60,7 @@ export function parseMarkVSpec(source: string): MarkVSpecParseResult {
 
   applyLayoutSectionSemantics(result, parseLayoutSectionSemantics(document));
   applyElementSectionSemantics(result, parseElementSectionSemantics(document));
-  applyActionSectionSemantics(result, parseActionSectionSemantics(document));
+  applyActionSectionSemantics(result, parseActionSectionSemantics(document, preserveCases));
   applySmallSectionSemantics(result, parseSmallSectionSemantics(document));
   resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);

@@ -287,8 +287,9 @@ export function parseElementSectionSemantics(document: MarkdownDocument): Elemen
   };
 }
 
-export function parseActionSectionSemantics(document: MarkdownDocument): ActionSemanticResult {
+export function parseActionSectionSemantics(document: MarkdownDocument, preserveCases = false): ActionSemanticResult {
   return parseActionSectionSemanticsWithSupport(document, {
+    preserveCases,
     isSectionNotesHeading,
     isEntityNoteBlock,
     appendEntityProseLines,

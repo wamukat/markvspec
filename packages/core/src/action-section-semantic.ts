@@ -46,6 +46,7 @@ export interface ActionSemanticResult {
 }
 
 export interface ActionSectionSemanticSupport {
+  preserveCases?: boolean;
   isSectionNotesHeading(block: BlockAst): boolean;
   isEntityNoteBlock(block: BlockAst): boolean;
   appendEntityProseLines(entity: { overview?: string[]; notes?: string[] }, block: BlockAst, hasStructuredContent: boolean): void;
@@ -222,7 +223,7 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
         currentProcessHasStructuredContent = true;
         for (const item of support.listItems([block])) {
           const bullet = support.parsedBulletFromListItem(item);
-          currentActionContext = applyActionBulletToContext(currentAction, sectionNestedBullet(bullet), currentActionContext, diagnostics);
+          currentActionContext = applyActionBulletToContext(currentAction, sectionNestedBullet(bullet), currentActionContext, diagnostics, support.preserveCases);
         }
         continue;
       }

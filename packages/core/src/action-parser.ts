@@ -48,7 +48,8 @@ export function applyActionBulletToContext(
   action: MarkVSpecAction,
   bullet: ActionBulletInput,
   context: ActionParseContext,
-  diagnostics: MarkVSpecDiagnostic[] = []
+  diagnostics: MarkVSpecDiagnostic[] = [],
+  preserveCases = false
 ): ActionParseContext {
   if (context.ignoredBlockIndent !== undefined && bullet.indent > context.ignoredBlockIndent) {
     return { ignoredBlockIndent: context.ignoredBlockIndent };
@@ -129,7 +130,7 @@ export function applyActionBulletToContext(
 
       const directCaseName = parseDirectCaseName(bullet.text);
       if (directCaseName) {
-        getProcessStepOutcome(context.processStep, directCaseName, bullet.location);
+        getProcessStepOutcome(context.processStep, directCaseName, bullet.location, preserveCases);
         return {
           block: context.block,
           processStep: context.processStep,
@@ -1158,8 +1159,12 @@ function getActionOutcome(action: MarkVSpecAction, result: string, location?: So
   return outcome;
 }
 
-function getProcessStepOutcome(step: MarkVSpecProcessStep, result: string, location?: SourceLocation): MarkVSpecActionOutcome {
-  const existing = step.outcomes.find((outcome) => outcome.result === result);
+function getProcessStepOutcome(step: MarkVSpecProcessStep, result: string, location?: SourceLocation, startOccurrence = false): MarkVSpecActionOutcome {
+  // Child bullets belong to the most recent occurrence. The legacy projection
+  // still creates exactly one outcome per name, even for interleaved cases.
+  const last = step.outcomes.at(-1);
+  const existing = startOccurrence ? undefined :
+    last?.result === result ? last : step.outcomes.find((outcome) => outcome.result === result);
   if (existing) {
     existing.location ??= location;
     return existing;
