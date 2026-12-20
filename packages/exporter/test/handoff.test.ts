@@ -159,3 +159,20 @@ test("history field continuation rows identify the declaring key across page bre
     }
   }
 });
+
+test("only the parser assigns history property owners, including compact, unknown and interrupted declarations", async () => {
+  const entry = "06-structured-sections/history-and-errors.vspec.md";
+  const original = examples.get(entry)!;
+  for (const [separator,attached] of [["",true],["  x-note: unexpected\n",true],["  <!-- test -->\n",false]] as const) {
+    const text = original.replace("  label: Date\n  required: true\n  type: date",
+      "  - label:Date\n" + separator + "  - required: true\n  - type: date");
+    const $ = await render(entry,new Map([[entry,text]]));
+    const owner = (line: number) => $("#d1-l"+line).closest("tr").find('a[href="#d1-l191"]').text();
+    assert.equal(owner(192),"date");
+    const offset = separator ? 1 : 0;
+    for (const line of [193,194]) {
+      assert.equal($("#d1-l"+(line+offset)).length,1);
+      assert.equal(owner(line+offset),attached ? "date" : "");
+    }
+  }
+});

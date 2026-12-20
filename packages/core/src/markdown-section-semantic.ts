@@ -200,12 +200,12 @@ const validationSectionSemanticSupport: ValidationSectionSemanticSupport = {
   splitKeyValue
 };
 
-export function parseSmallSectionSemantics(document: MarkdownDocument): SmallSectionSemanticResult {
+export function parseSmallSectionSemantics(document: MarkdownDocument, preservePropertyLines = false): SmallSectionSemanticResult {
   const sections = collectSectionAst(document);
   const orderDiagnostics = semanticSectionOrderDiagnostics(sections);
   const sectionResults = sections
     .filter((section) => isSmallSemanticSection(section.kind))
-    .map((section) => parseSmallSection(document, sections, section));
+    .map((section) => parseSmallSection(document, sections, section, preservePropertyLines));
   const payloads = sectionResults.map((result) => result.payload);
 
   return {
@@ -321,7 +321,7 @@ function isSmallSemanticSection(kind: SectionKind): boolean {
     kind === "Unknown";
 }
 
-function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], section: SectionAst): SectionSemanticResult {
+function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], section: SectionAst, preservePropertyLines: boolean): SectionSemanticResult {
   switch (section.kind) {
     case "States":
       return resultFor(section, "states", parseStatesSection(section), ["states:list"]);
@@ -351,7 +351,7 @@ function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], s
     case "ErrorCodes":
       return resultFor(section, "errorCodes", parseErrorCodesSection(section), ["error-codes:list"]);
     case "HistoryFields":
-      return resultFor(section, "historyFields", parseHistoryFieldsSection(document, sections, section), ["history-fields:list"]);
+      return resultFor(section, "historyFields", parseHistoryFieldsSection(document, sections, section, preservePropertyLines), ["history-fields:list"]);
     case "History":
       return resultFor(section, "historyEntries", parseHistorySection(document, sections, section), ["history:list"]);
     case "Unknown":
@@ -1401,7 +1401,7 @@ function parseErrorCodesSection(section: SectionAst): Pick<SectionSemanticResult
   };
 }
 
-function parseHistoryFieldsSection(document: MarkdownDocument, sections: SectionAst[], section: SectionAst): Pick<SectionSemanticResult, "historyFields" | "sectionProse"> {
+function parseHistoryFieldsSection(document: MarkdownDocument, sections: SectionAst[], section: SectionAst, preservePropertyLines: boolean): Pick<SectionSemanticResult, "historyFields" | "sectionProse"> {
   const fields: MarkVSpecHistoryFieldSchema[] = [];
   const overviewLines: string[] = [];
   const noteLines: string[] = [];
@@ -1467,6 +1467,7 @@ function parseHistoryFieldsSection(document: MarkdownDocument, sections: Section
     if (!grammarStructuredItemForContext("history-field.property", key).represented) {
       continue;
     }
+    if (preservePropertyLines) (current.propertyLines ??= []).push(line.line);
     if (key === "label") {
       current.label = value || current.key;
     } else if (key === "required") {

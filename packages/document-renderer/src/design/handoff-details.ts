@@ -75,8 +75,8 @@ export function definitionDetails(c: HandoffContext): string {
     spec.screenData ?? [], spec.entryPoints ?? []]) {
     for (const item of group) declarations.set("location" in item ? item.location.line : item.line, item);
   }
-  const historyFields = new Map(spec.historyFields.map(field => [field.location.line, field]));
-  let historyField: typeof spec.historyFields[number] | undefined;
+  const historyProperties = new Map(spec.historyFields.flatMap(field =>
+    (field.propertyLines ?? []).map(line => [line, field] as const)));
   const states = new Map(spec.states.map(state => [state.location.line, state]));
   const elements = new Map(spec.elements.map(element => [element.location.line, element]));
   const layoutItems = new Map(layoutScopes.flatMap(scope => scope.flatMap(layout =>
@@ -150,12 +150,11 @@ export function definitionDetails(c: HandoffContext): string {
     const definition = declarations.get(at);
     // History field properties can be plain continuation lines or nested bullets.
     // Keep the declaring key visible even when printing splits the table.
-    if (historyField && row.sectionKind === "HistoryFields" && (row.kind === "prose" || row.kind === "property")
-        && /^\s*(?:-\s+)?(?:label|required|type)\s*:/iu.test(row.raw)) {
+    const historyField = historyProperties.get(at);
+    if (historyField) {
       rows.push([anchor(at) + c.ref(historyField, historyField.key), esc(row.raw.trim()), String(at)]);
       continue;
     }
-    historyField = historyFields.get(at);
     if (row.kind === "heading" && (row.depth ?? 0) <= 3) {
       flush();
       const section = row.depth === 2;
@@ -195,7 +194,7 @@ export function definitionDetails(c: HandoffContext): string {
     if (row.kind === "prose" || row.kind === "code" || row.kind === "unknown") {
       flush();
       const block = [row];
-      while (lines[index + 1]?.kind === row.kind && lines[index + 1].line <= row.endLine) {
+      while (lines[index + 1]?.kind === row.kind && lines[index + 1].line <= row.endLine && !historyProperties.has(lines[index + 1].line)) {
         block.push(lines[++index]);
       }
       const tag = row.kind === "code" ? "pre" : "p";

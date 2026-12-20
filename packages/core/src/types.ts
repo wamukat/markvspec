@@ -609,6 +609,8 @@ export interface MarkVSpecErrorCode {
 export type MarkVSpecHistoryFieldType = "string" | "date";
 
 export interface MarkVSpecHistoryFieldSchema {
+  /** Reader-only source occurrences of recognized field properties. */
+  propertyLines?: number[];
   key: string;
   label: string;
   required: boolean;

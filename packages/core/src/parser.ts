@@ -25,7 +25,7 @@ export function parseReaderDocument(source: string): MarkVSpecParseResult {
   return parseDocument(source, true);
 }
 
-function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseResult {
+function parseDocument(source: string, readerMode: boolean): MarkVSpecParseResult {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   const document = parseMarkdownDocument(source, diagnostics);
   addUnknownFrontMatterDiagnostics(document, screenFrontMatterKeys, diagnostics);
@@ -60,16 +60,16 @@ function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseRe
 
   applyLayoutSectionSemantics(result, parseLayoutSectionSemantics(document));
   applyElementSectionSemantics(result, parseElementSectionSemantics(document));
-  applyActionSectionSemantics(result, parseActionSectionSemantics(document, preserveCases));
-  if (preserveCases) finalizeReaderTransitions(result);
-  applySmallSectionSemantics(result, parseSmallSectionSemantics(document));
+  applyActionSectionSemantics(result, parseActionSectionSemantics(document, readerMode));
+  if (readerMode) finalizeReaderTransitions(result);
+  applySmallSectionSemantics(result, parseSmallSectionSemantics(document, readerMode));
   resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);
   parseEntries(document, result);
   connectInitialDisplay(document, result);
   parseTransfers(document, result);
   checkSending(document, result);
-  if (preserveCases) {
+  if (readerMode) {
     let previous: number | undefined;
     for (const [key, line] of document.frontMatterLines) {
       if (key !== "default-state" && key !== "default state") continue;
