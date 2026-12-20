@@ -756,6 +756,9 @@ export interface MarkVSpecRenderOptions {
   fieldErrorDisplays?: readonly Pick<MarkVSpecDisplayEffect, "target" | "message">[];
   /** Scenario replacements keyed by the target layout ID for this view only. */
   layoutDisplayElements?: ReadonlyMap<string, string>;
+  /** Document-only replacements must be applied while the host context is available. */
+  renderDisplay?: (target: string, parentDisabled: boolean, fieldError?: boolean) => string | undefined;
+  fragmentParentDisabled?: boolean;
   renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string) => string | undefined;
   state?: string;
   viewport?: string;

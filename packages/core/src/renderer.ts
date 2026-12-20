@@ -126,7 +126,7 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
 
     return {
       renderKey,
-      html: renderElement(element, actionMarkersByElementId, activeState, stateNames, { ...options, routeValues, viewValues: options.viewValues ?? defaultViewValues(result) }, false, withElementRendererCallbacks({
+      html: renderElement(element, actionMarkersByElementId, activeState, stateNames, { ...options, routeValues, viewValues: options.viewValues ?? defaultViewValues(result) }, options.fragmentParentDisabled, withElementRendererCallbacks({
         ...renderContextForState(result, activeState),
         routeValues,
         sampleOverrides: options.sampleOverrides ?? {},
@@ -178,7 +178,7 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
           normallyContainedLayoutIds: normallyContainedLayoutIdsFor(layoutGroups, layoutById, result),
           controlledPanelLayoutIds: controlledPanelLayoutIdsFor(result.elements, layoutById)
         }),
-        false,
+        options.fragmentParentDisabled,
         undefined,
         layoutDepthFor(layoutId, layoutGroups)
       )
@@ -424,7 +424,8 @@ function renderLayoutGroupOnce(
   const contentGroup: MarkVSpecLayoutGroup = replacement
     ? { ...group, partial: undefined, items: [{ type: "contains", targetId: replacement, location: group.location, raw: replacement }] }
     : group;
-  const partial = contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, group.viewport || context.slotViewport || options.viewport);
+  const injected = options.renderDisplay?.(group.id, childDisabled);
+  const partial = injected ?? (contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, group.viewport || context.slotViewport || options.viewport));
   const children = partial ?? renderLayoutGroupChildren(
     contentGroup,
     layoutById,

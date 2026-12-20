@@ -1,3 +1,4 @@
+import { documentDisplayPlan } from "./display-effect.js";
 import { activeControlledPanelReferences, controlledPanelReferences } from "./element-domain.js";
 import { isActiveCondition, isElementVisible, previewElementStatus } from "./element-renderer.js";
 import { layoutConditionValues } from "./layout-domain.js";
@@ -27,6 +28,8 @@ type Display = StateScreenReadModel["displayEffects"][number];
 
 export interface ReaderAncestor {
   visibleInPreview: boolean;
+  /** Rooted fragments are separate from the layout that received them. */
+  fragment?: Display;
   controller?: Element;
   controllerConditions?: ReaderCondition[];
   /** Only the children are replaced. The host remains in the wireframe. */
@@ -70,9 +73,14 @@ export interface ReaderPlacement {
   panels: { item: Element["tabs"][number]; conditions: ReaderCondition[] }[];
 }
 
-export interface ReaderPlacementView {
+export interface ReaderPlacementView extends ReaderSurface {
+  /** Design preview / PDF, including element replacements and field destinations. */
+  documentPreview: ReaderSurface;
+}
+
+export interface ReaderSurface {
   view: StateScreenReadModel;
-  /** Controls in the static wireframe, including replacements. */
+  /** Controls in this surface, including replacements. */
   placements: ReaderPlacement[];
   /** Additional surfaces in design preview and print. Never imply a static layout target. */
   previewOverlays: ReaderPlacement[];
@@ -84,10 +92,16 @@ export interface ReaderPlacementView {
  * No process eligibility is inferred from a visible or enabled preview control. */
 export function readerPlacements(result: Spec, hasPartial: (layout: Layout) => boolean = () => false): ReaderPlacementView[] {
   return buildViewportStateScreenReadModels(result, result).flatMap(({ models }) =>
-    models.map(view => forView(result, view, hasPartial)));
+    models.map(view => {
+      const wireframe = forView(result, view, hasPartial);
+      const documentPreview = view.displayEffects.some(d => d.target)
+        ? forView(result, view, hasPartial, documentDisplayPlan(result, view.displayEffects)) : wireframe;
+      return { ...wireframe, documentPreview };
+    }));
 }
 
-function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean): ReaderPlacementView {
+function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean,
+  plan?: ReturnType<typeof documentDisplayPlan>): ReaderSurface {
   const hosts: ReaderAncestor[][] = [];
   const placements: ReaderPlacement[] = [];
   const previewOverlays: ReaderPlacement[] = [];
@@ -99,8 +113,8 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
   // The static renderer selects one element per layout before traversing the
   // tree. A command targeting a control, a field message or a standalone
   // notification remains in view.displayEffects without creating a placement.
-  const replacements = new Map<string, Display>();
-  for (const effect of view.displayEffects) {
+  const replacements = plan?.replacements ?? new Map<string, Display>();
+  if (!plan) for (const effect of view.displayEffects) {
     if (effect.target && effect.element) replacements.set(effect.target, effect);
   }
   const contained = new Map([[index, normallyContainedLayoutIdsFor(groups, index, result)]]);
@@ -135,8 +149,10 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
 
   function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement, output = placements) {
     const status = previewElementStatus(element, stateName, stateNames, options);
-    const visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
+    let visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
       && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
+    const target = plan && !display && visibleInPreview ? replacements.get(element.id) : undefined;
+    if (target) { replacedBy = target; visibleInPreview = false; }
     const parentDisabled = path.some(p => p.disabledInPreview);
     const disabledInPreview = status.disabled || (!dialog && parentDisabled);
     const panels = [...element.tabs, ...element.accordionItems].map(item => ({
@@ -187,23 +203,37 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
         if (button?.type === "Button") place(button, path, item, display, replacedBy, placed, output);
       }
     }
+    if (target) inject(target);
+    else if (plan && !display && visibleInPreview) {
+      for (const error of plan.errors.get(element.id) ?? []) inject(error);
+    }
+    function inject(effect: Display) {
+      if (!effect.element) return;
+      const replacement = elements.get(effect.element);
+      if (replacement) withPanels(replacement, index, path, item, effect);
+      const layout = index.get(effect.element);
+      if (layout) visit(layout, index, path, item, undefined, effect);
+    }
     return { placed, status };
   }
 
   function visit(layout: Layout, local: Map<string, Layout>, parents: ReaderAncestor[], item?: Item,
     control?: { owner: ReaderPlacement; active: boolean; conditions: ReaderCondition[] },
     display?: Display, replacedBy?: Display) {
-    if (parents.some(p => p.layout === layout)) return;
+    // A document fragment renders the source layout once, without replaying
+    // its own command. Only the static renderer shares the host traversal.
+    const fragment = plan ? display : undefined;
+    if (parents.some(p => p.layout === layout && p.fragment === fragment)) return;
     const keys = ["visible when", "hidden when", "disabled when", "enabled when", "selected when", "active when"] as const;
     const conditions = keys.flatMap(key => layoutConditionValues(layout, key).map((value, i) =>
       condition(layout, key, value, layout.propertyLocations[key]?.[i]?.line ?? layout.location.line)));
     const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview && !p.rendersPartial) && (!control || control.active && control.owner.visibleInPreview)
       && isLayoutVisible(layout, stateName, stateNames, options);
-    const replacement = visibleInPreview ? replacements.get(layout.id) : undefined;
+    const replacement = visibleInPreview && !(plan && display) ? replacements.get(layout.id) : undefined;
     const path: ReaderAncestor[] = [...parents, {
       rendersPartial: visibleInPreview && !replacement && !!layout.partial?.id && hasPartial(layout),
       contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control?.conditions,
-      layout, item, conditions, visibleInPreview, controller: control?.owner.element,
+      layout, fragment, item, conditions, visibleInPreview, controller: control?.owner.element,
       disabledInPreview: !!control?.owner.disabledInPreview || previewLayoutStatus(layout, stateName, stateNames, options).disabled
     }];
     if (layout.partial) hosts.push(path);
@@ -223,7 +253,14 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
         childAt(child.type === "field" ? child.elementId : child.targetId, child, display, replacement ?? replacedBy);
       }
     }
-    if (replacement?.element) childAt(replacement.element, undefined, replacement);
+    if (replacement?.element) {
+      if (plan) {
+        const group = index.get(replacement.element);
+        const element = elements.get(replacement.element);
+        if (group) visit(group, index, path, undefined, undefined, replacement);
+        if (element) withPanels(element, index, path, undefined, replacement);
+      } else childAt(replacement.element, undefined, replacement);
+    }
 
     function childAt(id: string, child?: Item, effect?: Display, removed?: Display) {
       const group = local.get(id);
@@ -244,6 +281,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     // deeper panel definitions, but do not advertise controls absent from HTML.
     let canExpand = true;
     for (const ancestor of path) {
+      if (plan && display && ancestor.fragment !== display) continue;
       if (ancestor.item?.type === "slot") canExpand = true;
       if (ancestor.controller) canExpand = false;
     }

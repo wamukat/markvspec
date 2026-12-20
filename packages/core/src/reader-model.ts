@@ -8,7 +8,7 @@ import { resolveDisplayState } from "./display-state.js";
 import { evaluateMarkVSpecDiagnostics } from "./validation-gate.js";
 import { readerActions, type ReaderAction, type ReaderActionContext } from "./reader-actions.js";
 import { readerSource, type ReaderSourceLine, type ReaderSource } from "./reader-source.js";
-import { readerPlacements, type ReaderPlacementView } from "./reader-placements.js";
+import { readerPlacements, type ReaderPlacementView, type ReaderSurface } from "./reader-placements.js";
 import { readerDependencies } from "./reader-dependencies.js";
 import { readerDiagnostics } from "./reader-validation.js";
 import type { MarkVSpecParseResult as Spec, MarkVSpecDiagnostic, MarkVSpecProjectParseResult, SourceLocation } from "./types.js";
@@ -437,7 +437,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
 }
 
 /** State selection at a host is local to this placement. Never mutate the partial's default. */
-export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderPlacementView) {
+export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderSurface) {
   return hosts.flatMap(path => {
     const layout = path.at(-1)!.layout;
     const ref = layout.partial;

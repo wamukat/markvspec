@@ -393,3 +393,51 @@ test("targetless preview overlays retain scenario-dependent controls separately 
   assert.ok(cancel.triggers[0].disabledInPreview);
   assert.match(preview, /<button [^>]*data-mm-id="E-CancelDeleteButton" disabled/u);
 });
+
+test("a hidden dialog or toast leaves no overlay that can obscure the wireframe", () => {
+  const text = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
+    .replace("- title: Delete draft?", "- title: Delete draft?\n- hidden when: ${route.hash} = locked")
+    .replace("- message: Draft saved.", "- message: Draft saved.\n- hidden when: idle")
+    .replace("### idle-dialog\n\n- state: idle", "### idle-dialog\n\n- state: idle\n- route:\n  - hash: locked");
+  const result = buildReaderModel({ entry, sources: new Map([[entry, text]]) });
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const doc = result.model.documents.get(entry)!;
+  const overlays = doc.views.flatMap(v => v.previewOverlays);
+  assert.equal(overlays.length, 4);
+  assert.ok(overlays.every(p => !p.visibleInPreview && p.triggers.every(t => !t.visibleInPreview)));
+  const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+  assert.doesNotMatch(preview, /data-mm-display-(modal|toast|toast-region)=/u);
+});
+
+test("design displays preserve each host restriction and distinguish field errors from replacements", () => {
+  const source = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
+    .replace("- L-Form\n", "- L-Form\n- L-Form\n")
+    .replace("- E-SaveButton\n", "- E-SaveButton\n- E-SaveButton\n");
+  for (const target of ["L-MessageArea", "E-SaveButton", "E-EmailInput.error", "E-EmailInput"]) {
+    for (const payload of ["E-CancelDeleteButton", "L-Page"]) {
+      for (const restriction of ["", "\n- disabled when: idle", "\n- hidden when: idle"]) {
+        const text = source.replace("- stack", "- stack" + restriction)
+          .replace("target: L-MessageArea\n    - element: E-FormBanner", "target: " + target + "\n    - element: " + payload);
+        const r = buildReaderModel({ entry, sources: new Map([[entry, text]]) });
+        assert.ok(r.ok, JSON.stringify(r.diagnostics));
+        const doc = r.model.documents.get(entry)!;
+        const i = doc.views.findIndex(v => v.view.title === "idle-layout-element");
+        const view = doc.views[i].documentPreview;
+        const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
+        const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
+        const visible = view.placements.filter(p => p.visibleInPreview);
+        const actual = Array.from(wire.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
+        assert.deepEqual(visible.map(p => p.element.id), actual);
+        if (payload === "E-CancelDeleteButton") {
+          const buttons = visible.filter(p => p.element.id === payload);
+          assert.equal(buttons.length, restriction.includes("hidden") ? 0 : target.startsWith("L-") ? 1 : 2);
+          for (const button of buttons) {
+            assert.equal(button.display?.target, target);
+            assert.equal(button.triggers[0].disabledInPreview, restriction.includes("disabled"));
+            assert.equal(wire.includes('data-mm-id="E-CancelDeleteButton" disabled'), restriction.includes("disabled"));
+          }
+        }
+      }
+    }
+  }
+});

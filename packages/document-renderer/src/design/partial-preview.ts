@@ -3,6 +3,7 @@ import { partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "../index.js";
 import { pathToFileURL } from "node:url";
 import {
   baselineRenderOptions,
+  documentDisplayPlan,
   resolveViewport,
   parseFieldErrorTarget,
   resolveDisplayMessageReference,
@@ -17,7 +18,6 @@ import type {
 import { escapeHtml } from "./design-document-renderer.js";
 import {
   appendHtmlBeforeClosingRootDiv,
-  insertHtmlIntoElementRenderKey,
   namespacePreviewRenderKeys
 } from "./preview-html-postprocess.js";
 
@@ -41,7 +41,6 @@ interface PartialTarget {
   stateByScreenState: Map<string, string>;
   defaultState?: string;
   content?: string;
-  elementId?: string;
   line?: number;
 }
 
@@ -115,49 +114,13 @@ function embedPartialPreviewsForResult(
   let output = html;
   const modalDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Dialog");
   const toastDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Toast");
-  for (const display of displayEffects) {
-    const fieldErrorElementId = display.target ? parseFieldErrorTarget(display.target) : undefined;
-    if (!fieldErrorElementId) {
-      continue;
-    }
-    const content = renderFieldErrorDisplayContent(result, display, viewport, screenState, messagesForResult, markerLink, fragmentValues);
-    if (content) {
-      output = insertFieldErrorContent(output, fieldErrorElementId, content);
-    }
-  }
-  for (const display of displayEffects) {
-    if (!display.message || !display.target || parseFieldErrorTarget(display.target)) {
-      continue;
-    }
-    const content = renderDisplayMessageContent(result, display.message);
-    if (content) {
-      output = replaceTargetContents(output, display.target, content, undefined, undefined);
-    }
-  }
+  const { replacements } = documentDisplayPlan(result, displayEffects);
   for (const target of [
     ...partialTargets(result, viewport),
     ...partialTargetsFromDisplayEffects(displayEffects)
   ]) {
     const { targetId, partialId } = target;
-    if (target.elementId) {
-      const renderKey = target.elementId.startsWith("L-")
-        ? `layout:${viewport ?? ""}:${target.elementId}`
-        : `element:${target.elementId}`;
-      const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
-        ...fragmentValues,
-        includeConditionalContent: false,
-        viewport,
-        state: screenState,
-        messages: messagesForResult(result),
-        markerVisibility: { layout: true, element: true, action: true },
-        markerLink,
-        includeStyles: false
-      });
-      if (fragment) {
-        output = replaceTargetContents(output, targetId, fragment.html, undefined, undefined);
-      }
-      continue;
-    }
+    if (replacements.has(targetId)) continue;
     if (target.content && !partialId) {
       output = replaceTargetContents(output, targetId, `<div class="mm-display-override">${escapeHtml(target.content)}</div>`, undefined, undefined);
       continue;
@@ -207,7 +170,7 @@ function embedPartialPreviewsForResult(
       markerLink,
       includeStyles: false
     });
-    if (fragment) {
+    if (fragment?.html) {
       output = appendModalOverlay(output, fragment.html, elementId);
     }
   }
@@ -227,7 +190,7 @@ function embedPartialPreviewsForResult(
       markerLink,
       includeStyles: false
     });
-    return fragment ? [{
+    return fragment?.html ? [{
       elementId,
       html: fragment.html,
       placement: elementProperty(result, elementId, "placement") || "top-right"
@@ -362,42 +325,39 @@ function partialTargetsFromDisplayEffects(displayEffects: MarkVSpecDisplayEffect
         stateByScreenState: new Map(),
         defaultState: partialState,
         content: partialId ? undefined : display.content,
-        elementId: display.element,
         line: firstPropertyLine(display, "target") ?? display.location.line
       };
     });
 }
 
-function renderFieldErrorDisplayContent(
-  result: MarkVSpecParseResult,
-  display: MarkVSpecDisplayEffect,
-  viewport: string | undefined,
-  screenState: string | undefined,
-  messagesForResult: (result: MarkVSpecParseResult) => RendererMessages,
-  markerLink: ((id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined) | undefined,
-  fragmentValues?: EmbedPartialPreviewOptions["fragmentValues"]
-): string {
-  if (display.message) {
-    return renderDisplayMessageContent(result, display.message, "mm-field-error-message");
+/** Resolve authored displays at each actual placement, before serialization.
+ * Fragments inherit this view's values and parent restrictions. The same
+ * commands must not recursively replace their own payload. */
+export function documentDisplayRenderer(
+  result: MarkVSpecParseResult, effects: MarkVSpecDisplayEffect[] | undefined, options: MarkVSpecRenderOptions
+): MarkVSpecRenderOptions["renderDisplay"] {
+  if (!effects?.length) return undefined;
+  const { replacements, errors } = documentDisplayPlan(result, effects);
+  function render(effect: MarkVSpecDisplayEffect, disabled: boolean, field: boolean) {
+    if (effect.message) return renderDisplayMessageContent(result, effect.message, field ? "mm-field-error-message" : "mm-display-message");
+    if (!effect.element) return "";
+    const key = effect.element.startsWith("L-")
+      ? `layout:${options.viewport ?? ""}:${effect.element}` : `element:${effect.element}`;
+    return renderMarkVSpecHtmlFragment(result, key, { ...options, includeStyles: false, fragmentParentDisabled: disabled })?.html ?? "";
   }
-  if (!display.element) {
-    return "";
-  }
-
-  const renderKey = display.element.startsWith("L-")
-    ? `layout:${viewport ?? ""}:${display.element}`
-    : `element:${display.element}`;
-  const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
-    ...fragmentValues,
-    includeConditionalContent: false,
-    viewport,
-    state: screenState,
-    messages: messagesForResult(result),
-    markerVisibility: { layout: true, element: true, action: true },
-    markerLink,
-    includeStyles: false
-  });
-  return fragment?.html ?? "";
+  return (id, disabled, field) => {
+    if (field) {
+      return errors.get(id)?.map(effect => {
+        const content = render(effect, disabled, true);
+        return content ? `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(id)}">${content}</div>` : "";
+      }).join("");
+    }
+    const effect = replacements.get(id);
+    if (!effect) return undefined;
+    const element = id.startsWith("E-");
+    const marker = element ? `<span class="mm-display-target-marker" data-mm-target-id="${escapeHtml(id)}" aria-hidden="true"></span>` : "";
+    return `<div class="${element ? "mm-element-wrap " : ""}mm-partial-preview mm-display-preview" data-mm-display-preview="true">${marker}${render(effect, disabled, false)}</div>`;
+  };
 }
 
 function renderDisplayMessageContent(result: MarkVSpecParseResult, reference: string, className = "mm-display-message"): string {
@@ -409,10 +369,6 @@ function renderDisplayMessageContent(result: MarkVSpecParseResult, reference: st
   const marker = `<code class="mm-id mm-marker mm-marker-message" data-mm-marker-category="message" data-mm-display-source="${escapeHtml(resolvedReference.sourceId)}">${escapeHtml(resolvedReference.marker)}</code>`;
   const sourceAttr = ` data-mm-display-source="${escapeHtml(resolvedReference.sourceId)}"`;
   return `<div class="${className}"${sourceAttr}>${marker}${messages.map((message) => escapeHtml(message)).join("<br>")}</div>`;
-}
-
-function insertFieldErrorContent(html: string, elementId: string, content: string): string {
-  return insertHtmlIntoElementRenderKey(html, `element:${elementId}`, `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(elementId)}">${content}</div>`);
 }
 
 function partialTargetFromLayout(group: MarkVSpecParseResult["layoutGroups"][number]): PartialTarget {

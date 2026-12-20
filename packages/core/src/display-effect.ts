@@ -182,3 +182,24 @@ export function parseFieldErrorTarget(target: string): string | undefined {
 export function isInvalidFieldErrorElement(element: MarkVSpecElement | undefined): boolean {
   return Boolean(element && !isInputElementType(element.type));
 }
+
+/** Single replacement per destination, additive field errors. Only resolved
+ * messages replace content. Partial hosts retain their own state mapping. */
+export function documentDisplayPlan(result: MarkVSpecParseResult, effects: readonly import("./types.js").MarkVSpecDisplayEffect[]) {
+  type Effect = typeof effects[number];
+  const replacements = new Map<string, Effect>();
+  const errors = new Map<string, Effect[]>();
+  for (const effect of effects) {
+    const target = effect.target;
+    if (!target) continue;
+    const field = parseFieldErrorTarget(target);
+    if (field) {
+      const list = errors.get(field) ?? [];
+      list.push(effect);
+      errors.set(field, list);
+    } else if (effect.element || (effect.message && resolveDisplayMessageReference(effect.message, result)?.textSummary.length)) {
+      replacements.set(target, effect);
+    }
+  }
+  return { replacements, errors };
+}

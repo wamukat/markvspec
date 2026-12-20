@@ -21,6 +21,7 @@ import {
 import type {
   DisplayContentSpecSampleRowsRef,
   MarkVSpecProjectLoadResult,
+  MarkVSpecRenderOptions,
   MessageKey,
   RendererMessages
 } from "@markvspec/core";
@@ -48,7 +49,7 @@ import type { FocusScope, StateScreenReadModel } from "@markvspec/core";
 import type { StateViewsRenderContext } from "./state-views-renderer.js";
 import { createStateViewSpecTableRenderer } from "./state-view-spec-tables.js";
 import type { DocumentScope } from "./document-scope.js";
-import { embedPartialPreviews } from "./partial-preview.js";
+import { documentDisplayRenderer, embedPartialPreviews } from "./partial-preview.js";
 import { renderPreviewIcon } from "./preview-icons.js";
 import {
   createElementSpecSummaryRenderer,
@@ -310,7 +311,7 @@ function renderWireframeFor(
   scenarioSamples?: StateScreenReadModel["scenarioSamples"],
   scenarioRoute?: StateScreenReadModel["scenarioRoute"]
 ): string {
-  const html = renderMarkVSpecHtml(result, {
+  const options: MarkVSpecRenderOptions = {
     includeConditionalContent: false,
     viewport,
     state,
@@ -327,6 +328,9 @@ function renderWireframeFor(
     markerFilter: (id, category) => category !== "layout" || !focus || focus.layoutIds.has(id),
     markerLink: (id, category) => category === "action" ? `#${actionDetailAnchor(id)}` : undefined,
     includeStyles
+  };
+  const html = renderMarkVSpecHtml(result, {
+    ...options, renderDisplay: documentDisplayRenderer(result, displayEffects, options)
   });
   return embedPartialPreviews({
     result,
