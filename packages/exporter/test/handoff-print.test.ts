@@ -70,3 +70,33 @@ test("printed tables and continued paragraphs link back to their own headings", 
   const pageOf = (name: string) => destinations.lookup(PDFName.of(name), PDFArray).get(0);
   assert.equal(pageOf("first"), pageOf("last"), "short use lists must not split after their label");
 });
+
+test("a long list of diagram returns keeps clickable groups together on continuation pages", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const routes = Array.from({length:48}, (_, i) => "d1-route-" + (i + 1));
+  const anchors = routes.map((id,i) => '<span id="' + id + '">T1.' + (i + 1) + '</span>').join(" ");
+  const returns = routes.map((id,i) => '<br><a href="#' + id + '">Diagram T1.' + (i + 1) + '</a>').join("");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <h2>Diagram</h2><p>${anchors}</p>
+    <h3>Update</h3><table class="spec" style="line-height:32px">
+    <thead><tr><th>Item</th><th>Effect</th><th>Source</th></tr></thead>
+    <tbody><tr><td>State</td><td>done${returns}</td><td>L154</td></tr></tbody>
+    </table><p id="end">End</p>`)));
+  const positions = new Map<string,number>();
+  for (const [index,page] of pdf.getPages().entries()) {
+    const links = page.node.Annots();
+    if (!links) continue;
+    for (let i = 0; i < links.size(); i++) {
+      const id = links.lookup(i, PDFDict).lookupMaybe(PDFName.of("Dest"), PDFName)?.decodeText();
+      if (id && routes.includes(id)) positions.set(id,index);
+    }
+  }
+  assert.equal(positions.size, routes.length);
+  assert.ok(new Set(positions.values()).size > 1);
+  for (let i = 0; i < routes.length; i += 8) {
+    assert.equal(new Set(routes.slice(i, i + 8).map(id => positions.get(id))).size,1);
+  }
+});
