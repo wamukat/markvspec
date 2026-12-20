@@ -1,0 +1,86 @@
+* { box-sizing: border-box }
+body { margin:0; color:#162e42; background:#e8eef0; font:15px/1.52 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif; overflow-wrap:anywhere }
+article { max-width:880px; margin:20px auto; background:white; padding:36px 44px; display:flex; flex-direction:column }
+header,footer,nav,h3 { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 12px }
+header,footer { font-size:13px; color:#355868; font-weight:600 }
+header { border-top:4px solid #097872; padding-top:10px }
+footer { margin-top:auto; border-top:1px solid #9bafb9; padding-top:10px }
+nav { padding:10px 0; font-size:14px; border-block:1px solid #bbcdd3 }
+h1 { font-size:32px; line-height:1.28; margin:22px 0 10px; letter-spacing:-.02em }
+h2 { background:#173e56; color:white; padding:7px 12px; font-size:17px; margin:18px 0 0 }
+h3 { margin:13px 0 4px; color:#075c59; font-size:16px }
+p { margin:6px 0 }
+strong { color:#074f50 }
+a { color:#005f71; text-decoration:underline; text-decoration-color:#7eabb0; text-underline-offset:3px }
+a:hover,:target:not(article) { background:#fff0b9; color:#172d41 }
+a:focus-visible { outline:3px solid #da8900 }
+small { color:#465f6e; font-size:13px; font-weight:500 }
+section { margin-bottom:14px }
+aside { padding:10px 14px; border-left:4px solid #bc761c; background:#fff5df; margin:12px 0 }
+table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px }
+th,td { vertical-align:top; text-align:left; padding:7px 9px; border-bottom:1px solid #bdd1d6 }
+thead th { font-size:13px; color:#425d6d; background:#eef3f6 }
+tbody th { background:#e4f2ef; color:#104e4f }
+td:last-child { font-size:13px; color:#455f70 }
+figure { margin:6px 0; border:1px solid #b9ced5; background:#f4f7f8; padding:6px }
+img { display:block; width:100%; height:auto }
+figcaption { padding:6px 6px 2px; font-size:14px }
+.pair { display:grid; grid-template-columns:57% 1fr; gap:16px; align-items:center }
+svg { width:100%; display:block; margin:8px 0 0 }
+svg text { fill:#13384b; font-size:14px; text-anchor:middle }
+svg .node { font-weight:700; font-size:16px }
+svg path { stroke:#416e78; stroke-width:1.7; fill:none }
+svg rect { fill:#e7f3f1; stroke:#669995; rx:5 }
+svg .issue { fill:#fff3df; stroke:#b98133 }
+@media screen and (max-width:700px) {
+ article { padding:14px; margin:8px 0 }
+ h1 { font-size:26px }
+ .pair,table,tbody,tr,th,td { display:block; width:100% }
+ thead,colgroup { display:none }
+ td { display:grid; grid-template-columns:28% minmax(0,1fr); gap:10px }
+ td:before { content:attr(data-label); color:#4d6472; font-size:13px }
+ svg { min-width:660px }
+}
+@page { size:A4; margin:0 }
+@media print {
+ body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+ article { width:210mm; height:296.8mm; margin:0; padding:10mm 12mm 9mm; break-after:page }
+ article:last-child { break-after:auto }
+ article>* { flex-shrink:0 }
+ a { text-decoration:none }
+}
+@media print {
+ th,td { padding-block:5px }
+ h1 { margin-top:14px }
+ h2 { margin-top:13px }
+ h3 { margin-top:10px }
+ p { margin-block:4px }
+ figure { padding:4px }
+}
+@media print {
+ .hello section { font-size:14px; line-height:1.4 }
+ .hello td,.hello th { padding-block:4px }
+ .hello .pair { grid-template-columns:51% 1fr }
+ .hello aside { margin:5px 0; padding-block:6px }
+ .form :is(#p2,#p3) img { width:91%; margin:auto }
+}
+@media screen {
+ .image,.graph { overflow:auto }
+ figure label { display:block; color:#075c59; cursor:zoom-in; font-size:14px; margin-bottom:4px }
+ figure:has(input:checked) img { min-width:1476px }
+ .pair figure:has(input:checked) img { min-width:621px }
+ .pair>* { min-width:0 }
+}
+@media screen and (max-width:700px) {
+ .graph::before { display:block; font-size:13px; color:#455f70; content:"遷移図は横にスクロールできます →" }
+}
+@media print { figure label { display:none } }
+@media print {
+ .form td,.form th,.book td,.book th {padding-block:4px}
+ .form #p1,.form #p5,.book #p3 {font-size:14px; line-height:1.44}
+ .form #p2 img,.form #p3 img {width:87%}
+}
+@media print {
+ .form #p1 img {width:90%;margin:auto}
+ .form #p1 td,.form #p1 th {padding:4px 6px}
+}

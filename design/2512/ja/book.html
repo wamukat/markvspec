@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本の予約 · SCR-BOOK</title><link rel="stylesheet" href="sheet.css">
+<body class="book">
+<article id="p1"><header><span>SCR-BOOK　 /　 デスクトップ</span><span>本の予約　 ·　 01 / 03</span></header>
+<section><h1>本の予約</h1><nav><a href="#p1">01　操作と遷移</a><a href="#p2">02　状態別の画面図</a><a href="#p3">03　処理・項目・診断</a></nav><p>画面　／　日本語　／　経路の指定なし　／　原文 1–8行</p>
+<h3 id="initial">初期表示　ready　<small>図1　／　状態は12–15行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/book0.png" alt="走れメロスの下に受取館と予約ボタン。"></div><figcaption>「この本を予約」　E-Reserve → <a href="#reserve">A-Reserve</a>　／　図中のIDは <a href="#elements">第3節</a> の定義を示す。</figcaption></figure>
+<h2>受取館と予約ボタンの状態</h2><table><colgroup><col style="width:20%"><col style="width:19%"><col style="width:23%"><col style="width:38%"></colgroup><thead><tr><th scope="col">状態・図</th><th scope="col">受取館</th><th scope="col">この本を予約</th><th scope="col">表示内容・次の処理</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#initial">ready　図1</a></th><td data-label="受取館"><div>選択可</div></td><td data-label="この本を予約"><div>操作可</div></td><td data-label="表示内容・次の処理"><div><a href="#reserve">受取館を送る</a> → waiting</div></td></tr>
+<tr><th scope="row"><a href="#wait">waiting　図2</a></th><td data-label="受取館"><div>表示・無効</div></td><td data-label="この本を予約"><div>表示・無効</div></td><td data-label="表示内容・次の処理"><div>「予約中です」　<a href="#reply">応答を受信</a></div></td></tr>
+<tr><th scope="row"><a href="#end">done　図3</a></th><td data-label="受取館"><div>非表示</div></td><td data-label="この本を予約"><div>非表示</div></td><td data-label="表示内容・次の処理"><div>「予約を受け付けました」</div></td></tr>
+<tr><th scope="row"><a href="#error">failed　図4</a></th><td data-label="受取館"><div>選択可</div></td><td data-label="この本を予約"><div>操作可</div></td><td data-label="表示内容・次の処理"><div>エラーを表示。<a href="#reserve">受取館を送る</a> → waiting</div></td></tr>
+</tbody></table><p><small>受取館は初期値「中央館」。選択肢は中央館と北館。必須指定なし（52–59行）。</small></p>
+<h2>状態の遷移</h2>
+<div class="graph"><svg viewBox="0 0 690 182" role="img" aria-label="初期と失敗から送信し待機。201で完了、503で失敗。">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 10,5 0,10" fill="#416e78"/></marker></defs>
+<g marker-end="url(#arrow)"><path d="M150 44H274"/><path d="M412 44H534"/><path d="M367 70V104H604V122"/><path d="M534 148H316V71"/></g>
+<text x="212" y="32">送信済み</text><text x="472" y="32">201</text><text x="480" y="96">503</text><text x="429" y="139">送信済み</text><a href="#initial"><rect x="14" y="18" width="137" height="52" class="normal"/><text class="node" x="82" y="50">ready</text></a><a href="#wait"><rect x="275" y="18" width="137" height="52" class="normal"/><text class="node" x="343" y="50">waiting</text></a><a href="#end"><rect x="535" y="18" width="137" height="52" class="normal"/><text class="node" x="603" y="50">done</text></a><a href="#error"><rect x="535" y="122" width="137" height="52" class="issue"/><text class="node" x="603" y="154">failed</text></a></svg></div><p>送信　<a href="#reserve">A-Reserve</a>　／　応答の判定　<a href="#reply">A-Receive</a>　／　原文 79–107行</p></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>book.vspec.md　 ·　 原文行</span><b>1 / 3</b></footer></article>
+
+<article id="p2"><header><span>SCR-BOOK　 /　 デスクトップ</span><span>本の予約　 ·　 02 / 03</span></header>
+<section><h1>状態別の画面図</h1><p><a href="#initial">初期表示は第1節</a>　／　L-Page 内の見出し E-Book は全状態で共通。</p>
+<h3 id="wait">送信済み　waiting　<small>図2　／　91–92行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/book1.png" alt="受取館と予約ボタンが無効。予約中ですと表示。"></div><figcaption>E-Branch と E-Reserve は無効。E-Wait を表示する。</figcaption></figure>
+<h3 id="end">201 created　done　<small>図3　／　102–104行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/book2.png" alt="予約を受け付けましたと表示。"></div><figcaption>E-Done を表示し、受取館のラベル・選択欄・予約ボタンは非表示。</figcaption></figure>
+<h3 id="error">503 unavailable　failed　<small>図4　／　105–107行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/book3.png" alt="受取館の下にエラー文、その下に予約ボタン。"></div><figcaption>E-Error は受取館と E-Reserve の間。予約ボタンから <a href="#reserve">A-Reserve</a> を開始できる。</figcaption></figure>
+<aside>各図は状態ごとの標準表示。選択欄に出ている値は初期値で、操作後に選択値を保持するかは図から判断できない。</aside></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>book.vspec.md　 ·　 原文行</span><b>2 / 3</b></footer></article>
+
+<article id="p3"><header><span>SCR-BOOK　 /　 デスクトップ</span><span>本の予約　 ·　 03 / 03</span></header>
+<section><h1>処理・項目・診断</h1><h2 id="reserve">A-Reserve　予約を送る</h2>
+<h3>P1　受取館を送る <small>79–92行</small></h3>
+<p><a href="#initial">ready</a> または <a href="#error">failed</a> で「この本を予約」を押す。<br><b>POST</b>　/books/42/reservations　／　branch ← E-Branch.value（受取館の選択値）</p><table><colgroup><col style="width:28%"><col style="width:57%"><col style="width:15%"></colgroup><thead><tr><th scope="col">送信結果</th><th scope="col">処理</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">送信済み　sent</th><td data-label="処理"><div><a href="#wait">waiting</a> に変更し、<a href="#reply">A-Receive</a> の対象になる</div></td><td data-label="原文行"><div>91–92</div></td></tr>
+</tbody></table><h2 id="reply">A-Receive　予約の返事を読む</h2>
+<h3>P1　受付結果を確認する <small>94–101行</small></h3><p><a href="#wait">waiting</a> で A-Reserve.P1.response を受信する。</p><table><colgroup><col style="width:25%"><col style="width:18%"><col style="width:42%"><col style="width:15%"></colgroup><thead><tr><th scope="col">応答条件</th><th scope="col">分岐</th><th scope="col">状態と表示</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">201 created</th><td data-label="分岐"><div>success</div></td><td data-label="状態と表示"><div><a href="#end">done</a> → E-Done を表示</div></td><td data-label="原文行"><div>102–104</div></td></tr>
+<tr><th scope="row">503 unavailable</th><td data-label="分岐"><div>failure</div></td><td data-label="状態と表示"><div><a href="#error">failed</a> → E-Error を表示</div></td><td data-label="原文行"><div>105–107</div></td></tr>
+</tbody></table><p><small>各分岐の指定は状態変更。項目ごとの表示条件は次の表に記載。</small></p>
+<h2 id="elements">配置と項目</h2><p>L-Page　予約画面。表の上から順に縦に配置（17–31行）。</p><table><colgroup><col style="width:25%"><col style="width:40%"><col style="width:22%"><col style="width:13%"></colgroup><thead><tr><th scope="col">項目・種別</th><th scope="col">定義</th><th scope="col">状態の条件</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">E-Book　見出し</th><td data-label="定義"><div>走れメロス（レベル1）</div></td><td data-label="状態の条件"><div>全状態</div></td><td data-label="原文行"><div>35–38</div></td></tr>
+<tr><th scope="row">E-BranchLabel　文字</th><td data-label="定義"><div>受取館</div></td><td data-label="状態の条件"><div><a href="#end">done</a> で非表示</div></td><td data-label="原文行"><div>47–50</div></td></tr>
+<tr><th scope="row">E-Branch　選択欄</th><td data-label="定義"><div>中央館（初期値）、北館</div></td><td data-label="状態の条件"><div><a href="#wait">waiting</a> で無効<br><a href="#end">done</a> で非表示</div></td><td data-label="原文行"><div>52–59</div></td></tr>
+<tr><th scope="row">E-Error　危険バナー</th><td data-label="定義"><div>受付が混み合っています。少し待ってから、もう一度予約してください。</div></td><td data-label="状態の条件"><div><a href="#error">failed</a> のみ表示</div></td><td data-label="原文行"><div>71–75</div></td></tr>
+<tr><th scope="row">E-Reserve　ボタン</th><td data-label="定義"><div>この本を予約 → <a href="#reserve">A-Reserve</a></div></td><td data-label="状態の条件"><div><a href="#wait">waiting</a> で無効<br><a href="#end">done</a> で非表示</div></td><td data-label="原文行"><div>40–45</div></td></tr>
+<tr><th scope="row">E-Wait　文字</th><td data-label="定義"><div>予約中です</div></td><td data-label="状態の条件"><div><a href="#wait">waiting</a> のみ表示</div></td><td data-label="原文行"><div>61–64</div></td></tr>
+<tr><th scope="row">E-Done　文字</th><td data-label="定義"><div>予約を受け付けました</div></td><td data-label="状態の条件"><div><a href="#end">done</a> のみ表示</div></td><td data-label="原文行"><div>66–69</div></td></tr>
+</tbody></table><h3>単体の診断　<small>エラー 0件　／　警告 0件　／　情報 0件</small></h3></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>book.vspec.md　 ·　 原文行</span><b>3 / 3</b></footer></article>
+</body></html>

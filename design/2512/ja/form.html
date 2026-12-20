@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プランの申込み · SCR-FORM-SUBMIT-FLOW</title><link rel="stylesheet" href="sheet.css">
+<body class="form">
+<article id="p1"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 デスクトップ</span><span>プランの申込み　 ·　 01 / 05</span></header>
+<section><h1>プランの申込み</h1><nav><a href="#p1">01　操作と結果</a><a href="#p2">02　送信と失敗</a><a href="#p3">03　入力欄のエラー</a><a href="#p4">04　処理と分岐</a><a href="#p5">05　定義と診断</a></nav>
+<h3 id="idle">初期表示　idle　<small>図1　／　番号は <a href="#items">項目表（第5節）</a> と対応</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form0.png" alt="メールアドレス欄、プラン、申込ボタンの下にメッセージ表示欄がある。"></div><figcaption>1 見出し　　2 メールアドレス　　3 プラン　　4 申し込む　　L3 メッセージ表示欄</figcaption></figure>
+<h2>操作と入力条件　／　原文 94–96行</h2><p>メールアドレス欄で Enter キーを押すか「申し込む」を押すと、申込みごとに一度だけ処理を実行する。送信中の再操作は無視する。再度検証する前に、前回のエラーを消す。</p>
+<div id="matrix"><table><colgroup><col style="width:26%"><col style="width:31%"><col style="width:16%"><col style="width:27%"></colgroup><thead><tr><th scope="col">項目と根拠</th><th scope="col">入力条件・初期値</th><th scope="col">初期　idle</th><th scope="col">送信中　submitting</th></tr></thead><tbody>
+<tr><th scope="row">2　メールアドレス</th><td data-label="入力条件・初期値"><div>必須　<a href="#required">V1</a>　初期値未指定</div></td><td data-label="初期　idle"><div>入力可</div></td><td data-label="送信中　submitting"><div>親 L2 により無効</div></td></tr>
+<tr><th scope="row">3　プラン　63–69行</th><td data-label="入力条件・初期値"><div>必須指定なし　初期値 Standard</div></td><td data-label="初期　idle"><div>選択可</div></td><td data-label="送信中　submitting"><div>親 L2 により無効</div></td></tr>
+<tr><th scope="row">4　申し込む　71–75行</th><td data-label="入力条件・初期値"><div>開始状態 idle　<a href="#send">A1</a></div></td><td data-label="初期　idle"><div>操作可</div></td><td data-label="送信中　submitting"><div>親 L2 により無効</div></td></tr>
+</tbody></table><p><small>L2 は申込フォーム（34–44行）。メール欄は57–61行。図中の枠付き記号は注記。</small></p></div>
+<h2>操作の結果を探す</h2><table><colgroup><col style="width:34%"><col style="width:50%"><col style="width:16%"></colgroup><thead><tr><th scope="col">条件</th><th scope="col">結果・表示先</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">必須項目が未入力</th><td data-label="結果・表示先"><div><a href="#invalid">メールアドレス欄に表示（第3節）</a>。送信前に停止</div></td><td data-label="原文行"><div>103–108</div></td></tr>
+<tr><th scope="row">送信済み</th><td data-label="結果・表示先"><div><a href="#pending">送信中に移る（第2節）</a>。応答は <a href="#receive">A2</a> が受信</div></td><td data-label="原文行"><div>120–121</div></td></tr>
+<tr><th scope="row">送信失敗／4xx（409を除く）／5xx</th><td data-label="結果・表示先"><div><a href="#banner">L3 にバナーを表示（第2節）</a>。idle に戻る</div></td><td data-label="原文行"><div>122–126<br>138–143</div></td></tr>
+<tr><th scope="row">201 created</th><td data-label="結果・表示先"><div>SCR-THANK-YOU へ移動。遷移先の仕様は未提供</div></td><td data-label="原文行"><div>135–137</div></td></tr>
+<tr><th scope="row">409 duplicate email</th><td data-label="結果・表示先"><div><a href="#dup">メールアドレス欄に表示（第3節）</a>。idle に戻る</div></td><td data-label="原文行"><div>144–151</div></td></tr>
+</tbody></table></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>1 / 5</b></footer></article>
+
+<article id="p2"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 デスクトップ</span><span>プランの申込み　 ·　 02 / 05</span></header>
+<section><h1>送信と失敗</h1><h3 id="pending">送信中　submitting　<small>標準図　／　<a href="#send">A1 の送信後</a>　120–121行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form5.png" alt="送信中。メールアドレス、プラン、申込ボタンが無効。"></div><figcaption>L2 内の 2・3・4 は無効。再操作は無視する（原文 34–44、94–96行）。<a href="#receive">応答の判定へ</a></figcaption></figure>
+<h3 id="banner">送信失敗と応答失敗　idle　<small>表示例 2件　／　<a href="#items">項目5の定義</a></small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form2.png" alt="図ではL3にメッセージ表示欄の枠だけが出ている。"></div><figcaption>L3　メッセージ表示欄（フォームの下）　／　L-MessageArea</figcaption></figure>
+<aside><strong>図に反映されていない指定</strong>　どちらの分岐も L3 に危険バナー E-SubmitError を表示する。<br>指定文言　「申込みを送信できませんでした。」</aside><table><colgroup><col style="width:37%"><col style="width:48%"><col style="width:15%"></colgroup><thead><tr><th scope="col">表示例</th><th scope="col">表示を指示する分岐</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">idle-submit-error</th><td data-label="表示を指示する分岐"><div><a href="#send">A-SubmitRequest.P2.send-failed</a></div></td><td data-label="原文行"><div>161–165</div></td></tr>
+<tr><th scope="row">idle-submit-response-error</th><td data-label="表示を指示する分岐"><div><a href="#receive">A-HandleSubmitResponse.P1.failure</a></div></td><td data-label="原文行"><div>167–171</div></td></tr>
+</tbody></table></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>2 / 5</b></footer></article>
+
+<article id="p3"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 デスクトップ</span><span>プランの申込み　 ·　 03 / 05</span></header>
+<section><h1>入力欄のエラー</h1><h3 id="invalid">必須項目が未入力　idle　<small>idle-validation-error　／　155–159行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form1.png" alt="メールアドレス欄の下に未入力のメッセージ。"></div><figcaption><a href="#send">A-SubmitRequest.P1.invalid</a>　→　E-EmailInput.error　／　<a href="#required">入力検証 V1</a></figcaption></figure><p>「メールアドレスを入力してください。」　検証で処理を停止する。</p>
+<h3 id="dup">登録済みのアドレス　idle　<small>idle-duplicate-email　／　173–177行</small></h3><figure><label><input type="checkbox"> 図を拡大</label><div class="image" tabindex="0"><img src="fig/form4.png" alt="メールアドレス欄の下に登録済みのメッセージ。"></div><figcaption><a href="#receive">A-HandleSubmitResponse.P1.business-rule-violation</a>　→　E-EmailInput.error</figcaption></figure><p>「このメールアドレスは登録済みです。」　<a href="#rule">業務規則 R1 とコード ER1</a></p>
+<aside>上は送信前の入力検証、下は送信後の 409 応答による表示例。両方とも <a href="#idle">標準図</a> と状態名が同じ。</aside></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>3 / 5</b></footer></article>
+
+<article id="p4"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 デスクトップ</span><span>プランの申込み　 ·　 04 / 05</span></header>
+<section><h1>処理と分岐</h1><h2 id="send">A1　申込みを送信する　／　A-SubmitRequest</h2>
+<h3>開始状態　<a href="#idle">idle</a> <small>対象フォーム F1　／　84–88、92–99行</small></h3>
+<p><a href="#matrix">第1節の起点と入力条件</a>　→　P1 入力を検証する　→　有効な場合のみ P2 へ</p>
+<h3>P1　入力を検証する <small>検証結果　<a href="#required">V-SubmitRequest.result</a>　／　100–102行</small></h3><table><colgroup><col style="width:30%"><col style="width:55%"><col style="width:15%"></colgroup><thead><tr><th scope="col">判定</th><th scope="col">処理と表示先</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">必須項目が未入力<br>invalid</th><td data-label="処理と表示先"><div><a href="#invalid">E-EmailInput.error</a> に V-SubmitRequest.messages を表示して停止。状態変更の指定なし</div></td><td data-label="原文行"><div>103–108</div></td></tr>
+<tr><th scope="row">必須項目がすべて有効<br>valid</th><td data-label="処理と表示先"><div>次の工程 P2 に進む</div></td><td data-label="原文行"><div>109–111</div></td></tr>
+</tbody></table><h3>P2　プランを申し込む <small>申込みの作成要求　／　112–119行</small></h3>
+<p><b>SubscriptionService.create()</b>　に次の2項目を渡す。<br>email ← E-EmailInput.value　／　plan ← E-PlanSelect.value</p><table><colgroup><col style="width:25%"><col style="width:19%"><col style="width:41%"><col style="width:15%"></colgroup><thead><tr><th scope="col">送信結果</th><th scope="col">状態</th><th scope="col">次の処理・表示</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">送信済み　sent</th><td data-label="状態"><div><a href="#pending">submitting</a></div></td><td data-label="次の処理・表示"><div><a href="#receive">A2</a> が応答を受け取る</div></td><td data-label="原文行"><div>120–121</div></td></tr>
+<tr><th scope="row">送信失敗　send-failed</th><td data-label="状態"><div>idle</div></td><td data-label="次の処理・表示"><div><a href="#banner">L-MessageArea に E-SubmitError を表示</a></div></td><td data-label="原文行"><div>122–126</div></td></tr>
+</tbody></table><h2 id="receive">A2　申込結果を受け取る　／　A-HandleSubmitResponse</h2>
+<h3>P1　サーバーの応答を判定する <small>128–134行</small></h3><p><a href="#pending">submitting</a> で <a href="#send">A-SubmitRequest.P2.response</a> を受け取る。</p><table><colgroup><col style="width:24%"><col style="width:23%"><col style="width:39%"><col style="width:14%"></colgroup><thead><tr><th scope="col">分岐</th><th scope="col">応答条件</th><th scope="col">処理と表示先</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">成功　success</th><td data-label="応答条件"><div>201 created</div></td><td data-label="処理と表示先"><div>SCR-THANK-YOU へ移動</div></td><td data-label="原文行"><div>135–137</div></td></tr>
+<tr><th scope="row">失敗　failure</th><td data-label="応答条件"><div>409 以外の 4xx、または 5xx<br><small>4xx except 409, or 5xx</small></div></td><td data-label="処理と表示先"><div>idle に戻り <a href="#banner">L-MessageArea に E-SubmitError を表示</a></div></td><td data-label="原文行"><div>138–143</div></td></tr>
+<tr><th scope="row">業務規則違反<br>business-rule-violation</th><td data-label="応答条件"><div>409 duplicate email</div></td><td data-label="処理と表示先"><div>idle に戻り <a href="#dup">E-EmailInput.error</a> に R-EmailMustBeUnique.messages を表示。<a href="#rule">コード ER1</a></div></td><td data-label="原文行"><div>144–151</div></td></tr>
+</tbody></table><p><small>この工程の応答条件は上記3件。表示例は第2節と第3節を参照。</small></p></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>4 / 5</b></footer></article>
+
+<article id="p5"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 デスクトップ</span><span>プランの申込み　 ·　 05 / 05</span></header>
+<section><h1>定義と診断</h1><p>画面　／　日本語　／　経路　/form-submit　／　原文 1–9行</p><h2 id="items">配置と項目　／　番号は第1〜3節の図と対応</h2><table><colgroup><col style="width:33%"><col style="width:54%"><col style="width:13%"></colgroup><thead><tr><th scope="col">記号・識別子</th><th scope="col">定義と参照先</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">L1　L-Page</th><td data-label="定義と参照先"><div>申込画面。縦積み、中間隔（md）。1 → L2 → L3</div></td><td data-label="原文行"><div>21–32</div></td></tr>
+<tr><th scope="row">L2　L-Form</th><td data-label="定義と参照先"><div>申込フォーム。縦積み、小間隔（sm）。2 → 3 → 4。<br><a href="#pending">submitting</a> で無効</div></td><td data-label="原文行"><div>34–44</div></td></tr>
+<tr><th scope="row">L3　L-MessageArea</th><td data-label="定義と参照先"><div>メッセージ表示欄。縦積み。<a href="#banner">項目5の表示先</a></div></td><td data-label="原文行"><div>46–48</div></td></tr>
+<tr><th scope="row">1　E-Title</th><td data-label="定義と参照先"><div>見出し、レベル1。「プランの申込み」</div></td><td data-label="原文行"><div>52–55</div></td></tr>
+<tr><th scope="row">2　E-EmailInput</th><td data-label="定義と参照先"><div>メールアドレス。入力必須。入力例 user@example.com</div></td><td data-label="原文行"><div>57–61</div></td></tr>
+<tr><th scope="row">3　E-PlanSelect</th><td data-label="定義と参照先"><div>プラン。Standard（初期値）、Pro、Enterprise</div></td><td data-label="原文行"><div>63–69</div></td></tr>
+<tr><th scope="row">4　E-SubmitButton</th><td data-label="定義と参照先"><div>ボタン「申し込む」。優先度 primary → <a href="#send">A1</a></div></td><td data-label="原文行"><div>71–75</div></td></tr>
+<tr><th scope="row">5　E-SubmitError</th><td data-label="定義と参照先"><div>危険バナー。「申込みを送信できませんでした。」</div></td><td data-label="原文行"><div>77–80</div></td></tr>
+<tr><th scope="row">F1　F-SubmitRequest</th><td data-label="定義と参照先"><div>プランの申込み。項目2と3をまとめて <a href="#send">A1</a> で送信</div></td><td data-label="原文行"><div>84–88</div></td></tr>
+</tbody></table><h2 id="required">入力検証・業務規則・エラーコード</h2><table><colgroup><col style="width:34%"><col style="width:53%"><col style="width:13%"></colgroup><thead><tr><th scope="col">記号・識別子</th><th scope="col">条件・文言</th><th scope="col">原文行</th></tr></thead><tbody>
+<tr><th scope="row">V1　V-SubmitRequest</th><td data-label="条件・文言"><div>申込みにはメールアドレスが必要。E-EmailInput が必須。<a href="#invalid">「メールアドレスを入力してください。」</a></div></td><td data-label="原文行"><div>181–186</div></td></tr>
+<tr><th scope="row"><b id="rule">R1</b>　R-EmailMustBeUnique</th><td data-label="条件・文言"><div>メールアドレスの重複禁止。登録済みのメールアドレスでは申し込めない。<a href="#dup">「このメールアドレスは登録済みです。」</a></div></td><td data-label="原文行"><div>190–194</div></td></tr>
+<tr><th scope="row">ER1　ERR-EMAIL-ALREADY-REGISTERED</th><td data-label="条件・文言"><div>メールアドレス登録済み。R1 に対応。E-EmailInput.error にインライン表示。「このメールアドレスは登録済みです。」</div></td><td data-label="原文行"><div>198–203</div></td></tr>
+</tbody></table><p><small><a href="#receive">409 の表示指示</a> は R1 の文言を参照。ER1 の文言は別に定義されている。</small></p>
+<h3>画面の説明　<small>原文 11–14行</small></h3><p>この例では、フォームの入力検証からサーバーの応答までを扱う。フォームの構成、検証結果の受け取り、送信する値、サーバー側の処理、停止と続行の条件、画面遷移を示す。申込み以外のイベントは扱わない。</p>
+<h3>単体の診断　<small>エラー 0件　／　警告 0件　／　情報 0件</small></h3>
+<p><small>表示上の制約は <a href="#banner">第2節</a>。遷移先 SCR-THANK-YOU はこの資料に含まれない。</small></p></section>
+<footer><a href="#p1">↑ 先頭へ</a><span>application.vspec.md　 ·　 原文行</span><b>5 / 5</b></footer></article>
+</body></html>
