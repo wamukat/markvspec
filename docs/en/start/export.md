@@ -5,6 +5,8 @@ Save your [first screen](./index.md#hello-source) and choose a format for the pe
 - Choose [HTML](#html) for browsing the specification and checking states and actions.
 - Choose [PDF](#pdf) for printing or distributing a paginated copy. You’ll need a supported browser.
 
+Need to trace a field error from the wireframe to the action that caused it? [Export a handoff HTML or PDF](../recipes/pdf-export.md#prepare-a-handoff-pdf-or-html-file-for-distribution) from VS Code or the CLI. The steps below use the default `classic` format.
+
 ## Before Exporting
 
 Check the main states, elements and actions in preview.
@@ -59,13 +61,15 @@ or non-engineering stakeholders. Make edits in `.vspec.md`, then export again.
 
 ## Choose which files to share
 
+If an export fails, an older file may still be there. Hold off on sharing, fix the error and export to a new folder. Check the revised text in the new file. For a handoff, [check the revision and diagnostics](../recipes/pdf-export.md#check-the-revision-and-diagnostics-before-sharing).
+
 - Check that Form Groups, Business Rules, Validations, Error Codes, and Notes that matter to the review appear in the HTML output.
 - Share `.vspec.md` when recipients need to edit; share HTML / PDF when they only need to read.
 - If you share the source through Git, save the `.vspec.md` file in your working tree.
 
 ## Optional CLI export
 
-For CLI export of multiple files, pass an explicit output directory.
+To follow a failure from a wireframe to its cause, use the [handoff CLI commands](../recipes/pdf-export.md#export-a-handoff-from-the-cli). For classic exports of multiple files, pass an explicit output directory.
 
 With Node.js 22 or later and npm, run the command for your format in the folder containing `hello.vspec.md`. Use `--out` to choose the output folder.
 
