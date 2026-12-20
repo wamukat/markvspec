@@ -117,7 +117,31 @@ document.fonts.ready.then(() => {
   // Only the source renderer's preformatted paragraphs belong to prose.
   const proseSelector = 'p[style*="white-space"],pre';
   const tallRows = Array.from(document.querySelectorAll("main table.spec tbody > tr")).filter(row => row.offsetHeight > 800);
-  for (const row of tallRows) row.style.breakInside = "auto";
+  // Chromium can displace link annotations after a page break inside
+  // a single cell. Keep diagram returns in short, indivisible rows.
+  for (const row of tallRows) {
+    const links = Array.from(row.cells[1]?.querySelectorAll('a[data-print-target*="-route-"]') ?? []);
+    if (row.cells.length !== 3 || !links.length) {
+      row.style.breakInside = "auto";
+      continue;
+    }
+    let last = row;
+    for (let i = 0; i < links.length; i += 8) {
+      const next = document.createElement("tr");
+      next.insertCell().textContent = row.cells[0].textContent;
+      const target = next.insertCell();
+      for (const link of links.slice(i, i + 8)) {
+        const separator = link.previousElementSibling;
+        if (separator?.matches("br")) separator.remove();
+        if (target.firstChild) target.append(document.createElement("br"));
+        target.append(link);
+      }
+      next.insertCell().textContent = row.cells[2].textContent;
+      last.after(next);
+      last = next;
+    }
+    if (row.offsetHeight > 800) row.style.breakInside = "auto";
+  }
   let section = "", action = "", detail = "", start = "", doc = "";
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
