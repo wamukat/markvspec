@@ -1,4 +1,4 @@
-import { resolveDisplayMessageReference, displayLabelForElement, readerPartialViews, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
+import { resolveDisplayMessageReference, displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
 import { registerPartialPreviews } from "./partial-preview.js";
@@ -120,12 +120,22 @@ export function renderFigures(c: HandoffContext) {
         ? c.ref(x.candidates[0],t("処理分岐","Branch")) : t("参照未確定","Unresolved")));
     const data = [...v.scenarioSamples.map(x => c.ref(x,x.elementId + " = " + (x.value ?? t("表","Rows")))),
       ...v.scenarioRoute.map(x => c.ref(x,x.key + " = " + x.value))];
+    function scopedRef(value: string) {
+      if (!/^(?:L|P)-/u.test(value)) return c.refs(value);
+      // A neutral slot is shadowed only by an override for that same slot.
+      const slots = result.slotContents.filter(slot => slot.viewport === v.viewport ||
+        (!slot.viewport && !result.slotContents.some(other => other.name === slot.name && other.viewport === v.viewport)));
+      const layouts = [...result.layoutGroups.filter(g => g.viewport === v.viewport), ...slots.flatMap(slot => slot.layoutGroups)]
+        .filter(g => g.id === value);
+      return layouts.map(g => c.ref(g, value + (layouts.length > 1 ? " · L" + g.location.line : ""))).join(" / ")
+        || esc(value) + " (" + t("この画面幅で未解決","Unresolved in this viewport") + ")";
+    }
     function explain(effect: typeof v.displayEffects[number]) {
       const source = effect.message ?? effect.element ?? effect.partial ?? effect.content;
       const text = effect.message ? resolveDisplayMessageReference(effect.message,result)?.textSummary.join(" / ")
         : effect.element ? result.elements.filter(e => e.id === effect.element).map(e => displayLabelForElement(e)).join(" / ") : "";
-      return c.ref(effect,t("表示指定","Display instruction")) + " " + c.refs(effect.target ?? t("重ねて表示","Overlay")) +
-        " ← " + c.refs(source ?? "—") + (text ? " · " + esc(text) : "");
+      return c.ref(effect,t("表示指定","Display instruction")) + " " + scopedRef(effect.target ?? t("重ねて表示","Overlay")) +
+        " ← " + scopedRef(source ?? "—") + (text ? " · " + esc(text) : "");
     }
     const effects = v.displayEffects.map(effect => {
       const present = effect.message ? wire.messages.has(effect.message.split(".")[0])
@@ -136,13 +146,23 @@ export function renderFigures(c: HandoffContext) {
     // An outcome returning to the base state does not apply its effect
     // to every visit to that state. Link to the particular occurrence.
     if (!v.scenario && v.stateName) for (const action of doc.actions) {
-      for (const step of action.steps) for (const owner of [step.direct,...step.branches]) {
+      function show(owner: ReaderStep["direct"] | ReaderBranch, step?: ReaderStep) {
         const effect = owner.explicitDisplay?.command;
-        if (!effect || !owner.transitions.some(edge => edge.to === v.stateName && !edge.raw.startsWith("navigate:"))) continue;
-        const branch = "outcome" in owner ? (owner as typeof step.branches[number]).outcome : undefined;
+        if (!effect) return;
+        const branch = "outcome" in owner ? (owner as ReaderBranch).outcome : undefined;
+        const noDestination = !(branch ?? step?.step)?.to && !owner.transitions.length;
+        const startsHere = branch?.from ? branch.from === v.stateName : action.starts.some(start => start.name === v.stateName);
+        if (noDestination ? !startsHere : !owner.transitions.some(edge =>
+          edge.to === v.stateName && !edge.raw.startsWith("navigate:"))) return;
         effects.push(t("標準図には未適用 ","Not applied to the standard view ") +
-          c.ref(branch ?? step.step, [action.id,step.step.marker,branch?.result].filter(Boolean).join(" · ")) + "　" + explain(effect));
+          c.ref(branch ?? step!.step, [action.id,step?.step.marker,branch?.result].filter(Boolean).join(" · ")) +
+          (noDestination ? t("（遷移指定なし）"," (no transition specified)") : "") + "　" + explain(effect));
       }
+      for (const step of action.steps) {
+        show(step.direct,step);
+        for (const branch of step.branches) show(branch,step);
+      }
+      for (const branch of action.otherwise) show(branch);
     }
     const others = doc.views.flatMap(({view},j) => i !== j && view.viewport === v.viewport && view.stateName === v.stateName ?
       [link(figureId(c,j),figureName(c,j) + " " + (view.scenario ? view.title : t("標準図","Standard")))] : []);

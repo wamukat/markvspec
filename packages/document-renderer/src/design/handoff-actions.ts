@@ -144,6 +144,8 @@ export function actionDetails(c: HandoffContext): string {
   function renderValue(row: ReaderSourceLine) {
     const n = row.line;
     const value = row.value ?? row.raw;
+    const received = step?.receives.find(r => r.input.location.line === n);
+    if (received?.sources.length) return received.sources.map(sender => c.ref(sender.location,value)).join(" / ");
     const owner = branch?.outcome ?? step?.step;
     const transition = (branch ?? step?.direct)?.transitions.filter(edge => edge.location.line === n);
     if (transition?.length) {

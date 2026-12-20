@@ -40,7 +40,13 @@ test("login errors are local to the corresponding mobile and desktop examples (#
     for (const node of found) assert.ok($(node).find("figcaption").text().includes(example));
   }
   assert.match(views.eq(3).text(),/The email address or password is incorrect/u);
-  assert.ok(views.first().prev().text().includes("Not applied to the standard view"));
+  for (const offset of [0,6]) {
+    const standard = views.eq(offset).prev();
+    assert.match(standard.text(), /invalid.*no transition specified/u);
+    const targets = views.eq(offset+3).prev().find("a").filter((_,a) => $(a).text() === "L-MessageArea");
+    assert.equal(targets.length,1);
+    assert.equal(targets.attr("href"),offset ? "#d1-l109" : "#d1-l55");
+  }
 });
 
 test("Japanese outcome links reach the branch, its definition and the return figure", async () => {
