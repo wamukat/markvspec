@@ -310,7 +310,8 @@ export function renderWireframeFor(
   displayEffects?: StateScreenReadModel["displayEffects"],
   scenarioSamples?: StateScreenReadModel["scenarioSamples"],
   scenarioRoute?: StateScreenReadModel["scenarioRoute"],
-  showPartialMarkers = false
+  showPartialMarkers = false,
+  traceEffects = false
 ): string {
   const options: MarkVSpecRenderOptions = {
     includeConditionalContent: false,
@@ -331,7 +332,7 @@ export function renderWireframeFor(
     includeStyles
   };
   const html = renderMarkVSpecHtml(result, {
-    ...options, renderDisplay: documentDisplayRenderer(result, displayEffects, options)
+    ...options, renderDisplay: documentDisplayRenderer(result, displayEffects, options, traceEffects)
   });
   return embedPartialPreviews({
     showPartialMarkers,

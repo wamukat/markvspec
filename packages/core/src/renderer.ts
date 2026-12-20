@@ -101,10 +101,19 @@ function renderEmptyWireframePlaceholder(result: MarkVSpecParseResult, options: 
  * Fragments inherit this view's values and parent restrictions. The same
  * commands must not recursively replace their own payload. */
 export function documentDisplayRenderer(
-  result: MarkVSpecParseResult, effects: readonly MarkVSpecDisplayEffect[] | undefined, options: MarkVSpecRenderOptions
+  result: MarkVSpecParseResult, effects: readonly MarkVSpecDisplayEffect[] | undefined, options: MarkVSpecRenderOptions,
+  traceEffects = false
 ): MarkVSpecRenderOptions["renderDisplay"] {
   if (!effects?.length) return undefined;
-  const { replacements, errors, layoutFragment } = documentDisplayPlan(result, effects);
+  // A scenario may refer to the same branch more than once. Give each
+  // occurrence its own identity when tracing the final drawing.
+  const commands = traceEffects ? effects.map(effect => ({ ...effect })) : effects;
+  const { replacements, errors, layoutFragment } = documentDisplayPlan(result, commands);
+  // Tag the actual insertion, so a later composition pass that removes
+  // this wrapper also removes the evidence of the command being rendered.
+  function trace(effect: MarkVSpecDisplayEffect, content: string) {
+    return traceEffects && content ? ` data-mm-display-index="${commands.indexOf(effect)}"` : "";
+  }
   function render(effect: MarkVSpecDisplayEffect, disabled: boolean, field: boolean, slotName?: string) {
     if (effect.message) return renderDisplayMessageContent(result, effect.message, field ? "mm-field-error-message" : "mm-display-message");
     if (!effect.element) return "";
@@ -120,14 +129,15 @@ export function documentDisplayRenderer(
     if (field) {
       return errors.get(id)?.map(effect => {
         const content = render(effect, disabled, true, slotName);
-        return content ? `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(id)}">${content}</div>` : "";
+        return content ? `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(id)}"${trace(effect, content)}>${content}</div>` : "";
       }).join("");
     }
     const effect = replacements.get(id);
     if (!effect) return undefined;
     const element = id.startsWith("E-");
     const marker = element ? `<span class="mm-display-target-marker" data-mm-target-id="${escapeHtml(id)}" aria-hidden="true"></span>` : "";
-    return `<div class="${element ? "mm-element-wrap " : ""}mm-partial-preview mm-display-preview" data-mm-display-preview="true">${marker}${render(effect, disabled, false, slotName)}</div>`;
+    const content = render(effect, disabled, false, slotName);
+    return `<div class="${element ? "mm-element-wrap " : ""}mm-partial-preview mm-display-preview" data-mm-display-preview="true"${trace(effect, content)}>${marker}${content}</div>`;
   };
 }
 

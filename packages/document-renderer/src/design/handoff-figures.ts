@@ -8,24 +8,27 @@ import { type HandoffContext, esc, figureId, figureName, link, table } from "./h
 // source are illustrations, not navigation or editable data in this file.
 function drawing(html: string) {
   const root = parseFragment(html);
-  const messages = new Set<string>();
-  const shown = new Set<string>();
+  const applied = new Set<number>();
+  const overlays: string[] = [];
   function visit(node: DefaultTreeAdapterMap["parentNode"]) {
     node.childNodes = node.childNodes.filter(child => child.nodeName !== "#comment");
     for (const child of node.childNodes) {
       if (!("tagName" in child)) continue;
       if (/^(script|style|object|embed|link|iframe|base|meta|template|form|svg|math)$/iu.test(child.tagName))
         throw new Error("Unsupported content in handoff drawing");
+      for (const attr of child.attrs) {
+        if (attr.name === "data-mm-display-index") applied.add(Number(attr.value));
+        if (attr.name === "data-mm-display-modal" || attr.name === "data-mm-display-toast") overlays.push(attr.value);
+      }
+      child.attrs = child.attrs.filter(a => a.name !== "data-mm-display-index");
       child.attrs = child.attrs.filter(a => /^(class|type|rows|cols|disabled|value|selected|checked|multiple|placeholder|size|min|max|step|role|colspan|rowspan|data-mm-[\w-]+|aria-[\w-]+)$/u.test(a.name)
         || (a.name === "style" && /^[a-zA-Z0-9:.;% -]+$/u.test(a.value)));
-      for (const attr of child.attrs) if (attr.name === "data-mm-display-source") messages.add(attr.value);
-      for (const attr of child.attrs) if (attr.name === "data-mm-id") shown.add(attr.value);
       if (child.tagName === "a") child.tagName = child.nodeName = "span";
       visit(child);
     }
   }
   visit(root);
-  return { html: serialize(root), messages, shown };
+  return { html: serialize(root), applied, overlays };
 }
 
 function condition(c: HandoffContext, owner: object, test: ReaderCondition) {
@@ -134,7 +137,7 @@ export function renderFigures(c: HandoffContext) {
     const name = [figureName(c,i),result.screen.id,v.viewport,v.stateName,
       v.scenario ? t("表示例 ","Example ") + v.title : t("標準図","Standard view")].filter(Boolean).join(" · ");
     const wire = drawing(renderWireframeFor(result,v.viewport,v.stateName,false,undefined,
-      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true));
+      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true));
     const cases = doc.cases.filter(x => x.scenario === sample).map(x =>
       c.ref(x.reference,x.reference.raw) + " → " + (x.status === "resolved"
         ? c.ref(x.candidates[0],t("処理分岐","Branch")) : t("参照未確定","Unresolved")));
@@ -157,9 +160,12 @@ export function renderFigures(c: HandoffContext) {
       return c.ref(effect,t("表示指定","Display instruction")) + " " + scopedRef(effect.target ?? t("重ねて表示","Overlay")) +
         " ← " + scopedRef(source ?? "—") + (text ? " · " + esc(text) : "");
     }
-    const effects = v.displayEffects.map(effect => {
-      const present = effect.message ? wire.messages.has(effect.message.split(".")[0])
-        : effect.element && wire.shown.has(effect.element);
+    const effects = v.displayEffects.map((effect,index) => {
+      // Each targetless command produces its own overlay. A normal placement
+      // with the same element ID does not count, nor can an overlay count twice.
+      const overlay = !effect.target && effect.element ? wire.overlays.indexOf(effect.element) : -1;
+      if (overlay >= 0) wire.overlays.splice(overlay,1);
+      const present = wire.applied.has(index) || overlay >= 0;
       return explain(effect) + (!present ? ' <span class="warn">' +
         t("図での位置・内容は未確認","Position and content not verified in drawing") + "</span>" : "");
     });
