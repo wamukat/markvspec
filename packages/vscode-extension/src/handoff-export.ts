@@ -45,8 +45,7 @@ export async function exportHandoffDocument(document: vscode.TextDocument, forma
     else void vscode.window.showInformationMessage(done);
     return { exported: true, diagnostics: messages };
   } catch (error) {
-    const hint = format === "pdf" ? t("PDF には Chrome、Edge、Brave または Chromium が必要です。", "PDF requires Chrome, Edge, Brave or Chromium. ") : "";
     void vscode.window.showWarningMessage(t("画面設計書を出力できません。", "Screen specification export failed. ") +
-      hint + (error instanceof Error ? error.message : String(error)));
+      (error instanceof Error ? error.message : String(error)));
   }
 }

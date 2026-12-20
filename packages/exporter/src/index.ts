@@ -282,10 +282,14 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
 }
 
 export function expandMarkVSpecFiles(patterns: readonly string[]): string[] {
+  return expandInputs(patterns, false);
+}
+
+function expandInputs(patterns: readonly string[], includeBareIndex: boolean): string[] {
   const matches = new Set<string>();
   for (const pattern of patterns.length > 0 ? patterns : ["."]) {
     for (const file of expandPattern(pattern)) {
-      if (isMarkVSpecFilePath(file)) {
+      if (isMarkVSpecFilePath(file) || (includeBareIndex && basename(file) === "vspec.project.md")) {
         matches.add(resolve(file));
       }
     }
@@ -662,8 +666,8 @@ function loadScreenResultForFile(source: string, sourcePath: string) {
   return { result: composeMarkVSpecTemplate(template, screen), documentResult: screen, partials };
 }
 
-function resolveMarkVSpecFileInputs(patterns: readonly string[]): { files: string[]; diagnostics: Array<{ sourcePath: string; diagnostic: MarkVSpecDiagnostic }> } {
-  const files = expandMarkVSpecFiles(patterns);
+function resolveMarkVSpecFileInputs(patterns: readonly string[], includeBareIndex = false): { files: string[]; diagnostics: Array<{ sourcePath: string; diagnostic: MarkVSpecDiagnostic }> } {
+  const files = expandInputs(patterns, includeBareIndex);
   const diagnostics: Array<{ sourcePath: string; diagnostic: MarkVSpecDiagnostic }> = [];
   const effectivePatterns = patterns.length > 0 ? patterns : ["."];
 
@@ -692,8 +696,12 @@ function resolveMarkVSpecFileInputs(patterns: readonly string[]): { files: strin
   return { files, diagnostics };
 }
 
-export function requireMarkVSpecFiles(patterns: readonly string[]): string[] {
-  const input = resolveMarkVSpecFileInputs(patterns);
+export function requireHandoffFiles(patterns: readonly string[]): string[] {
+  return requireMarkVSpecFiles(patterns, true);
+}
+
+function requireMarkVSpecFiles(patterns: readonly string[], includeBareIndex = false): string[] {
+  const input = resolveMarkVSpecFileInputs(patterns, includeBareIndex);
   if (input.diagnostics.length > 0) {
     throw new Error(input.diagnostics.map((entry) => entry.diagnostic.message).join("\n"));
   }

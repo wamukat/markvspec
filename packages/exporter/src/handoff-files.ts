@@ -49,7 +49,12 @@ export function prepareHandoff(sourcePath: string, outputPath: string, root: str
 export function handoffMessages(file: HandoffFile, locale: string) {
   return file.result.diagnostics.map(d => {
     const path = d.sourcePath ?? file.sourcePath;
-    return path + (d.line ? ":" + d.line : "") + " " + d.severity + ": " + renderDiagnosticMessageForLocale(d, locale);
+    const ja = /^ja/iu.test(locale);
+    const guidance = d.code === "reader.path" || d.code === "reader.missing"
+      ? (ja ? "参照元と参照先を含むフォルダーを作業ディレクトリまたはワークスペースにし、相対パスを確認してください。"
+        : "Check relative paths and open the containing folder as the working directory or workspace. ")
+      : "";
+    return path + (d.line ? ":" + d.line : "") + " " + d.severity + ": " + guidance + renderDiagnosticMessageForLocale(d, locale);
   });
 }
 
@@ -79,7 +84,13 @@ export async function publishHandoffs(files: HandoffFile[], format: "html" | "pd
       if (!result.ok) throw new Error("Invalid handoff input");
       const target = resolve(outputPath);
       const path = join(stage, String(pending.length));
-      writeFileSync(path, await renderHandoffBytes(result, format));
+      const bytes = await renderHandoffBytes(result, format).catch(error => {
+        if (format === "pdf" && error instanceof Error && /Invalid MARKVSPEC_PDF_BROWSER|No compatible PDF browser|spawn .*ENOENT/u.test(error.message)) {
+          throw new Error("PDF requires Chrome, Edge, Brave or Chromium / PDF 出力には対応ブラウザーが必要です。 " + error.message, { cause: error });
+        }
+        throw error;
+      });
+      writeFileSync(path, bytes);
       const backup = lstatSync(target, { throwIfNoEntry: false }) ? path + ".old" : undefined;
       if (backup) copyFileSync(target, backup);
       pending.push({ target, path, backup });

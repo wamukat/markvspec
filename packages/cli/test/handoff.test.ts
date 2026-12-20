@@ -63,3 +63,17 @@ test("collisions, an invalid batch member, symlink targets and unavailable PDF t
   assert.equal(readFileSync(pdf,"utf8"),"original");
   assert.deepEqual(readdirSync(out).sort(),["source.handoff.html","source.handoff.pdf","source.vspec.md"]);
 });
+
+test("the bare project index is not skipped when exporting it alongside its screen", async t => {
+  const root = mkdtempSync(join(tmpdir(),"markvspec-index-"));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  const file = join(root,"vspec.project.md");
+  writeFileSync(file,[
+    "---","id: PRJ-TEST","type: project","title: Test","screens:",
+    "  - id: SCR-LOGIN","    path: login.vspec.md","---","","# PRJ-TEST Test"
+  ].join("\n"));
+  writeFileSync(join(root,"login.vspec.md"), example);
+  assert.equal(await main(["export","html",root,"--out",root,"--format","handoff"]),0);
+  assert.match(readFileSync(join(root,"vspec.project.handoff.html"),"utf8"),/SCR-LOGIN/u);
+  assert.ok(readdirSync(root).includes("login.handoff.html"));
+});

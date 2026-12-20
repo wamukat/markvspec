@@ -243,3 +243,35 @@ test("handoff PDF cancellation and browser failure leave an existing file intact
   assert.equal(readFileSync(target,"utf8"),"prior");
   assert.equal(readdirSync(root).length,2);
 });
+
+test("Japanese handoff prompts and missing browser guidance are localized", async t => {
+  const root = mkdtempSync(join(tmpdir(),"markvspec-ja-"));
+  const env = vscode.env as { language: string };
+  const language = env.language;
+  const previous = process.env.MARKVSPEC_PDF_BROWSER;
+  t.after(() => {
+    env.language = language;
+    if (previous === undefined) delete process.env.MARKVSPEC_PDF_BROWSER;
+    else process.env.MARKVSPEC_PDF_BROWSER = previous;
+    vscodeMock.reset();
+    rmSync(root,{recursive:true,force:true});
+  });
+  env.language = "ja";
+  vscodeMock.reset();
+  vscodeMock.exportFormat = "handoff";
+  const path = join(root,"screen.vspec.md");
+  const text = readFileSync("../../examples/01-basics/hello-screen.vspec.md","utf8");
+  writeFileSync(path,text);
+  vscodeMock.activeTextEditor = { document: Object.assign(textDocument(path), { isDirty:true, getText: () => text }) };
+  registerExports();
+  await command("markvspec.exportHtml")();
+  assert.match(vscodeMock.informationMessages[0],/未保存/u);
+  assert.equal(vscodeMock.saveDialogCalls.length,0);
+  vscodeMock.confirmation = "出力";
+  vscodeMock.saveDialogResult = vscode.Uri.file(join(root,"design.pdf"));
+  process.env.MARKVSPEC_PDF_BROWSER = join(root,"missing");
+  await command("markvspec.exportPdf")();
+  assert.equal(vscodeMock.saveDialogCalls[0].saveLabel,"出力");
+  assert.match(vscodeMock.warningMessages[0],/対応ブラウザー/u);
+  assert.deepEqual(readdirSync(root),["screen.vspec.md"]);
+});

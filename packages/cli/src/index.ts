@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseMarkVSpec, evaluateScreen } from "@markvspec/core";
 import {
-  defaultExportHtmlBaseName, handoffMessages, prepareHandoff, publishHandoffs, requireMarkVSpecFiles,
+  defaultExportHtmlBaseName, handoffMessages, prepareHandoff, publishHandoffs, requireHandoffFiles,
   exportMarkVSpecDocumentList,
   exportMarkVSpecProjectSummary,
   exportMarkVSpecHtmlFiles,
@@ -103,21 +103,14 @@ async function runHandoff(args: ParsedArgs, format: "html" | "pdf") {
   const out = requireOutDir(args);
   if (!args.patterns.length) throw new Error("Specify a file or glob / 入力ファイルまたはパターンを指定してください。");
   if (args.messagesPath !== undefined) throw new Error("--messages requires classic / --messages は classic 専用です。");
-  const files = requireMarkVSpecFiles(args.patterns).map(source =>
+  const files = requireHandoffFiles(args.patterns).map(source =>
     prepareHandoff(source, join(out, defaultExportHtmlBaseName(source) + ".handoff." + format), process.cwd()));
   const locale = /^ja/iu.test(process.env.LC_ALL || process.env.LANG || "") ? "ja" : "en";
   for (const file of files) {
     for (const message of handoffMessages(file, locale)) console.log(file.sourcePath + " → " + message);
   }
   if (files.some(f => !f.result.ok || args.failOnWarnings && f.result.diagnostics.some(d => d.severity === "warning"))) return 1;
-  try {
-    await publishHandoffs(files, format);
-  } catch (error) {
-    if (format === "pdf") console.error(locale === "ja"
-      ? "PDF 出力には Chrome、Edge、Brave または Chromium が必要です。"
-      : "PDF export requires Chrome, Edge, Brave or Chromium.");
-    throw error;
-  }
+  await publishHandoffs(files, format);
   for (const file of files) console.log(file.sourcePath + " -> " + file.outputPath);
   return 0;
 }
