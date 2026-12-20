@@ -38,11 +38,23 @@ export function loadMarkVSpecProject(
   projectSource: string | MarkVSpecProjectParseResult,
   options: MarkVSpecProjectLoaderOptions
 ): MarkVSpecProjectLoadResult {
+  return loadProject(projectSource, options, true);
+}
+
+// The reader traverses declarations itself, with the originating YAML lines.
+// Do not also attach the legacy dependency errors to line 1 of the index.
+export function loadReaderProject(project: MarkVSpecProjectParseResult, options: MarkVSpecProjectLoaderOptions) {
+  return loadProject(project, options, false);
+}
+
+function loadProject(
+  projectSource: string | MarkVSpecProjectParseResult, options: MarkVSpecProjectLoaderOptions, validatePartials: boolean
+): MarkVSpecProjectLoadResult {
   const project = typeof projectSource === "string" ? parseMarkVSpecProject(projectSource) : projectSource;
   const diagnostics: MarkVSpecDiagnostic[] = [...project.diagnostics];
   const documentGraph = createProjectDocumentGraph(options.projectPath);
   const templateDefinitions = new Map<string, MarkVSpecParseResult>();
-  const loadedTemplates = loadProjectEntries(project.templates, "template", options, diagnostics, documentGraph, templateDefinitions);
+  const loadedTemplates = loadProjectEntries(project.templates, "template", options, diagnostics, documentGraph, templateDefinitions, validatePartials);
   const loadedScreens: MarkVSpecLoadedProjectScreen[] = [];
   const templateById = new Map(loadedTemplates.map((template) => [template.index.id, template]));
 
@@ -98,7 +110,7 @@ export function loadMarkVSpecProject(
     loaded.sourceResult = result;
     loaded.result = result;
     diagnostics.push(...result.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
-    validateAndAddPartialReferences(documentGraph, result, resolvedPath, options, diagnostics);
+    if (validatePartials) validateAndAddPartialReferences(documentGraph, result, resolvedPath, options, diagnostics);
 
     if (indexedScreen.id && result.screen.id && indexedScreen.id !== result.screen.id) {
       diagnostics.push({
@@ -134,7 +146,7 @@ export function loadMarkVSpecProject(
           documentId: templateId
         });
       }
-      if (templatePath && templateResult) {
+      if (validatePartials && templatePath && templateResult) {
         validateAndAddPartialReferences(documentGraph, templateResult, templatePath, options, diagnostics);
       }
       if (!templateResult) {
@@ -528,7 +540,8 @@ function loadProjectEntries(
   options: MarkVSpecProjectLoaderOptions,
   diagnostics: MarkVSpecDiagnostic[],
   documentGraph: MarkVSpecProjectDocumentGraph,
-  templateDefinitions: Map<string, MarkVSpecParseResult>
+  templateDefinitions: Map<string, MarkVSpecParseResult>,
+  validatePartials: boolean
 ): MarkVSpecLoadedProjectScreen[] {
   const loadedEntries: MarkVSpecLoadedProjectScreen[] = [];
   for (const entry of entries) {
@@ -580,7 +593,7 @@ function loadProjectEntries(
       : parseMarkVSpec(source);
     loaded.result = result;
     if (kind !== "template") diagnostics.push(...result.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
-    validateDocumentReferences(result, resolvedPath, options, diagnostics);
+    if (validatePartials) validateDocumentReferences(result, resolvedPath, options, diagnostics);
     addPartialReferenceEdges(documentGraph, result, resolvedPath);
 
     if (entry.id && result.screen.id && entry.id !== result.screen.id) {

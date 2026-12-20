@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildReaderModel, readerPartialViews, type ReaderModel } from "@markvspec/core";
+import { buildReaderModel, readerPartialViews, type ReaderModel, type ReaderDocument } from "@markvspec/core";
 import { renderStaticDesignDocumentHtml, PARTIAL_PREVIEW_MAX_DEPTH as limit } from "../src/index.js";
 
 function page(id: string, refs: [string, string][], order = refs) {
@@ -60,8 +60,7 @@ ${order.map(([name]) => `
 
 function paths(model: ReaderModel) {
   const doc = model.documents.get(model.entry)!;
-  const partials = new Map([...model.documents.values()].filter(d => d.definition.screen.type === "partial")
-    .map(d => [d.definition.screen.id!, d.composed]));
+  const partials = model.partialsFor(model.entry);
   const html = renderStaticDesignDocumentHtml(doc.composed, { partials, documentResult: doc.definition });
   const wire = html.split('class="wireframe-section">')[1].split('class="state-screen-subheading"')[0];
   const expected = readerPartialViews(model, doc.views[0]).map(first => {
@@ -151,9 +150,10 @@ test("a project does not mix independent screens with the same local partial ID"
     const r = buildReaderModel({ entry: project, sources });
     assert.ok(r.ok, JSON.stringify(r.diagnostics));
     for (const side of order) {
-      const screen = r.model.documents.get(side + "/main.md")!;
+      const screen: ReaderDocument = r.model.documents.get(side + "/main.md")!;
       const [host] = readerPartialViews(r.model, screen.views[0]);
       assert.equal(host.file, side + "/child.md");
+      assert.equal(r.model.partialsFor(screen.file).get("PRT-Shared"), r.model.documents.get(host.file)!.composed);
       assert.equal(host.target?.placements[0].element.properties.label, side);
     }
   }
@@ -165,7 +165,41 @@ test("different files cannot re-enter the same partial ID in a single compositio
     ["a.md", page("PRT-Branch", [["Branch", "./b.md"]])],
     ["b.md", page("PRT-Branch", [])]
   ]);
+  const standalone = buildReaderModel({ entry: "a.md", sources });
+  assert.ok(!standalone.ok && standalone.diagnostics.some(d => d.line === 8 && d.message.includes("Circular")));
   const result = buildReaderModel({ entry, sources });
   assert.ok(!result.ok && !("model" in result));
   assert.ok(result.diagnostics.some(d => d.sourcePath === "a.md" && d.line === 8 && d.message.includes("PRT-Branch")));
+});
+
+test("an unused declaration cannot overwrite the displayed definition", () => {
+  const sources = new Map([
+    [entry, page("SCR-Root", [["Left", "./left.md"], ["Right", "./right.md"]])],
+    ["left.md", page("PRT-Left", [["Shared", "./x.md"]])],
+    ["right.md", page("PRT-Right", [["Shared", "./y.md"]], [])],
+    ["x.md", page("PRT-Shared", []).replace("Pick PRT-Shared", "From X")],
+    ["y.md", page("PRT-Shared", []).replace("Pick PRT-Shared", "From Y")]
+  ]);
+  const result = buildReaderModel({ entry, sources });
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  assert.deepEqual(paths(result.model).map(p => p.label), ["From X", "Pick PRT-Right"]);
+  assert.equal(result.model.partialsFor("right.md").size, 0);
+});
+
+test("a shorter revisit discovers further overflow locations, including through a project index", () => {
+  const project = "vspec.project.md";
+  const sources = new Map([[project, "---\nid: PRJ-Test\ntype: project\ntitle: Test\nscreens:\n" +
+    "  - id: SCR-Root\n    path: main.vspec.md\n---\n\n# PRJ-Test Test\n"]]);
+  for (let i = 1; i <= 12; i++) {
+    sources.set(i + ".md", page("PRT-N" + i, i === 12 ? [] : [["N" + (i + 1), "./" + (i + 1) + ".md"]]));
+  }
+  const refs: [string, string][] = [["N1", "./1.md"], ["N2", "./2.md"]];
+  for (const order of [refs, [...refs].reverse()]) {
+    sources.set(entry, page("SCR-Root", order));
+    for (const file of [entry, project]) {
+      const result = buildReaderModel({ entry: file, sources });
+      assert.ok(!result.ok);
+      assert.deepEqual(result.diagnostics.map(d => [d.sourcePath, d.line]).sort(), [["10.md", 8], ["11.md", 8]]);
+    }
+  }
 });

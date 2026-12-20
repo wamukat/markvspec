@@ -1,38 +1,13 @@
-import { PARTIAL_REFERENCE_MAX_DEPTH } from "./project-loader.js";
-import type { ReaderUse } from "./reader-model.js";
+import type { ReaderDocument, ReaderUse } from "./reader-model.js";
 import type { MarkVSpecDiagnostic } from "./types.js";
 
-export function readerDependencyDiagnostics(
-  roots: readonly string[], dependencies: ReadonlyMap<string, ReaderUse[]>, uses: readonly ReaderUse[]
-): MarkVSpecDiagnostic[] {
+export function readerDependencies(
+  documents: ReadonlyMap<string, ReaderDocument>, dependencies: ReadonlyMap<string, ReaderUse[]>, uses: readonly ReaderUse[]
+) {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   function report(edge: ReaderUse, message: string) {
     diagnostics.push({ severity: "error", code: "reader.dependency", message,
       sourcePath: edge.from.file, line: edge.from.occurrence.line });
-  }
-
-  // Count partials independently of the enclosing template. Check the template
-  // recursion guard separately. Neither budget depends on the other one.
-  for (const kind of ["partial", "template"] as const) {
-    const visited = new Map<string, Set<number>>();
-    const queue = roots.map(file => ({ file, depth: 0 }));
-    // Equal depths have identical remaining budgets. Check each outgoing edge
-    // at most limit + 1 times, even when many paths converge on the same file.
-    for (const { file, depth } of queue) {
-      const depths = visited.get(file) ?? new Set<number>();
-      if (depths.has(depth)) continue;
-      depths.add(depth);
-      visited.set(file, depths);
-      for (const edge of dependencies.get(file) ?? []) {
-        const next = depth + (edge.kind === kind ? 1 : 0);
-        if (next > PARTIAL_REFERENCE_MAX_DEPTH) {
-          const label = kind === "partial" ? "Partial" : "Template";
-          report(edge, label + " nesting exceeds maximum depth " + PARTIAL_REFERENCE_MAX_DEPTH + " at " + edge.id + ".");
-        } else {
-          queue.push({ file: edge.to, depth: next });
-        }
-      }
-    }
   }
 
   // A static screen resolves partials by ID. Check only real uses within
@@ -44,7 +19,15 @@ export function readerDependencyDiagnostics(
     ids.add(use.id);
     used.set(use.from.file, ids);
   }
-  for (const root of roots) {
+  // Unplaced declarations have their own views. Validate those components
+  // independently rather than merging their IDs into the containing screen.
+  const roots = new Set(documents.keys());
+  for (const [file, edges] of dependencies) {
+    for (const edge of edges) {
+      if (edge.kind === "template" || (edge.id && used.get(file)?.has(edge.id))) roots.delete(edge.to);
+    }
+  }
+  function bindingsFor(root: string) {
     const bindings = new Map<string, ReaderUse[]>();
     const reachable = new Set([root]);
     for (const file of reachable) {
@@ -58,11 +41,23 @@ export function readerDependencyDiagnostics(
         reachable.add(edge.to);
       }
     }
-    for (const [id, edges] of bindings) {
+    return bindings;
+  }
+  for (const root of roots) {
+    const screen = documents.get(root)!.definition.screen;
+    for (const [id, edges] of bindingsFor(root)) {
+      if (screen.type === "partial" && id === screen.id) {
+        for (const edge of edges) report(edge, "Circular partial reference to " + id + " in " + root + ".");
+        continue;
+      }
       if (new Set(edges.map(e => e.to)).size < 2) continue;
       const locations = edges.map(e => e.from.file + ":" + e.from.occurrence.line + " -> " + e.to).sort();
       for (const edge of edges) report(edge, "Conflicting definitions for " + id + ": " + locations.join(", "));
     }
   }
-  return diagnostics;
+  function partialsFor(file: string) {
+    // Only exposed after validation, when every use of an ID resolves to one definition.
+    return new Map([...bindingsFor(file)].map(([id, edges]) => [id, documents.get(edges[0].to)!.composed]));
+  }
+  return { diagnostics, partialsFor };
 }

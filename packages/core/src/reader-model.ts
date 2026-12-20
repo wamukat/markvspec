@@ -1,7 +1,7 @@
 import { isNode, LineCounter, parseDocument } from "yaml";
 import { parseMarkVSpec, parseReaderDocument } from "./parser.js";
 import { parseMarkVSpecProject } from "./project-parser.js";
-import { composeMarkVSpecTemplate, loadMarkVSpecProject, PARTIAL_REFERENCE_MAX_DEPTH, resolveProjectPath } from "./project-loader.js";
+import { composeMarkVSpecTemplate, loadReaderProject, PARTIAL_REFERENCE_MAX_DEPTH, resolveProjectPath } from "./project-loader.js";
 import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 import { allResolvedLayoutGroups } from "./layout-resolution.js";
 import { defaultDisplayState } from "./state-views-read-model.js";
@@ -9,7 +9,7 @@ import { evaluateMarkVSpecDiagnostics } from "./validation-gate.js";
 import { readerActions, type ReaderAction, type ReaderActionContext } from "./reader-actions.js";
 import { readerSource, type ReaderSourceLine, type ReaderSource } from "./reader-source.js";
 import { readerPlacements, type ReaderPlacementView } from "./reader-placements.js";
-import { readerDependencyDiagnostics } from "./reader-dependencies.js";
+import { readerDependencies } from "./reader-dependencies.js";
 import { readerDiagnostics } from "./reader-validation.js";
 import type { MarkVSpecParseResult as Spec, MarkVSpecDiagnostic, MarkVSpecProjectParseResult, SourceLocation } from "./types.js";
 
@@ -66,6 +66,8 @@ export interface ReaderModel {
   index?: { source: ReaderSource; project: MarkVSpecProjectParseResult };
   documents: ReadonlyMap<string, ReaderDocument>;
   uses: ReaderUse[];
+  /** Only the definitions used by this screen and its nested views, keyed for static rendering. */
+  partialsFor(file: string): ReadonlyMap<string, Spec>;
   coverage: ReaderCoverage[];
   /** All records located on an occurrence, including nested properties. */
   records(file: string, line: number): readonly object[];
@@ -149,6 +151,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
   const uses: ReaderUse[] = [];
   const trace = provenance();
   const active = new Set<string>();
+  const checked = new Map<string, Set<string>>();
   const dependencies = new Map<string, ReaderUse[]>();
   const indexedTemplates = new Map<string, ReaderUse>();
   let index: ReaderModel["index"];
@@ -184,14 +187,34 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
       error(owner, line, "dependency", "Circular document reference.");
       return;
     }
-    // Bound discovery too. The graph pass checks every incoming depth, including
-    // paths that reach a previously parsed document. Templates are not partials.
-    if (depth > PARTIAL_REFERENCE_MAX_DEPTH || active.size - depth > PARTIAL_REFERENCE_MAX_DEPTH) return;
+    // Templates do not consume a partial level. Check each arrival *before*
+    // reusing a definition. A shallower arrival can expose descendants that
+    // the first traversal could not read within the nesting limit.
+    const templates = active.size - depth;
+    if (depth > PARTIAL_REFERENCE_MAX_DEPTH || templates > PARTIAL_REFERENCE_MAX_DEPTH) {
+      const kind = depth > PARTIAL_REFERENCE_MAX_DEPTH ? "Partial" : "Template";
+      collect(owner, [{ severity: "error", code: "reader.dependency", line,
+        message: kind + " nesting exceeds maximum depth " + PARTIAL_REFERENCE_MAX_DEPTH + " at " + (from?.id ?? file) + "." }]);
+      return;
+    }
     const prior = documents.get(file);
-    if (prior) return prior;
+    const budget = depth + "/" + templates;
+    const arrivals = checked.get(file) ?? new Set<string>();
+    if (prior && arrivals.has(budget)) return prior;
+    arrivals.add(budget);
+    checked.set(file, arrivals);
+    function descend(edge: ReaderUse) {
+      return read(edge.to, edge, depth + (edge.kind === "partial" ? 1 : 0));
+    }
+    if (prior) {
+      active.add(file);
+      for (const edge of dependencies.get(file) ?? []) descend(edge);
+      active.delete(file);
+      return prior;
+    }
     const text = input.sources.get(file);
     if (text === undefined) {
-      error(owner, line, "missing", "Referenced document was not provided: " + file);
+      collect(owner, [{ severity: "error", code: "reader.missing", line, message: "Referenced document was not provided: " + file }]);
       return;
     }
     active.add(file);
@@ -212,7 +235,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     function follow(use: ReaderUse) {
       edges.push(use);
       if (use.kind === "template") uses.push(use);
-      return read(use.to, use, depth + (use.kind === "partial" ? 1 : 0));
+      return descend(use);
     }
     function resolve(path: string, id: string | undefined, kind: "template" | "partial", at: number) {
       const target = resolveProjectPath(file, path);
@@ -311,7 +334,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
         }
       }
     }
-    const loaded = loadMarkVSpecProject(index.project, {
+    const loaded = loadReaderProject(index.project, {
       projectPath: entry, readFile: path => validAlias(path) ? input.sources.get(path) : undefined
     });
     // Recompose below with definition paths. Project-loader's original slot
@@ -342,8 +365,8 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
   } else read(entry);
 
-  const roots = index ? uses.filter(use => use.kind === "registration").map(use => use.to) : [entry];
-  collect(entry, readerDependencyDiagnostics(roots, dependencies, uses));
+  const resolved = readerDependencies(documents, dependencies, uses);
+  collect(entry, resolved.diagnostics);
   if (!evaluateMarkVSpecDiagnostics(diagnostics).passed) return { ok: false, diagnostics };
   for (const doc of documents.values()) {
     doc.actions = doc.actionsFor({});
@@ -379,7 +402,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
   return {
     ok: true, diagnostics,
     model: {
-      entry, index, documents, uses, coverage, origin: trace.origin,
+      entry, index, documents, uses, partialsFor: resolved.partialsFor, coverage, origin: trace.origin,
       records(file, line) {
         const source = file === entry && index ? index.source : documents.get(file)?.source;
         const occurrence = source?.lines[line - 1];
