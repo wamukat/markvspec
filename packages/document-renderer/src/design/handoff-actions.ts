@@ -147,7 +147,7 @@ export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): st
     const transfer = doc.definition.transfers?.find(op => op.line === n);
     if (transfer && screens) return link("transfer-0-" + n,value);
     if (transfer && !c.model.index && transfer.operation !== "save" && transfer.endpoint.split(".")[0] !== doc.definition.screen.id)
-      return esc(value) + " · " + t("公開元の画面は未提供","Publishing screen not supplied");
+      return esc(value) + " · " + t("この一冊では公開元の画面は照合範囲外です","The publishing screen is outside the scope of this document");
     const received = step?.receives.find(r => r.input.location.line === n);
     if (received?.sources.length) return received.sources.map(sender => c.ref(sender.location,value)).join(" / ");
     const owner = branch?.outcome ?? step?.step;

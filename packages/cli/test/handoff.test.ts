@@ -116,7 +116,7 @@ test("related handoff matches complete publications without following navigation
   const args = ["export","html",enroll,"--out",root,"--format=handoff"];
   const run = (...others:string[]) => main([...args,...others.flatMap(path => ["--related",path])]);
   assert.equal(await run(),0);
-  assert.match(read(),/Publishing screen not supplied/u);
+  assert.match(read(),/outside the scope of this document/u);
   assert.doesNotMatch(read(),/id="transfers"/u);
   assert.equal(await run(receipt),0);
   assert.match(read(),/Publishing screen not supplied/u);
@@ -128,6 +128,10 @@ test("related handoff matches complete publications without following navigation
   assert.match(output,/href="#transfer-1-51">Discard · SCR-REVIEW.A-Go.P1.accepted/u);
   assert.match(output,/Restore and consume · SCR-RECEIPT/u);
   assert.match(output,/Transfer order in case 2/u);
+  assert.match(output,/href="#model-2-55">model.receipt · object/u);
+  assert.match(output,/id="model-2-55">SCR-RECEIPT/u);
+  assert.match(output,/model.receipt.number<.{0,120}string\?.{0,120}receipt.vspec.md · L59/u);
+  assert.match(output,/Required when .*model.receipt.number/u);
   assert.doesNotMatch(output,/PRIVATE|private\.vspec|Publishing screen not supplied/u);
   assert.ok(!output.includes(root));
   const index = join(root,"vspec.project.md");
