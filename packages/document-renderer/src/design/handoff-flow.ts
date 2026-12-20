@@ -1,3 +1,4 @@
+import { primaryDisplayState } from "@markvspec/core";
 import { collectStaticStateFlowNodes } from "../state-flow.js";
 import { esc, link, type HandoffContext } from "./handoff-common.js";
 
@@ -39,13 +40,17 @@ export function stateFlow(c: HandoffContext, returns: Map<string, string[]>) {
   ) + " " + details + "</p>";
   try {
     const names = collectStaticStateFlowNodes(spec);
+    const first = primaryDisplayState(spec);
     const states = new Map(spec.states.map(s => [s.name, s]));
-    const groups = new Map(names.filter(name => states.has(name)).map((name,i) => [name, { id: prefix + "-state-" + i, routes: [] as string[] }]));
+    const rank = (name: string) => states.get(name)?.preInitial ? 0 : name === first?.name ? 1 : 2;
+    const ordered = names.filter(name => states.has(name)).sort((a,b) => rank(a) - rank(b));
+    const groups = new Map(ordered.map((name,i) => [name, { id: prefix + "-state-" + i, routes: [] as string[] }]));
     const pending: [string,string][] = [];
     const node = (name: string, target?: string) => {
       const state = states.get(name);
-      const label = (state?.initial ? t("★ 初期 ", "★ Initial ") : state?.preInitial ? t("表示前 ", "Before display ") : "") + name;
-      return '<div class="flow-node' + (state?.initial ? ' flow-initial' : '') + '">' +
+      const initial = state && state === first;
+      const label = (initial ? t("★ 初期 ", "★ Initial ") : state?.preInitial ? t("表示前 ", "Before display ") : "") + name;
+      return '<div class="flow-node' + (initial ? ' flow-initial' : '') + '">' +
         (target ? link(target,label) : esc(label)) + '</div>';
     };
     // Match by property occurrence, not the spelling of the destination.
