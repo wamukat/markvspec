@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { composeMarkVSpecTemplate } from "../src/project-loader.js";
 import { parseMarkVSpec } from "../src/parser.js";
-import { renderMarkVSpecHtml } from "../src/renderer.js";
+import { documentDisplayRenderer, renderMarkVSpecHtml } from "../src/renderer.js";
 import { readerPlacements } from "../src/reader-placements.js";
 
 const example = (name: string) => readFileSync("../../examples/04-real-world-screens/" + name + ".vspec.md", "utf8");
@@ -133,19 +133,19 @@ test("slot defaults are placed at the template slot with their original declarat
   }
 });
 
-test("commands without a layout destination do not fabricate placements or suppress actions", () => {
+test("element replacements suppress the original action only at their destination", () => {
   const spec = parseMarkVSpec(readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8")
     .replace("target: L-MessageArea\n    - element: E-FormBanner", "target: E-SubmitButton\n    - element: E-FormBanner"));
   for (const { view, placements } of readerPlacements(spec)) {
+    const options = { state: view.stateName, viewport: view.viewport };
     const html = renderMarkVSpecHtml(spec, {
-      state: view.stateName, viewport: view.viewport, fieldErrorDisplays: view.displayEffects,
-      layoutDisplayElements: new Map(view.displayEffects.flatMap(d => d.target && d.element ? [[d.target, d.element]] : []))
+      ...options, renderDisplay: documentDisplayRenderer(spec, view.displayEffects, options)
     });
     for (const id of ["E-SubmitButton", "E-FormBanner", "E-DeleteDialog", "E-SavedToast", "E-ConfirmDeleteButton"]) {
       const visible = placements.some(p => p.element.id === id && p.visibleInPreview);
       assert.equal(visible, html.includes('data-mm-id="' + id + '"'), view.title + " " + id);
     }
-    assert.ok(placements.find(p => p.element.id === "E-SubmitButton")!.triggers[0].visibleInPreview);
+    assert.equal(placements.find(p => p.element.id === "E-SubmitButton")!.triggers[0].visibleInPreview, view.title !== "idle-layout-element");
     if (view.title === "idle-layout-element") assert.equal(view.displayEffects[0].target, "E-SubmitButton");
     if (view.title === "idle-dialog") assert.equal(view.displayEffects[0].element, "E-DeleteDialog");
     if (view.title === "idle-toast") assert.equal(view.displayEffects[0].element, "E-SavedToast");
@@ -254,7 +254,7 @@ test("wireframe parity across target types, duplicate placements, hidden and dis
         const screen = readerPlacements(spec).find(v => v.view.title === "idle-layout-element")!;
         const html = renderMarkVSpecHtml(spec, {
           state: "idle", viewport: "desktop", includeStyles: false,
-          layoutDisplayElements: new Map([[target, payload]])
+          renderDisplay: documentDisplayRenderer(spec, screen.view.displayEffects, { state: "idle", viewport: "desktop" })
         });
         const actual = screen.placements.filter(p => p.visibleInPreview);
         const expected = Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
@@ -298,4 +298,26 @@ test("nested tabs preserve the inner binding without claiming a button absent fr
   assert.equal(button.triggers[0].actionId, "A-SelectBillingTab");
   assert.equal(button.triggers[0].visibleInPreview, false);
   assert.equal(button.path.at(-1)?.controller?.id, "E-Inner");
+});
+
+test("a self-replacement uses the destination viewport and still stops real cycles inside the fragment", () => {
+  const source = readFileSync("../../examples/03-actions/display-effects.vspec.md", "utf8");
+  const desktop = source.slice(source.indexOf("## Layout:"), source.indexOf("## Elements"))
+    .trimEnd() + "\n\n#### Items\n\n- E-SaveButton\n- L-MessageArea\n\n";
+  const mobile = desktop.replace("desktop", "mobile").replace("- E-SaveButton\n- L-MessageArea", "- E-DeleteButton\n- L-MessageArea");
+  const spec = parseMarkVSpec(source.replace(/## Layout:[\s\S]*?## Elements/u, desktop + mobile + "## Elements")
+    .replace("    - element: E-FormBanner", "    - element: L-MessageArea"));
+  const screens = readerPlacements(spec).filter(v => v.view.title === "idle-layout-element");
+  assert.equal(screens.length, 2);
+  for (const { view, placements } of screens) {
+    const options = { viewport: view.viewport, state: view.stateName };
+    const html = renderMarkVSpecHtml(spec, {
+      ...options, renderDisplay: documentDisplayRenderer(spec, view.displayEffects, options)
+    });
+    const id = view.viewport === "mobile" ? "E-DeleteButton" : "E-SaveButton";
+    assert.deepEqual(placements.filter(p => p.visibleInPreview && p.display).map(p => p.element.id), [id]);
+    assert.deepEqual(Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]),
+      placements.filter(p => p.visibleInPreview).map(p => p.element.id));
+    assert.equal(html.match(/Layout cycle skipped: L-MessageArea/gu)?.length, 1);
+  }
 });

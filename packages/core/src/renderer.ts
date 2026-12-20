@@ -1,3 +1,4 @@
+import { documentDisplayPlan, resolveDisplayMessageReference } from "./display-effect.js";
 import { resolveDisplayState } from "./display-state.js";
 import { defaultViewValues } from "./display-references.js";
 import { documentModelOptions } from "./model-paths.js";
@@ -26,6 +27,7 @@ import {
 } from "./renderer-slot-orchestration.js";
 import type {
   MarkVSpecAction,
+  MarkVSpecDisplayEffect,
   MarkVSpecElement,
   MarkVSpecFormGroup,
   MarkVSpecLayoutGroup,
@@ -93,6 +95,51 @@ export function renderMarkVSpecHtml(result: MarkVSpecParseResult, options: MarkV
 function renderEmptyWireframePlaceholder(result: MarkVSpecParseResult, options: MarkVSpecRenderOptions): string {
   const message = options.messages?.noVisibleElements ?? messagesForLocale(result.screen.locale).noVisibleElements;
   return `<div class="mm-empty-wireframe" role="note">${escapeHtml(message)}</div>`;
+}
+
+/** Resolve authored displays at each actual placement, before serialization.
+ * Fragments inherit this view's values and parent restrictions. The same
+ * commands must not recursively replace their own payload. */
+export function documentDisplayRenderer(
+  result: MarkVSpecParseResult, effects: readonly MarkVSpecDisplayEffect[] | undefined, options: MarkVSpecRenderOptions
+): MarkVSpecRenderOptions["renderDisplay"] {
+  if (!effects?.length) return undefined;
+  const { replacements, errors, layoutFragment } = documentDisplayPlan(result, effects);
+  function render(effect: MarkVSpecDisplayEffect, disabled: boolean, field: boolean, slotName?: string) {
+    if (effect.message) return renderDisplayMessageContent(result, effect.message, field ? "mm-field-error-message" : "mm-display-message");
+    if (!effect.element) return "";
+    const key = effect.element.startsWith("L-")
+      ? layoutFragment(effect.element, options.viewport, slotName)?.key : `element:${effect.element}`;
+    if (!key) return "";
+    return renderMarkVSpecHtmlFragment(result, key, {
+      ...options, includeStyles: false, fragmentParentDisabled: disabled,
+      renderDisplay: undefined, layoutDisplayElements: undefined, fieldErrorDisplays: undefined
+    })?.html ?? "";
+  }
+  return (id, disabled, field, slotName) => {
+    if (field) {
+      return errors.get(id)?.map(effect => {
+        const content = render(effect, disabled, true, slotName);
+        return content ? `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(id)}">${content}</div>` : "";
+      }).join("");
+    }
+    const effect = replacements.get(id);
+    if (!effect) return undefined;
+    const element = id.startsWith("E-");
+    const marker = element ? `<span class="mm-display-target-marker" data-mm-target-id="${escapeHtml(id)}" aria-hidden="true"></span>` : "";
+    return `<div class="${element ? "mm-element-wrap " : ""}mm-partial-preview mm-display-preview" data-mm-display-preview="true">${marker}${render(effect, disabled, false, slotName)}</div>`;
+  };
+}
+
+function renderDisplayMessageContent(result: MarkVSpecParseResult, reference: string, className = "mm-display-message"): string {
+  const resolvedReference = resolveDisplayMessageReference(reference, result);
+  if (!resolvedReference || resolvedReference.textSummary.length === 0) {
+    return "";
+  }
+  const messages = resolvedReference.textSummary;
+  const marker = `<code class="mm-id mm-marker mm-marker-message" data-mm-marker-category="message" data-mm-display-source="${escapeHtml(resolvedReference.sourceId)}">${escapeHtml(resolvedReference.marker)}</code>`;
+  const sourceAttr = ` data-mm-display-source="${escapeHtml(resolvedReference.sourceId)}"`;
+  return `<div class="${className}"${sourceAttr}>${marker}${messages.map((message) => escapeHtml(message)).join("<br>")}</div>`;
 }
 
 export interface MarkVSpecHtmlFragment {

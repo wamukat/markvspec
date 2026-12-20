@@ -94,14 +94,11 @@ export function readerPlacements(result: Spec, hasPartial: (layout: Layout) => b
   return buildViewportStateScreenReadModels(result, result).flatMap(({ models }) =>
     models.map(view => {
       const wireframe = forView(result, view, hasPartial);
-      const documentPreview = view.displayEffects.some(d => d.target)
-        ? forView(result, view, hasPartial, documentDisplayPlan(result, view.displayEffects)) : wireframe;
-      return { ...wireframe, documentPreview };
+      return { ...wireframe, documentPreview: wireframe };
     }));
 }
 
-function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean,
-  plan?: ReturnType<typeof documentDisplayPlan>): ReaderSurface {
+function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean): ReaderSurface {
   const hosts: ReaderAncestor[][] = [];
   const placements: ReaderPlacement[] = [];
   const previewOverlays: ReaderPlacement[] = [];
@@ -110,13 +107,8 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
   const groups = result.layoutGroups.filter(g => g.viewport === view.viewport);
   const index = new Map(groups.map(g => [g.id, g]));
   const slots = mapSlotContentsByName(result.slotContents);
-  // The static renderer selects one element per layout before traversing the
-  // tree. A command targeting a control, a field message or a standalone
-  // notification remains in view.displayEffects without creating a placement.
-  const replacements = plan?.replacements ?? new Map<string, Display>();
-  if (!plan) for (const effect of view.displayEffects) {
-    if (effect.target && effect.element) replacements.set(effect.target, effect);
-  }
+  const plan = documentDisplayPlan(result, view.displayEffects);
+  const { replacements } = plan;
   const contained = new Map([[index, normallyContainedLayoutIdsFor(groups, index, result)]]);
   const options = {
     modelValues: view.modelValues, viewValues: view.viewValues,
@@ -153,7 +145,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
 
   function injectLayout(id: string, path: ReaderAncestor[], display: Display, item?: Item) {
     const slot = [...path].reverse().find(parent => parent.item?.type === "slot")?.item;
-    const fragment = plan?.layoutFragment(id, view.viewport, slot?.type === "slot" ? slot.name : undefined);
+    const fragment = plan.layoutFragment(id, view.viewport, slot?.type === "slot" ? slot.name : undefined);
     if (!fragment) return;
     const local = fragment.slot && slotContentLayoutPlan(fragment.slot, result.elements);
     if (local) contained.set(local.layoutById, local.normallyContainedLayoutIds);
@@ -164,7 +156,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     const status = previewElementStatus(element, stateName, stateNames, options);
     let visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
       && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
-    const target = plan && !display && visibleInPreview ? replacements.get(element.id) : undefined;
+    const target = !display && visibleInPreview ? replacements.get(element.id) : undefined;
     if (target) { replacedBy = target; visibleInPreview = false; }
     const parentDisabled = path.some(p => p.disabledInPreview);
     const inherited = dialogFragment ? path.slice(dialogFragment.depth).some(p => p.disabledInPreview) : parentDisabled;
@@ -218,7 +210,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       }
     }
     if (target) inject(target);
-    else if (plan && !display && visibleInPreview) {
+    else if (!display && visibleInPreview) {
       for (const error of plan.errors.get(element.id) ?? []) inject(error);
     }
     function inject(effect: Display) {
@@ -235,16 +227,15 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
   function visit(layout: Layout, local: Map<string, Layout>, parents: ReaderAncestor[], item?: Item,
     control?: { owner: ReaderPlacement; active: boolean; conditions: ReaderCondition[] },
     display?: Display, replacedBy?: Display) {
-    // A document fragment renders the source layout once, without replaying
-    // its own command. Only the static renderer shares the host traversal.
-    const fragment = plan ? display : undefined;
+    // A display fragment has its own traversal, including cycle protection.
+    const fragment = display;
     if (parents.some(p => p.layout === layout && p.fragment === fragment)) return;
     const keys = ["visible when", "hidden when", "disabled when", "enabled when", "selected when", "active when"] as const;
     const conditions = keys.flatMap(key => layoutConditionValues(layout, key).map((value, i) =>
       condition(layout, key, value, layout.propertyLocations[key]?.[i]?.line ?? layout.location.line)));
     const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview && !p.rendersPartial) && (!control || control.active && control.owner.visibleInPreview)
       && isLayoutVisible(layout, stateName, stateNames, options);
-    const replacement = visibleInPreview && !(plan && display) ? replacements.get(layout.id) : undefined;
+    const replacement = visibleInPreview && !display ? replacements.get(layout.id) : undefined;
     const path: ReaderAncestor[] = [...parents, {
       rendersPartial: visibleInPreview && !replacement && !!layout.partial?.id && hasPartial(layout),
       contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control?.conditions,
@@ -269,11 +260,9 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       }
     }
     if (replacement?.element) {
-      if (plan) {
-        const element = elements.get(replacement.element);
-        if (element) withPanels(element, index, path, undefined, replacement);
-        else injectLayout(replacement.element, path, replacement);
-      } else childAt(replacement.element, undefined, replacement);
+      const element = elements.get(replacement.element);
+      if (element) withPanels(element, index, path, undefined, replacement);
+      else injectLayout(replacement.element, path, replacement);
     }
 
     function childAt(id: string, child?: Item, effect?: Display, removed?: Display) {
@@ -295,7 +284,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     // deeper panel definitions, but do not advertise controls absent from HTML.
     let canExpand = true;
     for (const ancestor of path) {
-      if (plan && display && ancestor.fragment !== display) continue;
+      if (display && ancestor.fragment !== display) continue;
       if (ancestor.item?.type === "slot") canExpand = true;
       if (ancestor.controller) canExpand = false;
     }

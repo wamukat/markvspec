@@ -1,5 +1,5 @@
 import { stateViewAnchor } from "./state-comparison.js";
-import { buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
+import { documentDisplayRenderer, buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderDisplayContentSpecBox,
@@ -94,15 +94,9 @@ function renderStateScreenSection(
   const scenarioOverview = support.renderStaticEntityOverview(result, model.scenarioOverview);
   const scenarioNotes = support.renderStaticEntityNotes(result, model.scenarioNotes);
   const stateMessage = model.message ? `<p class="spec-empty state-message">${support.escapeHtml(model.message)}</p>` : "";
-  const layoutDisplayElements = new Map<string, string>();
-  for (const display of model.displayEffects) {
-    if (display.target && display.element) layoutDisplayElements.set(display.target, display.element);
-  }
-  const wireframe = renderMarkVSpecHtml(result, {
-    layoutDisplayElements,
+  const options: import("@markvspec/core/browser").MarkVSpecRenderOptions = {
     includeStyles,
     renderPartial: support.renderPartial,
-    fieldErrorDisplays: model.displayEffects,
     markerVisibility: { layout: true, element: true, action: true },
     messages,
     modelValues: model.modelValues,
@@ -111,6 +105,9 @@ function renderStateScreenSection(
     state: model.stateName,
     viewport: model.viewport,
     viewValues: model.viewValues
+  };
+  const wireframe = renderMarkVSpecHtml(result, {
+    ...options, renderDisplay: documentDisplayRenderer(result, model.displayEffects, options)
   });
   const stateNames = new Set(result.states.map((state) => state.name));
   const elementSpecSupport = staticElementSpecRenderingSupport(support, stateNames, model.renderedIds.knownConditions);

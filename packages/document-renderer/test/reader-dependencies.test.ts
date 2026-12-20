@@ -96,6 +96,12 @@ function paths(model: ReaderModel) {
   return actual;
 }
 
+function staticWire(model: ReaderModel, i: number) {
+  const doc = model.documents.get(model.entry)!;
+  const html = renderStaticDesignDocumentHtml(doc.composed, { partials: model.partialsFor(model.entry), documentResult: doc.definition });
+  return html.split('class="wireframe-section">')[i + 1].split('class="state-screen-subheading"')[0];
+}
+
 const entry = "main.vspec.md";
 test("shared suffixes respect the rendering limit on each path, independent of all three orderings", () => {
   for (const depth of [limit, limit + 1]) {
@@ -428,6 +434,10 @@ test("design displays preserve each host restriction and distinguish field error
         const visible = view.placements.filter(p => p.visibleInPreview);
         const actual = Array.from(wire.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
         assert.deepEqual(visible.map(p => p.element.id), actual);
+        const html = staticWire(r.model, i);
+        assert.deepEqual(Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]), actual);
+        assert.deepEqual(Array.from(html.matchAll(/<button [^>]*data-mm-id="(E-[^"]+)"[^>]* disabled/gu), m => m[1]),
+          visible.filter(p => p.element.type === "Button" && p.disabledInPreview).map(p => p.element.id));
         if (payload === "E-CancelDeleteButton") {
           const buttons = visible.filter(p => p.element.id === payload);
           assert.equal(buttons.length, restriction.includes("hidden") ? 0 : target.startsWith("L-") ? 1 : 2);
@@ -506,6 +516,11 @@ test("a display replaces only the original hosts, including when its payload con
     const i = doc.views.findIndex(v => v.view.title === "moved");
     const hosts = readerPartialViews(result.model, doc.views[i].documentPreview).filter(h => h.visibleInPreview);
     assert.equal(hosts.length, count);
+    assert.equal(readerPartialViews(result.model, doc.views[i]).filter(h => h.visibleInPreview).length, count);
+    const html = staticWire(result.model, i);
+    assert.equal(html.match(/Pick PRT-Panel/gu)?.length, count);
+    assert.equal(staticWire(result.model, 0).match(/Pick PRT-Panel/gu)?.length, 2);
+    assert.doesNotMatch(html, /Layout cycle skipped/u);
     for (const host of hosts) assert.equal(host.target?.placements[0].triggers[0].fromStateMatches, true);
     const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
     const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
@@ -533,6 +548,16 @@ test("display fragments resolve partial hosts and their descendants inside the t
       const expected = target === "L-ProfileSummaryHost" ? 2 : 3;
       assert.equal(hosts.length, expected);
       assert.ok(hosts.every(h => h.state?.name === "fetch-error"));
+      const html = staticWire(result.model, i);
+      assert.equal(html.match(/data-mm-id="E-ProfileError"/gu)?.length, expected);
+      assert.doesNotMatch(html, /Layout cycle skipped/u);
+      assert.equal(html.includes('data-mm-id="E-MemberIdText"'), target !== "E-MemberIdText");
+      for (const host of hosts) {
+        const node = host.path.at(-1)!;
+        assert.equal(result.model.origin(node.layout)?.file, entry);
+        assert.equal(result.model.origin(node.layout)?.occurrence.line, node.layout.location.line);
+        if (node.fragment) assert.equal(node.fragment.target, target);
+      }
       const preview = previewDesignDocumentRenderer.renderStateScreensSpec(doc.composed, doc.composed, "desktop");
       const wire = preview.split('class="wireframe-section">')[i + 1].split("</section>\n")[0];
       assert.equal(wire.match(/data-mm-id="E-ProfileError"/gu)?.length, expected);

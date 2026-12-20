@@ -1,3 +1,4 @@
+import { documentDisplayRenderer } from "../src/renderer.js";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
@@ -23,12 +24,13 @@ test("all examples preserve every source line and resolve repeated uses to defin
       assert.deepEqual(doc.source.lines.map(l => l.raw), sources.get(file)!.split(/\r?\n/u));
       for (const v of doc.views) {
         const { view } = v;
-        const html = renderMarkVSpecHtml(doc.composed, {
+        const options = {
           state: view.stateName, viewport: view.viewport, includeStyles: false,
           modelValues: view.modelValues, viewValues: view.viewValues, routeValues: scenarioRouteValues(view.scenarioRoute),
-          renderPartial: ref => ref.id ? "<b>partial</b>" : undefined,
-          fieldErrorDisplays: view.displayEffects,
-          layoutDisplayElements: new Map(view.displayEffects.flatMap(d => d.target && d.element ? [[d.target, d.element]] : []))
+          renderPartial: (ref: { id?: string }) => ref.id ? "<b>partial</b>" : undefined
+        };
+        const html = renderMarkVSpecHtml(doc.composed, {
+          ...options, renderDisplay: documentDisplayRenderer(doc.composed, view.displayEffects, options)
         });
         const ids = Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
         assert.deepEqual(v.placements.filter(p => p.visibleInPreview).map(p => p.element.id),
