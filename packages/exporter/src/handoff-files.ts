@@ -61,6 +61,7 @@ export function prepareHandoff(sourcePath: string, outputPath: string, root: str
   const files = inputs.map(path => readDocument(path,outputPath,root,editorText));
   const diagnostics = files.flatMap(f => f.result.diagnostics);
   const screens: ReaderDocument[] = [];
+  const additionalModels: RelatedScreens["additionalModels"] = [];
   const owners: RelatedScreens["owners"] = new Map();
   for (const [i,{result}] of files.entries()) {
     if (!result.ok) continue;
@@ -68,6 +69,7 @@ export function prepareHandoff(sourcePath: string, outputPath: string, root: str
     if (!doc || doc.definition.screen.type !== "screen")
       throw new Error("Only screens can be related / 関連指定には画面だけを使用できます。");
     screens.push(doc);
+    if (i) additionalModels.push(result.model);
     if (i) for (const d of result.diagnostics) owners.set(d, doc);
   }
   const specs = screens.map(doc => doc.definition);
@@ -89,7 +91,7 @@ export function prepareHandoff(sourcePath: string, outputPath: string, root: str
   const first = files[0].result;
   const result: ReaderResult = !first.ok || diagnostics.some(d => d.severity === "error")
     ? {ok:false,diagnostics} : {...first,diagnostics};
-  return {sourcePath,outputPath,result,related:{screens,owners}};
+  return {sourcePath,outputPath,result,related:{screens,owners,additionalModels}};
 }
 
 function readDocument(sourcePath: string, outputPath: string, root: string | readonly string[],

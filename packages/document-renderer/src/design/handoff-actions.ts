@@ -153,7 +153,7 @@ function connections(c: HandoffContext, a: ReaderAction, p: ReaderStep) {
 
 // Keep the original order, including direct effects after a case, author notes
 // and unknown extension properties. Only semantic records determine links and flow.
-export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): string {
+export function actionDetails(c: HandoffContext, returns: Map<string, string[]>, screens?: ReaderDocument[]): string {
   const { t, doc } = c;
   const labels = terms(c);
   const parts: string[] = [];
@@ -172,7 +172,7 @@ export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): st
     const n = row.line;
     const value = row.value ?? row.raw;
     const transfer = doc.definition.transfers?.find(op => op.line === n);
-    if (transfer && screens) return link("transfer-0-" + n,value);
+    if (transfer && screens?.includes(doc)) return link("transfer-" + screens.indexOf(doc) + "-" + n,value);
     if (transfer && !c.model.index && transfer.operation !== "save" && transfer.endpoint.split(".")[0] !== doc.definition.screen.id)
       return esc(value) + " · " + t("この一冊では公開元の画面は照合範囲外です","The publishing screen is outside the scope of this document");
     const received = step?.receives.find(r => r.input.location.line === n);
@@ -245,7 +245,7 @@ export function actionDetails(c: HandoffContext, screens?: ReaderDocument[]): st
     const label = parent && parent.key === "params" ? row.key : key ? labels.get(key) ?? key
       : row.kind === "item" ? t("指定", "Directive") : row.kind === "code" ? t("コード", "Code") : row.kind === "prose" ? t("説明", "Description") : "—";
     const prefix = parent && parent.key && parent.key !== "case" ? esc(labels.get(parent.key) ?? parent.key) + " / " : "";
-    rows.push(['<span id="' + id + '">' + prefix + esc(label) + '</span>', renderValue(row), "L" + n]);
+    rows.push(['<span id="' + id + '">' + prefix + esc(label) + '</span>', [renderValue(row), ...(returns.get(c.line(n)) ?? [])].join("<br>"), "L" + n]);
   }
   flush();
   return parts.join("");

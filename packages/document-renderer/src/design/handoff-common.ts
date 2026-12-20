@@ -48,12 +48,12 @@ function definitions(doc: ReaderDocument) {
 
 // All anchors use document numbers and physical occurrences. User IDs may
 // repeat across files, viewports, slots and even branches of one process.
-export function contexts(model: ReaderModel, ja: boolean) {
+export function contexts(model: ReaderModel, ja: boolean, offset = 0) {
   const docs = [...model.documents.values()].sort((a,b) => {
     const rank = (d: ReaderDocument) => d.file === model.entry ? 0 : d.definition.screen.type === "screen" ? 1 : 2;
     return rank(a) - rank(b);
   });
-  const prefixes = new Map(docs.map((doc,i) => [doc.file, "d" + (i+1)]));
+  const prefixes = new Map(docs.map((doc,i) => [doc.file, "d" + (offset+i+1)]));
   if (model.index) prefixes.set(model.entry,"index");
   const t = (jp: string, en: string) => ja ? jp : en;
   const backlinks = new Map<string, Set<string>>();

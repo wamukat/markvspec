@@ -1,6 +1,7 @@
+import { stateFlow, stateFlowStyle, flowTitle } from "./handoff-flow.js";
 import { transferAppendix } from "./handoff-transfers.js";
 import {
-  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type MarkVSpecDiagnostic, type ReaderDocument, type ReaderResult
+  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type MarkVSpecDiagnostic, type ReaderDocument, type ReaderModel, type ReaderResult
 } from "@markvspec/core";
 import { actionDetails, actionSummary } from "./handoff-actions.js";
 import { contexts, esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
@@ -14,6 +15,7 @@ type Accepted = Extract<ReaderResult, { ok: true }>;
 // relative name in another set is not a reference to the root document.
 export interface RelatedScreens {
   screens: ReaderDocument[];
+  additionalModels: ReaderModel[];
   owners: Map<MarkVSpecDiagnostic, ReaderDocument>;
 }
 
@@ -37,6 +39,7 @@ function overview(c: HandoffContext) {
       t("未評価の条件を含む配置 ","Placements with unevaluated conditions ") + unknown
     ].filter(Boolean).join(" · ") + '</p>' +
     '<nav>' + [
+      link(prefix+"-flow",flowTitle(c)),
       link(prefix+"-views",t("2　状態と操作","2　Views and controls")),
       link(prefix+"-actions",t("3　処理と分岐","3　Actions and cases")),
       link(prefix+"-definitions",t("4　詳細仕様","4　Definitions")),
@@ -88,6 +91,10 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   const ja = /^ja(?:[-_]|$)/iu.test(root?.frontMatter.locale ?? "");
   const lang = ja ? "ja" : "en";
   const all = contexts(model,ja);
+  // Each explicitly selected screen has its own relative paths and source identities.
+  for (const extra of related?.additionalModels ?? []) all.push(...contexts(extra,ja,all.length));
+  const returns = new Map<string, string[]>();
+  const flows = all.map(c => stateFlow(c, returns));
   const title = root?.title ?? root?.id ?? model.entry;
   const t = (jp: string,en: string) => ja ? jp : en;
   const styles = renderDefaultStyles();
@@ -106,10 +113,10 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
             .map(u => link(all.find(c => c.doc.file === u.to)!.prefix,u.to)).join(" ")
         ])));
   }
-  for (const c of all) {
-    parts.push(overview(c), views(c),
+  for (const [i,c] of all.entries()) {
+    parts.push(overview(c), flows[i], views(c),
       '<h2 id="' + c.prefix + '-actions">' + t("3　処理と分岐","3　Actions and cases") + '</h2>',
-      actionDetails(c, screens && c.doc === screens[0] ? screens : undefined) || '<p>' + t("この文書に操作の定義なし","No actions defined in this document") + '</p>',
+      actionDetails(c, returns, screens) || '<p>' + t("この文書に操作の定義なし","No actions defined in this document") + '</p>',
       '<h2 id="' + c.prefix + '-definitions">' + t("4　詳細仕様","4　Definitions") + '</h2>',
       definitionDetails(c), '<p class="back">' + link(c.prefix,t("概要に戻る","Overview")) + " · " + link("top",t("先頭","Top")) + '</p>');
   }
@@ -135,5 +142,5 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
-${styles ?? ""}<style>${handoffStyle}</style></head><body><main>${body}</main></body></html>`;
+${styles ?? ""}<style>${handoffStyle}${stateFlowStyle}</style></head><body><main>${body}</main></body></html>`;
 }
