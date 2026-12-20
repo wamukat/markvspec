@@ -2,7 +2,8 @@ import type { ReaderDocument, ReaderUse } from "./reader-model.js";
 import type { MarkVSpecDiagnostic } from "./types.js";
 
 export function readerDependencies(
-  documents: ReadonlyMap<string, ReaderDocument>, dependencies: ReadonlyMap<string, ReaderUse[]>, uses: readonly ReaderUse[]
+  entry: string, documents: ReadonlyMap<string, ReaderDocument>,
+  dependencies: ReadonlyMap<string, ReaderUse[]>, uses: readonly ReaderUse[]
 ) {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   function report(edge: ReaderUse, message: string) {
@@ -21,10 +22,13 @@ export function readerDependencies(
   }
   // Unplaced declarations have their own views. Validate those components
   // independently rather than merging their IDs into the containing screen.
-  const roots = new Set(documents.keys());
+  // Keep explicit entry points even in a malformed cycle. Inferring them
+  // from zero incoming edges would hide conflicts in other branches.
+  const roots = new Set([entry]);
+  for (const use of uses) if (use.kind === "registration") roots.add(use.to);
   for (const [file, edges] of dependencies) {
     for (const edge of edges) {
-      if (edge.kind === "template" || (edge.id && used.get(file)?.has(edge.id))) roots.delete(edge.to);
+      if (edge.kind === "partial" && edge.id && !used.get(file)?.has(edge.id)) roots.add(edge.to);
     }
   }
   function bindingsFor(root: string) {
@@ -44,11 +48,13 @@ export function readerDependencies(
     return bindings;
   }
   for (const root of roots) {
-    const screen = documents.get(root)!.definition.screen;
+    const screen = documents.get(root)?.definition.screen;
+    if (!screen) continue;
     for (const [id, edges] of bindingsFor(root)) {
       if (screen.type === "partial" && id === screen.id) {
-        for (const edge of edges) report(edge, "Circular partial reference to " + id + " in " + root + ".");
-        continue;
+        for (const edge of edges) {
+          if (edge.to !== root) report(edge, "Circular partial reference to " + id + " in " + root + " via " + edge.to + ".");
+        }
       }
       if (new Set(edges.map(e => e.to)).size < 2) continue;
       const locations = edges.map(e => e.from.file + ":" + e.from.occurrence.line + " -> " + e.to).sort();

@@ -376,7 +376,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
     collect(doc.file, partialStateDiagnostics(doc.definition, targets));
   }
-  const resolved = readerDependencies(documents, dependencies, uses);
+  const resolved = readerDependencies(entry, documents, dependencies, uses);
   collect(entry, resolved.diagnostics);
   if (!evaluateMarkVSpecDiagnostics(diagnostics).passed) return { ok: false, diagnostics };
   for (const doc of documents.values()) {

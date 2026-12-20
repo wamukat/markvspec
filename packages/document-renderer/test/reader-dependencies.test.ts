@@ -232,3 +232,17 @@ test("overflow never masks a second conflict, missing file or mismatched ID on a
     }
   }
 });
+
+test("a cyclic entry cannot hide conflicts on independent branches", () => {
+  const sources = new Map([
+    [entry, page("PRT-Root", [["Root", "./main.vspec.md"], ["Left", "./left.md"], ["Right", "./right.md"]])],
+    ["left.md", page("PRT-Left", [["Shared", "./x.md"]])],
+    ["right.md", page("PRT-Right", [["Shared", "./y.md"]])],
+    ["x.md", page("PRT-Shared", [])], ["y.md", page("PRT-Shared", [])]
+  ]);
+  const result = buildReaderModel({ entry, sources });
+  assert.ok(!result.ok);
+  assert.ok(result.diagnostics.some(d => d.sourcePath === entry && d.message.includes("Circular")));
+  assert.deepEqual(result.diagnostics.filter(d => d.message.includes("Conflicting definitions"))
+    .map(d => d.sourcePath).sort(), ["left.md", "right.md"]);
+});
