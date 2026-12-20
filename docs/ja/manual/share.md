@@ -2,13 +2,18 @@
 
 申込フォームの仕様を、ブラウザーで読める HTML と、紙面を固定した PDF にします。受け手は MarkVSpec をインストールせずに、申込時のエラー表示まで確認できます。
 
-通常は既定の `classic` で出力します。図から失敗の原因をたどりたいときは、[画面設計書を作る](#画面設計書を作る)手順を使います。すでに画面設計書を受け取った方は、[図から失敗時の処理を読む](#図から失敗時の処理を読む)に進んでください。
+## 確認したい内容で出力形式を選ぶ
 
-**VS Code で開いている一画面を渡す**場合は、[拡張機能から HTML・PDF を出力](editor.md#読みやすく整えて渡す)できます。CLI の導入は不要です。PDF には Chrome などの対応ブラウザーが必要です。
+- **画面の文言や配置を確認する**場合は[通常形式（classic）](#通常形式で配布用のファイルを作る)を使います。これが既定です。
+- **図からエラーの原因をたどる**場合は[画面設計書（handoff）](#画面設計書形式で配布用のファイルを作る)を選びます。すでに受け取った方は[図から失敗時の処理を読む](#受け取った画面設計書の図から失敗時の処理を読む)に進んでください。
 
-**保存した原文を警告も含めて検査してから渡す**場合は、以下の CLI の手順を使います。導入済みなら[一画面の検査](#一画面だけ検査する)から始めます。
+VS Code だけで出力する場合は、[通常形式の手順](editor.md#読みやすく整えて渡す)または[画面設計書の手順](#画面設計書形式で配布用のファイルを作る)に進みます。PDF には Chrome などの対応ブラウザーが必要です。
 
-## CLI を用意する
+## CLI で原文を検査する（両形式共通）
+
+保存した原文を警告も含めて検査してから渡す場合は、以下の手順を使います。導入済みなら[一画面の検査](#一画面だけ検査する)から始めます。
+
+### CLI を用意する
 
 作成する人は Node.js 22 以上と npm が使える端末を用意します。PDF も作る場合は Google Chrome などを入れてください。次は npm でコマンドをインストールする方法です。
 
@@ -23,7 +28,7 @@ markvspec --version
 
 他の人の出力を再現する場合は、共有された版番号を使います。例えば 0.9.0 なら、空の作業フォルダーで `npm install --save-dev @markvspec/cli@0.9.0` を実行し、`npx markvspec --version` を照合します。以降のコマンドにも `npx` を付けます。
 
-## 一画面だけ検査する
+### 一画面だけ検査する
 
 編集を始めている場合は、見本を取り直さずに作業中の原文を保存します。
 
@@ -48,7 +53,15 @@ markvspec validate form-submit-flow.vspec.md --fail-on-warnings
 
 `Validated 1 file(s): 0 error(s), 0 warning(s).` と出たら次に進みます。診断が出たら、ファイル名の後ろの行番号を開いて修正し、同じコマンドを繰り返します。参照先のファイルが示されたら、そちらを開きます。画面間のつながりも調べる場合は[複数画面を集計](project.md)します。
 
-## 配布用のファイルを作る
+検査を終えたら、[通常形式](#通常形式で配布用のファイルを作る)か[画面設計書形式](#画面設計書形式で配布用のファイルを作る)のどちらかに進みます。
+
+<div id="配布用のファイルを作る"></div>
+
+## 通常形式で配布用のファイルを作る
+
+[VS Code から出力](editor.md#読みやすく整えて渡す)するか、[CLI で検査](#一画面だけ検査する)して以下のコマンドを実行します。
+
+### CLI で HTML または PDF を出力する
 
 必要な形式の行だけ実行できます。`r1` は今回の出力先です。
 
@@ -61,12 +74,16 @@ markvspec export pdf form-submit-flow.vspec.md --out r1
 
 初版から、注記、見本の値、画像、ファイルパスに相手へ渡せない情報がないかを調べてください。
 
-### 申込フォームの確認箇所
+<div id="申込フォームの確認箇所"></div>
+
+### 申込フォームの図とエラー表示を確認する
 
 - `r1/form-submit-flow.html` をブラウザーで開き、`State Views` の `idle` で見出し `Submit request`、Email、Plan を探します。
 - `r1/form-submit-flow.pdf` を PDF ビューアーで開き、目次から `State Views` の `idle-duplicate-email` を探します。メール欄を確認します。未編集なら `This email address is already registered.`、[チームで試す](decide.md)ために変更した原文なら `This address is in use. Try another.` が出ます。文字や表の端が切れていないことも確かめます。`Action Details` の `409 duplicate email` からも結果を追えます。
 
-### 自作の画面の確認箇所
+<div id="自作の画面の確認箇所"></div>
+
+### 自作の画面の ID と状態を確認する
 
 例えば `contact.vspec.md` から作った `r1/contact.html` や `r1/contact.pdf` では、画面 ID が `SCR-CONTACT` であることを確認します。`idle` では連絡先と送信ボタン、`submitting` では両方の無効化を見ます。空欄時の案内は PDF の `empty-contact` で確認します。HTML で図に案内が見えないときは `A-Send` の P1 の `invalid` で表示先 `E-Contact.error` を、検証 `V-Contact` で文言を照合します。
 
@@ -78,7 +95,9 @@ PDF を出力すると、同じフォルダーに `form-submit-flow.pdf-source.h
 
 説明文に `![申込手順](steps.png)` や `[補足](docs/rules.pdf)` がある場合、CLI の HTML では画面の説明にこの記法が文字で残ります。画像や資料も必要なら別途同梱し、開くファイル名を伝えます。VS Code の **Export Static HTML** で画像やリンクになる場合は、配布する HTML の隣に `steps.png`、その下の `docs` に `rules.pdf` を置きます。配布用フォルダーだけを別の場所にコピーし、画像と資料を開けるか確かめます。[出力形式ごとの確認箇所](../reference/output.md)も参照してください。
 
-### PDF を作れないとき
+<div id="pdf-を作れないとき"></div>
+
+### PDF の生成に失敗したらブラウザーを確認する
 
 macOS では「アプリケーション」、Windows では標準のインストール先にある Chrome、Edge、Brave、Chromium が候補です。Linux では `google-chrome` や `chromium` などのコマンドを探します。別の場所にある場合は、実行ファイルの絶対パスを指定できます。次は macOS の Bash でこの一回だけ Chrome を指定する例です。
 
@@ -88,13 +107,46 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 `Invalid MARKVSPEC_PDF_BROWSER` が出たら、指定が実行ファイルまで届いているか確かめます。自動選択に戻すには Bash で `unset MARKVSPEC_PDF_BROWSER` を実行します。日本語が四角で表示されるときは、PDF を作る端末で日本語フォントが使えるかも確認します。
 
-### PDF で図がファイル名に変わったら
+<div id="pdf-で図がファイル名に変わったら"></div>
+
+### PDF に図が出ないときは画像の場所と権限を確認する
 
 説明文に `![申込手順](steps.png)` と書いたときは、原文と同じフォルダーに `steps.png` を置いて出力し直します。配布用の `r1` だけに置いても読み込めません。VS Code では信頼済みのワークスペースでフォルダーを開きます。ファイルだけを開いた場合や制限モードでは、画像の場所が正しくても「申込手順 (steps.png)」と印字されます。
 
 説明文の相対リンクは印字されたパスを読んで参照します。PDF から直接開いてほしい資料には、受け手もアクセスできる HTTPS のリンクを使ってください。最後に A4 横の紙面で、長い表が次のページに続くところを確認します。
 
+<div id="画面設計書を作る"></div>
+
+## 画面設計書形式で配布用のファイルを作る
+
+申込フォームのメール欄にエラーが出たときに、入力漏れと登録済みのどちらが原因かを調べられる資料にします。[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を `form-submit-flow.vspec.md` として保存し、PDF には Chrome などの対応ブラウザーを用意します。別ファイルを参照する場合は、両方を含むフォルダーを VS Code または端末で開きます。
+
+CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` があるか、拡張機能の設定に `handoff` があるか、使う方で確認してください。選べない版では上の既定形式の手順を使ってください。
+
+### VS Code で画面設計書を出力する
+
+設定で `markvspec.exportFormat` を検索し、`handoff` を選びます。原文を開いてコマンドパレットから **MarkVSpec: Export Static HTML** または **MarkVSpec: Export PDF** を実行します。未保存の変更を含めるか聞かれたら、一覧を確認します。保存済みの版を渡す場合は取り消して内容をそろえます。保存先は原文の隣が候補です。新しい場所を選び、次から通常の形式に戻すには設定を `classic` に戻します。
+
+### CLI で画面設計書を出力する
+
+[CLI](#cli-を用意する) では保存済みの原文を使います。次のうち必要な行だけ実行します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
+
+```bash
+markvspec export html form-submit-flow.vspec.md --format handoff --out review-1
+markvspec export pdf form-submit-flow.vspec.md --format handoff --out review-1
+```
+
+### 配布前に版と診断を確認する
+
+1. CLI では入力と出力のパスを、VS Code では完了通知を確認します。エラーで出力に失敗しても前回のファイルが残ることがあります。診断に示された原文と行を直し、新しい出力先でやり直します。
+2. 今回の `form-submit-flow.handoff.html` または `form-submit-flow.handoff.pdf` を開き、画面 ID `SCR-FORM-SUBMIT-FLOW` と変更した文言を照合します。警告があっても出力できるため、末尾の **5 Diagnostics**（診断）も確認します。警告で出力を止めるには上のコマンドに `--fail-on-warnings` を加えます。
+3. 見本は確認した HTML または PDF だけで読めます。この形式の PDF に中間 HTML は残りません。自分の仕様では、原文のファイル名や見本の値を共有してよいか確認し、別途必要な参考資料だけを添えます。
+
 ## 修正版を渡し、受け取りを確認する
+
+文言を直したときは、同じ形式で出力し直します。画面設計書形式なら[配布前の確認](#配布前に版と診断を確認する)を新しい保存先で繰り返し、受け手に画面 ID と図で変わった文言を尋ねます。
+
+### 通常形式で変更した文言を確かめる
 
 問い合わせ画面なら、`V-Contact` の案内を変更し、出力先を `r2` に替えて検査と出力を繰り返します。受け手には画面 ID と空欄時の文言を尋ね、変更後の原文と比べてください。
 
@@ -113,6 +165,8 @@ markvspec export pdf form-submit-flow.vspec.md --out r2
 
 出力したファイルを開き直して `idle` の新しい見出しを確認します。作例を実際の仕様に置き換えた場合は、サンプル値、注記、ファイルパスに共有範囲外の情報が含まれないかも確認してください。
 
+### 通常形式の修正版を受け手と照合する
+
 共有先に `r2` フォルダーを作り、今回確認したファイルだけを置きます。共有リンクを自分でも開き、受け手に対象と確認事項を伝えます。
 
 > 申込フォームの r2 を確認してください。開いたファイルの形式、冒頭の画面 ID、初期状態のフォーム見出し、メール重複時にメッセージが出る欄を教えてください。
@@ -123,27 +177,9 @@ markvspec export pdf form-submit-flow.vspec.md --out r2
 
 受け手には[仕様書から操作の結果を読み取る](read.md)も案内できます。配布先に合わせて文書の見出しを変えるには[ラベルの設定](labels.md)を使います。
 
-## 画面設計書を作る
+<div id="図から失敗時の処理を読む"></div>
 
-申込フォームのメール欄に出るエラーを、入力漏れと登録済みのどちらかまで調べられる資料にします。[申込フォームの原文を用意](#一画面だけ検査する)し、PDF には Chrome などの対応ブラウザーを用意します。別ファイルを参照する場合は、両方を含むフォルダーを VS Code または端末で開きます。
-
-CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` があるか、拡張機能の設定に `handoff` があるか、使う方で確認してください。選べない版では上の既定形式の手順を使ってください。
-
-- **VS Code** では設定で `markvspec.exportFormat` を検索し、`handoff` を選びます。原文を開いてコマンドパレットから **MarkVSpec: Export Static HTML** または **MarkVSpec: Export PDF** を実行します。未保存の変更を含めるか聞かれたら、一覧を確認します。保存済みの版を渡す場合は取り消して内容をそろえます。保存先は原文の隣が候補です。新しい場所を選び、次から通常の形式に戻すには設定を `classic` に戻します。
-- **[CLI](#cli-を用意する)** では保存済みの原文を使います。次のうち必要な行だけ実行します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
-
-```bash
-markvspec export html form-submit-flow.vspec.md --format handoff --out review-1
-markvspec export pdf form-submit-flow.vspec.md --format handoff --out review-1
-```
-
-### 配布前に版と診断を確認する
-
-1. CLI では入力と出力のパスを、VS Code では完了通知を確認します。エラーで出力に失敗しても前回のファイルが残ることがあります。診断に示された原文と行を直し、新しい出力先でやり直します。
-2. 今回の `form-submit-flow.handoff.html` または `form-submit-flow.handoff.pdf` を開き、画面 ID `SCR-FORM-SUBMIT-FLOW` と変更した文言を照合します。警告があっても出力できるため、末尾の **5 Diagnostics**（診断）も確認します。警告で出力を止めるには上のコマンドに `--fail-on-warnings` を加えます。
-3. 見本は確認した HTML または PDF だけで読めます。この形式の PDF に中間 HTML は残りません。自分の仕様では、原文のファイル名や見本の値を共有してよいか確認し、別途必要な参考資料だけを添えます。
-
-## 図から失敗時の処理を読む
+## 受け取った画面設計書の図から失敗時の処理を読む
 
 申込フォームの画面設計書で、メール欄のエラーがいつ出るかを調べます。HTML ではリンク、PDF では参照先のページ番号を使います。
 
