@@ -203,3 +203,32 @@ test("a shorter revisit discovers further overflow locations, including through 
     }
   }
 });
+
+test("overflow never masks a second conflict, missing file or mismatched ID on a shorter path", () => {
+  const files = new Map<string, string>();
+  for (let i = 1; i <= 10; i++) {
+    files.set(i + ".md", page("PRT-N" + i, [["N" + (i + 1), "./" + (i + 1) + ".md"]]));
+  }
+  const refs: [string, string][] = [["N1", "./1.md"], ["N8", "./8.md"], ["N11", "./alternate.md"]];
+  files.set("alternate.md", page("PRT-N11", []));
+  for (const order of [refs, [...refs].reverse()]) {
+    for (const mode of ["conflict", "identity", "missing"]) {
+      const sources = new Map(files);
+      const declarations = mode === "conflict" ? order : order.filter(([name]) => name !== "N11");
+      sources.set(entry, page("SCR-Root", declarations));
+      if (mode !== "missing") sources.set("11.md", page(mode === "identity" ? "PRT-Wrong" : "PRT-N11", []));
+      const result = buildReaderModel({ entry, sources });
+      assert.ok(!result.ok && !("model" in result));
+      const atBoundary = result.diagnostics.filter(d => d.sourcePath === "10.md" && d.line === 8);
+      assert.ok(atBoundary.some(d => d.message.includes("maximum depth")));
+      if (mode === "conflict") {
+        const conflicts = result.diagnostics.filter(d => d.message.includes("Conflicting definitions"));
+        assert.deepEqual(conflicts.map(d => d.sourcePath).sort(), ["10.md", entry]);
+        for (const d of conflicts) {
+          assert.match(d.message, /10.md:8 -> 11.md/u);
+          assert.match(d.message, /main.vspec.md:(8|10) -> alternate.md/u);
+        }
+      } else assert.ok(atBoundary.some(d => d.code === "reader." + mode));
+    }
+  }
+});

@@ -204,7 +204,13 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     arrivals.add(budget);
     checked.set(file, arrivals);
     function descend(edge: ReaderUse) {
-      return read(edge.to, edge, depth + (edge.kind === "partial" ? 1 : 0));
+      const child = read(edge.to, edge, depth + (edge.kind === "partial" ? 1 : 0));
+      if (child && (child.definition.screen.type !== edge.kind || (edge.id && child.definition.screen.id !== edge.id))) {
+        collect(edge.from.file, [{ severity: "error", code: "reader.identity", line: edge.from.occurrence.line,
+          message: "Referenced " + edge.kind + " does not match its declaration: " + edge.to }]);
+        return;
+      }
+      return child;
     }
     if (prior) {
       active.add(file);
@@ -244,12 +250,10 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
         return;
       }
       const use = { from: { file, occurrence: source.lines[at - 1] }, to: target, id, kind };
-      const child = follow(use);
-      if (child && (child.definition.screen.type !== kind || (id && child.definition.screen.id !== id))) {
-        error(file, at, "identity", "Referenced " + kind + " does not match its declaration: " + target);
-        return;
-      }
-      return child;
+      // Record the declaration independently of this path's budget. A shorter
+      // path may resolve it later. Invalid graphs never escape as a model.
+      if (kind === "partial" && id) partials.set(id, target);
+      return follow(use);
     }
     const indexed = indexedTemplates.get(file);
     let template = screen.templateSrc ? resolve(screen.templateSrc, screen.template, "template",
@@ -259,8 +263,7 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
     for (const [id, path] of Object.entries(screen.references.partials)) {
       const at = fieldLine("references", "partials", id);
-      const child = resolve(path, id, "partial", at);
-      if (child) partials.set(id, child.file);
+      resolve(path, id, "partial", at);
     }
     function usePartial(id: string, location: SourceLocation, kind: "partial" | "display") {
       const to = partials.get(id);
@@ -279,8 +282,6 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
         if (display?.partial) usePartial(display.partial, display.propertyLocations.partial?.[0] ?? display.location, "display");
       }
     }
-    collect(file, partialStateDiagnostics(definition, new Map([...partials].map(([id, path]) =>
-      [id, documents.get(path)!.definition]))));
     const composed = template ? composeMarkVSpecTemplate(template.definition, definition, template.file) : definition;
     if (template) {
       collect(file, composed.diagnostics.slice(template.definition.diagnostics.length + definition.diagnostics.length));
@@ -365,6 +366,16 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     }
   } else read(entry);
 
+  // State maps need the complete set of definitions, not the subset seen
+  // on the first path to a shared parent.
+  for (const doc of documents.values()) {
+    const targets = new Map<string, Spec>();
+    for (const [id, path] of doc.partials) {
+      const target = documents.get(path)?.definition;
+      if (target?.screen.type === "partial" && target.screen.id === id) targets.set(id, target);
+    }
+    collect(doc.file, partialStateDiagnostics(doc.definition, targets));
+  }
   const resolved = readerDependencies(documents, dependencies, uses);
   collect(entry, resolved.diagnostics);
   if (!evaluateMarkVSpecDiagnostics(diagnostics).passed) return { ok: false, diagnostics };
