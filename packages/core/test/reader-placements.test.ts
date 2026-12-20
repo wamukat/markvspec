@@ -121,12 +121,16 @@ test("presentation panels retain the disabled layout path even though they have 
 });
 
 test("slot defaults are placed at the template slot with their original declaration", () => {
-  const source = (name: string) => parseMarkVSpec(readFileSync("../../examples/05-reuse/" + name + ".vspec.md", "utf8"));
-  const composed = composeMarkVSpecTemplate(source("template-shell"), source("default-slot-page"));
-  const empty = readerPlacements(composed)[0].placements.find(p => p.element.id === "E-EmptySlotMessage")!;
-  assert.equal(empty.element.documentRole, "template");
-  assert.equal(empty.item?.type, "slot");
-  assert.equal(empty.visibleInPreview, true);
+  const source = (name: string) => readFileSync("../../examples/05-reuse/" + name + ".vspec.md", "utf8");
+  for (const suffix of ["", "\n## Slot: content\n"]) {
+    const composed = composeMarkVSpecTemplate(parseMarkVSpec(source("template-shell")),
+      parseMarkVSpec(source("default-slot-page") + suffix));
+    const empty = readerPlacements(composed)[0].placements.find(p => p.element.id === "E-EmptySlotMessage")!;
+    assert.equal(empty.element.documentRole, "template");
+    assert.equal(empty.item?.type, "slot");
+    assert.equal(empty.visibleInPreview, true);
+    assert.match(renderMarkVSpecHtml(composed), /data-mm-id="E-EmptySlotMessage"/u);
+  }
 });
 
 test("commands without a layout destination do not fabricate placements or suppress actions", () => {

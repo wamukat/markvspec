@@ -205,7 +205,7 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
     for (const child of layout.items) {
       if (child.type === "slot") {
         const slot = resolveSlotContent(slots, child.name, layout.viewport || view.viewport || "");
-        if (slot) {
+        if (slot?.layoutGroups.length) {
           const plan = slotContentLayoutPlan(slot, result.elements);
           contained.set(plan.layoutById, plan.normallyContainedLayoutIds);
           for (const root of plan.rootGroups) visit(root, plan.layoutById, path, child, undefined, display, replacement ?? replacedBy);

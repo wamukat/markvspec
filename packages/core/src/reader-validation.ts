@@ -33,7 +33,7 @@ function checkLayouts(spec: Spec, report: Report): void {
         let id: string;
         if (item.type === "slot") {
           const slot = resolveSlotContent(slots, item.name, group.viewport || width);
-          if (slot) {
+          if (slot?.layoutGroups.length) {
             const index = new Map(slot.layoutGroups.map(g => [g.id, g]));
             const roots = rootLayoutGroups(slot.layoutGroups, containedLayoutIdsFor(slot.layoutGroups, index));
             for (const root of roots) visit(root, index, item.location.line);

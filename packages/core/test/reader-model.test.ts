@@ -30,8 +30,8 @@ test("all examples preserve every source line and resolve repeated uses to defin
           layoutDisplayElements: new Map(view.displayEffects.flatMap(d => d.target && d.element ? [[d.target, d.element]] : []))
         });
         const ids = Array.from(html.matchAll(/ data-mm-id="(E-[^"]+)"/gu), m => m[1]);
-        assert.deepEqual(v.placements.filter(p => p.visibleInPreview).map(p => p.element.id).sort(),
-          ids.sort(), file + " " + view.stateViewTitle);
+        assert.deepEqual(v.placements.filter(p => p.visibleInPreview).map(p => p.element.id),
+          ids, file + " " + view.stateViewTitle);
         for (const p of v.placements) {
           for (const node of [p.element, ...p.path.map(a => a.layout)]) {
             const origin = model.origin(node);
