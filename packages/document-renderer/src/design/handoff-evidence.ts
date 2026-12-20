@@ -1,4 +1,4 @@
-import { resolveDisplayMessageReference, validationRulePropertyValues, validationRuleTargets, type ReaderAction, type ReaderStep } from "@markvspec/core";
+import { resolveDisplayMessageReference, validationRuleChildProperty, validationRuleTargets, type ReaderAction, type ReaderStep } from "@markvspec/core";
 import { type HandoffContext, esc, link } from "./handoff-common.js";
 
 // Property spans are relative to the defining file, even in a composed screen.
@@ -29,27 +29,43 @@ export function marked(c: HandoffContext, record: Marked, suffix = "") {
 // evaluation, including values that cannot be evaluated for a given view.
 export function triggerConditions(c: HandoffContext, binding: ReaderAction["bindings"][number]) {
   const { t } = c;
+  const { element, item } = binding;
   const conditions = new Set<string>();
+  const labels: Record<string, string> = {
+    "visible when": t("表示条件", "Show when"), "hidden when": t("非表示条件", "Hide when"),
+    "disabled when": t("無効条件", "Disable when"), "enabled when": t("有効条件", "Enable when"),
+    "open when": t("開く条件", "Open when"), "active when": t("選択条件", "Active when")
+  };
+  let placed = false;
   for (const { documentPreview: surface } of c.doc.views) {
     for (const p of [...surface.placements, ...surface.previewOverlays]) {
-      if (p.element !== binding.element) continue;
-      function add(owner: typeof p.element | typeof p.path[number]["layout"], tests: typeof p.conditions) {
+      if (p.element !== element) continue;
+      placed = true;
+      for (const { layout, conditions: tests } of p.path) {
         for (const test of tests) {
-          const label = ({
-            "visible when": t("表示条件", "Show when"), "hidden when": t("非表示条件", "Hide when"),
-            "disabled when": t("無効条件", "Disable when"), "enabled when": t("有効条件", "Enable when")
-          } as Record<string, string>)[test.key];
+          if (test.key === "active when" || test.key === "open when") continue;
+          const label = labels[test.key];
           if (!label) continue;
-          const parent = owner === binding.element ? "" : esc(surface.view.viewport) + " " + marked(c, owner) + " · ";
-          conditions.add(parent + label + " " + esc(test.expression) + citation(c, owner, test.line));
+          const parent = esc(surface.view.viewport) + " " + marked(c, layout) + " · ";
+          conditions.add(parent + label + " " + esc(test.expression) + citation(c, layout, test.line));
         }
       }
-      for (const parent of p.path) add(parent.layout, parent.conditions);
-      add(p.element, p.conditions);
-      for (const trigger of p.triggers) {
-        if (trigger.line === binding.location.line) add(p.element, trigger.conditions);
-      }
     }
+  }
+  if (!placed) conditions.add(t("掲載図に配置なし", "No placement in these figures"));
+  // Own conditions also exist on bindings with no placement in any view.
+  function add(key: string, values: string[], lines: { line: number }[]) {
+    values.forEach((value, i) => conditions.add(labels[key] + " " + esc(value) + citation(c, element, lines[i]?.line)));
+  }
+  add("visible when", element.visibleWhen, element.propertyLocations["visible when"] ?? []);
+  add("hidden when", element.hiddenWhen, element.propertyLocations["hidden when"] ?? []);
+  add("disabled when", element.disabledWhen, element.propertyLocations["disabled when"] ?? []);
+  add("open when", element.openWhen, element.propertyLocations["open when"] ?? []);
+  if (item && "disabledWhen" in item) {
+    add("disabled when", item.disabledWhen, item.propertyLocations["disabled when"]);
+  } else if (item) {
+    add("active when", item.activeWhen, item.propertyLocations["active when"]);
+    add("open when", item.openWhen, item.propertyLocations["open when"]);
   }
   return [...conditions];
 }
@@ -77,9 +93,15 @@ export function stepChecks(c: HandoffContext, p: ReaderStep) {
         : key === "when" ? t("検証条件 ", "Validate when ") : t("検査 ", "Check ");
       return [values].flat().map((value, i) => label + c.refs(value) + citation(c, v, v.propertyLocations[key]?.[i]?.line));
     });
+    const source = c.model.documents.get(c.model.origin(v)?.file ?? c.doc.file)?.source;
     for (const rule of v.rules) {
-      const when = validationRulePropertyValues(v, rule, "when").map(x => t("制約の適用条件 ", "Apply constraint when ") + c.refs(x));
-      details.push([esc(rule.name), ...validationRuleTargets(rule).map(c.refs), ...when].join(" · ") + citation(c, v, rule.location.line));
+      // A validation-level guard may follow the last constraint. Only the
+      // parser's own child targets qualify, and only their own lines are cited.
+      const lines = source?.lines.filter(row => row.parentLine === rule.location.line && row.key === "when") ?? [];
+      const when = rule.targets.map(validationRuleChildProperty).flatMap(prop => prop?.key === "when" ? [prop.value] : [])
+        .map((value, i) => t("制約の適用条件 ", "Apply constraint when ") + c.refs(value) +
+          citation(c, v, lines[i]?.value?.trim() === value ? lines[i].line : undefined));
+      details.push([esc(rule.name) + citation(c, v, rule.location.line), ...validationRuleTargets(rule).map(c.refs), ...when].join(" · "));
     }
     checks.push([marked(c, v), ...details].join("<br>"));
   }
@@ -105,12 +127,12 @@ export function displayEvidence(c: HandoffContext, display: ReaderStep["direct"]
   const result: string[] = [];
   if (command.target) {
     const name = targets.length === 1 ? marked(c, targets[0], command.target.slice(targets[0].id.length)) : c.refs(command.target);
-    result.push(t("表示先 ", "Display in ") + name + citation(c, command, command.propertyLocations.target?.[0]?.line));
+    result.push(t("表示先 ", "Display in ") + name + citation(c, command, command.propertyLocations.target?.at(-1)?.line));
   }
   if (command.element) {
     const element = elements.length === 1 ? elements[0] : undefined;
     result.push((element ? marked(c, element) : c.refs(command.element)) +
-      citation(c, command, command.propertyLocations.element?.[0]?.line));
+      citation(c, command, command.propertyLocations.element?.at(-1)?.line));
     if (element) {
       // Follow element-renderer fallback order for static declarations.
       // For example a toast action label must not mask its message.
@@ -127,12 +149,12 @@ export function displayEvidence(c: HandoffContext, display: ReaderStep["direct"]
         if (!key) continue;
         const value = element.properties[key];
         if (typeof value !== "string") continue;
-        result.push(t("定義 ", "Defined ") + key + " · " + quotation(c, element, value, element.propertyLocations[key]?.[0]?.line));
+        result.push(t("定義 ", "Defined ") + key + " · " + quotation(c, element, value, element.propertyLocations[key]?.at(-1)?.line));
       }
     }
   }
   if (command.message) {
-    result.push(c.refs(command.message) + citation(c, command, command.propertyLocations.message?.[0]?.line));
+    result.push(c.refs(command.message) + citation(c, command, command.propertyLocations.message?.at(-1)?.line));
     if (messageOwners.length === 1) {
       const source = resolveDisplayMessageReference(command.message, c.doc.composed);
       const owner = messageOwners[0];

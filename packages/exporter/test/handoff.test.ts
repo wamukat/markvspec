@@ -269,3 +269,33 @@ test("static display quotations respect text fallbacks, dialog content and toast
   assert.match(toast.text(), /Draft saved\./u);
   assert.doesNotMatch(toast.text(), /Undo/u);
 });
+
+test("unplaced bindings retain own conditions and scalar references point to the effective occurrence", async () => {
+  const entry = "06-structured-sections/history-and-errors.vspec.md";
+  const text = examples.get(entry)!.replace("- E-SaveButton\n", "\n")
+    .replace("- action: A-SaveAccount", "$&\n- action event: click\n- visible when: idle")
+    .replace("- text: Display name", "- text: Older text\n- text: Display name");
+  const $ = await render(entry, new Map([[entry, text]]));
+  const index = $("table").first();
+  assert.match(index.text(), /E-SaveButton \[L70\]click \[L71\]No placement in these figures.*Show when idle \[L72\]/u);
+  assert.match(index.text(), /Display name and notification email are required\. \[L77\]/u);
+  assert.doesNotMatch(index.text(), /Older text/u);
+});
+
+test("a replaced href cites the final declaration in the template", async () => {
+  const entry = "05-reuse/responsive-slot-page.vspec.md";
+  const template = "05-reuse/responsive-template-shell.vspec.md";
+  const text = examples.get(template)!.replace("- href: /account/settings","$&\n- href: /revised");
+  const $ = await render(entry, new Map([[entry,examples.get(entry)!], [template,text]]));
+  const row = $("#d1-f2").nextUntil("h2,h3").filter("table").find('a[href="#d2-l81"]').closest("tr");
+  assert.match(row.text(), /Link to \/revised \[L81\]/u);
+});
+
+test("a guard following constraints does not replace the constraint's own when", async () => {
+  const entry = "03-actions/single-field-validation.vspec.md";
+  const text = examples.get(entry)!.trimEnd() + "\n- when: idle\n";
+  const $ = await render(entry, new Map([[entry, text]]));
+  const index = $("table").first();
+  assert.match(index.text(), /Validate when idle \[L169\].*Apply constraint when E-AgeInput.value is present \[L167\]/u);
+  assert.doesNotMatch(index.text(), /Apply constraint when idle/u);
+});
