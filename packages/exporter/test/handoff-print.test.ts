@@ -31,3 +31,36 @@ test("handoff PDF checks the final page after a long row and a multi-page figure
   assert.equal(links.lookup(0, PDFDict).get(PDFName.of("Dest")), PDFName.of("end"));
   await assert.rejects(printHandoffPdf(document('<p id="end" style="width:500mm">Overflow</p>')), /overflow/);
 });
+
+test("printed tables and continued paragraphs link back to their own headings", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const table = '<table class="spec"><thead><tr><th>Key</th><th>Value</th></tr></thead>' +
+    '<tbody><tr><td>Item</td><td>Value</td></tr></tbody></table>';
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <nav><a href="#figure">View</a> <a href="#action">Run</a> <a href="#field">Field</a></nav>
+    <h3 id="figure">Fig. 1.2</h3>${table}
+    <h3 id="action" data-action="A-Run">A-Run</h3><p class="starts">From idle</p>
+    <h4>Starting states</h4>${table}
+    <h4>Process</h4><h5 data-case="P1 · saved">Saved</h5>${table}
+    <h2>Definitions</h2>
+    <h4 id="field">E-${"Long".repeat(50)}</h4>
+    <p style="white-space:pre-wrap">${"First line.\n".repeat(170)}</p>
+    <h2 id="end">End</h2>`)));
+  const pages = pdf.getPages();
+  function linkedPages(id: string) {
+    return pages.flatMap((page, index) => {
+      const links = page.node.Annots();
+      if (!links) return [];
+      return Array.from({ length: links.size() }, (_, i) => i).filter(i =>
+        links.lookup(i, PDFDict).get(PDFName.of("Dest")) === PDFName.of(id)).map(() => index);
+    });
+  }
+  // One navigation link plus a running heading for each table, including
+  // a single-row table and a case nested under a process.
+  assert.ok(linkedPages("figure").length >= 2);
+  assert.ok(linkedPages("action").length >= 3);
+  assert.ok(new Set(linkedPages("field")).size >= 3);
+});

@@ -33,7 +33,11 @@ main figure.drawing .mm-wireframe { min-width:0!important; width:100%!important;
 main figure.drawing .mm-layout-row { flex-wrap:wrap }
 main .print-frame > tbody > tr { break-inside:auto }
 main .print-frame > tbody > tr > td { padding:0; border:none; background:white }
-main .print-context { font-size:10pt; text-align:left; background:#edf2f7; color:#152b43 }
+main > :is(.note,.meta,.starts):not(.back) { break-after:avoid }
+main > .print-frame { border-collapse:collapse; margin:.45em 0 }
+main > .print-frame > tbody > tr > td > :is(p,pre) { margin:.25em 0 }
+main .print-context, main .spec tr:nth-child(odd) .print-context { padding:.25em .45em; font-size:10pt; text-align:left; background:#edf2f7; color:#152b43 }
+main .print-context a { color:#183347; text-decoration:none }
 main .src { font-size:9pt; white-space:normal; overflow-wrap:anywhere }
 main .print-page { display:inline-block; min-width:5ch; text-align:center; white-space:nowrap; font:9pt monospace }
 `;
@@ -62,30 +66,92 @@ document.fonts.ready.then(() => {
       if (note?.matches(".note")) note.style.breakAfter = "avoid";
     }
   }
-  const blocks = document.querySelectorAll("main > :is(h2,h3,h4,table)");
-  const tallTables = new Set(Array.from(blocks).filter(block => block.tagName === "TABLE" && block.offsetHeight > 300));
-  const tallRows = Array.from(document.querySelectorAll("main table.spec tbody > tr")).filter(row => row.offsetHeight > 880);
-  for (const row of tallRows) row.style.breakInside = "auto";
-  let heading = "";
-  for (const block of blocks) {
-    if (block.tagName !== "TABLE") {
-      const title = block.cloneNode(true);
-      title.querySelectorAll(".print-page,.meta").forEach(node => node.remove());
-      heading = title.textContent.trim();
-    } else if (heading && heading.length <= 120 && block.tHead?.rows.length && tallTables.has(block)) {
-      // In fixed layout only the first row controls widths.
+  // Even a two-row table can cross a page boundary. Retain its owner
+  // independently of screen height and of the amount of text before it.
+  function label(node) {
+    const title = node.cloneNode(true);
+    title.querySelectorAll(".print-page,.meta,.src").forEach(child => child.remove());
+    return title.textContent.trim();
+  }
+  function compact(text, key) {
+    const chars = Array.from(text);
+    return chars.length <= 72 ? text : chars.slice(0, 44).join("") + "…" +
+      chars.slice(-16).join("") + " [" + key + "]";
+  }
+  // Reuse the page slot of an existing cross-reference. The target set
+  // stays identical on both passes and no raw source text becomes HTML.
+  const pages = new Map(Array.from(document.querySelectorAll("a[data-print-target]"),
+    link => [link.dataset.printTarget.slice(1), link.querySelector(".print-page")]));
+  let target = "";
+  function repeat(table, text) {
+    const head = table.createTHead();
+    const cells = Array.from(head.rows[0]?.cells ?? []);
+    // The spanning title must not replace the original column widths.
+    if (cells.length) {
       const group = document.createElement("colgroup");
-      for (const cell of block.tHead.rows[0].cells) {
+      for (const cell of cells) {
         const col = document.createElement("col");
         col.style.width = cell.style.width;
         group.append(col);
       }
-      block.prepend(group);
-      const columns = Array.from(block.tHead.rows[0].cells).reduce((n,cell) => n + cell.colSpan, 0);
-      const title = block.tHead.insertRow(0).insertCell();
-      title.className = "print-context";
-      title.colSpan = columns;
-      title.textContent = heading;
+      table.prepend(group);
+    }
+    const title = head.insertRow(0).insertCell();
+    title.className = "print-context";
+    title.colSpan = cells.reduce((n, cell) => n + cell.colSpan, 0) || 1;
+    const page = pages.get(target);
+    if (page) {
+      const back = document.createElement("a");
+      back.dataset.printTarget = "#" + target;
+      back.textContent = text;
+      back.append(page.cloneNode(true));
+      title.append(back);
+    } else title.textContent = text;
+  }
+  const blocks = Array.from(document.querySelector("main").children);
+  const tallRows = Array.from(document.querySelectorAll("main table.spec tbody > tr")).filter(row => row.offsetHeight > 800);
+  for (const row of tallRows) row.style.breakInside = "auto";
+  let section = "", action = "", detail = "", start = "", doc = "";
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i];
+    if (block.matches("header,h1,h2,h3,h4,h5")) {
+      if (block.matches("header,h1,h2,h3")) {
+        start = detail = "";
+        target = block.id;
+        action = block.dataset.action || "";
+        if (block.matches("header")) doc = block.id.toUpperCase();
+        if (block.id === "diagnostics") doc = "";
+        section = compact(block.dataset.action || label(block), block.id || doc);
+      } else {
+        if (!action) target = block.id;
+        detail = compact(block.dataset.case || label(block), block.id);
+      }
+      continue;
+    }
+    if (block.matches(".starts")) {
+      start = compact(label(block), target);
+    }
+    const heading = [doc, section, detail, start].filter(Boolean).join(" · ");
+    if (!heading) continue;
+    if (block.matches("table.spec")) {
+      repeat(block, heading);
+    } else if (block.matches("p[style],pre") ||
+               (block.matches("p,div.meta,nav") && block.offsetHeight > 440)) {
+      // A paragraph, code listing or a long list of uses can span pages
+      // without a specification table. Keep the original nodes and IDs.
+      const frame = document.createElement("table");
+      frame.className = "print-frame";
+      block.before(frame);
+      repeat(frame, heading);
+      const body = frame.createTBody();
+      const prose = block.matches("p[style],pre");
+      do {
+        const item = blocks[i];
+        item.style.breakInside = "auto";
+        body.insertRow().insertCell().append(item);
+        if (!prose || !blocks[i + 1]?.matches("p[style],pre")) break;
+        i++;
+      } while (true);
     }
   }
   const links = document.querySelectorAll("a[data-print-target]");

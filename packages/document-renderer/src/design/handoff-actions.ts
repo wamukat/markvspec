@@ -59,7 +59,7 @@ function origins(c: HandoffContext, a: ReaderAction) {
       esc(explicitEvent ?? t("指定なし", "Unspecified")), esc(previewEvent), c.source(location)];
   });
   for (const event of a.events) rows.push([t("イベント", "Event"), esc(event.event), "—", c.source(event)]);
-  return '<p><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) + '</p>' +
+  return '<p class="starts"><b>' + t("開始状態", "From") + '</b>　' + starts(c, a) + '</p>' +
     (rows.length ? table([t("起点", "Trigger"), t("明示イベント", "Explicit event"),
       t("プレビュー", "Preview"), t("原文", "Source")], rows, [32, 23, 20, 25])
       : '<p>' + t("項目・イベントからの起点指定なし", "No element or event binding specified") + '</p>');
@@ -174,7 +174,7 @@ export function actionDetails(c: HandoffContext): string {
     }
     if (definition && action) {
       flush();
-      parts.push('<h3 id="' + id + '">' + esc(row.value) + ' <span class="meta">' +
+      parts.push('<h3 id="' + id + '" data-action="' + esc(action.id) + '">' + esc(row.value) + ' <span class="meta">' +
         c.source(row) + '</span></h3>', origins(c, action));
       continue;
     }
@@ -201,7 +201,7 @@ export function actionDetails(c: HandoffContext): string {
     if (next) branch = next;
     if (step && next) {
       flush();
-      parts.push('<h5 id="' + id + '">' + c.ref(step.step, stepName(step)) + ' · ' +
+      parts.push('<h5 id="' + id + '" data-case="' + esc([step.step.marker, next.outcome.result].filter(Boolean).join(" · ")) + '">' + c.ref(step.step, stepName(step)) + ' · ' +
         t("分岐 ", "Case ") + esc(next.outcome.result) + ' <span class="meta">' + c.source(row) + '</span></h5>');
       continue;
     }
