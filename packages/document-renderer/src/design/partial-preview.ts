@@ -22,6 +22,7 @@ import {
 type MarkVSpecDisplayEffect = NonNullable<MarkVSpecParseResult["actions"][number]["processSteps"][number]["outcomes"][number]["display"]>;
 
 interface EmbedPartialPreviewOptions {
+  showPartialMarkers?: boolean;
   result: MarkVSpecParseResult;
   html: string;
   viewport: string | undefined;
@@ -91,7 +92,8 @@ export function embedPartialPreviews(options: EmbedPartialPreviewOptions): strin
     displayEffects,
     [],
     0,
-    options.fragmentValues
+    options.fragmentValues,
+    options.showPartialMarkers
   );
 }
 
@@ -107,7 +109,8 @@ function embedPartialPreviewsForResult(
   displayEffects: MarkVSpecDisplayEffect[],
   stack: string[],
   depth: number,
-  fragmentValues?: EmbedPartialPreviewOptions["fragmentValues"]
+  fragmentValues?: EmbedPartialPreviewOptions["fragmentValues"],
+  showPartialMarkers = false
 ): string {
   let output = html;
   const modalDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Dialog");
@@ -146,10 +149,10 @@ function embedPartialPreviewsForResult(
       viewport: childViewport,
       ...baselineRenderOptions(partial, partialState),
       messages: messagesForResult(partial),
-      markerVisibility: { layout: false, element: false, action: false },
+      markerVisibility: { layout: showPartialMarkers, element: showPartialMarkers, action: showPartialMarkers },
       markerLink,
       includeStyles: false
-    }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1);
+    }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1, undefined, showPartialMarkers);
     output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId), target.matchesLayout);
   }
   for (const display of modalDisplays) {

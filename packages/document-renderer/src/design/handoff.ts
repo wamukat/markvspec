@@ -114,7 +114,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted) {
         ? link(c.line(row.line),label) : esc(label), esc(renderDiagnosticMessageForLocale(d,lang))];
     })) || '<p>' + t("診断はありません。未記載の仕様がないことを保証するものではありません。",
       "No diagnostics. This does not guarantee that the specification is complete.") + '</p>',
-    '<p>' + link("top",t("先頭へ","Back to top")) + '</p>');
+    '<p class="back">' + link("top",t("先頭へ","Back to top")) + '</p>');
   const body = parts.join("\n");
   checkAnchors(body,all);
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">

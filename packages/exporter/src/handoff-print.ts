@@ -21,7 +21,13 @@ main :is(h1,h2,h3,h4,h5,caption,figcaption,thead) { break-after:avoid }
 main :is(table,tbody,section) { break-inside:auto }
 main table { table-layout:fixed; width:100%; overflow-wrap:anywhere }
 main thead { display:table-header-group; break-inside:avoid }
-main tr, main .mm-layout, main .mm-element-wrap, main .mm-field-row { break-inside:avoid }
+main tr, main .mm-element-wrap, main .mm-field-row { break-inside:avoid }
+main .back { break-before:avoid }
+main .drawing .mm-layout:has(.mm-layout) { break-inside:auto }
+main .drawing .mm-layout-stack:has(.mm-layout) { display:block }
+main .drawing .mm-layout-stack:has(.mm-layout) > * + * { margin-top:6px }
+main .drawing .mm-layout:has(.mm-layout) > .mm-marker { break-after:avoid }
+main .drawing .mm-partial-preview-badge { break-after:avoid }
 main figure.drawing { margin-inline:0; overflow:visible; break-inside:auto }
 main figure.drawing .mm-wireframe { min-width:0!important; width:100%!important; max-width:100%!important; box-sizing:border-box }
 main figure.drawing .mm-layout-row { flex-wrap:wrap }

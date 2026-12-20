@@ -85,3 +85,9 @@ test("missing dependencies fail before printing and do not return a partial file
   assert.ok(!r.ok && r.diagnostics.length);
   assert.ok(!("bytes" in r));
 });
+
+test("embedded partials retain their own item markers inside the host", async () => {
+  const $ = await render("05-reuse/profile-page-with-template.vspec.md");
+  const partial = $("figure .mm-partial-preview").first();
+  assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["L1", "1", "2", "3"]);
+});
