@@ -21,7 +21,7 @@ main :is(h1,h2,h3,h4,h5,caption,figcaption,thead) { break-after:avoid }
 main :is(table,tbody,section) { break-inside:auto }
 main table { table-layout:fixed; width:100%; overflow-wrap:anywhere }
 main thead { display:table-header-group; break-inside:avoid }
-main tr, main .mm-element-wrap, main .mm-field-row { break-inside:avoid }
+main .note, main tr, main .mm-element-wrap, main .mm-field-row { break-inside:avoid }
 main .back { break-before:avoid }
 main .drawing .mm-layout:has(.mm-layout) { break-inside:auto }
 main .drawing .mm-layout-stack:has(.mm-layout) { display:block }
