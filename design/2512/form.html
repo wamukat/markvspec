@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Submit Flow · SCR-FORM-SUBMIT-FLOW</title><link rel="stylesheet" href="sheet.css">
+<body class="form">
+<article id="p1"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 desktop</span><span>Form Submit Flow　 ·　 01 / 05</span></header>
+<section><h1>Form Submit Flow</h1><nav><a href="#p1">01　Overview</a><a href="#p2">02　Waiting and failure</a><a href="#p3">03　Inline errors</a><a href="#p4">04　Actions</a><a href="#p5">05　Definitions and diagnostics</a></nav><p>screen　 /　 en　 /　 Route /form-submit　 ·　 lines 1–9</p>
+<h3 id="idle">Initial view　·　idle <small>18–19　 /　 <a href="#fields">Marker definitions on p. 5</a></small></h3><figure><label><input type="checkbox"> Enlarge figure</label><div class="image" tabindex="0"><img src="fig/form0.png" alt="Submit request with Email, Plan, Submit and a message area"></div><figcaption>2　Email required　 ·　 3　Plan defaults to Standard　 ·　 4　Submit → <a href="#send">A1, p. 4</a></figcaption></figure>
+<h2>What happens after submission?</h2>
+<p>Press Enter in Email or click Submit. Run <a href="#send">A1</a> once. Clear the previous error before validation.</p><table><colgroup><col style="width:22%"><col style="width:26%"><col style="width:39%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Stage</th><th scope="col">Condition</th><th scope="col">Result and location</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#idle">idle</a> · A1.P1</th><td data-label="Condition"><div>Email missing</div></td><td data-label="Result and location"><div><a href="#missing">Error under Email, p. 3</a>. Stop before sending.</div></td><td data-label="Lines"><div>100–108</div></td></tr>
+<tr><th scope="row">A1.P1 → P2</th><td data-label="Condition"><div>Valid input</div></td><td data-label="Result and location"><div>Continue to <a href="#send">SubscriptionService.create(), p. 4</a>.</div></td><td data-label="Lines"><div>109–119</div></td></tr>
+<tr><th scope="row">A1.P2</th><td data-label="Condition"><div>Sent</div></td><td data-label="Result and location"><div><a href="#waiting">submitting · Form disabled, p. 2</a></div></td><td data-label="Lines"><div>120–121</div></td></tr>
+<tr><th scope="row">A1.P2</th><td data-label="Condition"><div>Send failed</div></td><td data-label="Result and location"><div>idle · <a href="#banner">Banner in L3, p. 2</a></div></td><td data-label="Lines"><div>122–126</div></td></tr>
+<tr><th scope="row">submitting · A2.P1</th><td data-label="Condition"><div>201 created</div></td><td data-label="Result and location"><div>Navigate to SCR-THANK-YOU.</div></td><td data-label="Lines"><div>135–137</div></td></tr>
+<tr><th scope="row">A2.P1</th><td data-label="Condition"><div>4xx except 409, or 5xx</div></td><td data-label="Result and location"><div>idle · <a href="#banner">Banner in L3, p. 2</a></div></td><td data-label="Lines"><div>138–143</div></td></tr>
+<tr><th scope="row">A2.P1</th><td data-label="Condition"><div>409 duplicate email</div></td><td data-label="Result and location"><div>idle · <a href="#duplicate">Error under Email, p. 3</a></div></td><td data-label="Lines"><div>144–151</div></td></tr>
+</tbody></table><p><small>Validation and duplicate email have different messages. Only the latter references a business rule and an error code. See <a href="#rule">R1 and ER1, p. 5</a>.</small></p></section>
+<footer><a href="#p1">↑ Overview</a><span>form-submit-flow.vspec.md　 ·　 Source lines</span><b>1 / 5</b></footer></article>
+
+<article id="p2"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 desktop</span><span>Form Submit Flow　 ·　 02 / 05</span></header>
+<section><h1>Waiting and failure</h1><h3 id="waiting">submitting　·　Standard view <small>34–44, 94–96, 120–121</small></h3><figure><label><input type="checkbox"> Enlarge figure</label><div class="image" tabindex="0"><img src="fig/form5.png" alt="Disabled form including Email, Plan and Submit"></div><figcaption>L2 disables 2 Email, 3 Plan and 4 Submit. Ignore further submissions. <a href="#response">A2 receives the response, p. 4</a>.</figcaption></figure>
+<h3 id="banner">idle　·　Send or response failure <small>122–126, 138–143</small></h3><figure><label><input type="checkbox"> Enlarge figure</label><div class="image" tabindex="0"><img src="fig/form2.png" alt="Preview shows an empty Message area in L3 despite a display instruction"></div><figcaption>L3　Message area below the form　 /　 <a href="#fields">5　E-SubmitError, p. 5</a></figcaption></figure>
+<aside><strong>Preview limitation</strong>　Both examples show only the placeholder in L3. Both branches explicitly display the danger banner “Request could not be submitted.” in L3.</aside><table><colgroup><col style="width:41%"><col style="width:46%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Example</th><th scope="col">Case applied</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row">idle-submit-error</th><td data-label="Case applied"><div><a href="#send">A-SubmitRequest.P2.send-failed</a></div></td><td data-label="Lines"><div>161–165</div></td></tr>
+<tr><th scope="row">idle-submit-response-error</th><td data-label="Case applied"><div><a href="#response">A-HandleSubmitResponse.P1.failure</a></div></td><td data-label="Lines"><div>167–171</div></td></tr>
+</tbody></table></section>
+<footer><a href="#p1">↑ Overview</a><span>form-submit-flow.vspec.md　 ·　 Source lines</span><b>2 / 5</b></footer></article>
+
+<article id="p3"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 desktop</span><span>Form Submit Flow　 ·　 03 / 05</span></header>
+<section><h1>Inline errors</h1><h3 id="missing">Email missing　·　idle-validation-error <small>155–159</small></h3><figure><label><input type="checkbox"> Enlarge figure</label><div class="image" tabindex="0"><img src="fig/form1.png" alt="Required email validation message below Email"></div><figcaption><a href="#send">A-SubmitRequest.P1.invalid</a> → E-EmailInput.error　 /　 <a href="#rule">V1, p. 5</a></figcaption></figure><p>“Email is required before submitting the subscription request.” Stop before P2.</p>
+<h3 id="duplicate">Duplicate email　·　idle-duplicate-email <small>173–177</small></h3><figure><label><input type="checkbox"> Enlarge figure</label><div class="image" tabindex="0"><img src="fig/form4.png" alt="Duplicate address message below Email"></div><figcaption><a href="#response">A-HandleSubmitResponse.P1.business-rule-violation</a> → E-EmailInput.error</figcaption></figure><p>409 → idle　 /　 <a href="#rule">R1 · ER1, p. 5</a>　 /　 “This email address is already registered.”</p>
+<aside>Both examples show idle with an inline message. Only the second follows a server response. The <a href="#idle">standard view, p. 1</a> has neither message.</aside></section>
+<footer><a href="#p1">↑ Overview</a><span>form-submit-flow.vspec.md　 ·　 Source lines</span><b>3 / 5</b></footer></article>
+
+<article id="p4"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 desktop</span><span>Form Submit Flow　 ·　 04 / 05</span></header>
+<section><h1>Actions</h1><h2 id="send">A1　Submit request　 /　 A-SubmitRequest</h2>
+<h3><span>From <a href="#idle">idle, p. 1</a>　 ·　 F1</span><small>84–88, 92–99</small></h3>
+<p>Pressing Enter in Email submits the form. Run this action once per submission, whether triggered by Enter or by clicking Submit. Ignore further submissions while submitting. Clear the previous error before running validation again.</p>
+<h3>P1　Check validation <small>100–102</small></h3>
+<p>Receive <a href="#rule">V-SubmitRequest.result</a>.</p><table><colgroup><col style="width:18%"><col style="width:28%"><col style="width:41%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Case</th><th scope="col">Condition</th><th scope="col">Effect</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row">invalid</th><td data-label="Condition"><div>Required field missing</div></td><td data-label="Effect"><div><a href="#missing">E-EmailInput.error, p. 3</a> ← V-SubmitRequest.messages. Stop.</div></td><td data-label="Lines"><div>103–108</div></td></tr>
+<tr><th scope="row">valid</th><td data-label="Condition"><div>All required fields are valid</div></td><td data-label="Effect"><div>Continue to P2.</div></td><td data-label="Lines"><div>109–111</div></td></tr>
+</tbody></table><h3>P2　Submit subscription <small>112–119</small></h3>
+<p><b>SubscriptionService.create()</b> → subscription creation request<br>email ← E-EmailInput.value　 /　 plan ← E-PlanSelect.value</p><table><colgroup><col style="width:22%"><col style="width:23%"><col style="width:42%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Case</th><th scope="col">State</th><th scope="col">Effect</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row">sent</th><td data-label="State"><div><a href="#waiting">submitting, p. 2</a></div></td><td data-label="Effect"><div>Wait for <a href="#response">A2</a>.</div></td><td data-label="Lines"><div>120–121</div></td></tr>
+<tr><th scope="row">send-failed</th><td data-label="State"><div>idle</div></td><td data-label="Effect"><div><a href="#banner">L-MessageArea ← E-SubmitError</a></div></td><td data-label="Lines"><div>122–126</div></td></tr>
+</tbody></table><h2 id="response">A2　Handle submit response　 /　 A-HandleSubmitResponse</h2>
+<h3>P1　Handle server response <small>128–134</small></h3>
+<p>From <a href="#waiting">submitting</a>, receive <a href="#send">A-SubmitRequest.P2.response</a>.</p><table><colgroup><col style="width:24%"><col style="width:22%"><col style="width:41%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Case</th><th scope="col">Response</th><th scope="col">Effect</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row">success</th><td data-label="Response"><div>201 created</div></td><td data-label="Effect"><div>Navigate to SCR-THANK-YOU.</div></td><td data-label="Lines"><div>135–137</div></td></tr>
+<tr><th scope="row">failure</th><td data-label="Response"><div>4xx except 409, or 5xx</div></td><td data-label="Effect"><div>idle · <a href="#banner">L-MessageArea ← E-SubmitError</a></div></td><td data-label="Lines"><div>138–143</div></td></tr>
+<tr><th scope="row">business-rule-violation</th><td data-label="Response"><div>409 duplicate email</div></td><td data-label="Effect"><div>idle · <a href="#duplicate">E-EmailInput.error, p. 3</a> ← R-EmailMustBeUnique.messages · <a href="#rule">ER1</a></div></td><td data-label="Lines"><div>144–151</div></td></tr>
+</tbody></table><p><small>Other responses and timeouts are unspecified. No input retention policy is defined.</small></p></section>
+<footer><a href="#p1">↑ Overview</a><span>form-submit-flow.vspec.md　 ·　 Source lines</span><b>4 / 5</b></footer></article>
+
+<article id="p5"><header><span>SCR-FORM-SUBMIT-FLOW　 /　 desktop</span><span>Form Submit Flow　 ·　 05 / 05</span></header>
+<section><h1>Definitions and diagnostics</h1><h2 id="fields">Layout and fields　 /　 Initial view, p. 1</h2><table><colgroup><col style="width:34%"><col style="width:53%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Marker · ID</th><th scope="col">Definition</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row">L1 · L-Page</th><td data-label="Definition"><div>Submit flow page · stack, gap md · 1 → L2 → L3</div></td><td data-label="Lines"><div>21–32</div></td></tr>
+<tr><th scope="row">L2 · L-Form</th><td data-label="Definition"><div>Form · stack, gap sm · Email (2) → Plan (3) → 4. Disabled when <a href="#waiting">submitting, p. 2</a>.</div></td><td data-label="Lines"><div>34–44</div></td></tr>
+<tr><th scope="row">L3 · L-MessageArea</th><td data-label="Definition"><div>Message area · stack · <a href="#banner">target for 5, p. 2</a></div></td><td data-label="Lines"><div>46–48</div></td></tr>
+<tr><th scope="row">1 · E-Title</th><td data-label="Definition"><div>Heading level 1 · Submit request</div></td><td data-label="Lines"><div>52–55</div></td></tr>
+<tr><th scope="row">2 · E-EmailInput</th><td data-label="Definition"><div>Input · Email · required · placeholder user@example.com</div></td><td data-label="Lines"><div>57–61</div></td></tr>
+<tr><th scope="row">3 · E-PlanSelect</th><td data-label="Definition"><div>Select · Standard (initial), Pro, Enterprise. No required flag specified.</div></td><td data-label="Lines"><div>63–69</div></td></tr>
+<tr><th scope="row">4 · E-SubmitButton</th><td data-label="Definition"><div>Button · Submit · primary → <a href="#send">A1, p. 4</a></div></td><td data-label="Lines"><div>71–75</div></td></tr>
+<tr><th scope="row">5 · E-SubmitError</th><td data-label="Definition"><div>Danger banner · Request could not be submitted.</div></td><td data-label="Lines"><div>77–80</div></td></tr>
+<tr><th scope="row">F1 · F-SubmitRequest</th><td data-label="Definition"><div>Submit request · fields 2 and 3 · submit <a href="#send">A1, p. 4</a></div></td><td data-label="Lines"><div>84–88</div></td></tr>
+</tbody></table><h2 id="rule">Validation, business rule and error code</h2><table><colgroup><col style="width:35%"><col style="width:52%"><col style="width:13%"></colgroup><thead><tr><th scope="col">Marker · ID</th><th scope="col">Requirement and message</th><th scope="col">Lines</th></tr></thead><tbody>
+<tr><th scope="row">V1 · V-SubmitRequest</th><td data-label="Requirement and message"><div>Required subscription email · E-EmailInput required. <a href="#missing">Email is required before submitting the subscription request.</a></div></td><td data-label="Lines"><div>181–186</div></td></tr>
+<tr><th scope="row">R1 · R-EmailMustBeUnique</th><td data-label="Requirement and message"><div>Email must be unique · Subscription email must not already be registered. <a href="#duplicate">This email address is already registered.</a></div></td><td data-label="Lines"><div>190–194</div></td></tr>
+<tr><th scope="row">ER1 · ERR-EMAIL-ALREADY-REGISTERED</th><td data-label="Requirement and message"><div>Email already registered · R1 · same message as R1 · inline at E-EmailInput.error · <a href="#response">A2.P1, 409</a></div></td><td data-label="Lines"><div>198–203</div></td></tr>
+</tbody></table><h3>Author notes <small>11–14</small></h3>
+<p>This example teaches a submit action lifecycle from validation through server response. Read <code>## Form Groups</code>, validation receive sources, request parameters, server process details, <code>stop</code>/success continuation, and navigation; it does not try to cover non-submit element events.</p>
+<h3>Diagnostics　<small>0 errors　 /　 0 warnings　 /　 0 info</small></h3>
+<p>See the <a href="#banner">preview limitation on p. 2</a> before testing failures.</p></section>
+<footer><a href="#p1">↑ Overview</a><span>form-submit-flow.vspec.md　 ·　 Source lines</span><b>5 / 5</b></footer></article>
+</body></html>
