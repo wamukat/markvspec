@@ -56,3 +56,19 @@ test("long labels and dense repeated loops stay distinct, navigation alone gives
   assert.match(empty,/href="#d1-actions".*No explicit in-screen transitions.*★ Initial idle/su);
   assert.doesNotMatch(empty,/class="flow-edge"|Could not render|SCR-NEXT/u);
 });
+
+test("the overview and diagram agree on initial display even with a different partial default", async t => {
+  const dir = mkdtempSync(join(tmpdir(),"handoff-initial-"));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const file = join(dir,"initial.vspec.md");
+  const source = readFileSync("../../examples/01-basics/hello-screen.vspec.md","utf8")
+    .replace("locale: en","locale: en\ndefault-state: ready");
+  for (const declarations of ["idle\n- ready","ready\n- idle*"]) {
+    writeFileSync(file,source.replace("idle*",declarations));
+    assert.equal(await main(["export","html",file,"--format=handoff","--out",dir]),0);
+    const html = readFileSync(join(dir,"initial.handoff.html"),"utf8");
+    assert.match(html,/Initial view <a href="#d1-l\d+">idle<\/a>/u);
+    assert.match(flow(html),/class="flow-node flow-initial">★ Initial idle.*>ready</su);
+    assert.doesNotMatch(flow(html),/★ Initial ready/u);
+  }
+});

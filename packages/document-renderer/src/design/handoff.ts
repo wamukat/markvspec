@@ -1,7 +1,7 @@
 import { stateFlow, stateFlowStyle, flowTitle } from "./handoff-flow.js";
 import { transferAppendix } from "./handoff-transfers.js";
 import {
-  renderDiagnosticMessageForLocale, renderDefaultStyles, resolveDisplayState, type MarkVSpecDiagnostic, type ReaderDocument, type ReaderModel, type ReaderResult
+  renderDiagnosticMessageForLocale, renderDefaultStyles, primaryDisplayState, type MarkVSpecDiagnostic, type ReaderDocument, type ReaderModel, type ReaderResult
 } from "@markvspec/core";
 import { actionDetails, actionSummary } from "./handoff-actions.js";
 import { contexts, esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
@@ -22,7 +22,7 @@ export interface RelatedScreens {
 function overview(c: HandoffContext) {
   const { doc, t, prefix, model } = c;
   const { screen, states } = doc.composed;
-  const first = resolveDisplayState(doc.composed);
+  const first = primaryDisplayState(doc.composed);
   const questions = doc.source.lines.some(row => row.depth === 2 && ["Open Questions","未決事項"].includes(row.value ?? ""));
   const type = screen.type === "template" ? t("テンプレート","Template") : screen.type === "partial" ?
     t("部分画面","Partial") : t("画面","Screen");

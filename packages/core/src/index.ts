@@ -18,7 +18,7 @@ import type {
   MarkVSpecRenderOptions
 } from "./types.js";
 
-export { defaultDisplayState, resolveDisplayState } from "./display-state.js";
+export { defaultDisplayState, primaryDisplayState, resolveDisplayState } from "./display-state.js";
 export { resolveViewport } from "./renderer.js";
 export { baselineSampleOverridesForState } from "./state-screen-scenario-model.js";
 export type { RuleResult, RuleReference } from "./rule-results.js";
