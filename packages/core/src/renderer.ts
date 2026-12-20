@@ -1,3 +1,4 @@
+import { resolveDisplayState } from "./display-state.js";
 import { defaultViewValues } from "./display-references.js";
 import { documentModelOptions } from "./model-paths.js";
 import { ruleVisibility, isNamespacedCondition, isPreviewEvaluableCondition, isStateScopedCondition } from "./preview-condition.js";
@@ -35,7 +36,7 @@ import type {
 
 export function renderMarkVSpecHtml(result: MarkVSpecParseResult, options: MarkVSpecRenderOptions = {}): string {
   const includeStyles = options.includeStyles ?? true;
-  const activeState = options.state ?? options.snapshot?.state ?? resolveDefaultState(result);
+  const activeState = options.state ?? options.snapshot?.state ?? resolveDisplayState(result)?.name;
   options = { ...options, ruleVisibility: ruleVisibility(result, activeState, options.snapshot) };
   const activeViewport = resolveViewport(result, options.viewport);
   const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport) : [];
@@ -101,7 +102,7 @@ export interface MarkVSpecHtmlFragment {
 
 export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, renderKey: string, options: MarkVSpecRenderOptions = {}): MarkVSpecHtmlFragment | undefined {
   const elementMatch = /^element:(.+)$/u.exec(renderKey);
-  const activeState = options.state ?? options.snapshot?.state ?? resolveDefaultState(result);
+  const activeState = options.state ?? options.snapshot?.state ?? resolveDisplayState(result)?.name;
   options = { ...options, ruleVisibility: ruleVisibility(result, activeState, options.snapshot) };
   const stateNames = new Set(result.states.map((state) => state.name));
   const actionMarkersByElementId = mapActionMarkersByElementId(result.actions, result.elements, activeState);
@@ -283,14 +284,6 @@ export function renderMarkVSpecHtmlFragments(result: MarkVSpecParseResult, rende
     .filter((fragment): fragment is MarkVSpecHtmlFragment => fragment !== undefined);
 }
 
-function resolveDefaultState(result: MarkVSpecParseResult): string | undefined {
-  if (result.screen.defaultState && result.states.some((state) => state.name === result.screen.defaultState)) {
-    return result.screen.defaultState;
-  }
-
-  return result.states.find((state) => state.initial)?.name ?? result.states[0]?.name;
-}
-
 interface ActionMarkerReference {
   id: string;
   marker: string;
@@ -344,7 +337,7 @@ function controlledPanelRenderContext(context: RenderContext): ElementControlled
   };
 }
 
-function resolveViewport(result: MarkVSpecParseResult, requestedViewport: string | undefined): string | undefined {
+export function resolveViewport(result: MarkVSpecParseResult, requestedViewport: string | undefined): string | undefined {
   const viewports = layoutViewports(result);
   if (requestedViewport && viewports.includes(requestedViewport)) {
     return requestedViewport;
@@ -431,7 +424,7 @@ function renderLayoutGroupOnce(
   const contentGroup: MarkVSpecLayoutGroup = replacement
     ? { ...group, partial: undefined, items: [{ type: "contains", targetId: replacement, location: group.location, raw: replacement }] }
     : group;
-  const partial = contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, options.viewport);
+  const partial = contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, group.viewport || context.slotViewport || options.viewport);
   const children = partial ?? renderLayoutGroupChildren(
     contentGroup,
     layoutById,

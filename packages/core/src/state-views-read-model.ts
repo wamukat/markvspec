@@ -1,3 +1,4 @@
+import { primaryDisplayState } from "./display-state.js";
 import { documentModelOptions } from "./model-paths.js";
 import { ruleVisibility, isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { actionAppliesToState } from "./action-applicability.js";
@@ -15,6 +16,8 @@ import {
 } from "./layout-domain.js";
 import { resolveLayoutGroupsForViewport } from "./layout-resolution.js";
 import {
+  baselinePreviewScenarioRouteByState,
+  baselineSampleOverridesForState,
   createStateScreenScenarioContext,
   normalizeRouteHashValue,
   orderedStatePreviewDisplays,
@@ -879,10 +882,6 @@ function actionDefinitionSignature(result: MarkVSpecParseResult, id: string): st
   });
 }
 
-function primaryDisplayState(result: MarkVSpecParseResult): MarkVSpecParseResult["states"][number] | undefined {
-  return result.states.find((state) => state.initial) ?? result.states.find((state) => !state.preInitial);
-}
-
 function orderedDisplayStates(result: MarkVSpecParseResult): MarkVSpecParseResult["states"] {
   const firstState = primaryDisplayState(result);
   if (!firstState) {
@@ -895,17 +894,23 @@ function orderedDisplayStates(result: MarkVSpecParseResult): MarkVSpecParseResul
   ];
 }
 
-export function defaultDisplayState(result: MarkVSpecParseResult): MarkVSpecParseResult["states"][number] | undefined {
-  const name = result.screen.defaultState;
-  return name ? result.states.find((state) => state.name === name) : undefined;
-}
-
 function layoutViewports(result: MarkVSpecParseResult): string[] {
   return [...new Set(result.layoutGroups.map((layout) => layout.viewport))];
 }
 
 function resolveDocumentViewport(result: MarkVSpecParseResult, viewports: string[]): string {
   return viewports[0] ?? "";
+}
+
+/** Embedded partials use the baseline, including conditional route samples. */
+export function baselineRenderOptions(result: MarkVSpecParseResult, state: string | undefined) {
+  const route = state ? baselinePreviewScenarioRouteByState(result).get(state) : undefined;
+  return {
+    state,
+    modelValues: modelValuesForState(result, state),
+    routeValues: scenarioRouteValues(route),
+    sampleOverrides: baselineSampleOverridesForState(result, state)
+  };
 }
 
 export function modelValuesForState(result: MarkVSpecParseResult, state: string | undefined): Record<string, boolean> {

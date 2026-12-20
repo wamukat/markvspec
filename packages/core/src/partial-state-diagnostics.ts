@@ -1,3 +1,4 @@
+import { resolveDisplayState } from "./display-state.js";
 import { allResolvedLayoutGroups } from "./layout-resolution.js";
 import type { MarkVSpecDiagnostic, MarkVSpecParseResult } from "./types.js";
 
@@ -14,12 +15,16 @@ export function partialStateDiagnostics(
     if (!reference || !partial) {
       continue;
     }
-    const stateNames = new Set(partial.states.map((state) => state.name));
+    const states = new Map(partial.states.map(state => [state.name, state]));
     for (const [parent, state] of Object.entries(reference.states)) {
-      if (state && !stateNames.has(state)) {
+      const selected = states.get(state);
+      if (state && (!selected || selected.preInitial)) {
+        const fallback = resolveDisplayState(partial);
+        const reason = selected ? "pre-initial" : "missing";
         diagnostics.push({
           severity: "warning",
-          message: `${contextPartialId ? `Partial ${contextPartialId} ` : ""}Layout ${group.id} references missing partial state ${state} in ${reference.id}.`,
+          message: `${contextPartialId ? `Partial ${contextPartialId} ` : ""}Layout ${group.id} references ${reason} partial state ${state} in ${reference.id}.` +
+            (selected && fallback ? ` Using ${fallback.name}.` : ""),
           line: reference.propertyLocations[`states ${parent}`]?.[0]?.line ?? reference.location.line
         });
       }

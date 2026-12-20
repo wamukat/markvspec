@@ -284,7 +284,7 @@ function baselinePreviewScenarioSamplesByState(result: MarkVSpecParseResult): Ma
   return samplesByState;
 }
 
-function baselinePreviewScenarioRouteByState(result: MarkVSpecParseResult): Map<string, ParsedPreviewScenario["route"]> {
+export function baselinePreviewScenarioRouteByState(result: MarkVSpecParseResult): Map<string, ParsedPreviewScenario["route"]> {
   const stateNames = new Set(result.states.map((state) => state.name));
   const routeByState = new Map<string, ParsedPreviewScenario["route"]>();
   for (const scenario of result.previewScenarios) {

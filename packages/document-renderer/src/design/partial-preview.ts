@@ -3,8 +3,8 @@ import { partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "../index.js";
 import { pathToFileURL } from "node:url";
 import {
   allResolvedLayoutGroups,
-  baselineSampleOverridesForState,
-  modelValuesForState,
+  baselineRenderOptions,
+  resolveViewport,
   parseFieldErrorTarget,
   resolveDisplayMessageReference,
   renderMarkVSpecHtml,
@@ -178,17 +178,16 @@ function embedPartialPreviewsForResult(
       continue;
     }
     const partialState = partialStateForTarget(target, partial, screenState);
+    const childViewport = resolveViewport(partial, viewport);
     const partialHtml = embedPartialPreviewsForResult(partial, renderMarkVSpecHtml(partial, {
       includeConditionalContent: false,
-      viewport,
-      state: partialState,
-      modelValues: modelValuesForState(partial, partialState),
-      sampleOverrides: baselineSampleOverridesForState(partial, partialState),
+      viewport: childViewport,
+      ...baselineRenderOptions(partial, partialState),
       messages: messagesForResult(partial),
       markerVisibility: { layout: false, element: false, action: false },
       markerLink,
       includeStyles: false
-    }), viewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1);
+    }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1);
     output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId));
   }
   for (const display of modalDisplays) {
@@ -415,18 +414,10 @@ function layoutGroupsForPartialTargets(
     return groups;
   }
 
-  const activeViewport = resolvePreviewViewport(result, viewport);
+  const activeViewport = resolveViewport(result, viewport);
   return activeViewport === undefined
     ? groups
     : groups.filter((group) => group.viewport === activeViewport || !group.viewport);
-}
-
-function resolvePreviewViewport(result: MarkVSpecParseResult, requestedViewport: string | undefined): string | undefined {
-  const viewports = [...new Set(result.layoutGroups.map((group) => group.viewport))];
-  if (requestedViewport && viewports.includes(requestedViewport)) {
-    return requestedViewport;
-  }
-  return viewports[0];
 }
 
 function partialTargetFromLayout(group: MarkVSpecParseResult["layoutGroups"][number]): PartialTarget {

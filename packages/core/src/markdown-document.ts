@@ -1,7 +1,7 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkFrontmatter from "remark-frontmatter";
-import { parseDocument } from "yaml";
+import { isMap, isScalar, LineCounter, parseDocument } from "yaml";
 import type { Root } from "mdast";
 import type { MarkVSpecDiagnostic, MarkVSpecDocumentReferences } from "./types.js";
 import { filterLinesWithoutStandaloneHtmlComments } from "./markdown-html-comments.js";
@@ -17,6 +17,7 @@ export interface MarkdownDocument {
   lines: string[];
   tree: Root;
   frontMatter: Record<string, string>;
+  frontMatterLines: Map<string, number>;
   frontMatterData: Record<string, unknown>;
   references: MarkVSpecDocumentReferences;
   bodyStartIndex: number;
@@ -27,12 +28,14 @@ export function parseMarkdownDocument(source: string, diagnostics: MarkVSpecDiag
   const lines = source.split(/\r?\n/);
   const tree = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).parse(source) as Root;
   const { raw, bodyStartIndex } = extractYamlFrontMatter(lines, diagnostics);
-  const frontMatterData = parseYamlFrontMatter(raw, diagnostics);
+  const frontMatterLines = new Map<string, number>();
+  const frontMatterData = parseYamlFrontMatter(raw, diagnostics, frontMatterLines);
   return {
     lines,
     tree,
     frontMatter: flattenFrontMatterScalars(frontMatterData),
     frontMatterData,
+    frontMatterLines,
     references: parseDocumentReferences(frontMatterData, diagnostics),
     bodyStartIndex,
     headings: extractHeadings(tree)
@@ -112,12 +115,18 @@ function extractYamlFrontMatter(
   };
 }
 
-function parseYamlFrontMatter(raw: string, diagnostics: MarkVSpecDiagnostic[]): Record<string, unknown> {
+function parseYamlFrontMatter(raw: string, diagnostics: MarkVSpecDiagnostic[], lines: Map<string, number>): Record<string, unknown> {
   if (!raw.trim()) {
     return {};
   }
 
-  const document = parseDocument(raw, { uniqueKeys: false });
+  const lineCounter = new LineCounter();
+  const document = parseDocument(raw, { uniqueKeys: false, lineCounter });
+  if (isMap(document.contents)) {
+    for (const { key } of document.contents.items) {
+      if (isScalar(key) && key.range) lines.set(String(key.value), lineCounter.linePos(key.range[0]).line + 1);
+    }
+  }
   if (document.errors.length > 0) {
     for (const error of document.errors) {
       diagnostics.push({

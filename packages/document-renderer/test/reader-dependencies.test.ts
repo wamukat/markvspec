@@ -262,3 +262,73 @@ test("even an over-limit declaration is checked against a file known through ano
       [["10.md", 8, "reader.dependency"], ["10.md", 8, "reader.identity"]]);
   }
 });
+
+test("embedded buttons follow displayable mappings, defaults and initial states at each host", () => {
+  const parent = page("SCR-Root", [["Child", "./child.md"]]).replace("- ready*", "- ready*\n- other");
+  const leaf = page("PRT-Child", []).replace("- action: A-Pick", "- action: A-Pick\n- visible when: ready");
+  for (const states of ["before+\n- other\n- ready*", "ready\n- before+\n- other", "before+\n- other\n- ready"]) {
+    for (const initial of ["", "before", "ready", "other", "missing"]) {
+      for (const mapped of ["", "before", "ready", "other", "missing"]) {
+        const root = mapped ? parent.replace("id: PRT-Child", "id: PRT-Child\n  - states:\n    - ready: " + mapped) : parent;
+        const child = leaf.replace("- ready*", "- " + states)
+          .replace("locale: en", "locale: en" + (initial ? '\n"default-state": ' + initial : ""));
+        const result = buildReaderModel({ entry, sources: new Map([[entry, root], ["child.md", child]]) });
+        assert.ok(result.ok, JSON.stringify(result.diagnostics));
+        for (const [state, file, text, key] of [[mapped, entry, root, "ready: "], [initial, "child.md", child, "default-state"]]) {
+          if (state !== "before" && state !== "missing") continue;
+          const line = text.split("\n").findIndex(row => row.includes(key)) + 1;
+          assert.ok(line && result.diagnostics.some(d => d.line === line && d.sourcePath === file &&
+            d.severity === "warning" && d.message.includes(state)));
+        }
+        const m = result.model, doc = m.documents.get(entry)!;
+        const html = renderStaticDesignDocumentHtml(doc.composed, { partials: m.partialsFor(entry) });
+        const wires = html.split('class="wireframe-section">').slice(1);
+        assert.equal(wires.length, 2);
+        for (const [i, view] of doc.views.entries()) {
+          const expected = [i ? "" : mapped, initial].find(s => s === "other" || s === "ready") ??
+            (states.endsWith("other\n- ready") ? "other" : "ready");
+          const [host] = readerPartialViews(m, view);
+          assert.ok(host.visibleInPreview && host.target);
+          assert.equal(host.target.view.stateName, expected);
+          assert.equal(host.target.placements[0].triggers[0].visibleInPreview, expected === "ready");
+          const wire = wires[i].split('class="state-screen-subheading"')[0];
+          assert.equal(wire.includes('data-mm-id="E-Pick"'), expected === "ready");
+        }
+      }
+    }
+  }
+});
+
+test("a partial with only lifecycle entries cannot silently lose the entire wireframe", () => {
+  const child = page("PRT-Child", []).replace("- ready*", "- ready+");
+  const result = buildReaderModel({ entry, sources: new Map([
+    [entry, page("SCR-Root", [["Child", "./child.md"]])], ["child.md", child]
+  ]) });
+  assert.ok(!result.ok);
+  assert.ok(result.diagnostics.some(d => d.code === "reader.displayState" && d.sourcePath === "child.md" &&
+    d.line && child.split("\n")[d.line - 1] === "- ready+"));
+});
+
+test("nested partials inherit the resolved viewport and apply their own baseline route", () => {
+  const leaf = page("PRT-Leaf", [])
+    .replace("## Elements", "## Layout: mobile\n\n### L-Empty Empty\n\n- stack\n\n## Elements")
+    .replace("- action: A-Pick", "- action: A-Pick\n- visible when: ${route.hash} = details")
+    + "\n## Preview Scenarios\n\n### ready\n\n- route:\n  - hash: summary\n";
+  for (const hash of ["details", "summary"]) {
+    const sources = new Map([
+      [entry, page("SCR-Root", [["Child", "./child.md"]]).replace("desktop", "mobile")],
+      ["child.md", page("PRT-Child", [["Leaf", "./leaf.md"]])],
+      ["leaf.md", leaf.replace("hash: summary", "hash: " + hash)]
+    ]);
+    const r = buildReaderModel({ entry, sources });
+    assert.ok(r.ok, JSON.stringify(r.diagnostics));
+    const m = r.model, doc = m.documents.get(entry)!;
+    const [child] = readerPartialViews(m, doc.views[0]);
+    const [host] = readerPartialViews(m, child.target!);
+    assert.equal(host.target?.view.viewport, "desktop");
+    assert.equal(host.target.placements[0].visibleInPreview, hash === "details");
+    const html = renderStaticDesignDocumentHtml(doc.composed, { partials: m.partialsFor(entry) });
+    const wire = html.split('class="wireframe-section">')[1].split('class="state-screen-subheading"')[0];
+    assert.equal(wire.includes('data-mm-id="E-Pick"'), hash === "details");
+  }
+});

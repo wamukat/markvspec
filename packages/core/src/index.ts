@@ -18,6 +18,8 @@ import type {
   MarkVSpecRenderOptions
 } from "./types.js";
 
+export { defaultDisplayState, resolveDisplayState } from "./display-state.js";
+export { resolveViewport } from "./renderer.js";
 export { baselineSampleOverridesForState } from "./state-screen-scenario-model.js";
 export type { RuleResult, RuleReference } from "./rule-results.js";
 export { readScreenData, type ScreenDataDeclaration, type DataReference } from "./screen-data.js";
@@ -271,7 +273,7 @@ export {
 export {
   buildStateScreenReadModels,
   buildViewportStateScreenReadModels,
-  defaultDisplayState,
+  baselineRenderOptions,
   modelValuesForState,
   stateScreenActionsForModel,
   stateScreenElementGroups,

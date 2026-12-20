@@ -1,3 +1,4 @@
+import { primaryDisplayState } from "./display-state.js";
 import {
   actionIdPattern,
   conditionReferenceRegex,
@@ -117,7 +118,7 @@ const businessRuleOutcomeDiagnosticSupport: BusinessRuleOutcomeDiagnosticSupport
   processStepLabel
 };
 
-export function validateMarkVSpec(result: MarkVSpecParseResult): MarkVSpecDiagnostic[] {
+export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine = 1): MarkVSpecDiagnostic[] {
   const diagnostics = result.diagnostics;
   const layoutIds = new Set(result.layoutGroups.map((group) => group.id));
   const slotContentLayoutIds = new Set(result.slotContents.flatMap((slot) => slot.layoutGroups.map((group) => group.id)));
@@ -244,11 +245,15 @@ export function validateMarkVSpec(result: MarkVSpecParseResult): MarkVSpecDiagno
 
   const initialStates = result.states.filter((state) => state.initial);
   const preInitialStates = result.states.filter((state) => state.preInitial);
-  if (result.screen.defaultState && !stateNames.has(result.screen.defaultState)) {
+  const requested = result.screen.defaultState;
+  if (requested && (!stateNames.has(requested) || preInitialStates.some(s => s.name === requested))) {
+    const fallback = primaryDisplayState(result);
     diagnostics.push({
       severity: "warning",
-      message: `Default display state ${result.screen.defaultState} is not defined in States.`,
-      line: 1
+      message: stateNames.has(requested)
+        ? `Default display state ${requested} is pre-initial.` + (fallback ? ` Using ${fallback.name}.` : "")
+        : `Default display state ${requested} is not defined in States.`,
+      line: defaultStateLine
     });
   }
 
@@ -266,7 +271,9 @@ export function validateMarkVSpec(result: MarkVSpecParseResult): MarkVSpecDiagno
     const firstDisplayState = result.states.find((state) => !state.preInitial) ?? result.states[0];
     diagnostics.push({
       severity: "warning",
-      message: "No initial state is marked; the first state will be treated as initial.",
+      message: preInitialStates.length
+        ? firstDisplayState?.preInitial ? "No displayable initial state." : `No initial state is marked; using ${firstDisplayState.name}.`
+        : "No initial state is marked; the first state will be treated as initial.",
       line: firstDisplayState?.location.line
     });
   } else if (initialStates.length > 1) {

@@ -4,7 +4,7 @@ import { parseMarkVSpecProject } from "./project-parser.js";
 import { composeMarkVSpecTemplate, loadReaderProject, PARTIAL_REFERENCE_MAX_DEPTH, resolveProjectPath } from "./project-loader.js";
 import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 import { allResolvedLayoutGroups } from "./layout-resolution.js";
-import { defaultDisplayState } from "./state-views-read-model.js";
+import { resolveDisplayState } from "./display-state.js";
 import { evaluateMarkVSpecDiagnostics } from "./validation-gate.js";
 import { readerActions, type ReaderAction, type ReaderActionContext } from "./reader-actions.js";
 import { readerSource, type ReaderSourceLine, type ReaderSource } from "./reader-source.js";
@@ -229,6 +229,9 @@ export function buildReaderModel(input: ReaderInput): ReaderResult {
     const { screen } = definition;
     trace.add(file, source, definition);
     collect(file, definition.diagnostics);
+    if (definition.states.length && !resolveDisplayState(definition)) {
+      error(file, definition.states[0].location.line, "displayState", "No displayable state. A pre-initial state cannot own a wireframe.");
+    }
     if (definition.actions.some(a => a.processSteps.some(p =>
       new Set(p.outcomes.map(o => o.result)).size !== p.outcomes.length))) {
       // Preserve diagnostics that came from the original, merged projection too.
@@ -444,8 +447,7 @@ export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderPl
     const child = to && model.documents.get(to);
     if (!child) return [];
     const mapped = view.stateName && ref.states[view.stateName];
-    const state = child.definition.states.find(s => s.name === mapped) ?? defaultDisplayState(child.definition)
-      ?? child.definition.states.find(s => s.initial) ?? child.definition.states.find(s => !s.preInitial);
+    const state = resolveDisplayState(child.definition, mapped);
     const matches = child.views.filter(v => !v.view.scenario && v.view.stateName === state?.name);
     const target = matches.find(v => v.view.viewport === view.viewport) ?? matches[0];
     return [{

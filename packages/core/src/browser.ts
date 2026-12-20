@@ -37,10 +37,12 @@ export { propertyString } from "./property-accessor.js";
 export { tableColumnSampleKeys } from "./table-columns.js";
 export { renderMarkVSpecHtml, renderMarkVSpecHtmlFragment, renderMarkVSpecHtmlFragments } from "./renderer.js";
 export { resolveMarkVSpecEntityReference } from "./entity-reference.js";
+export { defaultDisplayState, resolveDisplayState } from "./display-state.js";
+export { resolveViewport } from "./renderer.js";
 export { baselineSampleOverridesForState } from "./state-screen-scenario-model.js";
 export {
   buildViewportStateScreenReadModels,
-  defaultDisplayState,
+  baselineRenderOptions,
   modelValuesForState,
   sampleRowsAnchorId,
   scenarioRouteValues,

@@ -5,7 +5,7 @@ export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
 import { requests } from "@markvspec/core/browser";
 import { decisions } from "@markvspec/core/browser";
-import { baselineSampleOverridesForState, defaultDisplayState, modelValuesForState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
+import { baselineRenderOptions, resolveDisplayState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
 import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
 import {
   renderStateViewsSection as renderStaticStateViewsSection,
@@ -177,20 +177,8 @@ export function partialStateForTarget(
   partial: MarkVSpecParseResult,
   screenState: string | undefined
 ): string | undefined {
-  const stateNames = new Set(partial.states.map((state) => state.name));
-  if (screenState) {
-    const mapped = target.stateByScreenState.get(screenState);
-    if (mapped && stateNames.has(mapped)) {
-      return mapped;
-    }
-  }
-  const mappedDefault = target.defaultState && stateNames.has(target.defaultState)
-    ? target.defaultState
-    : undefined;
-  return mappedDefault
-    ?? defaultDisplayState(partial)?.name
-    ?? partial.states.find((state) => state.initial)?.name
-    ?? partial.states[0]?.name;
+  const mapped = screenState ? target.stateByScreenState.get(screenState) : undefined;
+  return resolveDisplayState(partial, mapped, target.defaultState)?.name;
 }
 
 function partialRenderer(
@@ -209,11 +197,9 @@ function partialRenderer(
     }
     const state = partialStateForTarget({ stateByScreenState: new Map(Object.entries(reference.states)) }, partial, parentState);
     const html = renderMarkVSpecHtml(partial, {
-      state,
+      ...baselineRenderOptions(partial, state),
       viewport,
       messages,
-      modelValues: modelValuesForState(partial, state),
-      sampleOverrides: baselineSampleOverridesForState(partial, state),
       includeStyles: false,
       renderPartial: partialRenderer(partials, messages, [...stack, id])
     });

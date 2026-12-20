@@ -69,7 +69,8 @@ function parseDocument(source: string, preserveCases: boolean): MarkVSpecParseRe
   connectInitialDisplay(document, result);
   parseTransfers(document, result);
   checkSending(document, result);
-  validateMarkVSpec(result);
+  const key = document.frontMatter["default-state"] !== undefined ? "default-state" : "default state";
+  validateMarkVSpec(result, document.frontMatterLines.get(key));
   return result;
 }
 
