@@ -265,3 +265,37 @@ test("wireframe parity across target types, duplicate placements, hidden and dis
     }
   }
 });
+
+test("nested tabs preserve the inner binding without claiming a button absent from the wireframe", () => {
+  const text = example("tabs-settings").replace("- E-ProfileEmail\n", "- E-ProfileEmail\n- E-Inner\n")
+    .replace("## Elements", `### L-Inner Inner
+
+- stack
+
+#### Items
+
+- E-Test
+
+## Elements
+
+### E-Inner Tabs
+
+- items:
+  - Inside
+    - panel: L-Inner
+
+### E-Test Button
+
+- label: Test
+- action: A-SelectBillingTab
+`);
+  const spec = parseMarkVSpec(text);
+  const html = renderMarkVSpecHtml(spec, { state: "profile-tab" });
+  assert.match(html, /data-mm-id="E-Inner"/u);
+  assert.doesNotMatch(html, /data-mm-id="E-Test"/u);
+  const button = readerPlacements(spec)[0].placements.find(p => p.element.id === "E-Test")!;
+  assert.equal(button.visibleInPreview, false);
+  assert.equal(button.triggers[0].actionId, "A-SelectBillingTab");
+  assert.equal(button.triggers[0].visibleInPreview, false);
+  assert.equal(button.path.at(-1)?.controller?.id, "E-Inner");
+});

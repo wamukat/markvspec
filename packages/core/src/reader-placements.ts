@@ -232,6 +232,15 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
   function withPanels(element: Element, local: Map<string, Layout>, path: ReaderAncestor[], child?: Item,
     display?: Display, replacedBy?: Display) {
     const { placed, status } = place(element, path, child, display, replacedBy);
+    // The wireframe installs a panel renderer at the root and at slot
+    // boundaries. Entering a controlled panel consumes that context. Keep
+    // deeper panel definitions, but do not advertise controls absent from HTML.
+    let canExpand = true;
+    for (const ancestor of path) {
+      if (ancestor.item?.type === "slot") canExpand = true;
+      if (ancestor.controller) canExpand = false;
+    }
+    if (child?.type === "slot") canExpand = true;
     const selected = activeControlledPanelReferences(element, {
       isConditionActive: value => isActiveCondition(value, stateName, stateNames, documentModelOptions(element, options))
     });
@@ -243,7 +252,7 @@ function forView(result: Spec, view: StateScreenReadModel): ReaderPlacementView 
         ref.kind === "accordion" ? status.accordion === ref.label :
         selected.some(choice => choice.location === ref.location);
       const conditions = placed.panels[i]?.conditions ?? placed.conditions.filter(c => c.key === "open when");
-      visit(panel, local, path, child, { owner: placed, active, conditions }, display, replacedBy);
+      visit(panel, local, path, child, { owner: placed, active: canExpand && active, conditions }, display, replacedBy);
     }
   }
 
