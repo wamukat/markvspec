@@ -311,9 +311,11 @@ export function renderWireframeFor(
   scenarioSamples?: StateScreenReadModel["scenarioSamples"],
   scenarioRoute?: StateScreenReadModel["scenarioRoute"],
   showPartialMarkers = false,
-  traceEffects = false
+  traceEffects = false,
+  renderControl?: MarkVSpecRenderOptions["renderControl"]
 ): string {
   const options: MarkVSpecRenderOptions = {
+    renderControl,
     includeConditionalContent: false,
     viewport,
     state,
@@ -340,7 +342,7 @@ export function renderWireframeFor(
     html,
     viewport,
     screenState: state,
-    fragmentValues: { modelValues, viewValues, routeValues: scenarioRouteValues(scenarioRoute),
+    fragmentValues: { renderControl, modelValues, viewValues, routeValues: scenarioRouteValues(scenarioRoute),
       sampleOverrides: sampleOverridesFromScenarioSamples(scenarioSamples) },
     displayEffects,
     messagesForResult: rendererMessagesForResult,

@@ -47,10 +47,12 @@ function displayOperand(element: MarkVSpecElement, expression: string, spec: Spe
 }
 
 export function displayStrings(spec: Spec, element: MarkVSpecElement, context: DisplayContext) {
-  const values: Partial<Record<typeof displayKeys[number], string>> = {};
+  const values: Partial<Record<typeof displayKeys[number], string>> & { valueOrigin?: "initial" | "resolved" | "unknown" } = {};
   if (displayKeys.some(k => displayReference(element.properties[k]))) {
     for (const { property, result, edit } of displayReferences(spec, context, [element])) {
       const initial = property === "value" && element.type !== "Checkbox" && element.properties["initial value"];
+      if (property === "value") values.valueOrigin = edit !== undefined || result.status === "known"
+        ? "resolved" : typeof initial === "string" ? "initial" : "unknown";
       values[property] = edit ?? (result.status === "known" ? String(result.value)
         : typeof initial === "string" ? initial : "[not evaluated in preview]");
     }

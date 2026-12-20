@@ -41,7 +41,11 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 .drawing .mm-layout-grid{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
 .drawing .mm-layout-grid>.mm-marker{grid-column:1/-1}
 .drawing .mm-element-fileinput,.drawing .mm-element-fileupload{flex-wrap:wrap}
-.drawing input[type=file]{width:100%;min-width:0;max-width:100%}
+.drawing .control-text,.drawing .control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.drawing .control-text[aria-disabled]{opacity:1;background:#f1f5f9}
+.drawing .control-line{break-inside:avoid}
+.drawing .control-line b{font-weight:600;font-size:.94em}
+.drawing .control-line+.control-line{margin-top:3px}
 .drawing .mm-table-scroll{overflow:visible}
 .drawing table{width:100%;table-layout:fixed}
 .drawing td,.drawing th,.drawing button{white-space:normal!important;overflow-wrap:anywhere}
@@ -54,6 +58,7 @@ h1{font-size:1.6em}
 .spec td{display:block;padding:.5em}
 .spec td:before{display:block;content:attr(data-label);color:#45677b;font-weight:600;font-size:.85em}
 .drawing{overflow:auto}
+.drawing .mm-layout-grid:has(>.mm-element-wrap>.control-text){grid-template-columns:repeat(2,minmax(0,1fr))}
 .drawing .mm-partial-preview{min-width:0;padding-inline:3px}
 .drawing .mm-partial-preview .mm-layout{padding-inline:3px}
 .drawing .mm-partial-preview .mm-wireframe{padding-inline:1px}
