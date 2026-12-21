@@ -160,6 +160,12 @@ markvspec export pdf screens/account-dashboard.vspec.md --format handoff --out r
 2. 申込フォームなら今回の `form-submit-flow.handoff.html` または `form-submit-flow.handoff.pdf` を開き、画面 ID `SCR-FORM-SUBMIT-FLOW` と変更した文言を照合します。警告があっても出力できるため、末尾の **5 Diagnostics**（診断）も確認します。警告で出力を止めるには上のコマンドに `--fail-on-warnings` を加えます。
 3. 見本は確認した HTML または PDF だけで読めます。この形式の PDF に中間 HTML は残りません。自分の仕様では、原文のファイル名や見本の値を共有してよいか確認し、別途必要な参考資料だけを添えます。
 
+## VS Code と CLI の PDF を見比べる
+
+VS Code は未保存の変更も使えます。CLI と比べる前に、画面と参照先のファイルをすべて保存します。通常形式で辞書を使う場合は辞書も保存してください。
+
+出力形式、言語、読み込めるファイルの範囲、ブラウザーの版とフォントをそろえ、別々のフォルダーに出力します。[リンクのパス、画像、改ページ](../reference/output.md#print)を見比べます。図が欠けていたら、[遷移表](../reference/output.md#transitions)で起点と行き先を確認できます。
+
 ## 修正版を渡し、受け取りを確認する
 
 文言を直したときは、同じ形式で出力し直します。画面設計書形式なら[配布前の確認](#配布前に版と診断を確認する)を新しい保存先で繰り返し、受け手に画面 ID と図で変わった文言を尋ねます。

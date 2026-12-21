@@ -89,6 +89,20 @@ expectContains(readSiteFile("en/reference/vscode/index.html"), base + "/ja/refer
 for (const route of routes.filter(path => path.startsWith("manual/") && path !== "manual/index")) {
   if (existsSync(join(siteDir, "en", route, "index.html"))) failures.push("Unexpected fallback " + route);
 }
+for (const [from, oldId, to, id] of [
+  ["start/preview", "プレビューから原稿へ戻る", "manual/editor", "プレビューから原文を探す"],
+  ["recipes/pdf-export", "配布前に原稿と環境をそろえる", "manual/share", "vs-code-と-cli-の-pdf-を見比べる"],
+]) {
+  expectContains(readSiteFile(`ja/${from}/index.html`), JSON.stringify([oldId, `${to}/#${id}`]), from + " lost its section redirect");
+  expectContains(readSiteFile(`ja/${to}/index.html`), `id="${id}"`, to + " lost its target");
+}
+for (const [route, id] of [
+  ["concepts", "画面ごとに原稿を分ける理由"],
+  ["reference/limitations", "既存原稿の入力幅を読み解く"],
+  ["manual/structure", "原稿と図を見比べる"],
+]) {
+  expectContains(readSiteFile(`ja/${route}/index.html`), `id="${id}"`, route + " lost its section");
+}
 expectFile("manual-files/form.pdf");
 expectFile("manual-files/parts.vspec.md");
 expectFile("manual-files/contact.vspec.md");

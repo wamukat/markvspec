@@ -17,7 +17,11 @@ function english(path) {
 
 // These sections moved independently of the rest of their original page.
 const movedSections = {
+  'ja/recipes/pdf-export': {
+    '配布前に原稿と環境をそろえる': 'manual/share/#vs-code-と-cli-の-pdf-を見比べる',
+  },
   'ja/start/preview': {
+    'プレビューから原稿へ戻る': 'manual/editor/#プレビューから原文を探す',
     'vs-code-commands': 'reference/vscode/#vs-code-commands',
     'vs-code-コマンド': 'reference/vscode/#vs-code-commands',
     'format-structure': 'reference/vscode/#format-structure',
