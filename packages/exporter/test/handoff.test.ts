@@ -101,7 +101,7 @@ test("embedded partials retain their own item markers inside the host", async ()
     assert.ok($(target.attr("href")!).text().includes(id));
   }
   const partial = $("figure .mm-partial-preview").first();
-  assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["L1", "1", "2", "3"]);
+  assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["P1·L1", "P1·1", "P1·2", "P1·3"]);
 });
 
 test("form submissions link each declaring group to the action and back, separately from preview events", async () => {
@@ -400,7 +400,10 @@ locale: ja
   assert.match(groups.first().text(),/E-Confirm.*無効 · 親 L-First · 未評価あり/u);
   assert.match(groups.eq(1).text(),/E-Confirm.*L-Other.*非表示/u);
   const twice = await matrix(text.replace("- E-Confirm\n","- E-Confirm\n- E-Confirm\n"));
-  assert.match(twice.text(),/配置 1.*配置 2/u);
+  assert.match(twice.text(),/E-Confirm·1.*L-First.*E-Confirm·2.*L-First.*E-Confirm·3.*L-Other/u);
+  const firstHidden = await render(entry,new Map([[entry,text.replace("disabled when: sending","hidden when: sending")]]));
+  const sending = firstHidden("figure").filter((_,f) => firstHidden(f).find("figcaption").text().includes("sending")).first();
+  assert.equal(sending.find(".mm-marker-element").text(),"E-Confirm·2");
   const unknown = await matrix(text.replace(/^- (?:disabled when: sending|selected when: ready|hidden when: closed)$/gmu,""));
   assert.match(unknown.text(),/未評価の条件があります/u);
   const fixed = text.replace(/^- (?:disabled|selected|hidden) when: .*$/gmu,"");
@@ -524,4 +527,37 @@ locale: ja
   const free = $("tr").filter((_,tr) => $(tr).text().includes("E-Free") && $(tr).text().includes("操作の指定なし"));
   assert.equal(free.length,2);
   assert.match(free.text(),/表示・有効/u);
+});
+
+test("nested partials and repeated hosts keep distinct keys even with identical IDs (#2530)", async () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const partial = "05-reuse/profile-summary.partial.vspec.md";
+  const sources = new Map(examples);
+  sources.set(entry,examples.get(entry)!.replace("- L-ProfileSummaryHost","- L-ProfileSummaryHost\n- L-ProfileSummaryHost"));
+  sources.set(partial,examples.get(partial)!
+    .replace("locale: en","locale: en\nreferences:\n  partials:\n    PRT-INNER: ./inner.partial.vspec.md")
+    .replaceAll("E-ProfileName","E-ProfileTitle")
+    .replace("- E-ProfileTitle","- E-ProfileTitle\n- E-ProfileTitle\n- L-Inner")
+    .replace("## Elements","### L2:L-Inner Inner\n\n- stack\n- partial:\n  - id: PRT-INNER\n\n## Elements"));
+  sources.set("05-reuse/inner.partial.vspec.md",examples.get(partial)!
+    .replaceAll("PRT-PROFILE-SUMMARY","PRT-INNER").replaceAll("E-ProfileName","E-ProfileTitle"));
+  const $ = await render(entry,sources);
+  const figure = $("figure").first();
+  const table = figure.nextAll("table").first();
+  const links = new Set<string>();
+  for (const key of ["1","P1·1·1","P1·1·2","P2·1","P3·1·1","P3·1·2","P4·1"]) {
+    assert.equal(figure.find(".mm-marker-element").filter((_,n) => $(n).text() === key).length,1,key);
+    const a = table.find("a").filter((_,n) => $(n).text() === key + " E-ProfileTitle");
+    assert.equal(a.length,1,key);
+    if (key.startsWith("P")) {
+      assert.match(a.closest("td").text(),/Sample Jane Doe/u);
+      assert.doesNotMatch(a.closest("td").text(),/E-ProfileTitleProfile/u);
+      assert.ok($('a[href="#d1-f1"]').filter((_,node) => $(node).text() === "Fig. 1.1 " + key).length);
+    }
+    links.add(a.attr("href")!);
+    assert.ok($(a.attr("href")!).text().includes("E-ProfileTitle"));
+  }
+  assert.equal(links.size,3);
+  const matrix = $("#d1-comparison").nextUntil("h3").text();
+  for (const key of ["P1·4","P3·4"]) assert.ok(matrix.includes(key + " E-ProfileError"));
 });

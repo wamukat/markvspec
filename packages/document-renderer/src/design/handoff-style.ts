@@ -37,7 +37,8 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 .drawing .mm-element-wrap,.drawing .mm-layout,.drawing .mm-field,.drawing .mm-element,.drawing .mm-element-wrap>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .drawing .mm-layout{break-inside:avoid}
 .drawing .mm-layout-row,.drawing .mm-layout-inline,.drawing .mm-field,.drawing .mm-tab-strip{flex-wrap:wrap}
-.drawing .mm-partial-preview-badge{font-size:12px}
+.drawing .mm-partial-preview-badge{display:block;font-size:12px;overflow-wrap:anywhere}
+.drawing .mm-element-wrap-badge>.mm-element{display:inline-block}
 .drawing .mm-layout-grid{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
 .drawing .mm-layout-grid>.mm-marker{grid-column:1/-1}
 .drawing .mm-element-fileinput,.drawing .mm-element-fileupload{flex-wrap:wrap}

@@ -1,5 +1,6 @@
+import { figureKeys, type FigureKeys } from "./handoff-keys.js";
 import {
-  elementKindForType, primaryDisplayState, readerPartialViews,
+  elementKindForType, primaryDisplayState,
   type ReaderDocument, type ReaderAncestor, type ReaderPlacement, type ReaderSurface
 } from "@markvspec/core";
 import { esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
@@ -18,7 +19,7 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
   const { t } = c;
   const counts = new Map<string,number>();
   let unknown = false;
-  function record(doc: ReaderDocument, path: ReaderAncestor[], visible: boolean, p?: ReaderPlacement, mapping?: string) {
+  function record(doc: ReaderDocument, keys: FigureKeys, labels: string[], path: ReaderAncestor[], visible: boolean, p?: ReaderPlacement, mapping?: string) {
     const tail = path.at(-1);
     const owners = path.flatMap(a => a.controller ? [a.controller,a.layout] : [a.layout]);
     if (p?.dialog) owners.push(p.dialog);
@@ -31,9 +32,12 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
     if (!row) {
       const name = p?.item?.type === "field" ? p.item.label : p?.element.properties.label;
       const label = typeof name === "string" ? esc(name) : "";
-      const trail = owners.slice(0,-1).map(a => c.ref(a,a.id)).join(" › ");
-      const owner = owners.at(-1)!;
-      const heading = [label,c.ref(owner,owner.id),trail && '<span class="meta">' + trail + "</span>"].filter(Boolean).join("<br>");
+      const refs = [...labels];
+      if (p?.dialog) refs.push(c.ref(p.dialog,keys.label(p.dialog)));
+      if (p) refs.push(c.ref(p.element,keys.label(p.element,p)));
+      const owner = refs.pop()!;
+      const trail = refs.join(" › ");
+      const heading = [label,owner,trail && '<span class="meta">' + trail + "</span>"].filter(Boolean).join("<br>");
       row = { heading, records: owners, cells: new Map() };
       rows.set(id,row);
     }
@@ -84,7 +88,7 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
     const lines = [esc(parts.join(" · "))];
     if (p) {
       for (const trigger of p.triggers) {
-        const { name, match } = triggerStart(c,doc,trigger);
+        const { name, match } = triggerStart(c,doc,trigger,keys.prefix);
         const item = trigger.label ? esc(trigger.label) + " · " + (!visible || !trigger.visibleInPreview
           ? t("非表示","Hidden") : trigger.disabledInPreview ? t("無効","disabled") : t("有効","enabled")) + " · " : "";
         lines.push(item + name + " · " + match);
@@ -97,22 +101,29 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
     row.cells.set(index,lines.join("<br>"));
   }
 
-  function walk(doc: ReaderDocument, s: ReaderSurface, prefix: ReaderAncestor[], shown: boolean) {
-    const hosts = new Map(readerPartialViews(c.model,s).map(host => [host.path,host]));
+  function walk(doc: ReaderDocument, s: ReaderSurface, prefix: ReaderAncestor[], shown: boolean, keys: FigureKeys, trail: string[]) {
+    function labels(path: ReaderAncestor[]) {
+      return trail.concat(path.flatMap(a => [
+        ...(a.controller ? [c.ref(a.controller,keys.label(a.controller))] : []),
+        c.ref(a.layout,keys.label(a.layout,a))
+      ]));
+    }
     for (const local of s.layoutPaths) {
       const last = local.at(-1)!;
       const path = [...prefix,...local];
-      const host = hosts.get(local);
+      const child = keys.children.get(local);
+      const host = child?.host;
       if (last.conditions.length || last.controller || host) {
-        const mapping = host && [host.ref.id,host.state?.name].filter(Boolean).join(" → ");
-        record(doc,path,shown && last.visibleInPreview,undefined,mapping);
+        const mapping = host && [child!.keys.prefix + " " + host.ref.id,host.state?.name].filter(Boolean).join(" → ");
+        record(doc,keys,labels(local),path,shown && last.visibleInPreview,undefined,mapping);
       }
-      if (host?.target) walk(c.model.documents.get(host.file)!,host.target,path,shown && host.visibleInPreview);
+      if (child && host?.target) walk(c.model.documents.get(host.file)!,host.target,path,shown && host.visibleInPreview,
+        child.keys,[...labels(local),child.keys.prefix + " " + esc(host.ref.id)]);
     }
     for (const p of [...s.placements,...s.previewOverlays])
-      record(doc,[...prefix,...p.path],shown && p.visibleInPreview,p);
+      record(doc,keys,labels(p.path),[...prefix,...p.path],shown && p.visibleInPreview,p);
   }
-  walk(c.doc,surface,[],true);
+  walk(c.doc,surface,[],true,figureKeys(c,surface),[]);
   return unknown;
 }
 

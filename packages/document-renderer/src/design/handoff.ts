@@ -1,3 +1,4 @@
+import { indexFigureUses } from "./handoff-keys.js";
 import { mapTitle, projectMap, mapStyle } from "./handoff-map.js";
 import { projectRoutes, navigationTable, navigationTitle } from "./handoff-navigation.js";
 import { comparison, comparisonLink } from "./handoff-comparison.js";
@@ -101,6 +102,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   // Each explicitly selected screen has its own relative paths and source identities.
   for (const extra of related?.additionalModels ?? []) all.push(...contexts(extra,ja,all.length));
   const returns = new Map<string, string[]>();
+  all.forEach(indexFigureUses);
   const matrices = all.map(comparison);
   const flows = all.map(c => stateFlow(c, returns));
   const title = root?.title ?? root?.id ?? model.entry;

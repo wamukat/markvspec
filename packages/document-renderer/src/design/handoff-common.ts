@@ -1,5 +1,4 @@
-import type { ReaderBranch, ReaderStep, ReaderDocument, ReaderModel, ReaderSurface } from "@markvspec/core";
-import { readerPartialViews } from "@markvspec/core";
+import type { ReaderBranch, ReaderStep, ReaderDocument, ReaderModel } from "@markvspec/core";
 
 export function esc(value: unknown): string {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -110,17 +109,6 @@ export function contexts(model: ReaderModel, ja: boolean, offset = 0) {
   });
   for (const c of all) {
     const use = c.addUse;
-    function collect(surface: ReaderSurface, html: string) {
-      for (const p of [...surface.placements,...surface.previewOverlays]) {
-        use(p.element,html);
-        for (const a of p.path) use(a.layout,html);
-      }
-      for (const h of readerPartialViews(model,surface)) {
-        use(h.layout,html);
-        if (h.visibleInPreview && h.target) collect(h.target,html);
-      }
-    }
-    c.doc.views.forEach((v,i) => collect(v.documentPreview,link(figureId(c,i),figureName(c,i))));
     const entries = definitions(c.doc);
     for (const row of c.doc.source.lines) {
       if (row.kind !== "property" && row.kind !== "item") continue;

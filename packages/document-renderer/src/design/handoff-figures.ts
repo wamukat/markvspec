@@ -1,7 +1,8 @@
+import { figureKeys, type FigureKeys } from "./handoff-keys.js";
 import { comparisonLink } from "./handoff-comparison.js";
 import { drawingControl } from "./handoff-controls.js";
 import { citation, badge, triggerStart, type Marked } from "./handoff-evidence.js";
-import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
+import { displayLabelForElement, displaySummaryForElement, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
 import { registerPartialPreviews } from "./partial-preview.js";
@@ -37,11 +38,11 @@ function drawnText(root: Element, effect: { element?: string; message?: string }
 
 // Only keep presentation. In particular, links and form controls in the
 // source are illustrations, not navigation or editable data in this file.
-function drawing(html: string) {
+function drawing(html: string, rootKeys: FigureKeys) {
   const root = parseFragment(html);
   const applied = new Map<number,Element>();
   const overlays: { id: string; node: Element }[] = [];
-  function visit(node: DefaultTreeAdapterMap["parentNode"]) {
+  function visit(node: DefaultTreeAdapterMap["parentNode"], keys: FigureKeys) {
     node.childNodes = node.childNodes.filter(child => child.nodeName !== "#comment");
     for (const child of node.childNodes) {
       if (!("tagName" in child)) continue;
@@ -55,10 +56,29 @@ function drawing(html: string) {
       child.attrs = child.attrs.filter(a => /^(class|type|rows|cols|disabled|value|selected|checked|multiple|placeholder|size|min|max|step|role|colspan|rowspan|data-mm-[\w-]+|aria-[\w-]+)$/u.test(a.name)
         || (a.name === "style" && /^[a-zA-Z0-9:.;% -]+$/u.test(a.value)));
       if (child.tagName === "a") child.tagName = child.nodeName = "span";
-      visit(child);
+      const partial = attr(child,"data-mm-partial-id");
+      const category = attr(child,"data-mm-marker-category");
+      const text = child.childNodes[0];
+      if (text && "value" in text) {
+        if (category) text.value = keys.draw(category,text.value);
+        if (attr(child,"class") === "mm-partial-preview-badge" && keys.prefix)
+          text.value = keys.prefix + " " + text.value.replace(/^partial: /u,"");
+      }
+      if (partial) {
+        const host = "tagName" in node && attr(node,"data-mm-id");
+        const childScope = [...keys.children.values()].find(entry => entry.host.visibleInPreview &&
+          entry.host.ref.id === partial && entry.host.layout.id === host && !used.has(entry.keys));
+        if (childScope) {
+          used.add(childScope.keys);
+          visit(child,childScope.keys);
+          continue;
+        }
+      }
+      visit(child,keys);
     }
   }
-  visit(root);
+  const used = new Set<FigureKeys>();
+  visit(root,rootKeys);
   return { html: serialize(root), applied, overlays };
 }
 
@@ -79,7 +99,7 @@ function condition(c: HandoffContext, owner: object, test: ReaderCondition) {
   return link(source, names.get(test.key) ?? test.key) + " " + esc(test.expression) + " (" + status + ")";
 }
 
-function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows: string[][]; label: string }) {
+function placements(c: HandoffContext, surface: ReaderSurface, rootKeys: FigureKeys, baseline?: { rows: string[][]; label: string }) {
   const { t, model } = c;
   const rows: string[][] = [];
   const fieldTargets = new Set<string[]>();
@@ -87,15 +107,14 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
   // or conditions. Keep its row for navigation, even for an unverified
   // instruction. Only the drawing notice confirms what was rendered.
   const targets = new Set(surface.view.displayEffects.map(effect => effect.target));
-  function walk(doc: ReaderDocument, s: ReaderSurface, prefix: string) {
+  function walk(doc: ReaderDocument, s: ReaderSurface, prefix: string, keys: FigureKeys) {
     function trail(path: typeof s.hosts[number]) {
       return prefix + path.map(a => {
         const constraints = a.conditions.map(test => condition(c,a.layout,test));
-        if (a.controller) constraints.push(c.ref(a.controller,a.controller.id) +
+        if (a.controller) constraints.push(c.ref(a.controller,keys.label(a.controller)) +
           (a.controllerDisabled ? t(" 無効"," disabled") : ""));
         if (a.controllerConditions?.some(test => test.unevaluated)) constraints.push(t("制御元に未評価の条件あり","Controller condition not evaluated"));
-        const marker = badge(c, a.layout);
-        return c.ref(a.layout,(marker ? marker + " " : "") + a.layout.id) +
+        return c.ref(a.layout,keys.label(a.layout,a)) +
           (constraints.length ? " [" + constraints.join(" · ") + "]" : "");
       }).join(" › ");
     }
@@ -105,13 +124,14 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
       // A replacement has its own content in the figure notice. Do not
       // present a fallback label as the text of that occurrence.
       const label = p.display?.element === e.id ? undefined : displayLabelForElement(e);
-      const title = c.ref(e, [badge(c, e), e.id].filter(Boolean).join(" "));
+      const sample = !label && !p.display && keys.prefix && displaySummaryForElement(e).dataSample;
+      const title = c.ref(e, keys.label(e,p));
       const reason = p.replacedBy ? c.ref(p.replacedBy,t("置換元","Replaced")) :
         p.display ? c.ref(p.display,t("差し込み","Inserted")) : "";
       const status = !visible ? t("非表示","Hidden") : p.disabledInPreview ? t("表示・無効","Visible · disabled") :
         (p.triggers.length || e.type === "Button" || e.type === "Link") ? t("表示・有効","Visible · enabled") : t("表示","Visible");
       const triggers = p.triggers.map(a => {
-        const { name, match } = triggerStart(c,doc,a);
+        const { name, match } = triggerStart(c,doc,a,keys.prefix);
         const event = a.explicitEvent ? esc(a.explicitEvent) : t("図の動作例 ","Preview ") + esc(a.previewEvent);
         const item = a.label ? esc(a.label) + " · " + (!a.visibleInPreview ? t("非表示","Hidden") :
           a.disabledInPreview ? t("無効","Disabled") : t("有効","Enabled")) + "<br>" : "";
@@ -122,20 +142,21 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
       } else if (e.type === "Link") triggers.push(t("リンク先の指定なし", "No href specified"));
       if (!p.triggers.length && !e.properties.action && (e.type === "Link" || e.type === "Button"))
         triggers.push(t("操作の指定なし", "No action specified"));
-      const owner = p.dialog ? c.ref(p.dialog,p.dialog.id) : "";
-      const row = [title + (label && label !== e.id ? "<br>" + esc(label) : ""),
+      const owner = p.dialog ? c.ref(p.dialog,keys.label(p.dialog)) : "";
+      const row = [title + (label && label !== e.id ? "<br>" + esc(label) : "") +
+        (sample ? "<br>" + t("表示例 ","Sample ") + esc(sample) : ""),
         ["<b>" + status + "</b>",reason,...p.conditions.map(x => condition(c,e,x))].filter(Boolean).join("<br>"),
         [trail(p.path),owner].filter(Boolean).join(" › "),triggers.join("<br>")];
       if (s === surface && !p.display && targets.has(e.id + ".error")) fieldTargets.add(row);
       rows.push(row);
     }
-    for (const host of readerPartialViews(model,s)) {
+    for (const {host,keys: childKeys} of keys.children.values()) {
       if (!host.visibleInPreview || !host.target) continue;
       const child = model.documents.get(host.file)!;
-      walk(child,host.target,trail(host.path) + " › " + esc(host.ref.id) + " (" + esc(host.state?.name ?? "—") + ") › ");
+      walk(child,host.target,trail(host.path) + " › " + childKeys.prefix + " " + esc(host.ref.id) + " (" + esc(host.state?.name ?? "—") + ") › ",childKeys);
     }
   }
-  walk(c.doc,surface,"");
+  walk(c.doc,surface,"",rootKeys);
   // Compare only columns shown here. Never reuse drawings, bindings, sample
   // values or branch effects on the basis of matching placement summaries.
   const differences = rows.filter((row,i) => row[3] || fieldTargets.has(row) || !baseline || row.some((value,j) => baseline.rows[i]?.[j] !== value));
@@ -161,13 +182,14 @@ export function renderFigures(c: HandoffContext) {
   return doc.views.map(({ documentPreview: s },i) => {
     const v = s.view;
     const fig = figureId(c,i);
-    const placement = placements(c,s,base.get(v.viewport));
+    const keys = figureKeys(c,s);
+    const placement = placements(c,s,keys,base.get(v.viewport));
     if (!base.has(v.viewport) && !v.scenario) base.set(v.viewport,{ rows: placement.rows, label: link(fig,figureName(c,i)) });
     const sample = v.scenario ? result.previewScenarios.find(x => x.name === v.title) : undefined;
     const name = [figureName(c,i),result.screen.id,v.viewport,v.stateName,
       v.scenario ? t("表示例 ","Example ") + v.title : t("標準図","Standard view")].filter(Boolean).join(" · ");
     const wire = drawing(renderWireframeFor(result,v.viewport,v.stateName,false,undefined,
-      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true,drawingControl(t)));
+      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true,drawingControl(t)),keys);
     const cases = doc.cases.filter(x => x.scenario === sample).map(x =>
       c.ref(x.reference,x.reference.raw) + " → " + (x.status === "resolved"
         ? c.ref(x.candidates[0],t("処理分岐","Branch")) : t("参照未確定","Unresolved")));
@@ -223,15 +245,21 @@ export function renderFigures(c: HandoffContext) {
     const others = doc.views.flatMap(({view},j) => i !== j && view.viewport === v.viewport && view.stateName === v.stateName ?
       [link(figureId(c,j),figureName(c,j) + " " + (view.scenario ? view.title : t("標準図","Standard")))] : []);
     const notices = [
-      result.screen.template ? t("T· はテンプレートの記号または ID","T· denotes a template marker or ID") : "",
+
       sample ? c.ref(sample,t("表示例の定義","Example definition")) : "",
       cases.length ? t("起点 ","Origin ") + esc(v.sourceStateId ?? t("未確定","Unknown")) + " · " + cases.join(" / ") : "",
       data.length ? t("表示例の指定値 ","Example inputs ") + data.join(" / ") : "",
       ...effects, ...v.scenarioOverview.map(esc), ...v.scenarioNotes.map(esc)
     ].filter(Boolean);
+    const legend = [
+      result.screen.template || keys.children.size ? t("接頭辞なしはこの画面","No prefix = this screen") : "",
+      result.screen.template ? t("T· はテンプレート","T· = template") : "",
+      keys.children.size ? t("P番号· は部分画面の配置ごと","P number · = partial placement") : "",
+      keys.repeated ? t("末尾の ·番号は同じ記号の配置順","Final ·number = occurrence of a repeated key") : ""
+    ].filter(Boolean).join(" / ");
     return `<h3 id="${fig}">${esc(name)}</h3>` +
       (notices.length ? '<p class="note">' + notices.join("<br>") + "</p>" : "") +
-      `<figure class="drawing"><figcaption>${esc(name)} · ${t("枠／項目／操作の記号は下表を参照","Layout, item and action keys below")}</figcaption><div inert>${wire.html}</div></figure>` +
+      `<figure class="drawing"><figcaption>${esc(name)} · ${t("枠／項目／操作の記号は下表を参照","Layout, item and action keys below")}${legend ? "<br>" + legend : ""}</figcaption><div inert>${wire.html}</div></figure>` +
       (others.length ? '<p>' + t("同じ状態 ","Same state ") + others.join(" · ") + "</p>" : "") +
       placement.html + '<p class="back">' + link(c.prefix,t("概要に戻る","Back to overview")) + " · " +
       comparisonLink(c) + " · " + link(c.prefix + "-actions",t("処理・分岐","Actions and outcomes")) + "</p>";

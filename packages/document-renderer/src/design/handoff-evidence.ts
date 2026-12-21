@@ -27,11 +27,11 @@ export function marked(c: HandoffContext, record: Marked, suffix = "") {
 
 // From is independent of placement, visibility and disabled conditions.
 // Resolve in the owning document, including a partial's own state space.
-export function triggerStart(c: HandoffContext, doc: ReaderDocument, trigger: ReaderTrigger) {
+export function triggerStart(c: HandoffContext, doc: ReaderDocument, trigger: ReaderTrigger, prefix = "") {
   const { t } = c;
   const matches = doc.composed.actions.filter(x => x.id === trigger.actionId);
   const action = matches.length === 1 ? matches[0] : undefined;
-  const name = action ? marked(c,action) : esc(trigger.actionId);
+  const name = action ? c.ref(action,prefix + [badge(c,action),action.id].filter(Boolean).join(" ")) : esc(trigger.actionId);
   const match = action && !action.fromStates.length ? t("開始状態の指定なし","No start state specified")
     : trigger.fromStateMatches === undefined ? t("開始条件未確定","Start unknown")
     : trigger.fromStateMatches ? t("開始状態に一致","Start state matches") : t("開始状態外","Outside start states");
