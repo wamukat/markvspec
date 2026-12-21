@@ -99,6 +99,11 @@ function field(t: HandoffContext["t"], control: Control) {
       }
     }
   }
+  // The element declaration and the scenario are independent. A reference
+  // may prevent both from supplying the value shown in this drawing.
+  if (p.sample !== undefined && (toggle || origin !== "sample")) {
+    detail.push(line(t("未適用の要素サンプル","Declared sample not applied"),value(p.sample)));
+  }
   if (unusedSample !== undefined) detail.push(line(t("図に未適用のサンプル","Sample not applied"), value(unusedSample)));
   for (const key of ["source","src","required","min","max","step","accept","multiple","format"]) {
     if (p[key] !== undefined) detail.push(line(key,String(p[key])));

@@ -220,3 +220,33 @@ test("two placements lead to distinct rows and panels for the same definition", 
   assert.deepEqual(keys.toArray().map(k => $(k).text()),["2·1","2·2"]);
   assert.notEqual(keys.first().attr("popovertarget"),keys.last().attr("popovertarget"));
 });
+
+test("declared and scenario samples never replace an unresolved display reference", async () => {
+  const source = example("08-contracts/decisions") + `
+
+## Preview Scenarios
+
+### example
+
+- state: editing
+- samples:
+  - E-Name: From scenario
+`;
+  const $ = await render(source);
+  assert.equal($("figure.drawing").length,3);
+  for (const fig of $("figure.drawing")) {
+    const control = $(fig).find('[data-mm-id="E-Name"]');
+    assert.match(control.text(),/Not evaluated/u);
+    assert.doesNotMatch(control.text(),/Example only|From scenario/u);
+    const wrap = control.closest(".mm-element-wrap");
+    const panel = $("#" + wrap.find(".field-open").attr("popovertarget"));
+    const row = $(wrap.find("a").attr("href")!).closest("tr");
+    for (const item of [panel,row]) {
+      assert.match(item.text(), /Declared sample not applied Example only/u);
+      assert.equal(item.text().includes("From scenario"),$(fig).text().includes("Example example"));
+    }
+  }
+  const secret = await render(source.replace("- sample: Example only","- type: password\n- sample: Example only"));
+  assert.doesNotMatch(secret("figure,.field-panel").text(),/Example only|From scenario/u);
+  assert.doesNotMatch(details(secret,"Name"),/Example only/u);
+});
