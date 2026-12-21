@@ -24,8 +24,16 @@ test("hover preserves a separate outline for focused and targeted rows", () => {
   assert.match(handoffStyle, /\.spec>tbody>tr:target\{outline:/);
 });
 
-test("a horizontally scrolled transition matrix keeps both the axis and source state", () => {
-  const css = documentDesignCss(true);
-  assert.match(css, /\.state-transition-matrix th:is\(\[scope=row\],\.state-transition-axis-cell\)\{position:sticky;left:0/);
-  assert.match(css, /\.spec-table-wrap:has\(>\.state-transition-matrix\)\{scroll-padding-left:/);
+test("all specification tables keep the first key and heading visible while scrolling", () => {
+  for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
+    const screen = css.slice(css.indexOf("@media screen{"), css.indexOf("@media print{"));
+    assert.ok(screen.includes(".spec-table>:is(thead,tbody)>tr>:first-child{position:sticky;left:0"));
+    assert.ok(screen.includes(".spec-table>tbody>tr>td:first-child{background:var(--doc-page)}"));
+    assert.ok(screen.includes("tr:where(:has(.mm-unplaced-badge):not(:focus))>td:first-child{background:#fff7ed}"));
+    assert.ok(screen.includes("scroll-padding-left:128px"));
+    assert.ok(screen.includes("th[scope=row]{position:static;"));
+    // Field / Value and From / To / Case / Trigger should fit the narrow view.
+    assert.ok(screen.includes(":has(>thead>tr>th:nth-child(5)){min-width:30rem}"));
+    assert.ok(screen.includes(".state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}"));
+  }
 });
