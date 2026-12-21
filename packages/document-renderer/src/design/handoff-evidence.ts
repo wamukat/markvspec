@@ -1,4 +1,4 @@
-import { resolveDisplayMessageReference, validationRuleChildProperty, validationRuleTargets, type ReaderAction, type ReaderStep } from "@markvspec/core";
+import { resolveDisplayMessageReference, validationRuleChildProperty, validationRuleTargets, type ReaderAction, type ReaderDocument, type ReaderTrigger, type ReaderStep } from "@markvspec/core";
 import { type HandoffContext, esc, figureId, figureName, link } from "./handoff-common.js";
 
 // Property spans are relative to the defining file, even in a composed screen.
@@ -23,6 +23,19 @@ export function badge(c: HandoffContext, record: Marked) {
 
 export function marked(c: HandoffContext, record: Marked, suffix = "") {
   return c.ref(record, [badge(c, record), record.id + suffix].filter(Boolean).join(" "));
+}
+
+// From is independent of placement, visibility and disabled conditions.
+// Resolve in the owning document, including a partial's own state space.
+export function triggerStart(c: HandoffContext, doc: ReaderDocument, trigger: ReaderTrigger, prefix = "") {
+  const { t } = c;
+  const matches = doc.composed.actions.filter(x => x.id === trigger.actionId);
+  const action = matches.length === 1 ? matches[0] : undefined;
+  const name = action ? c.ref(action,prefix + [badge(c,action),action.id].filter(Boolean).join(" ")) : esc(trigger.actionId);
+  const match = action && !action.fromStates.length ? t("開始状態の指定なし","No start state specified")
+    : trigger.fromStateMatches === undefined ? t("開始条件未確定","Start unknown")
+    : trigger.fromStateMatches ? t("開始状態に一致","Start state matches") : t("開始状態外","Outside start states");
+  return { name, match };
 }
 
 // Only declarations are shared across views. The placement table owns the
@@ -70,62 +83,48 @@ export function triggerConditions(c: HandoffContext, binding: ReaderAction["bind
   return [...conditions];
 }
 
-export function stepChecks(c: HandoffContext, p: ReaderStep) {
+export function validationEvidence(c: HandoffContext, { validations }: ReaderStep["receives"][number]) {
   const { t } = c;
-  const s = p.step;
-  const checks = [
-    ...s.when.map((value, i) => t("工程の実行条件 ", "Run step when ") + c.refs(value) +
-      citation(c, s, s.propertyLocations.when?.[i]?.line)),
-    ...s.skipWhen.map((value, i) => t("工程の省略条件 ", "Skip step when ") + c.refs(value) +
-      citation(c, s, s.propertyLocations["skip when"]?.[i]?.line))
-  ];
-  for (const { input, validations } of p.receives) {
-    if (input.key !== "validation") continue;
-    const v = validations.length === 1 ? validations[0] : undefined;
-    if (!v) {
-      checks.push(c.refs(input.value));
-      continue;
-    }
-    const details = ["target", "input", "when", "check"].flatMap(key => {
-      const values = v.properties[key];
-      if (!values) return [];
-      const label = key === "target" ? t("対象 ", "Target ") : key === "input" ? t("入力 ", "Input ")
-        : key === "when" ? t("検証条件 ", "Validate when ") : t("検査 ", "Check ");
-      return [values].flat().map((value, i) => label + c.refs(value) + citation(c, v, v.propertyLocations[key]?.[i]?.line));
+  const v = validations.length === 1 ? validations[0] : undefined;
+  if (!v) return "";
+  const details = ["target", "input", "when", "check"].flatMap(key => {
+    const values = v.properties[key];
+    if (!values) return [];
+    const label = key === "target" ? t("対象 ", "Target ") : key === "input" ? t("入力 ", "Input ")
+      : key === "when" ? t("検証条件 ", "Validate when ") : t("検査 ", "Check ");
+    return [values].flat().map((value, i) => label + c.refs(value) + citation(c, v, v.propertyLocations[key]?.[i]?.line));
+  });
+  const targets = new Set([v.properties.target, v.properties.input, ...v.rules.flatMap(validationRuleTargets)]
+    .flat().filter(Boolean).map(value => value.split(".")[0]));
+  for (const id of targets) {
+    const matches = c.doc.composed.elements.filter(e => e.id === id);
+    if (matches.length !== 1) continue;
+    const element = matches[0];
+    const fields = [
+      ["initial value", t("初期値", "Initial")], ["min", t("最小", "Min")], ["max", t("最大", "Max")],
+      ["step", t("刻み", "Step size")], ["required", t("必須", "Required")], ["required when", t("必須条件", "Required when")],
+      ["source", t("取得元", "Source")], ["src", "src"], ["value", t("値", "Value")]
+    ];
+    const constraints = fields.flatMap(([key, label]) => {
+      const value = element.properties[key];
+      return value === undefined ? [] : [label + " " + esc(value) +
+        citation(c, element, element.propertyLocations[key]?.at(-1)?.line)];
     });
-    const targets = new Set([v.properties.target, v.properties.input, ...v.rules.flatMap(validationRuleTargets)]
-      .flat().filter(Boolean).map(value => value.split(".")[0]));
-    for (const id of targets) {
-      const matches = c.doc.composed.elements.filter(e => e.id === id);
-      if (matches.length !== 1) continue;
-      const element = matches[0];
-      const fields = [
-        ["initial value", t("初期値", "Initial")], ["min", t("最小", "Min")], ["max", t("最大", "Max")],
-        ["step", t("刻み", "Step size")], ["required", t("必須", "Required")], ["required when", t("必須条件", "Required when")],
-        ["source", t("取得元", "Source")], ["src", "src"], ["value", t("値", "Value")]
-      ];
-      const constraints = fields.flatMap(([key, label]) => {
-        const value = element.properties[key];
-        return value === undefined ? [] : [label + " " + esc(value) +
-          citation(c, element, element.propertyLocations[key]?.at(-1)?.line)];
-      });
-      for (const rule of element.inputRules)
-        constraints.push(esc(rule.key) + " " + esc(rule.value) + citation(c, element, rule.location.line));
-      if (constraints.length) details.push(t("入力欄 ", "Field ") + marked(c, element) + " · " + constraints.join(" · "));
-    }
-    const source = c.model.documents.get(c.model.origin(v)?.file ?? c.doc.file)?.source;
-    for (const rule of v.rules) {
-      // A validation-level guard may follow the last constraint. Only the
-      // parser's own child targets qualify, and only their own lines are cited.
-      const lines = source?.lines.filter(row => row.parentLine === rule.location.line && row.key === "when") ?? [];
-      const when = rule.targets.map(validationRuleChildProperty).flatMap(prop => prop?.key === "when" ? [prop.value] : [])
-        .map((value, i) => t("制約の適用条件 ", "Apply constraint when ") + c.refs(value) +
-          citation(c, v, lines[i]?.value?.trim() === value ? lines[i].line : undefined));
-      details.push([esc(rule.name) + citation(c, v, rule.location.line), ...validationRuleTargets(rule).map(c.refs), ...when].join(" · "));
-    }
-    checks.push([marked(c, v), ...details].join("<br>"));
+    for (const rule of element.inputRules)
+      constraints.push(esc(rule.key) + " " + esc(rule.value) + citation(c, element, rule.location.line));
+    if (constraints.length) details.push(t("入力欄 ", "Field ") + marked(c, element) + " · " + constraints.join(" · "));
   }
-  return checks;
+  const source = c.model.documents.get(c.model.origin(v)?.file ?? c.doc.file)?.source;
+  for (const rule of v.rules) {
+    // A validation-level guard may follow the last constraint. Only the
+    // parser's own child targets qualify, and only their own lines are cited.
+    const lines = source?.lines.filter(row => row.parentLine === rule.location.line && row.key === "when") ?? [];
+    const when = rule.targets.map(validationRuleChildProperty).flatMap(prop => prop?.key === "when" ? [prop.value] : [])
+      .map((value, i) => t("制約の適用条件 ", "Apply constraint when ") + c.refs(value) +
+        citation(c, v, lines[i]?.value?.trim() === value ? lines[i].line : undefined));
+    details.push([esc(rule.name) + citation(c, v, rule.location.line), ...validationRuleTargets(rule).map(c.refs), ...when].join(" · "));
+  }
+  return [marked(c, v), ...details].join("<br>");
 }
 
 // A long quotation can otherwise occupy a narrow column across many
@@ -192,18 +191,11 @@ export function displayEvidence(c: HandoffContext, display: ReaderStep["direct"]
 
 // Only declarations count. A process title can describe a remote operation
 // without specifying a server call or an HTTP request.
-export function executionEvidence(c: HandoffContext, p: ReaderStep) {
-  const { t } = c;
-  const calls = p.step.details.filter(d => /^(server|request)(\.|$)/u.test(d.key));
-  if (!calls.length) return t("HTTP・サーバー処理の指定なし", "No HTTP request or server call specified");
-  const parts = calls.map(d => {
-    const [root, ...path] = d.key.split(".");
-    const key = root === "server" ? t("サーバー処理", "Server call") : "HTTP";
-    return [key, esc(path.join(".")), c.refs(d.value)].filter(Boolean).join(" ") + citation(c, p.step, d.location.line) +
-      (d.sendWhen ? t(" 送信条件 ", " Send when ") + c.refs(d.sendWhen) : "");
-  });
-  if (!p.request) parts.push(t("HTTP要求の指定なし", "No HTTP request specified"));
-  return parts.join("<br>");
+export function callKind(c: HandoffContext, p: ReaderStep) {
+  const server = p.step.details.some(d => /^server(\.|$)/u.test(d.key));
+  if (server) return p.request ? c.t("サーバー処理・HTTP", "Server call and HTTP")
+    : c.t("サーバー処理（HTTP指定なし）", "Server call (no HTTP request specified)");
+  return p.request ? "HTTP" : c.t("通信指定なし", "No call specified");
 }
 
 // A scenario for the same state need not exercise this particular case.

@@ -28,6 +28,11 @@ export function navigationTitle(t: HandoffContext["t"]) {
   return t("画面間遷移表","Screen transition table");
 }
 
+export function navigationLinks(t: HandoffContext["t"], first?: ReturnType<typeof projectRoutes>["routes"][number]) {
+  const heading = link("project-transitions",navigationTitle(t));
+  return first ? heading + " · " + link(first.anchor,t("先頭行 · ","First row · ") + first.number) : heading;
+}
+
 function screenName(c: HandoffContext) {
   const { id, title } = c.doc.definition.screen;
   return link(c.prefix,id!) + (title ? "<br>" + esc(title) : "");

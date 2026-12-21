@@ -1,3 +1,4 @@
+import { proseTables } from "./handoff-prose.js";
 import type { ReaderSourceLine } from "@markvspec/core";
 import { displayReferences } from "@markvspec/core/browser";
 import { type HandoffContext, esc, table } from "./handoff-common.js";
@@ -140,11 +141,21 @@ export function definitionDetails(c: HandoffContext): string {
   }
 
   html.push('<h3>' + title + ' <span class="meta">' + esc(doc.file) + '</span></h3>');
+  const grids = proseTables(c, false, historyProperties);
   // The occurrence inventory preserves repeated properties, custom sections
   // and prose that have no equivalent in the normalized definition.
   for (let index = 0; index < lines.length; index++) {
     const row = lines[index];
-    if (row.kind === "comment" || row.kind === "blank" || row.sectionKind === "Actions") continue;
+    if (row.kind === "comment" || row.kind === "blank") continue;
+    if (row.sectionKind === "Actions") {
+      if (spec.actions.length) continue; // Local actions have their own section.
+      if (row.kind === "heading" && row.depth === 2) {
+        // Retain the source destination without promoting an empty section.
+        flush();
+        html.push(anchor(row.line));
+        continue;
+      }
+    }
     const at = row.line;
     const label = row.value ?? row.raw;
     const definition = declarations.get(at);
@@ -193,8 +204,15 @@ export function definitionDetails(c: HandoffContext): string {
     }
     if (row.kind === "prose" || row.kind === "code" || row.kind === "unknown") {
       flush();
+      const grid = grids.get(index);
+      if (grid) {
+        html.push(grid.html);
+        index += grid.count - 1;
+        continue;
+      }
       const block = [row];
       while (lines[index + 1]?.kind === row.kind && lines[index + 1].line <= row.endLine && !historyProperties.has(lines[index + 1].line)) {
+        if (grids.has(index + 1)) break;
         block.push(lines[++index]);
       }
       const tag = row.kind === "code" ? "pre" : "p";

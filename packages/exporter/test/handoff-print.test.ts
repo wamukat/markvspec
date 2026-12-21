@@ -100,3 +100,92 @@ test("a long list of diagram returns keeps clickable groups together on continua
     assert.equal(new Set(routes.slice(i, i + 8).map(id => positions.get(id))).size,1);
   }
 });
+
+test("handoff overlays follow the last field on continuation pages", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const { handoffStyle } = await import("@markvspec/document-renderer/design/handoff-style");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <style>
+      .mm-layout{position:relative}
+      .mm-layout-overlay-screen{position:fixed;inset:0}
+      .mm-layout-overlay-area{position:absolute;inset:0}
+      ${handoffStyle}
+    </style>
+    <a href="#field">Field</a><a href="#area">Area</a><a href="#screen">Screen</a>
+    <figure class="drawing"><figcaption>Processing</figcaption>
+      <section class="mm-layout mm-layout-stack">
+        ${'<div class="mm-element-wrap" style="height:100px">Row</div>'.repeat(13)}
+        <div id="field">Last field</div>
+        <section id="area" class="mm-layout mm-layout-overlay mm-layout-overlay-area">Saving</section>
+        <section id="screen" class="mm-layout mm-layout-overlay mm-layout-overlay-screen">Waiting</section>
+      </section>
+    </figure><h2 id="end">End</h2>`)));
+  const destinations = pdf.catalog.lookup(PDFName.of("Dests"), PDFDict);
+  const at = (id: string) => destinations.lookup(PDFName.of(id), PDFArray);
+  assert.notEqual(at("field").get(0), pdf.getPages()[0].ref);
+  for (const id of ["area", "screen"]) {
+    assert.equal(at(id).get(0), at("field").get(0));
+    // PDF coordinates rise from the bottom of the page.
+    assert.ok(Number(at(id).get(3)) < Number(at("field").get(3)));
+  }
+});
+
+test("a continued drawing caption never occupies a page with just trailing space", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const { handoffStyle } = await import("@markvspec/document-renderer/design/handoff-style");
+  // Vary the final row position around the page boundary. Links let us
+  // identify caption and content pages independently of PDF font encoding.
+  const drawings = [130, 138, 146, 154, 162, 170, 178, 186].map(height => `
+    <div style="break-before:page">Example</div>
+    <figure class="drawing"><figcaption><a href="#end">Caption</a></figcaption>
+      <div class="mm-wireframe"><section class="mm-layout mm-layout-stack">
+        <section class="mm-layout mm-layout-stack">
+          ${'<div class="mm-element-wrap" style="height:90px"><a href="#field">Row</a></div>'.repeat(19)}
+          <div class="mm-element-wrap" style="height:${height}px"><a href="#field">Last row</a></div>
+        </section>
+      </section></div>
+    </figure>`).join("");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <style>${handoffStyle}</style><span id="field">Fields</span>
+    ${drawings}<h2 id="end">End</h2>`)));
+  let captions = 0;
+  for (const page of pdf.getPages().slice(1)) {
+    const links = page.node.Annots();
+    if (!links) continue;
+    const targets = Array.from({length:links.size()}, (_, i) => links.lookup(i, PDFDict).get(PDFName.of("Dest")));
+    if (targets.includes(PDFName.of("end"))) {
+      captions++;
+      assert.ok(targets.includes(PDFName.of("field")), "caption without any rows");
+    }
+  }
+  assert.ok(captions >= 16, "each drawing repeats its caption");
+});
+
+test("long input specifications repeat their definition and use the full page width", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], {timeout:5000}).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const options = Array.from({length:80}, (_, i) => "<div>Choice " + i + " " + "example ".repeat(7) + "</div>").join("");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <h3 id="figure">Figure 1</h3><a href="#d1-f1-input-1">Spec</a>
+    <table class="spec" style="line-height:23px">
+      <thead><tr><th>Item</th><th>Status</th><th>Parent</th><th>Options</th></tr></thead>
+      <tbody><tr><td><span id="d1-f1-input-1"><a href="#field">E-List</a> Select</span></td>
+      <td>Visible</td><td>L-Page</td><td>${options}</td></tr>
+      <tr><td>Next</td><td>Visible</td><td>L-Page</td><td>None</td></tr></tbody>
+    </table><h4 id="field">E-List</h4><p id="end">End</p>`)));
+  const keyed = pdf.getPages().filter(page => {
+    const links = page.node.Annots();
+    return links && Array.from({length:links.size()}, (_,i) =>
+      links.lookup(i,PDFDict).get(PDFName.of("Dest"))).includes(PDFName.of("field"));
+  });
+  assert.ok(keyed.length >= 2);
+  assert.ok(pdf.getPageCount() <= 4);
+});

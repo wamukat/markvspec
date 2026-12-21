@@ -101,7 +101,7 @@ test("embedded partials retain their own item markers inside the host", async ()
     assert.ok($(target.attr("href")!).text().includes(id));
   }
   const partial = $("figure .mm-partial-preview").first();
-  assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["L1", "1", "2", "3"]);
+  assert.deepEqual(partial.find(".mm-marker").map((_, node) => $(node).text()).get(), ["P1·L1", "P1·1", "P1·2", "P1·3"]);
 });
 
 test("form submissions link each declaring group to the action and back, separately from preview events", async () => {
@@ -184,7 +184,8 @@ test("outcome index separates inherited conditions, trigger events, checks and i
   assert.equal(row.length, 1);
   const cells = row.find("td");
   assert.match(cells.eq(0).text(), /idle.*E-PreferencesForm \[L122\]submit \[L123\].*Disable when initializing \[L54\].*E-SubmitButton.*Unspecified.*preview click.*F-PreferencesForm.submit/u);
-  assert.match(cells.eq(1).text(), /V-PreferencesForm.*E-EmailInput.*present and uses a valid email format/u);
+  assert.match(cells.eq(1).text(), /V-PreferencesForm/u);
+  assert.match($("#d1-l309").closest("tr").text(), /V-PreferencesForm.*E-EmailInput.*present and uses a valid email format/u);
   assert.match(cells.eq(3).text(), /Stop.*L5 L-ValidationArea.*4 E-ValidationBanner.*Enter a valid notification email before saving\./u);
   assert.doesNotMatch(row.text(), /Notification email is required/u);
   assert.ok(row.find('a[href="#d1-l105"]').length);
@@ -199,7 +200,8 @@ test("outcome index links to long text in full and separately to both required i
     "text: Display name and notification email are required.", "text: " + text)]]));
   const index = $("table").first();
   const row = index.find('a[href="#d1-l103"]').closest("tr");
-  for (const n of [153,154,155,108,109,74]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length,1);
+  for (const n of [108,109,74]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length,1);
+  for (const n of [153,154,155]) assert.equal($("#d1-l102").closest("tr").find('a[href="#d1-l' + n + '"]').length,1);
   assert.match(row.text(), /See definition for full text/u);
   assert.ok($("#d1-l74").closest("tr").text().includes(text));
   assert.ok(!row.text().includes("begin "));
@@ -223,9 +225,9 @@ test("step execution and validation applicability cite their own guards", async 
   const entry = "06-structured-sections/rule-results.vspec.md";
   const text = examples.get(entry)!.replace("- case: checked", "- receive:\n  - validation: V-Name.result\n$&");
   const $ = await render(entry, new Map([[entry, text]]));
-  const checks = $("table").first().find("tbody td").eq(1);
-  assert.match(checks.text(), /Run step when .*確認可能.*\[L61\].*Validate when .*会員名区分.*required \[L81\].*E-Name.value is present/u);
-  for (const n of [61,81]) assert.equal(checks.find('a[href="#d1-l' + n + '"]').length,1);
+  const checks = $("#d1-l61").closest("table");
+  assert.match(checks.text(), /Run when.*確認可能.*L61.*Validate when .*会員名区分.*required \[L81\].*E-Name.value is present/u);
+  assert.equal(checks.find('a[href="#d1-l81"]').length,1);
 });
 
 test("business rule messages cite each plural message line, separately from a field validation", async () => {
@@ -252,6 +254,9 @@ test("template actions and displays have separate indexes per composition and ci
     assert.ok(row.find('a[href="#d2-l83"]').length);
     assert.ok(row.find('[id^="display-' + prefix + '-"]').length);
     assert.match(row.text(), /Responsive shell default content/u);
+    const detail = $(row.find("td:nth-child(3) a").attr("href")!);
+    const back = detail.find('a[href^="#outcome-' + prefix + '-"]');
+    assert.equal($(back.attr("href")!).closest("tr")[0],row[0]);
   }
   assert.ok($('a[href^="#display-d2-"]').length);
 });
@@ -295,7 +300,7 @@ test("a guard following constraints does not replace the constraint's own when",
   const entry = "03-actions/single-field-validation.vspec.md";
   const text = examples.get(entry)!.trimEnd() + "\n- when: idle\n";
   const $ = await render(entry, new Map([[entry, text]]));
-  const index = $("table").first();
+  const index = $("#d1-l118").closest("table");
   assert.match(index.text(), /Validate when idle \[L169\].*Apply constraint when E-AgeInput.value is present \[L167\]/u);
   assert.doesNotMatch(index.text(), /Apply constraint when idle/u);
 });
@@ -313,10 +318,13 @@ test("standard state matrices keep parent restrictions and figure references loc
     assert.equal(rows.text().includes("Forgot password?"),!!i);
     assert.match($(node).find("thead").text(),/★ idle.*authenticating/u);
     rows.each((_,row) => {
-      assert.equal($(row).find("td").eq(1).text(),"Visible · enabled");
-      assert.equal($(row).find("td").eq(2).text(),"Visible · disabled · parent L-LoginForm");
+      assert.equal($(row).find("td").eq(1).contents().first().text(),"Visible · enabled");
+      assert.equal($(row).find("td").eq(2).contents().first().text(),"Visible · disabled · parent L-LoginForm");
     });
   });
+  const forgot = $('[data-action="A-ForgotPassword"]').nextUntil("h3").text();
+  assert.match(forgot,/mobile · Trigger not placed.*desktop · Visible trigger present/u);
+  assert.match(matrices.eq(1).text(),/Forgot password.*A-ForgotPassword.*Start state matches.*Link to .*Outside start states/u);
   assert.match(matrices.eq(1).text(),/Sign in.*L-DesktopActions/u);
   assert.ok($('#d1-l41').next().find('a[href="#d1-comparison-0"]').length);
   assert.ok($("#d1-f12").nextUntil("h2").find('a[href="#d1-comparison"]').length);
@@ -397,7 +405,10 @@ locale: ja
   assert.match(groups.first().text(),/E-Confirm.*無効 · 親 L-First · 未評価あり/u);
   assert.match(groups.eq(1).text(),/E-Confirm.*L-Other.*非表示/u);
   const twice = await matrix(text.replace("- E-Confirm\n","- E-Confirm\n- E-Confirm\n"));
-  assert.match(twice.text(),/配置 1.*配置 2/u);
+  assert.match(twice.text(),/E-Confirm·1.*L-First.*E-Confirm·2.*L-First.*E-Confirm·3.*L-Other/u);
+  const firstHidden = await render(entry,new Map([[entry,text.replace("disabled when: sending","hidden when: sending")]]));
+  const sending = firstHidden("figure").filter((_,f) => firstHidden(f).find("figcaption").text().includes("sending")).first();
+  assert.equal(sending.find(".mm-marker-element").text(),"E-Confirm·2");
   const unknown = await matrix(text.replace(/^- (?:disabled when: sending|selected when: ready|hidden when: closed)$/gmu,""));
   assert.match(unknown.text(),/未評価の条件があります/u);
   const fixed = text.replace(/^- (?:disabled|selected|hidden) when: .*$/gmu,"");
@@ -418,4 +429,257 @@ test("the comparison identifies same-label menu items, tabs and accordion choice
   assert.match(tabs,/Profile \(item 1 · A-SelectProfileTab\).*Profile \(item 2 · A-SelectBillingTab\)/u);
   const accordion = await compare("accordion-disclosure",s => s.replace("  - Saved filters\n","  - Advanced filters\n"));
   assert.match(accordion,/item 1 · A-ToggleAdvancedFilters.*also highlighted.*item 2 · A-OpenSavedFilters/u);
+});
+
+test("a change in start state alone keeps each enabled trigger in the comparison (#2528)", async () => {
+  const $ = await render("07-project-documents/screens/account-dashboard.vspec.md");
+  const matrix = $("#d1-comparison").nextUntil("h3").filter("table");
+  for (const id of ["A-OpenSettings","A-RefreshSummary"]) {
+    const row = matrix.find("tbody tr").filter((_,tr) => $(tr).text().includes(id));
+    assert.equal(row.length,1,id);
+    assert.match(row.find("td").eq(1).text(),/Visible · enabled.*Start state matches/u);
+    assert.match(row.find("td").eq(2).text(),/Visible · enabled.*Outside start states/u);
+  }
+});
+
+test("Japanese placement tables distinguish shared actions, static links and missing declarations (#2528)", async () => {
+  const entry = "sample.vspec.md";
+  const source = `---
+id: SCR-SAMPLE
+type: screen
+title: Sample
+locale: ja
+---
+
+# SCR-SAMPLE Sample
+
+## States
+
+- idle*
+- busy
+
+## Layout: desktop
+
+### L-Root Root
+
+- stack
+
+#### Items
+
+- E-One
+- E-Two
+- E-Help
+- E-Other
+- E-Free
+
+## Elements
+
+### E-One Button
+
+- label: One
+- action: A-Open
+
+### E-Two Button
+
+- label: Two
+- action: A-Open
+- hidden when: busy
+
+### E-Help Link
+
+- label: Help
+- href: /help
+- disabled when: busy
+
+### E-Other Button
+
+- label: Other
+- action: A-Other
+- disabled when: busy
+
+### E-Free Button
+
+- label: Free
+
+## Actions
+
+### A-Open Open
+
+#### From
+
+- idle
+
+#### P1: Process Open
+
+- case: done
+  - state: busy
+
+### A-Other Other
+
+#### P1: Process Other
+
+- case: done
+  - state: idle
+`;
+  const $ = await render(entry,new Map([[entry,source]]));
+  const matrix = $("#d1-comparison").nextUntil("h3").filter("table");
+  const row = (id: string) => matrix.find("tbody tr").filter((_,tr) => $(tr).text().includes(id)).text();
+  assert.match(row("E-One"),/有効.*A-Open.*開始状態に一致.*有効.*開始状態外/u);
+  assert.match(row("E-Two"),/開始状態に一致.*非表示.*開始状態外/u);
+  assert.match(row("E-Help"),/リンク先 \/help.*操作の指定なし/u);
+  assert.match(row("E-Other"),/A-Other.*開始状態の指定なし/u);
+  assert.equal(row("E-Free"),"");
+  const free = $("tr").filter((_,tr) => $(tr).text().includes("E-Free") && $(tr).text().includes("操作の指定なし"));
+  assert.equal(free.length,2);
+  assert.match(free.text(),/表示・有効/u);
+});
+
+test("nested partials and repeated hosts keep distinct keys even with identical IDs (#2530)", async () => {
+  const entry = "05-reuse/profile-page-with-template.vspec.md";
+  const partial = "05-reuse/profile-summary.partial.vspec.md";
+  const sources = new Map(examples);
+  sources.set(entry,examples.get(entry)!.replace("- L-ProfileSummaryHost","- L-ProfileSummaryHost\n- L-ProfileSummaryHost"));
+  sources.set(partial,examples.get(partial)!
+    .replace("locale: en","locale: en\nreferences:\n  partials:\n    PRT-INNER: ./inner.partial.vspec.md")
+    .replaceAll("E-ProfileName","E-ProfileTitle")
+    .replace("- E-ProfileTitle","- E-ProfileTitle\n- E-ProfileTitle\n- L-Inner")
+    .replace("## Elements","### L2:L-Inner Inner\n\n- stack\n- partial:\n  - id: PRT-INNER\n\n## Elements"));
+  sources.set("05-reuse/inner.partial.vspec.md",examples.get(partial)!
+    .replaceAll("PRT-PROFILE-SUMMARY","PRT-INNER").replaceAll("E-ProfileName","E-ProfileTitle"));
+  const $ = await render(entry,sources);
+  const figure = $("figure").first();
+  const table = figure.nextAll("table").first();
+  const links = new Set<string>();
+  for (const key of ["1","P1·1·1","P1·1·2","P2·1","P3·1·1","P3·1·2","P4·1"]) {
+    assert.equal(figure.find(".mm-marker-element").filter((_,n) => $(n).text() === key).length,1,key);
+    const a = table.find("a").filter((_,n) => $(n).text() === key + " E-ProfileTitle");
+    assert.equal(a.length,1,key);
+    if (key.startsWith("P")) {
+      assert.match(a.closest("td").text(),/Sample Jane Doe/u);
+      assert.doesNotMatch(a.closest("td").text(),/E-ProfileTitleProfile/u);
+      assert.ok($('a[href="#d1-f1"]').filter((_,node) => $(node).text() === "Fig. 1.1 " + key).length);
+    }
+    links.add(a.attr("href")!);
+    assert.ok($(a.attr("href")!).text().includes("E-ProfileTitle"));
+  }
+  assert.equal(links.size,3);
+  const matrix = $("#d1-comparison").nextUntil("h3").text();
+  for (const key of ["P1·4","P3·4"]) assert.ok(matrix.includes(key + " E-ProfileError"));
+});
+
+test("handoff omits empty sections and their links across widths, pre-display states and scenarios (#2533)", async () => {
+  const entry = "01-basics/book-start.vspec.md";
+  const book = examples.get(entry)!;
+  for (const text of [book, book.replace("## States\n\n- ready*",""),
+    book.replace("- ready*", "- start+\n- ready*") + "\n## Preview Scenarios\n\n### alternate\n\n- state: ready\n"]) {
+    const $ = await render(entry,new Map([[entry,text]]));
+    assert.equal($('#d1-comparison, #d1-flow, #d1-actions, [href="#d1-comparison"], [href="#d1-flow"], [href="#d1-actions"]').length,0);
+    assert.match($("main").text(),/比較対象なし.*操作の指定なし/su);
+    assert.doesNotMatch($("main").text(),/目的の記載なし|未評価の条件を含む配置 0|差はありません/u);
+    if (text.includes("alternate")) assert.ok($("figure").length >= 2);
+  }
+  const shell = await render("05-reuse/responsive-template-shell.vspec.md");
+  assert.equal(shell("#d1-comparison").length,0);
+  assert.match(shell("main").text(),/Example values are not input rules.*No comparison available/su);
+});
+
+test("no transitions still allows comparison, with unknown conditions distinguished from no differences (#2533)", async () => {
+  const entry = "01-basics/book-start.vspec.md";
+  const text = examples.get(entry)!.replace("- ready*","- ready*\n- done");
+  const $ = await render(entry,new Map([[entry,text]]));
+  assert.equal($("#d1-flow").length,0);
+  assert.match($("#d1-comparison").nextUntil("h3").text(),/差はありません/u);
+  const unknown = await render(entry,new Map([[entry,text + "\n- disabled when: permission missing\n"]]));
+  const result = unknown("#d1-comparison").nextUntil("h3").text();
+  assert.match(result,/未評価の条件があります/u);
+  assert.doesNotMatch(result,/差はありません/u);
+  assert.match(unknown("main").text(),/未評価.*permission missing/su);
+  assert.equal(unknown("#d1-comparison").nextUntil("h3").find('a[href^="#d1-f"]').length,2);
+  const en = await render(entry,new Map([[entry,text.replace("locale: ja","locale: en")]]));
+  assert.match(en("#d1-comparison").nextUntil("h3").text(),/No differences.*ready.*done/u);
+  assert.match(en("main").text(),/No diagnostics. Check completeness separately/u);
+});
+
+test("empty Actions headings keep a source anchor without introducing action guidance (#2533)", async () => {
+  const entry = "01-basics/book-start.vspec.md";
+  const source = examples.get(entry)! + "\n## Actions\n";
+  for (const suffix of ["","\n<!-- draft -->\n"]) {
+    const $ = await render(entry,new Map([[entry,source + suffix]]));
+    assert.equal($('#d1-actions, [href="#d1-actions"]').length,0);
+    assert.doesNotMatch($("main").text(),/工程は記載順です/u);
+    assert.equal($("#d1-l" + source.trimEnd().split("\n").length).length,1);
+  }
+  const defined = await render(entry,new Map([[entry,source + "\n### A-Go Go\n"]]));
+  assert.match(defined("#d1-actions").nextUntil("h2").text(),/A-Go.*開始状態の指定なし.*起点指定なし/su);
+});
+
+test("empty local Actions keeps inherited action links and self-transitions (#2533)", async () => {
+  const entry = "05-reuse/basic-slot-page.vspec.md";
+  const template = "05-reuse/template-shell.vspec.md";
+  const $ = await render(entry,new Map([
+    [entry,examples.get(entry)! + "\n## Actions\n"],
+    [template,examples.get(template)! + "\n## Actions\n\n### A-Go Go\n\n#### From\n- idle\n\n#### P1: Process Stay\n- state: idle\n"]
+  ]));
+  const inherited = $("#d1-actions").nextUntil("h2");
+  assert.doesNotMatch(inherited.text(),/Steps follow declaration order/u);
+  assert.equal(inherited.find('a[href^="#d2-l"]').text(),"A-Go");
+  assert.match($("#d1-flow").nextUntil("h2").text(),/A-Go.*↻/su);
+});
+
+test("handoff preserves prose table cells and source lines across sections (#2535)", async () => {
+  const grid = "| Key | Value | Extra |\n| :--- | ---: | --- |\n| A\\|B | | <script>x</script> |\n| C | ![image](https://example.org/a) | 42 |";
+  const input = examples.get("01-basics/hello-screen.vspec.md")!
+    .replace(/^(## Elements|### 1:E-Title Heading|### A1:A-Continue Continue)$/gmu, "$1\n\n" + grid) +
+    "\n## Notes\n\nBefore\n" + grid + "\nAfter\n\nKey | Value\n--- | ---\nName | Price\n\n" +
+    "~~~\n" + grid + "\n~~~\n\nLeft | Right\n\n| A | B |\n| --- | --- |\n| X | Y | Z |\n";
+  const $ = await render("sample",new Map([["sample",input]]));
+  const tables = $("table.prose-table");
+  assert.equal(tables.length,5);
+  assert.equal($("img,script,[src]").length,0);
+  assert.equal($("pre").text().includes(grid),true);
+  assert.ok($("main").text().includes("Left | Right"));
+  assert.ok($("main").text().includes("| X | Y | Z |"));
+  const lines = input.split("\n");
+  for (const first of lines.flatMap((line,j) => line.startsWith("| Key") ? [j+1] : []).slice(0,4)) {
+    const node = $("#d1-l" + first).closest("table.prose-table");
+    assert.equal(node.length,1);
+    for (let n = first; n < first+4; n++) assert.equal($(node).find("#d1-l"+n).length,1);
+    const row = $(node).find("tbody tr").first();
+    assert.deepEqual(row.find("td").toArray().slice(0,3).map(td => $(td).text()),["A|B","","<script>x</script>"]);
+    assert.equal(row.find("td").eq(1).attr("data-label"),"Value");
+    assert.match($(node).text(),/!\[image\]/u);
+  }
+  assert.match($("main").text(),/Before[\s\S]*After[\s\S]*Price/u);
+});
+
+test("wide prose tables repeat the key and line without duplicating targets (#2535)", async () => {
+  const value = "値".repeat(1200);
+  const input = examples.get("01-basics/hello-screen.vspec.md")!.replace("locale: en","locale: ja") +
+    "\n## Notes\n\n| Key | A | B | C | D | E | F |\n|---|---|---|---|---|---|---|\n| One | a | b | c | d | e | " + value + " |";
+  const $ = await render("sample",new Map([["sample",input]]));
+  const tables = $("table.prose-table");
+  assert.equal(tables.length,2);
+  const n = input.split("\n").length;
+  assert.equal($("#d1-l"+n).length,1);
+  for (const node of tables) {
+    assert.equal($(node).find("td").first().text(),"One");
+    assert.equal($(node).find("td").last().text(),String(n));
+    assert.equal($(node).find("th").last().text(),"原文行");
+  }
+  assert.equal(tables.last().find('td[data-label="F"]').text(),value);
+});
+
+test("dash-only data rows never replace a prose table header, even in malformed input (#2535)", async () => {
+  const grid = "| Key | Value |\n|---|---|\n| Spring | 39 |\n| - | - |\n| Autumn | 21 |";
+  const malformed = grid.replace("| Spring", "| extra | cell | here |\n| Spring");
+  const input = examples.get("01-basics/hello-screen.vspec.md")! +
+    "\n## Notes\n\n" + grid + "\n\n" + malformed;
+  const $ = await render("sample",new Map([["sample",input]]));
+  const table = $("table.prose-table");
+  assert.equal(table.length,1);
+  assert.equal(table.find("th").first().text(),"Key");
+  assert.deepEqual(table.find("tbody tr").toArray().map(tr =>
+    $(tr).find("td").toArray().slice(0,2).map(td => $(td).text())),
+    [["Spring","39"],["-","-"],["Autumn","21"]]);
+  assert.ok($("main").text().includes(malformed));
 });

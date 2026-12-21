@@ -112,6 +112,36 @@ document.fonts.ready.then(() => {
       title.append(back);
     } else title.textContent = text;
   }
+  // Give long input specifications the full width. Split at the original
+  // row so the placement order survives and the key repeats on every page.
+  for (const field of document.querySelectorAll("main > table.spec td > span[id*='-input-']")) {
+    const row = field.closest("tr");
+    const table = row.closest("table");
+    const value = row.cells[3];
+    const definition = field.querySelector("a");
+    if (!value || !definition || value.offsetHeight < 360) continue;
+    const labels = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+    const wide = table.cloneNode(false);
+    table.after(wide);
+    if (row.nextElementSibling) {
+      const tail = table.cloneNode(false);
+      tail.append(table.tHead.cloneNode(true));
+      const body = tail.createTBody();
+      while (row.nextElementSibling) body.append(row.nextElementSibling);
+      wide.after(tail);
+    }
+    const key = wide.createTHead().insertRow().insertCell();
+    key.append(definition, " · ", labels[3]);
+    const body = wide.createTBody();
+    const context = body.insertRow().insertCell();
+    context.append(field);
+    for (const i of [1,2]) {
+      context.append(document.createElement("br"), labels[i], " · ", ...row.cells[i].childNodes);
+    }
+    body.insertRow().append(value);
+    row.remove();
+    if (!table.tBodies[0].rows.length) table.remove();
+  }
   const blocks = Array.from(document.querySelector("main").children);
   // The figure preflight also assigns inline styles to short notes.
   // Only the source renderer's preformatted paragraphs belong to prose.
@@ -166,6 +196,10 @@ document.fonts.ready.then(() => {
     if (!heading) continue;
     if (block.matches("table.spec")) {
       repeat(block, heading);
+      // The repeated table header already names the group on its first page.
+      if (block.matches(".project-map") && block.previousElementSibling?.matches("h3")) {
+        block.previousElementSibling.remove();
+      }
     } else if (block.matches(proseSelector) ||
                (block.matches("p,div.meta,nav") && block.offsetHeight > 440)) {
       // A paragraph, code listing or a long list of uses can span pages
@@ -223,7 +257,11 @@ export async function printHandoffPdf(html: string): Promise<Uint8Array> {
     const source = join(dir, "print.html");
     const output = join(dir, "print.pdf");
     const nonce = randomBytes(18).toString("base64");
+    // The popovers duplicate accessible placement rows. Strip them before
+    // indexing destinations so no hidden links participate in pagination.
     const document = html
+      .replace(/<aside class="field-panel"[^>]*>[\s\S]*?<\/aside>/gu, "")
+      .replace(/<button type="button" class="field-open"[^>]*>([^<]*)<\/button>/gu, "$1")
       .replace("default-src 'none';", `default-src 'none'; script-src 'nonce-${nonce}';`)
       .replace("</head>", () => `<style>${paper}</style></head>`)
       .replace("</body>", () => `<script nonce="${nonce}">${prepare}</script></body>`);
@@ -235,7 +273,11 @@ export async function printHandoffPdf(html: string): Promise<Uint8Array> {
       const content = document.replace(/<a\b([^>]*?) href="#([A-Za-z0-9_.:-]+)"([^>]*)>([\s\S]*?)<\/a>/gu,
         (_, before, id, after, text) => {
           targets.add(id);
-          return `<a${before} data-print-target="#${id}"${after}>${text}<span class="print-page">p.${numbers.get(id) ?? 0}</span></a>`;
+          const page = `<span class="print-page">p.${numbers.get(id) ?? 0}</span>`;
+          // Long return labels can wrap before the row number, even in narrow cells.
+          const row = id.startsWith("project-route-") && /T[0-9]+$/u.exec(text);
+          const label = row ? text.slice(0,row.index) + `<span style="display:inline-block;white-space:nowrap">${row[0]}${page}</span>` : text + page;
+          return `<a${before} data-print-target="#${id}"${after}>${label}</a>`;
         });
       if (!targets.size) throw new Error("Missing handoff PDF links");
       await writeFile(source, content);

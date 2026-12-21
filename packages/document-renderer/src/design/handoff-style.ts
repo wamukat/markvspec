@@ -37,13 +37,54 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 .drawing .mm-element-wrap,.drawing .mm-layout,.drawing .mm-field,.drawing .mm-element,.drawing .mm-element-wrap>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .drawing .mm-layout{break-inside:avoid}
 .drawing .mm-layout-row,.drawing .mm-layout-inline,.drawing .mm-field,.drawing .mm-tab-strip{flex-wrap:wrap}
-.drawing .mm-partial-preview-badge{font-size:12px}
+.drawing .mm-partial-preview-badge{display:block;font-size:12px;overflow-wrap:anywhere}
+.drawing .mm-element-wrap-badge>.mm-element{display:inline-block}
 .drawing .mm-layout-grid{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
 .drawing .mm-layout-grid>.mm-marker{grid-column:1/-1}
 .drawing .mm-element-fileinput,.drawing .mm-element-fileupload{flex-wrap:wrap}
-.drawing .control-text,.drawing .control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
-.drawing .control-text[aria-disabled]{opacity:1;background:#f1f5f9}
-.drawing .control-line{break-inside:avoid}
+.field-panel{display:none}
+.field-panel:popover-open{display:block;width:min(32rem,92vw);max-height:82vh;overflow:auto;background:white;color:#183347;padding:1rem;border:2px solid #126d66;border-radius:8px;box-shadow:0 5px 20px #153b5244;overflow-wrap:anywhere}
+.field-panel button{float:right;padding:.5em;cursor:pointer}
+.field-caption{display:block}
+.drawing .field-open{border:none;background:transparent;color:inherit;padding:0;font:inherit;max-width:100%;overflow-wrap:anywhere}
+.drawing .mm-annotation-row a{pointer-events:auto;padding:.35em}
+@supports selector(:popover-open){
+.drawing .field-open{pointer-events:auto;cursor:pointer;text-decoration:underline;min-width:24px;min-height:24px}
+}
+.drawing .control-text{padding:0;border:0;color:#183347;line-height:1.35}
+.field-kind{display:block;font-size:13px;color:#32596a}
+.field-kind .control-line,.field-option .control-line,.field-value i .control-line{display:inline}
+.field-kind bdi{font-weight:700}
+.field-value{display:block;min-height:2em;border:1px solid #8da3b2;border-radius:4px;padding:4px 7px;margin-top:2px}
+.field-value i{color:#405f70;display:block}
+.mm-element-select .field-value{padding-right:1.6em;position:relative}
+.mm-element-select .field-value:after{content:"▾";position:absolute;right:.45em;top:4px}
+.mm-element-textarea .field-value{min-height:4.2em}
+:is(.mm-element-checkbox,.mm-element-switch,.mm-element-radiogroup,.mm-element-checkboxgroup) .field-value{border:0;padding:0;min-height:0}
+.field-option{display:block;break-inside:avoid}
+.field-check{display:inline-block;vertical-align:middle;text-align:center;border:1px solid #436477;width:1.25em;line-height:1.15em;height:1.25em;margin-right:.4em}
+.mm-element-radiogroup .field-check{border-radius:50%}
+.mm-element-switch .field-check{border-radius:1em;width:2em}
+.mm-element-switch .field-check.on{text-align:right}
+.mm-element-switch .field-check.off{text-align:left}
+.field-check.unknown{border-style:dashed}
+.field-check.on{background:#e0f2ef;color:#075750}
+.drawing .control-text,.control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+/* A document can span pages. Keep overlays in reading order, out of the
+   repeated caption, and leave the underlying controls legible. */
+.drawing .mm-layout-overlay{position:static;inset:auto;z-index:auto;background:#edf6f7}
+.drawing .mm-layout-overlay::before{font-size:.9em;color:#15525c;break-after:avoid}
+.drawing .mm-layout-overlay-area::before{content:"Area overlay"}
+.drawing .mm-layout-overlay-screen::before{content:"Screen overlay"}
+:lang(ja) .drawing .mm-layout-overlay-area::before{content:"領域内の重ね表示"}
+:lang(ja) .drawing .mm-layout-overlay-screen::before{content:"画面全体の重ね表示"}
+.drawing .mm-layout-disabled,.drawing .mm-element:is([disabled],[aria-disabled="true"]){opacity:1}
+.drawing .mm-layout-disabled,.drawing .control-text[aria-disabled]{background:#f1f5f9}
+.drawing .mm-layout-disabled>.mm-marker-layout::after{content:" · Disabled"}
+:lang(ja) .drawing .mm-layout-disabled>.mm-marker-layout::after{content:" · 無効"}
+.drawing .mm-element:is([disabled],[aria-disabled="true"]):not(.control-text)::after{content:" (Disabled)";margin-inline-start:.3em}
+:lang(ja) .drawing .mm-element:is([disabled],[aria-disabled="true"]):not(.control-text)::after{content:"（無効）"}
+.control-line{break-inside:avoid}
 .drawing .control-line b{font-weight:600;font-size:.94em}
 .drawing .control-line+.control-line{margin-top:3px}
 .drawing .mm-table-scroll{overflow:visible}
@@ -65,11 +106,17 @@ h1{font-size:1.6em}
 .drawing>.mm-wireframe,.drawing>div>.mm-wireframe{min-width:0;padding:5px}
 }
 @media print{
+.field-panel,.field-panel:popover-open{display:none!important}
+.drawing .field-open{min-height:0;min-width:0;text-decoration:none}
 html,body{background:white}
 main{margin:0;padding:0;max-width:none;border:none;font-size:10.5pt}
 h2,h3,h4,h5,figcaption{break-after:avoid}
+.drawing .mm-field-stack{break-inside:avoid}
 .drawing .mm-layout{margin-block:5px;padding:9px}
 .drawing .mm-wireframe{padding:6px}
+/* Reserve the border and padding on each fragment. A trailing margin
+   can otherwise spill into an empty fragment with only a caption. */
+.drawing .mm-wireframe,.drawing .mm-layout{box-decoration-break:clone;margin-bottom:0}
 .spec td,.spec th{padding:.29em .48em}
 h2{color:#153b52;background:#e5eff4}
 tr{break-inside:avoid}

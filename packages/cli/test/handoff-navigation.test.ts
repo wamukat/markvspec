@@ -19,6 +19,9 @@ test("account navigation keeps both return states and links to the exact action,
   const routes = rows(html);
   const diagram = html.split('id="project-map"')[1].split('id="project-transitions"')[0];
   assert.match(diagram,/Group 1 · 2 screens/u);
+  assert.match(diagram,/href="#project-route-1">First row · T1</u);
+  assert.match(diagram,/href="#node-d1">Diagram · SCR-/u);
+  assert.match(diagram,/href="#d1">Details · SCR-/u);
   assert.match(diagram,/Isolated screens · 0/u);
   assert.equal(diagram.match(/class="arrow"/gu)?.length,2);
   assert.match(diagram,/href="#node-d1".*?>T2<.*?>T3</u);
@@ -57,6 +60,7 @@ test("project navigation distinguishes ambiguous and unresolved routes, self, ex
   assert.equal(await run(),0);
   assert.match(read(),/該当する遷移はありません/u);
   assert.match(read(),/孤立画面 · 3/u);
+  assert.doesNotMatch(read(),/href="#project-route-1"/u);
   const source = join(dir,"HELLO.vspec.md");
   writeFileSync(source,hello.replaceAll("idle","SCR-HELLO"));
   assert.equal(await run(),0);
@@ -74,6 +78,9 @@ test("project navigation distinguishes ambiguous and unresolved routes, self, ex
   const routes = rows(output);
   const diagram = output.split('id="project-map"')[1].split('id="project-transitions"')[0];
   assert.match(diagram,/孤立画面 · 3/u);
+  assert.match(diagram,/href="#node-d1">図内 · SCR-/u);
+  assert.match(diagram,/href="#d1">詳細 · SCR-/u);
+  assert.match(diagram,/href="#project-route-1">先頭行 · T1</u);
   assert.match(diagram,/自己宛 .*?>T1<.*?>T5</u);
   assert.match(diagram,/候補が複数 · \/shared\?v=2/u);
   assert.match(diagram,/外部 · https:/u);
@@ -99,8 +106,8 @@ test("project diagram groups incoming-only screens with their sources and repeat
   writeFileSync(project,["---","id: PRJ-MAP","type: project","title: Map","screens:",
     ...ids.flatMap(id => ["  - id: SCR-" + id,"    path: " + id + ".vspec.md"]),"---","","# PRJ-MAP Map"].join("\n"));
   for (const id of ids) {
-    const targets = id === "B" ? ["A","C","D","E","F"] : id === "G" ? ["H"] : [];
-    const actions = targets.map(to => "- case: to" + to + "\n  - navigate: SCR-" + to).join("\n");
+    const targets = id === "B" ? [...Array<string>(9).fill("A"),"C","D","E","F"] : id === "G" ? ["H"] : [];
+    const actions = targets.map((to,i) => "- case: to" + to + i + "\n  - navigate: SCR-" + to).join("\n");
     writeFileSync(join(dir,id + ".vspec.md"),hello.replaceAll("SCR-HELLO","SCR-" + id)
       .replace("/hello","/" + id).replace("- state: idle",actions || "- state: idle"));
   }
@@ -113,5 +120,6 @@ test("project diagram groups incoming-only screens with their sources and repeat
   assert.equal(diagram.match(/id="node-/gu)?.length,9);
   assert.equal(diagram.match(/ · End</gu)?.length,6);
   assert.equal(diagram.match(/class="arrow"/gu)?.length,6);
-  assert.match(diagram,/SCR-B<[^]*?\(continued\)[^]*?>T5</u);
+  assert.match(diagram,/Same connection .*?>T9</u);
+  assert.match(diagram,/SCR-B<[^]*?\(continued\)[^]*?>T12</u);
 });
