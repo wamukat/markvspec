@@ -116,7 +116,7 @@ test("exports section-based process notes in standalone HTML", () => {
     const result = renderStandaloneHtmlForFile(sourcePath);
 
     assert.equal(result.diagnostics.filter((diagnostic) => diagnostic.severity === "error").length, 0);
-    assert.match(result.html, /<dt>From<\/dt><dd><code class="mm-doc-label mm-doc-label-state">idle<\/code><\/dd>/);
+    assert.match(result.html, /<dt>Start state<\/dt><dd><code class="mm-doc-label mm-doc-label-state">idle<\/code><\/dd>/);
     assert.match(result.html, /<span class="process-card-title"><code class="mm-doc-label mm-doc-label-result">P1<\/code> Send request<\/span>/);
     assert.match(result.html, /<div class="entity-overview"><p>Prepare the request before sending it\.<\/p><\/div>/);
     assert.match(result.html, /<li>request\.path: \/api\/items<\/li>/);

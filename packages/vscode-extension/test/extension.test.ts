@@ -535,8 +535,8 @@ test("renders generated design document sections without launching VS Code", () 
   assert.match(responseActionDetail, /<dt>Process<\/dt><dd>[\s\S]*Handle response[\s\S]*element[\s\S]*E-AuthErrorBanner/);
   assert.match(submitActionDetail, /<dt>Overview<\/dt><dd><div class="entity-overview">[\s\S]*Validate required fields and submit the current form values/);
   assert.match(submitActionDetail, /<dt>Notes<\/dt><dd><div class="entity-notes">[\s\S]*The [\s\S]*sent[\s\S]* case means only that the browser submitted the request/);
-  assert.match(submitActionDetail, new RegExp(`<dt>From</dt><dd>${docLabel("idle", "state")}</dd>`));
-  assert.match(actionDetailsSection, new RegExp(`<dt>Trigger</dt><dd>${detailElementRef("7", "E-SignInButton")}\\.click</dd>`));
+  assert.match(submitActionDetail, new RegExp(`<dt>Start state</dt><dd>${docLabel("idle", "state")}</dd>`));
+  assert.match(actionDetailsSection, new RegExp(`<dt>Trigger</dt><dd>Sign in ${detailElementRef("7", "E-SignInButton")}\\.click</dd>`));
   assert.doesNotMatch(actionDetailsSection, /<dt>When<\/dt>|<dt>Availability<\/dt>|condition-expression/);
   assert.match(actionDetailsSection, new RegExp(`email: ${detailElementRef("3", "E-EmailInput")}\\.value`));
   assert.match(actionDetailsSection, new RegExp(`rememberMe: ${detailElementRef("6", "E-RememberMe")}\\.value`));
@@ -7106,7 +7106,7 @@ Keep the retry caveat visible in generated artifacts.
   const result = parseMarkVSpec(source);
   const html = renderStandaloneHtml(result, undefined, "process-notes.vspec.md");
 
-  assert.match(html, new RegExp(`<article class="action-detail"[^>]*>[\\s\\S]*<dt>From</dt><dd>${docLabel("idle", "state")}</dd>`));
+  assert.match(html, new RegExp(`<article class="action-detail"[^>]*>[\\s\\S]*<dt>Start state</dt><dd>${docLabel("idle", "state")}</dd>`));
   assert.match(html, new RegExp(`${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Send request`)}[\\s\\S]*<div class="entity-overview"><p class="note-paragraph">Prepare the request before sending it\\.</p></div>[\\s\\S]*<li>path: /api/items</li>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*effect set state ${docLabel("loaded", "state")}[\\s\\S]*<div class="entity-notes"><p class="note-paragraph">Keep the retry caveat visible in generated artifacts\\.</p></div>`));
   assert.match(html, /<section class="doc-section"[^>]*id="state-transition-table"[^>]*>[\s\S]*<td><a class="mm-ref-chip mm-ref-chip-action" href="#action-detail-A-Load"/);
   assert.doesNotMatch(html, /acquireVsCodeApi/);

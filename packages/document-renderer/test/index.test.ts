@@ -1653,5 +1653,19 @@ title: Cost
     assert.deepEqual(triggers(views[1]!), both ? all : ["E-Send.click"]);
     assert.deepEqual(triggers(views[2]!.split('id="action-details"')[0]!), both ? [] : ["E-Retry.click"]);
     assert.deepEqual(triggers(html.split('id="action-details"')[1]!), all);
+    assert.match(html, /<dt>Trigger<\/dt><dd>Retry E-Retry\.click<br>Send E-Send\.click<\/dd>/);
   }
+});
+
+test("Japanese action details distinguish a form binding from the click and response", () => {
+  const source = readFileSync(resolve("../../examples/03-actions/form-submit-flow.vspec.md"), "utf8")
+    .replace("locale: en", "locale: ja")
+    .replace("label: Submit\n", "label: 申込 & 確認\n");
+  const html = renderStaticDesignDocumentHtml(parseMarkVSpec(source));
+  const [, submit, response] = html.split('<article class="action-detail">');
+  assert.match(submit!, /<dt>トリガー<\/dt><dd>申込 &amp; 確認 E-SubmitButton\.click<\/dd>/);
+  assert.match(submit!, /<dt>フォーム送信<\/dt><dd>Submit request F-SubmitRequest\.submit<\/dd>/);
+  assert.match(submit!, /<dt>開始状態<\/dt><dd>[^<]*<code[^>]*>idle<\/code>/);
+  assert.match(response!, /<dt>トリガー<\/dt><dd>A-SubmitRequest\.P2\.response<\/dd>/);
+  assert.doesNotMatch(response!, /<dt>フォーム送信<\/dt>/);
 });

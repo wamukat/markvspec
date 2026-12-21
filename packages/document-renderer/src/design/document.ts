@@ -1,3 +1,4 @@
+import { actionOrigins } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
@@ -1348,11 +1349,17 @@ function renderActionDetail(
   markdownResult: ReturnType<typeof parseMarkVSpec> = result,
   pdf = false
 ): string {
+  const { triggers, forms } = actionOrigins(result, action);
   const rows = [
     [label(result, "overview"), renderActionOverview(markdownResult, action)],
-    [label(result, "trigger"), actionTriggerLabels(action).map(trigger => renderActionDetailTrigger(result, trigger)).join("<br>")],
-    [label(result, "from"), renderFromStates(action.fromStates)],
-    [label(result, "process"), renderProcessSteps(result, action, true)],
+    [label(result, "trigger"), triggers.map(({ event, name }) =>
+      (name ? escapeHtml(name) + " " : "") + renderActionDetailTrigger(result, event)
+    ).join("<br>")],
+    [label(result, "formSubmission"), forms.map(({ event, name }) =>
+      (name ? escapeHtml(name) + " " : "") + renderTriggerLabel(event)
+    ).join("<br>")],
+    [label(result, "actionStartState"), renderFromStates(action.fromStates)],
+    [label(result, "process"), renderProcessSteps(result, action, pdf)],
     [label(result, "responses"), renderResponses(action.responses)],
     ...renderActionCaseRows(result, action),
     [label(result, "partialUpdates"), renderActionPartialUpdates(result, action)],
@@ -1372,7 +1379,7 @@ function renderActionDetail(
 function renderProcessSteps(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  detailedReferences = false
+  pdf: boolean
 ): string {
   const steps = action.processSteps;
   if (steps.length === 0) {
@@ -1380,16 +1387,17 @@ function renderProcessSteps(
   }
 
   const renderedParallelGroups = new Set<string>();
+  const parent = pdf && steps.length > 1 ? action.id : undefined;
   const items = steps.map((step) => {
     if (!step.parallelGroup) {
-      return renderProcessStepCard(result, step, detailedReferences);
+      return renderProcessStepCard(result, step, true, "root", parent);
     }
     if (renderedParallelGroups.has(step.parallelGroup)) {
       return "";
     }
     renderedParallelGroups.add(step.parallelGroup);
     const groupSteps = steps.filter((candidate) => candidate.parallelGroup === step.parallelGroup);
-    return renderParallelProcessGroupCard(result, step.parallelGroup, groupSteps, detailedReferences);
+    return renderParallelProcessGroupCard(result, step.parallelGroup, groupSteps, true, parent);
   }).filter(Boolean);
 
   return `<div class="process-flow" role="list">${items.map((item, index) => `${item}${index < items.length - 1 ? '<div class="process-flow-connector" aria-hidden="true"></div>' : ""}`).join("")}</div>`;
@@ -1399,11 +1407,12 @@ function renderParallelProcessGroupCard(
   result: ReturnType<typeof parseMarkVSpec>,
   groupName: string,
   steps: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"],
-  detailedReferences: boolean
+  detailedReferences: boolean,
+  parent?: string
 ): string {
   return `<div class="process-card process-parallel-group-card" role="listitem" data-process-group="${escapeHtml(groupName)}">
     <div class="process-card-header"><span class="process-card-title-group">${renderPreviewIcon("split")}<span class="process-card-title">${escapeHtml(label(result, "processParallelGroup"))}: ${text(groupName)}</span></span></div>
-    <div class="process-parallel-children">${steps.map((step) => renderProcessStepCard(result, step, detailedReferences, "child")).join("")}</div>
+    <div class="process-parallel-children">${steps.map((step) => renderProcessStepCard(result, step, detailedReferences, "child", parent)).join("")}</div>
   </div>`;
 }
 
@@ -1411,7 +1420,8 @@ function renderProcessStepCard(
   result: ReturnType<typeof parseMarkVSpec>,
   step: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number],
   detailedReferences: boolean,
-  variant: "root" | "child" = "root"
+  variant: "root" | "child" = "root",
+  parent?: string
 ): string {
   const detailList = renderProcessStepDetailList(result, step, detailedReferences);
   const classes = [
@@ -1424,7 +1434,7 @@ function renderProcessStepCard(
   const overview = renderEntityOverview(result, step.overview);
   const notes = renderEntityNotes(result, step.notes);
   return `<div class="${classes}" role="${variant === "root" ? "listitem" : "group"}"${step.resolveGroup ? ` data-resolve-group="${escapeHtml(step.resolveGroup)}"` : ""}>
-    <div class="process-card-header"><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${resolveGroup}</div>
+    <div class="process-card-header"><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${parent ? code(parent) : ""}${resolveGroup}</div>
     ${overview}
     ${detailList}
     ${notes}

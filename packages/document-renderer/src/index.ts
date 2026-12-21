@@ -1,6 +1,7 @@
+import { actionOrigins } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
-import { actionTriggerLabels, buildViewportStateScreenReadModels } from "@markvspec/core/browser";
+import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
 import { renderStateComparison } from "./state-comparison.js";
 export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
@@ -777,10 +778,16 @@ function renderStaticActionDetail(
   messages: RendererMessages,
   action: MarkVSpecParseResult["actions"][number]
 ): string {
+  const { triggers, forms } = actionOrigins(result, action);
   const rows = [
     [messages.overview, renderStaticEntityOverview(result, action.overview ?? [])],
-    [messages.trigger, actionTriggerLabels(action).map(escapeHtml).join("<br>")],
-    [messages.from, action.fromStates.map(renderStaticStateLabel).join(", ")],
+    [messages.trigger, triggers.map(({ event, name }) =>
+      (name ? escapeHtml(name) + " " : "") + escapeHtml(event)
+    ).join("<br>")],
+    [messages.formSubmission, forms.map(({ event, name }) =>
+      (name ? escapeHtml(name) + " " : "") + escapeHtml(event)
+    ).join("<br>")],
+    [messages.actionStartState, action.fromStates.map(renderStaticStateLabel).join(", ")],
     [messages.process, renderStaticProcessSteps(result, messages, action)],
     [messages.notes, renderStaticEntityNotes(result, action.notes ?? [])]
   ].filter(([, value]) => value);
