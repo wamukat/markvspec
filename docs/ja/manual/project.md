@@ -150,6 +150,8 @@ markvspec export project-summary account --out check --fail-on-warnings
 
 `reason` は変更の理由です。空行の後の本文が変更内容になります。[一画面での記入と出力確認](../reference/history.md#標準の列で記録する)も参照してください。
 
+[変更内容と別の版の承認者・管理番号を照合する](../reference/history.md#版ごとに変更内容と承認者を照合する)には、独自の列を持つ作例を使います。
+
 既存の `History` がある場合は最後に新しい `###` から追記します。標準では `date` と `author` が必須で、`reviewer` と `reason` も書けます。版名、日付、担当者は実際の内容に置き換えます。
 
 画面の基本情報と `project-summary` の画面一覧には、履歴の最後に書いた版・日付・担当者が載ります。一方、`document-list` の `Last Updated` は、履歴の中で最も新しい日付です。過去の変更を末尾に書き足すと、二つの日付がずれることがあります。末尾の担当者が空でも前の版からは引き継ぎません。[履歴の診断と日付の決め方](../reference/history.md#rendering)を参照してください。
