@@ -142,7 +142,8 @@ markvspec export html responsive/responsive-slot-page.vspec.md --out widths
 
 共通の見出しも変えるには、プレビューを閉じて `account/template-shell.vspec.md` の `E-SectionTitle` で `- label: Account workspace` を `- label: Member workspace` に変えて保存します。手順3と同じ親画面を開き直すと、`Aki Mori` を残したまま見出しが `Member workspace` に変わります。次の実習に進む前に見出しを元に戻して保存してください。
 
-### 変更前後の HTML を残す場合
+<details>
+<summary>変更前後の HTML を残す場合</summary>
 
 [CLI](share.md) で比較用のファイルを保存できます。上の実習を済ませた場合は氏名を `Jane Doe` に戻して保存します。`account` の一つ上で次を実行し、変更前の HTML を `--out before` で残します。
 
@@ -161,3 +162,5 @@ markvspec export html account/profile-page-with-template.vspec.md --out after
 ```
 
 `after/profile-page-with-template.html` で外枠は同じまま、氏名が `Aki Mori` になれば成功です。`State: fetch-error` の図も[上の手順](#氏名を直して合成結果を確認する)と同じ文言で照合します。
+
+</details>
