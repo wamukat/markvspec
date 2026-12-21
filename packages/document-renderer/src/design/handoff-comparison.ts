@@ -1,8 +1,10 @@
 import {
   elementKindForType, primaryDisplayState, readerPartialViews,
-  type ReaderAncestor, type ReaderPlacement, type ReaderSurface
+  type ReaderDocument, type ReaderAncestor, type ReaderPlacement, type ReaderSurface
 } from "@markvspec/core";
 import { esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
+
+import { triggerStart } from "./handoff-evidence.js";
 
 export function comparisonLink(c: HandoffContext) {
   return link(c.prefix + "-comparison", c.t("状態比較表","State comparison"));
@@ -16,7 +18,7 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
   const { t } = c;
   const counts = new Map<string,number>();
   let unknown = false;
-  function record(path: ReaderAncestor[], visible: boolean, p?: ReaderPlacement, mapping?: string) {
+  function record(doc: ReaderDocument, path: ReaderAncestor[], visible: boolean, p?: ReaderPlacement, mapping?: string) {
     const tail = path.at(-1);
     const owners = path.flatMap(a => a.controller ? [a.controller,a.layout] : [a.layout]);
     if (p?.dialog) owners.push(p.dialog);
@@ -79,10 +81,23 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
       parts.push(t("未評価あり","not evaluated in full"));
       unknown = true;
     }
-    row.cells.set(index,esc(parts.join(" · ")));
+    const lines = [esc(parts.join(" · "))];
+    if (p) {
+      for (const trigger of p.triggers) {
+        const { name, match } = triggerStart(c,doc,trigger);
+        const item = trigger.label ? esc(trigger.label) + " · " + (!visible || !trigger.visibleInPreview
+          ? t("非表示","Hidden") : trigger.disabledInPreview ? t("無効","disabled") : t("有効","enabled")) + " · " : "";
+        lines.push(item + name + " · " + match);
+      }
+      const e = p.element;
+      if (typeof e.properties.href === "string") lines.push(t("リンク先 ","Link to ") + esc(e.properties.href));
+      if (!p.triggers.length && !e.properties.action && (e.type === "Button" || e.type === "Link"))
+        lines.push(t("操作の指定なし","No action specified"));
+    }
+    row.cells.set(index,lines.join("<br>"));
   }
 
-  function walk(s: ReaderSurface, prefix: ReaderAncestor[], shown: boolean) {
+  function walk(doc: ReaderDocument, s: ReaderSurface, prefix: ReaderAncestor[], shown: boolean) {
     const hosts = new Map(readerPartialViews(c.model,s).map(host => [host.path,host]));
     for (const local of s.layoutPaths) {
       const last = local.at(-1)!;
@@ -90,14 +105,14 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
       const host = hosts.get(local);
       if (last.conditions.length || last.controller || host) {
         const mapping = host && [host.ref.id,host.state?.name].filter(Boolean).join(" → ");
-        record(path,shown && last.visibleInPreview,undefined,mapping);
+        record(doc,path,shown && last.visibleInPreview,undefined,mapping);
       }
-      if (host?.target) walk(host.target,path,shown && host.visibleInPreview);
+      if (host?.target) walk(c.model.documents.get(host.file)!,host.target,path,shown && host.visibleInPreview);
     }
     for (const p of [...s.placements,...s.previewOverlays])
-      record([...prefix,...p.path],shown && p.visibleInPreview,p);
+      record(doc,[...prefix,...p.path],shown && p.visibleInPreview,p);
   }
-  walk(surface,[],true);
+  walk(c.doc,surface,[],true);
   return unknown;
 }
 
@@ -116,8 +131,8 @@ export function comparison(c: HandoffContext) {
   if (![...widths.values()].some(indices => indices.length > 1)) {
     return parts.join("") + '<p>' + t("比較できる複数の標準状態がありません。","Fewer than two standard states to compare.") + '</p>';
   }
-  parts.push('<p class="meta">' + t("標準図で変わる配置だけを示します。有効でも処理の実行は保証されません。★ は初期表示。未評価の条件によって実際の結果は変わり得ます。別の幅にしかない項目は省きます。",
-    "Changes across standard views only. Enabled controls do not guarantee execution. ★ marks the initial view. Unevaluated conditions may change the outcome. Items exclusive to other viewports are omitted.") + '</p>');
+  parts.push('<p class="meta">' + t("標準図で表示や有効・無効、処理の開始状態との一致が変わる配置を示します。有効でも開始状態外の場合があります。一致しても実行は保証されません。★ は初期表示。未評価の条件によって実際の結果は変わり得ます。別の幅にしかない項目は省きます。",
+    "Only changes in appearance, control status or start state match across standard views are shown. An enabled control may be outside its action’s start states. A match does not guarantee execution. ★ marks the initial view. Unevaluated conditions may change the outcome. Items exclusive to other viewports are omitted.") + '</p>');
   for (const [width,indices] of widths) {
     const map = new Map<string,Row>();
     const unknown = indices.map(i => collect(c,doc.views[i].documentPreview,i,map)).some(Boolean);
@@ -137,7 +152,7 @@ export function comparison(c: HandoffContext) {
     if (unknown) parts.push('<p class="warn">' + t("未評価の条件があります。各図の配置と条件を確認してください。",
       "Some conditions were not evaluated. Check the placement details in each figure.") + '</p>');
     if (!rows.length) {
-      parts.push('<p>' + t("標準図で確認できる表示・操作の差はありません。","No differences in appearance or availability observed in the standard views.") + '</p>');
+      parts.push('<p>' + t("この幅の標準図で比較した配置の表示状態、有効・無効、開始状態との一致に差はありません。","No differences in display status, enabled status or start state matches for placements compared in this viewport’s standard views.") + '</p>');
       continue;
     }
     const back = link(target,prefix.toUpperCase() + " · " + width + " · " + t("状態比較表","State comparison"));

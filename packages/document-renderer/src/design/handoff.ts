@@ -67,10 +67,10 @@ function views(c: HandoffContext, matrix: string) {
       figures.join("<br>"),actions.map(a => c.ref(a,a.id)).join(" / ")];
   });
   return '<h2 id="' + prefix + '-views">' + t("2　状態と操作","2　Views and controls") + '</h2>' +
-    '<p>' + t("操作が有効でも、処理の開始状態や実行条件を満たすとは限りません。表示例の値は入力規則ではありません。",
-      "An enabled control does not guarantee that a process can start. Example values are not input rules.") + '</p>' +
+    '<p>' + t("操作が有効でも、処理の開始状態や実行条件を満たすとは限りません。開始状態の図に起点があるかは幅ごとに配置表で確認してください。表示例の値は入力規則ではありません。",
+      "An enabled control does not guarantee that a process can start. Check each viewport’s placement table for the trigger. Example values are not input rules.") + '</p>' +
     '<p>' + comparisonLink(c) + '</p>' +
-    table([t("状態","State"), t("画面幅と表示例","Viewport and examples"), t("開始状態を指定した処理","Actions starting here")],rows) +
+    table([t("状態","State"), t("画面幅と表示例","Viewport and examples"), t("開始状態を指定した処理","Actions listing this state")],rows) +
     matrix + renderFigures(c);
 }
 

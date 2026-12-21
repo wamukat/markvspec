@@ -1,6 +1,6 @@
 import { citation, displayEvidence, executionEvidence, viewEvidence, marked, stepChecks, triggerConditions } from "./handoff-evidence.js";
 import type { ReaderDocument, ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
-import { type HandoffContext, esc, link, table } from "./handoff-common.js";
+import { type HandoffContext, esc, figureId, figureName, link, table } from "./handoff-common.js";
 
 function flowLabel({ t }: HandoffContext, value: string) {
   return value === "stop" ? t("処理を停止", "Stop") : t("処理を続行", "Continue");
@@ -98,6 +98,26 @@ export function actionSummary(c: HandoffContext): string {
       "Step names describe intent. Calls are listed per step. Execution and value retention are not guaranteed. Follow step and case links for parameter conditions and other effects. Samples do not supply runtime values.") + '</p>' +
     table([t("操作・開始状態・起点", "Action / from / triggers"), t("工程・条件", "Step / checks"), t("検証・分岐", "Check / case"), t("検証内容・結果・表示指定", "Criteria / result / explicit display")],
       rows, [28, 24, 16, 32]);
+}
+
+// State examples can include other viewports and scenarios without this
+// trigger. Group only figures with the same viewport and placement status.
+function startingFigures(c: HandoffContext, action: ReaderAction, state: string) {
+  const { t } = c;
+  const groups = new Map<string,string[]>();
+  c.doc.views.forEach(({ view, documentPreview: surface },i) => {
+    if (view.stateName !== state) return;
+    const placements = [...surface.placements,...surface.previewOverlays];
+    const triggers = placements.flatMap(p => p.triggers.filter(a => a.actionId === action.id));
+    const status = !action.bindings.length ? "" : !triggers.length ? t("起点の項目は未配置","Trigger not placed")
+      : triggers.some(a => a.visibleInPreview) ? t("表示中の起点あり","Visible trigger present")
+      : t("起点は非表示","Trigger hidden");
+    const key = [esc(view.viewport),status].filter(Boolean).join(" · ");
+    const links = groups.get(key) ?? [];
+    links.push(link(figureId(c,i),figureName(c,i)));
+    groups.set(key,links);
+  });
+  return [esc(state),...Array.from(groups,([label,links]) => label + " " + links.join(" "))].join("<br>");
 }
 
 function origins(c: HandoffContext, a: ReaderAction) {
@@ -212,7 +232,7 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
       return from + " → " + target;
     }
     if (owner?.propertyLocations.state?.some(l => l.line === n)) return esc(value) + " " + c.figures(value);
-    if (action?.starts.some(s => s.location?.line === n)) return esc(value) + " " + c.figures(value);
+    if (action?.starts.some(s => s.location?.line === n)) return startingFigures(c,action,value);
     const flow = branch?.outcome.flowDirectives.find(f => f.location.line === n);
     if (flow) return "<b>" + flowLabel(c, flow.value) + "</b> (" + flow.value + ")";
     if (row.kind === "code") return '<code style="white-space:pre-wrap">' + esc(row.raw) + '</code>';

@@ -1,4 +1,4 @@
-import { resolveDisplayMessageReference, validationRuleChildProperty, validationRuleTargets, type ReaderAction, type ReaderStep } from "@markvspec/core";
+import { resolveDisplayMessageReference, validationRuleChildProperty, validationRuleTargets, type ReaderAction, type ReaderDocument, type ReaderTrigger, type ReaderStep } from "@markvspec/core";
 import { type HandoffContext, esc, figureId, figureName, link } from "./handoff-common.js";
 
 // Property spans are relative to the defining file, even in a composed screen.
@@ -23,6 +23,19 @@ export function badge(c: HandoffContext, record: Marked) {
 
 export function marked(c: HandoffContext, record: Marked, suffix = "") {
   return c.ref(record, [badge(c, record), record.id + suffix].filter(Boolean).join(" "));
+}
+
+// From is independent of placement, visibility and disabled conditions.
+// Resolve in the owning document, including a partial's own state space.
+export function triggerStart(c: HandoffContext, doc: ReaderDocument, trigger: ReaderTrigger) {
+  const { t } = c;
+  const matches = doc.composed.actions.filter(x => x.id === trigger.actionId);
+  const action = matches.length === 1 ? matches[0] : undefined;
+  const name = action ? marked(c,action) : esc(trigger.actionId);
+  const match = action && !action.fromStates.length ? t("開始状態の指定なし","No start state specified")
+    : trigger.fromStateMatches === undefined ? t("開始条件未確定","Start unknown")
+    : trigger.fromStateMatches ? t("開始状態に一致","Start state matches") : t("開始状態外","Outside start states");
+  return { name, match };
 }
 
 // Only declarations are shared across views. The placement table owns the

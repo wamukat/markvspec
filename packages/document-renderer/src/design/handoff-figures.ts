@@ -1,6 +1,6 @@
 import { comparisonLink } from "./handoff-comparison.js";
 import { drawingControl } from "./handoff-controls.js";
-import { citation, badge, type Marked } from "./handoff-evidence.js";
+import { citation, badge, triggerStart, type Marked } from "./handoff-evidence.js";
 import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { renderWireframeFor } from "./document.js";
@@ -91,7 +91,9 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
     function trail(path: typeof s.hosts[number]) {
       return prefix + path.map(a => {
         const constraints = a.conditions.map(test => condition(c,a.layout,test));
-        if (a.controller) constraints.push(c.ref(a.controller,a.controller.id));
+        if (a.controller) constraints.push(c.ref(a.controller,a.controller.id) +
+          (a.controllerDisabled ? t(" 無効"," disabled") : ""));
+        if (a.controllerConditions?.some(test => test.unevaluated)) constraints.push(t("制御元に未評価の条件あり","Controller condition not evaluated"));
         const marker = badge(c, a.layout);
         return c.ref(a.layout,(marker ? marker + " " : "") + a.layout.id) +
           (constraints.length ? " [" + constraints.join(" · ") + "]" : "");
@@ -107,14 +109,10 @@ function placements(c: HandoffContext, surface: ReaderSurface, baseline?: { rows
       const reason = p.replacedBy ? c.ref(p.replacedBy,t("置換元","Replaced")) :
         p.display ? c.ref(p.display,t("差し込み","Inserted")) : "";
       const status = !visible ? t("非表示","Hidden") : p.disabledInPreview ? t("表示・無効","Visible · disabled") :
-        p.triggers.length ? t("表示・有効","Visible · enabled") : t("表示","Visible");
+        (p.triggers.length || e.type === "Button" || e.type === "Link") ? t("表示・有効","Visible · enabled") : t("表示","Visible");
       const triggers = p.triggers.map(a => {
-        const matches = doc.composed.actions.filter(x => x.id === a.actionId);
-        const action = matches.length === 1 ? matches[0] : undefined;
-        const name = action ? c.ref(action, [badge(c, action), a.actionId].filter(Boolean).join(" ")) : esc(a.actionId);
+        const { name, match } = triggerStart(c,doc,a);
         const event = a.explicitEvent ? esc(a.explicitEvent) : t("図の動作例 ","Preview ") + esc(a.previewEvent);
-        const match = a.fromStateMatches === undefined ? t("開始条件未確定","Start unknown") :
-          a.fromStateMatches ? t("開始状態に一致","Start state matches") : t("開始状態外","Outside start states");
         const item = a.label ? esc(a.label) + " · " + (!a.visibleInPreview ? t("非表示","Hidden") :
           a.disabledInPreview ? t("無効","Disabled") : t("有効","Enabled")) + "<br>" : "";
         return item + event + " → " + name + "<br>" + match + a.conditions.map(test => "<br>" + condition(c,e,test)).join("");

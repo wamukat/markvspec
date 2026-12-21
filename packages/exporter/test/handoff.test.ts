@@ -313,10 +313,13 @@ test("standard state matrices keep parent restrictions and figure references loc
     assert.equal(rows.text().includes("Forgot password?"),!!i);
     assert.match($(node).find("thead").text(),/★ idle.*authenticating/u);
     rows.each((_,row) => {
-      assert.equal($(row).find("td").eq(1).text(),"Visible · enabled");
-      assert.equal($(row).find("td").eq(2).text(),"Visible · disabled · parent L-LoginForm");
+      assert.equal($(row).find("td").eq(1).contents().first().text(),"Visible · enabled");
+      assert.equal($(row).find("td").eq(2).contents().first().text(),"Visible · disabled · parent L-LoginForm");
     });
   });
+  const forgot = $('[data-action="A-ForgotPassword"]').nextUntil("h3").text();
+  assert.match(forgot,/mobile · Trigger not placed.*desktop · Visible trigger present/u);
+  assert.match(matrices.eq(1).text(),/Forgot password.*A-ForgotPassword.*Start state matches.*Link to .*Outside start states/u);
   assert.match(matrices.eq(1).text(),/Sign in.*L-DesktopActions/u);
   assert.ok($('#d1-l41').next().find('a[href="#d1-comparison-0"]').length);
   assert.ok($("#d1-f12").nextUntil("h2").find('a[href="#d1-comparison"]').length);
@@ -418,4 +421,107 @@ test("the comparison identifies same-label menu items, tabs and accordion choice
   assert.match(tabs,/Profile \(item 1 · A-SelectProfileTab\).*Profile \(item 2 · A-SelectBillingTab\)/u);
   const accordion = await compare("accordion-disclosure",s => s.replace("  - Saved filters\n","  - Advanced filters\n"));
   assert.match(accordion,/item 1 · A-ToggleAdvancedFilters.*also highlighted.*item 2 · A-OpenSavedFilters/u);
+});
+
+test("a change in start state alone keeps each enabled trigger in the comparison (#2528)", async () => {
+  const $ = await render("07-project-documents/screens/account-dashboard.vspec.md");
+  const matrix = $("#d1-comparison").nextUntil("h3").filter("table");
+  for (const id of ["A-OpenSettings","A-RefreshSummary"]) {
+    const row = matrix.find("tbody tr").filter((_,tr) => $(tr).text().includes(id));
+    assert.equal(row.length,1,id);
+    assert.match(row.find("td").eq(1).text(),/Visible · enabled.*Start state matches/u);
+    assert.match(row.find("td").eq(2).text(),/Visible · enabled.*Outside start states/u);
+  }
+});
+
+test("Japanese placement tables distinguish shared actions, static links and missing declarations (#2528)", async () => {
+  const entry = "sample.vspec.md";
+  const source = `---
+id: SCR-SAMPLE
+type: screen
+title: Sample
+locale: ja
+---
+
+# SCR-SAMPLE Sample
+
+## States
+
+- idle*
+- busy
+
+## Layout: desktop
+
+### L-Root Root
+
+- stack
+
+#### Items
+
+- E-One
+- E-Two
+- E-Help
+- E-Other
+- E-Free
+
+## Elements
+
+### E-One Button
+
+- label: One
+- action: A-Open
+
+### E-Two Button
+
+- label: Two
+- action: A-Open
+- hidden when: busy
+
+### E-Help Link
+
+- label: Help
+- href: /help
+- disabled when: busy
+
+### E-Other Button
+
+- label: Other
+- action: A-Other
+- disabled when: busy
+
+### E-Free Button
+
+- label: Free
+
+## Actions
+
+### A-Open Open
+
+#### From
+
+- idle
+
+#### P1: Process Open
+
+- case: done
+  - state: busy
+
+### A-Other Other
+
+#### P1: Process Other
+
+- case: done
+  - state: idle
+`;
+  const $ = await render(entry,new Map([[entry,source]]));
+  const matrix = $("#d1-comparison").nextUntil("h3").filter("table");
+  const row = (id: string) => matrix.find("tbody tr").filter((_,tr) => $(tr).text().includes(id)).text();
+  assert.match(row("E-One"),/有効.*A-Open.*開始状態に一致.*有効.*開始状態外/u);
+  assert.match(row("E-Two"),/開始状態に一致.*非表示.*開始状態外/u);
+  assert.match(row("E-Help"),/リンク先 \/help.*操作の指定なし/u);
+  assert.match(row("E-Other"),/A-Other.*開始状態の指定なし/u);
+  assert.equal(row("E-Free"),"");
+  const free = $("tr").filter((_,tr) => $(tr).text().includes("E-Free") && $(tr).text().includes("操作の指定なし"));
+  assert.equal(free.length,2);
+  assert.match(free.text(),/表示・有効/u);
 });
