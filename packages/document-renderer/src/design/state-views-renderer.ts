@@ -132,7 +132,7 @@ function renderStateScreenSpec(
     ? specFragments.renderLayoutSpecFragment(format.label("layouts"), layoutsTableHtml, 5, model.repeatedContent.layoutSpecEmptyWhenRepeatedHidden)
     : "";
   const elementSpecContent = specTables.renderElementsTable(elements, model.renderedIds.layoutIds, model.viewport, model.stateName, model.repeatedElementIds, model);
-  const actionSpecContent = specTables.renderActionsTable(actions, model.stateName, model.stateNames, model.repeatedActionIds, model.repeatedContent.actionSpecEmptyWhenRepeatedHidden);
+  const actionSpecContent = specTables.renderActionsTable(actions, model.renderedIds.elementIds, model.repeatedActionIds, model.repeatedContent.actionSpecEmptyWhenRepeatedHidden);
   const elementSpecHtml = elementSpecContent ? specFragments.renderElementSpecFragment(format.label("elements"), elementSpecContent, prose.sectionProseForKind("Elements"), 5, model.repeatedContent.elementSummaryEmptyWhenRepeatedHidden) : "";
   const actionSpecHtml = actionSpecContent ? specFragments.renderActionSpecFragment(format.label("actions"), actionSpecContent, prose.sectionProseForKind("Actions"), 5, model.repeatedContent.actionSpecEmptyWhenRepeatedHidden) : "";
   const annotatedWireframeHtml = markRepeatedWireframeMarkers(result, wireframeHtml, model.repeatedLayoutIds, model.repeatedElementIds, model.repeatedActionIds);

@@ -167,67 +167,35 @@ function applySmallSectionSemantics(
 function applyCanonicalActionTriggers(result: MarkVSpecParseResult): void {
   const actionsById = new Map(result.actions.map((action) => [action.id, action]));
 
+  // Keep the legacy singular projection in source order. Sort only the complete set.
   for (const element of result.elements) {
+    const event = elementActionEvent(element);
+    const bind = (actionId: string | undefined, location: MarkVSpecElement["location"]) => {
+      const action = actionId && actionsById.get(actionId);
+      if (!action) return;
+      const trigger = { elementId: element.id, event };
+      if (!action.triggeredBy) {
+        action.triggeredBy = `${element.id}.${event}`;
+        action.triggeredByLocation = location;
+        action.trigger = trigger;
+      } else if (action.trigger) {
+        const triggers = action.sharedTriggers ?? [action.trigger];
+        if (!triggers.some(candidate => candidate.elementId === element.id)) {
+          action.sharedTriggers = [...triggers, trigger];
+        }
+      }
+    };
     const actionId = element.properties["action"];
     if (typeof actionId === "string") {
-      const action = actionsById.get(actionId);
-      if (action && !action.triggeredBy) {
-        const actionEvent = elementActionEvent(element);
-        action.triggeredBy = `${element.id}.${actionEvent}`;
-        action.triggeredByLocation = element.propertyLocations["action"]?.[0] ?? element.location;
-        action.trigger = {
-          elementId: element.id,
-          event: actionEvent
-        };
-      }
+      bind(actionId, element.propertyLocations.action?.[0] ?? element.location);
     }
+    for (const item of [...element.tabs, ...element.accordionItems, ...element.actionMenuItems]) {
+      bind(item.action, item.propertyLocations.action?.[0] ?? item.location);
+    }
+  }
 
-    const actionEvent = elementActionEvent(element);
-    for (const tabItem of element.tabs) {
-      if (!tabItem.action) {
-        continue;
-      }
-      const action = actionsById.get(tabItem.action);
-      if (!action || action.triggeredBy) {
-        continue;
-      }
-      action.triggeredBy = `${element.id}.${actionEvent}`;
-      action.triggeredByLocation = tabItem.propertyLocations.action[0] ?? tabItem.location;
-      action.trigger = {
-        elementId: element.id,
-        event: actionEvent
-      };
-    }
-    for (const accordionItem of element.accordionItems) {
-      if (!accordionItem.action) {
-        continue;
-      }
-      const action = actionsById.get(accordionItem.action);
-      if (!action || action.triggeredBy) {
-        continue;
-      }
-      action.triggeredBy = `${element.id}.${actionEvent}`;
-      action.triggeredByLocation = accordionItem.propertyLocations.action[0] ?? accordionItem.location;
-      action.trigger = {
-        elementId: element.id,
-        event: actionEvent
-      };
-    }
-    for (const actionMenuItem of element.actionMenuItems) {
-      if (!actionMenuItem.action) {
-        continue;
-      }
-      const action = actionsById.get(actionMenuItem.action);
-      if (!action || action.triggeredBy) {
-        continue;
-      }
-      action.triggeredBy = `${element.id}.${actionEvent}`;
-      action.triggeredByLocation = actionMenuItem.propertyLocations.action[0] ?? actionMenuItem.location;
-      action.trigger = {
-        elementId: element.id,
-        event: actionEvent
-      };
-    }
+  for (const action of result.actions) {
+    action.sharedTriggers?.sort((a, b) => a.elementId < b.elementId ? -1 : a.elementId > b.elementId ? 1 : 0);
   }
 
   for (const event of result.events) {

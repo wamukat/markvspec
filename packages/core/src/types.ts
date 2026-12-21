@@ -525,6 +525,8 @@ export interface MarkVSpecAction {
   fromStates: string[];
   triggeredBy?: string;
   triggeredByLocation?: SourceLocation;
+  /** All distinct element triggers for shared actions. Singular fields remain for legacy consumers. */
+  sharedTriggers?: Array<{ elementId: string; event: string }>;
   trigger?: {
     elementId: string;
     event: string;
