@@ -205,6 +205,8 @@ Added custom History Fields for release review.
 
 ### 版ごとに変更内容と承認者を照合する
 
+VS Code の MarkVSpec 拡張機能とブラウザーを使い、通常形式の HTML で比較します。形式を選べない版や既定の設定ではそのまま進めます。画面設計書形式に切り替えている場合は、[出力形式](../manual/editor.md#読みやすく整えて渡す)を `classic` に戻します。
+
 [作例の原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/06-structured-sections/history-and-errors.vspec.md)を「Download raw file」で保存し、末尾の `## History` に次の一件を追記します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -216,7 +218,9 @@ Added custom History Fields for release review.
 Clarified the save error message.
 ```
 
-保存したフォルダーで次を実行し、`out/history-and-errors.html` の `History` を開きます。
+追記した原文を保存し、VS Code でそのタブを選びます。コマンドパレットから **MarkVSpec: Export Static HTML** を実行し、保存した HTML をブラウザーで開いて **History** を探します。
+
+[CLI を用意](../manual/share.md#cli-を用意する)している場合は、拡張機能の代わりに原文のフォルダーで次を実行し、`out/history-and-errors.html` を開くこともできます。
 
 ```bash
 markvspec export html history-and-errors.vspec.md --out out
