@@ -73,6 +73,8 @@ references:
 
 ### 別の作例を HTML に出力し、幅ごとの図を見比べる
 
+幅ごとの図も比べる場合は、先に [CLI を用意](share.md#cli-を用意する)します。VS Code だけで会員ページを試す場合は、[氏名を直して合成結果を確認する](#氏名を直して合成結果を確認する)に進みます。
+
 `account` の隣に空の `responsive` フォルダーを作ります。[幅別の外枠](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md)と[本文の切り替え例](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md)を「Download raw file」でそれぞれ `responsive-template-shell.vspec.md`、`responsive-slot-page.vspec.md` として `responsive` に保存します。`account` と `responsive` が並ぶ場所で、本文のある画面を指定します。
 
 ```bash
