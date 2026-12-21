@@ -18,6 +18,11 @@ id: SCR-FORM-SUBMIT-FLOW
 type: screen
 ```
 
+原文を保存できたら、[拡張のインストール](#拡張をインストールしてプレビューを開く)へ進みます。
+
+<details>
+<summary>作例の一覧からブラウザーで編集して保存する場合</summary>
+
 作例の一覧から[申込フォーム](../../../examples/showcase/form-submit-flow.html)を開くと、**Dynamic Preview** で設計書を読めます。ここから編集するには **Open editor** を押します。以下の図は英語の見本です。図を押すと拡大できます。
 
 ![閲覧画面。Form Submit Flow の右に Open editor、下に原文と設計書の目次がある。](../../assets/manual-editing/showcaseform-submit-flow.png)
@@ -25,6 +30,8 @@ type: screen
 **Online Live Editor** では、左の原文で `E-SubmitButton` を探します。右の **Live Preview** で Plan の下にある Submit がこのボタンです。**Download** で全文を保存してから、設計書に戻るときは **Showcase** を押します。
 
 ![編集画面。左のボタン定義に label: Submit、右の図に Submit があり、上部に Download がある。](../../assets/manual-editing/editorform-submit-flow.png)
+
+</details>
 
 <div id="原文とプレビューを並べる"></div>
 
@@ -37,7 +44,7 @@ type: screen
 
 コピーの `## Elements` で対象のボタンを探し、`label` だけを変えて保存します。**Auto update** がオンなら、編集中の変更は保存前でもプレビューに反映されます。見本では `### 4:E-SubmitButton Button` の下の `- label: Submit` を `- label: 申し込む` にします。すでに「申し込む」なら「このプランで申し込む」に変えます。
 
-プレビューで同じ ID のボタン（見本では Plan の下）に新しい文言が出たら、原本を別のテキストエディターで開き、元の文言が残っていることを確かめます。原本とコピーは画面 ID が同じなので、続ける前にもう一度 VS Code のタブでパスを確認してください。
+プレビューで同じ ID のボタン（見本では Plan の下）に新しい文言が出たら、VS Code の別ウィンドウで原本を開き、元の文言が残っていることを確かめてから原本を閉じます。原本とコピーは画面 ID が同じなので、続ける前にもう一度 VS Code のタブでパスを確認してください。
 
 ![VS Code の左側で E-SubmitButton の label を「申し込む」に変更。右側の idle でも Plan の下が「申し込む」に変わる。](../../assets/manual-editing/edited.png)
 
@@ -85,7 +92,9 @@ type: screen
 
 配布前に、原文と参照先の変更を確認します。渡す変更は保存し、下書きは別の場所に保全してから、配布する版だけを開きます。プレビューの自動更新を止めても、出力には編集中の内容が使われます。
 
-**PDF を作る前に**　拡張機能の[保存領域に中間 HTML が残ります](../reference/vscode.md#export-files)。本文や画像を含むので、保存場所と取り扱いを確認してください。
+ここでは既定の通常形式（`classic`）を使います。設定を変えていない場合や、形式を選べない版ではそのまま進みます。`markvspec.exportFormat` を `handoff` に変えた場合は、`classic` に戻すか、[画面設計書形式の手順](share.md#vs-code-で画面設計書を出力する)に進みます。
+
+**PDF を作る前に**　通常形式では拡張機能の[保存領域に中間 HTML が残ります](../reference/vscode.md#export-files)。本文や画像を含むので、保存場所と取り扱いを確認してください。
 
 対象の原文を選び、コマンドパレットから目的に合うコマンドを実行します。
 
@@ -97,7 +106,9 @@ type: screen
 
 [会員ページの実習](project.md)で作った `account/site.vspec.project.md` を開き、**MarkVSpec: Open Preview** を実行します。画面一覧に Basic Slot Page と Profile Home があることを確認します。
 
-複数画面の PDF でも[中間 HTML が残ります](../reference/vscode.md#export-files)。**索引を保存しても、参照先の編集中の文言が PDF に入ることがあります。** 例えば Basic Slot Page だけに未保存の下書きがあると、確認なしでその下書きが入ります。保存した版だけを出力したい場合は、配布用の原文一式を別フォルダーにそろえ、[CLI で出力](project.md)します。
+以下は通常形式での手順です。[画面設計書形式では索引から出力した HTML に各画面の本文も入ります](../reference/vscode.md#project-outputs)。
+
+通常形式では複数画面の PDF でも[中間 HTML が残ります](../reference/vscode.md#export-files)。**索引を保存しても、参照先の編集中の文言が PDF に入ることがあります。** 例えば Basic Slot Page だけに未保存の下書きがあると、確認なしでその下書きが入ります。保存した版だけを出力したい場合は、配布用の原文一式を別フォルダーにそろえ、[CLI で出力](project.md)します。
 
 - 一覧や遷移を共有するには、索引を開いたまま **Export Static HTML** を実行します。この HTML に各画面の本文は入りません。
 - 概要と各画面の本文を一冊にまとめるには **Export PDF** を選びます。冒頭の一覧に続いて二画面の本文が索引の順で並ぶことを確認します。

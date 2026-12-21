@@ -25,7 +25,9 @@
 
 一覧の表示例では、0 件でも HTTP 200 なら `A-HandleAccountResponse` の `empty` から `loaded` に進みます。`loaded-empty-account` はそのときの表示例で、表の `rows: []` が空の一覧を表します。通信失敗なら `failure` から `initialize-error` に移るので、件数は分かりません。
 
-### 同じ状態で表の件数と表示順を変える
+<div id="同じ状態で表の件数と表示順を変える"></div>
+
+### 同じ状態で表の行数と図の順番を変える
 
 [一覧の表示例を編集する](../../../examples/editor/scenario-samples.html)から **Download** で実習用のコピーを保存し、[VS Code](editor.md) で開きます。**State Views** の **desktop** で、通常の `loaded` に Workspace と Analytics の2行があることを確かめます。
 
@@ -34,7 +36,9 @@
 
 通常の図には状態と同じ名前を付けるだけです。別名の図では `state` で元の状態を指定します。`before` で変わるのは図の順番だけです。
 
-### 初回と再試行の取得先を両方変える
+<div id="初回と再試行の取得先を両方変える"></div>
+
+### 再試行を追加して初回と再試行の取得先を変える
 
 同じコピーで、失敗時に **Retry** を押せるようにします。初回は `page.load`、再試行はボタンから取得します。両方の要求を別々に点検できるように、ここでは操作を分けます。
 
@@ -74,9 +78,9 @@
 
 | 取得中の `fetching` では Refresh が無効 | 成功した `loaded` では表に2行 |
 | --- | --- |
-| [![Fetching items とスピナー](../../assets/manual-editing/async-fetching.png)](../../assets/manual-editing/async-fetching.png) | [![Account setup と Billing review](../../assets/manual-editing/async-loaded.png)](../../assets/manual-editing/async-loaded.png) |
+| ![Fetching items とスピナー](../../assets/manual-editing/async-fetching.png) | ![Account setup と Billing review](../../assets/manual-editing/async-loaded.png) |
 | **0 件の `empty` では該当なし** | **失敗の `fetch-error` では件数不明** |
-| [![No items are available.](../../assets/manual-editing/async-empty.png)](../../assets/manual-editing/async-empty.png) | [![Items could not be loaded.](../../assets/manual-editing/async-fetch-error.png)](../../assets/manual-editing/async-fetch-error.png) |
+| ![No items are available.](../../assets/manual-editing/async-empty.png) | ![Items could not be loaded.](../../assets/manual-editing/async-fetch-error.png) |
 
 図を選ぶと原寸で見られます。この例は 0 件を独立した状態で表します。
 

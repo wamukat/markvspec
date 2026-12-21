@@ -74,9 +74,14 @@
 
 変更の理由は `### 1:E-Title Heading` と箇条書きの間に段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
 
-例えば「初めての利用者を迎える。」と書き、編集画面で **Download** を押します。保存した `hello-screen.vspec.md` から[CLI で HTML と PDF を作ります](share.md)。どちらも **Element Summary** の `E-Title` の行で **Description** を見てください。図の見出しは「Welcome」のまま、表には理由が載ります。
+例えば「初めての利用者を迎える。」と書き、編集画面で **Download** を押します。保存した `hello-screen.vspec.md` を [VS Code でプレビュー](editor.md#拡張をインストールしてプレビューを開く)します。図の見出しは「Welcome」のままです。**Element Summary** の `E-Title` の行を見ると、**Description** に理由の先頭の段落が載ります。
 
-理由が二段落あるときは、通常形式（classic）の HTML と PDF で、同じ行に二段落目の末尾まで載っているか確認します。プレビューの要素概要には先頭の段落だけが出ます。以前の版では PDF も先頭の段落だけになるため、その場合は全文を確認した HTML を渡します。
+<details>
+<summary>二段落目以降も設計書の読者に渡すとき</summary>
+
+[通常形式（classic）の HTML と PDF を作り](share.md)、同じ行に二段落目の末尾まで載っているか確認します。以前の版では PDF も先頭の段落だけになるため、その場合は全文を確認した HTML を渡します。
+
+</details>
 
 変更の理由を設計書に残さず、編集する人だけに伝える場合は、[作業メモを本文と別の行に書きます](../reference/file-format.md#authoring-comments)。`.vspec.md` を渡すとメモも読めます。
 

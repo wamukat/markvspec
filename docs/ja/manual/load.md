@@ -1,6 +1,6 @@
 # 初回表示とデータ取得を分ける
 
-[商品一覧の例](../../../examples/editor/catalog.html)では、アクセスを許可された人にだけ一覧の枠を見せ、初回表示後に中身を取得します。**Download** で原文を `catalog.vspec.md` として保存し、そのフォルダーで[CLI](cli.md) で入口の値と最初の送信先を確認します。
+[商品一覧の例](../../../examples/editor/catalog.html)では、アクセスを許可された人にだけ一覧の枠を見せ、初回表示後に中身を取得します。**Download** で原文を `catalog.vspec.md` として保存し、VS Code のプレビューで入口と最初の送信先を照合します。
 
 ## 開いた URL から何を受け取るか
 
@@ -71,7 +71,11 @@
 
 ## 許可・拒否で初回の要求を比べ、不正値のエラーを確認する
 
-次を `start.json` に保存します。`branch` には初回処理の「処理番号.結果名」を指定します。
+プレビューの **Entry Points** で `GET /catalog` の `page` を探します。未指定時は `on missing: 1`、保存先は `${model.検索条件.ページ番号}` です。**Request parameters** の `A-Content.P1` で `page` が同じ保存先を読んでいれば、初回の取得にページ番号を引き継げます。別の操作の `page` と取り違えないでください。
+
+プレビューは URL の値を評価しないため、`blocked / unknown` と表示されても、取得の失敗を意味しません。ここまでで指定のつながりを確認できます。値を変えて送信候補まで調べる場合は、原文のフォルダーで [CLI](cli.md) を使います。実際に通信はしません。
+
+**CLI で値を変えて試す場合**　次を `start.json` に保存します。`branch` には初回処理の「処理番号.結果名」を指定します。
 
 ```json
 {"query":"page=0&usageStatus=","branch":"P1.allowed"}
@@ -92,9 +96,9 @@ markvspec evaluate catalog.vspec.md start.json
 
 <div id="page-request"></div>
 
-**URL のページ番号を次の操作まで追う**　ここから始める場合は、[商品一覧の原文を保存](load.md)し、[評価用の入力とコマンドを確認](#許可拒否不正値を試す)してください。
+**URL のページ番号を次の操作まで追う**　ここから始める場合は、[商品一覧の原文を保存](load.md)し、[プレビューで保存先と送信項目を照合](#許可拒否不正値を試す)してください。
 
-同じ `start.json` で `query` を `page=3` に変え、もう一度評価します。作例のページ自体の URL は変えません。
+CLI で試す場合は、同じ `start.json` で `query` を `page=3` に変え、もう一度評価します。作例のページ自体の URL は変えません。
 
 - 受信後の `input.model.検索条件.ページ番号` は数値の `3` です。原文の `A-Content` の P1 で、`params` の `page` が `${model.検索条件.ページ番号}` を読んでいます。
 - 出力の `requests` で `step` が `A-Content.P1` の項目を選び、`params` の `name` が `page` の行を見ます。`status` が `send`、`value` が `3` なら、後続の取得でも同じ値を使えます。`page=0` で試すと、受信時に補正された `1` が送信候補になります。
@@ -115,9 +119,13 @@ markvspec evaluate catalog.vspec.md start.json
 
 別の入口は `point` に見出しの文字列を指定して調べます。アクセス可否の判定自体は外部の処理です。ここでは指定した分岐で起きることを確かめています。
 
-## 複数の結果を待ってから表示する
+<div id="複数の結果を待ってから表示する"></div>
+
+## 複数の応答から次の状態を決める
 
 [並行取得の例](../../../examples/editor/parallel-initial-load.html)は、プロフィールとポイントの両方が必要な画面です。`A-InitialLoad` の P0 で `initializing` に移り、P1 と P2 の両方に `- group: initial-load` を置きます。それぞれに `server` を書き、送信した結果に `continue` を指定します。
+
+両方の応答を待つのは、次の状態を決めるためです。両方が成功すると `ready` から `idle` へ、一方でも失敗すると `failed` から `initialize-error` へ進みます。図には取得中の `initializing` でも氏名とポイントの見本値が出ます。
 
 同じ作例の `## Actions` で、送信側の P2 の後にある**別の操作**を確認します。受信側では `From` が `initializing` で、処理番号は再び P1 から始まります。送信側に P1 を追加すると番号が重複します。
 

@@ -109,7 +109,9 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 <div id="pdf-で図がファイル名に変わったら"></div>
 
-### PDF に図が出ないときは画像の場所と権限を確認する
+<div id="pdf-に図が出ないときは画像の場所と権限を確認する"></div>
+
+### PDF に説明文の画像が出ないときは場所と権限を確認する
 
 説明文に `![申込手順](steps.png)` と書いたときは、原文と同じフォルダーに `steps.png` を置いて出力し直します。配布用の `r1` だけに置いても読み込めません。VS Code では信頼済みのワークスペースでフォルダーを開きます。ファイルだけを開いた場合や制限モードでは、画像の場所が正しくても「申込手順 (steps.png)」と印字されます。
 
@@ -119,7 +121,7 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 ## 画面設計書形式で配布用のファイルを作る
 
-申込フォームのメール欄にエラーが出たときに、入力漏れと登録済みのどちらが原因かを調べられる資料にします。[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を `form-submit-flow.vspec.md` として保存し、PDF には Chrome などの対応ブラウザーを用意します。別ファイルを参照する場合は、両方を含むフォルダーを VS Code または端末で開きます。
+申込フォームのメール欄にエラーが出たときに、入力漏れと登録済みのどちらが原因かを調べられる資料にします。ここまで編集した人は保存済みのコピーを使います。まだ手元にない場合だけ[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を `form-submit-flow.vspec.md` として保存します。PDF には Chrome などの対応ブラウザーを用意します。別ファイルを参照する場合は、両方を含むフォルダーを VS Code または端末で開きます。
 
 CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` があるか、拡張機能の設定に `handoff` があるか、使う方で確認してください。選べない版では上の既定形式の手順を使ってください。
 

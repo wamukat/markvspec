@@ -13,11 +13,13 @@
 
 外枠が出なければ画面先頭の `template` の `src` と `id` を、本文が出なければ画面の `## Slot: content` と外枠の `slot: content` の名前を照合します。
 
-## プロフィールを部分仕様に分ける
+<div id="プロフィールを部分仕様に分ける"></div>
 
-ここからは `small` を使いません。会員ページの外枠は複数画面で使い、プロフィールだけを読み直せるようにします。[CLI](share.md) と次の原文を使い、プロフィールの氏名を一か所直して、外枠と合成した画面で確認します。
+## プロフィールを部分仕様に分けた三つの原文を用意する
 
-空の `account` フォルダーを作り、リンク先の「Download raw file」で次の三つを同じ名前のまま保存します。コマンドは `account` の一つ上で実行します。
+ここからは `small` を使いません。会員ページの外枠は複数画面で使い、プロフィールだけを読み直せるようにします。次の三つを保存したら、VS Code の拡張機能だけで[氏名を直して合成結果を確認](#氏名を直して合成結果を確認する)できます。
+
+空の `account` フォルダーを作り、リンク先の「Download raw file」で次の三つを同じ名前のまま保存します。
 
 | 保存する原文 | ここで決めること |
 | --- | --- |
@@ -121,7 +123,31 @@ markvspec export html responsive/responsive-slot-page.vspec.md --out widths
 
 ## 氏名を直して合成結果を確認する
 
-変更前の HTML を `--out before` で残します。
+1. VS Code で `account/profile-page-with-template.vspec.md` を開き、コマンドパレットで `MarkVSpec: Open Preview` を実行します。`State Views` の `idle` で、外枠の `Account workspace` とプロフィールの `Jane Doe` を確認し、プレビューを閉じます。
+2. `account/profile-summary.partial.vspec.md` を開き、`E-ProfileName` の `- sample: Jane Doe` だけを `- sample: Aki Mori` に変えて保存します。
+3. 親画面の `profile-page-with-template.vspec.md` に戻り、もう一度 `MarkVSpec: Open Preview` を実行します。`idle` で `Account workspace` が残り、氏名が `Aki Mori` に変われば成功です。
+
+続いて `State Views` の `fetch-error` で次の二つを確認します。下の図は同じ状態の英語の HTML 出力です。
+
+| 図の中の文言 | 見当たらないときに確認する定義 |
+| --- | --- |
+| `Profile summary could not be loaded.` | 部分仕様の `E-ProfileError`。親からの状態の対応が `fetch-error: fetch-error` か確認 |
+| `Profile summary could not be refreshed.` | 親画面の `E-RefreshErrorBanner`。`L-ProfileContent` の `Items` にあるか確認 |
+
+![fetch-error で Aki Mori の下に部分仕様のエラー、Refresh profile の下に親画面のエラーが並ぶ](../../assets/walkthrough/reuse-error.png)
+
+英語のプレビューと HTML の `State comparison` で `L-ProfileSummaryHost` の列を縦に読みます。親の `idle`、`fetching`、`fetch-error` に対して部分仕様は順に `loaded`、`fetching`、`fetch-error` です。`State Views` では三つの図すべてに `Aki Mori` が残り、最後の図だけに二つのエラーが加わります。`Refresh profile` を押して通信する必要はありません。
+
+どちらも表示条件は `visible when: fetch-error` です。片方だけ出ていれば、欠けている側のファイルで条件を確認します。
+
+外枠しか見えないときは `slot` の名前、部分だけがないときは親の `Items`、`partials` のパスと ID、左右の状態名を順に照合します。他の画面の確認が必要なら[変更の影響を調べる](project.md)へ進みます。
+
+共通の見出しも変えるには、プレビューを閉じて `account/template-shell.vspec.md` の `E-SectionTitle` で `- label: Account workspace` を `- label: Member workspace` に変えて保存します。手順3と同じ親画面を開き直すと、`Aki Mori` を残したまま見出しが `Member workspace` に変わります。次の実習に進む前に見出しを元に戻して保存してください。
+
+<details>
+<summary>変更前後の HTML を残す場合</summary>
+
+[CLI](share.md) で比較用のファイルを保存できます。上の実習を済ませた場合は氏名を `Jane Doe` に戻して保存します。`account` の一つ上で次を実行し、変更前の HTML を `--out before` で残します。
 
 ```bash
 markvspec validate account --fail-on-warnings
@@ -137,17 +163,6 @@ markvspec validate account --fail-on-warnings
 markvspec export html account/profile-page-with-template.vspec.md --out after
 ```
 
-`after/profile-page-with-template.html` で外枠は同じまま、氏名が `Aki Mori` になれば成功です。続いて `State: fetch-error` の図で次の二つを確認します。
+`after/profile-page-with-template.html` で外枠は同じまま、氏名が `Aki Mori` になれば成功です。`State: fetch-error` の図も[上の手順](#氏名を直して合成結果を確認する)と同じ文言で照合します。
 
-| 図の中の文言 | 見当たらないときに確認する定義 |
-| --- | --- |
-| `Profile summary could not be loaded.` | 部分仕様の `E-ProfileError`。親からの状態の対応が `fetch-error: fetch-error` か確認 |
-| `Profile summary could not be refreshed.` | 親画面の `E-RefreshErrorBanner`。`L-ProfileContent` の `Items` にあるか確認 |
-
-![fetch-error で Aki Mori の下に部分仕様のエラー、Refresh profile の下に親画面のエラーが並ぶ](../../assets/walkthrough/reuse-error.png)
-
-英語の HTML の `State comparison` で `L-ProfileSummaryHost` の列を縦に読みます。親の `idle`、`fetching`、`fetch-error` に対して部分仕様は順に `loaded`、`fetching`、`fetch-error` です。`State Views` では三つの図すべてに `Aki Mori` が残り、最後の図だけに二つのエラーが加わります。`Refresh profile` を押して通信する必要はありません。
-
-どちらも表示条件は `visible when: fetch-error` です。片方だけ出ていれば、欠けている側のファイルで条件を確認します。
-
-外枠しか見えないときは `slot` の名前、部分だけがないときは親の `Items`、`partials` のパスと ID、左右の状態名を順に照合します。他の画面の確認が必要なら[変更の影響を調べる](project.md)へ進みます。
+</details>
