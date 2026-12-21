@@ -1,3 +1,5 @@
+import { tableHoverCss } from "./design/table-hover.js";
+
 // Document typography stays outside the authored wireframe. Media-specific shells
 // own positioning, source controls and the existing viewport print scale.
 export function documentDesignCss(live = false, documentId = ""): string {
@@ -36,6 +38,10 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
 .state-comparison .state-badge{margin-left:6px}
 .document :is(.state-view-anchor,tr,.action-detail){scroll-margin-top:var(--markvspec-sticky-offset,12px)}
 .repeated-guide{display:none}
+${tableHoverCss(".document .spec-table")}
+@media screen and (hover:hover){
+  .document .spec-table>tbody>tr:hover:has(.mm-repeated-badge){color:var(--doc-ink)}
+}
 @media screen{
   :root{--markvspec-heading-state-views:${live ? 19 : 24}px;--markvspec-heading-viewport:${live ? 17 : 20}px;--markvspec-heading-state:${live ? 16 : 19}px;--markvspec-heading-detail:${live ? 14 : 16}px;--markvspec-heading-badge:12px}
   .document{font-size:${live ? 14 : 16}px;line-height:1.65}
@@ -43,7 +49,6 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .doc-section{margin-block-end:32px}
   .document .spec-table,.document .action-detail :is(dt,dd),.document .state-screen-detail-heading,.state-comparison p{font-size:${live ? 13 : 14}px}
   .document .spec-table :is(th,td){padding:8px}
-  .document .spec-table tbody tr:hover{background:var(--doc-selection)}
   .document .wireframe-section{border:1px solid var(--doc-line);background:white;box-sizing:border-box}
   .document .wireframe-section .mm-wireframe{margin-inline:auto}
   .document .mm-marker[role=link]{pointer-events:auto;cursor:pointer}

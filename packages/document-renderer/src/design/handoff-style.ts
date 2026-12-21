@@ -1,3 +1,5 @@
+import { tableHoverCss } from "./table-hover.js";
+
 export const handoffStyle = `
 *{box-sizing:border-box}
 html{background:#e8eff1;color:#183347;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;overflow-wrap:anywhere}
@@ -25,7 +27,10 @@ b,strong{color:#075750}
 .spec th,.spec td{padding:.42em .58em;text-align:left;vertical-align:top;border-bottom:1px solid #c4d5dc;white-space:pre-wrap}
 .spec th{background:#deebef;color:#173b52;font-weight:650}
 .spec tr:nth-child(even) td{background:#f6f9fa}
-.spec tr:hover td{background:#eef7f6}
+${tableHoverCss(".spec")}
+@media screen{
+  .spec>tbody>tr:target{outline:2px solid #005f70;outline-offset:-2px}
+}
 pre{white-space:pre-wrap;font-size:inherit}
 .drawing{margin:.55em 0;border:1px solid #b6cbd5;border-radius:5px;background:white}
 figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
