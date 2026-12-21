@@ -23,3 +23,9 @@ test("hover preserves a separate outline for focused and targeted rows", () => {
   assert.match(documentDesignCss(true), /\.document tr:focus,\.document tr:target\{outline:/);
   assert.match(handoffStyle, /\.spec>tbody>tr:target\{outline:/);
 });
+
+test("a horizontally scrolled transition matrix keeps both the axis and source state", () => {
+  const css = documentDesignCss(true);
+  assert.match(css, /\.state-transition-matrix th:is\(\[scope=row\],\.state-transition-axis-cell\)\{position:sticky;left:0/);
+  assert.match(css, /\.spec-table-wrap:has\(>\.state-transition-matrix\)\{scroll-padding-left:/);
+});

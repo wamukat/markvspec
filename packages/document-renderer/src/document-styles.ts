@@ -54,7 +54,10 @@ ${tableHoverCss(".document .spec-table")}
   .document .mm-marker[role=link]{pointer-events:auto;cursor:pointer}
   :focus-visible,.document tr:focus,.document tr:target{outline:2px solid var(--doc-link);outline-offset:-2px}
   .document tr:focus{background:var(--doc-selection)!important}
-  .state-comparison .spec-table th[scope=row]{position:sticky;left:0;z-index:1}
+  .state-comparison .spec-table th[scope=row],
+  .state-transition-matrix th:is([scope=row],.state-transition-axis-cell){position:sticky;left:0;z-index:1}
+  .state-transition-matrix .state-transition-axis-cell{width:112px}
+  .spec-table-wrap:has(>.state-transition-matrix){scroll-padding-left:128px}
   .state-comparison{container-type:inline-size}
   /* Use the available document width, including when the contents panel is open. */
   @container (width < 38rem){
