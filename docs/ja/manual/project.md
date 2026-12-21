@@ -1,17 +1,28 @@
 # 画面・文書の一覧を作り、変更の影響を調べる
 
-| 作りたい一覧 | 用意するもの | 出力と確認箇所 |
+| 調べたいこと | 用意するもの | 出力と確認箇所 |
 | --- | --- | --- |
+| 画面の移動を図で追いたい | [索引と参照先一式](#図で画面の移動を追う) | VS Code のプロジェクトプレビューで矢印と遷移表を照合 |
 | 画面と遷移先、診断を調べたい | [原文フォルダー](#folder-summary) | `project-summary.md` の **Screens**（画面2件）、**Transitions**（遷移先）、**Diagnostics**（診断） |
 | 配布する文書を順に並べたい | [プロジェクト索引](#配布する順序と対象を固定する) | `document-list.md`。画面2件にテンプレートと部分画面を加えた4件 |
 
-手元の原文で画面だけを一覧にするには、[集計コマンド](#folder-summary)の `account` を対象フォルダーに置き換えます。配布一覧の例も最初から試す場合は、まず次の節で四つのファイルをそろえてください。
+手元の原文で画面だけを一覧にするには、[集計コマンド](#folder-summary)の `account` を対象フォルダーに置き換えます。配布一覧の例も最初から試す場合は、まず[集計範囲を決めて](#集計する範囲を決める)四つのファイルをそろえてください。
 
 会員ページの共通見出しを変更するとき、確認すべき画面を洗い出してから修正します。ここでは [CLI](share.md#cli-を用意する) と二画面を使います。最後に、定義元の履歴と両画面の新しい見出しを照合します。配布順を指定した索引があれば、[二画面を一冊の PDF にして渡す](#二画面を一冊の-pdf-にして渡す)手順に進めます。
 
+## 図で画面の移動を追う
+
+この実習だけは [07-project-documents 一式](https://github.com/wamukat/MarkVSpec/tree/main/examples/07-project-documents) を使います。リポジトリのトップで **Code → Download ZIP** を選び、展開して `examples/07-project-documents` を VS Code で開きます。`account-project.vspec.project.md` と同じ階層に `screens`、`templates`、`partials` を残してください。
+
+1. `account-project.vspec.project.md` を開き、コマンドパレットで `MarkVSpec: Open Preview` を実行します。画面単体を開くと、その画面内の状態遷移が表示されます。索引だけを保存した場合は参照先を読み込めないため、`Diagnostics` のパスとフォルダー構成を照合します。
+2. `Project Transition Diagram` で `Account Dashboard` から `Account Settings` に向かう矢印をたどります。`A1 Open settings / selected` が目印です。
+3. `Project Transitions` で `A1 Open settings` の行を探します。出発時の状態は `idle`、結果は `selected`、遷移先は `SCR-ACCOUNT-SETTINGS` です。`Screens` で遷移元 `SCR-ACCOUNT-DASHBOARD` のパスを調べ、`screens/account-dashboard.vspec.md` の `A-OpenSettings` で `navigate` を確認します。
+
+![英語のプロジェクトプレビューで、Dashboard から Settings への矢印と表の A1 Open settings の行が対応する](../../assets/walkthrough/project-arrow.png)
+
 ## 集計する範囲を決める
 
-[共通部分の実習](reuse.md)を済ませた人は `account` に [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を追加します。ここから始める場合は、空の `account` を作り、上の `basic-slot-page.vspec.md` に加えて、 [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md)、[profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md)、[profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) も保存します。
+ここからは `05-reuse` の作例を使います。[会員ページの実習](reuse.md#プロフィールを部分仕様に分ける)で三つのファイルを保存した人は `account` に [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を追加します。ここから始める場合は、空の `account` を作り、上の `basic-slot-page.vspec.md` に加えて、 [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md)、[profile-page-with-template.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-page-with-template.vspec.md)、[profile-summary.partial.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/profile-summary.partial.vspec.md) も保存します。
 
 <div id="folder-summary"></div>
 
@@ -48,7 +59,7 @@ markvspec export project-summary form-submit-flow.vspec.md --out trace
 
 <div id="missing-file"></div>
 
-**診断にファイル名がないとき**　この例の `Diagnostics` では `File` が `-`、`Line` が `131` です。`Message` にある操作と遷移先を `Transitions` で探し、その行の `Source`（`SCR-FORM-SUBMIT-FLOW`）を `Screens` の画面 ID と照合します。`File` にある `form-submit-flow.vspec.md` を開き、該当行の `navigate: SCR-THANK-YOU` を確認します。行番号は原文を編集すると変わります。
+**診断にファイル名がないとき**　この例の `Diagnostics` では `File` が `-`、`Line` が `137` です。`Message` にある操作と遷移先を `Transitions` で探し、その行の `Source`（`SCR-FORM-SUBMIT-FLOW`）を `Screens` の画面 ID と照合します。`File` にある `form-submit-flow.vspec.md` を開き、該当行の `navigate: SCR-THANK-YOU` を確認します。行番号は原文を編集すると変わります。
 
 URL で遷移する画面を集計する場合は、例えば `/items?sort=date` と `/items#details` はどちらも `route: /items` に一致します。候補が複数なら外部扱いになります。`Diagnostics` に出た候補から目的の画面 ID を選び、`navigate` に指定して再集計します。[URL の照合条件](../reference/actions.md#画面遷移)も確認してください。
 
