@@ -1590,3 +1590,68 @@ test("comparison retains menu item conditions, enabled layouts and mapped partia
   assert.match(renderStaticDesignDocumentHtml(page).split("</table>").find(table => table.includes('class="state-comparison"')) ?? "",
     /L-ProfileSummaryHost.*PRT-PROFILE-SUMMARY → loaded/);
 });
+
+test("static action details retain all triggers while each state lists only rendered origins", () => {
+  const source = `---
+id: SCR-COST
+type: screen
+title: Cost
+---
+
+# SCR-COST Cost
+
+## States
+
+- ready*
+- failed
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Send
+- E-Retry
+
+## Elements
+
+### E-Send Button
+
+- label: Send
+- action: A-Send
+- visible when: ready
+
+### E-Retry Button
+
+- label: Retry
+- action: A-Send
+- visible when: failed
+
+## Actions
+
+### A-Send Send
+
+#### From
+- ready
+- failed
+
+#### P1: Process Send
+- request:
+  - method: POST
+  - path: /expenses
+- case: failure
+  - state: failed
+`;
+  const triggers = (html: string) => html.match(/E-\w+\.click/g) ?? [];
+  for (const both of [false, true]) {
+    const html = renderStaticDesignDocumentHtml(parseMarkVSpec(both ? source.replace("when: failed", "when: ready") : source));
+    const views = html.split('class="doc-section state-screen-section"');
+    const all = ["E-Retry.click", "E-Send.click"];
+    assert.deepEqual(triggers(views[1]!), both ? all : ["E-Send.click"]);
+    assert.deepEqual(triggers(views[2]!.split('id="action-details"')[0]!), both ? [] : ["E-Retry.click"]);
+    assert.deepEqual(triggers(html.split('id="action-details"')[1]!), all);
+  }
+});

@@ -7,6 +7,7 @@ import {
   type TableCell
 } from "./design-document-renderer.js";
 import {
+  actionTriggerLabels,
   formControlSpecForElement,
   isPreviewEvaluableCondition,
   layoutConditionValues,
@@ -72,8 +73,7 @@ export interface StateViewSpecTableRenderer {
   ): string;
   renderActionsTable(
     actions: ParsedAction[],
-    stateName: string | undefined,
-    stateNames: ReadonlySet<string>,
+    renderedElementIds: ReadonlySet<string>,
     repeatedActionIds: ReadonlySet<string> | undefined,
     emptyWhenRepeatedHidden: boolean
   ): string;
@@ -233,8 +233,7 @@ export function createStateViewSpecTableRenderer(
 
   const renderActionsTable = (
     actions: ParsedAction[],
-    state: string | undefined = undefined,
-    stateNames: ReadonlySet<string> = new Set(),
+    renderedElementIds: ReadonlySet<string>,
     repeatedActionIds?: ReadonlySet<string>,
     emptyWhenRepeatedHidden = false
   ): string => {
@@ -254,20 +253,19 @@ export function createStateViewSpecTableRenderer(
         helpers.label("trigger"),
         ...(showOverview ? [helpers.label("overview")] : [])
       ],
-      rows.map((row) => renderActionRow(row.action, state, stateNames, row.repeated, showOverview, row.overview))
+      rows.map((row) => renderActionRow(row.action, renderedElementIds, row.repeated, showOverview, row.overview))
     ), emptyWhenRepeatedHidden);
   };
 
   const renderActionRow = (
     action: ParsedAction,
-    _state: string | undefined,
-    _stateNames: ReadonlySet<string>,
+    renderedElementIds: ReadonlySet<string>,
     repeated = false,
     showOverview = false,
     overview = ""
   ): string[] => [
     renderRepeatedEntityRefCell(action.id, repeated),
-    helpers.renderTrigger(action.triggeredBy),
+    actionTriggerLabels(action, renderedElementIds).map(trigger => helpers.renderTrigger(trigger)).join("<br>"),
     ...(showOverview ? [overview] : [])
   ];
 

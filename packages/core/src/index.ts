@@ -90,6 +90,7 @@ export {
   actionOutcomeForTransition,
   actionOutcomeSummaries,
   actionTransitionCaseReference,
+  actionTriggerLabels,
   actionTriggerReadModel,
   buildMarkVSpecActionEnvelopeReadModel,
   isDocumentLifecycleAction,

@@ -1,6 +1,6 @@
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
-import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
+import { actionTriggerLabels, buildViewportStateScreenReadModels } from "@markvspec/core/browser";
 import { renderStateComparison } from "./state-comparison.js";
 export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
@@ -779,7 +779,7 @@ function renderStaticActionDetail(
 ): string {
   const rows = [
     [messages.overview, renderStaticEntityOverview(result, action.overview ?? [])],
-    [messages.trigger, action.triggeredBy ? escapeHtml(action.triggeredBy) : ""],
+    [messages.trigger, actionTriggerLabels(action).map(escapeHtml).join("<br>")],
     [messages.from, action.fromStates.map(renderStaticStateLabel).join(", ")],
     [messages.process, renderStaticProcessSteps(result, messages, action)],
     [messages.notes, renderStaticEntityNotes(result, action.notes ?? [])]

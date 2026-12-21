@@ -1,5 +1,5 @@
 import { stateViewAnchor } from "./state-comparison.js";
-import { documentDisplayRenderer, buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
+import { actionTriggerLabels, stateScreenActionsForModel, documentDisplayRenderer, buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderDisplayContentSpecBox,
@@ -122,6 +122,7 @@ function renderStateScreenSection(
   </section>
   ${renderScenarioSamplesBox(result, model, messages, support)}
   ${renderElementSummary(result, model, messages, support)}
+  ${renderSharedActionContext(result, model, messages, support)}
   ${renderInputFormSpecBox(result, model, messages, elementSpecSupport)}
   ${renderDisplayContentSpecBox(result, model, messages, elementSpecSupport)}
   ${renderStaticLayoutsSpecBox(result, model, messages, support, stateNames)}
@@ -136,6 +137,21 @@ function sampleOverridesFromScenarioSamples(
     return undefined;
   }
   return Object.fromEntries(samples.map((sample) => [sample.elementId, sample]));
+}
+
+function renderSharedActionContext(
+  result: MarkVSpecParseResult,
+  model: StateScreenReadModel,
+  messages: RendererMessages,
+  support: StaticStateViewRenderingSupport
+): string {
+  if (!result.actions.some(action => action.sharedTriggers)) return "";
+  const rows = stateScreenActionsForModel(result, model).map(action => [
+    support.escapeHtml(action.id),
+    actionTriggerLabels(action, model.renderedIds.elementIds).map(trigger => support.escapeHtml(trigger)).join("<br>")
+  ]);
+  return rows.length ? `<h5 class="state-screen-subheading">${support.escapeHtml(messages.actions)}</h5>
+    ${support.renderTable([messages.action, messages.trigger], rows)}` : "";
 }
 
 function renderElementSummary(

@@ -2,6 +2,7 @@ import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
 import {
+  actionTriggerLabels,
   effectiveHistoryFields,
   latestHistoryBasicInfo,
   parseDisplayMessageReference,
@@ -1023,7 +1024,7 @@ function renderScreenTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>):
   const rows = result.actions.flatMap((action) => action.transitions
     .filter((transition) => isTerminalTransitionTarget(transition.to))
     .map((transition) => [
-      renderTrigger(result, action.triggeredBy),
+      actionTriggerLabels(action).map(trigger => renderTrigger(result, trigger)).join("<br>"),
       renderScreenTransitionAction(result, action, transition.result),
       renderStateLabel(transition.from),
       renderScreenTransitionTarget(result, transition.to),
@@ -1345,7 +1346,7 @@ function renderActionDetail(
 ): string {
   const rows = [
     [label(result, "overview"), renderActionOverview(markdownResult, action)],
-    [label(result, "trigger"), renderActionDetailTrigger(result, action.triggeredBy)],
+    [label(result, "trigger"), actionTriggerLabels(action).map(trigger => renderActionDetailTrigger(result, trigger)).join("<br>")],
     [label(result, "from"), renderFromStates(action.fromStates)],
     [label(result, "process"), renderProcessSteps(result, action, true)],
     [label(result, "responses"), renderResponses(action.responses)],

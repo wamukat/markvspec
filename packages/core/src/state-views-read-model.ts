@@ -3,6 +3,7 @@ import { documentModelOptions } from "./model-paths.js";
 import { ruleVisibility, isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { actionAppliesToState } from "./action-applicability.js";
 import {
+  actionTriggerLabels,
   isSystemEventAction,
   processLifecycleTriggerSource
 } from "./action-envelope-read-model.js";
@@ -764,7 +765,7 @@ function stateScreenCurrentKey(
     ? JSON.stringify([elementDefinitionSignature(result, id), model.renderedIds.visibilityPaths?.get(id)])
     : kind === "layout"
       ? stateViewLayoutSignature(result, id, model.viewport) ?? ""
-      : actionDefinitionSignature(result, id) ?? "";
+      : actionDefinitionSignature(result, id, model.renderedIds.elementIds) ?? "";
   return `${kind}\u0000${id}\u0000${signature}`;
 }
 
@@ -799,7 +800,7 @@ function signatureProperties(properties: Record<string, string | true>): Record<
   );
 }
 
-function actionDefinitionSignature(result: MarkVSpecParseResult, id: string): string | undefined {
+function actionDefinitionSignature(result: MarkVSpecParseResult, id: string, rendered: ReadonlySet<string>): string | undefined {
   const action = result.actions.find((candidate) => candidate.id === id);
   if (!action) {
     return undefined;
@@ -808,7 +809,7 @@ function actionDefinitionSignature(result: MarkVSpecParseResult, id: string): st
   return JSON.stringify({
     name: action.name,
     fromStates: action.fromStates,
-    triggeredBy: action.triggeredBy,
+    triggeredBy: actionTriggerLabels(action, rendered),
     trigger: action.trigger,
     transitions: action.transitions.map((transition) => ({
       from: transition.from,
@@ -1167,7 +1168,8 @@ function actionHasVisibleElementMarker(
   action: MarkVSpecParseResult["actions"][number],
   renderedElementIds: ReadonlySet<string>
 ): boolean {
-  if (action.trigger && renderedElementIds.has(action.trigger.elementId)) {
+  if (action.sharedTriggers?.some(trigger => renderedElementIds.has(trigger.elementId)) ||
+      (action.trigger && renderedElementIds.has(action.trigger.elementId))) {
     return true;
   }
 

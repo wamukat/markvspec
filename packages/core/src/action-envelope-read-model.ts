@@ -53,6 +53,14 @@ export function buildMarkVSpecActionEnvelopeReadModel(action: MarkVSpecAction): 
   };
 }
 
+/** Omit the rendered set for document-wide action details. */
+export function actionTriggerLabels(action: MarkVSpecAction, rendered?: ReadonlySet<string>): string[] {
+  if (!action.sharedTriggers) return action.triggeredBy ? [action.triggeredBy] : [];
+  return action.sharedTriggers
+    .filter(trigger => !rendered || rendered.has(trigger.elementId))
+    .map(trigger => `${trigger.elementId}.${trigger.event}`);
+}
+
 export function actionTriggerReadModel(action: MarkVSpecAction): MarkVSpecActionTriggerReadModel {
   const raw = action.triggeredBy;
   if (!raw) {

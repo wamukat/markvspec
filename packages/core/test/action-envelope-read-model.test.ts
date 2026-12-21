@@ -205,3 +205,39 @@ assert.equal(
   false
 );
 });
+
+test("shared actions collect distinct triggers independently of element definition order", () => {
+  const buttons = ["Send", "Retry"].map(id => `### E-${id} Button
+
+- label: ${id}
+- action: A-Send`);
+  for (const order of [buttons, [...buttons].reverse()]) {
+    const result = parseMarkVSpec(`---
+id: SCR-COST
+type: screen
+title: Cost
+---
+
+# SCR-COST Cost
+
+## Elements
+
+${order.join("\n\n")}
+
+## Actions
+
+### A-Send Send
+
+#### P1: Process Send
+- request:
+  - method: POST
+  - path: /expenses
+`);
+    assert.equal(result.actions.length, 1);
+    assert.deepEqual(result.actions[0]?.sharedTriggers, [
+      { elementId: "E-Retry", event: "click" },
+      { elementId: "E-Send", event: "click" }
+    ]);
+    assert.equal(result.actions[0]?.processSteps.length, 1);
+  }
+});
