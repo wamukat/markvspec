@@ -166,6 +166,10 @@ document.fonts.ready.then(() => {
     if (!heading) continue;
     if (block.matches("table.spec")) {
       repeat(block, heading);
+      // The repeated table header already names the group on its first page.
+      if (block.matches(".project-map") && block.previousElementSibling?.matches("h3")) {
+        block.previousElementSibling.remove();
+      }
     } else if (block.matches(proseSelector) ||
                (block.matches("p,div.meta,nav") && block.offsetHeight > 440)) {
       // A paragraph, code listing or a long list of uses can span pages
@@ -235,7 +239,11 @@ export async function printHandoffPdf(html: string): Promise<Uint8Array> {
       const content = document.replace(/<a\b([^>]*?) href="#([A-Za-z0-9_.:-]+)"([^>]*)>([\s\S]*?)<\/a>/gu,
         (_, before, id, after, text) => {
           targets.add(id);
-          return `<a${before} data-print-target="#${id}"${after}>${text}<span class="print-page">p.${numbers.get(id) ?? 0}</span></a>`;
+          const page = `<span class="print-page">p.${numbers.get(id) ?? 0}</span>`;
+          // Long return labels can wrap before the row number, even in narrow cells.
+          const row = id.startsWith("project-route-") && /T[0-9]+$/u.exec(text);
+          const label = row ? text.slice(0,row.index) + `<span style="display:inline-block;white-space:nowrap">${row[0]}${page}</span>` : text + page;
+          return `<a${before} data-print-target="#${id}"${after}>${label}</a>`;
         });
       if (!targets.size) throw new Error("Missing handoff PDF links");
       await writeFile(source, content);

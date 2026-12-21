@@ -1,5 +1,5 @@
 import { esc, link, type HandoffContext } from "./handoff-common.js";
-import { navigationTitle, type projectRoutes } from "./handoff-navigation.js";
+import { navigationLinks, type projectRoutes } from "./handoff-navigation.js";
 
 type Project = ReturnType<typeof projectRoutes>;
 type Route = Project["routes"][number];
@@ -53,16 +53,18 @@ function compact(value: string, limit: number) {
   return esc(chars.length > limit ? chars.slice(0,limit).join("") + "…" : value);
 }
 
-function branches(paths: Route[], t: Translate) {
+function branches(paths: Route[], t: Translate, continued: boolean) {
   const { source, target, kind, edge } = paths[0];
   const destination = target
-    ? (target === source ? t("自己宛 ","Self ") : "") + link("node-" + target.prefix,target.doc.definition.screen.id!) + " " + compact(target.doc.definition.screen.title ?? "",24)
+    ? (target === source ? t("自己宛 ","Self ") : "") + link("node-" + target.prefix,t("図内 · ","Diagram · ") + target.doc.definition.screen.id!) + " " + compact(target.doc.definition.screen.title ?? "",24)
     : (kind === "ambiguous" ? t("候補が複数","Ambiguous") : kind === "external" ?
       t("外部","External") : t("未登録","Unregistered")) + " · " + compact(edge.target,80);
   const refs = paths.map(({ anchor, number }) =>
     '<span id="map-' + anchor + '">' + link(anchor,number) + '</span>').join(" ");
-  return '<div class="branch"><span class="arrow">→</span><div class="' +
-    (target ? "endpoint" : "endpoint outside") + '">' + destination + '　' + refs + '</div></div>';
+  const arrow = continued ? "" : '<span class="arrow">→</span>';
+  const more = continued ? "<b>" + t("同じ発着の続き","Same connection (continued)") + "</b><br>" : "";
+  return '<div class="branch">' + arrow + '<div class="' +
+    (target ? "endpoint" : "endpoint outside") + '">' + more + destination + '<br>' + t("表の行 ","Rows ") + refs + '</div></div>';
 }
 
 function component(nodes: ReturnType<typeof topology>["isolated"], title: string, t: Translate) {
@@ -70,12 +72,12 @@ function component(nodes: ReturnType<typeof topology>["isolated"], title: string
   for (const { screen, adjacent, exits, outgoing } of nodes) {
     const { id, title } = screen.doc.definition.screen;
     const terminal = adjacent.size && !exits ? '<b> · ' + t("終点","End") + '</b>' : "";
-    const label = link(screen.prefix,id!) + terminal + (title ? "<br>" + compact(title,64) : "");
+    const label = link(screen.prefix,t("詳細 · ","Details · ") + id!) + terminal + (title ? "<br>" + compact(title,64) : "");
     // Bound each print fragment in both dimensions. A large fan-out or
     // many cases on one edge repeat the source and destination together.
     const edges: string[] = [];
     for (const paths of outgoing.values()) {
-      for (let i = 0; i < paths.length; i += 8) edges.push(branches(paths.slice(i,i+8),t));
+      for (let i = 0; i < paths.length; i += 8) edges.push(branches(paths.slice(i,i+8),t,i > 0));
     }
     for (let i = 0; i < Math.max(1,edges.length); i += 4) {
       const anchor = i ? "" : ' id="node-' + screen.prefix + '"';
@@ -89,16 +91,16 @@ function component(nodes: ReturnType<typeof topology>["isolated"], title: string
 
 export function projectMap(project: Project, t: Translate) {
   const heading = '<h2 id="project-map">' + mapTitle(t) + '</h2>';
-  const table = link("project-transitions",navigationTitle(t));
+  const table = navigationLinks(t,project.routes[0]);
   try {
     const { groups, isolated } = topology(project);
     const summary = t(
       "登録画面間の明示的な移動を、向きを問わずつながる群に分けます。ほかの登録画面との出入りがない画面は孤立、入るだけの画面は終点です。孤立は不具合とは限りません。入口は推定せず、条件の成立や到達を保証しません。",
       "Groups connect registered screens by explicit navigation in either direction. Isolated screens have no links to or from other registered screens and may be intentional. Ends only have incoming links from other screens. No entry is assumed or runtime reachability guaranteed."
     );
-    const guide = t("左の画面から矢印をたどれます。T番号は","Follow arrows from the left. T numbers link to the ");
+    const guide = t("左から矢印をたどります。「詳細」は画面の説明へ、「図内」は遷移先の画面がある左欄へ移動します。T番号は表の各行を示します。","Follow arrows from the left. Details opens the screen description. Diagram points to the destination in the left column. T numbers identify table rows.");
     const count = t("孤立画面","Isolated screens") + " · " + isolated.length;
-    const html = heading + '<p>' + summary + '</p><p>' + guide + table + t("の各行へ。",".") + '</p>' +
+    const html = heading + '<p>' + summary + '</p><p>' + guide + "<br>" + table + '</p>' +
       groups.map((members,i) => component(members,mapTitle(t) + t(" · 群 "," · Group ") + (i+1) +
         " · " + members.length + t("画面"," screens"),t)).join("") +
       (isolated.length ? component(isolated,mapTitle(t) + " · " + count,t) : '<p>' + count + '</p>');
@@ -111,6 +113,7 @@ export function projectMap(project: Project, t: Translate) {
 }
 
 export const mapStyle = `
+.project-map [id^="map-project-route-"]{display:inline-block;white-space:nowrap}
 nav:has(a[href^="#node-"],a[data-print-target^="#node-"]) a{display:inline-block;max-width:100%}
 .project-map .tree{display:grid;grid-template-columns:36% 64%;align-items:center;line-height:1.35}
 .project-map .origin,.project-map .endpoint{border:1px solid #47827f;border-radius:5px;padding:.28em .5em;background:#e6f5f2}
