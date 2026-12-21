@@ -49,11 +49,16 @@
 
 `required` は何を検査するかの指定です。空欄で送信を止めるのは `invalid` の `stop` です。`continue` が `valid` の下だけにあるか確かめます。
 
-ブラウザーの見本を編集したら **Download** で原文を保存します。見本の編集画面には初期表示だけが出ます。[編集後の原文から PDF を作り](share.md)、状態別の図と入力検証表を開きます。
+ブラウザーで編集した場合は **Download** で保存します。ブラウザーの編集画面に出るのは初期表示だけです。保存した原文を [VS Code でプレビュー](editor.md#拡張をインストールしてプレビューを開く)し、状態別の図で `idle-validation-error` を探します。
 
 `.result` で判定を受け取り、`.messages` で表示文を参照します。`idle-validation-error` の見本ではメール欄に **2文とも** 出ます。この見本は契約に含まれるメッセージをまとめて示します。空欄なら1文目だけを出したい場合は、その優先順も `description` に明記してください。判定の実行や実際の文言の出し分けは実装側で試します。
 
-印刷用の入力検証表で、共通の文言は検証全体の行、個別の文言は該当する条件の行にあることを確かめます。[文言の書式と表への反映](../reference/validations.md#error-messages)も参照してください。
+<details>
+<summary>PDF でも文言の印刷位置を確認する場合</summary>
+
+[編集後の原文から PDF を作り](share.md)、印刷用の入力検証表で、共通の文言は検証全体の行、個別の文言は該当する条件の行にあることを確かめます。[文言の書式と表への反映](../reference/validations.md#error-messages)も参照してください。
+
+</details>
 
 ## 検証の単位を変える
 
@@ -251,6 +256,9 @@ locale: en
 
 文字列の比較では `"required"` のように二重引用符で囲みます。`${rule.field} = required` で引用符を省けるのは、左辺の列挙型にその候補があるためです。未登録の候補や `map` にない入力で判定できない場合は、偽と決めずに評価結果の理由を確認します。
 
+<details>
+<summary>CLI で入力を変えて検証条件を確かめる場合</summary>
+
 [CLI を準備](share.md)してから、例の原文を `decisions.vspec.md` として保存し、次を `rule.json` に保存します。
 
 ```json
@@ -262,3 +270,5 @@ markvspec evaluate decisions.vspec.md rule.json
 ```
 
 `results.field.value` は `required`、`validations.V-Name.value` は `true` です。後者は検証を**行う条件**が成立したことを示します。氏名が正しいかはここでは分かりません。`"0"` を `"2"` に変えると `hidden` になり、検証条件も偽になります。別の結果 `restore` に `Expired entry` が出たら、[入口の値を使える時点](load.md)を確認してください。
+
+</details>
