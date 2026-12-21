@@ -1,3 +1,4 @@
+import { projectRoutes, navigationTable, navigationTitle } from "./handoff-navigation.js";
 import { comparison, comparisonLink } from "./handoff-comparison.js";
 import { stateFlow, stateFlowStyle, flowTitle } from "./handoff-flow.js";
 import { transferAppendix } from "./handoff-transfers.js";
@@ -43,6 +44,7 @@ function overview(c: HandoffContext) {
       link(prefix+"-flow",flowTitle(c)),
       link(prefix+"-views",t("2　状態と操作","2　Views and controls")),
       comparisonLink(c),
+      ...(model.index && screen.type === "screen" ? [link("project-transitions",navigationTitle(t))] : []),
       link(prefix+"-actions",t("3　処理と分岐","3　Actions and cases")),
       link(prefix+"-definitions",t("4　詳細仕様","4　Definitions")),
       questions ? link(prefix+"-open",t("未決事項","Open questions")) : "",
@@ -106,9 +108,11 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
     '<div id="top" class="meta">MarkVSpec · ' + t("画面設計書","Screen specification") +
       "　" + link("diagnostics", t("診断 ","Diagnostics ") + diagnostics.length) + (screens ? " · " + link("transfers",t("関連画面の受渡し","Transfers across screens")) : "") + '</div>',
     index ? '<h1>' + esc(title) + '</h1>' : "",
+    ...(index ? [link("project-transitions",navigationTitle(t))] : []),
     all.length > 1 || index ? '<nav>' + all.map(c => link(c.prefix,c.doc.definition.screen.title ?? c.doc.file)).join(" ") + '</nav>' : ""
   ];
   if (index) {
+    parts.push(navigationTable(projectRoutes(index,all),t,returns));
     parts.push('<h2 id="index">' + t("登録文書","Project entries") + "</h2>",
       table([t("登録元","Source"),t("原文","Entry"),t("参照先","Document")],
         index.source.lines.filter(row => !["blank","comment"].includes(row.kind)).map(row => [

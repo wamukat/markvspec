@@ -1,3 +1,4 @@
+import { buildProjectTransitionGraph, projectRouteLookup } from "./project-graph.js";
 import { scenarioCaseCandidates } from "./state-screen-scenario-model.js";
 import { isNode, LineCounter, parseDocument } from "yaml";
 import { parseMarkVSpec, parseReaderDocument } from "./parser.js";
@@ -64,7 +65,12 @@ export interface ReaderCoverage extends ReaderOrigin {
 
 export interface ReaderModel {
   entry: string;
-  index?: { source: ReaderSource; project: MarkVSpecProjectParseResult };
+  index?: {
+    source: ReaderSource;
+    project: MarkVSpecProjectParseResult;
+    graph: ReturnType<typeof buildProjectTransitionGraph>;
+    routeCandidates: ReturnType<typeof projectRouteLookup>;
+  };
   documents: ReadonlyMap<string, ReaderDocument>;
   uses: ReaderUse[];
   /** Only the definitions used by this screen and its nested views, keyed for static rendering. */
@@ -325,32 +331,34 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
   if (!validAlias(entry) || resolveProjectPath(undefined, entry) !== entry || text === undefined) {
     error("input", 1, "entry", "A canonical source name and its content are required.");
   } else if (input.project ?? /(?:^|[.\/])vspec\.project\.md$/iu.test(entry)) {
-    index = { source: readerSource(text), project: parseMarkVSpecProject(text) };
-    const indexLine = metadata(entry, index.source);
+    const source = readerSource(text);
+    const project = parseMarkVSpecProject(text);
+    const indexLine = metadata(entry, source);
     for (const group of ["templates", "screens"] as const) {
-      for (const [i, row] of index.project[group].entries()) {
-        if (index.source.lines[row.location.line - 1]?.kind !== "frontMatter") continue;
+      for (const [i, row] of project[group].entries()) {
+        if (source.lines[row.location.line - 1]?.kind !== "frontMatter") continue;
         row.location = { line: indexLine(group, String(i)) };
         for (const key of ["path", "id", "template", "title"] as const) {
           if (row[key] !== undefined) row.propertyLocations[key] = [{ line: indexLine(group, String(i), key) }];
         }
       }
     }
-    const loaded = loadReaderProject(index.project, {
+    const loaded = loadReaderProject(project, {
       projectPath: entry, readFile: path => validAlias(path) ? input.sources.get(path) : undefined
     });
+    index = { source, project, graph: buildProjectTransitionGraph(loaded), routeCandidates: projectRouteLookup(loaded.screens) };
     // Recompose below with definition paths. Project-loader's original slot
     // diagnostics have no path and would otherwise be attributed to the index.
     const inherited = new Set(loaded.screens.flatMap(item => item.result?.diagnostics ?? []));
     collect(entry, loaded.diagnostics.filter(d => !inherited.has(d)));
-    trace.add(entry, index.source, loaded.project);
+    trace.add(entry, source, loaded.project);
     for (const item of loaded.screens) {
       if (!item.index.template || !item.resolvedPath || item.sourceResult?.screen.templateSrc) continue;
       const match = loaded.templates.find(t => t.index.id === item.index.template);
       if (!match?.resolvedPath || !validAlias(match.resolvedPath)) continue;
       const at = item.index.propertyLocations.template?.[0] ?? item.index.location;
       indexedTemplates.set(item.resolvedPath, {
-        from: { file: entry, occurrence: index.source.lines[at.line - 1] },
+        from: { file: entry, occurrence: source.lines[at.line - 1] },
         to: match.resolvedPath, kind: "template", id: item.index.template
       });
     }
@@ -360,7 +368,7 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
         continue;
       }
       const location = item.index.propertyLocations.path?.[0] ?? item.index.location;
-      const from = { file: entry, occurrence: index.source.lines[location.line - 1] };
+      const from = { file: entry, occurrence: source.lines[location.line - 1] };
       const use: ReaderUse = { from, to: item.resolvedPath, kind: "registration", id: item.index.id };
       uses.push(use);
       read(item.resolvedPath, use);
