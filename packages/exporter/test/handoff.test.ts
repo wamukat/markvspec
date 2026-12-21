@@ -561,3 +561,36 @@ test("nested partials and repeated hosts keep distinct keys even with identical 
   const matrix = $("#d1-comparison").nextUntil("h3").text();
   for (const key of ["P1·4","P3·4"]) assert.ok(matrix.includes(key + " E-ProfileError"));
 });
+
+test("handoff omits empty sections and their links across widths, pre-display states and scenarios (#2533)", async () => {
+  const entry = "01-basics/book-start.vspec.md";
+  const book = examples.get(entry)!;
+  for (const text of [book, book.replace("## States\n\n- ready*",""),
+    book.replace("- ready*", "- start+\n- ready*") + "\n## Preview Scenarios\n\n### alternate\n\n- state: ready\n"]) {
+    const $ = await render(entry,new Map([[entry,text]]));
+    assert.equal($('#d1-comparison, #d1-flow, #d1-actions, [href="#d1-comparison"], [href="#d1-flow"], [href="#d1-actions"]').length,0);
+    assert.match($("main").text(),/比較対象なし.*操作の指定なし/su);
+    assert.doesNotMatch($("main").text(),/目的の記載なし|未評価の条件を含む配置 0|差はありません/u);
+    if (text.includes("alternate")) assert.ok($("figure").length >= 2);
+  }
+  const shell = await render("05-reuse/responsive-template-shell.vspec.md");
+  assert.equal(shell("#d1-comparison").length,0);
+  assert.match(shell("main").text(),/Example values are not input rules.*No comparison available/su);
+});
+
+test("no transitions still allows comparison, with unknown conditions distinguished from no differences (#2533)", async () => {
+  const entry = "01-basics/book-start.vspec.md";
+  const text = examples.get(entry)!.replace("- ready*","- ready*\n- done");
+  const $ = await render(entry,new Map([[entry,text]]));
+  assert.equal($("#d1-flow").length,0);
+  assert.match($("#d1-comparison").nextUntil("h3").text(),/差はありません/u);
+  const unknown = await render(entry,new Map([[entry,text + "\n- disabled when: permission missing\n"]]));
+  const result = unknown("#d1-comparison").nextUntil("h3").text();
+  assert.match(result,/未評価の条件があります/u);
+  assert.doesNotMatch(result,/差はありません/u);
+  assert.match(unknown("main").text(),/未評価.*permission missing/su);
+  assert.equal(unknown("#d1-comparison").nextUntil("h3").find('a[href^="#d1-f"]').length,2);
+  const en = await render(entry,new Map([[entry,text.replace("locale: ja","locale: en")]]));
+  assert.match(en("#d1-comparison").nextUntil("h3").text(),/No differences.*ready.*done/u);
+  assert.match(en("main").text(),/No diagnostics. Check completeness separately/u);
+});

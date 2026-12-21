@@ -32,7 +32,7 @@ test("handoff diagrams link every occurrence to its own source row, including re
   }
 });
 
-test("long labels and dense repeated loops stay distinct, navigation alone gives an empty diagram", async t => {
+test("long labels and dense repeated loops stay distinct, navigation alone keeps the destination without a diagram", async t => {
   const dir = mkdtempSync(join(tmpdir(),"handoff-loops-"));
   t.after(() => rmSync(dir,{recursive:true,force:true}));
   const file = join(dir,"screen.vspec.md");
@@ -40,21 +40,22 @@ test("long labels and dense repeated loops stay distinct, navigation alone gives
   const render = async (text: string) => {
     writeFileSync(file,text);
     assert.equal(await main(["export","html",file,"--format=handoff","--out",dir]),0);
-    return flow(readFileSync(join(dir,"screen.handoff.html"),"utf8"));
+    return readFileSync(join(dir,"screen.handoff.html"),"utf8");
   };
   const label = "LongLabel".repeat(16);
   const steps = Array.from({length:18},(_,i) => "- case: result-" + i + "\n  - state: idle").join("\n");
-  const dense = await render(source.replace("A-Continue Continue","A-Continue " + label).replace("- state: idle",steps));
+  const dense = flow(await render(source.replace("A-Continue Continue","A-Continue " + label).replace("- state: idle",steps)));
   assert.equal(dense.split(label).length - 1,18);
   assert.equal(dense.match(/↻ result-/gu)?.length,18);
-  const cases = await render(source.replaceAll("idle","SCR-LOCAL") + "\n#### Otherwise\n- state: SCR-LOCAL\n");
+  const cases = flow(await render(source.replaceAll("idle","SCR-LOCAL") + "\n#### Otherwise\n- state: SCR-LOCAL\n"));
   assert.equal(cases.match(/class="flow-edge"/gu)?.length,2);
   assert.match(cases,/↻ otherwise/u);
   const implicit = await render(source.replace("#### From\n- idle\n",""));
-  assert.doesNotMatch(implicit,/class="flow-edge"/u);
+  assert.doesNotMatch(implicit,/d1-flow|class="flow-edge"/u);
+  assert.match(implicit,/No start state specified/u);
   const empty = await render(source.replace("- state: idle","- navigate: SCR-NEXT"));
-  assert.match(empty,/href="#d1-actions".*No explicit in-screen transitions.*★ Initial idle/su);
-  assert.doesNotMatch(empty,/class="flow-edge"|Could not render|SCR-NEXT/u);
+  assert.match(empty,/No explicit in-screen transitions.*href="#d1-actions".*SCR-NEXT/su);
+  assert.doesNotMatch(empty,/d1-flow|class="flow-edge"|Could not render|Follow a destination/u);
 });
 
 test("the overview and diagram agree on initial display even with a different partial default", async t => {

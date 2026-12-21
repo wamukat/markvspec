@@ -1,5 +1,4 @@
 import { figureKeys, type FigureKeys } from "./handoff-keys.js";
-import { comparisonLink } from "./handoff-comparison.js";
 import { drawingControl } from "./handoff-controls.js";
 import { citation, badge, triggerStart, type Marked } from "./handoff-evidence.js";
 import { displayLabelForElement, displaySummaryForElement, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
@@ -168,7 +167,7 @@ function placements(c: HandoffContext, surface: ReaderSurface, rootKeys: FigureK
   return { html, rows };
 }
 
-export function renderFigures(c: HandoffContext) {
+export function renderFigures(c: HandoffContext, comparison: string, actions: string) {
   const { doc, t } = c;
   const copy = <T extends Marked>(item: T): T => item.documentRole !== "template" ? item : {
     ...item, documentRole: undefined, properties: { ...item.properties, marker: badge(c, item) }
@@ -261,7 +260,8 @@ export function renderFigures(c: HandoffContext) {
       (notices.length ? '<p class="note">' + notices.join("<br>") + "</p>" : "") +
       `<figure class="drawing"><figcaption>${esc(name)} · ${t("枠／項目／操作の記号は下表を参照","Layout, item and action keys below")}${legend ? "<br>" + legend : ""}</figcaption><div inert>${wire.html}</div></figure>` +
       (others.length ? '<p>' + t("同じ状態 ","Same state ") + others.join(" · ") + "</p>" : "") +
-      placement.html + '<p class="back">' + link(c.prefix,t("概要に戻る","Back to overview")) + " · " +
-      comparisonLink(c) + " · " + link(c.prefix + "-actions",t("処理・分岐","Actions and outcomes")) + "</p>";
+      placement.html + '<p class="back">' + [
+        link(c.prefix,t("概要に戻る","Back to overview")), comparison, actions
+      ].filter(Boolean).join(" · ") + "</p>";
   }).join("");
 }

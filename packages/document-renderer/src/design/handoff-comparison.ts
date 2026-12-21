@@ -7,10 +7,6 @@ import { esc, figureId, figureName, link, table, type HandoffContext } from "./h
 
 import { triggerStart } from "./handoff-evidence.js";
 
-export function comparisonLink(c: HandoffContext) {
-  return link(c.prefix + "-comparison", c.t("状態比較表","State comparison"));
-}
-
 type Row = { heading: string; records: object[]; cells: Map<number,string> };
 
 // Keep source occurrences rather than rendered IDs. The same child can be
@@ -138,13 +134,18 @@ export function comparison(c: HandoffContext) {
     group.push(i);
     widths.set(width,group);
   });
-  const parts = ['<h3 id="' + prefix + '-comparison">' + t("状態比較表","State comparison") + '</h3>'];
-  if (![...widths.values()].some(indices => indices.length > 1)) {
-    return parts.join("") + '<p>' + t("比較できる複数の標準状態がありません。","Fewer than two standard states to compare.") + '</p>';
-  }
+  if (![...widths.values()].some(indices => indices.length > 1)) return { html: "", link: "" };
+  const title = t("状態比較表","State comparison");
+  const parts = ['<h3 id="' + prefix + '-comparison">' + title + '</h3>'];
   parts.push('<p class="meta">' + t("標準図で表示や有効・無効、処理の開始状態との一致が変わる配置を示します。有効でも開始状態外の場合があります。一致しても実行は保証されません。★ は初期表示。未評価の条件によって実際の結果は変わり得ます。別の幅にしかない項目は省きます。",
     "Only changes in appearance, control status or start state match across standard views are shown. An enabled control may be outside its action’s start states. A match does not guarantee execution. ★ marks the initial view. Unevaluated conditions may change the outcome. Items exclusive to other viewports are omitted.") + '</p>');
   for (const [width,indices] of widths) {
+    const target = prefix + "-comparison-" + indices[0];
+    parts.push('<h4 id="' + target + '">' + esc(width) + '</h4>');
+    if (indices.length < 2) {
+      parts.push('<p>' + t("比較対象なし（標準状態が1つ）","No comparison available (one standard state)") + '</p>');
+      continue;
+    }
     const map = new Map<string,Row>();
     const unknown = indices.map(i => collect(c,doc.views[i].documentPreview,i,map)).some(Boolean);
     const cell = (row: Row,i: number) => row.cells.get(i) ?? t("未配置","Not placed");
@@ -158,20 +159,24 @@ export function comparison(c: HandoffContext) {
     for (const group of copies.values()) if (group.length > 1) {
       group.forEach((row,i) => { row.heading += " · " + t("配置 ","placement ") + (i+1); });
     }
-    const target = prefix + "-comparison-" + indices[0];
-    parts.push('<h4 id="' + target + '">' + esc(width) + '</h4>');
-    if (unknown) parts.push('<p class="warn">' + t("未評価の条件があります。各図の配置と条件を確認してください。",
-      "Some conditions were not evaluated. Check the placement details in each figure.") + '</p>');
-    if (!rows.length) {
-      parts.push('<p>' + t("この幅の標準図で比較した配置の表示状態、有効・無効、開始状態との一致に差はありません。","No differences in display status, enabled status or start state matches for placements compared in this viewport’s standard views.") + '</p>');
-      continue;
-    }
-    const back = link(target,prefix.toUpperCase() + " · " + width + " · " + t("状態比較表","State comparison"));
-    for (const row of rows) for (const record of row.records) c.addUse(record,back);
     const name = (i: number) => {
       const state = doc.views[i].view.stateName!;
       return (state === initial?.name ? "★ " : "") + state;
     };
+    if (unknown) parts.push('<p class="warn">' + t("未評価の条件があります。各図の配置と条件を確認してください。",
+      "Some conditions were not evaluated. Check the placement details in each figure.") + '</p>');
+    if (!rows.length) {
+      const result = unknown
+        ? t("比較した項目に差は見られませんが、未評価の条件による違いは判断できません。",
+          "The compared properties show no differences. The effects of unevaluated conditions are unknown.")
+        : t("標準図の表示状態、有効・無効、開始状態との一致に差はありません。",
+          "No differences in visibility, enabled status or start state matches in these standard views.");
+      parts.push('<p>' + result + " " + indices.map(i =>
+        link(figureId(c,i),name(i) + " · " + figureName(c,i))).join("　") + '</p>');
+      continue;
+    }
+    const back = link(target,prefix.toUpperCase() + " · " + width + " · " + t("状態比較表","State comparison"));
+    for (const row of rows) for (const record of row.records) c.addUse(record,back);
     // Repeat the initial column so each printed group stands on its own.
     for (let start = 1; start < indices.length; start += 2) {
       const group = [indices[0],...indices.slice(start,start+2)];
@@ -182,5 +187,5 @@ export function comparison(c: HandoffContext) {
           group.length === 2 ? [40,30,30] : [34,22,22,22]));
     }
   }
-  return parts.join("");
+  return { html: parts.join(""), link: link(prefix + "-comparison",title) };
 }

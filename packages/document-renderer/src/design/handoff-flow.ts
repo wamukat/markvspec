@@ -86,6 +86,7 @@ export function stateFlow(c: HandoffContext, returns: Map<string, string[]>) {
           node(edge.to,destination.id) + '</div>');
       }
     }
+    if (!number) return "";
     const rows = [...groups].map(([name,group]) => {
       const html = group.routes.join("") ||
         '<div class="flow-end">' + node(name) + t("画面内の遷移先なし","No outgoing in-screen transition") + '</div>';
@@ -96,11 +97,9 @@ export function stateFlow(c: HandoffContext, returns: Map<string, string[]>) {
       links.push(back);
       returns.set(key,links);
     }
-    const empty = number ? "" : "<p>" + t("開始状態と遷移先の両方を指定した画面内の遷移はありません。",
-      "No explicit in-screen transitions with both endpoints.") + "</p>";
     // Keep compact diagrams together. Large diagrams can break between routes.
     const layout = number + groups.size <= 14 ? "flow-chart" : "flow-series";
-    return heading + scope + empty + '<div class="' + layout + '">' + rows + '</div>';
+    return heading + scope + '<div class="' + layout + '">' + rows + '</div>';
   } catch {
     return heading + '<p class="warn">' + t("図を生成できませんでした。遷移先は処理ごとに確認してください。",
       "Could not render the diagram. Check each action for its destinations.") + " " + details + "</p>";
