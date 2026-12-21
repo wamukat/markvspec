@@ -34,6 +34,6 @@ test("all specification tables keep the first key and heading visible while scro
     assert.ok(screen.includes("th[scope=row]{position:static;"));
     // Field / Value and From / To / Case / Trigger should fit the narrow view.
     assert.ok(screen.includes(":has(>thead>tr>th:nth-child(5)){min-width:30rem}"));
-    assert.ok(screen.includes(".state-transition-matrix{min-width:36rem}"));
+    assert.ok(screen.includes(".state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}"));
   }
 });

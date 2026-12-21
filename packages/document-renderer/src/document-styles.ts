@@ -99,7 +99,7 @@ ${tableHoverCss(".document .spec-table")}
   .document .spec-table :is(td,th){padding:6px}
   .document .spec-table:not(.state-transition-matrix,.state-comparison table):has(>thead>tr>th:nth-child(5)){min-width:30rem}
   .document .spec-table:not(.state-comparison table)>thead>tr>th:first-child{width:112px}
-  .document .state-transition-matrix{min-width:36rem}
+  .document .state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}
   .document .spec-table-wrap{overflow-x:auto}
   .document .screen-title,main>h1{font-size:24px}
 }
