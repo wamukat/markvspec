@@ -353,6 +353,13 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
     collect(entry, loaded.diagnostics.filter(d => !inherited.has(d)));
     trace.add(entry, source, loaded.project);
     for (const item of loaded.screens) {
+      // The shared loader verifies template registrations but allows other
+      // document types in screens. Handoff promises a screen-only inventory.
+      if (item.sourceResult && item.sourceResult.screen.type !== "screen") {
+        const at = item.index.propertyLocations.path?.[0] ?? item.index.location;
+        error(entry, at.line, "identity",
+          `Project screen ${item.index.id ?? "entry"} requires type screen, found ${item.sourceResult.screen.type ?? "unspecified"}.`);
+      }
       if (!item.index.template || !item.resolvedPath || item.sourceResult?.screen.templateSrc) continue;
       const match = loaded.templates.find(t => t.index.id === item.index.template);
       if (!match?.resolvedPath || !validAlias(match.resolvedPath)) continue;

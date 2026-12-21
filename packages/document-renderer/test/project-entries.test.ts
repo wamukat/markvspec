@@ -62,3 +62,18 @@ test("a template loaded through screen sources alone remains outside registratio
   const contents = render(sources).split('id="project-map"')[0];
   assert.match(contents,/Registered templates \(0\).*References only \(2\).*Template<br>loaded.*TPL-ACCOUNT-SHELL</su);
 });
+
+for (const [kind,id,path] of [
+  ["partial","PRT-ACCOUNT-SUMMARY","partials/account-summary.partial.vspec.md"],
+  ["template","TPL-ACCOUNT-SHELL",template]
+]) {
+  test("a " + kind + " registered as a screen blocks handoff at the project path", () => {
+    const sources = account();
+    sources.set(entry,sources.get(entry)!.replace(/templates:.*?\n---/su,
+      "screens:\n  - id: " + id + "\n    path: " + path + "\n---"));
+    const result = buildReaderModel({ entry,sources });
+    assert.equal(result.ok,false);
+    assert.ok(result.diagnostics.some(d => d.severity === "error" && d.sourcePath === entry && d.line === 7 &&
+      d.message.includes(id) && d.message.includes(kind) && d.message.includes("screen")));
+  });
+}
