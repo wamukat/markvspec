@@ -1,3 +1,4 @@
+import { projectEntries } from "./handoff-entries.js";
 import { indexFigureUses } from "./handoff-keys.js";
 import { mapTitle, projectMap, mapStyle } from "./handoff-map.js";
 import { projectRoutes, navigationTable, navigationTitle } from "./handoff-navigation.js";
@@ -43,6 +44,7 @@ function overview(c: HandoffContext, mapped: boolean) {
       t("未評価の条件を含む配置 ","Placements with unevaluated conditions ") + unknown
     ].filter(Boolean).join(" · ") + '</p>' +
     '<nav>' + [
+      ...(model.index ? [link("entry-" + prefix,t("文書一覧に戻る","Back to contents"))] : []),
       link(prefix+"-flow",flowTitle(c)),
       link(prefix+"-views",t("2　状態と操作","2　Views and controls")),
       comparisonLink(c),
@@ -114,12 +116,13 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
     '<div id="top" class="meta">MarkVSpec · ' + t("画面設計書","Screen specification") +
       "　" + link("diagnostics", t("診断 ","Diagnostics ") + diagnostics.length) + (screens ? " · " + link("transfers",t("関連画面の受渡し","Transfers across screens")) : "") + '</div>',
     index ? '<h1>' + esc(title) + '</h1>' : "",
-    ...(index ? [link("project-map",mapTitle(t)) + " · " + link("project-transitions",navigationTitle(t))] : []),
-    all.length > 1 || index ? '<nav>' + all.map(c => link(c.prefix,c.doc.definition.screen.title ?? c.doc.file)).join(" ") + '</nav>' : ""
+    ...(index ? [link("project-map",mapTitle(t)) + " · " + link("project-transitions",navigationTitle(t)) +
+      " · " + link("index-source",t("プロジェクト原文","Project source"))] : []),
+    index ? projectEntries(model,index,all,t) : all.length > 1 ? '<nav>' + all.map(c => link(c.prefix,c.doc.definition.screen.title ?? c.doc.file)).join(" ") + '</nav>' : ""
   ];
   if (index && project && diagram) {
     parts.push(diagram.html,navigationTable(project,t,returns,diagram.mapped));
-    parts.push('<h2 id="index">' + t("登録文書","Project entries") + "</h2>",
+    parts.push('<h2 id="index-source">' + t("プロジェクト原文","Project source") + "</h2>",
       table([t("登録元","Source"),t("原文","Entry"),t("参照先","Document")],
         index.source.lines.filter(row => !["blank","comment"].includes(row.kind)).map(row => [
           '<span id="index-l' + row.line + '">L' + row.line + '</span>',esc(row.raw),

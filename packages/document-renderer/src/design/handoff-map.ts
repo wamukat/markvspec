@@ -105,7 +105,7 @@ export function projectMap(project: Project, t: Translate) {
     return { html, mapped: true };
   } catch {
     const html = heading + '<p class="warn">' + t("画面と矢印の配置に失敗しました。","Could not lay out screens and arrows. See ") +
-      link("index",t("登録文書","Project entries")) + t("と"," and the ") + table + t("を参照してください。",".") + '</p>';
+      link("index",t("文書一覧","Project contents")) + t("と"," and the ") + table + t("を参照してください。",".") + '</p>';
     return { html, mapped: false };
   }
 }
