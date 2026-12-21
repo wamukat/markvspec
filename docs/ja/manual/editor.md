@@ -18,6 +18,11 @@ id: SCR-FORM-SUBMIT-FLOW
 type: screen
 ```
 
+原文を保存できたら、[拡張のインストール](#拡張をインストールしてプレビューを開く)へ進みます。
+
+<details>
+<summary>作例の一覧からブラウザーで編集して保存する場合</summary>
+
 作例の一覧から[申込フォーム](../../../examples/showcase/form-submit-flow.html)を開くと、**Dynamic Preview** で設計書を読めます。ここから編集するには **Open editor** を押します。以下の図は英語の見本です。図を押すと拡大できます。
 
 ![閲覧画面。Form Submit Flow の右に Open editor、下に原文と設計書の目次がある。](../../assets/manual-editing/showcaseform-submit-flow.png)
@@ -25,6 +30,8 @@ type: screen
 **Online Live Editor** では、左の原文で `E-SubmitButton` を探します。右の **Live Preview** で Plan の下にある Submit がこのボタンです。**Download** で全文を保存してから、設計書に戻るときは **Showcase** を押します。
 
 ![編集画面。左のボタン定義に label: Submit、右の図に Submit があり、上部に Download がある。](../../assets/manual-editing/editorform-submit-flow.png)
+
+</details>
 
 <div id="原文とプレビューを並べる"></div>
 
