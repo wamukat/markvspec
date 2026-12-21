@@ -92,6 +92,8 @@ JSON レポートとして出力します。レポートが `high-risk` の場�
 
 ### HTML・PDF の形式と関連画面
 
+この節の `markvspec` は手元の CLI を指します。`npx` で実行する場合は、以下のコマンドの先頭の `markvspec` を `npx @markvspec/cli@latest` など、確認する版の指定に置き換えます。
+
 `markvspec --help` に `--format` がなければ、形式の指定は省き、以下の [HTML](#html-出力) または [PDF](#pdf-出力) の例を使います。v0.9.2 は通常形式だけに対応しています。
 
 対応版では `export html` と `export pdf` に限り、次のどちらかを一度だけ指定できます。どちらも出力先の `--out` が必要です。
