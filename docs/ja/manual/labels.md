@@ -2,7 +2,7 @@
 
 <div id="仕様書の見出しを変える"></div>
 
-[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) と [CLI](share.md#cli-を用意する) を使い、出力した仕様書の「状態」を「画面の状態一覧」に変えます。ボタンやエラーに書いた文言は原文どおり残ります。
+[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) と [CLI](share.md#cli-を用意する) を使い、出力した仕様書の「状態」を「画面の状態一覧」に変えます。辞書が使えるのは通常形式（`classic`）です。画面設計書形式（`handoff`）と `--messages` は併用できません。ボタンやエラーに書いた文言は原文どおり残ります。
 
 **自分の画面で試す場合**は、`## States` のある原文のフォルダーで以下のコマンドを実行し、`form-submit-flow.vspec.md` を自分のファイル名に置き換えます。言語の指定がなければ冒頭の区切り線（半角ハイフン3個）で囲まれた範囲に `locale: ja` を追加します。すでに `locale: ja` なら、[必要なキー](../reference/configuration.md#見出しからキーを引く)を選び、`labels.yml` の作成から始めます。
 
