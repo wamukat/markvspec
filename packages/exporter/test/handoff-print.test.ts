@@ -132,3 +132,37 @@ test("handoff overlays follow the last field on continuation pages", async t => 
     assert.ok(Number(at(id).get(3)) < Number(at("field").get(3)));
   }
 });
+
+test("a continued drawing caption never occupies a page with just trailing space", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const { handoffStyle } = await import("@markvspec/document-renderer/design/handoff-style");
+  // Vary the final row position around the page boundary. Links let us
+  // identify caption and content pages independently of PDF font encoding.
+  const drawings = [130, 138, 146, 154, 162, 170, 178, 186].map(height => `
+    <div style="break-before:page">Example</div>
+    <figure class="drawing"><figcaption><a href="#end">Caption</a></figcaption>
+      <div class="mm-wireframe"><section class="mm-layout mm-layout-stack">
+        <section class="mm-layout mm-layout-stack">
+          ${'<div class="mm-element-wrap" style="height:90px"><a href="#field">Row</a></div>'.repeat(19)}
+          <div class="mm-element-wrap" style="height:${height}px"><a href="#field">Last row</a></div>
+        </section>
+      </section></div>
+    </figure>`).join("");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <style>${handoffStyle}</style><span id="field">Fields</span>
+    ${drawings}<h2 id="end">End</h2>`)));
+  let captions = 0;
+  for (const page of pdf.getPages().slice(1)) {
+    const links = page.node.Annots();
+    if (!links) continue;
+    const targets = Array.from({length:links.size()}, (_, i) => links.lookup(i, PDFDict).get(PDFName.of("Dest")));
+    if (targets.includes(PDFName.of("end"))) {
+      captions++;
+      assert.ok(targets.includes(PDFName.of("field")), "caption without any rows");
+    }
+  }
+  assert.ok(captions >= 16, "each drawing repeats its caption");
+});
