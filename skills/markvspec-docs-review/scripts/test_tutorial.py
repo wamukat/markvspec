@@ -61,11 +61,14 @@ class TutorialTest(unittest.TestCase):
     def test_invalid_catalog(self):
         original = editions.CURRENT.read_text()
         line = next(s for s in original.splitlines(True) if s.startswith('manual/library\t'))
-        path = self.root/'invalid.tsv'
-        for replacement in (line.replace('tutorial', 'unknown'), line*2, ''):
+        path = self.root.resolve()/'invalid.tsv'
+        invalid = 'Invalid Japanese review'
+        cases = [(line.replace('tutorial', 'unknown'), invalid),
+                 (line*2, invalid), ('', 'missing Japanese reviews')]
+        for replacement, message in cases:
             path.write_text(original.replace(line, replacement))
             with self.subTest(replacement=replacement), patch.object(editions, 'CURRENT', path):
-                with self.assertRaises(ValueError):
+                with patch('prepare.CURRENT', path), self.assertRaisesRegex(ValueError, message):
                     prepare(path, 'ja', self.root/'invalid', ['HEAD'])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Duplicate page'):
             prepare(editions.CURRENT, 'ja', self.root/'duplicate', ['HEAD'], CHAPTERS*2)
