@@ -625,3 +625,46 @@ test("empty local Actions keeps inherited action links and self-transitions (#25
   assert.equal(inherited.find('a[href^="#d2-l"]').text(),"A-Go");
   assert.match($("#d1-flow").nextUntil("h2").text(),/A-Go.*↻/su);
 });
+
+test("handoff preserves prose table cells and source lines across sections (#2535)", async () => {
+  const grid = "| Key | Value | Extra |\n| :--- | ---: | --- |\n| A\\|B | | <script>x</script> |\n| C | ![image](https://example.org/a) | 42 |";
+  const input = examples.get("01-basics/hello-screen.vspec.md")!
+    .replace(/^(## Elements|### 1:E-Title Heading|### A1:A-Continue Continue)$/gmu, "$1\n\n" + grid) +
+    "\n## Notes\n\nBefore\n" + grid + "\nAfter\n\nKey | Value\n--- | ---\nName | Price\n\n" +
+    "~~~\n" + grid + "\n~~~\n\nLeft | Right\n\n| A | B |\n| --- | --- |\n| X | Y | Z |\n";
+  const $ = await render("sample",new Map([["sample",input]]));
+  const tables = $("table.prose-table");
+  assert.equal(tables.length,5);
+  assert.equal($("img,script,[src]").length,0);
+  assert.equal($("pre").text().includes(grid),true);
+  assert.ok($("main").text().includes("Left | Right"));
+  assert.ok($("main").text().includes("| X | Y | Z |"));
+  const lines = input.split("\n");
+  for (const first of lines.flatMap((line,j) => line.startsWith("| Key") ? [j+1] : []).slice(0,4)) {
+    const node = $("#d1-l" + first).closest("table.prose-table");
+    assert.equal(node.length,1);
+    for (let n = first; n < first+4; n++) assert.equal($(node).find("#d1-l"+n).length,1);
+    const row = $(node).find("tbody tr").first();
+    assert.deepEqual(row.find("td").toArray().slice(0,3).map(td => $(td).text()),["A|B","","<script>x</script>"]);
+    assert.equal(row.find("td").eq(1).attr("data-label"),"Value");
+    assert.match($(node).text(),/!\[image\]/u);
+  }
+  assert.match($("main").text(),/Before[\s\S]*After[\s\S]*Price/u);
+});
+
+test("wide prose tables repeat the key and line without duplicating targets (#2535)", async () => {
+  const value = "値".repeat(1200);
+  const input = examples.get("01-basics/hello-screen.vspec.md")!.replace("locale: en","locale: ja") +
+    "\n## Notes\n\n| Key | A | B | C | D | E | F |\n|---|---|---|---|---|---|---|\n| One | a | b | c | d | e | " + value + " |";
+  const $ = await render("sample",new Map([["sample",input]]));
+  const tables = $("table.prose-table");
+  assert.equal(tables.length,2);
+  const n = input.split("\n").length;
+  assert.equal($("#d1-l"+n).length,1);
+  for (const node of tables) {
+    assert.equal($(node).find("td").first().text(),"One");
+    assert.equal($(node).find("td").last().text(),String(n));
+    assert.equal($(node).find("th").last().text(),"原文行");
+  }
+  assert.equal(tables.last().find('td[data-label="F"]').text(),value);
+});

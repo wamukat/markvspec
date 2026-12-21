@@ -1,3 +1,4 @@
+import { proseTable } from "./handoff-prose.js";
 import type { ReaderSourceLine } from "@markvspec/core";
 import { displayReferences } from "@markvspec/core/browser";
 import { type HandoffContext, esc, table } from "./handoff-common.js";
@@ -202,8 +203,15 @@ export function definitionDetails(c: HandoffContext): string {
     }
     if (row.kind === "prose" || row.kind === "code" || row.kind === "unknown") {
       flush();
+      const grid = proseTable(c, index, historyProperties);
+      if (grid) {
+        html.push(grid.html);
+        index += grid.count - 1;
+        continue;
+      }
       const block = [row];
       while (lines[index + 1]?.kind === row.kind && lines[index + 1].line <= row.endLine && !historyProperties.has(lines[index + 1].line)) {
+        if (proseTable(c, index + 1, historyProperties)) break;
         block.push(lines[++index]);
       }
       const tag = row.kind === "code" ? "pre" : "p";

@@ -1,3 +1,4 @@
+import { proseTable } from "./handoff-prose.js";
 import { citation, displayEvidence, callKind, viewEvidence, marked, validationEvidence, triggerConditions } from "./handoff-evidence.js";
 import type { ReaderDocument, ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
 import { type HandoffContext, esc, figureId, figureName, link, table } from "./handoff-common.js";
@@ -244,8 +245,16 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
     return c.refs(value) + (step ? parameterStatus(c, step, n) : "");
   }
 
-  for (const row of doc.source.lines) {
+  for (let index = 0; index < doc.source.lines.length; index++) {
+    const row = doc.source.lines[index];
     if (row.sectionKind !== "Actions" || row.kind === "blank" || row.kind === "comment") continue;
+    const grid = proseTable(c, index);
+    if (grid) {
+      flush();
+      parts.push(grid.html);
+      index += grid.count - 1;
+      continue;
+    }
     const n = row.line;
     const id = esc(c.line(n));
     const back = (backlinks.get(c.line(n)) ?? []).join(" / ");
