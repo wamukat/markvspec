@@ -16,6 +16,7 @@ from users import catalog, read, save, ROOT, PROFILES
 QUESTIONS = {
     'index': 'どの入口を選べばよいか',
     'guide': '何を判断するために、どの例を使うか',
+    'tutorial': '何を作り、各段階の結果をどう確かめるか',
     'recipe': '何ができ、何を先に用意するか',
     'reference': '何を定義し、どの項目を引くか',
 }

@@ -52,7 +52,8 @@ def navigation_sources(ref, lang):
 
 def prepare(config, lang, dest, revisions, pages=None):
     refs_dir = Path(__file__).resolve().parents[1]/'references'
-    if Path(config).resolve() == CURRENT:
+    current_ja = Path(config).resolve() == CURRENT
+    if current_ja:
         if lang != 'ja':
             raise ValueError('current-ja.tsv covers Japanese only')
         _, tasks, criteria = japanese()
@@ -62,6 +63,8 @@ def prepare(config, lang, dest, revisions, pages=None):
     rubric = (refs_dir/'rubric.md').read_text()
     weights = json.loads((refs_dir/'weights.json').read_text())
     if pages:
+        if len(pages) != len(set(pages)):
+            raise ValueError('Duplicate page')
         tasks = {name: tasks[name] for name in pages}
         criteria = {name: criteria[name] for name in pages}
     if not tasks or not revisions:
@@ -71,7 +74,7 @@ def prepare(config, lang, dest, revisions, pages=None):
                 or any(not q.strip() or '\n' in q for q in (*spec['tasks'],*criteria[name]))):
             raise ValueError(name)
     refs = [git('rev-parse','--verify',r+'^{commit}').strip() for r in revisions]
-    check_public(git, refs, lang, tasks)
+    check_public(git, refs, lang, tasks, complete=current_ja and not pages)
     sources = sources_at(refs, lang, tasks)
     dest.mkdir(parents=True, exist_ok=False)
     rng = random.SystemRandom()

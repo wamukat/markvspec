@@ -28,7 +28,7 @@ def japanese():
             page, goal = row['page'], row['goal']
             if (page in users or None in row or not all(x and x.strip() for x in row.values())
                     or row['reader'] not in list('ABCDE')
-                    or row['type'] not in {'guide', 'index', 'recipe', 'reference'}):
+                    or row['type'] not in {'guide', 'index', 'recipe', 'reference', 'tutorial'}):
                 raise ValueError(f'Invalid Japanese review: {row}')
             users[page] = [row['reader'], goal]
             tasks[page] = dict(type=row['type'], tasks=[
@@ -41,10 +41,13 @@ def japanese():
     return users, tasks, criteria
 
 
-def check_public(git, refs, lang, pages):
+def check_public(git, refs, lang, pages, *, complete=False):
     for ref in refs:
         menu = source_menu(git, ref, lang)
         if menu is not None:
-            missing = set(pages) - set(menu_pages(menu))
+            published = set(menu_pages(menu))
+            if complete and published - set(pages):
+                raise ValueError(f'{ref}: missing Japanese reviews: {sorted(published - set(pages))}')
+            missing = set(pages) - published
             if missing:
                 raise ValueError(f'{ref}: not published in Japanese: {sorted(missing)}')
