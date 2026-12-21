@@ -1,51 +1,119 @@
-import type { MarkVSpecRenderOptions } from "@markvspec/core";
+import { validationRuleTargets, type MarkVSpecRenderOptions, type ReaderDocument, type MarkVSpecElement } from "@markvspec/core";
 import { esc, type HandoffContext } from "./handoff-common.js";
 
-// Use document text even for short values. Native controls may truncate inside
-// their shadow DOM and a single select may silently select its first option.
-export function drawingControl(t: HandoffContext["t"]): NonNullable<MarkVSpecRenderOptions["renderControl"]> {
+type Control = Parameters<NonNullable<MarkVSpecRenderOptions["renderControl"]>>[0];
+
+export function masked(e: MarkVSpecElement) {
+  return String(e.properties.type).trim().toLowerCase() === "password";
+}
+
+// Keep the source and the displayed value separate. A declaration (including
+// the submitted value of a checkbox) is not evidence of selection.
+function field(t: HandoffContext["t"], control: Control) {
+  const {element:e, disabled, caption, origin, unusedSample, selected, checked, placeholder, hint} = control;
+  const {type,properties:p} = e;
+  const secret = masked(e);
+  const initial = p["initial value"];
+  const raw = p.value;
+  const reference = typeof raw === "string" && /^(?:E-.+\.value|model\.\S+|\$\{.+\})$/u.test(raw) ? raw : "";
+  const choice = ["Select","MultiSelect","RadioGroup","CheckboxGroup"].includes(type);
+  const file = type === "FileUpload" || type === "FileInput";
+  const toggle = checked !== undefined;
+  const unknown = origin === "unknown" || (reference && (origin === "none" || origin === "value" && control.value === reference));
+  const empty = t("空文字","Empty string");
+  const unspecified = t("値の指定なし","Value unspecified");
+  const unresolved = t("未評価","Not evaluated");
+  const mask = t("マスク","Masked");
   const sources = {
     initial: t("初期値", "Initial value"), sample: t("サンプル", "Sample"),
     override: t("表示例の値", "Example value"), resolved: t("参照結果", "Resolved value"),
-    unknown: t("未評価", "Not evaluated"), value: t("値", "Value"), none: t("値の指定なし", "Value unspecified")
+    unknown: unresolved, value: t("値", "Value"), none: unspecified
   };
-  function line(label: string, text?: string) {
-    return '<span class="control-line"><b>' + label + '</b>' +
-      (text ? ' <bdi>' + esc(text) + '</bdi>' : '') + '</span>';
+  const value = (text: string | true) => text === "" ? empty : secret ? "•••• " + mask : String(text);
+  const line = (key:string, text?:string) => '<span class="control-line"><b>' + esc(key) + '</b>' +
+    (text !== undefined ? ' <bdi>' + esc(text) + '</bdi>' : '') + '</span>';
+  const typeName = [type, p.type, secret && mask,
+    type === "DateInput" && t("日付を手入力","Enter date"),
+    type === "DatePicker" && t("日付を選択","Pick date")].filter(Boolean).join(" · ");
+  const selection = (on:boolean) => on ? t("選択済み","Selected") : t("未選択","Not selected");
+  const detail:string[] = [];
+  const sketch:string[] = [];
+  if (reference && !secret) detail.push(line(t("参照式","Reference"),reference));
+  if (initial !== undefined && (toggle || origin !== "initial")) detail.push(line(sources.initial,value(initial)));
+  if (toggle) {
+    if (raw !== undefined && !reference) detail.push(line(sources.value,value(raw)));
+    if (p.checked !== undefined) detail.push(line("checked",String(p.checked)));
+    const known = p.checked !== undefined || initial !== undefined;
+    const status = known ? selection(checked) : t("初期選択の指定なし","Initial selection unspecified");
+    sketch.push(line(status, known ? checked ? "✓" : "□" : "?"));
+    detail.push(line(status));
+  } else {
+    const source = file && origin !== "none" ? sources[origin] + t("（ファイル選択には未適用）"," (not applied to file selection)") : sources[origin];
+    const shown = unknown ? line(unresolved) : origin !== "none" ? line(source,value(control.value))
+      : initial === "" ? "" : raw === "" ? line(sources.value,empty) : line(unspecified);
+    if (file) {
+      const status = line(t("ファイル選択の指定なし","File selection unspecified"));
+      sketch.push(status);
+      detail.push(status);
+      if (hint) detail.push(line(t("補足","Hint"),hint));
+    } else if (shown) sketch.push(shown);
+    else sketch.push(line(sources.initial,empty));
+    if (shown && (!file || origin !== "none")) detail.push(shown);
+    if (placeholder) {
+      const example = line(t("入力例","Placeholder"),placeholder);
+      detail.push(example);
+      if (!file && (unknown || !control.value)) sketch.push(example);
+    }
+    if (choice) {
+      const known = !unknown && (origin !== "none" || initial === "" || raw === "");
+      if (!e.selectOptions.length) {
+        const none = line(t("候補の記載なし","No options listed"));
+        detail.push(none);
+        sketch.push(none);
+      } else if (!known || !e.selectOptions.some(o => selected.has(o.label))) {
+        const status = line(!known ? t("選択不明","Selection unknown") : t("選択候補なし","No option selected"));
+        sketch.push(status);
+        detail.push(status);
+      }
+      for (const option of e.selectOptions) {
+        const status = !known ? t("候補","Option") : selection(selected.has(option.label));
+        const item = line(status,option.label || empty);
+        detail.push(item);
+        if (type.endsWith("Group") || type === "MultiSelect") sketch.push(item);
+      }
+    }
   }
-  return ({element, classes, disabled, caption, value, origin, unusedSample, selected, checked, placeholder, hint}) => {
-    const raw = element.properties.value;
-    const reference = typeof raw === "string" && /^(?:E-.+\.value|model\.\S+|\$\{.+\})$/u.test(raw) ? raw : "";
-    const file = element.type === "FileUpload" || element.type === "FileInput";
-    const rows: string[] = [];
-    const onlyReference = reference && ((origin === "value" && value === reference) || origin === "none");
-    if (caption && (file || checked !== undefined || element.type.endsWith("Group"))) {
-      rows.push('<span class="control-line">' + esc(caption) + '</span>');
+  if (unusedSample !== undefined) detail.push(line(t("図に未適用のサンプル","Sample not applied"), value(unusedSample)));
+  for (const key of ["source","src","required","min","max","step","accept","multiple","format"]) {
+    if (p[key] !== undefined) detail.push(line(key,String(p[key])));
+  }
+  for (const rule of e.inputRules) detail.push(line(rule.key,rule.value));
+  if (e.propertyMetadata.value?.source) detail.push(line("source",e.propertyMetadata.value.source));
+  const head = line(typeName,disabled ? t("無効","Disabled") : undefined);
+  return { head, caption, sketch:sketch.join(""), detail:detail.join("") };
+}
+
+export function drawingControls(t:HandoffContext["t"]) {
+  const fields:ReturnType<typeof field>[] = [];
+  function render(control:Control) {
+    const {element, classes, disabled} = control;
+    const item = field(t,control);
+    const index = fields.push(item)-1;
+    return `<span class="${esc(classes)} control-text" data-mm-id="${esc(element.id)}" data-mm-field="${index}"${disabled ? ' aria-disabled="true"' : ''}>${item.head}${item.sketch}</span>`;
+  }
+  return {fields,render};
+}
+
+export function fieldReferences(c:HandoffContext, doc:ReaderDocument, e:MarkVSpecElement) {
+  const links:string[] = [];
+  for (const v of doc.composed.validations) {
+    const targets = [v.properties.target,v.properties.input,...v.rules.flatMap(validationRuleTargets)].flat();
+    if (targets.some(x => x?.split(".")[0] === e.id) || e.validations.includes(v.id)) {
+      links.push(c.ref(v,[v.id,...v.rules.map(rule => rule.name)].join(" · ")));
     }
-    if (reference) rows.push(line(t("参照式","Reference"), reference));
-    if (checked !== undefined) {
-      if (typeof raw === "string" && !reference) rows.push(line(t("値","Value"), raw));
-      if (element.properties.checked === undefined && element.properties["initial value"] === undefined) {
-        rows.push(line(t("初期選択の指定なし","Initial selection unspecified")));
-      } else {
-        rows.push(line(checked ? t("選択済み","Selected") : t("未選択","Not selected")));
-      }
-    } else {
-      if (file) rows.push(line(t("ファイル選択の指定なし","File selection unspecified")));
-      if (!onlyReference && !(file && origin === "none")) {
-        const source = file ? sources[origin] + t("（ファイル選択には未適用）", " (not applied to file selection)") : sources[origin];
-        rows.push(line(source, origin === "unknown" ? undefined : value));
-      }
-      if (placeholder) rows.push(line(t("プレースホルダー","Placeholder"), placeholder));
-      if (file && hint) rows.push(line(t("補足","Hint"), hint));
-      for (const option of element.selectOptions) {
-        const status = onlyReference || origin === "unknown" || origin === "none" ? t("候補","Option")
-          : selected.has(option.label) ? t("選択済み","Selected") : t("未選択","Not selected");
-        rows.push(line(status, option.label));
-      }
-    }
-    if (unusedSample !== undefined) rows.push(line(t("図に未適用のサンプル","Sample not applied"), unusedSample));
-    if (disabled) rows.push(line(t("無効","Disabled")));
-    return `<span class="${esc(classes)} control-text" data-mm-id="${esc(element.id)}"${disabled ? ' aria-disabled="true"' : ''}>${rows.join("")}</span>`;
-  };
+  }
+  for (const form of doc.composed.formGroups) {
+    if (form.fields.some(f => f.elementId === e.id)) links.push(c.ref(form,form.id));
+  }
+  return links.join(" · ");
 }

@@ -42,7 +42,20 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 .drawing .mm-layout-grid{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
 .drawing .mm-layout-grid>.mm-marker{grid-column:1/-1}
 .drawing .mm-element-fileinput,.drawing .mm-element-fileupload{flex-wrap:wrap}
-.drawing .control-text,.drawing .control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.field-panel{display:none}
+.field-panel:popover-open{display:block;width:min(32rem,92vw);max-height:82vh;overflow:auto;background:white;color:#183347;padding:1rem;border:2px solid #126d66;border-radius:8px;box-shadow:0 5px 20px #153b5244;overflow-wrap:anywhere}
+.field-panel button{float:right;padding:.5em;cursor:pointer}
+.field-caption{display:block}
+.drawing .field-open{border:none;background:transparent;color:inherit;padding:0;font:inherit;max-width:100%;overflow-wrap:anywhere}
+.drawing .mm-annotation-row a{pointer-events:auto;padding:.35em}
+@supports selector(:popover-open){
+.drawing .field-open{pointer-events:auto;cursor:pointer;text-decoration:underline;min-width:24px;min-height:24px}
+}
+.drawing .control-text{border-color:#8da3b2;color:#183347}
+.drawing .mm-element-select.control-text::after{content:"▾";float:right;margin-top:-1.5em}
+.drawing .mm-element-select.control-text{padding-right:1.5em}
+.drawing .mm-element-select.control-text::after{margin-right:-1em}
+.drawing .control-text,.control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 /* A document can span pages. Keep overlays in reading order, out of the
    repeated caption, and leave the underlying controls legible. */
 .drawing .mm-layout-overlay{position:static;inset:auto;z-index:auto;background:#edf6f7}
@@ -57,7 +70,7 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 :lang(ja) .drawing .mm-layout-disabled>.mm-marker-layout::after{content:" · 無効"}
 .drawing .mm-element:is([disabled],[aria-disabled="true"]):not(.control-text)::after{content:" (Disabled)";margin-inline-start:.3em}
 :lang(ja) .drawing .mm-element:is([disabled],[aria-disabled="true"]):not(.control-text)::after{content:"（無効）"}
-.drawing .control-line{break-inside:avoid}
+.control-line{break-inside:avoid}
 .drawing .control-line b{font-weight:600;font-size:.94em}
 .drawing .control-line+.control-line{margin-top:3px}
 .drawing .mm-table-scroll{overflow:visible}
@@ -79,6 +92,8 @@ h1{font-size:1.6em}
 .drawing>.mm-wireframe,.drawing>div>.mm-wireframe{min-width:0;padding:5px}
 }
 @media print{
+.field-panel,.field-panel:popover-open{display:none!important}
+.drawing .field-open{min-height:0;min-width:0;text-decoration:none}
 html,body{background:white}
 main{margin:0;padding:0;max-width:none;border:none;font-size:10.5pt}
 h2,h3,h4,h5,figcaption{break-after:avoid}

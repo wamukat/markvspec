@@ -227,7 +227,11 @@ export async function printHandoffPdf(html: string): Promise<Uint8Array> {
     const source = join(dir, "print.html");
     const output = join(dir, "print.pdf");
     const nonce = randomBytes(18).toString("base64");
+    // The popovers duplicate accessible placement rows. Strip them before
+    // indexing destinations so no hidden links participate in pagination.
     const document = html
+      .replace(/<aside class="field-panel"[^>]*>[\s\S]*?<\/aside>/gu, "")
+      .replace(/<button type="button" class="field-open"[^>]*>([^<]*)<\/button>/gu, "$1")
       .replace("default-src 'none';", `default-src 'none'; script-src 'nonce-${nonce}';`)
       .replace("</head>", () => `<style>${paper}</style></head>`)
       .replace("</body>", () => `<script nonce="${nonce}">${prepare}</script></body>`);
