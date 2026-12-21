@@ -10,6 +10,7 @@
 | 仕様書を検証する | [`validate`](#検証) | エラーと警告 |
 | 企画文書を調べる | [`diagnose input`](#入力診断) | 入力情報の不足 |
 | 入力に応じた結果を見る | [`evaluate`](#評価) | 判定や送信内容の JSON |
+| 出力する画面を選ぶ | [入力と出力](#入力と出力)・[形式と関連画面](#htmlpdf-の形式と関連画面) | 出力対象と指定できるオプション |
 | 設計書を配布する | [`export html`](#html-出力)・[`export pdf`](#pdf-出力) | HTML または PDF |
 | 対象ファイルを確認する | [`export document-list`](#文書一覧出力) | `document-list.md` |
 | 遷移と診断を確認する | [`export project-summary`](#プロジェクトサマリ出力) | `project-summary.md` |
