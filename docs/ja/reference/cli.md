@@ -170,7 +170,7 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 プロジェクトプレビューと `document-list` の両方に使えるソース例は
 [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 を参照してください。
-通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 ### プロジェクトサマリ出力
 
@@ -202,7 +202,7 @@ URL から画面 ID を特定する条件は[プロジェクト文書](../manual
 部分画面のファイル自体がない場合は参照エラーが出ます。
 
 画面 ID の重複はエラー、ルート重複は警告です。
-集計結果は `project-summary.md` にまとまります。通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
+集計結果は `project-summary.md` にまとまります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
 
 Transitions の行き先が想定と異なる場合は、[画面 ID と URL の照合規則](actions.md#navigation)を確認し、Diagnostics で重複候補を調べます。
 
