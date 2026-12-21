@@ -119,9 +119,13 @@ CLI で試す場合は、同じ `start.json` で `query` を `page=3` に変え�
 
 別の入口は `point` に見出しの文字列を指定して調べます。アクセス可否の判定自体は外部の処理です。ここでは指定した分岐で起きることを確かめています。
 
-## 複数の結果を待ってから表示する
+<div id="複数の結果を待ってから表示する"></div>
+
+## 複数の応答から次の状態を決める
 
 [並行取得の例](../../../examples/editor/parallel-initial-load.html)は、プロフィールとポイントの両方が必要な画面です。`A-InitialLoad` の P0 で `initializing` に移り、P1 と P2 の両方に `- group: initial-load` を置きます。それぞれに `server` を書き、送信した結果に `continue` を指定します。
+
+両方の応答を待つのは、次の状態を決めるためです。両方が成功すると `ready` から `idle` へ、一方でも失敗すると `failed` から `initialize-error` へ進みます。図には取得中の `initializing` でも氏名とポイントの見本値が出ます。
 
 同じ作例の `## Actions` で、送信側の P2 の後にある**別の操作**を確認します。受信側では `From` が `initializing` で、処理番号は再び P1 から始まります。送信側に P1 を追加すると番号が重複します。
 
