@@ -8,7 +8,7 @@
 
 | 目的 | 開いたらここを見る |
 | --- | --- |
-| まず一つボタンを置く | [Hello Screen](../../../examples/showcase/hello-screen.html) の `E-ContinueButton`。原文の `action` から操作へ進む |
+| まず一つボタンを置く | [Hello Screen](../../../examples/showcase/hello-screen.html) の `E-ContinueButton`。原文の `action` から操作へ進む。[ボタン名を変えて保存する](#変更して残す) |
 | アドレスの重複を知らせる | [申込フォーム](../../../examples/showcase/form-submit-flow.html)の `idle-duplicate-email`。入力漏れとの違いを比較 |
 | サインイン後に移動する | [ログイン](../../../examples/showcase/login-basic.html)で `POST` と成功時の `navigate` を別々に探す |
 | 申込中の操作を止める | [本の予約](../../../examples/showcase/book.html)で `waiting` と `failed` のボタンを比較 |
@@ -42,7 +42,7 @@
 
 ### 再試行を追加し、初回と再試行の取得先を新しいパスにそろえる
 
-同じコピーで、失敗時に **Retry** を押せるようにします。初回は `page.load`、再試行はボタンから取得します。両方の要求を別々に点検できるように、ここでは操作を分けます。
+[一覧の実習で保存したコピー](#同じ状態で表の行数と図の順番を変える)で、失敗時に **Retry** を押せるようにします。初回は `page.load`、再試行はボタンから取得します。両方の要求を別々に点検できるように、ここでは操作を分けます。
 
 1. `L-Page` の `Items` で `- E-Title` の次に `- E-Retry` を加え、`## Events` の直前に次の要素を置きます。
 
@@ -104,7 +104,7 @@
 
 ### ログインの成功先と認証失敗の文言も変える
 
-同じコピーで、認証に成功した人はダッシュボードに案内し、失敗した人には再入力を促します。画面の URL は `route: /login` のままです。
+[送信先を変えたコピー](#ログインの送信先だけを変える)で、認証に成功した人はダッシュボードに案内し、失敗した人には再入力を促します。画面の URL は `route: /login` のままです。
 
 1. `A-HandleLoginResponse` の P1 で、200 を受け取る `success` の `navigate: SCR-HOME` を `navigate: SCR-DASHBOARD` に変えます。
 2. 401 を受け取る `failure` の `display` から `E-AuthErrorBanner` をたどり、Elements のその要素で `text: Check your email and password, then try again.` と書きます。
