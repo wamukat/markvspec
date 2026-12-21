@@ -33,6 +33,13 @@ This applies to all tickets on:
 
 ## User documentation acceptance
 
+For historical work, check [eligibility and evidence for reassessment](../markvspec-docs-review/references/retrospective.md)
+at both gates. Only eligible missing historical baselines may use the current-version
+tests in that procedure in place of the historical comparisons below. Require a
+verdict for each original condition. Never infer improvement from a single version.
+Apply all current checks and the normal comparison rules for new edits.
+Consolidation or archival does not establish acceptance or satisfy a blocker.
+
 At both gates verify [unprompted reading](../markvspec-docs-review/references/reading.md). Check the reader’s independence, search-free reading, locked observations before each reveal, final recall, navigation without search, site search and separate coverage audit. Compare each language against the first and previous versions. Hold missing, contaminated, failed, regressed or unresolved results regardless of scores. Require fresh readers after fixes.
 
 For user-facing documentation, use `skills/markvspec-docs-review/SKILL.md` before editing and freeze the comparison tasks. Apply the editorial policy in `docs/ja/maintainers/documentation-editorial-policy.md` or its English counterpart. Check both languages, including replacement paths for moves and deletions. For a new goal without a predecessor, record its first assessment separately.
