@@ -594,3 +594,29 @@ test("no transitions still allows comparison, with unknown conditions distinguis
   assert.match(en("#d1-comparison").nextUntil("h3").text(),/No differences.*ready.*done/u);
   assert.match(en("main").text(),/No diagnostics. Check completeness separately/u);
 });
+
+test("empty Actions headings keep a source anchor without introducing action guidance (#2533)", async () => {
+  const entry = "01-basics/book-start.vspec.md";
+  const source = examples.get(entry)! + "\n## Actions\n";
+  for (const suffix of ["","\n<!-- draft -->\n"]) {
+    const $ = await render(entry,new Map([[entry,source + suffix]]));
+    assert.equal($('#d1-actions, [href="#d1-actions"]').length,0);
+    assert.doesNotMatch($("main").text(),/工程は記載順です/u);
+    assert.equal($("#d1-l" + source.trimEnd().split("\n").length).length,1);
+  }
+  const defined = await render(entry,new Map([[entry,source + "\n### A-Go Go\n"]]));
+  assert.match(defined("#d1-actions").nextUntil("h2").text(),/A-Go.*開始状態の指定なし.*起点指定なし/su);
+});
+
+test("empty local Actions keeps inherited action links and self-transitions (#2533)", async () => {
+  const entry = "05-reuse/basic-slot-page.vspec.md";
+  const template = "05-reuse/template-shell.vspec.md";
+  const $ = await render(entry,new Map([
+    [entry,examples.get(entry)! + "\n## Actions\n"],
+    [template,examples.get(template)! + "\n## Actions\n\n### A-Go Go\n\n#### From\n- idle\n\n#### P1: Process Stay\n- state: idle\n"]
+  ]));
+  const inherited = $("#d1-actions").nextUntil("h2");
+  assert.doesNotMatch(inherited.text(),/Steps follow declaration order/u);
+  assert.equal(inherited.find('a[href^="#d2-l"]').text(),"A-Go");
+  assert.match($("#d1-flow").nextUntil("h2").text(),/A-Go.*↻/su);
+});

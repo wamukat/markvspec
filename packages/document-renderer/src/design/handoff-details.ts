@@ -144,7 +144,16 @@ export function definitionDetails(c: HandoffContext): string {
   // and prose that have no equivalent in the normalized definition.
   for (let index = 0; index < lines.length; index++) {
     const row = lines[index];
-    if (row.kind === "comment" || row.kind === "blank" || row.sectionKind === "Actions") continue;
+    if (row.kind === "comment" || row.kind === "blank") continue;
+    if (row.sectionKind === "Actions") {
+      if (spec.actions.length) continue; // Local actions have their own section.
+      if (row.kind === "heading" && row.depth === 2) {
+        // Retain the source destination without promoting an empty section.
+        flush();
+        html.push(anchor(row.line));
+        continue;
+      }
+    }
     const at = row.line;
     const label = row.value ?? row.raw;
     const definition = declarations.get(at);

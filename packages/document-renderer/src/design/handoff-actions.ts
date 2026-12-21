@@ -201,6 +201,7 @@ function connections(c: HandoffContext, a: ReaderAction, p: ReaderStep) {
 // and unknown extension properties. Only semantic records determine links and flow.
 export function actionDetails(c: HandoffContext, returns: Map<string, string[]>, screens?: ReaderDocument[]): string {
   const { t, doc } = c;
+  if (!doc.definition.actions.length) return "";
   const labels = terms(c);
   const parts: string[] = [];
   let rows: string[][] = [];
