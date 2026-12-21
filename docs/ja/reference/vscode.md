@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.vscode -->
 
-[拡張機能を入れた VS Code](../manual/editor.md) で、対象の仕様書のタブを選びます。**F1** を押して `MarkVSpec:` と入力し、目的のコマンドを選んでください。CLI のインストールは不要です。配布前には[参照先を含む未保存の変更](#export-files)を確認してください。
+初めて使う場合は、[見本の保存と拡張機能のインストール](../manual/editor.md)から始めます。VS Code で対象の仕様書のタブを選びます。**F1** を押して `MarkVSpec:` と入力し、目的のコマンドを選んでください。CLI のインストールは不要です。配布前には[参照先を含む未保存の変更](#export-files)を確認してください。
 
 <div id="vs-code-commands"></div>
 
