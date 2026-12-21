@@ -2,9 +2,11 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-出力に使う言語や辞書は、設定を反映させたい範囲から指定場所を選びます。
+HTML・PDF の形式は、[VS Code の設定](#vs-code-extension-settings)または [CLI のオプション](#cli-options)で選びます。既定は通常形式（`classic`）です。形式を選べない版でも通常形式で出力できます。
 
-- **今回の出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。
+プレビューと通常形式の見出しを変えるには、辞書を使う範囲から指定場所を選びます。
+
+- **今回の CLI 出力だけ**　[CLI オプション](#cli-options)の `--messages` で辞書を指定します。ファイルの `messages` や近くの既定ファイルより優先されます。
 - **1つのファイル**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
 - **複数のファイル**　[既定の辞書を探す範囲](#既定の辞書を探す範囲)は、プレビューと HTML・PDF で異なります。
 
@@ -14,9 +16,9 @@
 | --- | --- | --- |
 | 画面の基本情報 | `.vspec.md` 冒頭の YAML（Front Matter） | 構文解析、プレビュー、出力 |
 | プロジェクト定義 | `.vspec.project.md` | プロジェクトのプレビューと HTML・PDF 出力、`export document-list` |
-| 表示ラベルの辞書 | CLI では `--messages`、共通で Front Matter の `messages`、近くの `markvspec.messages.*` ファイル | HTML・PDF 出力と VS Code プレビューのラベル |
+| 表示ラベルの辞書 | CLI では `--messages`、共通で Front Matter の `messages`、近くの `markvspec.messages.*` ファイル | 通常形式の HTML・PDF と VS Code プレビューのラベル |
 | CLI のオプション | `--out`、`--messages`、`--fail-on-warnings` など | CLI での検証と出力 |
-| VS Code の設定 | [拡張機能専用の設定なし](#vs-code-extension-settings) | ファイルに指定した言語や辞書を反映 |
+| VS Code の設定 | [`markvspec.exportFormat`](#vs-code-extension-settings)（対応版） | 拡張機能から出力する HTML・PDF の形式 |
 
 **URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[商品一覧の原文を保存](../manual/load.md)してから、[評価用の入力を作り](../manual/load.md#許可拒否不正値を試す)、[ページ番号が次の取得に渡るまで](../manual/load.md#page-request)を追います。
 
@@ -44,7 +46,9 @@
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-例えば、設計書のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。Node.js 22 以上と npm を用意し、[申込フォームの原文](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) のあるフォルダーで試します。
+画面設計書形式（`handoff`）には、Front Matter の `messages` も近くの辞書も反映されません。CLI で `--format handoff` と `--messages` を併用するとエラーになります。
+
+例えば、通常形式のワイヤーフレームの見出しを「Canvas」にするには、次の内容を `labels.yml` として `.vspec.md` と同じフォルダーに保存します。ボタンの文言は `.vspec.md` に残ります。Node.js 22 以上と npm を用意し、[申込フォームの原文](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) のあるフォルダーで試します。
 
 ```yaml
 messages:
@@ -79,7 +83,7 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 ### 既定の辞書を探す範囲
 
-| 確認する場所 | 検索範囲 |
+| プレビューまたは通常形式の出力 | 検索範囲 |
 | --- | --- |
 | CLI の単体 HTML | 仕様書のフォルダーからコマンドの実行フォルダーまで。仕様書がその外にあれば仕様書のフォルダーだけ |
 | CLI のプロジェクト HTML、CLI の PDF | 入力した画面または索引のフォルダーだけ |
@@ -87,7 +91,9 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 例えば `locale: ja` の原文 `screens/hello.vspec.md` の一つ上にだけ `markvspec.messages.ja.yml` があるとします。`screens` の親フォルダーを VS Code で開いた場合、プレビューと拡張の Static HTML、PDF には辞書が反映されます。同じ場所で CLI を実行すると、単体 HTML には反映されても PDF には反映されません。両方に使うには、仕様書と同じフォルダーに辞書を置くか、CLI の `--messages` で明示します。
 
-### 辞書が一部しか反映されないとき
+<div id="辞書が一部しか反映されないとき"></div>
+
+### 辞書の全部または一部が反映されないとき
 
 | [CLI の出力](cli.md#表示メッセージ)で確認すること | ラベルの結果 |
 | --- | --- |
@@ -135,7 +141,8 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 | オプション | 意味 |
 | --- | --- |
 | `--out <dir>` / `-o <dir>` | `export` の全4形式で必須の出力先フォルダー。`evaluate` と `diagnose input` は標準出力に JSON を返すため不要。 |
-| `--messages <path>` | HTML・PDF 出力に使う表示ラベルの辞書を指定する。[優先順と相対パスの起点](#renderer-message-files) |
+| `--format classic` / `--format handoff` | HTML・PDF の形式を今回だけ指定する。引数なしの `markvspec` で使い方に `--format` がなければ省略する。 |
+| `--messages <path>` | 通常形式の HTML・PDF に使う表示ラベルの辞書を指定する。[優先順と相対パスの起点](#renderer-message-files) |
 | `--fail-on-warnings` | `validate` と `export project-summary` で警告も失敗扱いにする。 |
 | `--version` / `-v` | [そのコマンドで起動した CLI の版](cli.md#バージョン)を表示する。 |
 
@@ -145,11 +152,17 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 <div id="vs-code-拡張機能の設定"></div>
 
-## VS Code 拡張機能に専用設定はありません
+<div id="vs-code-拡張機能に専用設定はありません"></div>
+
+## VS Code から出力する HTML・PDF の形式
 
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
-拡張機能には MarkVSpec 専用のユーザー設定はありません。開いている仕様書と参照先の辞書や部分画面を読み取ります。[VS Code の操作](./vscode.md)で変更を反映する方法を確認できます。
+VS Code の設定で `markvspec.exportFormat` を検索します。拡張機能を導入済みでこの項目が見つからない場合は、設定を追加せずに[通常形式で出力](../manual/editor.md#読みやすく整えて渡す)します。
+
+項目があれば、**Export Static HTML** と **Export PDF** に使う形式を選べます。ユーザー設定よりもワークスペースの指定が優先されます。[画面設計書形式で出力](../manual/share.md#画面設計書を作る)するときは `handoff`、通常形式に戻すときは同じ場所で `classic` を選びます。プレビューと CLI の出力形式には影響しません。
+
+[VS Code の操作](./vscode.md)で変更を反映する方法を確認できます。
 
 <div id="pdf-出力環境"></div>
 
@@ -157,9 +170,11 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 <div id="pdf-出力に必要な環境"></div>
 
-## PDF の作成に必要なもの
+<div id="pdf-の作成に必要なもの"></div>
 
-Chrome 互換ブラウザーが必要です。自動検出されない場合は、環境変数 `MARKVSPEC_PDF_BROWSER` に実行ファイルの絶対パスを指定します。[指定例と解除方法](../manual/share.md#pdf-を作れないとき)を確認してください。
+## PDF 出力に使うブラウザーの指定
+
+PDF 出力では Chrome などの対応ブラウザーを自動で探します。見つからない場合は、環境変数 `MARKVSPEC_PDF_BROWSER` に実行ファイルの絶対パスを指定します。[指定例と解除方法](../manual/share.md#pdf-を作れないとき)を確認してください。
 
 <div id="注意点"></div>
 
