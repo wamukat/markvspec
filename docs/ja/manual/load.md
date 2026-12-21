@@ -92,7 +92,9 @@ markvspec evaluate catalog.vspec.md start.json
 
 <div id="page-request"></div>
 
-**URL のページ番号を次の操作まで追う**　同じ `start.json` で `query` を `page=3` に変え、もう一度評価します。作例のページ自体の URL は変えません。
+**URL のページ番号を次の操作まで追う**　ここから始める場合は、[商品一覧の原文を保存](load.md)し、[評価用の入力とコマンドを確認](#許可拒否不正値を試す)してください。
+
+同じ `start.json` で `query` を `page=3` に変え、もう一度評価します。作例のページ自体の URL は変えません。
 
 - 受信後の `input.model.検索条件.ページ番号` は数値の `3` です。原文の `A-Content` の P1 で、`params` の `page` が `${model.検索条件.ページ番号}` を読んでいます。
 - 出力の `requests` で `step` が `A-Content.P1` の項目を選び、`params` の `name` が `page` の行を見ます。`status` が `send`、`value` が `3` なら、後続の取得でも同じ値を使えます。`page=0` で試すと、受信時に補正された `1` が送信候補になります。

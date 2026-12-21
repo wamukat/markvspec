@@ -90,6 +90,25 @@ JSON レポートとして出力します。レポートが `high-risk` の場�
 
 例えば「ログイン画面を作る。」の一文だけを診断すると、`readinessLevel` は `high-risk` です。`axes` のうち `id` が `users-flow` の項目では、`missing` に「利用者」「シナリオ」「業務フロー」が並びます。誰が何のためにログインし、失敗したらどうするかを追記して、もう一度診断します。
 
+### HTML・PDF の形式と関連画面
+
+`markvspec --help` に `--format` がなければ、形式の指定は省き、以下の [HTML](#html-出力) または [PDF](#pdf-出力) の例を使います。v0.9.2 は通常形式だけに対応しています。
+
+対応版では `export html` と `export pdf` に限り、次のどちらかを一度だけ指定できます。どちらも出力先の `--out` が必要です。
+
+- `--format classic`（省略時）では通常形式の `<base>.html` または `<base>.pdf` を作ります。
+- `--format handoff` では画面設計書の `<base>.handoff.html` または `<base>.handoff.pdf` を作ります。入力を明示します。`--messages` は併用できません。PDF の生成用 HTML は残りません。
+
+例えば [07-project-documents](https://github.com/wamukat/markvspec/tree/main/examples/07-project-documents) 一式のフォルダーで、ダッシュボードと設定画面の間にデータの受け渡しが定義されているか調べるには、次を実行します。
+
+```bash
+markvspec export html screens/account-dashboard.vspec.md --format handoff --related screens/account-settings.vspec.md --out review
+```
+
+`--related` を使うと、成功時には出力先の代わりに `Exported / 出力完了` と表示されます。`review/account-dashboard.handoff.html` を開き、末尾の **6 Transfers across screens**（関連画面の受渡し）を見ます。この例では両画面の ID が並び、受け渡しの宣言はないと表示されます。画面間の矢印を確認するには[プロジェクト索引](../manual/project.md)を使います。
+
+`--related` は画面設計書形式で起点の画面ファイルを一つ指定した場合だけ使えます。関連画面ごとに `--related <画面ファイル>` を繰り返せます。同じファイルの重複指定はできません。プロジェクト索引、テンプレート、部分画面も関連画面には指定できません。
+
 ### HTML 出力
 
 ```bash
@@ -100,7 +119,7 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 プレビューと共有に使える静的 HTML を出力します。
 
 プロジェクトの画面本文と遷移図のどちらを配布できるかは、[出力別の収録範囲](file-format.md#project-outputs)で確認できます。
-入力ごとに HTML を1件出力します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。`Exported 1 HTML file(s).` と表示されても、終了値が 1 なら配布を止めます。診断を直して新しい出力先に作り直し、[配布するファイルを確認](../manual/share.md#配布するファイルを選ぶ)してください。
+入力ごとに HTML を1件出力します。通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。`Exported 1 HTML file(s).` と表示されても、終了値が 1 なら配布を止めます。診断を直して新しい出力先に作り直し、[配布するファイルを確認](../manual/share.md#配布するファイルを選ぶ)してください。
 
 参照先のファイルと行番号は[診断表](output.md#diagnostics)で確認できます。
 
@@ -114,13 +133,13 @@ npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
 PDF 出力には [Chrome 互換ブラウザ](../manual/share.md#pdf-を作れないとき)が必要です。
-CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。[複数画面を一冊にまとめる](../manual/project.md#二画面を一冊の-pdf-にして渡す)には、フォルダーの代わりにプロジェクト索引を指定します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。[複数画面を一冊にまとめる](../manual/project.md#二画面を一冊の-pdf-にして渡す)には、フォルダーの代わりにプロジェクト索引を指定します。通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
 
 再出力に失敗しても前回の PDF が残ることがあります。ファイルがあるだけで成功と判断せず、エラー時は配布を止めてください。
 
-CLI は `<base>.pdf` と同じ場所に、生成用の `<base>.pdf-source.html` を残します。出力先を再利用しても、今回対象外の PDF は消えません。毎回新しい出力先を使い、終了コードが 0 のときだけ、予定した入力と出力パスを照合して [配布する PDF を選びます](../manual/share.md)。
+通常形式では、CLI は `<base>.pdf` と同じ場所に、生成用の `<base>.pdf-source.html` を残します。出力先を再利用しても、今回対象外の PDF は消えません。毎回新しい出力先を使い、終了コードが 0 のときだけ、予定した入力と出力パスを照合して [配布する PDF を選びます](../manual/share.md)。
 
 ### 文書一覧出力
 
@@ -224,11 +243,11 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 
 `validate` で一致が0件の場合の診断と終了値は[検証](#検証)を参照してください。検証と出力では、最後のパターンに一致するファイルが下位に一つでもあれば、直下の画面が抜けても成功することがあります。全画面を扱う場合はフォルダー名を指定してください。プロジェクトサマリの対象には[別の除外規則](#プロジェクトサマリ出力)もあります。
 
-- `--messages markvspec.messages.yml` を付けるのは、出力ラベルを変更する辞書を用意した場合だけです。
+- `--messages markvspec.messages.yml` を付けるのは、通常形式で出力ラベルを変更する辞書を用意した場合だけです。
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
-- 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトではファイルやフォルダー、または対象を絞るパターンを指定してください。
+- `validate` と通常形式の HTML・PDF では、入力を省略すると現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。画面設計書形式では入力を明示します。スクリプトではファイルやフォルダー、または対象を絞るパターンを指定してください。
 - ディレクトリ / glob の展開では `.git` と `node_modules` を除外します。
-- `export html` は `<base>.html`、`export pdf` は `<base>.pdf` を出力します。
+- 通常形式では `export html` は `<base>.html`、`export pdf` は `<base>.pdf` を出力します。
 - `login.vspec.md` は `login.html` / `login.pdf` になります。
 - `admin.vspec.project.md` は `admin.project.html` / `admin.project.pdf` になります。
 - `vspec.project.md` は `vspec.project.html` / `vspec.project.pdf` になります。
@@ -301,7 +320,7 @@ npx @markvspec/cli@0.9.2 evaluate receipt/receipt.vspec.md receipt/receipt-email
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-出力の言語は仕様書の [Front Matter](configuration.md#front-matter) に `locale: ja` などと書きます。HTML と PDF では `--messages <path>` で出力ラベルを変更できます。標準出力の `messages:` で使用したファイルを確認し、意図したラベルが出ない場合は[辞書の探索順と対応キー](configuration.md#renderer-message-files)を確認します。
+出力の言語は仕様書の [Front Matter](configuration.md#front-matter) に `locale: ja` などと書きます。通常形式の HTML と PDF では `--messages <path>` で出力ラベルを変更できます。標準出力の `messages:` で使用したファイルを確認し、意図したラベルが出ない場合は[辞書の探索順と対応キー](configuration.md#renderer-message-files)を確認します。
 
 ## PDF 環境
 

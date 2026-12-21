@@ -1,6 +1,21 @@
 # 共通部分を一度だけ書く
 
-会員ページの外枠は複数画面で使い、プロフィールだけを読み直せるようにします。[CLI](share.md) と次の原文を使い、プロフィールの氏名を一か所直して、外枠と合成した画面で確認します。
+一画面だけの配置はその画面の `Layout` に書きます。複数画面でナビゲーションをそろえるときは、テンプレートに外枠をまとめます。外枠の中で一部分だけを更新する場合は、[会員ページの実習](#プロフィールを部分仕様に分ける)に進んでください。
+
+## 二つのファイルで外枠を試す
+
+空の `small` フォルダーに [template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/template-shell.vspec.md) と [basic-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/basic-slot-page.vspec.md) を「Download raw file」で元の名前のまま保存します。
+
+1. VS Code で `basic-slot-page.vspec.md` を開き、コマンドパレットから `MarkVSpec: Open Preview` を実行します。`State Views` の `idle` で、ナビゲーションの `Home` と本文の `Account overview` を探します。
+2. 同じファイルで `E-PageTitle` の `- label: Account overview` を `- label: My activity` に変えて保存します。外枠の `Home` から `Support` までと `Account workspace` が残り、本文の見出しだけが変わります。下は変更後の英語の HTML 出力です。図を選ぶと拡大できます。
+
+![外枠のナビゲーションと Account workspace の下に、本文の見出し My activity がある](../../assets/walkthrough/reuse-slot.png)
+
+外枠が出なければ画面先頭の `template` の `src` と `id` を、本文が出なければ画面の `## Slot: content` と外枠の `slot: content` の名前を照合します。
+
+## プロフィールを部分仕様に分ける
+
+ここからは `small` を使いません。会員ページの外枠は複数画面で使い、プロフィールだけを読み直せるようにします。[CLI](share.md) と次の原文を使い、プロフィールの氏名を一か所直して、外枠と合成した画面で確認します。
 
 空の `account` フォルダーを作り、リンク先の「Download raw file」で次の三つを同じ名前のまま保存します。コマンドは `account` の一つ上で実行します。
 
@@ -128,6 +143,10 @@ markvspec export html account/profile-page-with-template.vspec.md --out after
 | --- | --- |
 | `Profile summary could not be loaded.` | 部分仕様の `E-ProfileError`。親からの状態の対応が `fetch-error: fetch-error` か確認 |
 | `Profile summary could not be refreshed.` | 親画面の `E-RefreshErrorBanner`。`L-ProfileContent` の `Items` にあるか確認 |
+
+![fetch-error で Aki Mori の下に部分仕様のエラー、Refresh profile の下に親画面のエラーが並ぶ](../../assets/walkthrough/reuse-error.png)
+
+英語の HTML の `State comparison` で `L-ProfileSummaryHost` の列を縦に読みます。親の `idle`、`fetching`、`fetch-error` に対して部分仕様は順に `loaded`、`fetching`、`fetch-error` です。`State Views` では三つの図すべてに `Aki Mori` が残り、最後の図だけに二つのエラーが加わります。`Refresh profile` を押して通信する必要はありません。
 
 どちらも表示条件は `visible when: fetch-error` です。片方だけ出ていれば、欠けている側のファイルで条件を確認します。
 

@@ -2,7 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.history -->
 
-`## History` に設計書の変更を記録します。見出しは日本語のファイルでも英語表記を使います。初めての一画面には[標準の列で記録する](#標準の列で記録する)の例を使います。
+`## History` に設計書の変更を記録します。ツールを更新して旧版の仕様書を使うときは[移行手順](../manual/upgrade.md)に進んでください。
+
+見出しは日本語のファイルでも英語表記を使います。[変更内容と承認者を照合する作例](#版ごとに変更内容と承認者を照合する)では、異なる版の行を比較できます。初めての一画面には[標準の列で記録する](#標準の列で記録する)の例を使います。
 
 - **変更を記録する**　最初の例の `### 0.1` が版、[標準項目](#標準-field)の `date` と `author` が既定の必須項目です。項目の後の本文が `Changes` 列になります。
 - **列を追加する**　[History Fields](#history-fields) でキーと列名を定義します。[履歴](#history)の版 `0.2` では、[作例](#example)の `ticket` は `Ticket` 列に `DOC-118` を表示します。
@@ -200,3 +202,28 @@ Added custom History Fields for release review.
 
 - Source: `examples/06-structured-sections/history-and-errors.vspec.md`
 - Showcase: [History And Errors](../../../examples/showcase/history-and-errors.html)
+
+### 版ごとに変更内容と承認者を照合する
+
+[作例の原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/06-structured-sections/history-and-errors.vspec.md)を「Download raw file」で保存し、末尾の `## History` に次の一件を追記します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### 0.3
+
+- date: 2026-06-01
+- author: Docs Team
+
+Clarified the save error message.
+```
+
+保存したフォルダーで次を実行し、`out/history-and-errors.html` の `History` を開きます。
+
+```bash
+markvspec export html history-and-errors.vspec.md --out out
+```
+
+英語の表で、まず `0.3` の行を右端までたどります。`Changes` は追加した本文の `Clarified the save error message.` です。承認者と管理番号は未記入です。
+
+一つ上の `0.2` では、`Approved By` が `QA Lead`、`Ticket` が `DOC-118` です。`Reviewer` にも同じ名前がありますが、承認者は原文の `approvedBy` と照合します。図を選ぶと拡大できます。
+
+![履歴表で 0.2 の管理番号と承認者の下がハイフンになり、0.3 の右端に保存エラーの説明を直した記録がある](../../assets/walkthrough/history-versions.png)

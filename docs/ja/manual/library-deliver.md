@@ -179,6 +179,8 @@ screens:
 
 ## 二画面を一冊の PDF にする
 
+ここでは通常形式で出力します。VS Code で画面設計書形式（`handoff`）に切り替えた人は、[出力形式の設定](share.md#vs-code-で画面設計書を出力する)で `markvspec.exportFormat` を `classic` に戻します。設定を変えていない人や、設定項目のない版を使っている人は、そのまま進めます。
+
 参照先の編集中の内容も出力に入るので、四つの原文をすべて確認して保存します。索引のプレビューから `library.vspec.project.md` の本文にカーソルを戻し、コマンドパレットで **MarkVSpec: Export PDF** を実行します。保存先とファイル名（既定は `library.project.pdf`）を確認して保存します。出力には Chrome などの[対応ブラウザー](editor.md#読みやすく整えて渡す)が必要です。
 
 <details>

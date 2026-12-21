@@ -55,6 +55,7 @@
 
 | 調べたいこと | 記号・検索語 |
 | --- | --- |
+| [URL から受け取ったページ番号を保存し、次の取得に使う](load.md#page-request) | Entry Points、target、Screen Data |
 | [開いたら一覧を取得する](load.md) | Entry Points、Events、page.load |
 | [ボタンや選択欄を操作に結び付ける](actions.md) | action、action event、From |
 | [分岐に当てはまらない場合の処理を決める](actions.md#処理を続けるかここで終えるか) | Otherwise、when、skip when |

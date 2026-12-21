@@ -30,11 +30,31 @@
 
 動きがある画面では [状態](views.md)を `## States`、[操作と結果](actions.md)を `## Actions` に書きます。ボタンの `action` にある ID を探すと、その操作を定義した見出しにたどり着きます。
 
-## 画面の文言だけを変える
+<div id="画面の文言だけを変える"></div>
 
-手元のボタン名を変えるときは、[VS Code で原文を開いて](editor.md)、`## Elements` から今のボタン名を探します。`Button` の見出しで ID を確かめ、`label:` の右側だけを書き換えます。たとえば [Hello Screen](../../../examples/editor/hello-screen.html) なら `E-ContinueButton` の `Continue` を「次へ」に変え、`action: A-Continue` は残します。図でボタン名が変わり、原文で処理の ID が変わっていないことを確認してください。
+## 文言を変える場所と並び順を変える場所を比べる
 
-この見本をブラウザーで開くと、見出し、説明文、ボタンが縦に並びます。原文の `## Layout: mobile` には、この順に `E-Title`、`E-Lead`、`E-ContinueButton` が並びます。先頭の ID を `## Elements` で探してください。
+手元のボタン名を変えるときは、[VS Code で原文を開いて](editor.md)、`## Elements` から今のボタン名を探します。`Button` の見出しで ID を確かめ、`label:` の右側だけを書き換えます。
+
+[Hello Screen の編集画面](../../../examples/editor/hello-screen.html)で試しましょう。英語の見本では、`## Layout: mobile` の `#### Items` に `E-Title`、`E-Lead`、`E-ContinueButton` が並びます。図を押すと拡大できます。
+
+![変更前。左の Items の最後が E-ContinueButton で、右の図では説明文の下に Continue がある。](../../assets/manual-editing/hello-initial.png)
+
+`### 3:E-ContinueButton Button` の `- label: Continue` を `- label: 次へ` に変えます。ボタン名だけが変わり、位置と `action: A-Continue` は同じです。
+
+![文言を変えた後。左の label と右のボタンが「次へ」になり、ボタンは説明文の下にある。](../../assets/manual-editing/hello-label.png)
+
+### ボタンを説明文の上に移す
+
+同じ原文の `#### Items` で、`- E-ContinueButton` の行を `- E-Lead` のすぐ上に移します。`## Elements` は触りません。図で「次へ」が見出しと説明文の間に移れば成功です。
+
+![並べ替えた後。左の Items では E-ContinueButton が二番目になり、右では「次へ」の下に説明文がある。](../../assets/manual-editing/hello-order.png)
+
+`- E-ContinueButton` を `- E-Lead` の下に戻してから、次に進みます。
+
+### 見出しと説明文を変える
+
+`#### Items` の先頭の ID、`E-Title` を `## Elements` で探してください。
 
 次は変更前の見出しです。`### 1:E-Title Heading` にある `label` を `Welcome` に変えます。
 
@@ -52,11 +72,11 @@
 
 一方、`# SCR-HELLO Hello Screen` 直下の「This example teaches…」で始まる段落は、設計書で画面全体を説明します。この段落を「初めて訪れた人に次の操作を案内する。」に変えても、図の文言は変わりません。
 
-変更の理由は `### 1:E-Title Heading` と箇条書きの間に一段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
+変更の理由は `### 1:E-Title Heading` と箇条書きの間に段落で書きます。設計書の読者にだけ伝わり、画面の文言は変わりません。
 
 例えば「初めての利用者を迎える。」と書き、編集画面で **Download** を押します。保存した `hello-screen.vspec.md` から[CLI で HTML と PDF を作ります](share.md)。どちらも **Element Summary** の `E-Title` の行で **Description** を見てください。図の見出しは「Welcome」のまま、表には理由が載ります。
 
-この例で理由を二段落に分けると、CLI の HTML には両方が載りますが、PDF の要素概要には最初の一段落しか載りません。大切な理由は一段落にまとめ、配布前に出力を確認してください。
+理由が二段落あるときは、通常形式（classic）の HTML と PDF で、同じ行に二段落目の末尾まで載っているか確認します。プレビューの要素概要には先頭の段落だけが出ます。以前の版では PDF も先頭の段落だけになるため、その場合は全文を確認した HTML を渡します。
 
 変更の理由を設計書に残さず、編集する人だけに伝える場合は、[作業メモを本文と別の行に書きます](../reference/file-format.md#authoring-comments)。`.vspec.md` を渡すとメモも読めます。
 
