@@ -899,6 +899,9 @@ function renderActionDetailsSpec(result: ReturnType<typeof parseMarkVSpec>, mark
 
 function renderStateFlowSpec(result: ReturnType<typeof parseMarkVSpec>): string {
   const diagram = renderMermaidStateDiagram(result, rendererMessagesForResult(result));
+  if (!diagram) {
+    return "";
+  }
   const tableReference = label(result, "stateTransitionTableReference");
   return `<section class="doc-section state-flow-section">
     <h2>${label(result, "stateFlow")}</h2>
