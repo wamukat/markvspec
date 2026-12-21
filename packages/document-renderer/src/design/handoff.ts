@@ -28,9 +28,10 @@ interface Sections {
   matrix: ReturnType<typeof comparison>;
   flow: string;
   actions: string;
+  summary: string;
 }
 
-function overview(c: HandoffContext, mapped: boolean, navigation: string, {matrix,flow,actions}: Sections) {
+function overview(c: HandoffContext, mapped: boolean, navigation: string, {matrix,flow,actions,summary}: Sections) {
   const { doc, t, prefix, model } = c;
   const { screen, states } = doc.composed;
   const first = primaryDisplayState(doc.composed);
@@ -66,7 +67,7 @@ function overview(c: HandoffContext, mapped: boolean, navigation: string, {matri
     ].filter(Boolean).join(" ") + "</nav>" +
     (relation.length ? '<p class="meta">' + t("文書の参照 ","Document references ") +
       relation.map(u => esc(u.kind) + " · " + esc(u.from.file) + " → " + esc(u.to)).join("<br>") + "</p>" : "") +
-    actionSummary(c);
+    summary;
 }
 
 function views(c: HandoffContext, {matrix,actions}: Sections) {
@@ -82,7 +83,7 @@ function views(c: HandoffContext, {matrix,actions}: Sections) {
   return '<h2 id="' + prefix + '-views">' + t("2　状態と操作","2　Views and controls") + '</h2>' +
     '<p>' + (doc.actions.length ? t("操作が有効でも、処理の開始状態や実行条件を満たすとは限りません。開始状態の図に起点があるかは幅ごとに配置表で確認してください。",
       "An enabled control does not guarantee that a process can start. Check each viewport’s placement table for the trigger. ") : "") +
-      t("表示例の値は入力規則ではありません。","Example values are not input rules.") + '</p>' +
+      t("表示例の値は、入力規則や実際の取得値を示すものではありません。","Example values are not input rules or runtime data.") + '</p>' +
     '<p>' + (matrix.link || t("比較対象なし（同じ幅の標準状態が2つ未満）",
       "No comparison available (fewer than two standard states at the same width)")) + '</p>' +
     table([t("状態","State"), t("画面幅と表示例","Viewport and examples"),
@@ -118,6 +119,8 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   for (const extra of related?.additionalModels ?? []) all.push(...contexts(extra,ja,all.length));
   const returns = new Map<string, string[]>();
   all.forEach(indexFigureUses);
+  const backlinks = new Map<string, string[]>();
+  const summaries = all.map(c => actionSummary(c, backlinks));
   const matrices = all.map(comparison);
   const flows = all.map(c => stateFlow(c, returns));
   const title = root?.title ?? root?.id ?? model.entry;
@@ -145,10 +148,10 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
         ])));
   }
   for (const [i,c] of all.entries()) {
-    const actions = actionDetails(c, returns, screens) || (c.doc.actions.length ?
+    const actions = actionDetails(c, returns, backlinks, screens) || (c.doc.actions.length ?
       '<p>' + t("テンプレートの操作 ","Template actions ") +
         c.doc.actions.map(a => c.ref(a.location,a.id)).join(" / ") + '</p>' : "");
-    const sections = { matrix: matrices[i], flow: flows[i], actions };
+    const sections = { summary: summaries[i], matrix: matrices[i], flow: flows[i], actions };
     parts.push(overview(c,!!diagram?.mapped && project?.screens.get(c.doc.definition.screen.id!) === c,navigation,sections),
       sections.flow, views(c,sections),
       actions && '<h2 id="' + c.prefix + '-actions">' + t("3　処理と分岐","3　Actions and cases") + '</h2>' + actions,

@@ -222,6 +222,7 @@ export function renderFigures(c: HandoffContext, comparison: string, actions: st
     });
     // An outcome returning to the base state does not apply its effect
     // to every visit to that state. Link to the particular occurrence.
+    const unapplied: string[] = [];
     if (!v.scenario && v.stateName) for (const action of doc.actions) {
       function show(owner: ReaderStep["direct"] | ReaderBranch, step?: ReaderStep) {
         const effect = owner.explicitDisplay?.command;
@@ -231,7 +232,7 @@ export function renderFigures(c: HandoffContext, comparison: string, actions: st
         const startsHere = branch?.from ? branch.from === v.stateName : action.starts.some(start => start.name === v.stateName);
         if (noDestination ? !startsHere : !owner.transitions.some(edge =>
           edge.to === v.stateName && !edge.raw.startsWith("navigate:"))) return;
-        effects.push(t("標準図には未適用 ","Not applied to the standard view ") +
+        unapplied.push(
           c.ref(branch ?? step!.step, [action.id,step?.step.marker,branch?.result].filter(Boolean).join(" · ")) +
           (noDestination ? t("（遷移指定なし）"," (no transition specified)") : "") + "　" + explain(effect));
       }
@@ -248,7 +249,9 @@ export function renderFigures(c: HandoffContext, comparison: string, actions: st
       sample ? c.ref(sample,t("表示例の定義","Example definition")) : "",
       cases.length ? t("起点 ","Origin ") + esc(v.sourceStateId ?? t("未確定","Unknown")) + " · " + cases.join(" / ") : "",
       data.length ? t("表示例の指定値 ","Example inputs ") + data.join(" / ") : "",
-      ...effects, ...v.scenarioOverview.map(esc), ...v.scenarioNotes.map(esc)
+      ...effects,
+      unapplied.length ? '<b>' + t("標準図には未適用", "Not applied to the standard view") + '</b><br>' + unapplied.join("<br>") : "",
+      ...v.scenarioOverview.map(esc), ...v.scenarioNotes.map(esc)
     ].filter(Boolean);
     const legend = [
       result.screen.template || keys.children.size ? t("接頭辞なしはこの画面","No prefix = this screen") : "",
