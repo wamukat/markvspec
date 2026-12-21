@@ -57,7 +57,8 @@ ${tableHoverCss(".document .spec-table")}
   /* Keep the row key and its heading together as the other columns scroll. */
   .document .spec-table>:is(thead,tbody)>tr>:first-child{position:sticky;left:0;z-index:1}
   .spec-table>tbody>tr>td:first-child{background:var(--doc-page)}
-  .spec-table>tbody>tr:where(:focus,:has(.mm-repeated-badge,.mm-unplaced-badge))>td:first-child{background:inherit}
+  .spec-table>tbody>tr:where(:focus,:has(.mm-repeated-badge))>td:first-child{background:inherit}
+  .spec-table>tbody>tr:where(:has(.mm-unplaced-badge):not(:focus))>td:first-child{background:#fff7ed}
   .state-transition-matrix .state-transition-axis-cell{width:112px}
   :is(.spec-table-wrap,.scenario-sample-rows-wrap){scroll-padding-left:128px}
   .state-comparison{container-type:inline-size}
