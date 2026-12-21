@@ -74,9 +74,9 @@
 
 | 取得中の `fetching` では Refresh が無効 | 成功した `loaded` では表に2行 |
 | --- | --- |
-| [![Fetching items とスピナー](../../assets/manual-editing/async-fetching.png)](../../assets/manual-editing/async-fetching.png) | [![Account setup と Billing review](../../assets/manual-editing/async-loaded.png)](../../assets/manual-editing/async-loaded.png) |
+| ![Fetching items とスピナー](../../assets/manual-editing/async-fetching.png) | ![Account setup と Billing review](../../assets/manual-editing/async-loaded.png) |
 | **0 件の `empty` では該当なし** | **失敗の `fetch-error` では件数不明** |
-| [![No items are available.](../../assets/manual-editing/async-empty.png)](../../assets/manual-editing/async-empty.png) | [![Items could not be loaded.](../../assets/manual-editing/async-fetch-error.png)](../../assets/manual-editing/async-fetch-error.png) |
+| ![No items are available.](../../assets/manual-editing/async-empty.png) | ![Items could not be loaded.](../../assets/manual-editing/async-fetch-error.png) |
 
 図を選ぶと原寸で見られます。この例は 0 件を独立した状態で表します。
 
