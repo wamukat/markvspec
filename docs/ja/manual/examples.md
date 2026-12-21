@@ -33,6 +33,48 @@
 
 ログインの作例では、画面を開く URL と認証の送信先がどちらも `/login` です。認証先だけを変更するときは、`A-SubmitLogin` の P2 で `path: /sign-in` と書き、先頭の `route: /login` は残します。変更後のファイルを[プレビュー](editor.md)で開き、処理の詳細表で `A-SubmitLogin` の P2 が `POST /sign-in` になったことを確認します。続いて、送れなかったときは `E-RequestErrorBanner`、送信後に 401 が返ったときは `E-AuthErrorBanner` が同じ `L-MessageArea` に出ることも照合します。
 
+### ログインの成功先と認証失敗の文言も変える
+
+同じコピーで、認証に成功した人はダッシュボードに案内し、失敗した人には再入力を促します。画面の URL は `route: /login` のままです。
+
+1. `A-HandleLoginResponse` の P1 で、200 を受け取る `success` の `navigate: SCR-HOME` を `navigate: SCR-DASHBOARD` に変えます。
+2. 401 を受け取る `failure` の `display` から `E-AuthErrorBanner` をたどり、Elements のその要素で `text: Check your email and password, then try again.` と書きます。
+3. 保存したファイルのプレビューで **Action Details** を開き、次の3か所を一つずつ照合します。
+
+| 確かめる処理 | 変更後に読む行 | この値が残っていたら |
+| --- | --- | --- |
+| `A-SubmitLogin` の P2 | `request.method: POST` と `request.path: /sign-in` | パスが `/login` なら認証先の変更漏れ |
+| `A-HandleLoginResponse` の P1、200 | `effect navigate to SCR-DASHBOARD` | `SCR-HOME` なら成功先の変更漏れ |
+| 同じ P1、401 | `L-MessageArea` の `E-AuthErrorBanner` と新しい文言 | `The email address or password is incorrect.` なら文言の変更漏れ |
+
+試しにパスだけを戻し、次にパスを直して成功先だけを戻してみてください。どちらも状態別の図は変わらず、処理詳細では該当の行だけが元の値に戻ります。最後に両方を直します。実際の通信や画面遷移は実装したアプリで試します。
+
+### 送信前と応答待ちを見分ける
+
+英語のログイン作例で、幅を **mobile** にそろえます。初期状態の `idle*` では入力と **Sign in** ができます。空欄でもボタンを押せる設計です。
+
+![idle ではメール欄、パスワード欄と Sign in が使える。](../../assets/manual-editing/login-idle.png)
+
+`A-SubmitLogin` の P1 で `V-LoginForm.result` が `valid` なら `continue` で P2 に進みます。`sent` は送信できた段階です。`authenticating` でフォームが無効になり、**Signing in...** が重なって認証結果を待ちます。
+
+![authenticating では入力欄とボタンが薄くなり、中央に Signing in... が重なる。](../../assets/manual-editing/login-wait.png)
+
+次の3つはどれも同じ `idle` の表示例です。フォームの上にある L3（`L-MessageArea`）の文言と **Display Content Spec** の要素を比べます。
+
+**入力漏れ**（`idle-validation-error`）では P1 の `invalid` で `E-ValidationMessage` を表示し、`stop` で送信前に止まります。図は指定した結果の見本です。空欄を入力して判定を実行する機能はありません。
+
+![入力漏れではフォームの上に Enter both email and password. が出る。](../../assets/manual-editing/login-invalid.png)
+
+**送信失敗**（`idle-request-error`）では P2 の `send-failed` で `E-RequestErrorBanner` が出ます。認証結果は届いていません。
+
+![送れなかったときは The login request could not be sent. が出る。](../../assets/manual-editing/login-unsent.png)
+
+**認証失敗**（`idle-auth-error`）では 401 を受け取って `idle` に戻ります。変更したコピーでは `E-AuthErrorBanner` が再入力を促し、もう一度 **Sign in** を押せます。
+
+![変更後の認証失敗では Check your email and password, then try again. が出る。](../../assets/manual-editing/login-retry.png)
+
+入力の組み合わせを同じ条件で確かめ、文言を出す位置だけ変えるには、[確認欄と画面上部を比べる](checks.md#確認欄と画面上部を比べる)へ進みます。
+
 ## 変更して残す
 
 1. [Hello Screen を編集する](../../../examples/editor/hello-screen.html)で `E-ContinueButton` の `label` を「次へ」にします。ボタンの文字が変わり、見出しは変わらないことを確認します。表記を変えても操作は元の `A-Continue` です。
