@@ -64,6 +64,9 @@ export interface ReaderPlacement {
   parentDisabled: boolean;
   controlStatus: ReturnType<typeof previewElementStatus>;
   menuConditions: ReaderCondition[];
+  disabledMenuIndexes: number[];
+  /** The matching definition. Rendering can highlight other items sharing its label. */
+  selectedPanelIndex?: number;
   /** The source placement survives replacement. The projected use links to its command. */
   replacedBy?: Display;
   display?: Display;
@@ -194,16 +197,21 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       return part.disabledWhen.map((value, i) =>
         condition(element, "disabled when", value, part.propertyLocations["disabled when"][i]?.line ?? part.location.line));
     }
-    for (const part of [...element.tabs, ...element.accordionItems, ...element.actionMenuItems]) {
+    const disabledMenuIndexes: number[] = [];
+    const menuConditions: ReaderCondition[] = [];
+    element.actionMenuItems.forEach((part,i) => {
+      // Re-evaluate each item in isolation: disabledItems reports labels, which need not be unique.
+      const menu = previewElementStatus({ ...element, actionMenuItems: [part] }, stateName, stateNames, options);
+      const conditions = disabledConditions(part);
+      menuConditions.push(...conditions);
+      if (menu.disabledItems.length) disabledMenuIndexes.push(i);
+      if (part.action) bind(part.action, part.propertyLocations.action[0]?.line ?? part.location.line,
+        part.label, menu.open, !!menu.disabledItems.length, conditions);
+    });
+    for (const part of [...element.tabs, ...element.accordionItems]) {
       if (!part.action) continue;
       const line = part.propertyLocations.action[0]?.line ?? part.location.line;
-      if ("disabledWhen" in part) {
-        // Re-evaluate the item in isolation: disabledItems reports labels, which need not be unique.
-        const menu = previewElementStatus({ ...element, actionMenuItems: [part] }, stateName, stateNames, options);
-        bind(part.action, line, part.label, menu.open, !!menu.disabledItems.length, disabledConditions(part));
-      } else {
-        bind(part.action, line, part.label, true, false, panels.find(p => p.item === part)?.conditions);
-      }
+      bind(part.action, line, part.label, true, false, panels.find(p => p.item === part)?.conditions);
     }
     const entries: [string, string[]][] = [
       ["visible when", element.visibleWhen], ["hidden when", element.hiddenWhen],
@@ -211,8 +219,10 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     ];
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
       condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
-    const menuConditions = element.actionMenuItems.flatMap(disabledConditions);
-    const placed: ReaderPlacement = { element, controlStatus: status, menuConditions, dialog: dialog?.element ?? dialogFragment?.owner, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
+    const placed: ReaderPlacement = {
+      element, controlStatus: status, menuConditions, disabledMenuIndexes, dialog: dialog?.element ?? dialogFragment?.owner,
+      parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels
+    };
     output.push(placed);
     if (element.type === "Dialog") {
       for (const id of String(element.properties.actions ?? "").split(",")) {
@@ -307,12 +317,14 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       isConditionActive: value => isActiveCondition(value, stateName, stateNames, documentModelOptions(element, options))
     });
     for (const [i, ref] of controlledPanelReferences(element).entries()) {
+      const matches = selected.some(choice => choice.location === ref.location);
+      if (matches) placed.selectedPanelIndex = i;
       const panel = ref.panelId && local.get(ref.panelId);
       if (!panel || contained.get(local)?.has(panel.id)) continue;
       // The preview expands accordions by label but renders just the selected tab.
       const active = ref.kind === "disclosure" ? status.open :
         ref.kind === "accordion" ? status.accordion === ref.label :
-        selected.some(choice => choice.location === ref.location);
+        matches;
       const conditions = placed.panels[i]?.conditions ?? placed.conditions.filter(c => c.key === "open when");
       visit(panel, local, path, child, { owner: placed, active: canExpand && active, conditions }, display, replacedBy);
     }

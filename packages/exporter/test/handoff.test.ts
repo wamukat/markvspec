@@ -404,3 +404,18 @@ locale: ja
   assert.match((await matrix(fixed)).text(),/差はありません/u);
   assert.equal((await matrix(fixed.replace(/^- (?:sending|ready|closed)$/gmu,""))).filter("table").length,0);
 });
+
+test("the comparison identifies same-label menu items, tabs and accordion choices by occurrence", async () => {
+  async function compare(name: string, change: (text: string) => string) {
+    const entry = "04-real-world-screens/" + name + ".vspec.md";
+    const $ = await render(entry,new Map([[entry,change(examples.get(entry)!)]]));
+    return $("#d1-comparison").nextUntil("h3").filter("table").text();
+  }
+  const menu = await compare("action-menu",s => s.replace("  - Lock row\n","  - Disable\n")
+    .replace("    - action: A-LockRow\n","    - action: A-LockRow\n    - disabled when: menu-open\n"));
+  assert.match(menu,/Disable \(item 2 · A-LockRow\) disabled.*Disable \(item 3 · A-DisableAccount\) disabled/u);
+  const tabs = await compare("tabs-settings",s => s.replace("  - Billing\n","  - Profile\n"));
+  assert.match(tabs,/Profile \(item 1 · A-SelectProfileTab\).*Profile \(item 2 · A-SelectBillingTab\)/u);
+  const accordion = await compare("accordion-disclosure",s => s.replace("  - Saved filters\n","  - Advanced filters\n"));
+  assert.match(accordion,/item 1 · A-ToggleAdvancedFilters.*also highlighted.*item 2 · A-OpenSavedFilters/u);
+});

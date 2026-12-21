@@ -51,12 +51,23 @@ function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows:
         if (parents.length) parts.push((p.disabledInPreview ? t("親 ","parent ") :
           t("親は無効・図の操作には未反映 ","parent disabled separately in drawing ")) + parents.join(" / "));
       }
-      if (status.tab) parts.push(t("選択 ","selected ") + status.tab);
-      if (status.accordion) parts.push(t("展開 ","expanded ") + status.accordion);
+      function identified(items: { label: string; action?: string }[], i: number) {
+        const item = items[i];
+        const suffix = [t("項目 ","item ") + (i+1),item.action].filter(Boolean).join(" · ");
+        return item.label + " (" + suffix + ")";
+      }
+      function panelName(label: string) {
+        const items = e.type === "Tabs" ? e.tabs : e.accordionItems;
+        if (p?.selectedPanelIndex === undefined || items.filter(item => item.label === label).length < 2) return label;
+        return identified(items,p.selectedPanelIndex) + t(" が該当。図では同名見出しも強調",
+          " matches. Other headings with this label are also highlighted in the drawing");
+      }
+      if (status.tab) parts.push(t("選択 ","selected ") + panelName(status.tab));
+      if (status.accordion) parts.push(t("展開 ","expanded ") + panelName(status.accordion));
       else if (e.type === "Accordion") parts.push(t("折りたたみ","collapsed"));
       if (e.type === "Disclosure" || e.type === "ActionMenu")
         parts.push(status.open ? t("展開","open") : t("閉じる","closed"));
-      for (const disabled of status.disabledItems) parts.push(disabled + t(" 無効"," disabled"));
+      for (const i of p.disabledMenuIndexes) parts.push(identified(e.actionMenuItems,i) + t(" 無効"," disabled"));
     } else if (visible && tail) {
       if (tail.layoutDisabled) parts.push(t("無効","disabled"));
       if (tail.controllerDisabled && tail.controller) parts.push(t("制御元が無効 ","disabled controller ") + tail.controller.id);
