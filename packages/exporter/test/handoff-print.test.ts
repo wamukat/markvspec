@@ -166,3 +166,26 @@ test("a continued drawing caption never occupies a page with just trailing space
   }
   assert.ok(captions >= 16, "each drawing repeats its caption");
 });
+
+test("long input specifications repeat their definition and use the full page width", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], {timeout:5000}).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const options = Array.from({length:80}, (_, i) => "<div>Choice " + i + " " + "example ".repeat(7) + "</div>").join("");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <h3 id="figure">Figure 1</h3><a href="#d1-f1-input-1">Spec</a>
+    <table class="spec" style="line-height:23px">
+      <thead><tr><th>Item</th><th>Status</th><th>Parent</th><th>Options</th></tr></thead>
+      <tbody><tr><td><span id="d1-f1-input-1"><a href="#field">E-List</a> Select</span></td>
+      <td>Visible</td><td>L-Page</td><td>${options}</td></tr>
+      <tr><td>Next</td><td>Visible</td><td>L-Page</td><td>None</td></tr></tbody>
+    </table><h4 id="field">E-List</h4><p id="end">End</p>`)));
+  const keyed = pdf.getPages().filter(page => {
+    const links = page.node.Annots();
+    return links && Array.from({length:links.size()}, (_,i) =>
+      links.lookup(i,PDFDict).get(PDFName.of("Dest"))).includes(PDFName.of("field"));
+  });
+  assert.ok(keyed.length >= 2);
+  assert.ok(pdf.getPageCount() <= 4);
+});

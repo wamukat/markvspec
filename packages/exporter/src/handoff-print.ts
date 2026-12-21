@@ -112,6 +112,36 @@ document.fonts.ready.then(() => {
       title.append(back);
     } else title.textContent = text;
   }
+  // Give long input specifications the full width. Split at the original
+  // row so the placement order survives and the key repeats on every page.
+  for (const field of document.querySelectorAll("main > table.spec td > span[id*='-input-']")) {
+    const row = field.closest("tr");
+    const table = row.closest("table");
+    const value = row.cells[3];
+    const definition = field.querySelector("a");
+    if (!value || !definition || value.offsetHeight < 360) continue;
+    const labels = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+    const wide = table.cloneNode(false);
+    table.after(wide);
+    if (row.nextElementSibling) {
+      const tail = table.cloneNode(false);
+      tail.append(table.tHead.cloneNode(true));
+      const body = tail.createTBody();
+      while (row.nextElementSibling) body.append(row.nextElementSibling);
+      wide.after(tail);
+    }
+    const key = wide.createTHead().insertRow().insertCell();
+    key.append(definition, " · ", labels[3]);
+    const body = wide.createTBody();
+    const context = body.insertRow().insertCell();
+    context.append(field);
+    for (const i of [1,2]) {
+      context.append(document.createElement("br"), labels[i], " · ", ...row.cells[i].childNodes);
+    }
+    body.insertRow().append(value);
+    row.remove();
+    if (!table.tBodies[0].rows.length) table.remove();
+  }
   const blocks = Array.from(document.querySelector("main").children);
   // The figure preflight also assigns inline styles to short notes.
   // Only the source renderer's preformatted paragraphs belong to prose.
