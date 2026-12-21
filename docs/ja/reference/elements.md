@@ -10,7 +10,7 @@
 | ボタン名や入力欄の値 | [`label`、`text`、`value` の違い](#textlabelvalue) |
 | 表示するデータの取得元 | [`source` の分類](#element-source-metadata)と[表示参照](#表示参照) |
 | 項目の種類と指定できる属性 | [要素の種類](#common-types)と[共通プロパティ](#common-properties) |
-| メール欄の形式と検証 | [入力欄の種類](#input-type) |
+| メール欄の形式と検証 | [Input の二つの type](#input-type) |
 | 操作の優先度、通知の意味、ボタンの大きさ | [要素の強調と省略時の表示](#element-emphasis) |
 | 複数行の高さと数値の刻み | [`rows` と `step`](#rows-step) |
 | 編集できない項目 | [読み取り専用と操作の無効化](#readonly) |
@@ -91,7 +91,9 @@
 
 <div id="input-type"></div>
 
-### 入力欄の種類
+<div id="入力欄の種類"></div>
+
+### Input 直下の type と input rule の type の違い
 
 `Input` 直下の `type` は HTML の入力欄の種類です。省略すると `text` になります。例えばメールは `email`、パスワードは `password`、検索語は `search` です。出力した HTML の状態ビューで入力欄を調べると、`type="email"` のように確認できます。未知の文字列もそのまま HTML に渡るため、警告の有無だけでは誤記を判別できません。
 

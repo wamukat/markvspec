@@ -38,7 +38,9 @@
 
 <div id="初回と再試行の取得先を両方変える"></div>
 
-### 再試行を追加して初回と再試行の取得先を変える
+<div id="再試行を追加して初回と再試行の取得先を変える"></div>
+
+### 再試行を追加し、初回と再試行の取得先を新しいパスにそろえる
 
 同じコピーで、失敗時に **Retry** を押せるようにします。初回は `page.load`、再試行はボタンから取得します。両方の要求を別々に点検できるように、ここでは操作を分けます。
 
@@ -189,7 +191,9 @@
 - [Preferences の条件付き送信](../reference/actions.md#条件付き送信)では、未選択の行も `attrId` と `attrName` を送り、`interestFlg` だけを省きます。
 - [完了画面の案内を評価する](../reference/cli.md#完了画面の案内を評価する)では、`results.notice.value` と `display` の `E-Notice` の `result.value` がどちらも `email` になります。この結果で確認できるのは完了画面だけです。
 
-## 変更して残す
+<div id="変更して残す"></div>
+
+## 作例を保存し、参照先を保って別画面用に名前と ID を変える
 
 1. [Hello Screen を編集する](../../../examples/editor/hello-screen.html)で `E-ContinueButton` の `label` を「次へ」にします。ボタンの文字が変わり、見出しは変わらないことを確認します。表記を変えても操作は元の `A-Continue` です。
 2. **Download** で保存し、[VS Code](editor.md)で開き直します。別画面にするにはファイル名、先頭の `id`、`title`、最初の見出しを変えます。画面を開く URL も必要に応じて `route` に指定します。
