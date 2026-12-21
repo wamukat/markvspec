@@ -59,6 +59,45 @@
 
 ![authenticating では入力欄とボタンが薄くなり、中央に Signing in... が重なる。](../../assets/manual-editing/login-wait.png)
 
+<details>
+<summary>ログインの原文で、初期状態から送信までを追う</summary>
+
+[ログインの作例](../../../examples/showcase/login-basic.html)から3か所を抜き出します。`*` は初期状態の印です。入力できるときと、操作できず結果を待つときで、利用者に見える違いに名前を付けます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## States
+
+- idle*
+- authenticating
+  - The login request was sent and the screen is waiting for the authentication response.
+```
+
+まず `A-SubmitLogin` の P1 で検証結果を受け取ります。入力が足りないときは、案内を出してここで止めます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+#### P1: Process Check validation
+- receive:
+  - validation: V-LoginForm.result
+- case: invalid
+  - description: required field missing
+  - display:
+    - target: L-MessageArea
+    - element: E-ValidationMessage
+  - stop
+- case: valid
+  - description: all required fields are valid
+  - continue
+```
+
+検証を通った場合だけ P2 に進みます。送信できたときの移動先を `sent` の下に書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- case: sent
+  - state: authenticating
+```
+
+</details>
+
 次の3つはどれも同じ `idle` の表示例です。フォームの上にある L3（`L-MessageArea`）の文言と **Display Content Spec** の要素を比べます。
 
 **入力漏れ**（`idle-validation-error`）では P1 の `invalid` で `E-ValidationMessage` を表示し、`stop` で送信前に止まります。図は指定した結果の見本です。空欄を入力して判定を実行する機能はありません。
