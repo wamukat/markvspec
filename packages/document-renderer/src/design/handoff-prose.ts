@@ -25,29 +25,40 @@ function separator(values: string[]) {
   return values.every(value => /^:?-+:?$/u.test(value));
 }
 
+// Consume a candidate as one block, including on fallback. A row made
+// entirely of dashes after the delimiter is data, never a second delimiter.
+export function proseTables(c: HandoffContext, actions: boolean, excluded?: ReadonlyMap<number, unknown>) {
+  const { lines } = c.doc.source;
+  const tables = new Map<number, { html: string; count: number }>();
+  for (let index = 0; index < lines.length; index++) {
+    const row = lines[index];
+    if ((row.sectionKind === "Actions" && c.doc.definition.actions.length > 0) !== actions) continue;
+    const header = cells(row);
+    if (!header || separator(header)) continue;
+    const rule = cells(lines[index + 1]);
+    if (!rule || !separator(rule)) continue;
+    const start = index;
+    index++;
+    const body: string[][] = [];
+    while (index + 1 < lines.length) {
+      const values = cells(lines[index + 1]);
+      if (!values) break;
+      body.push(values);
+      index++;
+    }
+    // Repeated headings, mobile labels and wide-table keys must stay bounded.
+    if (!body.length || rule.length !== header.length || header.some(value => value.length > 128) ||
+        body.some(values => values.length !== header.length || (header.length > 5 && values[0].length > 512)) ||
+        (excluded && lines.slice(start, index + 1).some(line => excluded.has(line.line)))) continue;
+    tables.set(start, renderTable(c, row.line, header, body));
+  }
+  return tables;
+}
+
 // Keep these as top-level specification tables, so the print pass can
 // repeat both the enclosing section and the column headings. Never emit
 // active Markdown (including images) from an author's cell or label.
-export function proseTable(c: HandoffContext, index: number, excluded?: ReadonlyMap<number, unknown>) {
-  const { lines } = c.doc.source;
-  const header = cells(lines[index]);
-  // A heading repeats in the PDF and as a mobile label in every row.
-  // Keep oversized headings in the source instead of multiplying them.
-  if (!header || separator(header) || header.some(value => value.length > 128)) return;
-  const rule = cells(lines[index + 1]);
-  if (!rule || rule.length !== header.length || !separator(rule)) return;
-  const first = lines[index].line;
-  if (excluded?.has(first) || excluded?.has(first + 1)) return;
-  const body: string[][] = [];
-  for (let i = index + 2; i < lines.length; i++) {
-    const values = cells(lines[i]);
-    if (!values || excluded?.has(lines[i].line)) break;
-    // Leave ambiguous or ragged input intact instead of dropping cells.
-    if (values.length !== header.length || separator(values)) return;
-    if (header.length > 5 && values[0].length > 512) return;
-    body.push(values);
-  }
-  if (!body.length) return;
+function renderTable(c: HandoffContext, first: number, header: string[], body: string[][]) {
   const lineLabel = c.t("原文行", "Line");
   const labels = header.map((value, i) => esc(value || c.t("列 ", "Column ") + (i + 1)));
   const parts: string[] = [];

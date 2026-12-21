@@ -668,3 +668,18 @@ test("wide prose tables repeat the key and line without duplicating targets (#25
   }
   assert.equal(tables.last().find('td[data-label="F"]').text(),value);
 });
+
+test("dash-only data rows never replace a prose table header, even in malformed input (#2535)", async () => {
+  const grid = "| Key | Value |\n|---|---|\n| Spring | 39 |\n| - | - |\n| Autumn | 21 |";
+  const malformed = grid.replace("| Spring", "| extra | cell | here |\n| Spring");
+  const input = examples.get("01-basics/hello-screen.vspec.md")! +
+    "\n## Notes\n\n" + grid + "\n\n" + malformed;
+  const $ = await render("sample",new Map([["sample",input]]));
+  const table = $("table.prose-table");
+  assert.equal(table.length,1);
+  assert.equal(table.find("th").first().text(),"Key");
+  assert.deepEqual(table.find("tbody tr").toArray().map(tr =>
+    $(tr).find("td").toArray().slice(0,2).map(td => $(td).text())),
+    [["Spring","39"],["-","-"],["Autumn","21"]]);
+  assert.ok($("main").text().includes(malformed));
+});

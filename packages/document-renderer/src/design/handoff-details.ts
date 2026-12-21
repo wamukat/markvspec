@@ -1,4 +1,4 @@
-import { proseTable } from "./handoff-prose.js";
+import { proseTables } from "./handoff-prose.js";
 import type { ReaderSourceLine } from "@markvspec/core";
 import { displayReferences } from "@markvspec/core/browser";
 import { type HandoffContext, esc, table } from "./handoff-common.js";
@@ -141,6 +141,7 @@ export function definitionDetails(c: HandoffContext): string {
   }
 
   html.push('<h3>' + title + ' <span class="meta">' + esc(doc.file) + '</span></h3>');
+  const grids = proseTables(c, false, historyProperties);
   // The occurrence inventory preserves repeated properties, custom sections
   // and prose that have no equivalent in the normalized definition.
   for (let index = 0; index < lines.length; index++) {
@@ -203,7 +204,7 @@ export function definitionDetails(c: HandoffContext): string {
     }
     if (row.kind === "prose" || row.kind === "code" || row.kind === "unknown") {
       flush();
-      const grid = proseTable(c, index, historyProperties);
+      const grid = grids.get(index);
       if (grid) {
         html.push(grid.html);
         index += grid.count - 1;
@@ -211,7 +212,7 @@ export function definitionDetails(c: HandoffContext): string {
       }
       const block = [row];
       while (lines[index + 1]?.kind === row.kind && lines[index + 1].line <= row.endLine && !historyProperties.has(lines[index + 1].line)) {
-        if (proseTable(c, index + 1, historyProperties)) break;
+        if (grids.has(index + 1)) break;
         block.push(lines[++index]);
       }
       const tag = row.kind === "code" ? "pre" : "p";
