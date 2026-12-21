@@ -2,7 +2,9 @@
 
 VS Code 1.100 以降の 1.x で原文と画面を並べ、ボタン名の変更を確かめます。見本では、誤った参照を見つけて直す練習もできます。
 
-まず、次のいずれかの原文を用意します。
+## 見本を開いて原文を保存する
+
+手元にファイルがあれば、[拡張をインストールしてプレビューを開く](#拡張をインストールしてプレビューを開く)へ進めます。見本を使うときは、次のいずれかの方法で原文を用意します。
 
 - **見本を初めて使う場合**は、[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)で **Raw** を押します。表示されたテキスト全体をコピーし、VS Code の新規ファイルに貼り付けて `form-submit-flow.vspec.md` として保存します。GitHub の閲覧ページをそのまま保存すると、ページの HTML が混ざります。
 - **[ブラウザーで保存したファイル](try.md)がある場合**は、そのファイルを使えば編集した文言から続けられます。
@@ -15,6 +17,14 @@ VS Code 1.100 以降の 1.x で原文と画面を並べ、ボタン名の変更�
 id: SCR-FORM-SUBMIT-FLOW
 type: screen
 ```
+
+作例の一覧から[申込フォーム](../../../examples/showcase/form-submit-flow.html)を開くと、**Dynamic Preview** で設計書を読めます。ここから編集するには **Open editor** を押します。以下の図は英語の見本です。図を押すと拡大できます。
+
+![閲覧画面。Form Submit Flow の右に Open editor、下に原文と設計書の目次がある。](../../assets/manual-editing/showcaseform-submit-flow.png)
+
+**Online Live Editor** では、左の原文で `E-SubmitButton` を探します。右の **Live Preview** で Plan の下にある Submit がこのボタンです。**Download** で全文を保存してから、設計書に戻るときは **Showcase** を押します。
+
+![編集画面。左のボタン定義に label: Submit、右の図に Submit があり、上部に Download がある。](../../assets/manual-editing/editorform-submit-flow.png)
 
 <div id="原文とプレビューを並べる"></div>
 
@@ -29,6 +39,8 @@ type: screen
 
 プレビューで同じ ID のボタン（見本では Plan の下）に新しい文言が出たら、原本を別のテキストエディターで開き、元の文言が残っていることを確かめます。原本とコピーは画面 ID が同じなので、続ける前にもう一度 VS Code のタブでパスを確認してください。
 
+![VS Code の左側で E-SubmitButton の label を「申し込む」に変更。右側の idle でも Plan の下が「申し込む」に変わる。](../../assets/manual-editing/edited.png)
+
 ## 違う画面や古い文言が見えるとき
 
 別の画面の原文を選ぶと、自動更新がオフでもプレビューはその画面に切り替わります。プロジェクト索引を選んだだけでは切り替わりません。目的の原文や索引で **Open Preview** を実行し、タイトルと ID を確かめます。
@@ -39,6 +51,10 @@ type: screen
 
 原文の位置が対応付けられている項目や表の行をダブルクリックするか、フォーカスして Enter を押します。改行の追加などで古い図が指す行と原文がずれたら、プレビューを更新してからもう一度移動します。移動できないときは、項目の ID（例では `E-SubmitButton`）を原文で検索します。配置先を調べるときは `#### Items`、文言や操作を直すときは `## Elements` の中を見ます。
 
+見本では、図の下の **Element Summary**（要素概要）で番号 4 の `E-SubmitButton` をダブルクリックします。原文で `### 4:E-SubmitButton Button` が選択され、その下に `label` と `action` があれば、ボタンの定義に戻れています。
+
+![右の表で E-SubmitButton に青い枠が付き、左の定義の見出しが選択されている。](../../assets/manual-editing/jump.png)
+
 制限モードでもプレビューと診断は使えます。プレビューから参照先のローカルファイルを開ける範囲は、信頼済みのワークスペース内に限られます。
 
 ## 一つの書き間違いで診断が二つ出たら
@@ -47,7 +63,11 @@ type: screen
 
 1. 「表示」から「問題」を開き、対象ファイルの MarkVSpec の診断を選びます。`references missing action A-SubmitTypo` は、ボタンが存在しない操作を指しているというエラーです。
 2. `Action A-SubmitRequest has no trigger` という警告も出ます。定義済みの送信操作を呼び出すきっかけがなくなったためです。
-3. `## Actions` の見出しにある `A-SubmitRequest` を確認し、ボタンの行を `- action: A-SubmitRequest` に戻します。両方の診断が消えたら保存します。
+![ボタンの action 行に下線が付き、問題パネルに参照先がないエラーと操作の起点がない警告が並ぶ。](../../assets/manual-editing/bad.png)
+
+`## Actions` の見出しにある `A-SubmitRequest` を確認し、ボタンの行を `- action: A-SubmitRequest` に戻します。両方の診断が消えたら保存します。
+
+![参照先を A-SubmitRequest に戻すと、問題パネルの診断が消え、図には「申し込む」が残る。](../../assets/manual-editing/fixed.png)
 
 ### クイックフィックスを選ぶ前に
 
