@@ -167,13 +167,13 @@
 - 構文が正しければ左から評価し、結果が決まった時点で残りの値を読みません。判定例では `profile.errors` を真偽値として宣言しています。`true OR ${model.profile.errors}` なら、その値を渡さなくても真です。宣言していない項目を使うと、式の評価とは別に参照のエラーが出ます。必要な値が未供給、型違い、未知、循環参照の場合は未評価の理由を確認します。`null` は明示した値です。
 - `map:` は型付き JSON 定数ごとに1行で結果を対応付けます。[氏名欄の対応表](../manual/checks.md#業務上の判断を表示と検証で共有する)のように、`- map:` の下に一段下げて `- "0": required` と書きます。
 
-**業務上の判定結果を試すには**　[CLI の評価](./cli.md#評価)では、画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを `evaluate` に渡します。端末に出る結果を確認します。入力用の JSON を仕様書に貼り付ける必要はありません。
-
-`evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。`display`（既定）や `confirm` で再評価する際に入口は読めません。状態と評価の段階（`phase`）は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。
-
 [Decisions](../../../examples/showcase/decisions.html) の `${rule.field} = required` は、左辺の列挙型に `required` があるため評価できます。`${rule.field} = bogus` は未宣言のため未評価です。引用符で囲んでも列挙値の範囲外です。
 
 `map` を使う場合は結果宣言に一つだけ置きます。空の表、同じ入力キーの重複、結果型にない出力値はエラーです。キーは JSON の文字列・数値・真偽値・null です。`"0"` と `0` は別の入力です。異なる入力を同じ出力に対応させることはできます。Results 表の入力欄で `from`、別名の参照先、対応表を確認します。
+
+**CLI で業務上の判定結果を試す（任意）**　[CLI の評価](./cli.md#評価)では、画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを `evaluate` に渡します。端末に出る結果を確認します。入力用の JSON を仕様書に貼り付ける必要はありません。
+
+`evaluate` に `{"phase":"initial","query":"restoreInput=true","state":"editing","model":{"profile":{"errors":false}}}` を渡すと復元判定は true です。`display`（既定）や `confirm` で再評価する際に入口は読めません。状態と評価の段階（`phase`）は独立です。結果と表示条件、検証条件は同じスナップショットを読みます。
 
 [設計書の表で規則と文言を照合する](output.md#rules)
 
