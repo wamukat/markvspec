@@ -172,9 +172,11 @@ document.fonts.ready.then(() => {
     }
     if (row.offsetHeight > 800) row.style.breakInside = "auto";
   }
+  let inProjectIndex = false;
   let section = "", action = "", detail = "", start = "", doc = "";
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
+    if (block.matches("header,h1,h2")) inProjectIndex = block.id === "index";
     if (block.matches("header,h1,h2,h3,h4,h5")) {
       if (block.matches("header,h1,h2,h3")) {
         start = detail = "";
@@ -197,7 +199,8 @@ document.fonts.ready.then(() => {
     if (block.matches("table.spec")) {
       repeat(block, heading);
       // The repeated table header already names the group on its first page.
-      if (block.matches(".project-map") && block.previousElementSibling?.matches("h3")) {
+      if ((inProjectIndex || block.matches(".project-map")) && block.previousElementSibling?.matches("h3")) {
+        if (inProjectIndex) block.setAttribute("aria-label", heading);
         block.previousElementSibling.remove();
       }
     } else if (block.matches(proseSelector) ||

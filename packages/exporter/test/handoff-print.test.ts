@@ -189,3 +189,24 @@ test("long input specifications repeat their definition and use the full page wi
   assert.ok(keyed.length >= 2);
   assert.ok(pdf.getPageCount() <= 4);
 });
+
+test("project contents use one named running header per table and keep empty group counts", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  // Make the print preflight reject a duplicated heading, an unnamed
+  // table, a missing running title, or the loss of a standalone count.
+  const pdf = await printHandoffPdf(document(`
+    <style>
+      main:has(> h3 + table.spec) > #end,
+      main:not(:has(> table.spec[aria-label="Screens (1)"] > thead .print-context)) > #end,
+      main:not(:has(> h3 + #end)) > #end { width:500mm }
+    </style>
+    <h2 id="index">Project contents</h2>
+    <h3>Screens (1)</h3>
+    <table class="spec"><thead><tr><th>ID</th></tr></thead>
+      <tbody><tr><td>SCR-A</td></tr></tbody></table>
+    <h3>Templates (0)</h3><h2 id="end">End</h2>`));
+  assert.ok(pdf.length);
+});
