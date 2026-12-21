@@ -283,3 +283,19 @@ test("PDF distinguishes indented message properties from children of messages", 
     for (const value of ["KeepPlural", "ChildOnly"]) assert.equal(row.split(value).length, 2);
   }
 });
+
+test("classic PDF retains all element overview paragraphs without duplicating the summary or leaking comments", () => {
+  const path = example("01-basics/hello-screen.vspec");
+  for (const property of ["", "- description: Explicit description", "- purpose: Explicit purpose"]) {
+    const source = readFileSync(path, "utf8").replace("- level: 1", [
+      "First paragraph.", "", "<!-- Private memo -->", "", "Second paragraph.", "", "- level: 1", property
+    ].join("\n"));
+    const { html } = renderPdfSource(path, { source });
+    const row = html.split("<tr>").find(part => part.includes("First paragraph."))?.split("</tr>")[0];
+    assert.ok(row);
+    assert.match(row, /First paragraph\.<\/p>\s*<p[^>]*>Second paragraph\./u);
+    assert.equal(row.match(/First paragraph\./gu)?.length, 1);
+    if (property) assert.ok(row.includes(property.split(": ")[1]));
+    assert.doesNotMatch(html, /Private memo/u);
+  }
+});
