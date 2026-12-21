@@ -89,6 +89,119 @@
 
 `target` は必須です。複数の欄を並べた領域 `L-…` を複合検証の対象にすると警告が出ます。比較する欄を `F-…` にまとめて指定します。`range: element` に警告が出たら、入力欄の `min`、`max` を確認してください。どちらか一方があれば範囲が決まります。`step` だけでは決まりません。
 
+## 確認欄と画面上部を比べる
+
+パスワードを2回入力してもらう画面で、一致しないときの案内を確認欄の下から画面上部へ移します。申込フォームはそのまま残し、次の原文を別の `password.vspec.md` に保存して[プレビュー](editor.md)を開きます。
+
+<details>
+<summary>パスワード変更画面の原文を開く</summary>
+
+```markdown markvspec
+---
+id: SCR-PASSWORD
+type: screen
+title: Change password
+locale: en
+---
+
+# SCR-PASSWORD Change password
+
+## States
+
+- idle*
+- saved
+
+## Layout: mobile
+
+### L1:L-Page Change password
+
+- stack
+
+#### Items
+
+- E-Notice
+- "Password": E-PasswordInput
+- "Confirm password": E-PasswordConfirmInput
+- E-Save
+
+## Elements
+
+### 1:E-Notice Text
+
+- value: Enter a new password.
+
+### 2:E-PasswordInput Input
+
+- label: Password
+
+### 3:E-PasswordConfirmInput Input
+
+- label: Confirm password
+
+### 4:E-Save Button
+
+- label: Save
+- action: A-Save
+
+## Form Groups
+
+### F-PasswordForm Passwords
+
+- marker: F1
+- fields: E-PasswordInput, E-PasswordConfirmInput
+- submit: A-Save
+
+## Actions
+
+### A1:A-Save Save
+
+#### From
+- idle
+
+#### P1: Process Compare passwords
+- receive:
+  - validation: V-PasswordMatches.result
+- case: invalid
+  - display:
+    - target: E-PasswordConfirmInput.error
+    - message: V-PasswordMatches.messages
+  - stop
+- case: valid
+  - state: saved
+
+## Preview Scenarios
+
+### mismatch
+
+- state: idle
+- cases:
+  - A-Save.P1.invalid
+
+## Cross-field Validations
+
+### V-PasswordMatches Match passwords
+
+- marker: V1
+- target: F-PasswordForm
+- inputs:
+  - E-PasswordInput
+  - E-PasswordConfirmInput
+- check: passwords match
+- message: Passwords do not match.
+```
+
+</details>
+
+まず `mismatch` の図で **Confirm password** のすぐ下を見てください。`A-Save` の P1 は `invalid` で `V-PasswordMatches.messages` を `E-PasswordConfirmInput.error` に出し、`stop` で処理を止めます。
+
+![変更前は確認欄と Save の間に Passwords do not match. が出る。](../../assets/manual-editing/password-field.png)
+
+次に P1 の `invalid` にある `display` の下だけを `- target: E-Notice` に変えます。同じ `mismatch` を開くと、画面上部の **Enter a new password.** がエラーの文に置き換わります。確認欄の下には残りません。
+
+![変更後は最初の Password の上に Passwords do not match. が出る。](../../assets/manual-editing/password-top.png)
+
+検証の対象はどちらも `V-PasswordMatches` の `target: F-PasswordForm` です。`inputs` の2項目、比較条件、文言は変わりません。[ログインの例](examples.md#送信前と応答待ちを見分ける)では、同じように2項目を検査し、表示には領域と要素を使います。
+
 ## 登録済みなら応答で拒否する
 
 申込フォームの末尾で `R-EmailMustBeUnique` を探してください。`## Business Rules` の `description` はメールアドレスの重複を認めない方針、`messages` は利用者に示す理由です。応答処理にはその ID を書きます。
