@@ -20,6 +20,7 @@ export interface ElementSpecSummaryRenderer {
 }
 
 export interface ElementSpecSummaryRendererDependencies {
+  pdf: boolean;
   label(key: MessageKey): string;
   renderEntityOverview(lines: string[]): string;
   renderEntityNotes(notes: string[] | undefined): string;
@@ -44,16 +45,16 @@ export function createElementSpecSummaryRenderer(
       const domain = elementDomainFor(element);
       const overlay = domain.anchoredOverlay();
       const summary = domain.displaySummary();
-      const description = summary.description
-        || summary.purpose
-        || firstEntityProseParagraph(element.overview)
+      // The printed document has no separate detail view for the remaining paragraphs.
+      const overview = dependencies.pdf || summary.description ? dependencies.renderEntityOverview(element.overview ?? []) : "";
+      const fallback = overview ? "" : firstEntityProseParagraph(element.overview)
         || (domain.is("Tabs") && summary.active ? `active tab: ${summary.active}` : "")
         || (domain.is("Accordion") && summary.open ? `open item: ${summary.open}` : "")
         || (domain.is("Disclosure") && summary.open ? `open: ${summary.open}` : "")
         || (domain.is("ActionMenu") && summary.open ? `open: ${summary.open}` : "")
         || (overlay?.anchorId ? `anchor: ${overlay.anchorId}` : "")
         || "";
-      const overview = summary.description ? dependencies.renderEntityOverview(element.overview ?? []) : "";
+      const description = summary.description || summary.purpose || fallback;
       const notes = dependencies.renderEntityNotes(element.notes);
       return [overview, description ? text(description) : "", notes].filter(Boolean).join("<br>");
     },

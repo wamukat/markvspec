@@ -226,6 +226,7 @@ function stateViewsRenderContext(
   pdf = false
 ): StateViewsRenderContext {
   const elementSpec = createElementSpecSummaryRenderer({
+    pdf,
     label: (key) => label(result, key),
     renderEntityOverview: (lines) => renderEntityOverview(markdownResult, lines),
     renderEntityNotes: (notes) => renderEntityNotes(markdownResult, notes),
