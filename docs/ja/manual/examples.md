@@ -25,7 +25,70 @@
 
 一覧の表示例では、0 件でも HTTP 200 なら `A-HandleAccountResponse` の `empty` から `loaded` に進みます。`loaded-empty-account` はそのときの表示例で、表の `rows: []` が空の一覧を表します。通信失敗なら `failure` から `initialize-error` に移るので、件数は分かりません。
 
-失敗後にもう一度取得する例は[プロフィール](reuse.md)で確認できます。`E-RefreshProfileButton` が呼ぶ `A-RefreshProfile` の `From` に `fetch-error` が含まれます。再送できたときの状態は `fetching` です。
+### 同じ状態で表の件数と表示順を変える
+
+[一覧の表示例を編集する](../../../examples/editor/scenario-samples.html)から **Download** で実習用のコピーを保存し、[VS Code](editor.md) で開きます。**State Views** の **desktop** で、通常の `loaded` に Workspace と Analytics の2行があることを確かめます。
+
+1. コピーの `## Preview Scenarios` にある `### loaded` で、`E-SubscriptionTable` の `rows:` の下を最初の `row:` だけにし、`product: Workspace` を `product: Alice`、`seats: 8` を `seats: 12` にします。これで通常の図だけに Alice が1行出ます。
+2. `### loaded-empty-account` の `- state: loaded` の次に、同じ深さで `- before: loaded` を加えます。空の表（`(no data)`）が Alice の表の直前に移ります。`### loaded-renewal-risk` はその後ろに残ります。
+
+通常の図には状態と同じ名前を付けるだけです。別名の図では `state` で元の状態を指定します。`before` で変わるのは図の順番だけです。
+
+### 初回と再試行の取得先を両方変える
+
+同じコピーで、失敗時に **Retry** を押せるようにします。初回は `page.load`、再試行はボタンから取得します。両方の要求を別々に点検できるように、ここでは操作を分けます。
+
+1. `L-Page` の `Items` で `- E-Title` の次に `- E-Retry` を加え、`## Events` の直前に次の要素を置きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### 9:E-Retry Button
+
+- label: Retry
+- visible when: initialize-error
+- action: A-Retry
+```
+
+2. `## Preview Scenarios` の直前に再試行の操作を置きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A3:A-Retry Retry
+
+#### From
+- initialize-error
+
+#### P1: Process Retry
+- request:
+  - method: GET
+  - path: /account/subscriptions
+- case: sent
+  - state: initializing
+```
+
+3. `### A2:A-HandleAccountResponse` から最後の `state: initialize-error` までをコピーし、再試行の操作の後に貼ります。貼った側だけ、見出しの `A2:A-HandleAccountResponse` を `A4:A-HandleRetryResponse` に、受け取る応答を `A-Retry.P1.response` に変えます。
+4. 取得先を `/account/plans` に変更します。まず `A-LoadAccount` の `path` だけを変えて保存します。**Action Details** で P1 の `request.path` を比べると、`A-Retry` はまだ `/account/subscriptions` です。逆に再試行だけを変えると、初回に古いパスが残ります。どちらでも図は同じです。
+5. 最後に両方とも `GET` と `/account/plans` にそろえます。初回表示後の取得に URL の値を使う場合は、[商品一覧で送信候補を調べる](load.md#page-request)に進みます。プレビューや CLI の `evaluate` では実際の通信は行いません。
+
+### 手動で更新する一覧を同じ幅で比べる
+
+別の英語の作例 [Async Fetching](../../../examples/editor/async-loading.html) は、最初の取得も失敗後の再試行も **Refresh** から始めます。`A-RefreshItems` の P1 で `path: /items` を `path: /tasks` に変え、処理詳細の `request.path` を確認します。**mobile** で送信後の図を比べましょう。
+
+| 取得中の `fetching` では Refresh が無効 | 成功した `loaded` では表に2行 |
+| --- | --- |
+| [![Fetching items とスピナー](../../assets/manual-editing/async-fetching.png)](../../assets/manual-editing/async-fetching.png) | [![Account setup と Billing review](../../assets/manual-editing/async-loaded.png)](../../assets/manual-editing/async-loaded.png) |
+| **0 件の `empty` では該当なし** | **失敗の `fetch-error` では件数不明** |
+| [![No items are available.](../../assets/manual-editing/async-empty.png)](../../assets/manual-editing/async-empty.png) | [![Items could not be loaded.](../../assets/manual-editing/async-fetch-error.png)](../../assets/manual-editing/async-fetch-error.png) |
+
+図を選ぶと原寸で見られます。この例は 0 件を独立した状態で表します。
+
+### プロフィールの概要欄だけを更新する
+
+[プロフィールの3ファイル](reuse.md)をそろえ、親画面の `E-RefreshProfileButton` から `A-RefreshProfile` をたどります。 `path: /members/:memberId/profile-summary`  の末尾の `/profile-summary` を `/summary` に変えます。`From` に `fetch-error` があるので、失敗後も **Refresh profile** でやり直せます。
+
+- 処理詳細で `GET`、`/members/:memberId/summary`、`memberId: ${route.memberId}` を照合します。送れたときは親も子も `fetching` です。
+- `A-HandleProfileSummaryResponse` の 200 では `L-ProfileSummaryHost` に `PRT-PROFILE-SUMMARY` を表示します。親は `idle`、子は `loaded`、失敗時は両方 `fetch-error` です。更新先を `L-ProfileContent` にすると、図は同じでも部分画面の配置先ではないというエラーになります。
+- 状態名を間違えても見本値が出ることがあります。親の `idle: loaded` を `idle: loadded` にして診断を確認し、元に戻します。
+
+[申込フォームのように文言やバナーだけを出す](actions.md)場合は、子を作る必要はありません。`display` の `target` と一緒に、検証なら `message: V-SubmitRequest.messages`、業務ルールなら `message: R-EmailMustBeUnique.messages`、既存のバナーなら `element: E-SubmitError` を指定します。
 
 ### ログインの送信先だけを変える
 
@@ -113,6 +176,14 @@
 ![変更後の認証失敗では Check your email and password, then try again. が出る。](../../assets/manual-editing/login-retry.png)
 
 入力の組み合わせを同じ条件で確かめ、文言を出す位置だけ変えるには、[確認欄と画面上部を比べる](checks.md#確認欄と画面上部を比べる)へ進みます。
+
+### 移行した作例ごとに結果を照合する
+
+既存の仕様を移すときは、入力や処理が異なる作例を一つずつ確かめます。
+
+- [商品一覧](load.md)では、許可された場合の `initialization.requests` に `/content` が1回、拒否された場合は0回です。
+- [Preferences の条件付き送信](../reference/actions.md#条件付き送信)では、未選択の行も `attrId` と `attrName` を送り、`interestFlg` だけを省きます。
+- [完了画面の案内を評価する](../reference/cli.md#完了画面の案内を評価する)では、`results.notice.value` と `display` の `E-Notice` の `result.value` がどちらも `email` になります。この結果で確認できるのは完了画面だけです。
 
 ## 変更して残す
 
