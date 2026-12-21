@@ -42,7 +42,20 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 .drawing .mm-layout-grid>.mm-marker{grid-column:1/-1}
 .drawing .mm-element-fileinput,.drawing .mm-element-fileupload{flex-wrap:wrap}
 .drawing .control-text,.drawing .control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
-.drawing .control-text[aria-disabled]{opacity:1;background:#f1f5f9}
+/* A document can span pages. Keep overlays in reading order, out of the
+   repeated caption, and leave the underlying controls legible. */
+.drawing .mm-layout-overlay{position:static;inset:auto;z-index:auto;background:#edf6f7}
+.drawing .mm-layout-overlay::before{font-size:.9em;color:#15525c;break-after:avoid}
+.drawing .mm-layout-overlay-area::before{content:"Area overlay"}
+.drawing .mm-layout-overlay-screen::before{content:"Screen overlay"}
+:lang(ja) .drawing .mm-layout-overlay-area::before{content:"領域内の重ね表示"}
+:lang(ja) .drawing .mm-layout-overlay-screen::before{content:"画面全体の重ね表示"}
+.drawing .mm-layout-disabled,.drawing .mm-element:is([disabled],[aria-disabled="true"]){opacity:1}
+.drawing .mm-layout-disabled,.drawing .control-text[aria-disabled]{background:#f1f5f9}
+.drawing .mm-layout-disabled>.mm-marker-layout::after{content:" · Disabled"}
+:lang(ja) .drawing .mm-layout-disabled>.mm-marker-layout::after{content:" · 無効"}
+.drawing .mm-element:is([disabled],[aria-disabled="true"]):not(.control-text)::after{content:" (Disabled)";margin-inline-start:.3em}
+:lang(ja) .drawing .mm-element:is([disabled],[aria-disabled="true"]):not(.control-text)::after{content:"（無効）"}
 .drawing .control-line{break-inside:avoid}
 .drawing .control-line b{font-weight:600;font-size:.94em}
 .drawing .control-line+.control-line{margin-top:3px}
@@ -68,6 +81,7 @@ h1{font-size:1.6em}
 html,body{background:white}
 main{margin:0;padding:0;max-width:none;border:none;font-size:10.5pt}
 h2,h3,h4,h5,figcaption{break-after:avoid}
+.drawing .mm-field-stack{break-inside:avoid}
 .drawing .mm-layout{margin-block:5px;padding:9px}
 .drawing .mm-wireframe{padding:6px}
 .spec td,.spec th{padding:.29em .48em}

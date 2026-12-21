@@ -100,3 +100,35 @@ test("a long list of diagram returns keeps clickable groups together on continua
     assert.equal(new Set(routes.slice(i, i + 8).map(id => positions.get(id))).size,1);
   }
 });
+
+test("handoff overlays follow the last field on continuation pages", async t => {
+  if (!resolvePdfBrowserCommands(process.platform).some(b => isAbsolute(b.command) ||
+      spawnSync(b.command, [...b.args, "--version"], { timeout: 5000 }).status === 0)) {
+    return t.skip("Requires a Chrome-compatible browser");
+  }
+  const { handoffStyle } = await import("@markvspec/document-renderer/design/handoff-style");
+  const pdf = await PDFDocument.load(await printHandoffPdf(document(`
+    <style>
+      .mm-layout{position:relative}
+      .mm-layout-overlay-screen{position:fixed;inset:0}
+      .mm-layout-overlay-area{position:absolute;inset:0}
+      ${handoffStyle}
+    </style>
+    <a href="#field">Field</a><a href="#area">Area</a><a href="#screen">Screen</a>
+    <figure class="drawing"><figcaption>Processing</figcaption>
+      <section class="mm-layout mm-layout-stack">
+        ${'<div class="mm-element-wrap" style="height:100px">Row</div>'.repeat(13)}
+        <div id="field">Last field</div>
+        <section id="area" class="mm-layout mm-layout-overlay mm-layout-overlay-area">Saving</section>
+        <section id="screen" class="mm-layout mm-layout-overlay mm-layout-overlay-screen">Waiting</section>
+      </section>
+    </figure><h2 id="end">End</h2>`)));
+  const destinations = pdf.catalog.lookup(PDFName.of("Dests"), PDFDict);
+  const at = (id: string) => destinations.lookup(PDFName.of(id), PDFArray);
+  assert.notEqual(at("field").get(0), pdf.getPages()[0].ref);
+  for (const id of ["area", "screen"]) {
+    assert.equal(at(id).get(0), at("field").get(0));
+    // PDF coordinates rise from the bottom of the page.
+    assert.ok(Number(at(id).get(3)) < Number(at("field").get(3)));
+  }
+});
