@@ -1,3 +1,4 @@
+import { comparisonLink } from "./handoff-comparison.js";
 import { drawingControl } from "./handoff-controls.js";
 import { citation, badge, type Marked } from "./handoff-evidence.js";
 import { displayLabelForElement, readerPartialViews, type ReaderBranch, type ReaderStep, type ReaderSurface, type ReaderCondition, type ReaderDocument } from "@markvspec/core";
@@ -235,6 +236,6 @@ export function renderFigures(c: HandoffContext) {
       `<figure class="drawing"><figcaption>${esc(name)} · ${t("枠／項目／操作の記号は下表を参照","Layout, item and action keys below")}</figcaption><div inert>${wire.html}</div></figure>` +
       (others.length ? '<p>' + t("同じ状態 ","Same state ") + others.join(" · ") + "</p>" : "") +
       placement.html + '<p class="back">' + link(c.prefix,t("概要に戻る","Back to overview")) + " · " +
-      link(c.prefix + "-actions",t("処理・分岐","Actions and outcomes")) + "</p>";
+      comparisonLink(c) + " · " + link(c.prefix + "-actions",t("処理・分岐","Actions and outcomes")) + "</p>";
   }).join("");
 }

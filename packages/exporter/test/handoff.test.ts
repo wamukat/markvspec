@@ -299,3 +299,108 @@ test("a guard following constraints does not replace the constraint's own when",
   assert.match(index.text(), /Validate when idle \[L169\].*Apply constraint when E-AgeInput.value is present \[L167\]/u);
   assert.doesNotMatch(index.text(), /Apply constraint when idle/u);
 });
+
+test("standard state matrices keep parent restrictions and figure references local to each width", async () => {
+  const $ = await render("04-real-world-screens/login-basic.vspec.md");
+  const area = $("#d1-comparison").nextUntil("h3");
+  const matrices = area.filter("table");
+  assert.equal(matrices.length,2);
+  assert.deepEqual(area.filter("p").find("a").map((_,a) => $(a).attr("href")).get(),
+    ["#d1-f1","#d1-f6","#d1-f7","#d1-f12"]);
+  matrices.each((i,node) => {
+    const rows = $(node).find("tbody tr").filter((_,row) => $(row).text().includes("parent L-LoginForm"));
+    assert.equal(rows.length,i ? 5 : 4);
+    assert.equal(rows.text().includes("Forgot password?"),!!i);
+    assert.match($(node).find("thead").text(),/★ idle.*authenticating/u);
+    rows.each((_,row) => {
+      assert.equal($(row).find("td").eq(1).text(),"Visible · enabled");
+      assert.equal($(row).find("td").eq(2).text(),"Visible · disabled · parent L-LoginForm");
+    });
+  });
+  assert.match(matrices.eq(1).text(),/Sign in.*L-DesktopActions/u);
+  assert.ok($('#d1-l41').next().find('a[href="#d1-comparison-0"]').length);
+  assert.ok($("#d1-f12").nextUntil("h2").find('a[href="#d1-comparison"]').length);
+});
+
+test("the matrix follows composed slot paths, partial states and expanding panels", async () => {
+  const $ = await render("05-reuse/profile-page-with-template.vspec.md");
+  const text = $("#d1-comparison").nextUntil("h3").text();
+  assert.match(text,/L-ProfileSummaryHost.*PRT-PROFILE-SUMMARY → loaded.*→ fetching.*→ fetch-error/u);
+  assert.match(text,/E-ProfileError.*L-ProfileSummaryHost.*Hidden.*Visible/u);
+  const panels = await render("04-real-world-screens/accordion-disclosure.vspec.md");
+  assert.match(panels("#d1-comparison").nextUntil("h3").text(),/expanded Advanced filters.*expanded Saved filters/u);
+});
+
+test("repeated uses retain separate restrictions, unknowns and the initial column across groups", async () => {
+  const entry = "sample.vspec.md";
+  const text = `---
+id: SCR-SAMPLE
+type: screen
+title: Sample
+locale: ja
+---
+
+# SCR-SAMPLE Sample
+
+## States
+
+- sending
+- ready
+- idle*
+- closed
+
+## Layout: desktop
+
+### L-Root Root
+
+- stack
+
+#### Items
+
+- L-First
+- L-Other
+
+### L-First First
+
+- stack
+- disabled when: sending
+
+#### Items
+
+- E-Confirm
+
+### L-Other Other
+
+- stack
+- selected when: ready
+- hidden when: closed
+
+#### Items
+
+- E-Confirm
+
+## Elements
+
+### E-Confirm Button
+
+- label: Confirm
+- disabled when: permission missing
+`;
+  async function matrix(source: string) {
+    const $ = await render(entry,new Map([[entry,source]]));
+    return $("#d1-comparison").nextUntil("h3");
+  }
+  const groups = (await matrix(text)).filter("table");
+  assert.equal(groups.length,2);
+  assert.match(groups.eq(1).text(),/★ idle.*closed/u);
+  assert.match(groups.first().text(),/選択/u);
+  assert.match(groups.first().text(),/E-Confirm.*無効 · 親 L-First · 未評価あり/u);
+  assert.match(groups.eq(1).text(),/E-Confirm.*L-Other.*非表示/u);
+  const twice = await matrix(text.replace("- E-Confirm\n","- E-Confirm\n- E-Confirm\n"));
+  assert.match(twice.text(),/配置 1.*配置 2/u);
+  const unknown = await matrix(text.replace(/^- (?:disabled when: sending|selected when: ready|hidden when: closed)$/gmu,""));
+  assert.match(unknown.text(),/未評価の条件があります/u);
+  const fixed = text.replace(/^- (?:disabled|selected|hidden) when: .*$/gmu,"");
+  assert.match((await matrix(fixed)).text(),/差はありません/u);
+  assert.equal((await matrix(fixed.replace(/^- (?:sending|ready|closed)$/gmu,""))).filter("table").length,0);
+});

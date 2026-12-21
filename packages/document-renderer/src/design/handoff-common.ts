@@ -29,6 +29,7 @@ export interface HandoffContext {
   source(record: object): string;
   refs(text: string): string;
   figures(state?: string): string;
+  addUse(record: object, html: string): void;
   uses(record: object): string;
 }
 
@@ -98,16 +99,17 @@ export function contexts(model: ReaderModel, ja: boolean, offset = 0) {
       },
       figures: state => doc.views.flatMap(({view},i) => state !== undefined && view.stateName !== state ? [] :
         link(prefix + "-f" + (i+1), t("図","Fig. ") + prefix.slice(1) + "." + (i+1))).join(" "),
+      addUse: (record,html) => {
+        const key = id(record);
+        const set = backlinks.get(key) ?? new Set<string>();
+        set.add(html);
+        backlinks.set(key,set);
+      },
       uses: record => [...(backlinks.get(id(record)) ?? [])].join(" ")
     };
   });
   for (const c of all) {
-    function use(record: object, html: string) {
-      const key = c.id(record);
-      const set = backlinks.get(key) ?? new Set<string>();
-      set.add(html);
-      backlinks.set(key,set);
-    }
+    const use = c.addUse;
     function collect(surface: ReaderSurface, html: string) {
       for (const p of [...surface.placements,...surface.previewOverlays]) {
         use(p.element,html);

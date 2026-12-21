@@ -1,0 +1,149 @@
+import {
+  elementKindForType, primaryDisplayState, readerPartialViews,
+  type ReaderAncestor, type ReaderPlacement, type ReaderSurface
+} from "@markvspec/core";
+import { esc, figureId, figureName, link, table, type HandoffContext } from "./handoff-common.js";
+
+export function comparisonLink(c: HandoffContext) {
+  return link(c.prefix + "-comparison", c.t("状態比較表","State comparison"));
+}
+
+type Row = { heading: string; records: object[]; cells: Map<number,string> };
+
+// Keep source occurrences rather than rendered IDs. The same child can be
+// reached via different hosts and the same ID can occur twice in one layout.
+function collect(c: HandoffContext, surface: ReaderSurface, index: number, rows: Map<string,Row>) {
+  const { t } = c;
+  const counts = new Map<string,number>();
+  let unknown = false;
+  function record(path: ReaderAncestor[], visible: boolean, p?: ReaderPlacement, mapping?: string) {
+    const tail = path.at(-1);
+    const owners = path.flatMap(a => a.controller ? [a.controller,a.layout] : [a.layout]);
+    if (p?.dialog) owners.push(p.dialog);
+    if (p) owners.push(p.element);
+    const key = JSON.stringify([owners.map(c.id),path.map(a => a.item?.location.line),p?.item?.location.line]);
+    const ordinal = (counts.get(key) ?? 0) + 1;
+    counts.set(key,ordinal);
+    const id = key + ":" + ordinal;
+    let row = rows.get(id);
+    if (!row) {
+      const name = p?.item?.type === "field" ? p.item.label : p?.element.properties.label;
+      const label = typeof name === "string" ? esc(name) : "";
+      const trail = owners.slice(0,-1).map(a => c.ref(a,a.id)).join(" › ");
+      const owner = owners.at(-1)!;
+      const heading = [label,c.ref(owner,owner.id),trail && '<span class="meta">' + trail + "</span>"].filter(Boolean).join("<br>");
+      row = { heading, records: owners, cells: new Map() };
+      rows.set(id,row);
+    }
+    const conditions = path.flatMap(a => [...a.conditions,...a.controllerConditions ?? []]);
+    if (p) conditions.push(...p.conditions,...p.panels.flatMap(panel => panel.conditions),...p.menuConditions);
+    const parts = [visible ? t("表示","Visible") : t("非表示","Hidden")];
+    if (visible && p) {
+      const e = p.element;
+      const status = p.controlStatus;
+      const parents = path.flatMap(a => [
+        ...(a.layoutDisabled ? [a.layout.id] : []),
+        ...(a.controllerDisabled && a.controller ? [a.controller.id] : [])
+      ]);
+      if (p.triggers.length || ["action","controlled-panel","choice-control","form-control"].includes(elementKindForType(e.type))) {
+        parts.push(p.disabledInPreview ? t("無効","disabled") : t("有効","enabled"));
+        if (status.disabled) parts.push(t("自身","own condition"));
+        if (parents.length) parts.push((p.disabledInPreview ? t("親 ","parent ") :
+          t("親は無効・図の操作には未反映 ","parent disabled separately in drawing ")) + parents.join(" / "));
+      }
+      if (status.tab) parts.push(t("選択 ","selected ") + status.tab);
+      if (status.accordion) parts.push(t("展開 ","expanded ") + status.accordion);
+      else if (e.type === "Accordion") parts.push(t("折りたたみ","collapsed"));
+      if (e.type === "Disclosure" || e.type === "ActionMenu")
+        parts.push(status.open ? t("展開","open") : t("閉じる","closed"));
+      for (const disabled of status.disabledItems) parts.push(disabled + t(" 無効"," disabled"));
+    } else if (visible && tail) {
+      if (tail.layoutDisabled) parts.push(t("無効","disabled"));
+      if (tail.controllerDisabled && tail.controller) parts.push(t("制御元が無効 ","disabled controller ") + tail.controller.id);
+      if (tail.conditions.some(x => x.key === "selected when" && x.matched)) parts.push(t("選択","selected"));
+      if (tail.conditions.some(x => x.key === "active when" && x.matched)) parts.push(t("アクティブ","active"));
+      if (mapping) parts.push(mapping);
+    }
+    if (conditions.some(x => x.unevaluated)) {
+      parts.push(t("未評価あり","not evaluated in full"));
+      unknown = true;
+    }
+    row.cells.set(index,esc(parts.join(" · ")));
+  }
+
+  function walk(s: ReaderSurface, prefix: ReaderAncestor[], shown: boolean) {
+    const hosts = new Map(readerPartialViews(c.model,s).map(host => [host.path,host]));
+    for (const local of s.layoutPaths) {
+      const last = local.at(-1)!;
+      const path = [...prefix,...local];
+      const host = hosts.get(local);
+      if (last.conditions.length || last.controller || host) {
+        const mapping = host && [host.ref.id,host.state?.name].filter(Boolean).join(" → ");
+        record(path,shown && last.visibleInPreview,undefined,mapping);
+      }
+      if (host?.target) walk(host.target,path,shown && host.visibleInPreview);
+    }
+    for (const p of [...s.placements,...s.previewOverlays])
+      record([...prefix,...p.path],shown && p.visibleInPreview,p);
+  }
+  walk(surface,[],true);
+  return unknown;
+}
+
+export function comparison(c: HandoffContext) {
+  const { t, doc, prefix } = c;
+  const initial = primaryDisplayState(doc.composed);
+  const widths = new Map<string,number[]>();
+  doc.views.forEach(({ view },i) => {
+    if (view.scenario || !view.stateName || doc.composed.states.some(x => x.name === view.stateName && x.preInitial)) return;
+    const width = view.viewport || t("共通","Default");
+    const group = widths.get(width) ?? [];
+    group.push(i);
+    widths.set(width,group);
+  });
+  const parts = ['<h3 id="' + prefix + '-comparison">' + t("状態比較表","State comparison") + '</h3>'];
+  if (![...widths.values()].some(indices => indices.length > 1)) {
+    return parts.join("") + '<p>' + t("比較できる複数の標準状態がありません。","Fewer than two standard states to compare.") + '</p>';
+  }
+  parts.push('<p class="meta">' + t("標準図で変わる配置だけを示します。有効でも処理の実行は保証されません。★ は初期表示。未評価の条件によって実際の結果は変わり得ます。別の幅にしかない項目は省きます。",
+    "Changes across standard views only. Enabled controls do not guarantee execution. ★ marks the initial view. Unevaluated conditions may change the outcome. Items exclusive to other viewports are omitted.") + '</p>');
+  for (const [width,indices] of widths) {
+    const map = new Map<string,Row>();
+    const unknown = indices.map(i => collect(c,doc.views[i].documentPreview,i,map)).some(Boolean);
+    const cell = (row: Row,i: number) => row.cells.get(i) ?? t("未配置","Not placed");
+    const rows = [...map.values()].filter(row => new Set(indices.map(i => cell(row,i))).size > 1);
+    const copies = new Map<string,Row[]>();
+    for (const row of rows) {
+      const group = copies.get(row.heading) ?? [];
+      group.push(row);
+      copies.set(row.heading,group);
+    }
+    for (const group of copies.values()) if (group.length > 1) {
+      group.forEach((row,i) => { row.heading += " · " + t("配置 ","placement ") + (i+1); });
+    }
+    const target = prefix + "-comparison-" + indices[0];
+    parts.push('<h4 id="' + target + '">' + esc(width) + '</h4>');
+    if (unknown) parts.push('<p class="warn">' + t("未評価の条件があります。各図の配置と条件を確認してください。",
+      "Some conditions were not evaluated. Check the placement details in each figure.") + '</p>');
+    if (!rows.length) {
+      parts.push('<p>' + t("標準図で確認できる表示・操作の差はありません。","No differences in appearance or availability observed in the standard views.") + '</p>');
+      continue;
+    }
+    const back = link(target,prefix.toUpperCase() + " · " + width + " · " + t("状態比較表","State comparison"));
+    for (const row of rows) for (const record of row.records) c.addUse(record,back);
+    const name = (i: number) => {
+      const state = doc.views[i].view.stateName!;
+      return (state === initial?.name ? "★ " : "") + state;
+    };
+    // Repeat the initial column so each printed group stands on its own.
+    for (let start = 1; start < indices.length; start += 2) {
+      const group = [indices[0],...indices.slice(start,start+2)];
+      const label = t("項目・親の経路","Item / parent path");
+      const headers = group.map(i => name(i) + " · " + figureName(c,i));
+      parts.push('<p class="meta">' + group.map((i,j) => link(figureId(c,i),headers[j])).join("　") + '</p>',
+        table([label,...headers],rows.map(row => [row.heading,...group.map(i => cell(row,i))]),
+          group.length === 2 ? [40,30,30] : [34,22,22,22]));
+    }
+  }
+  return parts.join("");
+}

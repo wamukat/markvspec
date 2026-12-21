@@ -1,3 +1,4 @@
+import { comparison, comparisonLink } from "./handoff-comparison.js";
 import { stateFlow, stateFlowStyle, flowTitle } from "./handoff-flow.js";
 import { transferAppendix } from "./handoff-transfers.js";
 import {
@@ -41,6 +42,7 @@ function overview(c: HandoffContext) {
     '<nav>' + [
       link(prefix+"-flow",flowTitle(c)),
       link(prefix+"-views",t("2　状態と操作","2　Views and controls")),
+      comparisonLink(c),
       link(prefix+"-actions",t("3　処理と分岐","3　Actions and cases")),
       link(prefix+"-definitions",t("4　詳細仕様","4　Definitions")),
       questions ? link(prefix+"-open",t("未決事項","Open questions")) : "",
@@ -51,7 +53,7 @@ function overview(c: HandoffContext) {
     actionSummary(c);
 }
 
-function views(c: HandoffContext) {
+function views(c: HandoffContext, matrix: string) {
   const { t, doc, prefix } = c;
   const rows = doc.composed.states.map(state => {
     const figures = doc.views.flatMap(({view},i) => state.name !== view.stateName ? [] :
@@ -63,8 +65,9 @@ function views(c: HandoffContext) {
   return '<h2 id="' + prefix + '-views">' + t("2　状態と操作","2　Views and controls") + '</h2>' +
     '<p>' + t("操作が有効でも、処理の開始状態や実行条件を満たすとは限りません。表示例の値は入力規則ではありません。",
       "An enabled control does not guarantee that a process can start. Example values are not input rules.") + '</p>' +
+    '<p>' + comparisonLink(c) + '</p>' +
     table([t("状態","State"), t("画面幅と表示例","Viewport and examples"), t("開始状態を指定した処理","Actions starting here")],rows) +
-    renderFigures(c);
+    matrix + renderFigures(c);
 }
 
 function checkAnchors(html: string, all: HandoffContext[]) {
@@ -94,6 +97,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   // Each explicitly selected screen has its own relative paths and source identities.
   for (const extra of related?.additionalModels ?? []) all.push(...contexts(extra,ja,all.length));
   const returns = new Map<string, string[]>();
+  const matrices = all.map(comparison);
   const flows = all.map(c => stateFlow(c, returns));
   const title = root?.title ?? root?.id ?? model.entry;
   const t = (jp: string,en: string) => ja ? jp : en;
@@ -114,7 +118,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
         ])));
   }
   for (const [i,c] of all.entries()) {
-    parts.push(overview(c), flows[i], views(c),
+    parts.push(overview(c), flows[i], views(c,matrices[i]),
       '<h2 id="' + c.prefix + '-actions">' + t("3　処理と分岐","3　Actions and cases") + '</h2>',
       actionDetails(c, returns, screens) || '<p>' + t("この文書に操作の定義なし","No actions defined in this document") + '</p>',
       '<h2 id="' + c.prefix + '-definitions">' + t("4　詳細仕様","4　Definitions") + '</h2>',

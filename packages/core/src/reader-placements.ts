@@ -32,6 +32,8 @@ export interface ReaderAncestor {
   fragment?: Display;
   controller?: Element;
   controllerConditions?: ReaderCondition[];
+  controllerDisabled?: boolean;
+  layoutDisabled: boolean;
   /** Only the children are replaced. The host remains in the wireframe. */
   contentsReplacedBy?: Display;
   /** The resolved partial takes precedence over fallback Items at this host. */
@@ -60,6 +62,8 @@ export interface ReaderPlacement {
    * restriction even where legacy preview does not propagate it to the button. */
   dialog?: Element;
   parentDisabled: boolean;
+  controlStatus: ReturnType<typeof previewElementStatus>;
+  menuConditions: ReaderCondition[];
   /** The source placement survives replacement. The projected use links to its command. */
   replacedBy?: Display;
   display?: Display;
@@ -85,6 +89,8 @@ export interface ReaderSurface {
   /** Additional surfaces in design preview and print. Never imply a static layout target. */
   previewOverlays: ReaderPlacement[];
   hosts: ReaderAncestor[][];
+  /** Includes empty and hidden groups, preserving each distinct path. */
+  layoutPaths: ReaderAncestor[][];
 }
 
 /** Retain individual uses, even when several controls bind to the same action or share a label.
@@ -99,6 +105,7 @@ export function readerPlacements(result: Spec, hasPartial: (layout: Layout) => b
 }
 
 function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: Layout) => boolean): ReaderSurface {
+  const layoutPaths: ReaderAncestor[][] = [];
   const hosts: ReaderAncestor[][] = [];
   const placements: ReaderPlacement[] = [];
   const previewOverlays: ReaderPlacement[] = [];
@@ -183,14 +190,17 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     if (typeof element.properties.action === "string") {
       bind(element.properties.action, element.propertyLocations.action?.[0]?.line ?? element.location.line);
     }
+    function disabledConditions(part: Element["actionMenuItems"][number]) {
+      return part.disabledWhen.map((value, i) =>
+        condition(element, "disabled when", value, part.propertyLocations["disabled when"][i]?.line ?? part.location.line));
+    }
     for (const part of [...element.tabs, ...element.accordionItems, ...element.actionMenuItems]) {
       if (!part.action) continue;
       const line = part.propertyLocations.action[0]?.line ?? part.location.line;
       if ("disabledWhen" in part) {
         // Re-evaluate the item in isolation: disabledItems reports labels, which need not be unique.
         const menu = previewElementStatus({ ...element, actionMenuItems: [part] }, stateName, stateNames, options);
-        bind(part.action, line, part.label, menu.open, !!menu.disabledItems.length, part.disabledWhen.map((value, i) =>
-          condition(element, "disabled when", value, part.propertyLocations["disabled when"][i]?.line ?? part.location.line)));
+        bind(part.action, line, part.label, menu.open, !!menu.disabledItems.length, disabledConditions(part));
       } else {
         bind(part.action, line, part.label, true, false, panels.find(p => p.item === part)?.conditions);
       }
@@ -201,7 +211,8 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     ];
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
       condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
-    const placed: ReaderPlacement = { element, dialog: dialog?.element ?? dialogFragment?.owner, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
+    const menuConditions = element.actionMenuItems.flatMap(disabledConditions);
+    const placed: ReaderPlacement = { element, controlStatus: status, menuConditions, dialog: dialog?.element ?? dialogFragment?.owner, parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels };
     output.push(placed);
     if (element.type === "Dialog") {
       for (const id of String(element.properties.actions ?? "").split(",")) {
@@ -236,12 +247,15 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview && !p.rendersPartial) && (!control || control.active && control.owner.visibleInPreview)
       && isLayoutVisible(layout, stateName, stateNames, options);
     const replacement = visibleInPreview && !display ? replacements.get(layout.id) : undefined;
+    const layoutDisabled = previewLayoutStatus(layout, stateName, stateNames, options).disabled;
     const path: ReaderAncestor[] = [...parents, {
       rendersPartial: visibleInPreview && !replacement && !!layout.partial?.id && hasPartial(layout),
-      contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control?.conditions,
+      contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control && [...control.conditions,...control.owner.conditions],
+      controllerDisabled: control?.owner.controlStatus.disabled, layoutDisabled,
       layout, fragment, item, conditions, visibleInPreview, controller: control?.owner.element,
-      disabledInPreview: !!control?.owner.disabledInPreview || previewLayoutStatus(layout, stateName, stateNames, options).disabled
+      disabledInPreview: !!control?.owner.disabledInPreview || layoutDisabled
     }];
+    layoutPaths.push(path);
     if (layout.partial) hosts.push(path);
     // Keep original occurrences for provenance, even when their entire subtree
     // disappears. Injected controls follow the same panel and dialog rules.
@@ -318,5 +332,5 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       place(element, [], undefined, display, undefined, undefined, previewOverlays);
     }
   }
-  return { view, placements, previewOverlays, hosts };
+  return { view, placements, previewOverlays, hosts, layoutPaths };
 }
