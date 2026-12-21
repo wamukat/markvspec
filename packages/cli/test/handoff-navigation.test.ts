@@ -45,6 +45,9 @@ test("project navigation distinguishes ambiguous and unresolved routes, self, ex
   assert.equal(await run(),0);
   assert.match(read(),/該当する遷移はありません/u);
   const source = join(dir,"HELLO.vspec.md");
+  writeFileSync(source,hello.replaceAll("idle","SCR-HELLO"));
+  assert.equal(await run(),0);
+  assert.match(read(),/該当する遷移はありません/u);
   const spec = hello.replace("- state: idle",[
     "- case: local","  - navigate: /hello?q=1&x=2#here",
     "- case: maybe","  - navigate: /shared?v=2",

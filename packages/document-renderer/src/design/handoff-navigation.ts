@@ -6,13 +6,20 @@ type Index = NonNullable<ReaderModel["index"]>;
 export function projectRoutes(index: Index, all: HandoffContext[]) {
   const byFile = new Map(all.map(c => [c.doc.file,c]));
   const screens = new Map(index.graph.nodes.map(node => [node.id,byFile.get(node.path!)!]));
-  const routes = index.graph.edges.map((edge,i) => {
+  const navigation = index.graph.edges.flatMap(edge => {
     const source = screens.get(edge.sourceScreenId)!;
+    const action = source.doc.composed.actions.find(a => a.id === edge.actionId)!;
+    const occurrence = action.transitions.find(item => item.location.line === edge.location.line)!;
+    // Core also recognizes targets by their spelling. A state can have
+    // the same name as a registered screen without navigating to it.
+    return occurrence.raw.startsWith("navigate:") ? [{ edge, source, occurrence }] : [];
+  });
+  const routes = navigation.map(({ edge, source, occurrence },i) => {
     const target = edge.targetType === "screen" ? screens.get(edge.target) : undefined;
     const candidates = index.routeCandidates(edge.originalTarget ?? edge.target);
     const kind = target ? "screen" : candidates.length > 1 ? "ambiguous" :
       edge.targetType === "missing-screen" || /^\/(?!\/)/u.test(edge.target) ? "unregistered" : "external";
-    return { edge, source, target, kind, candidates, anchor: "project-route-" + (i+1), number: "T" + (i+1) };
+    return { edge, source, occurrence, target, kind, candidates, anchor: "project-route-" + (i+1), number: "T" + (i+1) };
   });
   return { screens, routes };
 }
@@ -28,7 +35,7 @@ function screenName(c: HandoffContext) {
 
 export function navigationTable({ routes }: ReturnType<typeof projectRoutes>, t: HandoffContext["t"], returns: Map<string,string[]>) {
   const heading = '<h2 id="project-transitions">' + navigationTitle(t) + '</h2>';
-  const rows = routes.map(({ edge, source, target, kind, candidates, anchor, number }) => {
+  const rows = routes.map(({ edge, source, occurrence, target, kind, candidates, anchor, number }) => {
     const line = edge.location.line;
     const action = source.doc.actions.find(a => a.id === edge.actionId)!;
     // Result names can repeat. Use the occurrence in the defining source,
@@ -36,7 +43,6 @@ export function navigationTable({ routes }: ReturnType<typeof projectRoutes>, t:
     const atLine = (item: { location: { line: number } }) => item.location.line === line;
     const step = action.steps.find(p => p.direct.transitions.some(atLine) ||
       p.branches.some(b => b.transitions.some(atLine)));
-    const occurrence = source.doc.composed.actions.find(a => a.id === action.id)!.transitions.find(atLine)!;
     const key = source.id(occurrence.location);
     const back = returns.get(key) ?? [];
     back.push(link(anchor,navigationTitle(t) + " " + number));
