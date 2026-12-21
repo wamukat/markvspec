@@ -105,7 +105,7 @@ JSON レポートとして出力します。レポートが `high-risk` の場�
 markvspec export html screens/account-dashboard.vspec.md --format handoff --related screens/account-settings.vspec.md --out review
 ```
 
-`review/account-dashboard.handoff.html` を開き、末尾の **6 Transfers across screens**（関連画面の受渡し）を見ます。この例では両画面の ID が並び、受け渡しの宣言はないと表示されます。画面間の矢印を確認するには[プロジェクト索引](../manual/project.md)を使います。
+`--related` を使うと、成功時には出力先の代わりに `Exported / 出力完了` と表示されます。`review/account-dashboard.handoff.html` を開き、末尾の **6 Transfers across screens**（関連画面の受渡し）を見ます。この例では両画面の ID が並び、受け渡しの宣言はないと表示されます。画面間の矢印を確認するには[プロジェクト索引](../manual/project.md)を使います。
 
 `--related` は画面設計書形式で起点の画面ファイルを一つ指定した場合だけ使えます。関連画面ごとに `--related <画面ファイル>` を繰り返せます。同じファイルの重複指定はできません。プロジェクト索引、テンプレート、部分画面も関連画面には指定できません。
 
@@ -119,7 +119,7 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 プレビューと共有に使える静的 HTML を出力します。
 
 プロジェクトの画面本文と遷移図のどちらを配布できるかは、[出力別の収録範囲](file-format.md#project-outputs)で確認できます。
-入力ごとに HTML を1件出力します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。`Exported 1 HTML file(s).` と表示されても、終了値が 1 なら配布を止めます。診断を直して新しい出力先に作り直し、[配布するファイルを確認](../manual/share.md#配布するファイルを選ぶ)してください。
+入力ごとに HTML を1件出力します。通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。`Exported 1 HTML file(s).` と表示されても、終了値が 1 なら配布を止めます。診断を直して新しい出力先に作り直し、[配布するファイルを確認](../manual/share.md#配布するファイルを選ぶ)してください。
 
 参照先のファイルと行番号は[診断表](output.md#diagnostics)で確認できます。
 
@@ -133,7 +133,7 @@ npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
 PDF 出力には [Chrome 互換ブラウザ](../manual/share.md#pdf-を作れないとき)が必要です。
-CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。[複数画面を一冊にまとめる](../manual/project.md#二画面を一冊の-pdf-にして渡す)には、フォルダーの代わりにプロジェクト索引を指定します。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+CLI はディスクに保存したファイルを読み、入力ごとに PDF を1件作ります。[複数画面を一冊にまとめる](../manual/project.md#二画面を一冊の-pdf-にして渡す)には、フォルダーの代わりにプロジェクト索引を指定します。通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 配布前に[リンク、代替テキスト、改ページ](output.md#print)を確認します。
 
@@ -170,7 +170,7 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 プロジェクトプレビューと `document-list` の両方に使えるソース例は
 [`examples/07-project-documents/`](../../../examples/project/account-project.html)
 を参照してください。
-標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
+通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。
 
 ### プロジェクトサマリ出力
 
@@ -202,7 +202,7 @@ URL から画面 ID を特定する条件は[プロジェクト文書](../manual
 部分画面のファイル自体がない場合は参照エラーが出ます。
 
 画面 ID の重複はエラー、ルート重複は警告です。
-集計結果は `project-summary.md` にまとまります。標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
+集計結果は `project-summary.md` にまとまります。通常形式では標準出力に診断と出力先が表示されます。生成後もエラーがあれば終了値は 1、なければ 0 です。警告だけでも `--fail-on-warnings` 指定時は 1 です。
 
 Transitions の行き先が想定と異なる場合は、[画面 ID と URL の照合規則](actions.md#navigation)を確認し、Diagnostics で重複候補を調べます。
 
@@ -245,7 +245,7 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 
 - `--messages markvspec.messages.yml` を付けるのは、通常形式で出力ラベルを変更する辞書を用意した場合だけです。
 - `validate`、`export html`、`export pdf` はファイル、ディレクトリ、glob を受け取ります。
-- 入力を省略すると、現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。スクリプトではファイルやフォルダー、または対象を絞るパターンを指定してください。
+- `validate` と通常形式の HTML・PDF では、入力を省略すると現在のディレクトリから `.vspec.md` / `.vspec.project.md` を探します。画面設計書形式では入力を明示します。スクリプトではファイルやフォルダー、または対象を絞るパターンを指定してください。
 - ディレクトリ / glob の展開では `.git` と `node_modules` を除外します。
 - 通常形式では `export html` は `<base>.html`、`export pdf` は `<base>.pdf` を出力します。
 - `login.vspec.md` は `login.html` / `login.pdf` になります。
