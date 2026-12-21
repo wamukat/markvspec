@@ -38,7 +38,8 @@ function drawnText(root: Element, effect: { element?: string; message?: string }
 // Only keep presentation. In particular, links and form controls in the
 // source are illustrations, not navigation or editable data in this file.
 function drawing(html: string, rootKeys: FigureKeys, controls: ReturnType<typeof drawingControls>) {
-  const fields = new Map<string,{ item:typeof controls.fields[number]; marker:Element }>();
+  type Field = {item:typeof controls.fields[number]; marker:Element};
+  const pending:(Field & {id:string})[] = [];
   const root = parseFragment(html);
   const applied = new Map<number,Element>();
   const overlays: { id: string; node: Element }[] = [];
@@ -89,14 +90,20 @@ function drawing(html: string, rootKeys: FigureKeys, controls: ReturnType<typeof
           child.childNodes.unshift(...parseFragment('<span class="field-caption">' + esc(item.caption) + '</span>').childNodes);
         }
         if (marker && "tagName" in marker) {
-          const key = marker.childNodes[0];
-          if (key && "value" in key) fields.set(key.value + ":" + attr(child,"data-mm-id"),{item,marker});
+          pending.push({id:attr(child,"data-mm-id")!,item,marker});
         }
       }
     }
   }
   const used = new Set<FigureKeys>();
   visit(root,rootKeys);
+  // An annotation is a following sibling. Its scope and occurrence
+  // suffix are only available after the entire wrapper has been visited.
+  const fields = new Map<string,Field>();
+  for (const {marker,id,item} of pending) {
+    const key = marker.childNodes[0];
+    if (key && "value" in key) fields.set(key.value + ":" + id,{item,marker});
+  }
   return { html: () => serialize(root), applied, overlays, fields };
 }
 

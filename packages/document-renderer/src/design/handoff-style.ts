@@ -51,10 +51,24 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 @supports selector(:popover-open){
 .drawing .field-open{pointer-events:auto;cursor:pointer;text-decoration:underline;min-width:24px;min-height:24px}
 }
-.drawing .control-text{border-color:#8da3b2;color:#183347}
-.drawing .mm-element-select.control-text::after{content:"▾";float:right;margin-top:-1.5em}
-.drawing .mm-element-select.control-text{padding-right:1.5em}
-.drawing .mm-element-select.control-text::after{margin-right:-1em}
+.drawing .control-text{padding:0;border:0;color:#183347;line-height:1.35}
+.field-kind{display:block;font-size:13px;color:#32596a}
+.field-kind .control-line,.field-option .control-line,.field-value i .control-line{display:inline}
+.field-kind bdi{font-weight:700}
+.field-value{display:block;min-height:2em;border:1px solid #8da3b2;border-radius:4px;padding:4px 7px;margin-top:2px}
+.field-value i{color:#405f70;display:block}
+.mm-element-select .field-value{padding-right:1.6em;position:relative}
+.mm-element-select .field-value:after{content:"▾";position:absolute;right:.45em;top:4px}
+.mm-element-textarea .field-value{min-height:4.2em}
+:is(.mm-element-checkbox,.mm-element-switch,.mm-element-radiogroup,.mm-element-checkboxgroup) .field-value{border:0;padding:0;min-height:0}
+.field-option{display:block;break-inside:avoid}
+.field-check{display:inline-block;vertical-align:middle;text-align:center;border:1px solid #436477;width:1.25em;line-height:1.15em;height:1.25em;margin-right:.4em}
+.mm-element-radiogroup .field-check{border-radius:50%}
+.mm-element-switch .field-check{border-radius:1em;width:2em}
+.mm-element-switch .field-check.on{text-align:right}
+.mm-element-switch .field-check.off{text-align:left}
+.field-check.unknown{border-style:dashed}
+.field-check.on{background:#e0f2ef;color:#075750}
 .drawing .control-text,.control-line{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 /* A document can span pages. Keep overlays in reading order, out of the
    repeated caption, and leave the underlying controls legible. */

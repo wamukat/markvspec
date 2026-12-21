@@ -38,6 +38,11 @@ function field(t: HandoffContext["t"], control: Control) {
   const selection = (on:boolean) => on ? t("選択済み","Selected") : t("未選択","Not selected");
   const detail:string[] = [];
   const sketch:string[] = [];
+  const notes:string[] = [];
+  function box(state:"on" | "off" | "unknown") {
+    return '<span class="field-check ' + state + '" aria-hidden="true">' +
+      (state === "unknown" ? "?" : type === "Switch" ? "●" : state === "on" ? "✓" : "") + '</span>';
+  }
   if (reference && !secret) detail.push(line(t("参照式","Reference"),reference));
   if (initial !== undefined && (toggle || origin !== "initial")) detail.push(line(sources.initial,value(initial)));
   if (toggle) {
@@ -45,7 +50,7 @@ function field(t: HandoffContext["t"], control: Control) {
     if (p.checked !== undefined) detail.push(line("checked",String(p.checked)));
     const known = p.checked !== undefined || initial !== undefined;
     const status = known ? selection(checked) : t("初期選択の指定なし","Initial selection unspecified");
-    sketch.push(line(status, known ? checked ? "✓" : "□" : "?"));
+    sketch.push(box(!known ? "unknown" : checked ? "on" : "off") + "<b>" + status + "</b>");
     detail.push(line(status));
   } else {
     const source = file && origin !== "none" ? sources[origin] + t("（ファイル選択には未適用）"," (not applied to file selection)") : sources[origin];
@@ -56,13 +61,21 @@ function field(t: HandoffContext["t"], control: Control) {
       sketch.push(status);
       detail.push(status);
       if (hint) detail.push(line(t("補足","Hint"),hint));
-    } else if (shown) sketch.push(shown);
-    else sketch.push(line(sources.initial,empty));
+    } else {
+      notes.push(unknown ? unresolved : origin !== "none" ? source : initial === "" ? sources.initial
+        : raw === "" ? sources.value : unspecified);
+      const visible = unknown ? undefined : origin !== "none" ? value(control.value)
+        : initial === "" || raw === "" ? empty : undefined;
+      if (visible !== undefined && (!(type.endsWith("Group") || type === "MultiSelect")
+        || !selected.size || [...selected].some(v => !e.selectOptions.some(o => o.label === v)))) {
+        sketch.push("<bdi>" + esc(visible) + "</bdi>");
+      }
+    }
     if (shown && (!file || origin !== "none")) detail.push(shown);
     if (placeholder) {
       const example = line(t("入力例","Placeholder"),placeholder);
       detail.push(example);
-      if (!file && (unknown || !control.value)) sketch.push(example);
+      if (!file && (unknown || !control.value)) sketch.push("<i>" + example + "</i>");
     }
     if (choice) {
       const known = !unknown && (origin !== "none" || initial === "" || raw === "");
@@ -79,7 +92,10 @@ function field(t: HandoffContext["t"], control: Control) {
         const status = !known ? t("候補","Option") : selection(selected.has(option.label));
         const item = line(status,option.label || empty);
         detail.push(item);
-        if (type.endsWith("Group") || type === "MultiSelect") sketch.push(item);
+        if (type.endsWith("Group") || type === "MultiSelect") {
+          const check = box(!known ? "unknown" : selected.has(option.label) ? "on" : "off");
+          sketch.push('<span class="field-option">' + check + item + '</span>');
+        }
       }
     }
   }
@@ -90,7 +106,8 @@ function field(t: HandoffContext["t"], control: Control) {
   for (const rule of e.inputRules) detail.push(line(rule.key,rule.value));
   if (e.propertyMetadata.value?.source) detail.push(line("source",e.propertyMetadata.value.source));
   const head = line(typeName,disabled ? t("無効","Disabled") : undefined);
-  return { head, caption, sketch:sketch.join(""), detail:detail.join("") };
+  const summary = '<span class="field-kind">' + head + (notes.length ? ' · ' + esc(notes.join(" · ")) : "") + ' </span>';
+  return { head, caption, sketch:summary + '<span class="field-value">' + sketch.join("") + '</span>', detail:detail.join("") };
 }
 
 export function drawingControls(t:HandoffContext["t"]) {
@@ -99,7 +116,7 @@ export function drawingControls(t:HandoffContext["t"]) {
     const {element, classes, disabled} = control;
     const item = field(t,control);
     const index = fields.push(item)-1;
-    return `<span class="${esc(classes)} control-text" data-mm-id="${esc(element.id)}" data-mm-field="${index}"${disabled ? ' aria-disabled="true"' : ''}>${item.head}${item.sketch}</span>`;
+    return `<span class="${esc(classes)} control-text" data-mm-id="${esc(element.id)}" data-mm-field="${index}"${disabled ? ' aria-disabled="true"' : ''}>${item.sketch}</span>`;
   }
   return {fields,render};
 }

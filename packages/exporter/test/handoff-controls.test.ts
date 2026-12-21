@@ -13,6 +13,15 @@ async function render(text: string, sources = new Map<string,string>()) {
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
   const $ = load(new TextDecoder().decode(result.bytes));
   assert.equal($("figure input,figure select,figure textarea").length, 0);
+  for (const control of $("figure .control-text")) {
+    const row = $(control).closest(".mm-element-wrap").find(".mm-annotation-row").first();
+    const key = row.find("button[popovertarget]");
+    assert.equal(key.length,1,$(control).attr("data-mm-id"));
+    const spec = $(row.find("a").attr("href")!).closest("tr");
+    assert.ok(spec.text().includes($(control).attr("data-mm-id")!));
+    assert.equal(spec.find("td:first-child a").first().text().split(" ")[0],key.text());
+    assert.ok($("#"+key.attr("popovertarget")).text().includes($(control).attr("data-mm-id")!));
+  }
   return $;
 }
 
@@ -26,8 +35,7 @@ test("every toast drawing preserves the complete reference separately from its p
   const controls = $('figure [data-mm-id="E-DisplayNameInput"]');
   assert.equal(controls.length,4);
   for (const node of controls) {
-    assert.deepEqual($(node).children().toArray().map(n => $(n).text()),
-      ["Input","Not evaluated","Placeholder Taylor Stone"]);
+    assert.match($(node).text(),/Input · Not evaluated Placeholder Taylor Stone/u);
     assert.match(details($,"DisplayNameInput",controls.index(node)),/Reference E-DisplayNameInput.value.*Placeholder Taylor Stone/u);
   }
 });
@@ -39,7 +47,7 @@ test("dates, files and each multi-select option are readable without browser UI"
     assert.match(field("StartDate").text(), /Initial value 2026-06-01/u);
     assert.match(field("RequestedDate").text(), /Initial value 2026-06-15/u);
     assert.match(details($,"AvatarUpload"), /File selection unspecifiedHint PNG or JPEG, up to 2 MB\./u);
-    assert.deepEqual(field("InterestsSelect").children().slice(-4).toArray().map(n => $(n).text()),
+    assert.deepEqual(field("InterestsSelect").find(".field-option .control-line").toArray().map(n => $(n).text()),
       ["Selected Accessibility", "Selected Analytics", "Not selected Automation", "Not selected Customer support"]);
   }
 });
@@ -74,7 +82,7 @@ test("a reference alone leaves choices unresolved, and a missing initial switch 
   const profile = example("04-real-world-screens/profile-edit-rich").replace("- initial value: Accessibility, Analytics", "");
   const $ = await render(profile.replace("- initial value: true", ""));
   const choices = $('figure [data-mm-id="E-InterestsSelect"]').first().text();
-  assert.match(choices,/Selection unknownOption Accessibility/u);
+  assert.match(choices,/Selection unknown.*Option Accessibility/u);
   assert.match(details($,"InterestsSelect"),/Reference \$\{data.interests\}/u);
   assert.doesNotMatch(choices,/selected/iu);
   assert.match($('figure [data-mm-id="E-EmailSwitch"]').text(),/Initial selection unspecified/u);
@@ -202,4 +210,13 @@ test("empty, literal dash and omitted choices have different representations", a
   assert.match(details(dash,"PlanSelect"),/Selected -/u);
   const none = await render(original.replace(/- initial value: Standard[^#]*/u,""));
   assert.match(details(none,"PlanSelect"),/Value unspecifiedNo options listed/u);
+});
+
+
+test("two placements lead to distinct rows and panels for the same definition", async () => {
+  const $ = await render(example("03-actions/form-submit-flow")
+    .replace('- "Email": E-EmailInput', '$&\n- "Email2": E-EmailInput'));
+  const keys = $("figure").first().find(".mm-element-wrap-input .field-open");
+  assert.deepEqual(keys.toArray().map(k => $(k).text()),["2·1","2·2"]);
+  assert.notEqual(keys.first().attr("popovertarget"),keys.last().attr("popovertarget"));
 });
