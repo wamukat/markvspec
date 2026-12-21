@@ -78,6 +78,8 @@ Now focus on the heading definition in Hello Screen.
 
 Edit `label` to change the heading on screen. To explain why you changed it, add a paragraph between `### 1:E-Title Heading` and its bullets. Reviewers can read the explanation without changing the screen text.
 
+If the explanation spans two paragraphs, check the **Description** cell for `E-Title` in **Element Summary** in both the classic HTML and PDF exports. Both should include the end of the second paragraph. The preview summary shows only the first paragraph. Earlier versions also shortened the PDF summary. If yours does, share the HTML after checking that it includes both paragraphs.
+
 To keep a draft note out of the design document, [put the comment on separate lines](../reference/file-format.md#authoring-comments). Anyone with the `.vspec.md` file can still read it.
 
 <div id="terms-title"></div>
