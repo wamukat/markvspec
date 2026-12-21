@@ -31,6 +31,10 @@ This applies to all tickets on:
 - Board URL: `http://localhost:3470/boards/7`
 - Board ID: `7`
 
+## Generated screen specifications
+
+For generated designs, follow the [block-level regression and blind mutation protocol](references/generated-document.md) at both handoff and acceptance. Keep recipient evidence separate from the automated checks.
+
 ## User documentation acceptance
 
 For historical work, check [eligibility and evidence for reassessment](../markvspec-docs-review/references/retrospective.md)
