@@ -33,7 +33,7 @@ function screenName(c: HandoffContext) {
   return link(c.prefix,id!) + (title ? "<br>" + esc(title) : "");
 }
 
-export function navigationTable({ routes }: ReturnType<typeof projectRoutes>, t: HandoffContext["t"], returns: Map<string,string[]>) {
+export function navigationTable({ routes }: ReturnType<typeof projectRoutes>, t: HandoffContext["t"], returns: Map<string,string[]>, mapped: boolean) {
   const heading = '<h2 id="project-transitions">' + navigationTitle(t) + '</h2>';
   const rows = routes.map(({ edge, source, occurrence, target, kind, candidates, anchor, number }) => {
     const line = edge.location.line;
@@ -54,7 +54,7 @@ export function navigationTable({ routes }: ReturnType<typeof projectRoutes>, t:
       t("候補が複数・未確定","Ambiguous route"), esc(edge.target), candidates.map(esc).join(" / ")
     ] : [kind === "external" ? t("外部","External") : t("未登録","Unregistered"), esc(edge.target)];
     return [
-      '<b id="' + anchor + '">' + number + '</b><br>' + screenName(source),
+      '<b id="' + anchor + '">' + number + '</b>' + (mapped ? ' ' + link('map-' + anchor,t('図','Diagram')) : '') + '<br>' + screenName(source),
       esc(edge.fromState),
       [source.ref(action.location,action.id), esc(action.name),
         step && source.ref(step.step,[step.step.marker,step.step.name].filter(Boolean).join(" "))].filter(Boolean).join("<br>"),

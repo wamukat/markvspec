@@ -1,3 +1,4 @@
+import { mapTitle, projectMap, mapStyle } from "./handoff-map.js";
 import { projectRoutes, navigationTable, navigationTitle } from "./handoff-navigation.js";
 import { comparison, comparisonLink } from "./handoff-comparison.js";
 import { stateFlow, stateFlowStyle, flowTitle } from "./handoff-flow.js";
@@ -21,7 +22,7 @@ export interface RelatedScreens {
   owners: Map<MarkVSpecDiagnostic, ReaderDocument>;
 }
 
-function overview(c: HandoffContext) {
+function overview(c: HandoffContext, mapped: boolean) {
   const { doc, t, prefix, model } = c;
   const { screen, states } = doc.composed;
   const first = primaryDisplayState(doc.composed);
@@ -44,6 +45,7 @@ function overview(c: HandoffContext) {
       link(prefix+"-flow",flowTitle(c)),
       link(prefix+"-views",t("2　状態と操作","2　Views and controls")),
       comparisonLink(c),
+      ...(mapped ? [link("node-" + prefix,mapTitle(t))] : []),
       ...(model.index && screen.type === "screen" ? [link("project-transitions",navigationTitle(t))] : []),
       link(prefix+"-actions",t("3　処理と分岐","3　Actions and cases")),
       link(prefix+"-definitions",t("4　詳細仕様","4　Definitions")),
@@ -104,15 +106,17 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   const title = root?.title ?? root?.id ?? model.entry;
   const t = (jp: string,en: string) => ja ? jp : en;
   const styles = renderDefaultStyles();
+  const project = index && projectRoutes(index,all);
+  const diagram = project && projectMap(project,t);
   const parts = [
     '<div id="top" class="meta">MarkVSpec · ' + t("画面設計書","Screen specification") +
       "　" + link("diagnostics", t("診断 ","Diagnostics ") + diagnostics.length) + (screens ? " · " + link("transfers",t("関連画面の受渡し","Transfers across screens")) : "") + '</div>',
     index ? '<h1>' + esc(title) + '</h1>' : "",
-    ...(index ? [link("project-transitions",navigationTitle(t))] : []),
+    ...(index ? [link("project-map",mapTitle(t)) + " · " + link("project-transitions",navigationTitle(t))] : []),
     all.length > 1 || index ? '<nav>' + all.map(c => link(c.prefix,c.doc.definition.screen.title ?? c.doc.file)).join(" ") + '</nav>' : ""
   ];
-  if (index) {
-    parts.push(navigationTable(projectRoutes(index,all),t,returns));
+  if (index && project && diagram) {
+    parts.push(diagram.html,navigationTable(project,t,returns,diagram.mapped));
     parts.push('<h2 id="index">' + t("登録文書","Project entries") + "</h2>",
       table([t("登録元","Source"),t("原文","Entry"),t("参照先","Document")],
         index.source.lines.filter(row => !["blank","comment"].includes(row.kind)).map(row => [
@@ -122,7 +126,7 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
         ])));
   }
   for (const [i,c] of all.entries()) {
-    parts.push(overview(c), flows[i], views(c,matrices[i]),
+    parts.push(overview(c,!!diagram?.mapped && project?.screens.get(c.doc.definition.screen.id!) === c), flows[i], views(c,matrices[i]),
       '<h2 id="' + c.prefix + '-actions">' + t("3　処理と分岐","3　Actions and cases") + '</h2>',
       actionDetails(c, returns, screens) || '<p>' + t("この文書に操作の定義なし","No actions defined in this document") + '</p>',
       '<h2 id="' + c.prefix + '-definitions">' + t("4　詳細仕様","4　Definitions") + '</h2>',
@@ -150,5 +154,5 @@ export function renderHandoffHtml({ model, diagnostics }: Accepted, related?: Re
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
-${styles ?? ""}<style>${handoffStyle}${stateFlowStyle}</style></head><body><main>${body}</main></body></html>`;
+${styles ?? ""}<style>${handoffStyle}${stateFlowStyle}${index ? mapStyle : ""}</style></head><body><main>${body}</main></body></html>`;
 }
