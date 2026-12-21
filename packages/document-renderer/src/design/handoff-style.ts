@@ -84,6 +84,9 @@ h2,h3,h4,h5,figcaption{break-after:avoid}
 .drawing .mm-field-stack{break-inside:avoid}
 .drawing .mm-layout{margin-block:5px;padding:9px}
 .drawing .mm-wireframe{padding:6px}
+/* Reserve the border and padding on each fragment. A trailing margin
+   can otherwise spill into an empty fragment with only a caption. */
+.drawing .mm-wireframe,.drawing .mm-layout{box-decoration-break:clone;margin-bottom:0}
 .spec td,.spec th{padding:.29em .48em}
 h2{color:#153b52;background:#e5eff4}
 tr{break-inside:avoid}
