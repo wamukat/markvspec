@@ -40,6 +40,7 @@ export interface ActionParseContext {
   processOutcome?: string;
   processOutcomeIndent?: number;
   processEffectsIndent?: number;
+  rejectedDisplayIndent?: number;
 }
 
 export function createActionParseContext(): ActionParseContext {
@@ -51,7 +52,8 @@ export function applyActionBulletToContext(
   bullet: ActionBulletInput,
   context: ActionParseContext,
   diagnostics: MarkVSpecDiagnostic[] = [],
-  preserveCases = false
+  preserveCases = false,
+  deferredDisplayChecks: Array<() => void> = []
 ): ActionParseContext {
   if (context.ignoredBlockIndent !== undefined && bullet.indent > context.ignoredBlockIndent) {
     return { ignoredBlockIndent: context.ignoredBlockIndent };
@@ -117,7 +119,7 @@ export function applyActionBulletToContext(
       }
 
       if (context.processOutcome && context.processOutcomeIndent !== undefined && bullet.indent > context.processOutcomeIndent) {
-        return applyProcessStepDirectCaseBullet(action, context.processStep, bullet, context, diagnostics);
+        return applyProcessStepDirectCaseBullet(action, context.processStep, bullet, context, diagnostics, deferredDisplayChecks);
       }
 
       if (context.processEffectsIndent !== undefined && bullet.indent > context.processEffectsIndent) {
@@ -542,7 +544,8 @@ function applyProcessStepDirectCaseBullet(
   step: MarkVSpecProcessStep,
   bullet: ActionBulletInput,
   context: ActionParseContext,
-  diagnostics: MarkVSpecDiagnostic[]
+  diagnostics: MarkVSpecDiagnostic[],
+  deferredDisplayChecks: Array<() => void>
 ): ActionParseContext {
   const outcomeName = context.processOutcome;
   if (!outcomeName || context.processOutcomeIndent === undefined) {
@@ -567,10 +570,21 @@ function applyProcessStepDirectCaseBullet(
 
   const nestedBlock = activeNestedBlock(context, bullet);
   const params = { actionId: action.id, step: step.marker ?? step.name, result: outcomeName };
-  const effect = checkCaseEffectBullet(bullet, nestedBlock, params, diagnostics);
+  // A rejected display does not turn its child fields into case-level updates.
+  const rejectedDisplayIndent = context.rejectedDisplayIndent;
+  if (rejectedDisplayIndent !== undefined && bullet.indent === rejectedDisplayIndent + 1 &&
+      /^(?:target|element|message|partial)\s*:\s*\S/u.test(bullet.text)) {
+    return context;
+  }
+  if (!nestedBlock && /^display\s*:\s*\S/u.test(bullet.text)) {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.inlineDisplay", params, bullet.location.line));
+    return { ...context, rejectedDisplayIndent: bullet.indent, nestedBlock: undefined, nestedBlockIndent: undefined };
+  }
+
+  const outcome = getProcessStepOutcome(step, outcomeName, bullet.location);
+  const effect = checkCaseEffectBullet(bullet, nestedBlock, params, diagnostics, outcome, deferredDisplayChecks);
   if (effect) {
     const flowUnderEffects = context.processEffectsIndent !== undefined && bullet.indent > context.processEffectsIndent;
-    const outcome = getProcessStepOutcome(step, outcomeName, effect.location);
     applyStructuredEffectToOutcome(action, outcome, outcomeName, effect, nestedBlock, diagnostics, `process step ${step.name} case ${outcomeName}`, flowUnderEffects);
   }
   return {
@@ -579,6 +593,7 @@ function applyProcessStepDirectCaseBullet(
     processOutcome: outcomeName,
     processOutcomeIndent: context.processOutcomeIndent,
     processEffectsIndent: context.processEffectsIndent,
+    rejectedDisplayIndent: rejectedDisplayIndent !== undefined && bullet.indent > rejectedDisplayIndent ? rejectedDisplayIndent : undefined,
     ...nextNestedContext(effect ?? bullet, context)
   };
 }
@@ -587,13 +602,11 @@ function checkCaseEffectBullet(
   bullet: ActionBulletInput,
   nestedBlock: ProcessNestedBlock | undefined,
   params: { actionId: string; step: string; result: string },
-  diagnostics: MarkVSpecDiagnostic[]
+  diagnostics: MarkVSpecDiagnostic[],
+  outcome: MarkVSpecActionOutcome,
+  deferredDisplayChecks: Array<() => void>
 ): ActionBulletInput | undefined {
   const line = bullet.location.line;
-  if (!nestedBlock && /^display\s*:\s*\S/u.test(bullet.text)) {
-    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.inlineDisplay", params, line));
-    return undefined;
-  }
   if (nestedBlock === "update" && /^element\s*:/u.test(bullet.text)) {
     diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, line));
     return undefined;
@@ -609,7 +622,21 @@ function checkCaseEffectBullet(
   const first = lines[0].replace(/^\s*(?:[-+*]|\d+[.)])\s+/u, "").replace(/\\$/u, "").trimEnd();
   const [key] = splitKeyValue(first);
   if (nestedBlock === "display" && key.trim() === "target") {
-    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.missingElementBullet", params, line + offset));
+    const diagnostic = createMarkVSpecDiagnostic("warning", "action.process.missingElementBullet", params, line + offset);
+    diagnostics.push(diagnostic);
+    // Only a folded target used to create a display and trigger the missing
+    // payload error. An explicit payload can precede or follow this item.
+    if (splitKeyValue(bullet.text)[1] !== undefined) {
+      deferredDisplayChecks.push(() => {
+        const display = outcome.display;
+        if (!display) {
+          diagnostic.severity = "error";
+        } else if (!display.target && (display.element || display.message || display.partial)) {
+          const target = splitKeyValue(first)[1]?.trim();
+          if (target) applyDisplayEffect(outcome, "target", target, bullet.location);
+        }
+      });
+    }
     return undefined;
   }
   if ((!nestedBlock && /^update\s*:$/u.test(first)) || (nestedBlock === "update" && isUpdateEffectKey(key.trim()))) {

@@ -81,6 +81,7 @@ export function parseActionSectionSemantics(
 function parseActionsSection(section: SectionAst, support: ActionSectionSemanticSupport): ActionSectionSemanticResult {
   const actions: MarkVSpecAction[] = [];
   const diagnostics: MarkVSpecDiagnostic[] = [];
+  const deferredDisplayChecks: Array<() => void> = [];
   const dependencies: SemanticDependency[] = [{
     source: { type: "section", id: section.id },
     target: { type: "render", id: "actions:list" },
@@ -224,7 +225,10 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
         currentProcessHasStructuredContent = true;
         for (const item of support.listItems([block])) {
           const bullet = support.parsedBulletFromListItem(item);
-          currentActionContext = applyActionBulletToContext(currentAction, { ...sectionNestedBullet(bullet), sourceLines: item.sourceLines }, currentActionContext, diagnostics, support.preserveCases);
+          currentActionContext = applyActionBulletToContext(
+            currentAction, { ...sectionNestedBullet(bullet), sourceLines: item.sourceLines },
+            currentActionContext, diagnostics, support.preserveCases, deferredDisplayChecks
+          );
         }
         continue;
       }
@@ -272,6 +276,7 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
     }
   }
 
+  for (const check of deferredDisplayChecks) check();
   for (const action of actions) {
     dependencies.push(...actionSemanticDependencies(action));
   }

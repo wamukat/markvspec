@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseMarkVSpec, renderDiagnosticMessageForLocale } from "../src/index.js";
+import { evaluateMarkVSpecDiagnostics, parseMarkVSpec, renderDiagnosticMessageForLocale } from "../src/index.js";
 import { lineNumber } from "./test-helpers.js";
 
 function screen(effect: string) {
@@ -107,7 +107,8 @@ test("locates unmarked element lines across Markdown breaks and retains explicit
       const source = screen(`${first}${separator}      element: E-Note`);
       const { diagnostics, actions } = parseMarkVSpec(source);
       assert.equal(diagnostics.length, 1, source);
-      assert.equal(diagnostics[0].severity, "warning");
+      const folded = separator !== "\n" && separator !== "\r\n";
+      assert.equal(diagnostics[0].severity, block === "display" && folded ? "error" : "warning");
       assert.equal(diagnostics[0].code, block === "display" ? "action.process.missingElementBullet" : "action.process.updateElement");
       assert.equal(diagnostics[0].line, lineNumber(source, "      element: E-Note"));
       const [selected, next] = actions[0].processSteps[0].outcomes;
@@ -129,4 +130,51 @@ test("keeps update children after a malformed continuation and ignores element i
   assert.equal(selected.target, "L-Page");
   assert.equal(selected.fragment, "notice");
   assert.deepEqual(parseMarkVSpec(screen("description: An example  \n      element: E-Note")).diagnostics, []);
+});
+
+test("flags only inline display when it has recognized children, without inventing a display", () => {
+  for (const payload of ["element: E-Note", "message: R-Notice.messages", "partial: PRT-NOTICE"]) {
+    const source = screen(`display: E-Note\n    - target: L-Page\n    - ${payload}`);
+    const { actions, diagnostics } = parseMarkVSpec(source);
+    assert.deepEqual(diagnostics.map(d => [d.code, d.severity, d.line]), [
+      ["action.process.inlineDisplay", "warning", lineNumber(source, "- display: E-Note")]
+    ]);
+    const [selected, next] = actions[0].processSteps[0].outcomes;
+    assert.equal(selected.display, undefined);
+    assert.equal(selected.target, undefined);
+    assert.equal(selected.flow, "stop");
+    assert.equal(next.display?.element, "E-Note");
+  }
+  assert.deepEqual(parseMarkVSpec(screen("display:\n    - target: L-Page\n    - element: E-Note")).diagnostics, []);
+});
+
+test("keeps diagnostics outside the direct children of an invalid display", () => {
+  for (const effect of [
+    "target: L-Page",
+    "display: E-Note\n    - element: E-Note\n  - target: L-Page",
+    "display: E-Note\n    - target: L-Page\n    - mode: replace"
+  ]) {
+    const { diagnostics } = parseMarkVSpec(screen(effect));
+    assert.equal(diagnostics.filter(d => d.message.includes("Put update details")).length, 1, effect);
+  }
+});
+
+test("preserves the default validation gate for folded targets, considering explicit payloads in either order", () => {
+  for (const separator of ["  \n", "\\\n", "\n\n"]) {
+    const target = `    - target: L-Page${separator}      element: E-Ignored`;
+    const explicit = "    - element: E-Note";
+    for (const fields of [[target], [target, explicit], [explicit, target]]) {
+      const source = screen("display:\n" + fields.join("\n"));
+      const { diagnostics, actions } = parseMarkVSpec(source);
+      const hasPayload = fields.length === 2;
+      assert.deepEqual(diagnostics.map(d => [d.code, d.line]), [
+        ["action.process.missingElementBullet", lineNumber(source, "element: E-Ignored")]
+      ]);
+      assert.equal(evaluateMarkVSpecDiagnostics(diagnostics).exitCode, hasPayload ? 0 : 1);
+      assert.equal(evaluateMarkVSpecDiagnostics(diagnostics, { failOnWarnings: true }).exitCode, 1);
+      const display = actions[0].processSteps[0].outcomes[0].display;
+      assert.equal(display?.target, hasPayload ? "L-Page" : undefined);
+      assert.equal(display?.element, hasPayload ? "E-Note" : undefined);
+    }
+  }
 });
