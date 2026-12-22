@@ -9,6 +9,12 @@ function example(name: string) {
   return resolve("../../examples", name + ".md");
 }
 
+test("PDF keeps the contents title and list together when they fit on one sheet", () => {
+  const { html } = renderPdfSource(example("04-real-world-screens/login-basic.vspec"));
+  assert.match(html, /\.toc-inline\s*\{[^}]*break-inside:avoid/u);
+  assert.doesNotMatch(html, /\.toc-inline\s*\{[^}]*break-inside:auto/u);
+});
+
 test("PDF preserves the matrix and individual transitions independently of entry point parity", () => {
   const path = example("04-real-world-screens/search-list.vspec");
   const { html } = renderPdfSource(path);

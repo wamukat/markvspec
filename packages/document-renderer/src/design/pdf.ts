@@ -16,7 +16,6 @@ export function renderPdfHtml(body: string, id: string, locale: string, messages
       .pdf-screen .document { padding:0 }
       .document .state-view-anchor { display:block; height:0 }
       .pdf-chapter { font-weight:700; border-top:1px solid #9daebb }
-      .toc-inline { break-inside:auto; page-break-inside:auto }
       .pdf-screen { break-before:page }
       .toc-inline .toc-list { display:block; columns:2 }
       .toc-inline .toc-list li { break-inside:avoid }
