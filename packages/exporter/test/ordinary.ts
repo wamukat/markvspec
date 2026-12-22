@@ -112,7 +112,9 @@ export function ordinaryFacts(html: string): Facts {
         const row = $(item);
         const params = row.children(".process-params");
         if (params.length) {
-          const prefix = params.attr("data-owner") + ".params.";
+          const previous = clean(row.prev("li").text());
+          const prefix = /^(server|サーバ): /.test(previous) ? "server.params."
+            : /^request\./.test(previous) ? "request.params." : "unknown.params.";
           add(path + "/parameters", params.find("thead").text());
           for (const tr of params.find("tbody tr")) {
             add(path + "/details", prefix + clean($(tr).children("th").text()) + ": " + clean($(tr).children("td").text()));
@@ -284,7 +286,7 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
       expect(path + "/cases", step.outcomes.map(o => o.result));
       const details = [...step.receives, ...step.details, ...step.results];
       for (const { key, value } of details) {
-        const field = key === "server" ? value : key + ": " + value;
+        const field = (key === "server" && ja ? "サーバ" : key) + ": " + value;
         const rows = [...facts[path + "/operation"] ?? [], ...facts[path + "/details"] ?? []];
         if (rows.filter(t => t === field).length !== 1) issues.push(path + " expected once " + field);
       }

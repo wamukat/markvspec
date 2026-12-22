@@ -1,5 +1,5 @@
 import { processParameters, renderProcessCases } from "../process-cases.js";
-import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
+import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, stepForTransition, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
@@ -1368,8 +1368,8 @@ function renderActionDetail(
     ...renderActionCaseRows(result, action),
     [label(result, "partialUpdates"), renderActionPartialUpdates(result, action)],
     [label(result, "update"), renderUpdateEffect(result, action, true)],
-    [label(result, "stateChanges"), renderActionStateChangeList(result, action)],
-    [label(result, "navigation"), renderActionNavigationList(result, action)],
+    [label(result, "stateChanges"), renderActionStateChangeList(result, action, pdf)],
+    [label(result, "navigation"), renderActionNavigationList(result, action, pdf)],
     [label(result, "routeParameters"), renderRouteParams(result, action.routeParams, true)],
     [label(result, "notes"), renderEntityNotes(markdownResult, action.notes)]
   ].filter(([, value]) => value);
@@ -1598,7 +1598,7 @@ function renderServerCallDetails(
   const nestedParams = parameters.length > 0
     ? `<ul class="spec-list spec-nested-list">${renderNestedProcessDetails(result, parameters, detailedReferences).map((detail) => `<li>${detail}</li>`).join("")}</ul>`
     : "";
-  return [`${call}${nestedParams}`];
+  return [`${escapeHtml(label(result, "processServer"))}: ${call}${nestedParams}`];
 }
 
 function normalizeHttpRequestDetails(
@@ -1710,29 +1710,32 @@ function processDetailKeyLabel(result: ReturnType<typeof parseMarkVSpec>, key: s
 
 function renderActionStateChangeList(
   result: ReturnType<typeof parseMarkVSpec>,
-  action: ReturnType<typeof parseMarkVSpec>["actions"][number]
+  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
+  pdf: boolean
 ): string {
-  return renderActionTransitionDetails(result, action, action.transitions.filter((transition) => !isTerminalTransitionTarget(transition.to)), "state");
+  return renderActionTransitionDetails(result, action, action.transitions.filter((transition) => !isTerminalTransitionTarget(transition.to)), "state", pdf);
 }
 
 function renderActionNavigationList(
   result: ReturnType<typeof parseMarkVSpec>,
-  action: ReturnType<typeof parseMarkVSpec>["actions"][number]
+  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
+  pdf: boolean
 ): string {
-  return renderActionTransitionDetails(result, action, action.transitions.filter((transition) => isTerminalTransitionTarget(transition.to)), "navigation");
+  return renderActionTransitionDetails(result, action, action.transitions.filter((transition) => isTerminalTransitionTarget(transition.to)), "navigation", pdf);
 }
 
 function renderActionTransitionDetails(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
   transitions: ReturnType<typeof parseMarkVSpec>["actions"][number]["transitions"],
-  kind: "state" | "navigation"
+  kind: "state" | "navigation",
+  pdf: boolean
 ): string {
   if (transitions.length === 0) {
     return "";
   }
 
-  return `<ul class="spec-list">${sortActionTransitionsByState(result, transitions).map((transition) => {
+  const rows = sortActionTransitionsByState(result, transitions).map((transition) => {
     // Route parameters are already attached to their individual case below
     // the step (or to the action itself). Keep this index to transitions only.
     const originChain = renderTransitionOriginChainText(result, action, transition, true);
@@ -1742,8 +1745,16 @@ function renderActionTransitionDetails(
       `${label(result, "to")}: ${kind === "navigation" ? renderNavigationTarget(transition.to) : renderStateLabel(transition.to)}`,
       originChain
     ].filter(Boolean);
-    return `<li>${details.join("; ")}</li>`;
-  }).join("")}</ul>`;
+    const summary = details.join("; ");
+    if (!pdf) return `<li>${summary}</li>`;
+    const step = stepForTransition(action, transition);
+    return step
+      ? `<tr><th scope="row">${text(step.marker || step.name)}</th><td>${summary}</td></tr>`
+      : `<tr><td colspan="2">${summary}</td></tr>`;
+  }).join("");
+  if (!pdf) return `<ul class="spec-list">${rows}</ul>`;
+  const heading = label(result, kind === "state" ? "stateChanges" : "navigation");
+  return `<table class="process-summary"><colgroup><col><col></colgroup><thead><tr><th colspan="2">${escapeHtml(heading)} ${code(action.id)}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderTransitionOriginChainText(

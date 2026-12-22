@@ -904,7 +904,7 @@ function renderStaticProcessStepDetails(
     const nestedParams = parameters.length > 0
       ? `<ul class="spec-list spec-nested-list"><li>${escapeHtml(messages.parameters)}<ul class="spec-list spec-nested-list">${parameters.map((detail) => `<li>${renderStaticProcessStepDetail(detail)}</li>`).join("")}</ul></li></ul>`
       : "";
-    return [`${escapeHtml(call.value)}${nestedParams}`];
+    return [`${escapeHtml(messages.processServer)}: ${escapeHtml(call.value)}${nestedParams}`];
   }
   return step.details.map(renderStaticProcessStepDetail);
 }

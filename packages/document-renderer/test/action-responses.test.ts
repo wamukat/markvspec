@@ -285,3 +285,12 @@ test("request parameters and the source link stay with the correct process", () 
     }
   }
 });
+
+test("paper transition indexes retain the parent and step when a summary moves to a new page", () => {
+  const source = readFileSync("../../examples/04-real-world-screens/login-basic.vspec.md", "utf8");
+  const receive = documents(source)[2].split('<article class="action-detail"')[2];
+  const tables = [...receive.matchAll(/<table class="process-summary">[^]*?<\/table>/gu)];
+  assert.equal(tables.length, 2);
+  assert.match(text(tables[0][0]), /State Changes A-HandleLoginResponse P1 .*failure.* P1 .*unavailable/);
+  assert.match(text(tables[1][0]), /Navigation A-HandleLoginResponse P1 .*success.*SCR-HOME/);
+});

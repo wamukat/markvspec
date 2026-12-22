@@ -90,6 +90,6 @@ export function processParameters(step: Step, messages: RendererMessages, text: 
     return { step, table: "" };
   }
   const rows = params.map(d => `<tr><th scope="row">${text(d.key.slice(prefix.length))}</th> <td>${source(d.value)}</td></tr>`);
-  const table = `<table class="process-params" data-owner="${owner}"><colgroup><col><col></colgroup><thead><tr><th colspan="2">${text(messages.parameters)}</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  const table = `<table class="process-params"><colgroup><col><col></colgroup><thead><tr><th colspan="2">${text(messages.parameters)}</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
   return { step: { ...step, details }, table };
 }

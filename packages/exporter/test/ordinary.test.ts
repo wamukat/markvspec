@@ -230,3 +230,14 @@ test("response references are distinct from the case's free text and the step's 
     assert.equal(ordinaryChanges(baseline, candidate).issues.length, 1);
   }
 });
+
+test("the declared server call and parameter ownership must be visible", () => {
+  const { html, source } = fixture(form);
+  const $ = load(html);
+  const call = $(".process-params").first().closest("li").prev();
+  assert.equal(call.text(), "server: SubscriptionService.create()");
+  call.text("SubscriptionService.create()");
+  const issues = sourceIssues(source, ordinaryFacts($.html()));
+  assert.ok(issues.some(issue => issue.includes("expected once server: SubscriptionService.create()")));
+  assert.ok(issues.some(issue => issue.includes("expected once server.params.email:")));
+});

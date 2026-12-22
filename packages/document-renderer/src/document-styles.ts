@@ -26,27 +26,27 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .process-parallel-group-card>.process-card-header{margin:0;background:#d8ede8}
 .document .process-card li:has(>.process-params){list-style:none;margin:6px 0}
 .document .process-params col:first-child{width:30%}
-.document :is(.process-case,.process-params){table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;margin:10px 0 0;font:inherit;text-align:left;color:var(--doc-ink);--case-fill:white}
+.document :is(.process-case,.process-params,.process-summary){table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;margin:10px 0 0;font:inherit;text-align:left;color:var(--doc-ink);--case-fill:white}
 .document .process-case:nth-of-type(even){--case-fill:#f2f7fb}
 .document .process-case col:first-child{width:165px}
-.document :is(.process-case,.process-params) :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font:inherit;padding:6px 10px;border:0;border-bottom:1px solid var(--doc-line);background:var(--case-fill)}
-.document :is(.process-case,.process-params) th{font-weight:600;color:var(--doc-muted)}
-.document :is(.process-case,.process-params) th[scope=row]{border-right:1px solid var(--doc-line)}
-.document :is(.process-case,.process-params) thead th{background:#e4edf5;color:var(--doc-ink);border-top:1px solid #aac0d1}
+.document :is(.process-case,.process-params,.process-summary) :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font:inherit;padding:6px 10px;border:0;border-bottom:1px solid var(--doc-line);background:var(--case-fill)}
+.document :is(.process-case,.process-params,.process-summary) th{font-weight:600;color:var(--doc-muted)}
+.document :is(.process-case,.process-params,.process-summary) th[scope=row]{border-right:1px solid var(--doc-line)}
+.document :is(.process-case,.process-params,.process-summary) thead th{background:#e4edf5;color:var(--doc-ink);border-top:1px solid #aac0d1}
 .document .process-case .process-instruction{font-weight:650;color:var(--doc-accent)}
 .document .process-case-context{float:right;font-weight:400;white-space:normal}
-.document :is(.process-case,.process-params) :is(code,.mm-ref-chip,.mm-detail-ref-id,.mm-document-ref-id){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.document :is(.process-case,.process-params,.process-summary) :is(code,.mm-ref-chip,.mm-detail-ref-id,.mm-document-ref-id){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media screen and (hover:hover){
-  .document :is(.process-case,.process-params):hover{--case-fill:#e0effc}
-  .document :is(.process-case,.process-params) tr:hover>:is(td,th){box-shadow:inset 0 -2px #438b86}
+  .document :is(.process-case,.process-params,.process-summary):hover{--case-fill:#e0effc}
+  .document :is(.process-case,.process-params,.process-summary) tr:hover>:is(td,th){box-shadow:inset 0 -2px #438b86}
 }
 @media screen{
-  .document :is(.process-case,.process-params):focus-within{--case-fill:var(--doc-selection)}
+  .document :is(.process-case,.process-params,.process-summary):focus-within{--case-fill:var(--doc-selection)}
   .document .action-detail dt:has(+dd>.process-flow){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .document .action-detail dd:has(>.process-flow){grid-column:1/-1;padding:14px 0}
 }
 @media screen and (max-width:540px){
-  .document :is(.process-case,.process-params) :is(td,th){padding:5px}
+  .document :is(.process-case,.process-params,.process-summary) :is(td,th){padding:5px}
   .document .process-case col:first-child{width:32%}
   .document .process-parallel-children{padding:6px}
 }
@@ -194,12 +194,17 @@ ${tableHoverCss(".document .spec-table")}
   .document .action-detail dd{margin:0 0 4pt 12pt}
   .document .action-detail dl>dt:has(+dd>.process-flow){display:none}
   .document .action-detail dd:has(>.process-flow){margin:5pt 0}
+  .document .action-detail dt:has(+dd>.process-summary){display:none}
+  .document .action-detail dd:has(>.process-summary){margin:0}
+  .document .process-summary{break-inside:avoid;print-color-adjust:exact}
+  .document .process-summary col:first-child{width:10%}
+  .document .process-summary thead code{float:right}
   .document .process-case{margin-top:5pt;print-color-adjust:exact}
   .document .process-case col:first-child{width:19%}
-  .document :is(.process-case,.process-params) thead{display:table-header-group;break-inside:avoid;break-after:avoid}
-  .document :is(.process-case,.process-params) tr{break-inside:avoid}
+  .document :is(.process-case,.process-params,.process-summary) thead{display:table-header-group;break-inside:avoid;break-after:avoid}
+  .document :is(.process-case,.process-params,.process-summary) tr{break-inside:avoid}
   .document .process-case tr.process-description{break-inside:auto}
-  .document :is(.process-case,.process-params) :is(td,th){padding:2pt 5pt}
+  .document :is(.process-case,.process-params,.process-summary) :is(td,th){padding:2pt 5pt}
   .document .process-card-header{padding:3pt 6pt;print-color-adjust:exact}
   .document .spec-table thead{display:table-header-group}
   .document .spec-table .print-context th{background:#dbe8ee;color:var(--doc-link);border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}

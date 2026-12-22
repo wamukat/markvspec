@@ -28,7 +28,7 @@ export function isOutcomeForTransition(
 
 // A case name may be repeated in different steps. Match the source
 // location of the state or navigation, just as for its route parameters.
-function stepForTransition(action: Action, transition: Action["transitions"][number]) {
+export function stepForTransition(action: Action, transition: Action["transitions"][number]) {
   return action.processSteps.find(step => {
     if (transition.result) return step.outcomes.some(outcome => isOutcomeForTransition(outcome, transition));
     const locations = [...(step.propertyLocations.state ?? []), ...(step.propertyLocations.navigate ?? [])];

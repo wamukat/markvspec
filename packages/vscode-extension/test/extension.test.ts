@@ -7484,8 +7484,8 @@ title: Parallel Process
   const actionDetail = html.match(/<article class="action-detail"[^>]*>\s*<h3 id="action-detail-A-InitialLoad">[\s\S]*?<\/article>/)?.[0] ?? "";
 
   assert.match(actionDetail, /<div class="process-card process-parallel-group-card" role="listitem" data-process-group="initial-load">[\s\S]*<span class="process-card-title">Parallel group: initial-load<\/span>/);
-  assert.match(actionDetail, /<span class="process-card-title"><code class="mm-doc-label mm-doc-label-result">P1<\/code> Call server service<\/span>[\s\S]*<li>MemberQueryService\.findSelfProfile\(\)<\/li>[\s\S]*continue process/);
-  assert.match(actionDetail, /<span class="process-card-title"><code class="mm-doc-label mm-doc-label-result">P2<\/code> Call server service<\/span>[\s\S]*<li>PointQueryService\.findSelfPoints\(\)<\/li>[\s\S]*continue process/);
+  assert.match(actionDetail, /<span class="process-card-title"><code class="mm-doc-label mm-doc-label-result">P1<\/code> Call server service<\/span>[\s\S]*<li>server: MemberQueryService\.findSelfProfile\(\)<\/li>[\s\S]*continue process/);
+  assert.match(actionDetail, /<span class="process-card-title"><code class="mm-doc-label mm-doc-label-result">P2<\/code> Call server service<\/span>[\s\S]*<li>server: PointQueryService\.findSelfPoints\(\)<\/li>[\s\S]*continue process/);
   assert.match(actionDetail, new RegExp(`<div class="process-card process-step-card process-resolve-card" role="listitem" data-resolve-group="initial-load">[\\s\\S]*${processTitleGroupPattern("merge", `${docLabel("P3", "result")} Resolve responses`)}<span class="process-card-meta">group initial-load</span>[\\s\\S]*<table class="process-case">[\\s\\S]*<strong>${docLabel("ready", "result")}</strong>[\\s\\S]*set state</th> <td>${docLabel("idle", "state")}[\\s\\S]*stop process`));
   assert.doesNotMatch(actionDetail, /flow (?:stop|continue)/);
 });
