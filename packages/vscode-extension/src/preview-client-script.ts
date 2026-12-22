@@ -990,7 +990,14 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           const bounds = focused.getBoundingClientRect();
           if (view && bounds.bottom > offset && bounds.top < window.innerHeight) return view;
         }
-        const anchorY = offset + 16;
+        // A fragment aligned below the toolbar owns the position until
+        // the reader scrolls away. Otherwise follow the centered content.
+        const target = document.querySelector(".document :target");
+        if (target && Math.abs(target.getBoundingClientRect().top - offset) <= 2) {
+          const section = target.closest(".doc-section, .state-viewport-section, .state-comparison");
+          if (section) return section;
+        }
+        const anchorY = Math.max(offset + 16, window.innerHeight / 2);
         // Prefer the innermost section containing the reading line. A long
         // section still owns its last rows even if the next heading is closer.
         let current;

@@ -125,6 +125,12 @@ test("comparison links lead to the same scenario as the display marker definitio
 
 test("the next chapter does not own the last case of a long action", t => {
   checkDocument(t, "03-actions/form-submit-flow", () => {
+    // The last lines of the previous view can remain above a centered figure.
+    const failure = document.querySelector('[data-state-view-title="idle / idle-submit-error"]')!;
+    window.scrollBy(0, failure.getBoundingClientRect().top - window.innerHeight / 3);
+    window.dispatchEvent(new Event("scroll"));
+    const current = document.querySelector(".doc-position")?.textContent ?? "";
+    if (!current.includes("idle-submit-error")) throw Error("Wrong view at send failure: " + current);
     const cases = document.querySelectorAll(".action-detail table.process-case");
     const row = cases[cases.length - 1];
     if (!row.textContent?.includes("409")) throw Error("Missing conflict case");
