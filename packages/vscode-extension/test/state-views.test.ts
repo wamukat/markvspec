@@ -582,9 +582,9 @@ title: Business Rule Display
   assert.doesNotMatch(scenarioSection, /Displayed messages/);
   const displayUpdates = scenarioSection.match(/<aside class="display-explanations-box display-updates-box">[\s\S]*?<\/aside>/)?.[0] ?? "";
   assert.match(displayUpdates, new RegExp(`${refActionChip("A-Submit", "A-Submit", "Submit")}[\\s\\S]*P1\\.business-rule-violation[\\s\\S]*${detailElementRef("E-EmailInput", "E-EmailInput")}<span class="display-update-suffix">\\.error</span>[\\s\\S]*receives[\\s\\S]*${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}<span class="display-update-suffix">\\.messages</span>`));
-  assert.match(html, new RegExp(`<li>Business Rule ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")} <code>R-EmailMustBeUnique</code></li>`));
-  assert.match(html, new RegExp(`message ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}<span class="mm-detail-ref-suffix">\\.messages</span>`));
-  assert.doesNotMatch(html, new RegExp(`message <code class="mm-id mm-marker mm-marker-message" data-mm-marker-category="message" data-mm-display-source="R-EmailMustBeUnique">R1</code> ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}`));
+  assert.match(html, new RegExp(`<th scope="row">Business Rule</th> <td>${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")} <code>R-EmailMustBeUnique</code></td>`));
+  assert.match(html, new RegExp(`<th scope="row">message</th> <td>${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}<span class="mm-detail-ref-suffix">\\.messages</span>`));
+  assert.doesNotMatch(html, new RegExp(`<th scope="row">message</th> <td><code class="mm-id mm-marker mm-marker-message" data-mm-marker-category="message" data-mm-display-source="R-EmailMustBeUnique">R1</code> ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}`));
 });
 
 test("shows subsequent viewport initial state without cross-viewport repeated rows", () => {
@@ -1759,7 +1759,7 @@ title: Markerless
   assert.doesNotMatch(html, /<h2>Visibility \/ Availability<\/h2>/);
   assert.match(html, new RegExp(`<td>${detailLayoutRefById("L-Form", "L-Form")}</td><td>stack</td><td>${specSectionPattern("Items", [`Email: ${detailIdRef("E-メールアドレス入力")}`, detailIdRef("E-SubmitButton")])}</td><td><ul class="spec-list"><li>visible: user\\.role is admin \\[not evaluated in preview\\]</li><li>visible: user\\.can access login \\[not evaluated in preview\\]</li></ul></td><td>-</td>`));
   assert.match(html, new RegExp(`email: ${detailElementRef("E-メールアドレス入力", "E-メールアドレス入力")}\\.value`));
-  assert.match(html, new RegExp(`<dt>Trigger</dt><dd>${detailElementRef("E-SubmitButton", "E-SubmitButton")}\\.click</dd><dt>Element label</dt><dd>Submit &amp; Continue</dd>`));
+  assert.match(html, new RegExp(`<dt>Trigger</dt><dd><span class="mm-ref-chip mm-ref-chip-element" data-mm-ref-id="E-SubmitButton"[^>]*>${markerBadge("E-SubmitButton", "element")}</span>\\.click</dd><dt>Element label</dt><dd>Submit &amp; Continue</dd>`));
   assert.match(html, /S0 --&gt;\|&quot;A-Submit&quot;\| S1/);
   const idleSection = stateSection(html, "idle");
   assert.doesNotMatch(idleSection, /system-events-box/);
