@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
+import { load } from "cheerio";
 import {
   defaultExportHtmlBaseName,
   expandMarkVSpecFiles,
@@ -1350,15 +1351,20 @@ test("host validation traces unresolved partial model references to their defini
 
 test("project contents link to the corresponding screen's own sections", () => {
   const { html } = renderStandaloneHtmlForFile(resolve("../../examples/07-project-documents/account-project.vspec.project.md"));
-  const documents = html.split('<article class="document">').slice(1);
+  // A screen contains nested action articles. Closing the first one does
+  // not end the screen, and later actions are also valid destinations.
+  const $ = load(html);
+  const documents = $("article.document").toArray();
   assert.equal(documents.length, 2);
-  for (const [i, part] of documents.entries()) {
-    const body = part.split("</article>")[0];
-    const toc = body.match(/<nav class="toc-inline"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
-    assert.ok(toc.includes(`href="#screen-${i}-states"`));
-    for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) {
-      assert.ok(id.startsWith(`screen-${i}-`));
-      assert.ok(body.includes(`id="${id}"`), id);
+  for (const [i, document] of documents.entries()) {
+    const screen = $(document);
+    const prefix = `screen-${i}-`;
+    assert.equal(screen.find(`nav.toc-inline a[href="#${prefix}states"]`).length, 1);
+    const ids = screen.find("[id]").toArray().map(node => node.attribs.id);
+    for (const link of screen.find('[href^="#"]').toArray()) {
+      const id = link.attribs.href.slice(1);
+      assert.ok(id.startsWith(prefix), id);
+      assert.equal(ids.filter(candidate => candidate === id).length, 1, id);
     }
   }
 });
