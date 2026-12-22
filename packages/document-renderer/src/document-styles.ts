@@ -5,6 +5,8 @@ import { tableHoverCss } from "./design/table-hover.js";
 export function documentDesignCss(live = false, documentId = ""): string {
   // CSS escapes also keep user-supplied IDs out of the surrounding HTML grammar.
   const runningId = Array.from(documentId, char => "\\" + char.codePointAt(0)!.toString(16) + " ").join("");
+  // VS Code applies its editor background to code on the white document.
+  const caseContrast = live ? "\n  body.vscode-dark .document .scenario-cases code.mm-inline-token{background:transparent}" : "";
   return `
 :root{--doc-ink:#183450;--doc-muted:#425970;--doc-link:#205880;--doc-selection:#e3f3f1;--doc-line:#c4d2df;--doc-band:#eaf1f6;--doc-accent:#125953;--doc-page:#fff}
 body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif}
@@ -159,7 +161,7 @@ ${tableHoverCss(".document .spec-table")}
   body.vscode-dark .toc .toc-title{color:var(--vscode-foreground,#fff)}
   body.vscode-dark .toc .is-active>a{color:#182b40}
   body.vscode-dark :is(.toolbar,.toc) :focus-visible{outline-color:#afc2ff}
-  body.vscode-dark .document{background:white;color:#182b40;color-scheme:light}
+  body.vscode-dark .document{background:white;color:#182b40;color-scheme:light}${caseContrast}
 }
 @media screen and (max-width:759px){
   .doc-position{width:100%}

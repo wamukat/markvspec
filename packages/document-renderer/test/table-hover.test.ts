@@ -89,3 +89,9 @@ test("diagnostic severity and numeric line stay legible next to long messages", 
     assert.doesNotMatch(shared, /\.mm-export-diagnostics[^{]*td[^{}]*\{white-space:nowrap/u);
   }
 });
+
+test("dark Webviews keep scenario case IDs on the light document background", () => {
+  const contrast = "body.vscode-dark .document .scenario-cases code.mm-inline-token{background:transparent}";
+  assert.ok(documentDesignCss(true).includes(contrast));
+  assert.ok(!documentDesignCss(false).includes(contrast));
+});
