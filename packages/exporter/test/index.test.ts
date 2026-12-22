@@ -120,7 +120,7 @@ test("exports section-based process notes in standalone HTML", () => {
     assert.match(result.html, /<span class="process-card-title"><code class="mm-doc-label mm-doc-label-result">P1<\/code> Send request<\/span>/);
     assert.match(result.html, /<div class="entity-overview"><p>Prepare the request before sending it\.<\/p><\/div>/);
     assert.match(result.html, /<li>request\.path: \/api\/items<\/li>/);
-    assert.match(result.html, /<strong><code class="mm-doc-label mm-doc-label-result">success<\/code><\/strong>[\s\S]*effect set state <code class="mm-doc-label mm-doc-label-state">loaded<\/code>/);
+    assert.match(result.html, /<strong><code class="mm-doc-label mm-doc-label-result">success<\/code><\/strong>[\s\S]*set state<\/th> <td><code class="mm-doc-label mm-doc-label-state">loaded<\/code>/);
     assert.match(result.html, /<div class="entity-notes"><p>Keep the retry caveat visible in generated artifacts\.<\/p><\/div>/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -85,8 +85,44 @@ export function ordinaryFacts(html: string): Facts {
         add(path + "/group", group.attr("data-process-group")!);
         add(path + "/group-label", group.children(".process-card-header").text());
       }
+      // Ordinary case tables and the prior list share one position-based
+      // contract. Inspect the rendered field names, not producer metadata.
+      for (const table of step.children("table.process-case")) {
+        const branch = $(table);
+        const result = clean(branch.find("thead strong").text());
+        add(path + "/cases", result);
+        const key = path + "/" + result;
+        for (const line of branch.children("tbody").children("tr")) {
+          const field = clean($(line).children("th").text());
+          const value = clean($(line).children("td").text());
+          switch (field) {
+            case "Response condition": case "応答条件": add(key + "/case-response", value); break;
+            case "description": case "説明": add(key + "/description", field + ": " + value); break;
+            case "set state": case "navigate to": add(key, "effect " + field + " " + value); break;
+            case "状態更新": add(key, "効果 set state " + value); break;
+            case "画面遷移": add(key, "効果 navigate to " + value); break;
+            case "Location": case "表示箇所": add(key + "/display", value); break;
+            case "message": case "メッセージ": case "element": case "要素":
+            case "Partial": case "partial": add(key + "/display", field + " " + value); break;
+            default: add(key, field ? field + " " + value : value);
+          }
+        }
+      }
       for (const item of step.children(".spec-effect-list").children("li")) {
         const row = $(item);
+        const params = row.children(".process-params");
+        if (params.length) {
+          const prefix = params.attr("data-owner") + ".params.";
+          add(path + "/parameters", params.find("thead").text());
+          for (const tr of params.find("tbody tr")) {
+            add(path + "/details", prefix + clean($(tr).children("th").text()) + ": " + clean($(tr).children("td").text()));
+          }
+          continue;
+        }
+        if (row.children(".process-result").length) {
+          add(path + "/operation", clean(row.text()).replace(/^(Result|結果):/, "result:"));
+          continue;
+        }
         const name = clean(row.clone().children("ul").remove().end().text());
         if (name === "ケース" || name === "Case") {
           for (const branch of row.children("ul").children("li")) {
@@ -109,7 +145,9 @@ export function ordinaryFacts(html: string): Facts {
         } else {
           add(path + "/operation", name);
           for (const detail of row.find("li")) {
-            add(path + "/details", $(detail).clone().children("ul").remove().end().text());
+            const source = $(detail).children(".process-source-name");
+            if (source.length) add(path + "/source-name", source.text());
+            add(path + "/details", $(detail).clone().children("ul,.process-source-name").remove().end().text());
           }
         }
       }
@@ -124,7 +162,7 @@ export function ordinaryFacts(html: string): Facts {
     const root = $(section);
     const key = root.hasClass("state-comparison") ? "comparison" :
       root.children("h2").attr("id") ?? clean(root.children("h2").text());
-    for (const [i, table] of root.find("table").toArray().entries()) {
+    for (const [i, table] of root.find("table:not(.process-case)").toArray().entries()) {
       const view = $(table).closest(".state-screen-section").find(".state-view-anchor").attr("id");
       const path = [key, view, "table " + (i + 1)].filter(Boolean).join("/");
       const columns = $(table).find("thead tr").first().children().toArray().map(n => clean($(n).text()));
@@ -270,7 +308,7 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
           const el = doc.elements.find(e => e.id === display.element);
           if (el) {
             const label = (ja ? "要素 " : "element ") + el.id + " (" + el.type + ")";
-            const text = [el.properties.text, el.properties.title, el.properties.message].filter(Boolean);
+            const text = [el.properties.text ?? (el.type === "Text" ? el.properties.value : undefined), el.properties.title, el.properties.message].filter(Boolean);
             exact(destination, [label, ...text].join(" — "));
           } else {
             contains(destination, display.element);

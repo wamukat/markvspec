@@ -16,6 +16,7 @@ export interface EntityReference {
   readonly id: string;
   readonly category: EntityReferenceKind;
   readonly marker?: string;
+  readonly hideDuplicateId?: boolean;
   readonly label?: string;
   readonly href?: string;
   readonly displaySource?: string;
@@ -120,7 +121,7 @@ export function renderEntityRefChip(input: EntityReference): string {
   ].filter(Boolean).join(" ");
   const markerHtml = `<code ${markerAttributes}>${escapeHtml(marker)}</code>`;
   const labelHtml = input.category === "element"
-    ? ` ${renderDetailRefId(input.id)}`
+    ? input.hideDuplicateId && marker === input.id ? "" : ` ${renderDetailRefId(input.id)}`
     : input.label
       ? ` ${text(input.label)}`
       : "";
@@ -152,7 +153,7 @@ export function markerBadgeForId(result: MarkVSpecParseResult, id: string | unde
   return badge;
 }
 
-export function referenceChipForId(result: MarkVSpecParseResult, id: string, linkAction = true, linkEntity = false): string {
+export function referenceChipForId(result: MarkVSpecParseResult, id: string, linkAction = true, linkEntity = false, hideDuplicateId = false): string {
   if (id.startsWith("SCR-")) {
     return renderEntityRefChip({
       id,
@@ -192,6 +193,7 @@ export function referenceChipForId(result: MarkVSpecParseResult, id: string, lin
     return renderEntityRefChip({
       id,
       category: "element",
+      hideDuplicateId,
       marker: findMarker(result, id) || id,
       label: id,
       href: linkEntity ? `#${stateViewsAnchor()}` : undefined,

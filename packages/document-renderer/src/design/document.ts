@@ -1,3 +1,4 @@
+import { processParameters, renderProcessCases } from "../process-cases.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
@@ -1230,6 +1231,10 @@ function renderTrigger(result: ReturnType<typeof parseMarkVSpec>, trigger: strin
   return `${reference || code(match[1])}.${escapeHtml(match[2])}`;
 }
 
+function actionDetailReference(result: ReturnType<typeof parseMarkVSpec>, id: string): string {
+  return id.startsWith("E-") ? referenceChipForId(result, id, true, false, true) : referenceForDetailId(result, id);
+}
+
 function renderActionDetailTrigger(result: ReturnType<typeof parseMarkVSpec>, trigger: string | undefined): string {
   if (!trigger) {
     return "";
@@ -1240,7 +1245,7 @@ function renderActionDetailTrigger(result: ReturnType<typeof parseMarkVSpec>, tr
     return renderTriggerLabel(trigger);
   }
 
-  return `${referenceForDetailId(result, match[1])}.${escapeHtml(match[2])}`;
+  return `${actionDetailReference(result, match[1])}.${escapeHtml(match[2])}`;
 }
 
 function renderDocLabel(value: string, kind: "state" | "trigger" | "result", extraClass = ""): string {
@@ -1386,7 +1391,7 @@ function renderProcessSteps(
   }
 
   const renderedParallelGroups = new Set<string>();
-  const parent = pdf && steps.length > 1 ? action.id : undefined;
+  const parent = pdf ? action.id : undefined;
   const items = steps.map((step) => {
     if (!step.parallelGroup) {
       return renderProcessStepCard(result, step, true, "root", parent);
@@ -1399,7 +1404,7 @@ function renderProcessSteps(
     return renderParallelProcessGroupCard(result, step.parallelGroup, groupSteps, true, parent);
   }).filter(Boolean);
 
-  return `<div class="process-flow" role="list">${items.map((item, index) => `${item}${index < items.length - 1 ? '<div class="process-flow-connector" aria-hidden="true"></div>' : ""}`).join("")}</div>`;
+  return `<div class="process-flow" role="list">${items.join("")}</div>`;
 }
 
 function renderParallelProcessGroupCard(
@@ -1436,6 +1441,20 @@ function renderProcessStepCard(
     <div class="process-card-header"><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${parent ? code(parent) : ""}${resolveGroup}</div>
     ${overview}
     ${detailList}
+    ${renderProcessCases(result, step, rendererMessagesForResult(result), {
+      text: escapeHtml,
+      result: renderResultLabel,
+      reference: id => /^(?:R|V|ERR)-/.test(id) ? renderDetailReferences(result, [id]) : actionDetailReference(result, id),
+      displayTarget: target => referenceForDisplayTarget(result, target, true),
+      message: value => renderDisplayMessageReference(result, value),
+      param: value => renderDetailParamSource(result, value),
+      state: value => renderStateTransitionTarget(result, value),
+      navigate: renderNavigationTarget,
+      contentSource: detail => renderProcessStepDetail(result, detail, true),
+      sideEffects: effects => effects.filter(effect => !isModelMutationSideEffect(effect))
+        .map(effect => renderDetailParamSource(result, effect)).join("<br>"),
+      paperParent: parent
+    })}
     ${notes}
   </div>`;
 }
@@ -1445,11 +1464,13 @@ function renderProcessStepDetailList(
   step: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number],
   detailedReferences: boolean
 ): string {
+  const params = processParameters(step, rendererMessagesForResult(result), escapeHtml, value => renderDetailParamSource(result, value));
   const details = [
     ...step.when.map((condition) => `${escapeHtml(label(result, "processWhen"))} ${detailedReferences ? renderDetailCondition(result, condition) : renderCondition(result, condition)}`),
     ...step.skipWhen.map((condition) => `${escapeHtml(label(result, "processSkipWhen"))} ${detailedReferences ? renderDetailCondition(result, condition) : renderCondition(result, condition)}`),
     renderProcessDataDetails(result, "receive", step.receives, detailedReferences),
-    ...renderProcessStepDetails(result, step, detailedReferences),
+    ...renderProcessStepDetails(result, params.step, detailedReferences),
+    params.table,
     renderProcessDataDetails(result, "result", step.results, detailedReferences),
     step.to ? `${escapeHtml(label(result, "processEffect"))} ${renderTransitionEffect(result, step.to)}` : "",
     step.display ? `${escapeHtml(label(result, "processDisplay"))} ${renderDisplayEffect(result, step.display, detailedReferences)}` : "",
@@ -1458,15 +1479,13 @@ function renderProcessStepDetailList(
     step.fragment ? `${escapeHtml(label(result, "processFragment"))} ${text(step.fragment)}` : "",
     step.content ? `${escapeHtml(label(result, "processContent"))} ${text(step.content)}` : ""
   ].filter(Boolean);
-  const stepCases = renderProcessStepCases(result, step);
-  return renderDetailList(result, [...details, stepCases], step.sideEffects);
+  return renderDetailList(result, details, step.sideEffects);
 }
 
 function renderProcessStepLabel(
   step: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number]
 ): string {
-  const name = step.marker ? `${renderResultLabel(step.marker)} ${text(step.name)}` : text(step.name);
-  return step.resolveGroup ? `${name} ${text(step.resolveGroup)}` : name;
+  return step.marker ? `${renderResultLabel(step.marker)} ${text(step.name)}` : text(step.name);
 }
 
 type ProcessIconName = "circle-x" | "cog" | "merge" | "panels-top-left" | "refresh-cw" | "satellite-dish" | "square-check-big" | "unplug" | "waypoints";
@@ -1516,6 +1535,10 @@ function renderProcessDataDetails(
     return "";
   }
 
+  if (labelText === "result" && details.every(detail => detail.key === "result")) {
+    return escapeHtml(label(result, "result")) + ": " + details.map(detail =>
+      detailedReferences ? renderDetailParamSource(result, detail.value) : renderParamSource(result, detail.value)).join("<br>");
+  }
   const items = details.map((detail) => `<li>${renderProcessStepDetail(result, detail, detailedReferences)}</li>`).join("");
   return `${escapeHtml(processDataLabel(result, labelText))}<ul class="spec-list spec-nested-list">${items}</ul>`;
 }
@@ -1685,40 +1708,6 @@ function processDetailKeyLabel(result: ReturnType<typeof parseMarkVSpec>, key: s
   }
 }
 
-function renderProcessStepCases(
-  result: ReturnType<typeof parseMarkVSpec>,
-  step: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number]
-): string {
-  if (step.outcomes.length === 0) {
-    return "";
-  }
-
-  return `${label(result, "case")}<ul class="spec-list spec-nested-list">${step.outcomes.map((outcome) => {
-    const update = renderUpdateEffect(result, outcome, true);
-    const details = [
-      outcome.description ? `${escapeHtml(label(result, "processDescription"))}: ${text(outcome.description)}` : "",
-      outcome.response ? `${escapeHtml(label(result, "responseCondition"))} ${text(outcome.response.definition)}` : "",
-      outcome.request ? `${escapeHtml(label(result, "processRequest"))} ${renderActionRequest(outcome)}` : "",
-      outcome.businessRules.length ? `${escapeHtml(label(result, "businessRule"))} ${renderDetailReferences(result, outcome.businessRules)}` : "",
-      outcome.errorCodes.length ? `${escapeHtml(label(result, "errorCodes"))} ${renderDetailReferences(result, outcome.errorCodes)}` : "",
-      outcome.routeParams.length ? `${label(result, "routeParameters")} ${renderRouteParams(result, outcome.routeParams, true)}` : "",
-      renderOutcomeTransition(result, outcome),
-      outcome.display ? `${escapeHtml(label(result, "processDisplay"))} ${renderDisplayEffect(result, outcome.display, true)}` : "",
-      update ? `${escapeHtml(label(result, "processUpdate"))} ${update}` : "",
-      outcome.flow === "stop" ? escapeHtml(label(result, "processStop")) : "",
-      outcome.flow === "continue" ? escapeHtml(label(result, "processContinue")) : ""
-    ].filter(Boolean);
-    return `<li><strong>${renderResultLabel(outcome.result)}</strong>${details.length > 0 ? `<ul>${details.map((detail) => `<li>${detail}</li>`).join("")}</ul>` : ""}</li>`;
-  }).join("")}</ul>`;
-}
-
-function renderOutcomeTransition(
-  result: ReturnType<typeof parseMarkVSpec>,
-  outcome: ReturnType<typeof parseMarkVSpec>["actions"][number]["outcomes"][number]
-): string {
-  return outcome.to ? `${escapeHtml(label(result, "processEffect"))} ${renderTransitionEffect(result, outcome.to)}` : "";
-}
-
 function renderActionStateChangeList(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number]
@@ -1744,15 +1733,14 @@ function renderActionTransitionDetails(
   }
 
   return `<ul class="spec-list">${sortActionTransitionsByState(result, transitions).map((transition) => {
-    const outcome = transition.result ? findActionOutcomeForTransition(action, transition) : undefined;
-    const params = kind === "navigation" ? renderActionNavigationParams(result, action, outcome) : "";
+    // Route parameters are already attached to their individual case below
+    // the step (or to the action itself). Keep this index to transitions only.
     const originChain = renderTransitionOriginChainText(result, action, transition, true);
     const details = [
       `${label(result, "from")}: ${renderStateLabel(transition.from)}`,
       transition.result ? `${label(result, "case")}: ${renderResultLabel(transition.result)}` : "",
       `${label(result, "to")}: ${kind === "navigation" ? renderNavigationTarget(transition.to) : renderStateLabel(transition.to)}`,
-      originChain,
-      params ? `${label(result, "params")}: ${params}` : ""
+      originChain
     ].filter(Boolean);
     return `<li>${details.join("; ")}</li>`;
   }).join("")}</ul>`;
@@ -1773,14 +1761,6 @@ function renderTransitionOriginChainText(
   }
   const prefix = showLabel ? `${escapeHtml(label(result, "triggeredBy"))}: ` : "";
   return prefix + chain.map((part) => escapeHtml(part)).join(" -&gt; ");
-}
-
-function renderActionNavigationParams(
-  result: ReturnType<typeof parseMarkVSpec>,
-  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  outcome: ReturnType<typeof parseMarkVSpec>["actions"][number]["outcomes"][number] | ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number]["outcomes"][number] | undefined
-): string {
-  return renderRouteParams(result, [...action.routeParams, ...(outcome?.routeParams ?? [])], true);
 }
 
 function sortActionTransitionsByState(
@@ -1920,7 +1900,7 @@ function referenceForDisplayTarget(
 ): string {
   const suffix = target.endsWith(".error") ? ".error" : "";
   const id = suffix ? target.slice(0, -suffix.length) : target;
-  const reference = detailedReferences ? referenceForDetailId(result, id) : referenceForId(result, id, "target");
+  const reference = detailedReferences ? actionDetailReference(result, id) : referenceForId(result, id, "target");
   return suffix ? `${reference}<span class="mm-detail-ref-suffix">${escapeHtml(suffix)}</span>` : reference;
 }
 

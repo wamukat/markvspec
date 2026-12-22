@@ -251,3 +251,37 @@ ${second}
     }
   }
 });
+
+test("each case owns its instructions and a repeating paper header", () => {
+  const source = probe.replace("  - state: idle\n  - stop", "  - state: idle");
+  for (const [index, html] of documents(source).entries()) {
+    const card = html.split('<article class="action-detail"')[1].split("</article>")[0];
+    assert.doesNotMatch(card, /process-flow-connector/);
+    const tables = [...card.matchAll(/<table class="process-case">[^]*?<\/table>/gu)];
+    assert.equal(tables.length, 2);
+    for (const [i, [table]] of tables.entries()) {
+      const head = table.split("</thead>")[0];
+      assert.match(text(head), i ? /ケース next/ : /ケース selected/);
+      assert.equal(head.includes("A-Open · P2"), index === 2);
+      if (i) assert.doesNotMatch(table, /process-instruction|replace|notice/);
+      else assert.match(text(table), /replace.*notice.*処理を停止/);
+    }
+    assert.doesNotMatch(text(card), /E-Open E-Open/);
+  }
+});
+
+test("request parameters and the source link stay with the correct process", () => {
+  const source = readFileSync("../../examples/04-real-world-screens/login-basic.vspec.md", "utf8");
+  for (const [index, html] of documents(source).entries()) {
+    const [, send, receive] = html.split('<article class="action-detail"');
+    const [first, second] = send.split('class="process-card process-step-card"').slice(1);
+    assert.doesNotMatch(first, /process-params/);
+    const table = second.match(/<table class="process-params"[^]*?<\/table>/u)?.[0] ?? "";
+    assert.match(text(table), /Parameters email .*E-EmailInput.*password .*E-PasswordInput.*rememberMe .*E-RememberMe/);
+    assert.doesNotMatch(text(second), /Result result:|request\.params/);
+    if (!index) {
+      assert.match(receive, /href="#action-detail-A-SubmitLogin">A-SubmitLogin\.P2\.response/);
+      assert.match(send, /id="action-detail-A-SubmitLogin"/);
+    }
+  }
+});

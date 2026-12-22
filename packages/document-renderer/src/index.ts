@@ -1,3 +1,4 @@
+import { processParameters, renderProcessCases } from "./process-cases.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, responseSourceNote, transitionOriginChain } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
@@ -785,7 +786,7 @@ function renderStaticActionDetail(
     [messages.process, renderStaticProcessSteps(result, messages, action)],
     [messages.notes, renderStaticEntityNotes(result, action.notes ?? [])]
   ].filter(([, value]) => value);
-  return `<article class="action-detail"><h3>${escapeHtml(action.id)} ${escapeHtml(action.name)}</h3><dl>${rows.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${value}</dd>`).join("")}</dl></article>`;
+  return `<article class="action-detail"><h3 id="action-detail-${escapeHtml(encodeURIComponent(action.id))}">${escapeHtml(action.id)} ${escapeHtml(action.name)}</h3><dl>${rows.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${value}</dd>`).join("")}</dl></article>`;
 }
 
 function renderStaticProcessSteps(
@@ -814,7 +815,7 @@ function renderStaticProcessSteps(
     </div>`;
   }).filter(Boolean);
 
-  return `<div class="process-flow" role="list">${items.map((item, index) => `${item}${index < items.length - 1 ? '<div class="process-flow-connector" aria-hidden="true"></div>' : ""}`).join("")}</div>`;
+  return `<div class="process-flow" role="list">${items.join("")}</div>`;
 }
 
 function renderStaticProcessStepCard(
@@ -837,13 +838,22 @@ function renderStaticProcessStepCard(
     <div class="process-card-header"><span class="process-card-title-group">${renderStaticProcessStepIcon(step)}<span class="process-card-title">${renderStaticProcessStepLabel(step)}</span></span>${resolveGroup}</div>
     ${overview}
     ${detailList}
+    ${renderProcessCases(result, step, messages, {
+      text: escapeHtml,
+      result: renderStaticResultLabel,
+      reference: id => /^(?:R|V|ERR)-/.test(id) ? staticCaseReference(result, id) : escapeHtml(id),
+      displayTarget: escapeHtml,
+      message: value => staticDisplayMessage(result, value),
+      param: escapeHtml,
+      state: renderStaticStateLabel,
+      navigate: escapeHtml
+    })}
     ${notes}
   </div>`;
 }
 
 function renderStaticProcessStepLabel(step: MarkVSpecParseResult["actions"][number]["processSteps"][number]): string {
-  const name = step.marker ? `${renderStaticResultLabel(step.marker)} ${escapeHtml(step.name)}` : escapeHtml(step.name);
-  return step.resolveGroup ? `${name} ${escapeHtml(step.resolveGroup)}` : name;
+  return step.marker ? `${renderStaticResultLabel(step.marker)} ${escapeHtml(step.name)}` : escapeHtml(step.name);
 }
 
 function renderStaticProcessStepDetailList(
@@ -851,28 +861,37 @@ function renderStaticProcessStepDetailList(
   messages: RendererMessages,
   step: MarkVSpecParseResult["actions"][number]["processSteps"][number]
 ): string {
+  const params = processParameters(step, messages, escapeHtml, escapeHtml);
   const items = [
     ...step.when.map(value => `${escapeHtml(messages.processWhen)} ${escapeHtml(value)}`),
     ...step.skipWhen.map(value => `${escapeHtml(messages.processSkipWhen)} ${escapeHtml(value)}`),
-    renderStaticProcessDataDetails(messages.processReceive, step.receives),
-    ...renderStaticProcessStepDetails(messages, step),
-    renderStaticProcessDataDetails(messages.result, step.results),
+    renderStaticProcessDataDetails(result, messages.processReceive, step.receives),
+    ...renderStaticProcessStepDetails(messages, params.step),
+    params.table,
+    ...step.results.map(detail => detail.key === "result" ? `<span class="process-result">${escapeHtml(messages.result)}: ${escapeHtml(detail.value)}</span>` : renderStaticProcessStepDetail(detail)),
     step.to ? `${escapeHtml(messages.processEffect)} ${renderStaticTransitionEffect(step.to)}` : "",
     step.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(result, messages, step.display)}` : "",
-    ...staticUpdateDetails(messages, step),
-    renderStaticProcessStepCases(result, messages, step)
+    ...staticUpdateDetails(messages, step)
   ].filter(Boolean);
   return items.length > 0 ? `<ul class="spec-list spec-effect-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "";
 }
 
 function renderStaticProcessDataDetails(
+  result: MarkVSpecParseResult,
   labelText: string,
   details: MarkVSpecParseResult["actions"][number]["processSteps"][number]["details"]
 ): string {
   if (details.length === 0) {
     return "";
   }
-  return `${escapeHtml(labelText)}<ul class="spec-list spec-nested-list">${details.map((detail) => `<li>${renderStaticProcessStepDetail(detail)}</li>`).join("")}</ul>`;
+  const items = details.map(detail => {
+    const source = detail.key === "response" && result.actions.find(action =>
+      action.processSteps.some(step => step.marker && detail.value === action.id + "." + step.marker + ".response"));
+    if (!source) return `<li>${renderStaticProcessStepDetail(detail)}</li>`;
+    const href = "#action-detail-" + escapeHtml(encodeURIComponent(source.id));
+    return `<li>response: <a href="${href}">${escapeHtml(detail.value)}</a> <span class="process-source-name">${escapeHtml(source.name)}</span></li>`;
+  });
+  return `${escapeHtml(labelText)}<ul class="spec-list spec-nested-list">${items.join("")}</ul>`;
 }
 
 function renderStaticProcessStepDetails(
@@ -915,35 +934,17 @@ function staticCaseReference(result: MarkVSpecParseResult, id: string, suffix = 
   return ref.marker === id && !suffix ? chip : `${chip} ${escapeHtml(id + suffix)}`;
 }
 
-function renderStaticProcessStepCases(
-  result: MarkVSpecParseResult,
-  messages: RendererMessages,
-  step: MarkVSpecParseResult["actions"][number]["processSteps"][number]
-): string {
-  if (step.outcomes.length === 0) {
-    return "";
-  }
-  return `${escapeHtml(messages.case)}<ul class="spec-list spec-nested-list">${step.outcomes.map((outcome) => {
-    const details = [
-      outcome.description ? `${escapeHtml(messages.processDescription)}: ${escapeHtml(outcome.description)}` : "",
-      outcome.response ? `${escapeHtml(messages.responseCondition)} ${escapeHtml(outcome.response.definition)}` : "",
-      ...outcome.businessRules.map(id => `${escapeHtml(messages.businessRule)} ${staticCaseReference(result, id)}`),
-      ...outcome.errorCodes.map(id => `${escapeHtml(messages.errorCodes)} ${staticCaseReference(result, id)}`),
-      ...outcome.routeParams.map(param => `${escapeHtml(messages.routeParameters)} ${escapeHtml(param.name)}: ${escapeHtml(param.source)}`),
-      outcome.to ? `${escapeHtml(messages.processEffect)} ${renderStaticTransitionEffect(outcome.to)}` : "",
-      outcome.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(result, messages, outcome.display)}` : "",
-      ...staticUpdateDetails(messages, outcome),
-      outcome.flow === "stop" ? escapeHtml(messages.processStop) : "",
-      outcome.flow === "continue" ? escapeHtml(messages.processContinue) : ""
-    ].filter(Boolean);
-    return `<li><strong>${renderStaticResultLabel(outcome.result)}</strong>${details.length > 0 ? `<ul>${details.map((detail) => `<li>${detail}</li>`).join("")}</ul>` : ""}</li>`;
-  }).join("")}</ul>`;
-}
-
 function renderStaticTransitionEffect(target: string): string {
   return isStaticTerminalTransitionTarget(target)
     ? `navigate to ${escapeHtml(target)}`
     : `set state ${renderStaticStateLabel(target)}`;
+}
+
+function staticDisplayMessage(result: MarkVSpecParseResult, value: string): string {
+  const reference = resolveDisplayMessageReference(value, result);
+  return reference
+    ? staticCaseReference(result, reference.sourceId, ".messages") + reference.textSummary.map(value => `<br>${escapeHtml(value)}`).join("")
+    : escapeHtml(value);
 }
 
 function renderStaticDisplayEffect(
@@ -951,10 +952,7 @@ function renderStaticDisplayEffect(
   messages: RendererMessages,
   display: NonNullable<MarkVSpecParseResult["actions"][number]["outcomes"][number]["display"]>
 ): string {
-  const reference = display.message && resolveDisplayMessageReference(display.message, result);
-  const message = reference
-    ? staticCaseReference(result, reference.sourceId, ".messages") + reference.textSummary.map(value => `<br>${escapeHtml(value)}`).join("")
-    : escapeHtml(display.message ?? "");
+  const message = display.message ? staticDisplayMessage(result, display.message) : "";
   const parts = [
     display.target ? escapeHtml(display.target) : "",
     display.element ? `${escapeHtml(messages.processElement)} ${escapeHtml(display.element)}${escapeHtml(displayElementDefinition(result, display.element))}` : "",

@@ -30,12 +30,12 @@ test("same 200 response and shared controls retain distinct case effects", () =>
   const { before, html, source } = fixture(shared);
   const $ = load(html);
   const card = $(".action-detail").last();
-  const payload = card.find("li").filter((_, el) => !$(el).children().length && $(el).text().startsWith("要素 "));
+  const payload = card.find("th").filter((_, el) => $(el).text() === "要素").next("td");
   assert.equal(payload.length, 2);
   const first = payload.first().text();
   payload.first().text(payload.last().text());
   payload.last().text(first);
-  card.find("li").filter((_, el) => $(el).text() === "処理を停止").first().remove();
+  card.find("td").filter((_, el) => $(el).text() === "処理を停止").first().remove();
   const trigger = $(".action-detail").first().find("dd").filter((_, el) => $(el).text() === "E-Bottom.click");
   assert.equal(trigger.length, 1);
   trigger.remove();
@@ -77,7 +77,7 @@ test("an existing figure is not an interchangeable destination", () => {
   const destinations = $(".state-comparison a");
   destinations.eq(1).attr("href", destinations.eq(2).attr("href")!);
   $(".mm-field-error-message .mm-marker").first().text("R1");
-  const cases = $(".action-detail").last().find("li").filter((_, el) => $(el).children("strong").length > 0);
+  const cases = $(".action-detail").last().find("table.process-case");
   cases.first().after(cases.first().clone());
   const after = ordinaryFacts($.html());
   const problems = sourceIssues(source, after);
@@ -167,7 +167,7 @@ test("check numbers, optionality and state IDs as complete values in the origina
   const age = $(".state-screen-section").first().find('a[data-mm-ref-id="E-AgeInput"]').first().closest("tr");
   age.find("li").filter((_, n) => $(n).text() === "max: 120").text("max: 1200");
   age.children().eq(2).text("yes");
-  $(".action-detail li .mm-doc-label-state").first().text("idleX");
+  $(".process-case td .mm-doc-label-state").first().text("idleX");
   const issues = sourceIssues(source, ordinaryFacts($.html()));
   for (const value of ["max: 120", "Required=no", "set state idle"]) {
     assert.ok(issues.some(issue => issue.endsWith(value)), issues.join("\n"));
@@ -221,7 +221,7 @@ test("response references are distinct from the case's free text and the step's 
   const key = "A-Read/P1/found/case-response";
   const original = "A-Search.P1.response";
   const spec = source.replace("response: 200 OK", "response: " + original);
-  const baseline = ordinaryFacts(html.replace("応答条件 200 OK", "応答条件 " + original));
+  const baseline = ordinaryFacts(html.replace("応答条件</th> <td>200 OK", "応答条件</th> <td>" + original));
   assert.deepEqual(sourceIssues(spec, baseline), []);
   assert.deepEqual(before[key], ["200 OK"]);
   for (const value of ["A-Search.P2.response", "A-Search.P1.responseX", "A-Other.P1.response", "A-search.P1.response"]) {

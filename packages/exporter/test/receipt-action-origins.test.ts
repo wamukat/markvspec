@@ -50,7 +50,7 @@ for (const [path, actions] of Object.entries(examples)) {
           assert.equal(submit.text(), form, id);
           assert.equal(row("Form name").text(), formName, id);
           assert.equal(card.find(".process-card-header").toArray().filter(node =>
-            $(node).text().includes(id)).length, pdf && id !== "A-CheckFields" ? 2 : 0);
+            $(node).text().includes(id)).length, pdf ? (id === "A-CheckFields" ? 1 : 2) : 0);
         }
       }
     }

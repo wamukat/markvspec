@@ -15,7 +15,41 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .doc-section>h2,.document .state-comparison>h3{color:var(--doc-ink);line-height:1.5;border-bottom:2px solid currentColor;padding-bottom:8px;break-after:avoid}
 .document :is(.state-screen-heading,.state-viewport-section>h3,.state-comparison h4,.action-detail h3){color:var(--doc-ink);background:var(--doc-band)}
 .document :is(.state-screen-subheading,.state-screen-detail-heading,.element-detail-group>h4){color:var(--doc-accent)}
-.document .process-card{border-color:#b6d6d3;border-radius:0}
+/* The rail identifies the steps of one action. It carries no direction:
+   only a branch with an explicit instruction says whether processing continues. */
+.document .process-flow{display:block;border-left:2px solid #78ada8;margin-left:6px;padding-left:14px}
+.document .process-card{border:0;border-radius:0;padding:0;min-width:0}
+.document .process-card+.process-card{margin-top:16px}
+.document .process-flow>.process-card>.process-card-header{position:relative}
+.document .process-flow>.process-card>.process-card-header::before{content:"";position:absolute;left:-20px;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:#14685f;box-shadow:0 0 0 2px white}
+.document .process-parallel-children{display:block;border:1px solid #91bfba;padding:10px}
+.document .process-parallel-group-card>.process-card-header{margin:0;background:#d8ede8}
+.document .process-card li:has(>.process-params){list-style:none;margin:6px 0}
+.document .process-params col:first-child{width:30%}
+.document :is(.process-case,.process-params){table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;margin:10px 0 0;font:inherit;text-align:left;color:var(--doc-ink);--case-fill:white}
+.document .process-case:nth-of-type(even){--case-fill:#f2f7fb}
+.document .process-case col:first-child{width:165px}
+.document :is(.process-case,.process-params) :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font:inherit;padding:6px 10px;border:0;border-bottom:1px solid var(--doc-line);background:var(--case-fill)}
+.document :is(.process-case,.process-params) th{font-weight:600;color:var(--doc-muted)}
+.document :is(.process-case,.process-params) th[scope=row]{border-right:1px solid var(--doc-line)}
+.document :is(.process-case,.process-params) thead th{background:#e4edf5;color:var(--doc-ink);border-top:1px solid #aac0d1}
+.document .process-case .process-instruction{font-weight:650;color:var(--doc-accent)}
+.document .process-case-context{float:right;font-weight:400;white-space:normal}
+.document :is(.process-case,.process-params) :is(code,.mm-ref-chip,.mm-detail-ref-id,.mm-document-ref-id){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media screen and (hover:hover){
+  .document :is(.process-case,.process-params):hover{--case-fill:#e0effc}
+  .document :is(.process-case,.process-params) tr:hover>:is(td,th){box-shadow:inset 0 -2px #438b86}
+}
+@media screen{
+  .document :is(.process-case,.process-params):focus-within{--case-fill:var(--doc-selection)}
+  .document .action-detail dt:has(+dd>.process-flow){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .document .action-detail dd:has(>.process-flow){grid-column:1/-1;padding:14px 0}
+}
+@media screen and (max-width:540px){
+  .document :is(.process-case,.process-params) :is(td,th){padding:5px}
+  .document .process-case col:first-child{width:32%}
+  .document .process-parallel-children{padding:6px}
+}
 .document .process-card-header{background:#edf6f5;color:var(--doc-accent)}
 .document .process-card-title .mm-doc-label{color:white;background:#126760;border:0;border-radius:3px}
 .document .section-number,.document .screen-id,.document .action-detail dt{color:var(--doc-link)}
@@ -76,7 +110,6 @@ ${tableHoverCss(".document .spec-table")}
   .document .action-detail dl{gap:0 14px}
   .document .action-detail :is(dt,dd){line-height:1.7;padding:7px 0;border-bottom:1px solid #e0e7ed}
   .document .action-detail dd p{max-width:48em;margin:0}
-  .document .process-card{border-width:0 0 0 2px;padding:0 0 4px}
   .document .process-card-header{padding:6px 12px;margin:0 0 9px}
   .document .process-card>ul{margin-left:15px}
   .document .process-card li+li{margin-top:3px}
@@ -155,6 +188,19 @@ ${tableHoverCss(".document .spec-table")}
   .document .mm-modal-overlay{break-inside:avoid}
   .document .wireframe-print-section{margin-bottom:6pt}
   .document .spec-table{font-size:9.5pt}
+  .document .action-detail-list,.document .action-detail dl{display:block}
+  .document .action-detail+.action-detail{margin-top:10pt}
+  .document .action-detail dt{break-after:avoid;color:var(--doc-link);margin-top:3pt}
+  .document .action-detail dd{margin:0 0 4pt 12pt}
+  .document .action-detail dl>dt:has(+dd>.process-flow){display:none}
+  .document .action-detail dd:has(>.process-flow){margin:5pt 0}
+  .document .process-case{margin-top:5pt;print-color-adjust:exact}
+  .document .process-case col:first-child{width:19%}
+  .document :is(.process-case,.process-params) thead{display:table-header-group;break-inside:avoid;break-after:avoid}
+  .document :is(.process-case,.process-params) tr{break-inside:avoid}
+  .document .process-case tr.process-description{break-inside:auto}
+  .document :is(.process-case,.process-params) :is(td,th){padding:2pt 5pt}
+  .document .process-card-header{padding:3pt 6pt;print-color-adjust:exact}
   .document .spec-table thead{display:table-header-group}
   .document .spec-table .print-context th{background:#dbe8ee;color:var(--doc-link);border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}
   .document .spec-table tr,.document .spec-table>.spec-item,.document .wireframe-print-section{break-inside:avoid}
