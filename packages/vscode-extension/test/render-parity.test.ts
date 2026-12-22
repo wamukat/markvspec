@@ -118,7 +118,7 @@ function nearestHeading(htmlBeforeTable: string): string {
 }
 
 function extractTableRows(tableHtml: string): string[][] {
-  return [...tableHtml.matchAll(/<tbody>([\s\S]*?)<\/tbody>/gu)]
+  return [...tableHtml.matchAll(/<tbody(?: class="spec-item")?>([\s\S]*?)<\/tbody>/gu)]
     .flatMap((body) => [...(body[1] ?? "").matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gu)])
     .map((row) => [...(row[1] ?? "").matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gu)].map((cell) => normalizeText(cell[1] ?? "")));
 }

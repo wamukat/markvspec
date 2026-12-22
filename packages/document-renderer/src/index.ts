@@ -1143,7 +1143,20 @@ export function renderTableWithCells(headers: string[], rows: TableCell[][], emp
     return `<p class="spec-empty">${escapeHtml(emptyLabel)}</p>`;
   }
 
-  return `<div class="spec-table-wrap"><table class="spec-table">${renderSpecTableColgroup(headers)}<thead><tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map(renderTableCell).join("")}</tr>`).join("")}</tbody></table></div>`;
+  // One row group per item keeps the shared cells, interaction and page
+  // breaks together. The same prefix may span any number of detail rows.
+  const items: string[][] = [];
+  for (const row of rows) {
+    const detail = `<tr>${row.map(renderTableCell).join("")}</tr>`;
+    const previous = items.at(-1);
+    if (row[0] === null && previous) {
+      previous.push(detail);
+    } else {
+      items.push([detail]);
+    }
+  }
+  const bodies = items.map(item => `<tbody class="spec-item">${item.join("")}</tbody>`).join("");
+  return `<div class="spec-table-wrap"><table class="spec-table">${renderSpecTableColgroup(headers)}<thead><tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead>${bodies}</table></div>`;
 }
 
 function renderSpecTableColgroup(headers: readonly string[]): string {

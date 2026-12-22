@@ -6,19 +6,33 @@ export function documentDesignCss(live = false, documentId = ""): string {
   // CSS escapes also keep user-supplied IDs out of the surrounding HTML grammar.
   const runningId = Array.from(documentId, char => "\\" + char.codePointAt(0)!.toString(16) + " ").join("");
   return `
-:root{--doc-ink:#182b40;--doc-muted:#506278;--doc-link:#304bc6;--doc-selection:#eef2ff;--doc-line:#c4d3e4;--doc-band:#eff4f9;--doc-page:#fff}
+:root{--doc-ink:#183450;--doc-muted:#425970;--doc-link:#205880;--doc-selection:#e3f3f1;--doc-line:#c4d2df;--doc-band:#eaf1f6;--doc-accent:#125953;--doc-page:#fff}
 body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif}
 .document{min-width:0;overflow-wrap:anywhere}
 .document .screen-overview,.document .toc-inline,.toc,.document .action-detail{border-radius:0;box-shadow:none;border-color:var(--doc-line)}
 .document .screen-overview{border:0;border-top:3px solid var(--doc-ink);padding-inline:0}
 .document .screen-id code{background:none;border:none;color:var(--doc-link);padding:0}
-.document .doc-section>h2,.document .state-screen-heading,.state-comparison h3{color:var(--doc-ink);line-height:1.3;border-bottom:1px solid var(--doc-line);padding-bottom:8px;break-after:avoid}
-.document .section-number,.document .screen-id,.document .state-screen-subheading{color:var(--doc-link)}
-.document .state-screen-detail-heading,.document .spec-empty,.state-comparison p{color:var(--doc-muted)}
+.document .doc-section>h2,.document .state-comparison>h3{color:var(--doc-ink);line-height:1.5;border-bottom:2px solid currentColor;padding-bottom:8px;break-after:avoid}
+.document :is(.state-screen-heading,.state-viewport-section>h3,.state-comparison h4,.action-detail h3){color:var(--doc-ink);background:var(--doc-band)}
+.document :is(.state-screen-subheading,.state-screen-detail-heading,.element-detail-group>h4){color:var(--doc-accent)}
+.document .process-card{border-color:#b6d6d3;border-radius:0}
+.document .process-card-header{background:#edf6f5;color:var(--doc-accent)}
+.document .process-card-title .mm-doc-label{color:white;background:#126760;border:0;border-radius:3px}
+.document .section-number,.document .screen-id,.document .action-detail dt{color:var(--doc-link)}
+.document .spec-empty,.state-comparison p{color:var(--doc-muted)}
 .document .spec-table{line-height:1.45;background:var(--doc-page)}
 .document .spec-table :is(th,td){border-width:1px 0;border-color:var(--doc-line);white-space:normal;overflow-wrap:anywhere}
 .document .spec-table th{background:var(--doc-band);color:var(--doc-ink);font-weight:650}
-.document .spec-table tbody tr:nth-child(even):not(:has(.mm-repeated-badge)){background:transparent}
+.document .spec-table>thead>tr>th{border-bottom-color:#9bb2c6}
+/* Solid cell fills also cover content scrolling under the sticky key. */
+.document .spec-table>tbody>tr>td{background:var(--doc-page)}
+.document .spec-table>tbody:where(:not(.spec-item))>tr:where(:nth-child(even))>td,
+.document .spec-table>tbody:where(.spec-item:nth-of-type(even))>tr>td{background:#edf4f8}
+.document .spec-table>tbody>tr:where(:has(.mm-repeated-badge))>td{background:#f8fafc}
+.document .spec-table>tbody>tr:where(:has(.mm-unplaced-badge))>td{background:#fff7ed}
+.document .spec-table>.spec-item>tr>td{border-color:#d9e4ea}
+.document .spec-table>.spec-item>tr:first-child>td{border-top-color:#b3c7d5}
+.document .spec-table>.spec-item>tr:last-child>td,.document .spec-table>.spec-item>tr>td[rowspan]{border-bottom-color:#b3c7d5}
 .document .spec-table :is(code,.mm-ref-chip,.mm-detail-ref-id,.mm-document-ref-id),.document .action-detail dd{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .document .mm-marker{font-variant-numeric:tabular-nums;font-weight:700;box-shadow:none}
 .document .mm-marker.mm-marker-layout{color:#08647a;background:#e3f4f7;border:0;border-left:3px solid currentColor;border-radius:0}
@@ -40,25 +54,45 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
 .repeated-guide{display:none}
 ${tableHoverCss(".document .spec-table")}
 @media screen and (hover:hover){
+  .document .spec-table>.spec-item:hover>tr>td{background:#c5e3ff}
+  .document .spec-table>.spec-item>tr:hover>td:not([rowspan]){box-shadow:inset 0 -2px #438b86}
   .document .spec-table>tbody>tr:hover:has(.mm-repeated-badge){color:var(--doc-ink)}
 }
 @media screen{
   :root{--markvspec-heading-state-views:${live ? 19 : 24}px;--markvspec-heading-viewport:${live ? 17 : 20}px;--markvspec-heading-state:${live ? 16 : 19}px;--markvspec-heading-detail:${live ? 14 : 16}px;--markvspec-heading-badge:12px}
   .document{font-size:${live ? 14 : 16}px;line-height:1.65}
-  .document .screen-title,main>h1{font-size:${live ? 24 : 32}px;font-weight:700;line-height:1.3}
+  .document .screen-title,main>h1{font-size:${live ? 24 : 26}px;font-weight:700;line-height:1.55;letter-spacing:.025em;color:var(--doc-ink)}
+  .document .doc-section>h2,.document .state-comparison>h3{font-size:var(--markvspec-heading-state-views);margin:0 0 16px;letter-spacing:.035em}
+  .document :is(.state-screen-heading,.state-viewport-section>h3,.state-comparison h4,.action-detail h3){border-left:4px solid #24537a;padding:8px 12px;line-height:1.5}
+  .document :is(.state-screen-detail-heading,.element-detail-group>h4){padding:6px 0;border-bottom:1px solid #b6d6d3}
+  .document .action-detail-list{gap:32px}
+  .document .action-detail{border:0;padding:0}
+  .document .action-detail h3{font-size:16px;margin:0 0 12px}
+  .document .action-detail dl{gap:0 14px}
+  .document .action-detail :is(dt,dd){line-height:1.7;padding:7px 0;border-bottom:1px solid #e0e7ed}
+  .document .action-detail dd p{max-width:48em;margin:0}
+  .document .process-card{border-width:0 0 0 2px;padding:0 0 4px}
+  .document .process-card-header{padding:6px 12px;margin:0 0 9px}
+  .document .process-card>ul{margin-left:15px}
+  .document .process-card li+li{margin-top:3px}
+  .document .process-card li::marker{color:#72899d}
+  .document .state-flow-section .mermaid-render{border-color:var(--doc-line);border-radius:0;background:#fafcfe}
+  .document .toc-inline{background:#f6f9fc}
   .document .doc-section{margin-block-end:32px}
   .document .spec-table,.document .action-detail :is(dt,dd),.document .state-screen-detail-heading,.state-comparison p{font-size:${live ? 13 : 14}px}
-  .document .spec-table :is(th,td){padding:8px}
-  .document .wireframe-section{border:1px solid var(--doc-line);background:white;box-sizing:border-box}
+  .document .spec-table :is(th,td){padding:10px 12px;line-height:1.65}
+  .document .spec-table thead th{font-size:13px;letter-spacing:.025em}
+  .document .wireframe-section{border:1px solid var(--doc-line);background:#f3f7fa;box-sizing:border-box}
   .document .wireframe-section .mm-wireframe{margin-inline:auto}
   .document .mm-marker[role=link]{pointer-events:auto;cursor:pointer}
   :focus-visible,.document tr:focus,.document tr:target{outline:2px solid var(--doc-link);outline-offset:-2px}
   .document tr:focus{background:var(--doc-selection)!important}
   /* Keep the row key and its heading together as the other columns scroll. */
   .document .spec-table>:is(thead,tbody)>tr>:first-child{position:sticky;left:0;z-index:1}
-  .spec-table>tbody>tr>td:first-child{background:var(--doc-page)}
-  .spec-table>tbody>tr:where(:focus,:has(.mm-repeated-badge))>td:first-child{background:inherit}
-  .spec-table>tbody>tr:where(:has(.mm-unplaced-badge):not(:focus))>td:first-child{background:#fff7ed}
+  .document .spec-table>.spec-item>tr+tr>:first-child{position:static}
+  .document .spec-table>tbody>tr:where(:focus-visible,:has(:focus-visible))>:is(th,td),
+  .document .spec-table>.spec-item:where(:has(:focus-visible))>tr>td{background:var(--doc-selection)}
+  .document .spec-table>.spec-item>tr:has(:focus-visible)>td:not([rowspan]){box-shadow:inset 0 -2px #438b86}
   .state-transition-matrix .state-transition-axis-cell{width:112px}
   :is(.spec-table-wrap,.scenario-sample-rows-wrap){scroll-padding-left:128px}
   .state-comparison{container-type:inline-size}
@@ -92,13 +126,15 @@ ${tableHoverCss(".document .spec-table")}
 @media screen and (max-width:759px){
   .doc-position{width:100%}
   .document .action-detail dl{grid-template-columns:minmax(0,1fr)}
-  .document .action-detail dt{margin-top:6px}
+  .document .action-detail dt{margin-top:6px;border:0;padding-bottom:0}
+  .document .action-detail dd{padding-top:2px}
   .toolbar-controls{gap:6px}
   .toolbar .control-label{display:none}
   .document .spec-table{font-size:13px}
   .document .spec-table :is(td,th){padding:6px}
   .document .spec-table:not(.state-transition-matrix,.state-comparison table):has(>thead>tr>th:nth-child(5)){min-width:30rem}
   .document .spec-table:not(.state-comparison table)>thead>tr>th:first-child{width:112px}
+  .document .spec-table:not(.state-transition-matrix,.state-comparison table)>thead>tr:has(>th:nth-child(5))>th+th{min-width:5rem}
   .document .state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}
   .document .spec-table-wrap{overflow-x:auto}
   .document .screen-title,main>h1{font-size:24px}
@@ -115,8 +151,10 @@ ${tableHoverCss(".document .spec-table")}
   .document .wireframe-print-section{margin-bottom:6pt}
   .document .spec-table{font-size:9.5pt}
   .document .spec-table thead{display:table-header-group}
-  .document .spec-table .print-context th{background:white;color:var(--doc-link);border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}
-  .document .spec-table tr,.document .wireframe-print-section{break-inside:avoid}
+  .document .spec-table .print-context th{background:#dbe8ee;color:var(--doc-link);border-top:2px solid currentColor;font-size:8.5pt;text-align:left;padding:3pt}
+  .document .spec-table tr,.document .spec-table>.spec-item,.document .wireframe-print-section{break-inside:avoid}
+  .document :is(h2,h3,h4,h5,h6,.process-card-header,.spec-table thead){break-after:avoid}
+  .document .spec-table{print-color-adjust:exact}
   .document .spec-table :is(th,td){overflow-wrap:anywhere}
   .document .state-comparison th,.document .state-comparison td{font-size:9pt}
   .document .mermaid-render svg{max-width:100%;max-height:150mm;width:auto!important;height:auto!important;display:block;margin:auto}

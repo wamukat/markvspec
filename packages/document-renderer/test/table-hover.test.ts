@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { documentDesignCss } from "../src/document-styles.js";
+import { renderTableWithCells, rowspanPrefixCells } from "../src/index.js";
 import { handoffStyle } from "../src/design/handoff-style.js";
 
 test("screen hover paints only specification body cells, including row headings", () => {
@@ -28,12 +29,44 @@ test("all specification tables keep the first key and heading visible while scro
   for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
     const screen = css.slice(css.indexOf("@media screen{"), css.indexOf("@media print{"));
     assert.ok(screen.includes(".spec-table>:is(thead,tbody)>tr>:first-child{position:sticky;left:0"));
-    assert.ok(screen.includes(".spec-table>tbody>tr>td:first-child{background:var(--doc-page)}"));
-    assert.ok(screen.includes("tr:where(:has(.mm-unplaced-badge):not(:focus))>td:first-child{background:#fff7ed}"));
+    assert.ok(css.includes(".spec-table>tbody>tr>td{background:var(--doc-page)}"));
+    assert.ok(screen.includes(".spec-table>.spec-item>tr+tr>:first-child{position:static}"));
+    assert.ok(css.includes("tr:where(:has(.mm-unplaced-badge))>td{background:#fff7ed}"));
     assert.ok(screen.includes("scroll-padding-left:128px"));
     assert.ok(screen.includes("th[scope=row]{position:static;"));
     // Field / Value and From / To / Case / Trigger should fit the narrow view.
     assert.ok(screen.includes(":has(>thead>tr>th:nth-child(5)){min-width:30rem}"));
+    assert.ok(screen.includes("tr:has(>th:nth-child(5))>th+th{min-width:5rem}"));
     assert.ok(screen.includes(".state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}"));
   }
+});
+
+test("grouped tables alternate by item across single and multiple detail rows", () => {
+  const counts = [1, 2, 1, 4, 3];
+  const rows = counts.flatMap((count, i) => Array.from({ length: count }, (_, j) => [
+    ...rowspanPrefixCells(j === 0 ? count : 0, ["ID" + i, "target" + i]),
+    "detail" + j,
+    ...rowspanPrefixCells(j === 0 ? count : 0, ["notes" + i])
+  ]));
+  const html = renderTableWithCells(["ID", "target", "detail", "notes"], rows);
+  const items = [...html.matchAll(/<tbody class="spec-item">(.*?)<\/tbody>/gu)];
+  assert.deepEqual(items.map(item => item[1].match(/<tr>/gu)?.length), counts);
+  items.forEach((item, i) => {
+    assert.equal(item[1].match(/<td/g)?.length, 3 + counts[i]);
+    assert.ok(item[1].includes("ID" + i));
+    assert.ok(item[1].endsWith("<td>detail" + (counts[i] - 1) + "</td></tr>") || counts[i] === 1);
+  });
+});
+
+test("merged cells share the item highlight and print as a group", () => {
+  for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
+    const [screen, print] = css.split("@media print{");
+    assert.match(screen, /\.spec-item:nth-of-type\(even\)/);
+    assert.match(screen, /@media screen and \(hover:hover\)\{[^@]*\.spec-item:hover>tr>td\{background:#c5e3ff\}/);
+    assert.match(screen, /\.spec-item>tr:hover>td:not\(\[rowspan\]\)\{box-shadow:inset/);
+    assert.match(screen, /\.spec-item:where\(:has\(:focus-visible\)\)>tr>td/);
+    assert.match(print, /\.spec-table>\.spec-item,[^{]+\{break-inside:avoid\}/);
+    assert.doesNotMatch(print, /:hover|#c5e3ff/);
+  }
+  assert.doesNotMatch(handoffStyle, /\.spec-item/);
 });
