@@ -325,7 +325,7 @@ function inspectShowcaseScript() {
     pagePath: window.location.pathname,
     previewStylesApplied: Boolean(
       documentTocStyle
-        && documentTocStyle.backgroundColor === 'rgb(255, 255, 255)'
+        && documentTocStyle.backgroundColor === 'rgb(246, 249, 252)'
         && documentTocStyle.borderTopStyle !== 'none'
         && documentSectionHeadingStyle
         && documentSectionHeadingStyle.borderBottomStyle !== 'none'
@@ -335,7 +335,7 @@ function inspectShowcaseScript() {
       (!documentTableStyle || documentTableStyle.backgroundColor === 'rgb(255, 255, 255)')
         && (!documentTableWrapStyle || documentTableWrapStyle.backgroundColor === 'rgb(255, 255, 255)')
         && (!documentWireframeStyle || documentWireframeStyle.backgroundColor === 'rgb(255, 255, 255)')
-        && (!documentWireframeSectionStyle || documentWireframeSectionStyle.backgroundColor === 'rgb(255, 255, 255)')
+        && (!documentWireframeSectionStyle || documentWireframeSectionStyle.backgroundColor === 'rgb(239, 243, 246)')
     ),
     sectionOrder,
     sectionOrderValid: sectionOrderMatchesVsCodePreview(sectionOrder),
