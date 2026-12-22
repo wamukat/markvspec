@@ -18,6 +18,60 @@ interface CasePresenter {
   sideEffects?: (effects: string[]) => string;
   contentSource?: (detail: Step["details"][number]) => string;
   paperParent?: string;
+  group: CaseGroup;
+}
+
+type CaseGroup = { anchor: string; heading: string; owner: string; detailStep: Step };
+
+function processAnchor(action: string, marker: string): string {
+  return "process-" + encodeURIComponent(action) + "-" + encodeURIComponent(marker);
+}
+
+// Only fold an unambiguous, resolved receiver. Keep mixed and multiple
+// receives in their original order without implying a join condition.
+export function caseGroup(
+  doc: MarkVSpecParseResult, step: Step, messages: RendererMessages,
+  text: (value: string) => string, format: "preview" | "static" | "print",
+  sourceAttributes?: (id: string) => string
+): CaseGroup {
+  const action = doc.actions.find(a => a.processSteps.includes(step));
+  const owner = [action?.properties.marker || action?.id, step.marker || step.name].filter(Boolean).join(".");
+  const anchor = action && step.marker ? ` id="${text(processAnchor(action.id, step.marker))}"` : "";
+  const fallback = { anchor, heading: text(messages.branchCases).replace("{source}", () => text(step.name)), owner, detailStep: step };
+  if (!step.outcomes.length) return fallback;
+  const receive = step.receives[0];
+  if (!receive) {
+    const dispatch = step.details.some(d => d.key === "server" || d.key.startsWith("request.")) &&
+      step.outcomes.every(o => ["sent", "send-failed"].includes(o.result) && !o.response);
+    return dispatch ? { ...fallback, heading: text(messages.branchDispatch) } : fallback;
+  }
+  if (step.receives.length !== 1 || receive.sendWhen || receive.scope) return fallback;
+  const value = receive.value;
+  const source = doc.actions.find(a => a.processSteps.some(p => p.marker && value === a.id + "." + p.marker + ".response"));
+  const origin = source?.processSteps.find(p => p.marker && value === source.id + "." + p.marker + ".response");
+  const validation = doc.validations.find(v => value === v.id + ".result");
+  const sourceLabel = (marker: string, name?: string) =>
+    `<b>${text(marker)}</b>` + (name ? text(messages.branchName).replace("{name}", () => text(name)) : "");
+  let label: string;
+  let pattern: string;
+  let href = "";
+  if (receive.key === "response" && source && origin?.marker) {
+    label = sourceLabel((source.properties.marker || source.id) + "." + origin.marker, origin.name);
+    pattern = messages.branchResponse;
+    href = "#" + processAnchor(source.id, origin.marker);
+  } else if (receive.key === "validation" && validation) {
+    label = sourceLabel(String(validation.properties.marker || validation.id), validation.name);
+    pattern = messages.branchValidation;
+  } else return fallback;
+  const attributes = source && href ? sourceAttributes?.(source.id) ?? "" : "";
+  const name = href ? `<a href="${text(href)}" title="${text(value)}"${attributes}>${label}</a>`
+    : `<span title="${text(value)}">${label}</span>`;
+  let heading = text(pattern).replace("{source}", () => name);
+  if (format !== "preview") {
+    const ref = source ? `<a href="#action-detail-${text(encodeURIComponent(source.id))}">${text(value)}</a>` : text(value);
+    heading += ` <code class="branch-source">${text(receive.key)}: ${ref}</code>`;
+  }
+  return { anchor, heading, owner, detailStep: { ...step, receives: [] } };
 }
 
 export function renderProcessCases(
@@ -26,16 +80,19 @@ export function renderProcessCases(
   messages: RendererMessages,
   view: CasePresenter
 ): string {
-  const { text } = view;
+  if (!step.outcomes.length) return "";
+  const { text, group } = view;
   const context = view.paperParent
-    ? ` <code class="process-case-context">${text(view.paperParent)} · ${text(step.marker || step.name)}</code>` : "";
-  return step.outcomes.map((outcome: Outcome) => {
+    ? ` <code class="process-case-context">${text(view.paperParent)} · ${text(step.marker || step.name)}</code>` : ` <code class="process-case-context">${text(group.owner)}</code>`;
+  const cases = step.outcomes.map((outcome: Outcome) => {
     const rows: string[] = [];
     const row = (label: string, value: string) => {
       const style = label === messages.processDescription ? ' class="process-description"' : "";
       rows.push(`<tr${style}><th scope="row">${text(label)}</th> <td>${value}</td></tr>`);
     };
-    if (outcome.response) row(messages.responseCondition, text(outcome.response.definition));
+    const predicate = outcome.response
+      ? `<span class="case-predicate"><span class="case-label">${text(messages.responseCondition)}</span> <span class="case-condition">${text(outcome.response.definition)}</span></span> `
+      : "";
     if (outcome.description) row(messages.processDescription, text(outcome.description));
     if (outcome.request) row(messages.processRequest, text(outcome.request.method + " " + outcome.request.path));
     for (const rule of outcome.businessRules) row(messages.businessRule, view.reference(rule));
@@ -72,8 +129,9 @@ export function renderProcessCases(
       rows.push(`<tr><td class="process-instruction" colspan="2">${text(instruction)}</td></tr>`);
     }
     // Chromium repeats the header when a single branch spans multiple pages.
-    return `<table class="process-case"><colgroup><col><col></colgroup><thead><tr><th colspan="2">${text(messages.case)} <strong>${view.result(outcome.result)}</strong>${context}</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    return `<div class="case-branch"><table class="process-case"><colgroup><col><col></colgroup><thead><tr><th colspan="2"><div class="case-line">${predicate}<span><span class="case-label">${text(messages.case)}</span> <strong>${view.result(outcome.result)}</strong></span>${context}</div></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
   }).join("");
+  return `<div class="case-group"><div class="branch-title">${group.heading}</div>${cases}</div>`;
 }
 
 // Preserve the existing nested rendering for conditional, repeated or mixed

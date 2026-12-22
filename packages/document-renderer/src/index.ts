@@ -1,4 +1,4 @@
-import { processParameters, renderProcessCases } from "./process-cases.js";
+import { caseGroup, processParameters, renderProcessCases } from "./process-cases.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, responseSourceNote, transitionOriginChain } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
@@ -849,14 +849,16 @@ function renderStaticProcessStepCard(
     step.resolveGroup ? "process-resolve-card" : ""
   ].filter(Boolean).join(" ");
   const resolveGroup = step.resolveGroup ? `<span class="process-card-meta">${escapeHtml(messages.processGroup)} ${escapeHtml(step.resolveGroup)}</span>` : "";
-  const detailList = renderStaticProcessStepDetailList(result, messages, step);
+  const group = caseGroup(result, step, messages, escapeHtml, "static");
+  const detailList = renderStaticProcessStepDetailList(result, messages, group.detailStep);
   const overview = renderStaticEntityOverview(result, step.overview ?? []);
   const notes = renderStaticEntityNotes(result, step.notes ?? []);
   return `<div class="${classes}" role="${variant === "root" ? "listitem" : "group"}"${step.resolveGroup ? ` data-resolve-group="${escapeHtml(step.resolveGroup)}"` : ""}>
-    <div class="process-card-header"><span class="process-card-title-group">${renderStaticProcessStepIcon(step)}<span class="process-card-title">${renderStaticProcessStepLabel(step)}</span></span>${resolveGroup}</div>
+    <div class="process-card-header"${group.anchor}><span class="process-card-title-group">${renderStaticProcessStepIcon(step)}<span class="process-card-title">${renderStaticProcessStepLabel(step)}</span></span>${resolveGroup}</div>
     ${overview}
     ${detailList}
     ${renderProcessCases(result, step, messages, {
+      group,
       text: escapeHtml,
       result: renderStaticResultLabel,
       reference: id => /^(?:R|V|ERR)-/.test(id) ? staticCaseReference(result, id) : escapeHtml(id),

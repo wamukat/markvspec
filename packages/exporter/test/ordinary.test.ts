@@ -223,7 +223,7 @@ test("response references are distinct from the case's free text and the step's 
   const key = "A-Read/P1/found/case-response";
   const original = "A-Search.P1.response";
   const spec = source.replace("response: 200 OK", "response: " + original);
-  const baseline = ordinaryFacts(html.replace("応答条件</th> <td>200 OK", "応答条件</th> <td>" + original));
+  const baseline = ordinaryFacts(html.replace("応答条件</span> <span class=\"case-condition\">200 OK", "応答条件</span> <span class=\"case-condition\">" + original));
   assert.deepEqual(sourceIssues(spec, baseline), []);
   assert.deepEqual(before[key], ["200 OK"]);
   for (const value of ["A-Search.P2.response", "A-Search.P1.responseX", "A-Other.P1.response", "A-search.P1.response"]) {

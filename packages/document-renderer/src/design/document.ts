@@ -1,5 +1,5 @@
 import { renderExternalDefinition } from "../static-entity-reference-presenter.js";
-import { processParameters, renderProcessCases } from "../process-cases.js";
+import { caseGroup, processParameters, renderProcessCases } from "../process-cases.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, stepForTransition, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
@@ -1449,7 +1449,9 @@ function renderProcessStepCard(
   variant: "root" | "child" = "root",
   parent?: string
 ): string {
-  const detailList = renderProcessStepDetailList(result, step, detailedReferences);
+  const group = caseGroup(result, step, rendererMessagesForResult(result), escapeHtml, parent ? "print" : "preview",
+    id => sourceAnchorAttributesForId(result, id));
+  const detailList = renderProcessStepDetailList(result, group.detailStep, detailedReferences);
   const classes = [
     "process-card",
     "process-step-card",
@@ -1460,10 +1462,11 @@ function renderProcessStepCard(
   const overview = renderEntityOverview(result, step.overview);
   const notes = renderEntityNotes(result, step.notes);
   return `<div class="${classes}" role="${variant === "root" ? "listitem" : "group"}"${step.resolveGroup ? ` data-resolve-group="${escapeHtml(step.resolveGroup)}"` : ""}>
-    <div class="process-card-header"><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${parent ? code(parent) : ""}${resolveGroup}</div>
+    <div class="process-card-header"${group.anchor}><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${parent ? code(parent) : ""}${resolveGroup}</div>
     ${overview}
     ${detailList}
     ${renderProcessCases(result, step, rendererMessagesForResult(result), {
+      group,
       text: escapeHtml,
       result: renderResultLabel,
       reference: id => /^(?:R|V|ERR)-/.test(id) ? renderDetailReferences(result, [id]) : actionDetailReference(result, id),

@@ -87,11 +87,13 @@ export function ordinaryFacts(html: string): Facts {
       }
       // Ordinary case tables and the prior list share one position-based
       // contract. Inspect the rendered field names, not producer metadata.
-      for (const table of step.children("table.process-case")) {
+      for (const source of step.find(".branch-title .branch-source")) add(path + "/details", $(source).text());
+      for (const table of step.find("table.process-case")) {
         const branch = $(table);
         const result = clean(branch.find("thead strong").text());
         add(path + "/cases", result);
         const key = path + "/" + result;
+        for (const predicate of branch.find("thead .case-condition")) add(key + "/case-response", $(predicate).text());
         for (const line of branch.children("tbody").children("tr")) {
           const field = clean($(line).children("th").text());
           const value = clean($(line).children("td").text());

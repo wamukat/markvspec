@@ -396,3 +396,28 @@ test("composed element references distinguish template actions from screen detai
     assert.match(shell, /id="action-detail-A-Home"/);
   }
 });
+
+test("case headings identify the sending step, validation and receiver without duplicating receive lists", () => {
+  const form = readFileSync("../../examples/03-actions/form-submit-flow.vspec.md", "utf8");
+  for (const [i, html] of documents(form).entries()) {
+    const details = html.split('<article class="action-detail"').slice(1).join("");
+    assert.equal(details.match(/class="branch-title"/g)?.length, 3);
+    assert.match(details, /Branch on the result of .*V1/);
+    assert.match(details, /Dispatch results/);
+    assert.match(details, /id="process-A-SubmitRequest-P2"/);
+    assert.match(details, /Branch on the response from <a href="#process-A-SubmitRequest-P2"[^>]*>.*A1\.P2.*Submit subscription/);
+    if (i === 1) assert.match(details, /href="#process-A-SubmitRequest-P2"[^>]*data-mm-source-anchor="action:A-SubmitRequest"/);
+    assert.doesNotMatch(details, /<li>receive<ul/);
+    const predicates = [...details.matchAll(/<span class="case-condition">([^<]+)<\/span>/g)];
+    assert.deepEqual(predicates.map(m => m[1]), ["201 created", "4xx except 409, or 5xx", "409 duplicate email"]);
+    assert.equal(details.split(i === 2 ? "A-HandleSubmitResponse · P1" : "A2.P1").length - 1 >= 3, true);
+  }
+});
+
+test("multiple response sources stay explicit and do not become a single branching source", () => {
+  for (const html of documents(parallel)) {
+    const receive = html.split('<article class="action-detail"')[2];
+    assert.doesNotMatch(receive, /Branch on the response from/);
+    assert.match(receive, /<li>receive<ul[^>]*>.*\.P1\.response.*\.P2\.response/);
+  }
+});

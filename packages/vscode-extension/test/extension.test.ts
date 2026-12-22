@@ -547,8 +547,8 @@ test("renders generated design document sections without launching VS Code", () 
   assert.match(submitActionDetail, /description<\/th> <td>all required fields are valid/);
   assert.match(submitActionDetail, new RegExp(`<strong>${docLabel("sent", "result")}</strong>[\\s\\S]*set state</th> <td>${docLabel("authenticating", "state")}`));
   assert.match(submitActionDetail, new RegExp(`<strong>${docLabel("send-failed", "result")}</strong>[\\s\\S]*set state</th> <td>${docLabel("idle", "state")}`));
-  assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("success", "result")}</strong>[\\s\\S]*Response condition</th> <td>200 authenticated[\\s\\S]*navigate to</th> <td>${documentRef("SCR-HOME")}`));
-  assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*Response condition</th> <td>401 invalid credentials[\\s\\S]*set state</th> <td>${docLabel("idle", "state")}`));
+  assert.match(responseActionDetail, new RegExp(`Response condition</span> <span class="case-condition">200 authenticated[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*navigate to</th> <td>${documentRef("SCR-HOME")}`));
+  assert.match(responseActionDetail, new RegExp(`Response condition</span> <span class="case-condition">401 invalid credentials[\\s\\S]*<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*set state</th> <td>${docLabel("idle", "state")}`));
   assert.match(html, /flowchart TB/);
   assert.doesNotMatch(html, /Handle login response \/ success \/ navigate/);
   assert.match(html, /A2 \/ failure/);
@@ -3628,7 +3628,7 @@ locale: ja
   assert.doesNotMatch(actionDetailsSection, /<dt>部分更新<\/dt><dd>[\s\S]*<th>結果<\/th>/);
   assert.match(actionDetailsSection, new RegExp(`<dt>部分更新</dt><dd>[\\s\\S]*<ul class="spec-list spec-effect-list"><li>内容 更新後のユーザー一覧</li><li>モード replace</li><li><span class="spec-list-label">副作用</span><ul class="spec-list spec-nested-list"><li>レスポンスのユーザー一覧を ${sourceCodePattern("${model.users.items}")} に格納する</li><li>レスポンスのページ番号を ${sourceCodePattern("${model.page}")} に格納する</li><li>${sourceCodePattern("${model.error}")} を空にする</li></ul></li></ul>`));
   assert.doesNotMatch(actionDetailsSection, /side effect レスポンス/);
-  assert.match(actionDetailsSection, new RegExp(`<div class="process-card-header">${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Request partial`)}</div>[\\s\\S]*レスポンスのユーザー一覧を ${sourceCodePattern("${model.users.items}")} に格納する`));
+  assert.match(actionDetailsSection, new RegExp(`<div class="process-card-header" id="process-A-SearchUsers-P1">${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Request partial`)}</div>[\\s\\S]*レスポンスのユーザー一覧を ${sourceCodePattern("${model.users.items}")} に格納する`));
   assert.match(actionDetailsSection, new RegExp(`更新</th> <td>${detailLayoutRef("T1", "User table")}</td></tr><tr><th scope="row">内容</th> <td>検索結果を表示する</td></tr><tr><th scope="row">副作用</th> <td>${sourceCodePattern("${model.audit}")} &lt; value &amp; retry</td>`));
 });
 
@@ -7045,8 +7045,8 @@ This note remains attached to the first request step.
 
   assert.doesNotMatch(actionDetail, /<dt>Request<\/dt>|<dt>Parameters<\/dt>/);
   assert.doesNotMatch(actionDetail, /<dt>Overview<\/dt>/);
-  assert.match(actionDetail, new RegExp(`<dt>Process</dt><dd><div class="process-flow" role="list">[\\s\\S]*${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Send request`)}[\\s\\S]*<div class="entity-overview"><p class="note-paragraph">Prepare a paged user request\\.</p></div>[\\s\\S]*<li>path: /users\\?filter=&lt;active&gt;</li>[\\s\\S]*<th scope="row">page</th> <td>${sourceCodePattern("${model.requestedPage}")}</td>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*Response condition</th> <td>HTTP 200 users[\\s\\S]*set state</th> <td>${docLabel("loaded", "state")}[\\s\\S]*stop process[\\s\\S]*<div class="entity-notes"><p class="note-paragraph">This note remains attached to the first request step\\.</p></div>`));
-  assert.match(actionDetail, new RegExp(`${processTitleGroupPattern("unplug", `${docLabel("P2", "result")} Send request`)}[\\s\\S]*<li>path: /roles</li>[\\s\\S]*<th scope="row">requestedPage</th> <td>${sourceCodePattern("${model.requestedPage}")}</td>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*Response condition</th> <td>HTTP 200 roles[\\s\\S]*set state</th> <td>${docLabel("roles-loaded", "state")}[\\s\\S]*<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*Response condition</th> <td>HTTP error`));
+  assert.match(actionDetail, new RegExp(`<dt>Process</dt><dd><div class="process-flow" role="list">[\\s\\S]*${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Send request`)}[\\s\\S]*<div class="entity-overview"><p class="note-paragraph">Prepare a paged user request\\.</p></div>[\\s\\S]*<li>path: /users\\?filter=&lt;active&gt;</li>[\\s\\S]*<th scope="row">page</th> <td>${sourceCodePattern("${model.requestedPage}")}</td>[\\s\\S]*Response condition</span> <span class="case-condition">HTTP 200 users[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*set state</th> <td>${docLabel("loaded", "state")}[\\s\\S]*stop process[\\s\\S]*<div class="entity-notes"><p class="note-paragraph">This note remains attached to the first request step\\.</p></div>`));
+  assert.match(actionDetail, new RegExp(`${processTitleGroupPattern("unplug", `${docLabel("P2", "result")} Send request`)}[\\s\\S]*<li>path: /roles</li>[\\s\\S]*<th scope="row">requestedPage</th> <td>${sourceCodePattern("${model.requestedPage}")}</td>[\\s\\S]*Response condition</span> <span class="case-condition">HTTP 200 roles[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*set state</th> <td>${docLabel("roles-loaded", "state")}[\\s\\S]*Response condition</span> <span class="case-condition">HTTP error[\\s\\S]*<strong>${docLabel("failure", "result")}</strong>`));
   assert.doesNotMatch(actionDetail, /flow (?:stop|continue)/);
   assert.doesNotMatch(actionDetail, /<dt>Case success<\/dt>|<dt>Case failure<\/dt>|<dt>Responses<\/dt>/);
   assert.doesNotMatch(actionDetail, /<active>/);
@@ -7334,7 +7334,7 @@ locale: ja
   assert.match(actionDetail, /実行条件/);
   assert.match(actionDetail, /スキップ条件/);
   assert.match(actionDetail, /説明<\/th> <td>keep this English author text/);
-  assert.match(actionDetail, /応答条件<\/th> <td>200 loaded/);
+  assert.match(actionDetail, /応答条件<\/span> <span class="case-condition">200 loaded/);
   assert.match(actionDetail, /表示箇所<\/th> [\s\S]*要素<\/th> [\s\S]*E-Message/);
   assert.match(actionDetail, /処理を継続/);
   assert.match(actionDetail, /<strong><code class="mm-doc-label mm-doc-label-result">success<\/code><\/strong>[\s\S]*表示箇所<\/th> [\s\S]*E-Message[\s\S]*<td class="process-instruction" colspan="2">処理を継続<\/td>/);
@@ -8103,7 +8103,7 @@ locale: en
   assert.doesNotMatch(errorActionsTable, /<th>Result<\/th>/);
   assert.doesNotMatch(errorActionsTable, /From /);
   assert.match(html, numberedHeadingPattern(2, "Action Details"));
-  assert.match(html, new RegExp(`${docLabel("failure", "result")}[\\s\\S]*400 invalid[\\s\\S]*set state</th> <td>${docLabel("error", "state")}`));
+  assert.match(html, new RegExp(`400 invalid[\\s\\S]*${docLabel("failure", "result")}[\\s\\S]*set state</th> <td>${docLabel("error", "state")}`));
   assert.doesNotMatch(html, /<h2>Partial Updates<\/h2>/);
   assert.match(html, /content<\/th> <td>Invalid/);
 });

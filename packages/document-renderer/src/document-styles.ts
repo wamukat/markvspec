@@ -33,14 +33,37 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .process-card li:has(>.process-params){list-style:none;margin:6px 0}
 .document .process-params col:first-child{width:30%}
 .document :is(.process-case,.process-params,.process-summary){table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;margin:10px 0 0;font:inherit;text-align:left;color:var(--doc-ink);--case-fill:white}
-.document .process-case:nth-of-type(even){--case-fill:#f2f7fb}
 .document .process-case col:first-child{width:165px}
 .document :is(.process-case,.process-params,.process-summary) :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font:inherit;padding:6px 10px;border:0;border-bottom:1px solid var(--doc-line);background:var(--case-fill)}
 .document :is(.process-case,.process-params,.process-summary) th{font-weight:600;color:var(--doc-muted)}
 .document :is(.process-case,.process-params,.process-summary) th[scope=row]{border-right:1px solid var(--doc-line)}
 .document :is(.process-case,.process-params,.process-summary) thead th{background:#e4edf5;color:var(--doc-ink);border-top:1px solid #aac0d1}
 .document .process-case .process-instruction{font-weight:650;color:var(--doc-accent)}
-.document .process-case-context{float:right;font-weight:400;white-space:normal}
+.document .process-card-header[id]{scroll-margin-top:var(--markvspec-sticky-offset,72px)}
+.document .branch-title{font-weight:700;color:var(--doc-accent);margin-top:14px;line-height:1.7;overflow-wrap:anywhere;break-after:avoid}
+.document .branch-title b{font:700 13px Menlo,monospace}
+.document .branch-title a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.document .branch-source{font-weight:400;white-space:normal;overflow-wrap:anywhere}
+.document .case-line{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.document .case-line>*{min-width:0;overflow-wrap:anywhere}
+.document .case-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.document .case-line .process-case-context{margin-left:auto;background:none;border:0;padding:0;font:12px Menlo,monospace;white-space:normal;color:var(--doc-muted)}
+.document .case-predicate{font-weight:700;color:var(--doc-ink)}
+@media screen{
+  .document .case-branch{position:relative;margin-left:7px;padding:10px 0 0 22px}
+  .document .case-branch::before,.document .case-branch::after{content:"";position:absolute;left:0;border-left:2px solid #749f9c}
+  .document .case-branch::before{top:0;height:30px;width:22px;border-bottom:2px solid #749f9c;border-bottom-left-radius:6px}
+  .document .case-branch:not(:last-child)::after{top:25px;bottom:0}
+  .document .case-branch .process-case{margin:0}
+  .document .case-predicate{font-size:15px}
+  .document .case-line .case-predicate+span .mm-doc-label{color:var(--doc-muted);font-weight:500}
+}
+@media screen and (max-width:540px){
+  .document .case-branch{padding-left:14px;margin-left:4px}
+  .document .case-branch::before{width:14px}
+  .document .case-line{gap:2px 8px}
+  .document .case-predicate{width:100%}
+}
 .document :is(.process-case,.process-params,.process-summary) :is(code,.mm-ref-chip,.mm-detail-ref-id,.mm-document-ref-id){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media screen{
   .document :is(.process-case,.process-params,.process-summary):focus-within{--case-fill:var(--doc-selection)}
@@ -102,7 +125,6 @@ main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ".
   .document .action-detail dt{background:var(--doc-label);color:var(--doc-title);font-weight:600}
   .document .action-detail .process-card-header{background:#e3efef;border-left:4px solid #14786e}
   .document :is(.process-case,.process-params,.process-summary){border:1px solid var(--doc-grid);border-radius:4px;overflow:hidden;margin-top:14px}
-  .document .process-case:nth-of-type(even){--case-fill:var(--doc-page)}
   .document :is(.process-case,.process-params,.process-summary) th[scope=row]{background:var(--doc-label);color:var(--doc-title)}
   .document :is(.process-case,.process-params,.process-summary) thead th{background:#dbe6ee;color:#24465c;border-top:0;padding:8px 12px}
   .document .process-case thead .mm-doc-label{background:transparent;border:0;color:inherit;font:700 13px/1.55 Menlo,monospace}

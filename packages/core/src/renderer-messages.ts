@@ -150,6 +150,11 @@ export type MessageKey =
   | "processNavigateTo"
   | "processOverlay"
   | "processParallelGroup"
+  | "branchName"
+  | "branchResponse"
+  | "branchValidation"
+  | "branchDispatch"
+  | "branchCases"
   | "processReceive"
   | "processRequest"
   | "responseSource"
@@ -409,6 +414,11 @@ const en: Record<MessageKey, string> = {
   processNavigateTo: "navigate to",
   processOverlay: "overlay",
   processParallelGroup: "Parallel group",
+  branchName: " “{name}”",
+  branchResponse: "Branch on the response from {source}",
+  branchValidation: "Branch on the result of {source}",
+  branchDispatch: "Dispatch results",
+  branchCases: "Cases for {source}",
   processReceive: "receive",
   processRequest: "request",
   responseSource: "Response source",
@@ -669,6 +679,11 @@ const ja: Record<MessageKey, string> = {
   processNavigateTo: "画面遷移",
   processOverlay: "オーバーレイ",
   processParallelGroup: "並列グループ",
+  branchName: "「{name}」",
+  branchResponse: "{source}の応答で分岐",
+  branchValidation: "{source}の結果で分岐",
+  branchDispatch: "送信結果で分岐",
+  branchCases: "{source}のケース",
   processReceive: "受信",
   processRequest: "リクエスト",
   responseSource: "受信元",
