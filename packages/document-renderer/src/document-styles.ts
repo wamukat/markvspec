@@ -1,5 +1,3 @@
-import { tableHoverCss } from "./design/table-hover.js";
-
 // Document typography stays outside the authored wireframe. Media-specific shells
 // own positioning, source controls and the existing viewport print scale.
 export function documentDesignCss(live = false, documentId = ""): string {
@@ -38,10 +36,6 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .process-case .process-instruction{font-weight:650;color:var(--doc-accent)}
 .document .process-case-context{float:right;font-weight:400;white-space:normal}
 .document :is(.process-case,.process-params,.process-summary) :is(code,.mm-ref-chip,.mm-detail-ref-id,.mm-document-ref-id){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
-@media screen and (hover:hover){
-  .document :is(.process-case,.process-params,.process-summary):hover{--case-fill:#e0effc}
-  .document :is(.process-case,.process-params,.process-summary) tr:hover>:is(td,th){box-shadow:inset 0 -2px #438b86}
-}
 @media screen{
   .document :is(.process-case,.process-params,.process-summary):focus-within{--case-fill:var(--doc-selection)}
   .document .action-detail dt:has(+dd>.process-flow){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -93,12 +87,6 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
 .state-comparison .state-badge{margin-left:6px}
 .document :is(.state-view-anchor,tr,.action-detail){scroll-margin-top:var(--markvspec-sticky-offset,12px)}
 .repeated-guide{display:none}
-${tableHoverCss(".document .spec-table")}
-@media screen and (hover:hover){
-  .document .spec-table>.spec-item:hover>tr>td{background:#c5e3ff}
-  .document .spec-table>.spec-item>tr:hover>td:not([rowspan]){box-shadow:inset 0 -2px #438b86}
-  .document .spec-table>tbody>tr:hover:has(.mm-repeated-badge){color:var(--doc-ink)}
-}
 @media screen{
   :root{--markvspec-heading-state-views:${live ? 19 : 24}px;--markvspec-heading-viewport:${live ? 17 : 20}px;--markvspec-heading-state:${live ? 16 : 19}px;--markvspec-heading-detail:${live ? 14 : 16}px;--markvspec-heading-badge:12px}
   .document{font-size:${live ? 14 : 16}px;line-height:1.65}
@@ -108,9 +96,19 @@ ${tableHoverCss(".document .spec-table")}
   .document :is(.state-screen-detail-heading,.element-detail-group>h4){padding:6px 0;border-bottom:1px solid #b6d6d3}
   .document .action-detail-list{gap:32px}
   .document .action-detail{border:0;padding:0}
-  .document .action-detail h3{font-size:16px;margin:0 0 12px}
-  .document .action-detail dl{gap:0 14px}
-  .document .action-detail :is(dt,dd){line-height:1.7;padding:7px 0;border-bottom:1px solid #e0e7ed}
+  .document{--doc-title:#29475b;--doc-label:#f0f4f7;--doc-grid:#afbfcb}
+  .document .action-detail h3{font-size:16px;margin:0;background:var(--doc-title);color:white;border:0;padding:12px 16px}
+  .document .action-detail h3::before{display:none}
+  .document .action-detail dt{background:var(--doc-label);color:var(--doc-title);font-weight:600}
+  .document .action-detail .process-card-header{background:#e3efef;border-left:4px solid #14786e}
+  .document :is(.process-case,.process-params,.process-summary){border:1px solid var(--doc-grid);border-radius:4px;overflow:hidden;margin-top:14px}
+  .document .process-case:nth-of-type(even){--case-fill:var(--doc-page)}
+  .document :is(.process-case,.process-params,.process-summary) th[scope=row]{background:var(--doc-label);color:var(--doc-title)}
+  .document :is(.process-case,.process-params,.process-summary) thead th{background:#dbe6ee;color:#24465c;border-top:0;padding:8px 12px}
+  .document .process-case thead .mm-doc-label{background:transparent;border:0;color:inherit;font:700 13px/1.55 Menlo,monospace}
+  .document :is(.process-case,.process-params,.process-summary) tbody:last-child tr:last-child>*{border-bottom:0}
+  .document .action-detail dl{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0;margin:0}
+  .document .action-detail :is(dt,dd){line-height:1.7;padding:8px 12px;margin:0;border-bottom:1px solid #e0e7ed}
   .document .action-detail dd p{max-width:48em;margin:0}
   .document .process-card-header{padding:6px 12px;margin:0 0 9px}
   .document .process-card>ul{margin-left:15px}
@@ -122,8 +120,35 @@ ${tableHoverCss(".document .spec-table")}
   .document .spec-table,.document .action-detail :is(dt,dd),.document .state-screen-detail-heading,.state-comparison p{font-size:${live ? 13 : 14}px}
   .document .spec-table :is(th,td){padding:10px 12px;line-height:1.65}
   .document .spec-table thead th{font-size:13px;letter-spacing:.025em}
-  .document .wireframe-section{border:1px solid var(--doc-line);background:#f3f7fa;box-sizing:border-box}
-  .document .wireframe-section .mm-wireframe{margin-inline:auto}
+  .document .wireframe-section{border:1px solid var(--doc-line);background:#eff3f6;padding:clamp(6px,1.5vw,16px);box-sizing:border-box}
+  .document .wireframe-section>.mm-wireframe{margin-inline:auto;background:white;border:1px solid var(--doc-grid);padding:clamp(5px,1vw,12px)}
+  .document .mm-wireframe .mm-layout{background-color:white;box-shadow:none}
+  .document .mm-wireframe .mm-layout-disabled{opacity:1;background-color:#f0f4f7;border-style:dashed}
+  .document .mm-wireframe :is(.mm-element-input,.mm-element-select):not([disabled]){border-color:#8da2b1}
+  .document .mm-wireframe .mm-marker-element{background:#fff7e9;border-color:#bd803c}
+  /* Reserve marker space in stacked fields only. Keep row and grid geometry intact. */
+  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-field-stack:has(.mm-element-wrap-annotated .mm-marker-element),
+  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-element-wrap-heading:has(.mm-marker-element){padding-inline-start:26px}
+  .document .mm-layout-stack>.mm-field-stack>.mm-element-wrap-annotated>.mm-annotation-row,
+  .document .mm-layout-stack>.mm-element-wrap-heading>.mm-annotation-row{left:0;top:50%;transform:translateY(-50%)}
+  .document .mm-layout-stack>.mm-field-stack>.mm-element-wrap-annotated>.mm-annotation-row{left:-26px}
+  .document .spec-table{border:1px solid var(--doc-grid);border-collapse:separate;border-spacing:0;border-radius:4px}
+  .document .spec-table>thead>tr>th,.mm-export-diagnostics table>thead>tr>th{background:var(--doc-title,#29475b);color:white}
+  .document .spec-table>thead>tr>th+th{border-left:1px solid #657e90}
+  .document .spec-table>thead>tr>th :is(code.mm-doc-label,.from,.to){background:transparent;color:inherit;border:0}
+  .document .spec-table>tbody th[scope=row],.document .spec-table>.spec-item>tr:first-child>td:first-child{background:var(--doc-label);border-right:1px solid var(--doc-grid)}
+  .document .spec-table>.spec-item>tr>td{border-top:0}
+  .document .spec-table:is(.state-transition-matrix,:has(>.spec-item))>tbody>tr:where(:not(:has(.mm-unplaced-badge,.mm-repeated-badge)))>td{background:var(--doc-page)}
+  .document .spec-table>.spec-item>tr:first-child>td:first-child .mm-detail-ref-id{font-size:12px}
+  .document .spec-table>.spec-item>tr:first-child>td:first-child:has(.mm-detail-ref-id){min-width: min(10rem,40vw)}
+  .document .spec-table.state-transition-matrix :is(th,td){border:0;border-right:1px solid var(--doc-grid);border-bottom:1px solid var(--doc-grid);vertical-align:middle}
+  .document .state-transition-matrix tr>:last-child{border-right:0}
+  .document .state-transition-matrix tbody tr:last-child>*{border-bottom:0}
+  .document .state-transition-matrix th{text-align:center;height:48px}
+  .document .state-transition-axis-labels{padding:3px 8px;font-size:12px}
+  .document .state-transition-axis-labels .from{align-self:end}
+  .document .state-transition-axis-labels .to{align-self:start}
+  .document :is(a,[role=link],.mm-ref-chip.mm-source-jump-target):hover{text-decoration:underline;text-underline-offset:3px}
   .document .mm-marker[role=link]{pointer-events:auto;cursor:pointer}
   :focus-visible,.document tr:focus,.document tr:target{outline:2px solid var(--doc-link);outline-offset:-2px}
   .document tr:focus{background:var(--doc-selection)!important}
@@ -165,9 +190,10 @@ ${tableHoverCss(".document .spec-table")}
 }
 @media screen and (max-width:759px){
   .doc-position{width:100%}
-  .document .action-detail dl{grid-template-columns:minmax(0,1fr)}
-  .document .action-detail dt{margin-top:6px;border:0;padding-bottom:0}
-  .document .action-detail dd{padding-top:2px}
+  .document .action-detail dl{grid-template-columns:98px minmax(0,1fr)}
+  .document .action-detail dt{font-size:12px;padding-inline:5px}
+  .document .action-detail dd{overflow-wrap:anywhere;padding-inline:8px}
+  .document .process-case th[scope=row]{font-size:12px}
   .toolbar-controls{gap:6px}
   .toolbar .control-label{display:none}
   .document .spec-table{font-size:13px}

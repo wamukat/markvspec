@@ -4,20 +4,15 @@ import { documentDesignCss } from "../src/document-styles.js";
 import { renderTableWithCells, rowspanPrefixCells } from "../src/index.js";
 import { handoffStyle } from "../src/design/handoff-style.js";
 
-test("screen hover paints only specification body cells, including row headings", () => {
-  const colors = new Set<string>();
-  for (const [css, table] of [
-    [documentDesignCss(true), ".document .spec-table"],
-    [documentDesignCss(false), ".document .spec-table"],
-    [handoffStyle, ".spec"]
-  ]) {
-    const hover = css.match(/@media screen and \(hover:hover\)\{\s*([^{}]+)\{background:(#[a-f0-9]{6})\}/);
-    assert.ok(hover);
-    assert.equal(hover[1], table + ">tbody>tr:hover>:is(th,td)");
-    colors.add(hover[2]);
-    assert.doesNotMatch(css, /tr:hover\s*(?:td)?\{background:/);
+test("ordinary documents reserve pointer feedback for links", () => {
+  for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
+    assert.doesNotMatch(css, /(?:tr|td|th|\.spec-item|\.process-case|\.process-summary|\.process-params)\)?:hover/);
+    assert.match(css, /\[role=link\].*:hover\{text-decoration:underline/);
+    assert.match(css, /state-transition-matrix :is\(th,td\).*border-right:1px.*border-bottom:1px/);
+    assert.match(css, /\.mm-layout-disabled\{opacity:1;background-color:/);
+    assert.match(css, /wireframe-section>\.mm-wireframe\{.*background:white/);
   }
-  assert.equal(colors.size, 1);
+  assert.match(handoffStyle, /\.spec>tbody>tr:hover>:is\(th,td\)/);
 });
 
 test("hover preserves a separate outline for focused and targeted rows", () => {
@@ -59,12 +54,10 @@ test("grouped tables alternate by item across single and multiple detail rows", 
   });
 });
 
-test("merged cells share the item highlight and print as a group", () => {
+test("merged cells share keyboard focus and print as a group", () => {
   for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
     const [screen, print] = css.split("@media print{");
     assert.match(screen, /\.spec-item:nth-of-type\(even\)/);
-    assert.match(screen, /@media screen and \(hover:hover\)\{[^@]*\.spec-item:hover>tr>td\{background:#c5e3ff\}/);
-    assert.match(screen, /\.spec-item>tr:hover>td:not\(\[rowspan\]\)\{box-shadow:inset/);
     assert.match(screen, /\.spec-item:where\(:has\(:focus-visible\)\)>tr>td/);
     assert.match(print, /\.spec-table>\.spec-item,[^{]+\{break-inside:avoid\}/);
     assert.doesNotMatch(print, /:hover|#c5e3ff/);
