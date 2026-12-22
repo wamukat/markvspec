@@ -36,10 +36,19 @@ export function ordinaryFacts(html: string): Facts {
     const action = title.split(" ")[0];
     add("actions", action);
     add(action + "/title", title);
+    const nameFields: Record<string, string> = {
+      "要素の表示名": "trigger", "Element label": "trigger", "フォーム名": "form", "Form name": "form"
+    };
     for (const label of card.find("dt")) {
       const row = $(label).next("dd");
       if (row.find(".process-flow").length) continue;
       const key = clean($(label).text());
+      if (nameFields[key]) {
+        // Preserve the separate name rows as a structural check even when
+        // the paired values match the old inline format.
+        add(action + "/" + nameFields[key] + "-label", row.text());
+        continue;
+      }
       const field = ({
         "トリガー": "trigger", Trigger: "trigger", "開始状態": "from", "Start state": "from",
         "遷移元": "from", From: "from", // v0.9.2 labels for the same source states
@@ -49,7 +58,15 @@ export function ordinaryFacts(html: string): Facts {
       if (field === "trigger" || field === "form") {
         const lines = row.clone();
         lines.find("br").replaceWith("\n");
-        for (const line of lines.text().split("\n").filter(text => text.trim())) add(action + "/" + field, line);
+        const values = lines.text().split("\n").filter(text => text.trim());
+        // A name belongs only to the immediately preceding ID.event, never
+        // to the nth named control or a reference elsewhere in the document.
+        const next = row.next("dt");
+        if (values.length === 1 && nameFields[clean(next.text())] === field) {
+          add(action + "/" + field, next.next("dd").text() + " " + values[0]);
+        } else {
+          for (const line of values) add(action + "/" + field, line);
+        }
       } else {
         add(action + "/" + field, row.text());
       }
@@ -207,7 +224,9 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
     const events = doc.events.filter(e => e.actionId === a.id).map(e => e.event);
     const forms = doc.formGroups.filter(f => f.submit?.actionId === a.id);
     const receivers = a.processSteps.flatMap(s => s.receives.filter(r => r.key === "response").map(r => r.value));
-    const triggers = [...events, ...controls.map(e => e.properties.label + " " + e.id + "." + (e.properties.event ?? "click"))];
+    const triggers = [...events, ...controls.map(e =>
+      (e.properties.label ? e.properties.label + " " : "") + e.id + "." + (e.properties.event ?? "click")
+    )];
     if (triggers.length === 0 && receivers.length === 1) triggers.push(receivers[0]);
     if (triggers.length === 0 && receivers.length > 1) {
       if (facts[a.id + "/trigger"]?.length && !receivers.every(r => facts[a.id + "/trigger"].some(t => t.includes(r)))) {
@@ -219,7 +238,7 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
     }
     expect(a.id + "/title", [a.id + " " + a.name]);
     expect(a.id + "/from", a.fromStates);
-    expect(a.id + "/form", forms.map(f => f.name + " " + f.id + ".submit"));
+    expect(a.id + "/form", forms.map(f => (f.name ? f.name + " " : "") + f.id + ".submit"));
     expect(a.id + "/steps", a.processSteps.map(s => s.marker!));
     prose(a.id + "/prose", a.overview ?? []);
     prose(a.id + "/notes", a.notes ?? []);

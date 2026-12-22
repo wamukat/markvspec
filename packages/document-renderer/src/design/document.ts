@@ -1,4 +1,4 @@
-import { actionOrigins } from "../action-origins.js";
+import { actionOriginRows } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
@@ -1349,15 +1349,13 @@ function renderActionDetail(
   markdownResult: ReturnType<typeof parseMarkVSpec> = result,
   pdf = false
 ): string {
-  const { triggers, forms } = actionOrigins(result, action);
   const rows = [
     [label(result, "overview"), renderActionOverview(markdownResult, action)],
-    [label(result, "trigger"), triggers.map(({ event, name }) =>
-      (name ? escapeHtml(name) + " " : "") + renderActionDetailTrigger(result, event)
-    ).join("<br>")],
-    [label(result, "formSubmission"), forms.map(({ event, name }) =>
-      (name ? escapeHtml(name) + " " : "") + renderTriggerLabel(event)
-    ).join("<br>")],
+    ...actionOriginRows(result, action).map(([key, value]) => [
+      label(result, key),
+      key === "trigger" ? renderActionDetailTrigger(result, value)
+        : key === "formSubmission" ? renderTriggerLabel(value) : escapeHtml(value)
+    ]),
     [label(result, "actionStartState"), renderFromStates(action.fromStates)],
     [label(result, "process"), renderProcessSteps(result, action, pdf)],
     [label(result, "responses"), renderResponses(action.responses)],
