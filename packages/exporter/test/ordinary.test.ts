@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import test from "node:test";
+import { load } from "cheerio";
+import { parseMarkVSpec } from "@markvspec/core";
+import { renderStandaloneHtmlForFile } from "../src/index.js";
+import { ordinaryChanges, ordinaryFacts, sourceIssues } from "./ordinary.js";
+
+function fixture(file: string) {
+  const source = readFileSync(file, "utf8");
+  const { html } = renderStandaloneHtmlForFile(resolve(file));
+  const before = ordinaryFacts(html);
+  return { source, before, html };
+}
+
+// These are known product omissions (#2563). Keep the positive expectations
+// in sourceIssues, including in blind trials. Remove entries as gaps are fixed.
+const omissions = [
+  "A-SubmitRequest/P1/invalid/display missing V1",
+  "A-SubmitRequest/P1/invalid/display missing Email is required before submitting the subscription request.",
+  "A-HandleSubmitResponse/P1/business-rule-violation missing R-EmailMustBeUnique",
+  "A-HandleSubmitResponse/P1/business-rule-violation missing ERR-EMAIL-ALREADY-REGISTERED",
+  "A-HandleSubmitResponse/P1/business-rule-violation/display missing R1",
+  "A-HandleSubmitResponse/P1/business-rule-violation/display missing This email address is already registered."
+];
+
+const form = "../../examples/03-actions/form-submit-flow.vspec.md";
+const fields = "../../examples/03-actions/single-field-validation.vspec.md";
+const shared = "test/fixtures/ordinary/ja/shared.vspec.md";
+for (const file of [form, fields, shared, "../../examples/04-real-world-screens/login-basic.vspec.md",
+  "../../examples/04-real-world-screens/profile-edit-rich.vspec.md"]) {
+  test("ordinary document against manuscript: " + file, () => {
+    const { before, source, html } = fixture(file);
+    assert.deepEqual(sourceIssues(source, before), file === form ? omissions : []);
+    assert.deepEqual(ordinaryChanges(before, ordinaryFacts(html)), { issues: [], review: [] });
+  });
+}
+
+test("same 200 response and shared controls retain distinct case effects", () => {
+  const { before, html, source } = fixture(shared);
+  const $ = load(html);
+  const card = $(".action-detail").last();
+  const payload = card.find("li").filter((_, el) => !$(el).children().length && $(el).text().startsWith("要素 "));
+  assert.equal(payload.length, 2);
+  const first = payload.first().text();
+  payload.first().text(payload.last().text());
+  payload.last().text(first);
+  card.find("li").filter((_, el) => $(el).text() === "処理を停止").first().remove();
+  const trigger = $(".action-detail").first().find("dd").first();
+  trigger.text(trigger.text().replace("再検索 E-Bottom.click", ""));
+  const after = ordinaryFacts($.html());
+  const issues = sourceIssues(source, after);
+  for (const path of ["A-Search/trigger", "A-Read/P1/found/display", "A-Read/P1/empty/display", "A-Read/P1/found missing 処理を停止"]) {
+    assert.ok(issues.some(issue => issue.startsWith(path)), issues.join("\n"));
+    assert.ok(ordinaryChanges(before, after).issues.some(issue => issue.startsWith(path.split(" ")[0])));
+  }
+});
+
+test("an existing figure is not an interchangeable destination", () => {
+  const { before, html, source } = fixture(form);
+  const $ = load(html);
+  const destinations = $(".state-comparison a");
+  destinations.eq(1).attr("href", destinations.eq(2).attr("href")!);
+  $(".mm-field-error-message .mm-marker").first().text("R1");
+  const cases = $(".action-detail").last().find("li").filter((_, el) => $(el).children("strong").length > 0);
+  cases.first().after(cases.first().clone());
+  const after = ordinaryFacts($.html());
+  const problems = sourceIssues(source, after);
+  assert.ok(problems.some(p => p.includes("missing comparison link")));
+  assert.ok(problems.some(p => p.includes("/error/E-EmailInput.error")));
+  assert.ok(problems.some(p => p.includes("P1/cases")));
+  const delta = ordinaryChanges(before, after);
+  assert.ok(delta.issues.some(p => p.startsWith("comparison/") && p.includes("/links")));
+  assert.ok(delta.issues.some(p => p.includes("P1/cases")));
+});
+
+test("conditions belong to a specific validation and constraints to one figure", () => {
+  const { before, html, source } = fixture(fields);
+  const $ = load(html);
+  $(".validation-section code").filter((_, n) => $(n).text() === "range").closest("li").text("range: element, when: E-AgeInput.value is absent");
+  const figure = $(".state-screen-section").first();
+  const cell = figure.find("td").filter((_, n) => $(n).text().includes("max length: 40")).first();
+  cell.text(cell.text().replace("40", "4"));
+  const after = ordinaryFacts($.html());
+  assert.ok(ordinaryChanges(before, after).issues.some(p => p.includes("/input/E-UsernameInput")));
+  const issues = sourceIssues(source, after);
+  assert.ok(issues.some(p => p.includes("V-AgeRange")), issues.join("\n"));
+  assert.equal(issues.filter(p => p.includes("/input/E-UsernameInput")).length, 1);
+});
+
+test("decorations are neutral and prose equivalence needs a reader", () => {
+  const { before, html } = fixture(form);
+  const $ = load(html);
+  $(".action-detail h3").wrapInner("<em></em>");
+  $(".action-detail dt").filter((_, n) => $(n).text() === "Start state").text("From");
+  assert.deepEqual(ordinaryChanges(before, ordinaryFacts($.html())), { issues: [], review: [] });
+  $(".action-detail .entity-overview p").first().text((_, text) => text.replace("Ignore further", "Disregard additional"));
+  const delta = ordinaryChanges(before, ordinaryFacts($.html()));
+  assert.equal(delta.review.length, 1);
+  assert.deepEqual(delta.issues, []);
+});
+
+test("parallel receivers remain independent of their order and of the inferred first trigger", () => {
+  const { before, source } = fixture("../../examples/03-actions/parallel-initial-load.vspec.md");
+  const key = "A-HandleInitialLoadResponse/P1/details";
+  assert.deepEqual(before[key], ["response: A-InitialLoad.P1.response", "response: A-InitialLoad.P2.response"]);
+  const issues = sourceIssues(source, before);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0], /incomplete origins/);
+  const altered = structuredClone(before);
+  altered[key].reverse();
+  assert.deepEqual(ordinaryChanges(before, altered).issues.map(p => p.split(" ")[0]), [key]);
+  altered[key].pop();
+  assert.ok(sourceIssues(source, altered).some(p => p.includes("expected once response: A-InitialLoad.P1.response")));
+});
+
+test("malformed bullets are separate source probes, never invented effects (#2562)", () => {
+  const source = readFileSync(shared, "utf8");
+  const correct = "- display:\n    - target: L-Results\n    - element: E-Found";
+  for (const malformed of ["- display: 検索結果を表示", "- display:\n    - target: L-Results\n      element: E-Found",
+    "- update:\n      element: E-Found"]) {
+    const cases = parseMarkVSpec(source.replace(correct, malformed)).actions[1].processSteps[0].outcomes;
+    assert.equal(cases[0].display?.element, undefined);
+    assert.equal(cases[1].display?.element, "E-Empty");
+  }
+});

@@ -23,6 +23,8 @@
 
 ## 自動回帰とブラインド試験
 
+通常形式では[章と参照の対応、媒体別の採取、通常HTMLの検査](ordinary.md)を使う。
+
 隔離した作業場所のルートで `npm test -w @markvspec/exporter` を実行する。
 `packages/exporter/test/receipt*.ts` は実際の exportHandoff で作った英語の
 form-submit-flow、single-field-validation、login-basic、profile-edit-rich の単体HTMLに限定した検査。
