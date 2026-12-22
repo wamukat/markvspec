@@ -56,10 +56,10 @@ title: Check
 
 test("points at ignored case effects without inventing a display or consuming the next case", () => {
   const cases = [
-    ["display: Show notice", "  - display: Show notice", "inlineDisplay", "text after display:", "文章"],
-    ["display:\n    - target: L-Page\n      element: E-Note", "      element: E-Note", "missingElementBullet", "Missing bullet", "同じ深さ"],
-    ["update:\n      element: E-Note", "      element: E-Note", "updateElement", "does not accept", "使えません"],
-    ["update:\n    - element: E-Note", "    - element: E-Note", "updateElement", "does not accept", "使えません"]
+    ["display: Show notice", "  - display: Show notice", "inlineDisplay", 'text after "display:"', "文章"],
+    ["display:\n    - target: L-Page\n      element: E-Note", "      element: E-Note", "missingElementBullet", 'align "- element:" with "- target:"', "同じ深さ"],
+    ["update:\n      element: E-Note", "      element: E-Note", "updateElement", '"element:" is invalid under "update:"', "使えません"],
+    ["update:\n    - element: E-Note", "    - element: E-Note", "updateElement", '"element:" is invalid under "update:"', "使えません"]
   ];
   for (const [effect, line, code, en, ja] of cases) {
     const source = screen(effect);
@@ -70,6 +70,10 @@ test("points at ignored case effects without inventing a display or consuming th
     assert.equal(warning.code, `action.process.${code}`);
     assert.equal(warning.line, lineNumber(source, line));
     assert.ok(warning.message.includes(en));
+    assert.doesNotMatch(warning.message, /:[.,]/);
+    if (code === "updateElement") {
+      assert.ok(warning.message.includes('"- target:" and "- element:" on separate lines under "- display:"'));
+    }
     assert.ok(renderDiagnosticMessageForLocale(warning, "ja").includes(ja));
     const [selected, next] = actions[0].processSteps[0].outcomes;
     assert.equal(selected.display, undefined);
@@ -202,7 +206,7 @@ test("points only at the unmarked element when the display already has content",
         assert.deepEqual(diagnostics.map(d => [d.code, d.line, d.severity]), [
           ["action.process.missingElementBullet", lineNumber(source, "element: E-Open"), softBreak ? "error" : "warning"]
         ]);
-        assert.match(diagnostics[0].message, /exactly one content bullet/);
+        assert.match(diagnostics[0].message, /keep "- target:" and exactly one content bullet/);
         assert.match(renderDiagnosticMessageForLocale(diagnostics[0], "ja"), /表示内容を1つだけ残し、不要な行を削除/);
         assert.equal(evaluateMarkVSpecDiagnostics(diagnostics).exitCode, softBreak ? 1 : 0);
         assert.equal(evaluateMarkVSpecDiagnostics(diagnostics, { failOnWarnings: true }).exitCode, 1);

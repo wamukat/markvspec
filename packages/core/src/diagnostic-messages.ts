@@ -60,12 +60,12 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
     "action.parallelProcess.caseShouldNotSetStateOrNavigate": (params) =>
       `Action ${param(params, "actionId")} parallel process step ${param(params, "stepName")} case ${param(params, "result")} should not set state or navigate. Use a Resolve step for final transitions.`,
     "action.process.inlineDisplay": (params) =>
-      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Do not put text after display:. Under display:, add - target: and one of - element:, - message: or - partial: as separate bullets.`,
+      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Do not put text after "display:". Add "- target:" below it, then add one more bullet using "- element:", "- message:" or "- partial:".`,
     "action.process.missingElementBullet": (params) => params.hasContent
-      ? `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before element:. Under display:, keep - target: and exactly one content bullet. Remove the extra line.`
-      : `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before element:. Under display:, align - element: with - target:.`,
+      ? `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before "element:". Under "display:", keep "- target:" and exactly one content bullet. Remove the extra line.`
+      : `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before "element:". Under "display:", align "- element:" with "- target:".`,
     "action.process.updateElement": (params) =>
-      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. update: does not accept element:. To show an element, use display: with - target: and - element: on separate lines.`,
+      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. "element:" is invalid under "update:". To show an element, put "- target:" and "- element:" on separate lines under "- display:".`,
     "action.process.caseResponseWithoutReceive": (params) =>
       `Action ${param(params, "actionId")} process step ${param(params, "stepLabel")} case ${param(params, "result")} uses response without receiving a response. Use description for validation, branching, sent, send-failed, or other non-response case explanations.`,
     "unrepresented-source-text": (params) =>
