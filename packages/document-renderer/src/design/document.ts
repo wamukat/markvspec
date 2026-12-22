@@ -2288,11 +2288,17 @@ function renderElementActionReferences(
     ...result.actions
       .filter((action) => action.trigger?.elementId === element.id)
       .map((action) => action.id)
-  ].filter(Boolean);
-  const uniqueActionIds = [...new Set(actionIds)];
-  return uniqueActionIds.length > 0
-    ? `<ul class="spec-list">${uniqueActionIds.map((actionId) => `<li>${referenceForId(result, actionId, "action")}</li>`).join("")}</ul>`
-    : "";
+  ].filter((id): id is string => Boolean(id));
+  // The composed element list includes shell controls, but the screen's
+  // Action Details only contains actions owned by the current document.
+  const template = element.documentRole === "template" ? result.screen.template : undefined;
+  const refs = [...new Set(actionIds)].map(id => {
+    if (template && !result.actions.some(action => action.id === id)) {
+      return `<span data-mm-ref-id="${escapeHtml(id)}">${text(template)} / ${text(id)}</span>`;
+    }
+    return referenceForId(result, id, "action");
+  });
+  return refs.length ? `<ul class="spec-list">${refs.map(ref => `<li>${ref}</li>`).join("")}</ul>` : "";
 }
 
 function renderContentElementNotes(element: ReturnType<typeof parseMarkVSpec>["elements"][number]): string {

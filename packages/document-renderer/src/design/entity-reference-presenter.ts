@@ -147,7 +147,7 @@ export function markerBadgeForId(result: MarkVSpecParseResult, id: string | unde
 
   const marker = findMarker(result, id) || id;
   const badge = `<code class="mm-id mm-marker mm-marker-${category}" data-mm-marker-category="${category}">${escapeHtml(marker)}</code>`;
-  if (category === "action" && linkAction) {
+  if (category === "action" && linkAction && result.actions.some(action => action.id === id)) {
     return `<a class="mm-marker-link" href="#${actionDetailAnchor(id)}">${badge}</a>`;
   }
   return badge;
@@ -167,11 +167,12 @@ export function referenceChipForId(result: MarkVSpecParseResult, id: string, lin
 
   if (id.startsWith("A-")) {
     const action = result.actions.find((candidate) => candidate.id === id);
+    if (!action) return renderDetailRefId(id);
     return renderEntityRefChip({
       id,
       category: "action",
       marker: findMarker(result, id) || id,
-      label: action?.name || id,
+      label: action.name || id,
       href: linkAction ? `#${actionDetailAnchor(id)}` : undefined,
       sourceAnchorAttributes: sourceAnchorAttributesForId(result, id)
     });

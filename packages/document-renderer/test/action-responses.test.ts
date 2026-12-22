@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { parseMarkVSpec } from "@markvspec/core";
+import { composeMarkVSpecTemplate, parseMarkVSpec } from "@markvspec/core";
 import { renderDesignDocumentHtml } from "../src/design/document.js";
 import { renderStaticDesignDocumentHtml } from "../src/index.js";
 
@@ -336,4 +336,40 @@ test("static definitions keep unnamed rule IDs, fields, validation inputs and su
   const validation = html.split('id="validations"')[1].split("</section>")[0];
   assert.match(text(validation), /input : E-EmailInput, E-PasswordInput/);
   assert.doesNotMatch(validation, /inputs<\/code>/);
+});
+
+test("composed element references distinguish template actions from screen details", () => {
+  const template = parseMarkVSpec(readFileSync("../../examples/05-reuse/template-shell.vspec.md", "utf8")
+    .replace("L-Sidebar Sidebar", "L-Sidebar Sidebar\n\nSee #{A-Home}.")
+    .replace("E-HomeLink Link", "E-HomeLink Button")
+    .replace("href: /mypage\n", "action: A-Home\n") + `
+## Actions
+
+### A-Home Go home
+
+#### From
+- idle
+
+#### P1: Process Open
+- case: success
+  - state: idle
+  - stop
+`);
+  const screen = parseMarkVSpec(readFileSync("../../examples/05-reuse/profile-page-with-template.vspec.md", "utf8"));
+  const composed = composeMarkVSpecTemplate(template, screen);
+  assert.deepEqual(composed.diagnostics.filter(d => d.severity === "error"), []);
+  const standalone = renderStaticDesignDocumentHtml(composed, { documentResult: screen });
+  assert.match(standalone, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
+  assert.doesNotMatch(standalone, /href="#action-detail-A-Home"/);
+  assert.match(standalone, /href="#action-detail-A-RefreshProfile"/);
+  for (const pdf of [false, true]) {
+    const html = renderDesignDocumentHtml(composed, "", { documentResult: screen, pdf });
+    assert.match(html, /<span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home<\/span>/);
+    assert.doesNotMatch(html, /(?:id="|href="#)action-detail-A-Home"/);
+    assert.match(html, /href="#action-detail-A-RefreshProfile"/);
+    assert.match(html, /id="action-detail-A-RefreshProfile"/);
+    const shell = renderDesignDocumentHtml(template, "", { pdf });
+    assert.match(shell, /href="#action-detail-A-Home"/);
+    assert.match(shell, /id="action-detail-A-Home"/);
+  }
 });

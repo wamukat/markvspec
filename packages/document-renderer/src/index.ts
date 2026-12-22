@@ -242,6 +242,15 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
   const views = buildViewportStateScreenReadModels(result, result, undefined, {
     label: key => key === "default" ? messages.default : messages.viewport
   });
+  // State views describe the composed screen, but only the owning document
+  // supplies detail sections. A template reference can have no local target.
+  const viewSupport: StaticStateViewRenderingSupport = {
+    ...staticStateViewRenderingSupport,
+    renderPartial,
+    renderStaticEntityNotes: (view, lines) => renderStaticEntityNotes(view, lines, documentResult),
+    renderStaticEntityOverview: (view, lines) => renderStaticEntityOverview(view, lines, documentResult),
+    renderMarkdownLines: (lines, view) => renderMarkdownLines(lines, view, documentResult)
+  };
   const sections: StaticDocumentSection[] = [
     { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
@@ -257,7 +266,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "screen-data", label: "Screen Data", html: renderScreenDataSection(documentResult, messages) },
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
-    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, { ...staticStateViewRenderingSupport, renderPartial }, views) },
+    { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, viewSupport, views) },
     { id: "action-details", label: messages.actionDetails, html: renderStaticActionDetailsSection(documentResult, messages) },
     { id: "form-groups", label: messages.formGroups, html: renderStaticFormGroupsSection(documentResult, messages) },
     { id: "validations", label: messages.validation, html: renderStaticValidationsSection(documentResult, messages) },
@@ -322,12 +331,12 @@ function renderDocumentOverviewSection(result: MarkVSpecParseResult, messages: R
   return `<section class="doc-section screen-spec-section"><h2 id="screen">${escapeHtml(heading)}</h2>${description}${table}</section>`;
 }
 
-function renderStaticEntityOverview(result: MarkVSpecParseResult, lines: readonly string[]): string {
-  return lines.length > 0 ? `<div class="entity-overview">${renderMarkdownLines([...lines], result)}</div>` : "";
+function renderStaticEntityOverview(result: MarkVSpecParseResult, lines: readonly string[], owner = result): string {
+  return lines.length > 0 ? `<div class="entity-overview">${renderMarkdownLines([...lines], result, owner)}</div>` : "";
 }
 
-function renderStaticEntityNotes(result: MarkVSpecParseResult, lines: readonly string[]): string {
-  return lines.length > 0 ? `<div class="entity-notes">${renderMarkdownLines([...lines], result)}</div>` : "";
+function renderStaticEntityNotes(result: MarkVSpecParseResult, lines: readonly string[], owner = result): string {
+  return lines.length > 0 ? `<div class="entity-notes">${renderMarkdownLines([...lines], result, owner)}</div>` : "";
 }
 
 function renderSectionProse(result: MarkVSpecParseResult, kind: string): { overview: string; notes: string } {
@@ -1223,7 +1232,7 @@ export function text(value: string | undefined): string {
   return value ? escapeHtml(value) : "";
 }
 
-function renderMarkdownLines(lines: string[], result: MarkVSpecParseResult): string {
+function renderMarkdownLines(lines: string[], result: MarkVSpecParseResult, owner = result): string {
   const blocks: string[] = [];
   let paragraph: string[] = [];
   let listItems: string[] = [];
@@ -1233,14 +1242,14 @@ function renderMarkdownLines(lines: string[], result: MarkVSpecParseResult): str
     if (paragraph.length === 0) {
       return;
     }
-    blocks.push(`<p>${renderInlineMarkdown(paragraph.join(" "), result)}</p>`);
+    blocks.push(`<p>${renderInlineMarkdown(paragraph.join(" "), result, owner)}</p>`);
     paragraph = [];
   };
   const flushList = (): void => {
     if (listItems.length === 0) {
       return;
     }
-    blocks.push(`<ul class="spec-list">${listItems.map((item) => `<li>${renderInlineMarkdown(item, result)}</li>`).join("")}</ul>`);
+    blocks.push(`<ul class="spec-list">${listItems.map((item) => `<li>${renderInlineMarkdown(item, result, owner)}</li>`).join("")}</ul>`);
     listItems = [];
   };
 
@@ -1294,11 +1303,18 @@ function isMarkdownThematicBreak(line: string): boolean {
   return /^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/u.test(line);
 }
 
-function renderInlineMarkdown(value: string, result: MarkVSpecParseResult): string {
+function renderInlineMarkdown(value: string, result: MarkVSpecParseResult, owner = result): string {
   const { tokenized, codeSpans } = tokenizeCodeSpans(value);
   let rendered = escapeHtml(tokenized).replace(/#\{((?:SCR|ERR|L|E|F|A|V|R)-[\p{L}\p{N}-]+)\}/gu, (match, id: string) => {
     const reference = resolveMarkVSpecEntityReference(result, id);
-    return reference ? renderStaticEntityReference(reference, staticEntityReferencePresenterSupport) : match;
+    if (!reference) return match;
+    if (owner !== result && reference.kind !== "element" && reference.kind !== "layout"
+      && !resolveMarkVSpecEntityReference(owner, id)) {
+      const title = reference.label !== id ? reference.label : undefined;
+      const origin = [result.screen.template, id].filter(Boolean).join(" / ");
+      return `<span data-mm-ref-id="${escapeHtml(id)}">${escapeHtml([origin, title].filter(Boolean).join(" "))}</span>`;
+    }
+    return renderStaticEntityReference(reference, staticEntityReferencePresenterSupport);
   });
   for (let index = 0; index < codeSpans.length; index += 1) {
     rendered = rendered.replace(new RegExp(`\\u0000CODE${index}\\u0000`, "gu"), codeSpans[index]);
