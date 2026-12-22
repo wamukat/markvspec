@@ -75,6 +75,8 @@ export function createElementSpecSummaryRenderer(
     renderInputSpec(element) {
       const spec = formControlSpecForElement(element);
       const inputRows = [
+        // The Value column shows the initial value. Keep the authored expression too.
+        spec.initialValue && spec.value ? `value: ${dependencies.renderExpressionTokens(spec.value)}` : "",
         ...spec.inputProperties.map((property) => `${text(property.key)}: ${dependencies.renderParamSource(property.value ?? "")}`),
         spec.options.length > 0
           ? `${text(dependencies.label("options"))}: ${spec.options.map((option) => dependencies.renderValueWithOptionalSource(option.label, option.source)).join(", ")}`

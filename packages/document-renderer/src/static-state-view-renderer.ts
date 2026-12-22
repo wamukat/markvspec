@@ -1,3 +1,4 @@
+import { renderScenarioCases, renderLayoutNotes } from "./state-view-details.js";
 import { appendDisplayOverlays } from "./display-overlays.js";
 import { stateViewAnchor } from "./state-comparison.js";
 import { renderActionOrigins } from "./action-origins.js";
@@ -120,6 +121,7 @@ function renderStateScreenSection(
     <span id="${stateViewAnchor(result, model)}" class="state-view-anchor"></span><h4 class="state-screen-heading">${stateHeading}</h4>
     ${stateMessage}
     ${scenarioOverview}
+    ${renderScenarioCases(model, messages.case, support.escapeHtml)}
     <h5 class="state-screen-subheading">${support.escapeHtml(messages.wireframe)}</h5>
     <section class="wireframe-section">${wireframe}</section>
   </section>
@@ -330,7 +332,8 @@ function renderStaticLayoutConditions(layout: StaticParsedLayout, messages: Rend
 }
 
 function renderStaticLayoutNotes(result: MarkVSpecParseResult, layout: StaticParsedLayout, support: StaticStateViewRenderingSupport): string {
-  return layout.notes && layout.notes.length > 0 ? support.renderMarkdownLines(layout.notes, result) : "";
+  const notes = layout.notes && layout.notes.length > 0 ? support.renderMarkdownLines(layout.notes, result) : "";
+  return renderLayoutNotes(propertyString(layout, "columns"), notes, support.escapeHtml);
 }
 
 function isStaticPresentationPanelId(id: string): boolean {

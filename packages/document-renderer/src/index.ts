@@ -379,13 +379,23 @@ function renderStaticFormGroupsSection(result: MarkVSpecParseResult, messages: R
         ...(showOverview ? [renderStaticEntityOverview(result, group.overview ?? [])] : []),
         renderStaticDetailReferenceList(result, group.fields.map((field) => field.elementId)),
         group.submit ? renderStaticEntityReferenceById(result, group.submit.actionId) : "",
-        renderStaticPropertiesAndBullets(result, group.properties, group.bullets),
+        renderStaticFormProperties(result, group),
         ...(showNotes ? [renderStaticEntityNotes(result, group.notes ?? [])] : [])
       ]),
       messages.none
     )
     : `<p class="spec-empty">${escapeHtml(messages.none)}</p>`;
   return `<section class="doc-section form-groups-section"><h2 id="form-groups">${escapeHtml(messages.formGroups)}</h2>${prose.overview}${table}${prose.notes}</section>`;
+}
+
+function renderStaticFormProperties(result: MarkVSpecParseResult, group: MarkVSpecParseResult["formGroups"][number]): string {
+  // The parser also retains the top-level bullets behind the structured fields.
+  const properties = { ...group.properties };
+  if (group.fields.length && ![properties.fields].flat().some(Boolean)) delete properties.fields;
+  return renderStaticPropertiesAndBullets(result, properties, group.bullets.filter(bullet => {
+    const key = bullet.text.split(":", 1)[0].trim();
+    return !Object.hasOwn(group.properties, key);
+  }));
 }
 
 type Validation = MarkVSpecParseResult["validations"][number];
@@ -575,7 +585,7 @@ function renderStaticValidationCells(result: MarkVSpecParseResult, validation: V
     if (mixed.commonMessages.length) properties.message = mixed.commonMessages;
     else delete properties.message;
   }
-  for (const key of ["constraints", "rules"]) {
+  for (const key of ["constraints", "rules", "inputs"]) {
     if (![properties[key]].flat().some(Boolean)) delete properties[key];
   }
   // All recognized validation bullets are already represented in properties.
@@ -928,9 +938,7 @@ function staticUpdateDetails(
 function staticCaseReference(result: MarkVSpecParseResult, id: string, suffix = ""): string {
   const ref = resolveMarkVSpecEntityReference(result, id);
   if (!ref) return escapeHtml(id + suffix);
-  const href = ref.kind === "validation" ? "#validations" :
-    ref.kind === "business-rule" ? "#business-rules" : "#error-codes";
-  const chip = renderStaticEntityReference(ref, staticEntityReferencePresenterSupport, href);
+  const chip = renderStaticEntityReference(ref, staticEntityReferencePresenterSupport);
   return ref.marker === id && !suffix ? chip : `${chip} ${escapeHtml(id + suffix)}`;
 }
 

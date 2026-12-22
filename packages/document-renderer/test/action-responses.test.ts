@@ -294,3 +294,46 @@ test("paper transition indexes retain the parent and step when a summary moves t
   assert.match(text(tables[0][0]), /State Changes A-HandleLoginResponse P1 .*failure.* P1 .*unavailable/);
   assert.match(text(tables[1][0]), /Navigation A-HandleLoginResponse P1 .*success.*SCR-HOME/);
 });
+
+test("transition sources identify the action and scenarios identify the exact case", () => {
+  const source = readFileSync("../../examples/03-actions/form-submit-flow.vspec.md", "utf8");
+  for (const html of documents(source)) {
+    const actions = [...html.matchAll(/<a [^>]*href="([^"]+)" data-mm-ref-id="(A-[^"]+)"/gu)];
+    assert.ok(actions.length >= 4);
+    for (const [, href, id] of actions) {
+      assert.equal(href, "#action-detail-" + id);
+      assert.ok(html.includes(`id="${href.slice(1)}"`));
+    }
+    for (const [scenario, ref] of [
+      ["idle-submit-error", "A-SubmitRequest.P2.send-failed"],
+      ["idle-submit-response-error", "A-HandleSubmitResponse.P1.failure"]
+    ]) {
+      const view = html.split(`data-state-view-title="idle / ${scenario}"`)[1].split('class="wireframe-section"')[0];
+      assert.equal(text(view.split('class="scenario-cases">')[1].split("</div>")[0]).trim(), "Case: " + ref);
+    }
+  }
+});
+
+test("the input row retains both an authored value and its initial value", () => {
+  const source = readFileSync("../../examples/04-real-world-screens/profile-edit-rich.vspec.md", "utf8");
+  for (const html of documents(source)) {
+    for (const view of html.split('class="doc-section state-screen-section').slice(1)) {
+      assert.equal(view.match(/columns: 2/gu)?.length, 2);
+      const row = view.split("<tr>").map(r => text(r.split("</tr>")[0])).find(s => s.includes("2026-06-01"));
+      assert.match(row ?? "", /E-StartDate.*DatePicker.*2026-06-01.*fixed.*value: \$\{data\.availabilityStart\}/);
+    }
+  }
+});
+
+test("static definitions keep unnamed rule IDs, fields, validation inputs and submit links", () => {
+  const source = readFileSync("../../examples/04-real-world-screens/login-basic.vspec.md", "utf8");
+  const html = renderStaticDesignDocumentHtml(parseMarkVSpec(source));
+  assert.match(text(html.split('id="business-rules"')[1]), /R1 R-AUTH-001/);
+  const form = html.split('id="form-groups"')[1].split("</section>")[0];
+  assert.match(form, /href="#action-detail-A-SubmitLogin"/);
+  assert.match(text(form), /E-EmailInput.*E-PasswordInput.*E-RememberMe/);
+  assert.doesNotMatch(form, /fields:|fields<\/code>/);
+  const validation = html.split('id="validations"')[1].split("</section>")[0];
+  assert.match(text(validation), /input : E-EmailInput, E-PasswordInput/);
+  assert.doesNotMatch(validation, /inputs<\/code>/);
+});

@@ -53,7 +53,8 @@ export function renderStaticEntityReference(
     ? "message"
     : reference.kind;
   const marker = reference.marker ?? reference.id;
-  const label = reference.label && reference.label !== reference.id ? ` ${support.escapeHtml(reference.label)}` : "";
+  const name = reference.label || reference.id;
+  const label = name !== marker ? ` ${support.escapeHtml(name)}` : "";
   return `<a class="mm-ref-chip mm-ref-chip-${support.escapeHtml(category)}" href="${support.escapeHtml(href)}" data-mm-ref-id="${support.escapeHtml(reference.id)}"><code class="mm-id mm-marker mm-marker-${support.escapeHtml(category)}" data-mm-marker-category="${support.escapeHtml(category)}">${support.escapeHtml(marker)}</code>${label}</a>`;
 }
 
@@ -78,5 +79,10 @@ export function staticEntityReferenceHref(reference: StaticEntityReference): str
   if (reference.kind === "screen") {
     return "#screen";
   }
+  if (reference.kind === "action") return "#action-detail-" + encodeURIComponent(reference.id);
+  if (reference.kind === "form-group") return "#form-groups";
+  if (reference.kind === "validation") return "#validations";
+  if (reference.kind === "business-rule") return "#business-rules";
+  if (reference.kind === "error-code") return "#error-codes";
   return "#state-views";
 }

@@ -991,19 +991,15 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           if (view && bounds.bottom > offset && bounds.top < window.innerHeight) return view;
         }
         const anchorY = offset + 16;
-        return sections.reduce((best, section) => {
+        // Prefer the innermost section containing the reading line. A long
+        // section still owns its last rows even if the next heading is closer.
+        let current;
+        for (const section of sections) {
           const rect = section.getBoundingClientRect();
-          if (rect.bottom < anchorY) {
-            return best;
-          }
-          if (!best) {
-            return section;
-          }
-          const bestRect = best.getBoundingClientRect();
-          const bestDistance = Math.abs(bestRect.top - anchorY);
-          const distance = Math.abs(rect.top - anchorY);
-          return distance < bestDistance ? section : best;
-        }, undefined);
+          if (rect.top > anchorY) return current || section;
+          if (rect.bottom >= anchorY) current = section;
+        }
+        return current || sections.at(-1);
       }
 
       function currentActiveSectionId() {

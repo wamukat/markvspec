@@ -241,3 +241,17 @@ test("the declared server call and parameter ownership must be visible", () => {
   assert.ok(issues.some(issue => issue.includes("expected once server: SubscriptionService.create()")));
   assert.ok(issues.some(issue => issue.includes("expected once server.params.email:")));
 });
+
+test("scenario references and input values must stay in their own view and field", () => {
+  const { html, before, source } = fixture(form);
+  const $ = load(html);
+  const cases = $(".scenario-cases code");
+  cases.eq(1).text(cases.eq(2).text());
+  const after = ordinaryFacts($.html());
+  assert.ok(sourceIssues(source, after).some(item => item.includes("idle-submit-error/cases")));
+  assert.ok(ordinaryChanges(before, after).issues.some(item => item.includes("idle-submit-error/cases")));
+
+  const profile = fixture("../../examples/04-real-world-screens/profile-edit-rich.vspec.md");
+  const changed = ordinaryFacts(profile.html.replace("${data.availabilityStart}", "${data.reviewDate}"));
+  assert.ok(sourceIssues(profile.source, changed).some(item => item.includes("/E-StartDate/input")));
+});

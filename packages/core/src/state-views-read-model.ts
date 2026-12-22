@@ -95,6 +95,7 @@ export interface StateScreenReadModel {
   /** Scenario data explicitly authored on this view, shown as display data rather than a diff. */
   readonly scenarioExplicitRoute: ParsedPreviewScenario["route"];
   readonly scenarioExplicitSamples: ParsedPreviewScenario["samples"];
+  readonly scenarioCases?: ParsedPreviewScenario["cases"];
   readonly scenarioOverview: string[];
   readonly scenarioNotes: string[];
   readonly renderedIds: RenderedIds;
@@ -314,6 +315,7 @@ export function buildStateScreenReadModels(
         scenarioSamples: current.scenarioSamples,
         scenarioExplicitRoute: current.scenarioExplicitRoute,
         scenarioExplicitSamples: current.scenarioExplicitSamples,
+        scenarioCases: display.scenario?.cases,
         scenarioOverview: display.scenario
           ? display.scenario.overview ?? []
           : scenarioContext.proseForState(display.state.name)?.overview ?? [],
@@ -344,6 +346,7 @@ export function buildStateScreenReadModels(
           scenarioSamples: current.scenarioSamples,
           scenarioExplicitRoute: current.scenarioExplicitRoute,
           scenarioExplicitSamples: current.scenarioExplicitSamples,
+          scenarioCases: display.scenario?.cases,
           scenarioOverview: display.scenario
             ? display.scenario.overview ?? []
             : scenarioContext.proseForState(display.state.name)?.overview ?? [],

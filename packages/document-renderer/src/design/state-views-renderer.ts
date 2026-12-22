@@ -1,3 +1,4 @@
+import { renderScenarioCases } from "../state-view-details.js";
 import {
   preferredLayoutGroupForViewport,
   propertyString as corePropertyString,
@@ -148,6 +149,7 @@ function renderStateScreenSpec(
       <span id="${stateViewAnchor(result, model)}" class="state-view-anchor"></span><h4 class="state-screen-heading">${numberedHeading}</h4>
       ${messageHtml}
       ${scenarioOverviewHtml}
+      ${renderScenarioCases(model, format.label("case"), format.escapeHtml)}
       ${renderStateScreenSubheading(context, format.label("wireframe"))}
       <section class="wireframe-section">${annotatedWireframeHtml}</section>
     </section>

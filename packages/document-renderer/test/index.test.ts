@@ -681,7 +681,7 @@ See #{R-Eligibility}, #{E-NameInput}, \`#{R-Code}\`, \`\`#{E-Code}\`\`, and \`\`
 `);
   const html = renderStaticDesignDocumentHtml(result);
 
-  assert.match(html, /<a class="mm-ref-chip mm-ref-chip-message" href="#state-views"[^>]*data-mm-ref-id="R-Eligibility"[^>]*>[\s\S]*>R1<\/code> Eligibility<\/a>/);
+  assert.match(html, /<a class="mm-ref-chip mm-ref-chip-message" href="#business-rules"[^>]*data-mm-ref-id="R-Eligibility"[^>]*>[\s\S]*>R1<\/code> Eligibility<\/a>/);
   assert.match(html, /<a class="mm-ref-chip mm-ref-chip-element" href="#state-views"[^>]*data-mm-ref-id="E-NameInput"[^>]*>[\s\S]*>E1<\/code> Name<\/a>/);
   assert.match(html, /<span class="mm-inline-token">#\{R-Code\}<\/span>/);
   assert.match(html, /<span class="mm-inline-token">#\{E-Code\}<\/span>/);
@@ -1042,8 +1042,8 @@ title: Static Transitions
   assert.match(html, /<h2 id="state-flow">State Flow<\/h2>/);
   assert.doesNotMatch(html, /\[\*\] --&gt;/);
   assert.match(html, /<h2>State Transitions<\/h2>/);
-  assert.match(html, /<td><code class="mm-doc-label mm-doc-label-state">before-load<\/code><\/td><td><code class="mm-doc-label mm-doc-label-state">initializing<\/code><\/td><td><code class="mm-doc-label mm-doc-label-result">sent<\/code><\/td><td><a class="mm-ref-chip mm-ref-chip-action" href="#state-views" data-mm-ref-id="A-LoadAccount"><code class="mm-id mm-marker mm-marker-action" data-mm-marker-category="action">A1<\/code> Load account<\/a><div class="mm-ref-chip-note">page\.load<\/div><\/td>/);
-  assert.match(html, /<td><code class="mm-doc-label mm-doc-label-state">before-load<\/code><\/td><td><code class="mm-doc-label mm-doc-label-state">initializing<\/code><\/td><td>-<\/td><td><a class="mm-ref-chip mm-ref-chip-action" href="#state-views" data-mm-ref-id="A-PrimeTelemetry"><code class="mm-id mm-marker mm-marker-action" data-mm-marker-category="action">A2<\/code> Prime telemetry<\/a><div class="mm-ref-chip-note">page\.load<\/div><\/td>/);
+  assert.match(html, /<td><code class="mm-doc-label mm-doc-label-state">before-load<\/code><\/td><td><code class="mm-doc-label mm-doc-label-state">initializing<\/code><\/td><td><code class="mm-doc-label mm-doc-label-result">sent<\/code><\/td><td><a class="mm-ref-chip mm-ref-chip-action" href="#action-detail-A-LoadAccount" data-mm-ref-id="A-LoadAccount"><code class="mm-id mm-marker mm-marker-action" data-mm-marker-category="action">A1<\/code> Load account<\/a><div class="mm-ref-chip-note">page\.load<\/div><\/td>/);
+  assert.match(html, /<td><code class="mm-doc-label mm-doc-label-state">before-load<\/code><\/td><td><code class="mm-doc-label mm-doc-label-state">initializing<\/code><\/td><td>-<\/td><td><a class="mm-ref-chip mm-ref-chip-action" href="#action-detail-A-PrimeTelemetry" data-mm-ref-id="A-PrimeTelemetry"><code class="mm-id mm-marker mm-marker-action" data-mm-marker-category="action">A2<\/code> Prime telemetry<\/a><div class="mm-ref-chip-note">page\.load<\/div><\/td>/);
   assert.doesNotMatch(html, /\(\*\)/);
   assert.doesNotMatch(html, /id="state-view-before-load"/);
   assert.match(html, /page\.load -&gt; A-LoadAccount -&gt; A-LoadAccount\.P1\.response -&gt; A-HandleAccountResponse\.P1\.success/);

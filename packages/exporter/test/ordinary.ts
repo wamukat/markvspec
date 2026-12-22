@@ -196,6 +196,7 @@ export function ordinaryFacts(html: string): Facts {
     const key = view.find(".state-view-anchor").attr("id") ?? "missing anchor";
     add("figures", key);
     add(key + "/heading", view.find(".state-screen-heading").text());
+    for (const ref of view.find(".scenario-cases code")) add(key + "/cases", $(ref).text());
     const figure = view.find(".wireframe-section");
     links(figure, key);
     add(key + "/text", figure.text());
@@ -355,6 +356,7 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
       if (routes.length && !routes.some(p => facts[p].includes(scenario.name + " → #" + key + " →"))) {
         issues.push(key + " missing comparison link");
       }
+      expect(key + "/cases", scenario.cases.map(ref => ref.raw));
       for (const ref of scenario.cases) {
         const action = doc.actions.find(a => a.id === ref.actionId);
         const step = action?.processSteps.find(s => s.marker === ref.processMarker);
@@ -384,6 +386,7 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
         const required = String(el.properties.required) === "true";
         exact(path, ja ? (required ? "必須=はい" : "必須=いいえ") : (required ? "Required=yes" : "Required=no"));
         const initial = el.properties["initial value"];
+        if (initial && el.properties.value) exact(path + "/input", "value: " + el.properties.value);
         if (initial !== undefined) exact(path, (ja ? "値=" : "Value=") + initial);
       }
     }

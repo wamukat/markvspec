@@ -122,3 +122,15 @@ test("comparison links lead to the same scenario as the display marker definitio
     }
   });
 });
+
+test("the next chapter does not own the last case of a long action", t => {
+  checkDocument(t, "03-actions/form-submit-flow", () => {
+    const cases = document.querySelectorAll(".action-detail table.process-case");
+    const row = cases[cases.length - 1];
+    if (!row.textContent?.includes("409")) throw Error("Missing conflict case");
+    row.scrollIntoView({ block: "center", behavior: "instant" });
+    window.dispatchEvent(new Event("scroll"));
+    const position = document.querySelector(".doc-position")?.textContent ?? "";
+    if (!position.includes("Action Details")) throw Error("Wrong chapter at 409: " + position);
+  });
+});

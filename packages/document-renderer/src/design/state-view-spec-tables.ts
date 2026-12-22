@@ -1,3 +1,4 @@
+import { renderLayoutNotes } from "../state-view-details.js";
 import { renderActionOrigins } from "../action-origins.js";
 import { escapeHtml, renderPlacementConditions } from "../index.js";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
@@ -322,7 +323,7 @@ export function createStateViewSpecTableRenderer(
     });
 
   const renderLayoutNotesSummary = (layout: ParsedLayout): string => {
-    return helpers.renderEntityNotes(layout.notes ?? []);
+    return renderLayoutNotes(propertyString(layout, "columns"), helpers.renderEntityNotes(layout.notes ?? []), escapeHtml);
   };
 
   return {

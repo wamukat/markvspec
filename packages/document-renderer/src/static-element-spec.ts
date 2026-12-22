@@ -139,6 +139,8 @@ export function renderStaticInputSpec(
 ): string {
   const spec = formControlSpecForElement(element);
   const inputRows = [
+    // The Value column shows the initial value. Keep the authored expression too.
+    spec.initialValue && spec.value ? `value: ${support.renderExpressionTokens(spec.value)}` : "",
     ...spec.inputProperties.map((property) => `${support.escapeHtml(property.key)}: ${support.renderExpressionTokens(property.value ?? "")}`),
     spec.options.length > 0
       ? `${support.escapeHtml(messages.options)}: ${spec.options.map((option) => renderStaticValueWithOptionalSource(option.label, option.source, support)).join(", ")}`
