@@ -2111,7 +2111,7 @@ test("does not render viewport filter controls in the preview shell", () => {
   assert.match(html, /function updateStickyOffset\(\)/);
   assert.match(html, /function updateActiveTableOfContents\(\)/);
   assert.match(html, /new ResizeObserver\(\(\) => \{/);
-  assert.match(html, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = offset \+ 16;/);
+  assert.match(html, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = Math\.max\(offset \+ 16, window\.innerHeight \/ 2\);/);
   assert.match(html, /document\.querySelectorAll\("\.document \.doc-section, \.document \.state-viewport-section, \.document \.state-comparison"\)/);
   assert.match(html, /viewportItem\.dataset\.tocTarget = viewportSection\.id;/);
   assert.match(html, /stateSection\.getAttribute\("data-state-view-title"\) \|\| stateSection\.getAttribute\("data-state"\)/);
@@ -6899,7 +6899,7 @@ route: /users/:id
   assert.match(previewHtml, /if \(section && Number\.isFinite\(state\.activeSectionOffset\)\) \{\s*window\.scrollTo\(0, Math\.max\(0, section\.offsetTop \+ state\.activeSectionOffset\)\);/);
   assert.match(previewHtml, /window\.scrollTo\(0, 0\);\s*\}\s*finally \{\s*previewPositionRestorePending = false;/);
   assert.match(previewHtml, /function updateStickyOffset\(\)/);
-  assert.match(previewHtml, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = offset \+ 16;/);
+  assert.match(previewHtml, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = Math\.max\(offset \+ 16, window\.innerHeight \/ 2\);/);
   assert.doesNotMatch(previewHtml, /rootMargin: "-72px 0px -70% 0px"/);
   assert.match(previewHtml, /\.toolbar\{align-items:center;background:#fff;border-bottom:1px solid #d1d5db;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:10px 58px 10px 14px;position:sticky;top:0;z-index:20\}/);
   assert.match(previewHtml, /\.toc-toggle\{align-items:center;background:#fff;border:1px solid #d1d5db;border-radius:6px;box-shadow:0 4px 14px rgba\(15,23,42,\.12\);color:#111827;cursor:pointer;display:inline-flex;height:32px;justify-content:center;padding:0;position:fixed;right:14px;top:10px;width:34px;z-index:21\}/);
@@ -8347,11 +8347,11 @@ title: Element Groups
   assert.match(html, /<div class="element-detail-group"><h6 class="state-screen-detail-heading">Input Form Spec<\/h6>/);
   assert.match(elementSummary, new RegExp(`<td>${detailElementRef("E-状態バッジ", "E-状態バッジ")}</td><td>Badge</td>`));
   assert.doesNotMatch(elementSummary, /<span class="mm-chip mm-chip-type">Badge<\/span>/);
-  assert.match(html, new RegExp(`<td>${detailElementRef("E-ロール選択", "E-ロール選択")}</td><td>Select</td><td>no</td><td>Viewer</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Input", [`Options: Viewer \\(${sourceCodePattern("${copy.roles.viewer}")}\\), Administrator \\(${sourceCodePattern("${copy.roles.administrator}")}\\)`])}</td><td>${defaultAlwaysPattern()}</td>`));
+  assert.match(html, new RegExp(`<td>${detailElementRef("E-ロール選択", "E-ロール選択")}</td><td>Select</td><td>no</td><td>Viewer</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Input", [`value: ${sourceCodePattern("${model.role}")}`, `Options: Viewer \\(${sourceCodePattern("${copy.roles.viewer}")}\\), Administrator \\(${sourceCodePattern("${copy.roles.administrator}")}\\)`])}</td><td>${defaultAlwaysPattern()}</td>`));
   assert.match(html, new RegExp(`<td>${detailElementRef("E-StartDate", "E-StartDate")}</td><td>DatePicker</td><td>no</td><td>${sourceCodePattern("${model.startDate}")}</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Constraints", ["min: 2020-01-01", "max: 2030-12-31"])}</td><td>${specSectionPattern("Enabled", [`not ${sourceCodePattern("${model.readonly}")}`])}</td>`));
-  assert.match(html, new RegExp(`<td>${detailElementRef("E-EndDate", "E-EndDate")}</td><td>DateInput</td><td>yes</td><td>2026-05-02</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Constraints", ["min: 2020-01-01", "max: 2030-12-31"])}</td><td>${defaultAlwaysPattern()}</td>`));
-  assert.match(html, new RegExp(`<td>${detailElementRef("E-StartTime", "E-StartTime")}</td><td>TimeInput</td><td>no</td><td>09:30</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Constraints", ["min: 09:00", "max: 18:00"])}</td>`));
-  assert.match(html, new RegExp(`<td>${detailElementRef("E-Headcount", "E-Headcount")}</td><td>NumberInput</td><td>yes</td><td>2</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Constraints", ["min: 1", "max: 20", "step: 1"])}</td>`));
+  assert.match(html, new RegExp(`<td>${detailElementRef("E-EndDate", "E-EndDate")}</td><td>DateInput</td><td>yes</td><td>2026-05-02</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Input", [`value: ${sourceCodePattern("${model.endDate}")}`])}${specSectionPattern("Constraints", ["min: 2020-01-01", "max: 2030-12-31"])}</td><td>${defaultAlwaysPattern()}</td>`));
+  assert.match(html, new RegExp(`<td>${detailElementRef("E-StartTime", "E-StartTime")}</td><td>TimeInput</td><td>no</td><td>09:30</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Input", [`value: ${sourceCodePattern("${model.startTime}")}`])}${specSectionPattern("Constraints", ["min: 09:00", "max: 18:00"])}</td>`));
+  assert.match(html, new RegExp(`<td>${detailElementRef("E-Headcount", "E-Headcount")}</td><td>NumberInput</td><td>yes</td><td>2</td><td>${sourceTypeChipPattern("data")}</td><td>${specSectionPattern("Input", [`value: ${sourceCodePattern("${model.headcount}")}`])}${specSectionPattern("Constraints", ["min: 1", "max: 20", "step: 1"])}</td>`));
   assert.match(html, new RegExp(`<td>${detailElementRef("E-Notes", "E-Notes")}</td><td>Textarea</td><td>no</td><td>${sourceCodePattern("${model.notes}")}</td><td>${sourceTypeChipPattern("data")}</td>`));
   assert.match(html, new RegExp(`<td>${detailElementRef("E-アバターアップロード", "E-アバターアップロード")}</td><td>FileUpload</td><td>no</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${specSectionPattern("Constraints", ["accept: image/png,image/jpeg"])}</td><td>${defaultAlwaysPattern()}</td>`));
   assert.match(html, new RegExp(`<td>${detailElementRef("E-証憑ファイル", "E-証憑ファイル")}</td><td>FileInput</td><td>no</td><td>-</td><td>${sourceTypeChipPattern("fixed")}</td><td>${specSectionPattern("Constraints", ["accept: application/pdf", "multiple"])}</td><td>${defaultAlwaysPattern()}</td>`));
