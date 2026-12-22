@@ -11,7 +11,12 @@ const clean = (text: string) => text.replace(/\s+/g, " ").trim();
 // tokens, including negation and conjunctions, requires independent review.
 function responseNeedsReview(before: string[], after: string[]): boolean {
   if (before.length !== 1 || after.length !== 1 || !before[0] || !after[0]) return false;
-  const tokens = (text: string) => (text.match(/(?<![\w-])(?:[A-Z][A-Z0-9]*-[\w-]+(?:\.[\w-]+)*|[A-Z]+\d+|\d\w*)/g) ?? []).sort();
+  // Match whole references first. A hyphen outside a reference can separate
+  // prose from a status code. Only HTTP status families are case-insensitive.
+  const token = /\b(?:(?:A|E|F|L|R|V|SCR|ERR|TPL|PRT)-[\w-]+(?:\.[\w-]+)*|[A-Z]+\d+|\d[xX]{2}|\d+)\b/g;
+  const tokens = (text: string) => (text.match(token) ?? [])
+    .map(value => /^\d[xX]{2}$/.test(value) ? value.toLowerCase() : value)
+    .sort();
   return JSON.stringify(tokens(before[0])) === JSON.stringify(tokens(after[0]));
 }
 

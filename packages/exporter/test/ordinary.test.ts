@@ -175,7 +175,10 @@ test("all rich inputs keep their own initial values and multiple-file option", (
 test("response wording needs review, while missing, duplicate or altered codes are structural", () => {
   const { before, source } = fixture(form);
   const key = "A-HandleSubmitResponse/P1/failure/case-response";
-  for (const wording of ["4xx other than 409, or 5xx", "5xx or any 4xx excluding 409", "4xx including 409, or 5xx"]) {
+  for (const wording of [
+    "4xx other than 409, or 5xx", "5xx or any 4xx excluding 409", "4xx including 409, or 5xx",
+    "non-409 4xx, or 5xx", "4XX except 409, or 5XX", "5Xx and non-409 4xX"
+  ]) {
     const candidate = { ...before, [key]: [wording] };
     const review: string[] = [];
     assert.deepEqual(sourceIssues(source, candidate, review), omissions);
@@ -186,7 +189,8 @@ test("response wording needs review, while missing, duplicate or altered codes a
     assert.equal(changes.review.length, 1);
   }
   for (const values of [[], [""], [...before[key], ...before[key]], ["4xx or 5xx"],
-    ["4xx except 4090, or 5xx"], ["4xx except 409, or 3xx"]]) {
+    ["4xx except 4090, or 5xx"], ["4xx except 409, or 3xx"], ["non-408 4XX or 5XX"],
+    ["non-409 4XXX, or 5xx"], ["4xx except 409X, or 5xx"]]) {
     const candidate = { ...before, [key]: values };
     assert.ok(sourceIssues(source, candidate).some(gap => gap.startsWith(key)));
     const changes = ordinaryChanges(before, candidate);
@@ -203,7 +207,7 @@ test("response references are distinct from the case's free text and the step's 
   const baseline = ordinaryFacts(html.replace("レスポンス 200 OK", "レスポンス " + original));
   assert.deepEqual(sourceIssues(spec, baseline), []);
   assert.deepEqual(before[key], ["200 OK"]);
-  for (const value of ["A-Search.P2.response", "A-Search.P1.responseX", "A-Other.P1.response"]) {
+  for (const value of ["A-Search.P2.response", "A-Search.P1.responseX", "A-Other.P1.response", "A-search.P1.response"]) {
     const candidate = { ...baseline, [key]: [value] };
     assert.ok(sourceIssues(spec, candidate).some(gap => gap.startsWith(key)));
     assert.equal(ordinaryChanges(baseline, candidate).issues.length, 1);
