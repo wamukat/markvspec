@@ -447,7 +447,8 @@ test("renders generated design document sections without launching VS Code", () 
 
   assert.match(html, /<section class="doc-section screen-spec-section"[^>]*>/);
   assertPatternsInOrder(html, [
-    /<h2 id="screen">Screen<\/h2>/,
+    /<h1 id="screen" class="screen-title">Login<\/h1>/,
+    /<div class="screen-id">/,
     /<nav class="toc-inline"/,
     numberedHeadingPattern(2, "States"),
     numberedHeadingPattern(2, "State Flow"),
@@ -466,7 +467,7 @@ test("renders generated design document sections without launching VS Code", () 
   assert.doesNotMatch(html, /<h2>Free-form Sections<\/h2>\s*<p class="spec-empty">None\.<\/p>/);
   assert.doesNotMatch(html, /<section class="doc-section note-section">/);
   assert.match(html, /<div class="screen-id"><code>SCR-LOGIN<\/code><\/div>/);
-  assert.match(html, /<div class="screen-title">Login<\/div>/);
+  assert.doesNotMatch(html, /<h2 id="screen">|<div class="screen-overview-badges">/);
   assert.match(html, /<h3>Basic Info<\/h3>/);
   assert.match(html, /<dt>Route<\/dt><dd>\/login<\/dd>/);
   assert.doesNotMatch(html, /<dt>Viewport<\/dt>/);
@@ -2799,10 +2800,10 @@ title: ユーザー編集
   );
 
   assert.equal(result.screen.description, "管理者がユーザ情報を編集するための画面。");
-  assert.match(html, /<div class="screen-title">ユーザー編集<\/div>/);
+  assert.match(html, /<h1 id="screen" class="screen-title">ユーザー編集<\/h1>/);
   assert.match(html, /<div class="screen-description"><p class="note-paragraph">管理者がユーザ情報を編集するための画面。<\/p><\/div>/);
   assert.doesNotMatch(html, /preview hidden comment/);
-  assert.match(html, /<div class="screen-overview">\s*<div class="screen-overview-badges">[\s\S]*?<\/div>\s*<div class="screen-overview-main">/);
+  assert.match(html, /<div class="screen-overview screen-summary">\s*<h1 id="screen"[\s\S]*?<div class="screen-id">[\s\S]*?<div class="screen-description">/);
 });
 
 test("extracts preview render key fragments for partial updates", () => {

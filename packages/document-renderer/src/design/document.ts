@@ -608,18 +608,25 @@ function renderScreenSpec(result: ReturnType<typeof parseMarkVSpec>): string {
   const references = renderScreenReferences(result);
   const otherMetadata = renderScreenOtherMetadata(result);
 
+  const isScreen = screen.type !== "template" && screen.type !== "partial";
+  const description = screen.description ? `<div class="screen-description">${renderMarkdownSectionContent(result, screen.description.split(/\r?\n/u))}</div>` : "";
+  const overview = isScreen
+    ? `<div class="screen-overview screen-summary">
+        <h1 id="${screenAnchor()}" class="screen-title">${text(title || heading)}</h1>
+        ${screen.id && screen.id !== title ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
+        ${description}
+      </div>`
+    : `<h2 id="${screenAnchor()}">${heading}</h2>
+      <div class="screen-overview">
+        <div class="screen-overview-badges">${renderSemanticChip(screen.type ?? "screen", undefined, "type")}</div>
+        <div class="screen-overview-main">
+          ${screen.id ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
+          ${title ? `<div class="screen-title">${text(title)}</div>` : ""}
+          ${description}
+        </div>
+      </div>`;
   return `<section class="doc-section screen-spec-section"${sourceAnchorAttributesForScreen(result)}>
-    <h2 id="${screenAnchor()}">${heading}</h2>
-    <div class="screen-overview">
-      <div class="screen-overview-badges">
-        ${renderSemanticChip(screen.type ?? "screen", undefined, "type")}
-      </div>
-      <div class="screen-overview-main">
-        ${screen.id ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
-        ${title ? `<div class="screen-title">${text(title)}</div>` : ""}
-        ${screen.description ? `<div class="screen-description">${renderMarkdownSectionContent(result, screen.description.split(/\r?\n/u))}</div>` : ""}
-      </div>
-    </div>
+    ${overview}
     ${facts.length > 0 ? `<section class="screen-meta-block"><h3>${label(result, "basicInfo")}</h3>${renderDefinitionList(facts)}</section>` : ""}
     ${references}
     ${otherMetadata}

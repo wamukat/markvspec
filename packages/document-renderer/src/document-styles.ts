@@ -11,6 +11,12 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document{min-width:0;overflow-wrap:anywhere}
 .document .screen-overview,.document .toc-inline,.toc,.document .action-detail{border-radius:0;box-shadow:none;border-color:var(--doc-line)}
 .document .screen-overview{border:0;border-top:3px solid var(--doc-ink);padding-inline:0}
+.document .screen-summary{border:0;padding:0;margin:0}
+.document .screen-summary h1{border:0;padding:0;margin:0}
+.document .screen-summary .screen-id{margin-top:4px}
+.document .screen-summary .screen-id code{white-space:normal;overflow-wrap:anywhere;max-width:100%;font-weight:500;color:var(--doc-muted)}
+.document .screen-summary .screen-description{margin-top:10px}
+.document .screen-summary + .screen-meta-block{margin:18px 0 0;border-top:1px solid var(--doc-line)}
 .document .screen-id code{background:none;border:none;color:var(--doc-link);padding:0}
 .document .doc-section>h2,.document .state-comparison>h3{color:var(--doc-ink);line-height:1.5;border-bottom:2px solid currentColor;padding-bottom:8px;break-after:avoid}
 .document :is(.state-screen-heading,.state-viewport-section>h3,.state-comparison h4,.action-detail h3){color:var(--doc-ink);background:var(--doc-band)}
