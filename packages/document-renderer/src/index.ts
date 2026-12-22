@@ -1,4 +1,4 @@
-import { actionOriginRows, multipleResponseSources, responseSourceNote } from "./action-origins.js";
+import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, responseSourceNotes, transitionOriginChain } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
 import { buildViewportStateScreenReadModels, resolveDisplayMessageReference } from "@markvspec/core/browser";
@@ -1072,54 +1072,17 @@ function renderStaticActionTransitionSource(
 ): string {
   const actionReference = renderStaticActionReference(result, action);
   if (multipleResponseSources(action).length) {
-    const note = responseSourceNote(result, action, messages.responseSource, transition);
+    const note = responseSourceNotes(result, action, messages.responseSource, transition).join(" · ");
     return note ? `${actionReference}<div class="mm-ref-chip-note">${escapeHtml(note)}</div>` : actionReference;
   }
   const notes = [
-    isStaticDocumentLifecycleTrigger(action.triggeredBy) ? action.triggeredBy : "",
-    ...staticTransitionOriginChain(result, action, transition.result)
+    isDocumentLifecycleTrigger(action.triggeredBy) ? action.triggeredBy : "",
+    ...transitionOriginChain(result, action, transition)
   ].filter(Boolean);
   if (notes.length === 0) {
     return actionReference;
   }
   return `${actionReference}<div class="mm-ref-chip-note">${notes.map(escapeHtml).join(" -&gt; ")}</div>`;
-}
-
-function staticTransitionOriginChain(
-  result: MarkVSpecParseResult,
-  action: MarkVSpecParseResult["actions"][number],
-  resultName: string | undefined
-): string[] {
-  const trigger = action.triggeredBy;
-  const responseTrigger = trigger ? /^(A-[\p{L}\p{N}-]+)\.(P[A-Za-z0-9_-]+)\.response$/u.exec(trigger) : undefined;
-  if (!responseTrigger) {
-    return [];
-  }
-  const sourceAction = result.actions.find((candidate) => candidate.id === responseTrigger[1]);
-  if (!isStaticDocumentLifecycleTrigger(sourceAction?.triggeredBy)) {
-    return [];
-  }
-  return [
-    sourceAction.triggeredBy,
-    sourceAction.id,
-    trigger,
-    staticTransitionCaseReference(action, resultName)
-  ].filter((part): part is string => Boolean(part));
-}
-
-function staticTransitionCaseReference(
-  action: MarkVSpecParseResult["actions"][number],
-  resultName: string | undefined
-): string {
-  if (!resultName) {
-    return action.id;
-  }
-  for (const step of action.processSteps) {
-    if (step.outcomes.some((outcome) => outcome.result === resultName)) {
-      return `${action.id}.${step.marker ?? step.name}.${resultName}`;
-    }
-  }
-  return `${action.id}.${resultName}`;
 }
 
 function renderStaticActionReference(
@@ -1136,10 +1099,6 @@ function renderStaticStateLabel(value: string): string {
 
 function renderStaticResultLabel(value: string): string {
   return `<code class="mm-doc-label mm-doc-label-result">${escapeHtml(value)}</code>`;
-}
-
-function isStaticDocumentLifecycleTrigger(trigger: string | undefined): trigger is string {
-  return trigger === "page.load" || trigger === "partial.render" || trigger === "screen.load";
 }
 
 function renderHistorySection(result: MarkVSpecParseResult, messages: RendererMessages): string {

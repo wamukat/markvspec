@@ -160,3 +160,67 @@ test("a route parameter and conditional processing remain in their declared step
   assert.match(text(detail), /idle.*calculate\(\).*selected.*status: &quot;active&quot;.*SCR-NEXT.*next/);
   assert.equal(detail.match(/status:/g)?.length, 1);
 });
+
+test("the screen transition table keeps namesake navigation cases with their own response", () => {
+  const source = parallel.split("  - response: A-InitialLoad.P2.response")[0] + `- case: accepted
+  - response: first
+  - navigate: SCR-FIRST
+  - stop
+#### P2: Process Read second
+- receive:
+  - response: A-InitialLoad.P2.response
+- case: accepted
+  - response: second
+  - navigate: SCR-SECOND
+  - stop
+`;
+  const result = parseMarkVSpec(source);
+  for (const pdf of [false, true]) {
+    const html = renderDesignDocumentHtml(result, "", { pdf });
+    const table = html.split("Screen Transitions").at(-1) ?? "";
+    const rows = [...table.matchAll(/<tr\b[^>]*>[^]*?<\/tr>/gu)].map(row => text(row[0]));
+    const first = rows.find(row => row.includes("SCR-FIRST")) ?? "";
+    const second = rows.find(row => row.includes("SCR-SECOND")) ?? "";
+    assert.match(first, /A-HandleInitialLoadResponse\.P1\.accepted Response source: A-InitialLoad\.P1\.response/);
+    assert.doesNotMatch(first, /P2\.response|SCR-SECOND/);
+    assert.match(second, /A-HandleInitialLoadResponse\.P2\.accepted Response source: A-InitialLoad\.P2\.response/);
+    assert.doesNotMatch(second, /P1\.response|SCR-FIRST/);
+  }
+});
+
+test("a single response does not conflate two steps with identically named cases", () => {
+  for (const second of [
+    "- receive:\n  - response: A-InitialLoad.P1.response\n- case: accepted\n  - response: second",
+    "- case: accepted\n  - description: second"
+  ]) {
+    const source = parallel.split("  - response: A-InitialLoad.P2.response")[0] + `- case: accepted
+  - response: first
+  - state: idle
+  - stop
+#### P2: Process Read second
+${second}
+  - state: initialize-error
+  - stop
+`;
+    for (const [i, html] of documents(source).entries()) {
+      const [before, , after] = html.split('<article class="action-detail"');
+      // The webview uses one transition matrix row, with idle and
+      // initialize-error in adjacent columns. The exports include a case table.
+      const rows = [...before.matchAll(/<tr\b[^>]*>[^]*?<\/tr>/gu)].map(row => row[0]);
+      const matrix = rows.find(row => row.includes("A-HandleInitialLoadResponse.P1.accepted")) ?? "";
+      const cells = [...matrix.matchAll(/<td\b[^>]*>[^]*?<\/td>/gu)].map(cell => text(cell[0]));
+      const first = i === 1 ? cells[2] : rows.map(text).find(row => row.includes("initializing idle accepted")) ?? "";
+      const secondRow = i === 1 ? cells[3] : rows.map(text).find(row => row.includes("initializing initialize-error accepted")) ?? "";
+      assert.match(first, /A-HandleInitialLoadResponse\.P1\.accepted/);
+      assert.doesNotMatch(first, /P2\.accepted/);
+      assert.match(secondRow, /A-HandleInitialLoadResponse\.P2\.accepted/);
+      assert.doesNotMatch(secondRow, /P1\.accepted/);
+      if (i > 0) {
+        const details = text(after.split("</article>")[0]);
+        assert.match(details, /To: idle .*A-HandleInitialLoadResponse\.P1\.accepted/);
+        assert.match(details, /To: initialize-error .*A-HandleInitialLoadResponse\.P2\.accepted/);
+        assert.doesNotMatch(details, /To: initialize-error .*A-HandleInitialLoadResponse\.P1\.accepted/);
+      }
+    }
+  }
+});

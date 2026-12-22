@@ -1,8 +1,9 @@
-import { actionOriginRows, multipleResponseSources, renderActionOrigins, responseSourceNote } from "../action-origins.js";
+import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNotes, transitionOriginChain } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
 import {
+  actionTriggerLabels,
   effectiveHistoryFields,
   latestHistoryBasicInfo,
   resolveDisplayMessageReference,
@@ -1028,7 +1029,9 @@ function renderScreenTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>):
   const rows = result.actions.flatMap((action) => action.transitions
     .filter((transition) => isTerminalTransitionTarget(transition.to))
     .map((transition) => [
-      renderActionOrigins(action, escapeHtml(label(result, "responseSource")), trigger => renderTrigger(result, trigger)),
+      multipleResponseSources(action).length
+        ? responseSourceNotes(result, action, label(result, "responseSource"), transition).map(escapeHtml).join("<br>")
+        : actionTriggerLabels(action).map(trigger => renderTrigger(result, trigger)).join("<br>"),
       renderScreenTransitionAction(result, action, transition.result),
       renderStateLabel(transition.from),
       renderScreenTransitionTarget(result, transition.to),
@@ -1087,21 +1090,6 @@ function findActionOutcomeForTransition(
     ...action.outcomes,
     ...action.processSteps.flatMap((step) => step.outcomes)
   ].find((outcome) => isOutcomeForTransition(outcome, transition));
-}
-
-function isOutcomeForTransition(
-  outcome: ReturnType<typeof parseMarkVSpec>["actions"][number]["outcomes"][number] | ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number]["outcomes"][number],
-  transition: ReturnType<typeof parseMarkVSpec>["actions"][number]["transitions"][number]
-): boolean {
-  if (outcome.result !== transition.result || outcome.to !== transition.to) {
-    return false;
-  }
-
-  const transitionLines = [
-    ...(outcome.propertyLocations.state ?? []),
-    ...(outcome.propertyLocations.navigate ?? [])
-  ].map((location) => location.line);
-  return transitionLines.length === 0 || transitionLines.includes(transition.location.line);
 }
 
 function isTerminalTransitionTarget(target: string): boolean {
@@ -1763,59 +1751,14 @@ function renderTransitionOriginChainText(
   showLabel = false
 ): string {
   if (multipleResponseSources(action).length) {
-    return escapeHtml(responseSourceNote(result, action, label(result, "responseSource"), transition));
+    return escapeHtml(responseSourceNotes(result, action, label(result, "responseSource"), transition).join(" · "));
   }
-  const chain = transitionOriginChain(result, action, transition.result);
+  const chain = transitionOriginChain(result, action, transition);
   if (chain.length === 0) {
     return "";
   }
   const prefix = showLabel ? `${escapeHtml(label(result, "triggeredBy"))}: ` : "";
   return prefix + chain.map((part) => escapeHtml(part)).join(" -&gt; ");
-}
-
-function transitionOriginChain(
-  result: ReturnType<typeof parseMarkVSpec>,
-  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  resultName: string | undefined
-): string[] {
-  const trigger = action.triggeredBy;
-  const responseTrigger = trigger ? /^(A-[\p{L}\p{N}-]+)\.(P[A-Za-z0-9_-]+)\.response$/u.exec(trigger) : undefined;
-  if (!responseTrigger) {
-    return [];
-  }
-
-  const sourceAction = result.actions.find((candidate) => candidate.id === responseTrigger[1]);
-  if (!isDocumentLifecycleTrigger(sourceAction?.triggeredBy)) {
-    return [];
-  }
-
-  const caseReference = transitionCaseReference(action, resultName);
-  return [
-    sourceAction.triggeredBy,
-    sourceAction.id,
-    trigger,
-    caseReference
-  ].filter((part): part is string => Boolean(part));
-}
-
-function transitionCaseReference(
-  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  resultName: string | undefined
-): string {
-  if (!resultName) {
-    return action.id;
-  }
-
-  for (const step of action.processSteps) {
-    if (step.outcomes.some((outcome) => outcome.result === resultName)) {
-      return `${action.id}.${step.marker ?? step.name}.${resultName}`;
-    }
-  }
-  return `${action.id}.${resultName}`;
-}
-
-function isDocumentLifecycleTrigger(trigger: string | undefined): trigger is string {
-  return trigger === "page.load" || trigger === "partial.render" || trigger === "screen.load";
 }
 
 function renderActionNavigationParams(
