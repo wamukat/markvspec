@@ -1645,6 +1645,8 @@ title: Cost
 - case: failure
   - state: failed
 `;
+  const origin = (id: string) => `<dt>Trigger</dt><dd>E-${id}.click</dd>`;
+  const name = (label: string) => `<dt>Element label</dt><dd>${label}</dd>`;
   const triggers = (html: string) => html.match(/E-\w+\.click/g) ?? [];
   for (const both of [false, true]) {
     const html = renderStaticDesignDocumentHtml(parseMarkVSpec(both ? source.replace("when: failed", "when: ready") : source));
@@ -1653,8 +1655,10 @@ title: Cost
     assert.deepEqual(triggers(views[1]!), both ? all : ["E-Send.click"]);
     assert.deepEqual(triggers(views[2]!.split('id="action-details"')[0]!), both ? [] : ["E-Retry.click"]);
     assert.deepEqual(triggers(html.split('id="action-details"')[1]!), all);
-    assert.match(html, /<dt>Trigger<\/dt><dd>Retry E-Retry\.click<br>Send E-Send\.click<\/dd>/);
+    assert.ok(html.includes(origin("Retry") + name("Retry") + origin("Send") + name("Send")));
   }
+  const mixed = renderStaticDesignDocumentHtml(parseMarkVSpec(source.replace("- label: Retry\n", "")));
+  assert.ok(mixed.includes(origin("Retry") + origin("Send") + name("Send")));
 });
 
 test("Japanese action details distinguish a form binding from the click and response", () => {
@@ -1663,8 +1667,8 @@ test("Japanese action details distinguish a form binding from the click and resp
     .replace("label: Submit\n", "label: 申込 & 確認\n");
   const html = renderStaticDesignDocumentHtml(parseMarkVSpec(source));
   const [, submit, response] = html.split('<article class="action-detail">');
-  assert.match(submit!, /<dt>トリガー<\/dt><dd>申込 &amp; 確認 E-SubmitButton\.click<\/dd>/);
-  assert.match(submit!, /<dt>フォーム送信<\/dt><dd>Submit request F-SubmitRequest\.submit<\/dd>/);
+  assert.ok(submit!.includes("<dt>トリガー</dt><dd>E-SubmitButton.click</dd><dt>要素の表示名</dt><dd>申込 &amp; 確認</dd>"));
+  assert.ok(submit!.includes("<dt>フォーム送信</dt><dd>F-SubmitRequest.submit</dd><dt>フォーム名</dt><dd>Submit request</dd>"));
   assert.match(submit!, /<dt>開始状態<\/dt><dd>[^<]*<code[^>]*>idle<\/code>/);
   assert.match(response!, /<dt>トリガー<\/dt><dd>A-SubmitRequest\.P2\.response<\/dd>/);
   assert.doesNotMatch(response!, /<dt>フォーム送信<\/dt>/);

@@ -1,4 +1,4 @@
-import { actionOrigins } from "./action-origins.js";
+import { actionOriginRows } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
 import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
@@ -778,15 +778,9 @@ function renderStaticActionDetail(
   messages: RendererMessages,
   action: MarkVSpecParseResult["actions"][number]
 ): string {
-  const { triggers, forms } = actionOrigins(result, action);
   const rows = [
     [messages.overview, renderStaticEntityOverview(result, action.overview ?? [])],
-    [messages.trigger, triggers.map(({ event, name }) =>
-      (name ? escapeHtml(name) + " " : "") + escapeHtml(event)
-    ).join("<br>")],
-    [messages.formSubmission, forms.map(({ event, name }) =>
-      (name ? escapeHtml(name) + " " : "") + escapeHtml(event)
-    ).join("<br>")],
+    ...actionOriginRows(result, action).map(([key, value]) => [messages[key], escapeHtml(value)]),
     [messages.actionStartState, action.fromStates.map(renderStaticStateLabel).join(", ")],
     [messages.process, renderStaticProcessSteps(result, messages, action)],
     [messages.notes, renderStaticEntityNotes(result, action.notes ?? [])]

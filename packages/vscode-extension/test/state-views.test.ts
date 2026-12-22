@@ -1759,7 +1759,7 @@ title: Markerless
   assert.doesNotMatch(html, /<h2>Visibility \/ Availability<\/h2>/);
   assert.match(html, new RegExp(`<td>${detailLayoutRefById("L-Form", "L-Form")}</td><td>stack</td><td>${specSectionPattern("Items", [`Email: ${detailIdRef("E-メールアドレス入力")}`, detailIdRef("E-SubmitButton")])}</td><td><ul class="spec-list"><li>visible: user\\.role is admin \\[not evaluated in preview\\]</li><li>visible: user\\.can access login \\[not evaluated in preview\\]</li></ul></td><td>-</td>`));
   assert.match(html, new RegExp(`email: ${detailElementRef("E-メールアドレス入力", "E-メールアドレス入力")}\\.value`));
-  assert.match(html, new RegExp(`<dt>Trigger</dt><dd>Submit &amp; Continue ${detailElementRef("E-SubmitButton", "E-SubmitButton")}\\.click</dd>`));
+  assert.match(html, new RegExp(`<dt>Trigger</dt><dd>${detailElementRef("E-SubmitButton", "E-SubmitButton")}\\.click</dd><dt>Element label</dt><dd>Submit &amp; Continue</dd>`));
   assert.match(html, /S0 --&gt;\|&quot;A-Submit&quot;\| S1/);
   const idleSection = stateSection(html, "idle");
   assert.doesNotMatch(idleSection, /system-events-box/);

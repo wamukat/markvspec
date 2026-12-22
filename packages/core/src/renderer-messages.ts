@@ -3,6 +3,8 @@ export type MarkVSpecLocale = "en" | "ja";
 export type MessageKey =
   | "action"
   | "actionStartState"
+  | "elementLabel"
+  | "formName"
   | "formSubmission"
   | "actionDetails"
   | "actionTransitions"
@@ -329,6 +331,8 @@ const en: Record<MessageKey, string> = {
   formControls: "Form Controls",
   fragmentContent: "Fragment / Content",
   actionStartState: "Start state",
+  elementLabel: "Element label",
+  formName: "Form name",
   formSubmission: "Form submission",
   from: "From",
   history: "History",
@@ -582,6 +586,8 @@ const ja: Record<MessageKey, string> = {
   formControls: "フォーム要素",
   fragmentContent: "差し替え内容",
   actionStartState: "開始状態",
+  elementLabel: "要素の表示名",
+  formName: "フォーム名",
   formSubmission: "フォーム送信",
   from: "遷移元",
   history: "変更履歴",

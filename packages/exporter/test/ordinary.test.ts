@@ -47,14 +47,39 @@ test("same 200 response and shared controls retain distinct case effects", () =>
   payload.first().text(payload.last().text());
   payload.last().text(first);
   card.find("li").filter((_, el) => $(el).text() === "処理を停止").first().remove();
-  const trigger = $(".action-detail").first().find("dd").first();
-  trigger.text(trigger.text().replace("再検索 E-Bottom.click", ""));
+  const trigger = $(".action-detail").first().find("dd").filter((_, el) => $(el).text() === "E-Bottom.click");
+  assert.equal(trigger.length, 1);
+  trigger.remove();
   const after = ordinaryFacts($.html());
   const issues = sourceIssues(source, after);
   for (const path of ["A-Search/trigger", "A-Read/P1/found/display", "A-Read/P1/empty/display", "A-Read/P1/found expected once 処理を停止"]) {
     assert.ok(issues.some(issue => issue.startsWith(path)), issues.join("\n"));
     assert.ok(ordinaryChanges(before, after).issues.some(issue => issue.startsWith(path.split(" ")[0])));
   }
+});
+
+test("origin names belong to their own event, including in prior inline output", () => {
+  const { html, before, source } = fixture(shared);
+  const $ = load(html);
+  const card = $(".action-detail").first();
+  const labels = card.find("dt").filter((_, el) => $(el).text() === "要素の表示名");
+  assert.equal(labels.length, 2);
+  const names = labels.next("dd");
+  const original = names.first().text();
+  names.first().text(names.last().text());
+  names.last().text(original);
+  const swapped = ordinaryFacts($.html());
+  assert.ok(sourceIssues(source, swapped).some(path => path.startsWith("A-Search/trigger ")));
+  assert.ok(ordinaryChanges(before, swapped).issues.some(path => path.startsWith("A-Search/trigger ")));
+  const dl = card.children("dl");
+  dl.children().slice(0, 8).remove();
+  dl.prepend("<dt>トリガー</dt><dd>再検索 E-Bottom.click<br>検索 E-Top.click</dd>");
+  const inline = ordinaryFacts($.html());
+  assert.deepEqual(sourceIssues(source, inline), []);
+  assert.deepEqual(inline["A-Search/trigger"], before["A-Search/trigger"]);
+  assert.ok(ordinaryChanges(before, inline).issues.some(path => path.startsWith("A-Search/trigger-label ")));
+  dl.children("dd").first().html("E-Bottom.click<br>E-Top.click");
+  assert.ok(sourceIssues(source, ordinaryFacts($.html())).some(path => path.startsWith("A-Search/trigger ")));
 });
 
 test("an existing figure is not an interchangeable destination", () => {
