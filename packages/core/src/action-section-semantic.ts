@@ -19,6 +19,7 @@ import { createUnsupportedStructuredItemDiagnostic } from "./source-text-diagnos
 
 interface ListItemView {
   text: string;
+  sourceLines?: string[];
   depth: number;
   range?: { start: { line: number } };
 }
@@ -223,7 +224,7 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
         currentProcessHasStructuredContent = true;
         for (const item of support.listItems([block])) {
           const bullet = support.parsedBulletFromListItem(item);
-          currentActionContext = applyActionBulletToContext(currentAction, sectionNestedBullet(bullet), currentActionContext, diagnostics, support.preserveCases);
+          currentActionContext = applyActionBulletToContext(currentAction, { ...sectionNestedBullet(bullet), sourceLines: item.sourceLines }, currentActionContext, diagnostics, support.preserveCases);
         }
         continue;
       }

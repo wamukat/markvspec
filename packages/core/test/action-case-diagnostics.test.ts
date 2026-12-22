@@ -92,3 +92,41 @@ test("leaves valid case effects, parameter names and prose alone", () => {
     assert.deepEqual(parseMarkVSpec(screen(effect)).diagnostics, [], effect);
   }
 });
+
+test("locates unmarked element lines across Markdown breaks and retains explicit update details", () => {
+  for (const separator of ["\n", "  \n", "\\\n", "\n\n", "\r\n"]) {
+    for (const [block, detail] of [
+      ["display", "target: L-Page"],
+      ["update", ""],
+      ["update", "target: L-Page"],
+      ["update", "mode: replace"],
+      ["update", "fragment: notice"]
+    ]) {
+      const target = detail && !detail.startsWith("target:") ? "\n    - target: L-Page" : "";
+      const first = `${block}:${target}${detail ? `\n    - ${detail}` : ""}`;
+      const source = screen(`${first}${separator}      element: E-Note`);
+      const { diagnostics, actions } = parseMarkVSpec(source);
+      assert.equal(diagnostics.length, 1, source);
+      assert.equal(diagnostics[0].severity, "warning");
+      assert.equal(diagnostics[0].code, block === "display" ? "action.process.missingElementBullet" : "action.process.updateElement");
+      assert.equal(diagnostics[0].line, lineNumber(source, "      element: E-Note"));
+      const [selected, next] = actions[0].processSteps[0].outcomes;
+      assert.equal(selected.display, undefined);
+      assert.equal(selected.target, block === "update" && detail ? "L-Page" : undefined);
+      assert.equal(selected.mode, detail.startsWith("mode:") ? "replace" : undefined);
+      assert.equal(selected.fragment, detail.startsWith("fragment:") ? "notice" : undefined);
+      assert.equal(selected.flow, "stop");
+      assert.equal(next.display?.element, "E-Note");
+    }
+  }
+});
+
+test("keeps update children after a malformed continuation and ignores element in description prose", () => {
+  const source = screen("update:  \n      element: E-Note\n    - target: L-Page\n    - fragment: notice");
+  const { actions, diagnostics } = parseMarkVSpec(source);
+  assert.deepEqual(diagnostics.map(d => d.code), ["action.process.updateElement"]);
+  const [selected] = actions[0].processSteps[0].outcomes;
+  assert.equal(selected.target, "L-Page");
+  assert.equal(selected.fragment, "notice");
+  assert.deepEqual(parseMarkVSpec(screen("description: An example  \n      element: E-Note")).diagnostics, []);
+});

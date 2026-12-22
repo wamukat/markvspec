@@ -15,6 +15,7 @@ import type { MarkVSpecAction, MarkVSpecActionOutcome, MarkVSpecDiagnostic, Mark
 
 export interface ActionBulletInput {
   text: string;
+  sourceLines?: string[];
   indent: number;
   location: SourceLocation;
 }
@@ -565,52 +566,57 @@ function applyProcessStepDirectCaseBullet(
   }
 
   const nestedBlock = activeNestedBlock(context, bullet);
-  const flowUnderEffects = context.processEffectsIndent !== undefined && bullet.indent > context.processEffectsIndent;
-  applyProcessStepCaseEffect(action, step, outcomeName, bullet, nestedBlock, diagnostics, flowUnderEffects);
+  const params = { actionId: action.id, step: step.marker ?? step.name, result: outcomeName };
+  const effect = checkCaseEffectBullet(bullet, nestedBlock, params, diagnostics);
+  if (effect) {
+    const flowUnderEffects = context.processEffectsIndent !== undefined && bullet.indent > context.processEffectsIndent;
+    const outcome = getProcessStepOutcome(step, outcomeName, effect.location);
+    applyStructuredEffectToOutcome(action, outcome, outcomeName, effect, nestedBlock, diagnostics, `process step ${step.name} case ${outcomeName}`, flowUnderEffects);
+  }
   return {
     block: "process",
     processStep: step,
     processOutcome: outcomeName,
     processOutcomeIndent: context.processOutcomeIndent,
     processEffectsIndent: context.processEffectsIndent,
-    ...nextNestedContext(bullet, context)
+    ...nextNestedContext(effect ?? bullet, context)
   };
 }
 
-function applyProcessStepCaseEffect(
-  action: MarkVSpecAction,
-  step: MarkVSpecProcessStep,
-  result: string,
+function checkCaseEffectBullet(
   bullet: ActionBulletInput,
-  currentNestedBlock: ProcessNestedBlock | undefined,
-  diagnostics: MarkVSpecDiagnostic[],
-  flowUnderEffects = false
-): void {
-  // Markdown folds a line without a list marker into the preceding item.
-  // Diagnose it before splitKeyValue loses the line or treats it as a value.
-  const [first, second] = bullet.text.split(/\r?\n/u, 2);
-  const params = { actionId: action.id, step: step.marker ?? step.name, result };
-  if (!currentNestedBlock && /^display\s*:\s*\S/u.test(bullet.text)) {
-    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.inlineDisplay", params, bullet.location.line));
-    return;
+  nestedBlock: ProcessNestedBlock | undefined,
+  params: { actionId: string; step: string; result: string },
+  diagnostics: MarkVSpecDiagnostic[]
+): ActionBulletInput | undefined {
+  const line = bullet.location.line;
+  if (!nestedBlock && /^display\s*:\s*\S/u.test(bullet.text)) {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.inlineDisplay", params, line));
+    return undefined;
   }
-  if (currentNestedBlock === "update" && /^element\s*:/u.test(first)) {
-    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, bullet.location.line));
-    return;
+  if (nestedBlock === "update" && /^element\s*:/u.test(bullet.text)) {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, line));
+    return undefined;
   }
-  if (second && /^\s*element\s*:/u.test(second)) {
-    if (currentNestedBlock === "display" && /^target\s*:/u.test(first)) {
-      diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.missingElementBullet", params, bullet.location.line + 1));
-      return;
-    }
-    if ((!currentNestedBlock && /^update\s*:\s*$/u.test(first)) ||
-        (currentNestedBlock === "update" && /^target\s*:/u.test(first))) {
-      diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, bullet.location.line + 1));
-      return;
-    }
+
+  // Markdown can join hard breaks and separate paragraphs into the item text.
+  // Use the original lines to locate an unmarked element before parsing a value.
+  const lines = bullet.sourceLines;
+  if (!lines || lines.length < 2) return bullet;
+  const offset = lines.findIndex((text, index) => index > 0 && text.trim() !== "");
+  if (offset < 0 || !/^\s*element\s*:/u.test(lines[offset])) return bullet;
+
+  const first = lines[0].replace(/^\s*(?:[-+*]|\d+[.)])\s+/u, "").replace(/\\$/u, "").trimEnd();
+  const [key] = splitKeyValue(first);
+  if (nestedBlock === "display" && key.trim() === "target") {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.missingElementBullet", params, line + offset));
+    return undefined;
   }
-  const outcome = getProcessStepOutcome(step, result, bullet.location);
-  applyStructuredEffectToOutcome(action, outcome, result, bullet, currentNestedBlock, diagnostics, `process step ${step.name} case ${result}`, flowUnderEffects);
+  if ((!nestedBlock && /^update\s*:$/u.test(first)) || (nestedBlock === "update" && isUpdateEffectKey(key.trim()))) {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, line + offset));
+    return { ...bullet, text: first };
+  }
+  return bullet;
 }
 
 function createDeprecatedEffectsWrapperDiagnostic(actionId: string, line: number): MarkVSpecDiagnostic {

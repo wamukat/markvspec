@@ -2700,6 +2700,7 @@ function appendEntityBlockLines(lines: string[], block: BlockAst): void {
 
 interface ListItemView {
   text: string;
+  sourceLines?: string[];
   depth: number;
   range?: { start: { line: number } };
 }
@@ -2719,7 +2720,7 @@ function listItems(blocks: BlockAst[], depth = 0): ListItemView[] {
     }
     if (block.type === "listItem") {
       const effectiveDepth = depth === 0 && (block.range?.start.column ?? 1) > 1 ? block.range?.start.column ?? depth : depth;
-      items.push({ text: block.text, depth: effectiveDepth, range: block.range });
+      items.push({ text: block.text, depth: effectiveDepth, range: block.range, sourceLines: block.sourceLines });
       items.push(...listItems(block.children, depth + 1));
     }
   }
