@@ -1,3 +1,4 @@
+import { renderExternalDefinition } from "../static-entity-reference-presenter.js";
 import { processParameters, renderProcessCases } from "../process-cases.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, stepForTransition, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
@@ -226,13 +227,26 @@ export function renderViewportStateScreensSpec(scope: DocumentScope, sectionNumb
 function stateViewsRenderContext(
   result: ReturnType<typeof parseMarkVSpec>,
   markdownResult: ReturnType<typeof parseMarkVSpec> = result,
-  pdf = false
+  pdf = false,
+  composed = result
 ): StateViewsRenderContext {
+  const local = markdownRenderOptions(markdownResult);
+  const prose: MarkdownRenderOptions = {
+    renderEntityReference(id) {
+      if (composed.screen.template && composed !== markdownResult) {
+        const ref = resolveMarkVSpecEntityReference(composed, id);
+        if (ref && !resolveMarkVSpecEntityReference(markdownResult, id)) {
+          return renderExternalDefinition(composed.screen.template, ref, escapeHtml);
+        }
+      }
+      return local.renderEntityReference?.(id);
+    }
+  };
   const elementSpec = createElementSpecSummaryRenderer({
     pdf,
     label: (key) => label(result, key),
-    renderEntityOverview: (lines) => renderEntityOverview(markdownResult, lines),
-    renderEntityNotes: (notes) => renderEntityNotes(markdownResult, notes),
+    renderEntityOverview: (lines) => renderEntityOverviewBase(lines, prose),
+    renderEntityNotes: (notes) => renderEntityNotesBase(notes, prose),
     renderExpressionTokens,
     renderParamSource: (source) => renderParamSource(result, source),
     renderSourceSummary,
@@ -256,8 +270,8 @@ function stateViewsRenderContext(
       sourceAnchorAttributes: sourceAnchorAttributesForId(result, layout.id)
     }),
     renderIcon: renderPreviewIcon,
-    renderEntityOverview: (lines) => renderEntityOverview(markdownResult, lines),
-    renderEntityNotes: (notes) => renderEntityNotes(markdownResult, notes),
+    renderEntityOverview: (lines) => renderEntityOverviewBase(lines, prose),
+    renderEntityNotes: (notes) => renderEntityNotesBase(notes, prose),
     renderElementTypeSummary,
     renderElementActionReferences: (element) => renderElementActionReferences(result, element),
     renderElementDescription: elementSpec.renderElementDescription,
@@ -288,8 +302,8 @@ function stateViewsRenderContext(
     },
     prose: {
       sectionProseForKind: (kind) => pdf && kind === "Actions" ? [] : sectionProseForKind(result, kind),
-      renderOverview: (lines) => renderEntityOverview(markdownResult, [...lines]),
-      renderNotes: (lines) => renderEntityNotes(markdownResult, [...lines])
+      renderOverview: (lines) => renderEntityOverviewBase([...lines], prose),
+      renderNotes: (lines) => renderEntityNotesBase([...lines], prose)
     },
     specFragments: {
       renderLayoutSpecFragment: (heading, content, headingLevel, emptyWhenRepeatedHidden) =>

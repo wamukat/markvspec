@@ -71,7 +71,7 @@ export interface PreviewDesignDocumentRenderingSupport {
   renderScreenTransitionsSpec(result: ParsedMarkVSpec): string;
   renderActionTransitionsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderDiagnosticsSpec(result: ParsedMarkVSpec): string;
-  stateViewsRenderContext(result: ParsedMarkVSpec, markdownResult?: ParsedMarkVSpec, pdf?: boolean): StateViewsRenderContext;
+  stateViewsRenderContext(result: ParsedMarkVSpec, markdownResult?: ParsedMarkVSpec, pdf?: boolean, composed?: ParsedMarkVSpec): StateViewsRenderContext;
   renderWireframeFor(
     result: ParsedMarkVSpec,
     viewport: string | undefined,
@@ -220,7 +220,7 @@ function renderViewportStateScreensSpec(
 ): string {
   const { wireframeResult } = scope;
   const { detailsResult, models } = views;
-  const renderContext = support.stateViewsRenderContext(detailsResult, scope.sourceResult, pdf);
+  const renderContext = support.stateViewsRenderContext(detailsResult, scope.sourceResult, pdf, wireframeResult);
   const viewportSections = models
     .map((viewportModel, index) => {
       const viewportNumber = sectionNumber ? `${sectionNumber}.${index + 1}` : undefined;

@@ -371,6 +371,9 @@ test("composed element references distinguish template actions from screen detai
   assert.match(standalone, /href="#action-detail-A-RefreshProfile"/);
   for (const pdf of [false, true]) {
     const html = renderDesignDocumentHtml(composed, "", { documentResult: screen, pdf });
+    assert.doesNotMatch(html, /#\{(?:A-Home|R-Access)\}/);
+    assert.match(html, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
+    assert.match(html, /<span data-mm-ref-id="R-Access">TPL-MYPAGE-SHELL \/ R1 \/ R-Access Access<\/span>/);
     assert.match(html, /<span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home<\/span>/);
     assert.doesNotMatch(html, /(?:id="|href="#)action-detail-A-Home"/);
     assert.match(html, /href="#action-detail-A-RefreshProfile"/);

@@ -86,3 +86,16 @@ export function staticEntityReferenceHref(reference: StaticEntityReference): str
   if (reference.kind === "error-code") return "#error-codes";
   return "#state-views";
 }
+
+
+// An external definition has no detail anchor in the composed screen.
+export function renderExternalDefinition(
+  template: string | undefined,
+  reference: StaticEntityReference,
+  escape: (value: string) => string
+): string {
+  const { id, marker, label } = reference;
+  const origin = [template, marker !== id ? marker : undefined, id].filter(Boolean).join(" / ");
+  const title = label !== id ? label : undefined;
+  return `<span data-mm-ref-id="${escape(id)}">${escape([origin, title].filter(Boolean).join(" "))}</span>`;
+}

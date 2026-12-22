@@ -15,6 +15,7 @@ import {
   type StaticStateViewRenderingSupport
 } from "./static-state-view-renderer.js";
 import {
+  renderExternalDefinition,
   renderStaticEntityReference,
   renderStaticElementDetailReference,
   renderStaticPreviewIcon
@@ -1310,10 +1311,7 @@ function renderInlineMarkdown(value: string, result: MarkVSpecParseResult, owner
     if (!reference) return match;
     if (owner !== result && reference.kind !== "element" && reference.kind !== "layout"
       && !resolveMarkVSpecEntityReference(owner, id)) {
-      const title = reference.label !== id ? reference.label : undefined;
-      const marker = reference.marker !== id ? reference.marker : undefined;
-      const origin = [result.screen.template, marker, id].filter(Boolean).join(" / ");
-      return `<span data-mm-ref-id="${escapeHtml(id)}">${escapeHtml([origin, title].filter(Boolean).join(" "))}</span>`;
+      return renderExternalDefinition(result.screen.template, reference, escapeHtml);
     }
     return renderStaticEntityReference(reference, staticEntityReferencePresenterSupport);
   });
