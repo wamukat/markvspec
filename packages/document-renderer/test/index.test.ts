@@ -1,3 +1,4 @@
+import { documentDesignCss } from "../src/document-styles.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -99,6 +100,37 @@ test("renders semantic spec table columns for marker and id tables", () => {
 
   const localizedMarkerTable = renderTableWithCells(["番号/ID", "種別"], [["E1", "Input"]]);
   assert.match(localizedMarkerTable, /<colgroup><col class="spec-table-col spec-table-col-marker-id"><col class="spec-table-col spec-table-col-default"><\/colgroup>/);
+});
+
+test("keeps full element IDs in flow beside stacked headings", () => {
+  const html = renderStaticDesignDocumentHtml(parseMarkVSpec(`---
+id: SCR-BOOK
+type: screen
+title: Book
+---
+
+# SCR-BOOK Book
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Book
+
+## Elements
+
+### E-Book Heading
+
+- level: 1
+- label: Book
+`));
+  assert.match(html, /class="mm-element mm-element-heading" data-mm-id="E-Book">Book<\/h1><span class="mm-annotation-row"><code [^>]*>E-Book<\/code>/);
+  assert.match(documentDesignCss(), /\.mm-layout-stack>\.mm-element-wrap-heading:has\(\.mm-marker-element\)\{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px\}/);
+  assert.match(documentDesignCss(), /\.mm-layout-stack>\.mm-element-wrap-heading:has\(\.mm-marker-element\)>\.mm-annotation-row\{position:static;order:-1;transform:none\}/);
 });
 
 test("renders empty state placeholders in static state previews", () => {

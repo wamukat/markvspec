@@ -151,12 +151,11 @@ main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ".
   .document .mm-wireframe .mm-layout-disabled{opacity:1;background-color:#f0f4f7;border-style:dashed}
   .document .mm-wireframe :is(.mm-element-input,.mm-element-select):not([disabled]){border-color:#8da2b1}
   .document .mm-wireframe .mm-marker-element{background:#fff7e9;border-color:#bd803c}
-  /* Reserve marker space in stacked fields only. Keep row and grid geometry intact. */
-  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-field-stack:has(.mm-element-wrap-annotated .mm-marker-element),
-  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-element-wrap-heading:has(.mm-marker-element){padding-inline-start:26px}
-  .document .mm-layout-stack>.mm-field-stack>.mm-element-wrap-annotated>.mm-annotation-row,
-  .document .mm-layout-stack>.mm-element-wrap-heading>.mm-annotation-row{left:0;top:50%;transform:translateY(-50%)}
-  .document .mm-layout-stack>.mm-field-stack>.mm-element-wrap-annotated>.mm-annotation-row{left:-26px}
+  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-field-stack:has(.mm-element-wrap-annotated .mm-marker-element){padding-inline-start:26px}
+  .document .mm-layout-stack>.mm-field-stack>.mm-element-wrap-annotated>.mm-annotation-row{left:-26px;top:50%;transform:translateY(-50%)}
+  /* Unnumbered headings use the full element ID. Let the marker size its own space. */
+  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-element-wrap-heading:has(.mm-marker-element){display:flex;align-items:center;flex-wrap:wrap;column-gap:6px}
+  body:not(.hide-marker-element) .document .mm-layout-stack>.mm-element-wrap-heading:has(.mm-marker-element)>.mm-annotation-row{position:static;order:-1;transform:none}
   .document .spec-table{border:1px solid var(--doc-grid);border-collapse:separate;border-spacing:0;border-radius:4px}
   .document .spec-table>thead>tr>th,.mm-export-diagnostics table>thead>tr>th{background:var(--doc-title,#29475b);color:white}
   .document .spec-table>thead>tr>th+th{border-left:1px solid #657e90}
