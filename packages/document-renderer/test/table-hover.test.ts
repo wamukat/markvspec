@@ -74,8 +74,15 @@ test("merged cells share the item highlight and print as a group", () => {
 
 test("diagnostic severity and numeric line stay legible next to long messages", () => {
   for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
-    // Shared rules can follow a screen-only block, for example the action case styles.
-    const shared = css.replace(/@media\s+[^{}]+\{(?:[^{}]|\{[^{}]*\})*\}/gu, "");
+    // Shared rules can follow media blocks containing nested @container or @page rules.
+    let depth = 0;
+    const shared = css.split("\n").filter(line => {
+      const topLevel = depth === 0 && !line.trimStart().startsWith("@");
+      depth += line.split("{").length - line.split("}").length;
+      return topLevel;
+    }).join("\n");
+    assert.equal(depth, 0);
+    assert.doesNotMatch(shared, /@container|@page|\.state-comparison \.spec-table td::before/u);
     assert.match(shared, /\.mm-diagnostic-severity\{white-space:nowrap\}/u);
     assert.match(shared, /\.mm-export-diagnostics table\)>thead>tr>th:nth-child\(2\)\{min-width:5ch\}/u);
     assert.match(shared, /\.spec-table:has\(\.mm-diagnostic-severity\)>tbody>tr>td:nth-child\(2\)\{white-space:nowrap\}/u);
