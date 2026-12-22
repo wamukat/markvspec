@@ -51,7 +51,7 @@ test("same 200 response and shared controls retain distinct case effects", () =>
   trigger.text(trigger.text().replace("再検索 E-Bottom.click", ""));
   const after = ordinaryFacts($.html());
   const issues = sourceIssues(source, after);
-  for (const path of ["A-Search/trigger", "A-Read/P1/found/display", "A-Read/P1/empty/display", "A-Read/P1/found missing 処理を停止"]) {
+  for (const path of ["A-Search/trigger", "A-Read/P1/found/display", "A-Read/P1/empty/display", "A-Read/P1/found expected once 処理を停止"]) {
     assert.ok(issues.some(issue => issue.startsWith(path)), issues.join("\n"));
     assert.ok(ordinaryChanges(before, after).issues.some(issue => issue.startsWith(path.split(" ")[0])));
   }
@@ -80,7 +80,7 @@ test("conditions belong to a specific validation and constraints to one figure",
   const $ = load(html);
   $(".validation-section code").filter((_, n) => $(n).text() === "range").closest("li").text("range: element, when: E-AgeInput.value is absent");
   const figure = $(".state-screen-section").first();
-  const cell = figure.find("td").filter((_, n) => $(n).text().includes("max length: 40")).first();
+  const cell = figure.find("li").filter((_, n) => $(n).text() === "max length: 40").first();
   cell.text(cell.text().replace("40", "4"));
   const after = ordinaryFacts($.html());
   assert.ok(ordinaryChanges(before, after).issues.some(p => p.includes("/input/E-UsernameInput")));
@@ -123,5 +123,51 @@ test("malformed bullets are separate source probes, never invented effects (#256
     const cases = parseMarkVSpec(source.replace(correct, malformed)).actions[1].processSteps[0].outcomes;
     assert.equal(cases[0].display?.element, undefined);
     assert.equal(cases[1].display?.element, "E-Empty");
+  }
+});
+
+test("an explanation must exist, but semantic differences require a reader", () => {
+  const { before, source, html } = fixture(form);
+  const $ = load(html);
+  const paragraph = $(".action-detail .entity-overview p").first();
+  const original = paragraph.text();
+  for (const wording of ["Disregard additional", "Accept further"]) {
+    paragraph.text(original.replace("Ignore further", wording));
+    const candidate = ordinaryFacts($.html());
+    const review: string[] = [];
+    assert.deepEqual(sourceIssues(source, candidate, review), omissions);
+    assert.equal(review.length, 1);
+    assert.match(review[0], /A-SubmitRequest\/prose/);
+    assert.equal(ordinaryChanges(before, candidate).review.length, 1);
+  }
+  paragraph.remove();
+  assert.ok(sourceIssues(source, ordinaryFacts($.html())).some(issue => issue.startsWith("A-SubmitRequest/prose")));
+});
+
+test("check numbers, optionality and state IDs as complete values in the original location", () => {
+  const { source, html } = fixture(fields);
+  const $ = load(html);
+  const age = $(".state-screen-section").first().find('a[data-mm-ref-id="E-AgeInput"]').first().closest("tr");
+  age.find("li").filter((_, n) => $(n).text() === "max: 120").text("max: 1200");
+  age.children().eq(2).text("yes");
+  $(".action-detail li .mm-doc-label-state").first().text("idleX");
+  const issues = sourceIssues(source, ordinaryFacts($.html()));
+  for (const value of ["max: 120", "Required=no", "set state idle"]) {
+    assert.ok(issues.some(issue => issue.endsWith(value)), issues.join("\n"));
+  }
+});
+
+test("all rich inputs keep their own initial values and multiple-file option", () => {
+  const { source, html } = fixture("../../examples/04-real-world-screens/profile-edit-rich.vspec.md");
+  const $ = load(html);
+  const table = $(".state-screen-section").first().find("table").first();
+  const controls = ["E-BioTextarea", "E-InterestsSelect", "E-NotificationChannels", "E-VisibilityRadio", "E-EmailSwitch"];
+  for (const id of controls) {
+    table.find('[data-mm-ref-id="' + id + '"]').closest("tr").children().eq(3).append("X");
+  }
+  table.find("li").filter((_, n) => $(n).text() === "multiple").remove();
+  const issues = sourceIssues(source, ordinaryFacts($.html()));
+  for (const id of [...controls, "E-EvidenceFile"]) {
+    assert.ok(issues.some(issue => issue.includes("/input/" + id)), issues.join("\n"));
   }
 });

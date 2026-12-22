@@ -32,7 +32,13 @@ export function ordinaryFacts(html: string): Facts {
         "フォーム送信": "form", "Form submission": "form", "概要": "prose", Overview: "prose",
         "備考": "notes", Notes: "notes"
       } as Record<string, string>)[key] ?? key;
-      add(action + "/" + field, row.text());
+      if (field === "trigger" || field === "form") {
+        const lines = row.clone();
+        lines.find("br").replaceWith("\n");
+        for (const line of lines.text().split("\n").filter(text => text.trim())) add(action + "/" + field, line);
+      } else {
+        add(action + "/" + field, row.text());
+      }
     }
     links(card, action);
     for (const process of card.find(".process-step-card")) {
@@ -92,7 +98,15 @@ export function ordinaryFacts(html: string): Facts {
         const id = $(row).find("[data-mm-ref-id]").first().attr("data-mm-ref-id");
         if (id && !view) add(key + "/" + id, $(row).text());
         if (id && view && ["必須", "Required"].includes(columns[2])) {
-          $(row).children().each((i, cell) => { add(view + "/input/" + id, columns[i] + "=" + $(cell).text()); });
+          const field = view + "/input/" + id;
+          $(row).children().each((i, cell) => {
+            add(field, columns[i] + "=" + $(cell).text());
+            for (const block of $(cell).find(".spec-section")) {
+              const label = clean($(block).children("strong").text());
+              const kind = ["制約", "Constraints"].includes(label) ? "constraints" : "input";
+              for (const item of $(block).find("li")) add(field + "/" + kind, $(item).text());
+            }
+          });
         }
         for (const cell of $(row).children("th,td")) {
           const field = $(cell);
@@ -142,7 +156,7 @@ export function ordinaryChanges(before: Facts, after: Facts) {
 
 // Build the contract from the frozen manuscripts, independently of the HTML
 // generator. Do not use triggeredBy as the oracle: it can drop later receivers.
-export function sourceIssues(source: string, facts: Facts) {
+export function sourceIssues(source: string, facts: Facts, review: string[] = []) {
   const doc = parseMarkVSpec(source);
   const issues: string[] = [];
   const ja = doc.screen.frontMatter.locale === "ja";
@@ -151,6 +165,21 @@ export function sourceIssues(source: string, facts: Facts) {
   };
   const contains = (key: string, value: string) => {
     if (!facts[key]?.some(item => item.includes(value))) issues.push(key + " missing " + value);
+  };
+  const exact = (key: string, entry: string) => {
+    if (facts[key]?.filter(value => value === entry).length !== 1) issues.push(key + " expected once " + entry);
+  };
+  // A changed explanation needs semantic review. Only an absent or empty
+  // explanation is a structural omission. The same applies to a case description.
+  const prose = (key: string, lines: string[]) => {
+    if (!lines.length) return;
+    const expected = clean(lines.join(" ").replaceAll("`", ""));
+    const actual = (facts[key] ?? []).map(line => line.replace(/^(説明|description):\s*/, ""));
+    if (actual.length !== 1 || !actual[0]) issues.push(key + " expected one explanation");
+    else if (actual[0] !== expected) review.push(key + " " + expected + " → " + actual[0]);
+  };
+  const effect = (key: string, destination: string, navigation: boolean) => {
+    exact(key, (ja ? "効果 " : "effect ") + (navigation ? "navigate to " : "set state ") + destination);
   };
   expect("actions", doc.actions.map(a => a.id));
   if (!facts.figures?.length) issues.push("missing state views");
@@ -167,14 +196,15 @@ export function sourceIssues(source: string, facts: Facts) {
         issues.push(a.id + "/trigger incomplete origins " + receivers.join(", "));
       }
     } else {
-      for (const event of triggers) contains(a.id + "/trigger", event);
+      for (const event of triggers) exact(a.id + "/trigger", event);
+      if (facts[a.id + "/trigger"]?.length !== triggers.length) issues.push(a.id + "/trigger count");
     }
     expect(a.id + "/title", [a.id + " " + a.name]);
     expect(a.id + "/from", a.fromStates);
     expect(a.id + "/form", forms.map(f => f.name + " " + f.id + ".submit"));
     expect(a.id + "/steps", a.processSteps.map(s => s.marker!));
-    for (const line of a.overview ?? []) contains(a.id + "/prose", clean(line));
-    for (const line of a.notes ?? []) contains(a.id + "/notes", clean(line.replaceAll("`", "")));
+    prose(a.id + "/prose", a.overview ?? []);
+    prose(a.id + "/notes", a.notes ?? []);
     for (const step of a.processSteps) {
       const path = a.id + "/" + step.marker;
       expect(path + "/title", [step.marker + " " + step.name]);
@@ -186,23 +216,28 @@ export function sourceIssues(source: string, facts: Facts) {
         const rows = [...facts[path + "/operation"] ?? [], ...facts[path + "/details"] ?? []];
         if (rows.filter(t => t === field).length !== 1) issues.push(path + " expected once " + field);
       }
-      if (step.to) contains(path + "/operation", " " + step.to);
+      if (step.to) effect(path + "/operation", step.to, !!step.propertyLocations.navigate);
       for (const o of step.outcomes) {
         const branch = path + "/" + o.result;
-        if (o.response) contains(branch, (ja ? "レスポンス " : "response ") + o.response.definition);
-        if (o.description) contains(branch + "/description", o.description);
-        if (o.flow) contains(branch, ja ? (o.flow === "stop" ? "処理を停止" : "処理を継続") : o.flow + " process");
-        if (o.to) contains(branch, (o.propertyLocations.navigate ? "navigate to " : "set state ") + o.to);
+        if (o.response) exact(branch, (ja ? "レスポンス " : "response ") + o.response.definition);
+        if (o.description) prose(branch + "/description", [o.description]);
+        if (o.flow) exact(branch, ja ? (o.flow === "stop" ? "処理を停止" : "処理を継続") : o.flow + " process");
+        if (o.to) effect(branch, o.to, !!o.propertyLocations.navigate);
         for (const ref of [...o.businessRules, ...o.errorCodes]) contains(branch, ref);
         const display = o.display;
         if (!display) continue;
         const destination = branch + "/display";
-        if (display.target) contains(destination, display.target);
+        if (display.target) exact(destination, display.target);
         if (display.partial) contains(destination, display.partial);
         if (display.element) {
-          contains(destination, display.element);
           const el = doc.elements.find(e => e.id === display.element);
-          if (el?.properties.text) contains(destination, String(el.properties.text));
+          if (el) {
+            const label = (ja ? "要素 " : "element ") + el.id + " (" + el.type + ")";
+            const text = [el.properties.text, el.properties.title, el.properties.message].filter(Boolean);
+            exact(destination, [label, ...text].join(" — "));
+          } else {
+            contains(destination, display.element);
+          }
         }
         if (display.message) {
           contains(destination, display.message);
@@ -257,14 +292,22 @@ export function sourceIssues(source: string, facts: Facts) {
     for (const key of facts.figures ?? []) {
       if (!key.startsWith(prefix)) continue;
       for (const el of doc.elements) {
-        if (!/Input$|^(Select|TimeInput|FileUpload|DatePicker|NumberInput)$/.test(el.type)) continue;
+        if (!/Input$|^(Select|FileUpload|DatePicker|Textarea|Switch|Checkbox|CheckboxGroup|MultiSelect|RadioGroup)$/.test(el.type)) continue;
         const path = key + "/input/" + el.id;
         for (const attr of ["min", "max", "step", "accept"]) {
-          if (el.properties[attr]) contains(path, attr + ": " + el.properties[attr]);
+          if (el.properties[attr]) exact(path + "/constraints", attr + ": " + el.properties[attr]);
         }
-        for (const rule of el.inputRules) contains(path, rule.raw);
-        if (el.properties.required) contains(path, ja ? "必須=はい" : "Required=yes");
-        if (el.properties["initial value"]) contains(path, (ja ? "値=" : "Value=") + el.properties["initial value"]);
+        const constraints = path + "/constraints";
+        if (el.properties.multiple) exact(constraints, "multiple");
+        else if (facts[constraints]?.includes("multiple")) issues.push(path + " unexpected multiple");
+        if (el.properties.type) exact(path + "/input", "type: " + el.properties.type);
+        for (const rule of el.inputRules) exact(constraints, rule.raw);
+        // The input table represents the element attribute. A validation-time
+        // required rule is independently checked in the validation definition.
+        const required = String(el.properties.required) === "true";
+        exact(path, ja ? (required ? "必須=はい" : "必須=いいえ") : (required ? "Required=yes" : "Required=no"));
+        const initial = el.properties["initial value"];
+        if (initial !== undefined) exact(path, (ja ? "値=" : "Value=") + initial);
       }
     }
   }

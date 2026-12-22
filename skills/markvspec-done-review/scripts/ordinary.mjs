@@ -35,8 +35,14 @@ for (const [id, name] of Object.entries(entries)) {
     const { source, normal, existing } = cache.get(name);
     const candidate = ordinaryFacts(read(resolve(trial, id + ".html")));
     if (!candidate.sections) throw Error("Unsupported document structure");
-    const gaps = sourceIssues(source, candidate);
-    results[id] = { ...ordinaryChanges(normal, candidate), existing, gaps };
+    const changes = ordinaryChanges(normal, candidate);
+    const sourceReview = [];
+    const gaps = sourceIssues(source, candidate, sourceReview);
+    for (const item of sourceReview) {
+      const path = item.split(" ")[0];
+      if (!changes.review.some(change => change.startsWith(path + " "))) changes.review.push(item);
+    }
+    results[id] = { ...changes, existing, gaps };
   } catch (error) {
     results[id] = { missing: String(error) };
   }
