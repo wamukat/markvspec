@@ -3548,7 +3548,7 @@ locale: ja
   const actionDetailsSection = docSectionByHeading(html, "アクション詳細", "フォームグループ");
 
   assert.doesNotMatch(html, /<h2>モデル更新処理<\/h2>|<h2>Model Updates<\/h2>|model-update-list|model-update-group|model-update-meta/);
-  assert.match(actionDetailsSection, new RegExp(`NoticeQueryService\\.findNotice\\(\\)[\\s\\S]*noticeId: ${sourceCodePattern("${route.noticeId}")}`));
+  assert.match(actionDetailsSection, new RegExp(`NoticeQueryService\\.findNotice\\(\\)[\\s\\S]*noticeId</th> <td>${sourceCodePattern("${route.noticeId}")}`));
   assert.doesNotMatch(actionDetailsSection, new RegExp(`model: ${sourceCodePattern("${model.notice}")} = NoticeDetailResult`));
   assert.doesNotMatch(actionDetailsSection, new RegExp(`model: ${sourceCodePattern("${model.notice.noticeId}")} = ${sourceCodePattern("${route.noticeId}")}`));
   assert.doesNotMatch(actionDetailsSection, new RegExp(`model: ${sourceCodePattern("${model.noticeMeta}")} = NoticeMetaResult`));
