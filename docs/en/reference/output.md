@@ -11,7 +11,7 @@ Use the [transition table](#transitions) to find the state after a login request
 ## Document order
 
 1. The screen overview and basic information come first, followed by revision history and the table of contents. The history table lists each version in `## History`. It is omitted if there are no entries. See [History](history.md) for the date selection rules for basic information and document lists.
-2. State definitions and comparisons precede the [diagram and transition tables](#transitions). Look for data definitions and display samples before the [state views](#views) when supplied.
+2. State definitions precede the [diagram and transition tables](#transitions). Look for data definitions and display samples before the [state views](#views) when supplied.
 3. Action details, [form groups](#inputs), [validations, business rules and error codes](#rules) follow the state views. The tables reflect the corresponding declarations. For example, without validations or section prose, CLI static HTML omits the validation section and PDF shows “None.” under Validations. Custom notes appear when supplied.
 
 A [project](../guide/project-documents.md) PDF starts with the overview, notes, lists and screen transitions. Each screen starts on a new page in declaration order. Diagnostics come last. CLI HTML also includes the loaded screens. VS Code Static HTML for a project shows the overview, notes, lists, transition diagram and table.
@@ -28,13 +28,15 @@ CLI HTML ends with a diagnostics table only when there are findings. Read the **
 | `warning` | Warnings alone normally return 0. With `--fail-on-warnings`, `validate` and `export project-summary` return 1 for warnings |
 | `info` | Information alone returns 0 even with that flag |
 
+<div id="state-comparison-diagram-and-transitions"></div>
+
 <div id="transitions"></div>
 
-## State comparison, diagram and transitions
+## State changes and transitions
 
-Compare `idle` and `authenticating` in the same viewport to see the form become disabled and the progress indicator appear. Trace what caused the change as follows.
+In **State Views → mobile**, compare `idle` with `authenticating`. The form becomes disabled and the progress indicator appears. To trace the change, return to the transition diagram and table.
 
-- Find the arrow from `idle` to `authenticating` in the diagram.
+- Find the arrow from `idle` to `authenticating` in the diagram. In VS Code preview, use **+** or **−** to zoom from 25% to 400%. Scroll horizontally to see the edges at higher zoom levels. **Fit width** returns the diagram to 100% of the pane width.
 - In the preview and PDF matrix, the row is the source and the column is the destination. The cell identifies action `A1` and case `sent`.
 - In PDF and CLI static HTML, match the same source, destination, case and action in one transition detail row. Use this table even if the diagram fails to render.
 
@@ -60,9 +62,9 @@ In the file you received, find **mobile → idle → idle-validation-error**. Fo
 
 ![Missing input message in preview](../../assets/walkthrough/login-preview-error.png) ![Missing input message in PDF](../../assets/walkthrough/login-pdf-error.png)
 
-**CLI static HTML** — In this example, the wireframe shows the “Message area” placeholder. Find the target and element under **Action Details → A-SubmitLogin → P1 → invalid**, then read the text for `E-ValidationMessage` in **Display Content Spec**.
+**CLI static HTML** — The wireframe also shows “Enter both email and password.” above the email field at L3. Find the target and element under **Action Details → A-SubmitLogin → P1 → invalid**, then read the text for `E-ValidationMessage` in **Display Content Spec**.
 
-![Message area placeholder at L3 in HTML](../../assets/walkthrough/login-html-placeholder.png) ![The invalid case targets L-MessageArea with E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
+![The invalid case targets L-MessageArea with E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
 **For authors comparing the preview with the export** — Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
 

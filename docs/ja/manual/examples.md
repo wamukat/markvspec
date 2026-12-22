@@ -71,12 +71,12 @@
 ```
 
 3. `### A2:A-HandleAccountResponse` から最後の `state: initialize-error` までをコピーし、再試行の操作の後に貼ります。貼った側だけ、見出しの `A2:A-HandleAccountResponse` を `A4:A-HandleRetryResponse` に、受け取る応答を `A-Retry.P1.response` に変えます。
-4. 取得先を `/account/plans` に変更します。まず `A-LoadAccount` の `path` だけを変えて保存します。**Action Details** で P1 の `request.path` を比べると、`A-Retry` はまだ `/account/subscriptions` です。逆に再試行だけを変えると、初回に古いパスが残ります。どちらでも図は同じです。
+4. 取得先を `/account/plans` に変更します。まず `A-LoadAccount` の `path` だけを変えて保存します。**Action Details** で P1 の `path` を比べると、`A-Retry` はまだ `/account/subscriptions` です。逆に再試行だけを変えると、初回に古いパスが残ります。どちらでも図は同じです。
 5. 最後に両方とも `GET` と `/account/plans` にそろえます。初回表示後の取得に URL の値を使う場合は、[商品一覧で送信候補を調べる](load.md#page-request)に進みます。プレビューや CLI の `evaluate` では実際の通信は行いません。
 
 ### 手動で更新する一覧を同じ幅で比べる
 
-別の英語の作例 [Async Fetching](../../../examples/editor/async-loading.html) は、最初の取得も失敗後の再試行も **Refresh** から始めます。`A-RefreshItems` の P1 で `path: /items` を `path: /tasks` に変え、処理詳細の `request.path` を確認します。**mobile** で送信後の図を比べましょう。
+別の英語の作例 [Async Fetching](../../../examples/editor/async-loading.html) は、最初の取得も失敗後の再試行も **Refresh** から始めます。`A-RefreshItems` の P1 で `path: /items` を `path: /tasks` に変え、処理詳細の `path` を確認します。**mobile** で送信後の図を比べましょう。
 
 | 取得中の `fetching` では Refresh が無効 | 成功した `loaded` では表に2行 |
 | --- | --- |
@@ -112,9 +112,9 @@
 
 | 確かめる処理 | 変更後に読む行 | この値が残っていたら |
 | --- | --- | --- |
-| `A-SubmitLogin` の P2 | `request.method: POST` と `request.path: /sign-in` | パスが `/login` なら認証先の変更漏れ |
-| `A-HandleLoginResponse` の P1、200 | `effect navigate to SCR-DASHBOARD` | `SCR-HOME` なら成功先の変更漏れ |
-| 同じ P1、401 | `L-MessageArea` の `E-AuthErrorBanner` と新しい文言 | `The email address or password is incorrect.` なら文言の変更漏れ |
+| `A-SubmitLogin` の P2 | `method: POST` と `path: /sign-in` | パスが `/login` なら認証先の変更漏れ |
+| `A-HandleLoginResponse` の P1、200 | `navigate to SCR-DASHBOARD` | `SCR-HOME` なら成功先の変更漏れ |
+| 同じ P1、401 | **Location** が `L3 Message area`（`L-MessageArea`）で、`E-AuthErrorBanner` に新しい文言 | `The email address or password is incorrect.` なら文言の変更漏れ |
 
 試しにパスだけを戻し、次にパスを直して成功先だけを戻してみてください。どちらも状態別の図は変わらず、処理詳細では該当の行だけが元の値に戻ります。最後に両方を直します。実際の通信や画面遷移は実装したアプリで試します。
 

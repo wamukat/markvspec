@@ -1,14 +1,10 @@
 # Partial Updates
 
-Refresh a profile and the summary changes on the same screen. In [Profile Home](../../../examples/showcase/profile-page-with-template.html), find `L-ProfileSummaryHost` (**L2**) in **State comparison**. Follow the arrow from each parent state to the state of the embedded summary. The columns stack on narrow screens.
-
-Check the name and message in **State Views** for each state.
+Refresh a profile and the summary changes on the same screen. In [Profile Home](../../../examples/showcase/profile-page-with-template.html), compare the summary under **State Views → desktop**. To see which partial state each view uses, read the [state mapping](#map-a-host-state-to-a-partial-state) in `L-ProfileSummaryHost` (**L2**).
 
 - In `idle`, the partial uses `loaded` and shows “Jane Doe”.
 - In `fetching`, the partial also uses `fetching`. The name stays visible.
 - In `fetch-error`, “Profile summary could not be loaded.” appears alongside the profile.
-
-![The parent states idle, fetching and fetch-error map to loaded, fetching and fetch-error](../../assets/walkthrough/profile-comparison.png)
 
 ![The loaded summary shows Jane Doe, role and email](../../assets/walkthrough/profile-loaded.png) ![Profile summary could not be loaded. appears under the same details](../../assets/walkthrough/profile-failure.png)
 
@@ -80,7 +76,7 @@ Even if you mistype `loaded` as `loadded` on the right, the preview still shows 
 
 1. Save the parent, `profile-page-with-template.vspec.md`, and open **View → Problems**. Select the `missing partial state` warning to jump to the mapping in the parent.
 2. Find `loaded*` under `## States` in `profile-summary.partial.vspec.md`. The asterisk marks the initial state.
-3. Correct the parent to `idle: loaded` and save. Check that the warning disappears and **State comparison** maps `idle` to `loaded`.
+3. Correct the parent to `idle: loaded` and save. Check that the warning disappears. In **State Views → desktop**, confirm that `idle` shows “Jane Doe” without the error message and `fetch-error` shows both.
 
 If you use the [CLI](../reference/cli.md), `validate` also reports the warning.
 

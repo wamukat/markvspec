@@ -138,7 +138,7 @@ markvspec export html responsive/responsive-slot-page.vspec.md --out widths
 
 ![fetch-error で Aki Mori の下に部分仕様のエラー、Refresh profile の下に親画面のエラーが並ぶ](../../assets/walkthrough/reuse-error.png)
 
-英語のプレビューと HTML の `State comparison` で `L-ProfileSummaryHost` の列を縦に読みます。親の `idle`、`fetching`、`fetch-error` に対して部分仕様は順に `loaded`、`fetching`、`fetch-error` です。`State Views` では三つの図すべてに `Aki Mori` が残り、最後の図だけに二つのエラーが加わります。`Refresh profile` を押して通信する必要はありません。
+親画面の原文で `L-ProfileSummaryHost` の `states` を読みます。親の `idle`、`fetching`、`fetch-error` に対して部分仕様は順に `loaded`、`fetching`、`fetch-error` です。英語のプレビューや HTML の `State Views` で親の状態を順に開くと、三つの図すべてに `Aki Mori` が残り、最後の図だけに二つのエラーが加わります。`Refresh profile` を押して通信する必要はありません。
 
 どちらも表示条件は `visible when: fetch-error` です。片方だけ出ていれば、欠けている側のファイルで条件を確認します。
 

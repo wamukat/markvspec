@@ -22,12 +22,12 @@
 - **プレビューと PDF** では、`mobile` の `idle-validation-error` を開くと、メールアドレス欄の上に案内が出ます。
 - **CLI 0.9.0 の静的 HTML** で「Message area」の枠しか見えない場合は、[表示先と文言を別々に確認](#views)します。表示先は **Action Details** の `A-SubmitLogin` → `P1` → `invalid`、文言は **Display Content Spec** の `E-ValidationMessage` にあります。
 
-開始条件は **Action Details** の `A-SubmitLogin` で確認します。**From** が `idle`、**Trigger** が `E-SignInButton` の `click` なので、待機中に Sign in を押すと検証が始まります。
+開始条件は **Action Details** の `A-SubmitLogin` で確認します。**Start state**（開始状態）が `idle`、**Trigger** が `E-SignInButton` の `click` なので、待機中に Sign in を押すと検証が始まります。
 
 通常形式の一画面は次の順に読めます。
 
-1. 画面の概要・基本情報、履歴、目次を確認します。履歴表には `## History` の各版が並びます。履歴項目がなければ表はありません。[基本情報と一覧の日付](history.md)にはそれぞれの選択規則があります。
-2. 状態の定義と比較、[遷移図と表](#transitions)が続きます。データ定義や表示用のサンプルがある場合は、[状態別ビュー](#views)の前で確認できます。
+1. 画面のタイトルと基本情報、履歴、目次を確認します。履歴表には `## History` の各版が並びます。履歴項目がなければ表はありません。[基本情報と一覧の日付](history.md)にはそれぞれの選択規則があります。
+2. 状態の定義、[遷移図と表](#transitions)が続きます。データ定義や表示用のサンプルがある場合は、[状態別ビュー](#views)の前で確認できます。
 3. 状態別ビューの後にアクション詳細、[フォームグループ](#inputs)、[検証・業務規則・エラーコード](#rules)が続きます。表は該当する宣言があるときに掲載します。例えば検証の宣言も説明もないとき、CLI の静的 HTML は検証節を省略し、PDF は検証節に「なし。」と表示します。独自のメモもファイルに応じて掲載します。
 
 <div id="handoff"></div>
@@ -78,9 +78,9 @@ Login（`SCR-LOGIN`）で、入力が足りないときにどこに何が出る�
 
 <div id="transitions"></div>
 
-## 状態比較・遷移図・遷移表
+## 状態遷移図と遷移表
 
-通常形式の状態比較で同じビューポートの `idle` と `authenticating` を比べると、フォームの無効化と進捗表示の違いが分かります。変化のきっかけは次の順に追います。
+通常形式の **State Views**（状態ビュー）で `mobile` の `idle` と `authenticating` の図を見比べます。`authenticating` ではフォームが無効になり、「Signing in...」と表示されます。変化のきっかけは次の順に追います。
 
 - 遷移図で `idle` から `authenticating` へ向かう矢印を探します。
 - プレビューと PDF のマトリクスでは行が起点、列が行き先です。交点の `A1` と `sent` がアクションとケースです。
@@ -88,11 +88,11 @@ Login（`SCR-LOGIN`）で、入力が足りないときにどこに何が出る�
 
 [アクションの例](../manual/response.md)で送信と応答の違いを確認できます。`sent` は送信を表し、認証成功時の別画面への移動は応答側のアクション詳細で確認します。
 
-**VS Code プレビュー**　英語の Login では、行 `idle` と列 `authenticating` の交点に `A1` と `sent` が並びます。
+**VS Code プレビュー**　状態遷移図の文字が小さいときは、[図の上の ＋ で拡大](vscode.md#プレビューの対象と更新)します。英語の Login では、行 `idle` と列 `authenticating` の交点に `A1` と `sent` が並びます。
 
 ![状態遷移表の右上にある A1 Submit login と sent](../../assets/walkthrough/login-matrix.png)
 
-**CLI の静的 HTML と PDF**　図を選ぶと拡大できます。HTML の行を左から読み、遷移元 `idle`、遷移先 `authenticating`、ケース `sent`、操作 `A1` を確認します。
+**CLI の静的 HTML と PDF**　このページの画像を選ぶと拡大できます。HTML の行を左から読み、遷移元 `idle`、遷移先 `authenticating`、ケース `sent`、操作 `A1` を確認します。
 
 ![HTML の遷移詳細で idle、authenticating、sent、A1 を確認](../../assets/walkthrough/login-html-case.png)
 
@@ -110,7 +110,7 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 ![プレビューでの入力漏れメッセージ](../../assets/walkthrough/login-preview-error.png) ![PDF での入力漏れメッセージ](../../assets/walkthrough/login-pdf-error.png)
 
-**静的 HTML**　同じシナリオでメールアドレス欄の上の文言を確認します。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の `display` と `element` で、文言は **Display Content Spec** の `E-ValidationMessage` で照合できます。
+**静的 HTML**　同じシナリオでメールアドレス欄の上の文言を確認します。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の **Location**（表示箇所）と **element**（要素）で、文言は **Display Content Spec** の `E-ValidationMessage` で照合できます。
 
 ![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
@@ -141,7 +141,7 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 画面設計書形式の HTML・PDF では、**4 詳細仕様** の検証・業務規則・エラーコードの定義を ID と行番号で照合します。表示先は **3 処理と分岐** で該当する分岐を確認します。
 
-以下は通常形式の読み方です。PDF の **Client Field Validations** では、検証全体の `message` は検証名の行に一度だけ載ります。`constraints` の各条件に書いた文は、その条件の行に載ります。例えば `required` の下にだけ書いた文は、長さの制約の行には載りません。画面上の表示先は別に、アクション詳細で `display` の `target` と `.messages` の参照を照合します。
+以下は通常形式の読み方です。PDF の **Client Field Validations** では、検証全体の `message` は検証名の行に一度だけ載ります。`constraints` の各条件に書いた文は、その条件の行に載ります。例えば `required` の下にだけ書いた文は、長さの制約の行には載りません。画面上の表示先は別に、アクション詳細で **Location**（原文の `display` の `target`）と **message** の `.messages` の参照を照合します。
 
 - [検証](validations.md)の宣言があるときは、対象、入力、チェック内容、条件、メッセージを照合します。CLI の静的 HTML ではプロパティ欄も確認します。
 - [業務規則](rules.md)では規則 ID から判断の根拠を確認します。プレビューと PDF で `messages` と `message` を併記した規則を読むときは、メッセージ欄に有効な `messages` の値、規則本文に単数の `message` の原文が出ます。

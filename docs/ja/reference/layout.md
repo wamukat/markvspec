@@ -159,12 +159,11 @@
 
 ![L-Form は closed で非表示。子の L-Actions に E-Save がある](../../assets/walkthrough/ref-conditions.png)
 
-**State comparison** の図を選んで拡大し、同じ行で親と子を見比べます。
+**State Views** で同じビューポートの図を順に開き、上の表の条件と見比べます。
 
+- `editing` では保存ボタンが表示され、ボタン自身に制限がなければ操作できます。
 - `saving` では子の `L-Actions` にある `enabled` は子自身の判定です。親の `L-Form` が `disabled` なので、**保存ボタン（`E-Save`）は見えても押せません**。
-- `closed` では親も子も「—」です。保存ボタンは表示されません。
-
-![editing と saving には E-Save があり、closed では親と子の両列がダッシュになる](../../assets/walkthrough/ref-visibility.png)
+- `closed` では親の `L-Form` ごと隠れるため、保存ボタンも表示されません。
 
 ## 要素が表示されないとき
 

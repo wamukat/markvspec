@@ -124,9 +124,7 @@ In the **Layouts** table for this example, trace `E-Save` through `L-Actions` to
 
 ![L-Form is hidden in closed. Its child L-Actions contains E-Save](../../assets/walkthrough/ref-conditions.png)
 
-In **State comparison**, both columns show a dash for `closed`.
-
-![E-Save appears in editing and saving. Dashes replace both groups in closed](../../assets/walkthrough/ref-visibility.png)
+In **State Views**, compare the wireframes for the same viewport. Look for `E-Save` in `editing` and `saving`. It should be disabled in `saving` and absent in `closed`.
 
 ## When an element is missing
 

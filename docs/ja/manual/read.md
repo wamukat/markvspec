@@ -19,8 +19,8 @@
 
 1. **State Views** の `desktop` で、`idle` に `initial` と付いた最初の画面図を見ます。これが初期表示です。Plan の下の「Submit」（編集後は「申し込む」）に **4** と **A1** の印があります。
 2. 同じ状態の **Display Content Spec** で **4** を探すと、ボタンの ID は `E-SubmitButton` です。**A1** は操作を表します。**State Transitions** の `A1 Submit request` から処理名も分かります。
-3. **Action Details**（アクション詳細）で `A-SubmitRequest` の **Trigger** が `E-SubmitButton.click`、**From** が `idle` であることを確認します。これで、待機中にこのボタンを押すと始まる処理だと分かります。
-4. 送信先は同じ **Action Details** で **A1 の P2** を見ます。見本の PDF では29ページです。`SubscriptionService.create()` に `email` と `plan` を渡します。
+3. **Action Details**（アクション詳細）で `A-SubmitRequest` の **Trigger** が `E-SubmitButton.click`、**Start state**（開始状態）が `idle` であることを確認します。これで、待機中にこのボタンを押すと始まる処理だと分かります。
+4. 送信先は同じ **Action Details** で **A1 の P2** を見ます。`SubscriptionService.create()` に `email` と `plan` を渡します。
 
 見本の **Input Form Spec** で **Required** は Email が `yes`、Plan が `no` です。空欄のときにどこで送信を止め、何を表示するかは A1 の P1 と V1 で確認します。
 
@@ -32,12 +32,12 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 
 見本 PDF の **State Views** で `idle-duplicate-email` の図を、**Action Details** で `A-HandleSubmitResponse` の応答処理を開きます。検索で長い名前が見つからない場合は `409` を探します。
 
-**Action Details** の **Process** を上からたどります。各 **Case** は結果ごとの分岐です。今回は必須欄には入力済みで、送信にも成功したものとします。
+**Action Details** で P1、P2 の順に処理をたどります。それぞれの処理で、結果ごとに分岐します。今回は必須欄には入力済みで、送信にも成功したものとします。
 
-1. **A1 の P1** で入力を検査します。`valid` の行に `continue process` とあるので P2 へ進みます。
-2. **A1 の P2** で Email と Plan の値を送ります。`sent` で `submitting` に移り、フォームが無効になります。この時点ではまだ登録結果が分かりません。
-3. **A2** の `A-HandleSubmitResponse` を見ます。**Trigger** が `A-SubmitRequest.P2.response` なので、今の送信に対する応答をここで扱います。`409 duplicate email` を明記した `business-rule-violation` の行を読みます。
-4. 一般エラーの `4xx except 409, or 5xx` は 409 を除外しています。重複の場合はメール欄だけにエラーが出ます。戻る状態は `idle` です。PDF の display にある **2 E-EmailInput** の `.error` が表示先、message にある **R1 Email must be unique** の `.messages` が文言の参照先です。原文ではそれぞれ `E-EmailInput.error` と `R-EmailMustBeUnique.messages` と書かれています。**Business Rules**（業務ルール）の **R1** と **Error Codes** の **ER1** で文言を照合します。
+1. **A1 の P1** で **receive**（受信）を見ます。**Validation result** は V1 の検証結果です。`valid` の行に `continue process` とあるので P2 へ進みます。
+2. **A1 の P2** で Email と Plan の値を送ります。**Dispatch results**（送信結果）の `sent` で `submitting` に移り、フォームが無効になります。この時点ではまだ登録結果が分かりません。
+3. **A2** の `A-HandleSubmitResponse` を見ます。**Trigger** が `A-SubmitRequest.P2.response` なので、今の送信に対する応答をここで扱います。**receive** の **Response** で送信元が A1 の P2 だと確認します。応答条件が `409 duplicate email` の分岐を探し、その下の `business-rule-violation` を読みます。
+4. 一般エラーの `4xx except 409, or 5xx` は 409 を除外しています。重複の場合はメール欄だけにエラーが出ます。戻る状態は `idle` です。PDF の **Location** にある **2 E-EmailInput** の `.error` が表示先、message にある **R1 Email must be unique** の `.messages` が文言の参照先です。原文ではそれぞれ `E-EmailInput.error` と `R-EmailMustBeUnique.messages` と書かれています。**Business Rules**（業務ルール）の **R1** と **Error Codes** の **ER1** で文言を照合します。
 5. **State Views** に戻り、`idle-duplicate-email` を探します。Email 欄に **This email address is already registered.** が表示されます。待機中に戻るので、入力を変更して再度申し込めます。
 
 `idle-duplicate-email` は特定の結果を描いた表示例です。同じ `idle` でも初期表示にこのエラーはありません。画面図と表で確認できるのは仕様に書かれた想定です。実際のサーバーがどの応答を返すかは実機で確認します。
@@ -53,7 +53,7 @@ PDF の **Properties**（属性）で **F1** を探すと、グループの ID �
 
 送信失敗と一般エラーは同じ文言でも、失敗した時点が違います。図の L3 と **Display Content Spec** の **5**（`E-SubmitError`）を照合し、**Action Details** で送信時の `send-failed` と応答時の `failure` を区別します。
 
-状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で `stop`、`display`、`navigate` まで読むと、次の操作を判断できます。
+状態遷移の表だけでは、入力検査で止まる場合や別画面への移動を見落とせます。**Action Details** で **stop process**（処理を停止）、**Location**（表示箇所）、**navigate to**（画面遷移）まで読むと、次の操作を判断できます。
 
 ## 判断が分かれる点を伝える
 

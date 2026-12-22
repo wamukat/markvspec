@@ -22,22 +22,22 @@
 
 ## 同じ版を使う
 
-Node.js 22 以上と npm があれば、比較する版をコマンドごとに選べます。次は 0.9.2 を指定する例です。[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を「Download raw file」で `form-submit-flow.vspec.md` として保存し、そのフォルダーで実行します。インストール済みの `markvspec` の版は変わりません。
+Node.js 22 以上と npm があれば、比較する版をコマンドごとに選べます。次は 0.9.3 を指定する例です。[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を「Download raw file」で `form-submit-flow.vspec.md` として保存し、そのフォルダーで実行します。インストール済みの `markvspec` の版は変わりません。
 
 ```bash
-npx @markvspec/cli@0.9.2 --version
+npx @markvspec/cli@0.9.3 --version
 ```
 
-`0.9.2` と表示されたら検査します。エラーや警告が出たら出力に進まず、原文を直して再検査してください。
+`0.9.3` と表示されたら検査します。エラーや警告が出たら出力に進まず、原文を直して再検査してください。
 
 ```bash
-npx @markvspec/cli@0.9.2 validate form-submit-flow.vspec.md --fail-on-warnings
+npx @markvspec/cli@0.9.3 validate form-submit-flow.vspec.md --fail-on-warnings
 ```
 
 エラーも警告も 0 件なら、次を実行します。
 
 ```bash
-npx @markvspec/cli@0.9.2 export html form-submit-flow.vspec.md --out review-0.9.2
+npx @markvspec/cli@0.9.3 export html form-submit-flow.vspec.md --out review-0.9.3
 ```
 
 別の版と比較する場合は、三つのコマンドすべてで版を変え、出力先も分けます。[CLI の引数と診断](../reference/cli.md)で操作別の条件を確認できます。

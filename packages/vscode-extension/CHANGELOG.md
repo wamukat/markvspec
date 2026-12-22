@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.3
+
+### Added
+
+- Export a handoff document as HTML or PDF with `--format handoff` in the CLI or `markvspec.exportFormat` in VS Code. Include related screens with `--related` or the dedicated VS Code commands. Classic remains the default.
+- State transition diagrams in VS Code preview fit the available width and offer zoom controls.
+
+### Changed
+
+- In classic documents, compare wireframes for the same viewport in State Views. The separate State Comparison section has been removed.
+- Action Details show the response source and received values alongside the cases that handle the response. Updated table borders, headings and wireframe backgrounds make the document easier to scan.
+- Updated the Japanese and English manuals to match the preview and exported documents.
+
 ## 0.9.2
 
 ### Fixed

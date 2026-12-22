@@ -16,7 +16,7 @@ For each path, [assess the impact](#assess-the-impact), run `validate --fail-on-
 
 ## Upgrade from 0.8.0 to 0.9.0
 
-Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks.
+Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks in 0.9.0. In 0.9.3, compare `idle` and `authenticating` under [State Views](../reference/output.md#transitions) in the same viewport.
 
 Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. During [CLI evaluation](../reference/cli.md#evaluation), `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
 

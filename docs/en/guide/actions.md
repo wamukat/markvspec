@@ -18,11 +18,11 @@ In the source for [Login](../../../examples/showcase/login-basic.html), start at
 2. **Submit.** Step `P2` sends the email, password and remember-me choice to `POST /login`. A `send-failed` result returns to `idle`. The `sent` case starts [authentication](./states.md). The user is still waiting for a decision.
 3. **Read the reply.** In `A-HandleLoginResponse`, step `P1` receives `A-SubmitLogin.P2.response`. A `200` response navigates to `SCR-HOME`. A `401` response returns to `idle` and displays `E-AuthErrorBanner` in `L-MessageArea`.
 
-In the English example, use **A1** beside **Sign in** to find the action details. In **P1 Check validation**, the `invalid` branch ends at **stop process**.
+In the English example, use **A1** beside **Sign in** to find the action details. In **P1 Check validation**, find **Validation result** above the `invalid` and `valid` branches. Both use the result of `V1` (`V-LoginForm`). The `invalid` branch ends at **stop process**.
 
 ![On invalid input the step displays E-ValidationMessage in L-MessageArea and stops](../../assets/walkthrough/login-invalid.png)
 
-For valid input, follow `sent` under **P2 Submit login** to **P1 Handle response** in **A2**. Look for the move to the home screen on the response side.
+For valid input, find `sent` under **Dispatch results** in **P2 Submit login**. In **A2 → P1 Handle response**, the **Response** above the branches points back to `A1.P2`. Follow the response condition `200 authenticated` to the home screen.
 
 ![Submit login enters authenticating on sent and returns to idle on send-failed](../../assets/walkthrough/login-submit.png) ![Handle response navigates home on 200 and displays an error on 401](../../assets/walkthrough/login-response.png)
 
@@ -95,7 +95,9 @@ message under the email field. The specification tables also list other outcomes
 - The email field shows neither message in `idle`, `idle-submit-error` or `idle-submit-response-error`.
 
 In Action Details, find `409 duplicate email` under
-`A-HandleSubmitResponse`. Match `E-EmailInput.error` and the rule in
+`A-HandleSubmitResponse`. Check that the condition for `failure` reads
+`4xx except 409, or 5xx` so only `business-rule-violation` handles a 409.
+Match `E-EmailInput.error` and the rule in
 `R-EmailMustBeUnique.messages` to ER1 in Error Codes to read the message.
 The `cases` entry `A-HandleSubmitResponse.P1.business-rule-violation` selects an
 outcome. A case reference cannot insert the value of `navigate` into other prose.
