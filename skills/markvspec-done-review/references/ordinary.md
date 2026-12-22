@@ -81,7 +81,10 @@ node skills/markvspec-done-review/scripts/ordinary.mjs trial predictions.json
 （ja/、en/ 配下に同名HTML）を指定すると、基準との差も得られる。出力先は新規のみ。
 issues は位置別の差、review は説明の変更、existing は比較元で既にある原稿との不一致、
 gaps は候補と原稿の不一致、missing は欠測。構造差と文言差は意味の判定と分け、
-同義語を欠陥に数えない。無加工でも existing と gaps は残る。終了コードは採否を示さない。
+同義語を欠陥に数えない。case.response の文言差も、数値・応答コード・参照IDが同じなら
+review に残す。除外条件や接続詞の意味は独立に判定する。空欄、欠落、重複、
+コードや参照IDの変更は構造差に数える。receive.response は受信元として完全一致で照合する。
+無加工でも existing と gaps は残る。終了コードは採否を示さない。
 
 自動照合は指定作例の通常単体HTML専用。表の列・行、リンク、図の属性、操作別の工程・
 ケースと表示内容を抽出する。原稿の解釈には core を使うので、読み飛ばされた行は原文でも

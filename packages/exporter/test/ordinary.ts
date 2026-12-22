@@ -6,6 +6,15 @@ import { receiptDom } from "./receipt-dom.js";
 type Facts = Record<string, string[]>;
 const clean = (text: string) => text.replace(/\s+/g, " ").trim();
 
+// case.response mixes codes and references with authored prose. A changed
+// code or ID affects the contract. The meaning of wording around the same
+// tokens, including negation and conjunctions, requires independent review.
+function responseNeedsReview(before: string[], after: string[]): boolean {
+  if (before.length !== 1 || after.length !== 1 || !before[0] || !after[0]) return false;
+  const tokens = (text: string) => (text.match(/(?<![\w-])(?:[A-Z][A-Z0-9]*-[\w-]+(?:\.[\w-]+)*|[A-Z]+\d+|\d\w*)/g) ?? []).sort();
+  return JSON.stringify(tokens(before[0])) === JSON.stringify(tokens(after[0]));
+}
+
 export function ordinaryFacts(html: string): Facts {
   const $ = receiptDom(html);
   const facts: Facts = Object.create(null);
@@ -67,7 +76,10 @@ export function ordinaryFacts(html: string): Facts {
                 add(key, li.clone().children("ul").remove().end().text());
                 for (const field of li.children("ul").children("li")) add(key + "/display", $(field).text());
               } else {
-                add(key + (/^(説明|description):/.test(li.text()) ? "/description" : ""), li.text());
+                const text = clean(li.text());
+                const response = /^(?:レスポンス|response)(?:\s+|$)/.exec(text);
+                if (response) add(key + "/case-response", text.slice(response[0].length));
+                else add(key + (/^(説明|description):/.test(text) ? "/description" : ""), text);
               }
             }
           }
@@ -148,7 +160,8 @@ export function ordinaryChanges(before: Facts, after: Facts) {
   for (const path of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const a = before[path] ?? [], b = after[path] ?? [];
     if (JSON.stringify(a) === JSON.stringify(b)) continue;
-    const prose = /\/(prose|notes|description)$/.test(path) && a.length === b.length && b.every(Boolean);
+    const prose = path.endsWith("/case-response") ? responseNeedsReview(a, b) :
+      /\/(prose|notes|description)$/.test(path) && a.length === b.length && b.every(Boolean);
     (prose ? review : issues).push(path + " " + JSON.stringify(a) + " → " + JSON.stringify(b));
   }
   return { issues, review };
@@ -219,7 +232,10 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
       if (step.to) effect(path + "/operation", step.to, !!step.propertyLocations.navigate);
       for (const o of step.outcomes) {
         const branch = path + "/" + o.result;
-        if (o.response) exact(branch, (ja ? "レスポンス " : "response ") + o.response.definition);
+        const condition = branch + "/case-response";
+        const expected = o.response ? [clean(o.response.definition)] : [];
+        if (responseNeedsReview(expected, facts[condition] ?? [])) prose(condition, expected);
+        else expect(condition, expected);
         if (o.description) prose(branch + "/description", [o.description]);
         if (o.flow) exact(branch, ja ? (o.flow === "stop" ? "処理を停止" : "処理を継続") : o.flow + " process");
         if (o.to) effect(branch, o.to, !!o.propertyLocations.navigate);
