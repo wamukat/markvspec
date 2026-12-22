@@ -24,6 +24,11 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .spec-table :is(th,td){border-width:1px 0;border-color:var(--doc-line);white-space:normal;overflow-wrap:anywhere}
 .document .spec-table th{background:var(--doc-band);color:var(--doc-ink);font-weight:650}
 .document .spec-table>thead>tr>th{border-bottom-color:#9bb2c6}
+/* Leave room for the diagnostic level and line number beside long messages.
+   Exported locations may include a file path, so keep them wrappable. */
+.mm-diagnostic-severity{white-space:nowrap}
+:is(.document .spec-table:has(.mm-diagnostic-severity),.mm-export-diagnostics table)>thead>tr>th:nth-child(2){min-width:5ch}
+.document .spec-table:has(.mm-diagnostic-severity)>tbody>tr>td:nth-child(2){white-space:nowrap}
 /* Solid cell fills also cover content scrolling under the sticky key. */
 .document .spec-table>tbody>tr>td{background:var(--doc-page)}
 .document .spec-table>tbody:where(:not(.spec-item))>tr:where(:nth-child(even))>td,
@@ -133,7 +138,7 @@ ${tableHoverCss(".document .spec-table")}
   .document .spec-table{font-size:13px}
   .document .spec-table :is(td,th){padding:6px}
   .document .spec-table:not(.state-transition-matrix,.state-comparison table):has(>thead>tr>th:nth-child(5)){min-width:30rem}
-  .document .spec-table:not(.state-comparison table)>thead>tr>th:first-child{width:112px}
+  .document .spec-table:not(.state-comparison table)>thead>tr>th:first-child{width:112px;min-width:112px}
   .document .spec-table:not(.state-transition-matrix,.state-comparison table)>thead>tr:has(>th:nth-child(5))>th+th{min-width:5rem}
   .document .state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}
   .document .spec-table-wrap{overflow-x:auto}

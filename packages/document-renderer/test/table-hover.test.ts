@@ -36,6 +36,7 @@ test("all specification tables keep the first key and heading visible while scro
     assert.ok(screen.includes("th[scope=row]{position:static;"));
     // Field / Value and From / To / Case / Trigger should fit the narrow view.
     assert.ok(screen.includes(":has(>thead>tr>th:nth-child(5)){min-width:30rem}"));
+    assert.ok(screen.includes("thead>tr>th:first-child{width:112px;min-width:112px}"));
     assert.ok(screen.includes("tr:has(>th:nth-child(5))>th+th{min-width:5rem}"));
     assert.ok(screen.includes(".state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}"));
   }
@@ -69,4 +70,14 @@ test("merged cells share the item highlight and print as a group", () => {
     assert.doesNotMatch(print, /:hover|#c5e3ff/);
   }
   assert.doesNotMatch(handoffStyle, /\.spec-item/);
+});
+
+test("diagnostic severity and numeric line stay legible next to long messages", () => {
+  for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
+    const shared = css.split("@media screen")[0];
+    assert.match(shared, /\.mm-diagnostic-severity\{white-space:nowrap\}/u);
+    assert.match(shared, /\.mm-export-diagnostics table\)>thead>tr>th:nth-child\(2\)\{min-width:5ch\}/u);
+    assert.match(shared, /\.spec-table:has\(\.mm-diagnostic-severity\)>tbody>tr>td:nth-child\(2\)\{white-space:nowrap\}/u);
+    assert.doesNotMatch(shared, /\.mm-export-diagnostics[^{]*td[^{}]*\{white-space:nowrap/u);
+  }
 });
