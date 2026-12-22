@@ -2095,7 +2095,7 @@ test("does not render viewport filter controls in the preview shell", () => {
   assert.match(html, /function stateHeadingText\(section, heading\)/);
   assert.match(html, /const stateViewTitle = section\.getAttribute\("data-state-view-title"\);/);
   assert.match(html, /if \(stateViewTitle\) \{\s*return stateViewTitle;\s*\}/);
-  assert.match(html, /const sections = Array\.from\(document\.querySelectorAll\("\.document > \.doc-section, \.document > \.state-comparison"\)\);/);
+  assert.match(html, /const sections = Array\.from\(document\.querySelectorAll\("\.document > \.doc-section"\)\);/);
   assert.match(html, /function representativeSectionHeading\(section\)/);
   assert.match(html, /section\.classList\.contains\("screen-spec-section"\)/);
   assert.match(html, /section\.classList\.contains\("state-views-section"\)/);
@@ -2113,7 +2113,7 @@ test("does not render viewport filter controls in the preview shell", () => {
   assert.match(html, /function updateActiveTableOfContents\(\)/);
   assert.match(html, /new ResizeObserver\(\(\) => \{/);
   assert.match(html, /const offset = updateStickyOffset\(\);[\s\S]*const anchorY = Math\.max\(offset \+ 16, window\.innerHeight \/ 2\);/);
-  assert.match(html, /document\.querySelectorAll\("\.document \.doc-section, \.document \.state-viewport-section, \.document \.state-comparison"\)/);
+  assert.match(html, /document\.querySelectorAll\("\.document \.doc-section, \.document \.state-viewport-section"\)/);
   assert.match(html, /viewportItem\.dataset\.tocTarget = viewportSection\.id;/);
   assert.match(html, /stateSection\.getAttribute\("data-state-view-title"\) \|\| stateSection\.getAttribute\("data-state"\)/);
   assert.doesNotMatch(html, /rootMargin: "-72px 0px -70% 0px"/);
@@ -3252,8 +3252,7 @@ ${conditions}
     const wireframe = renderMarkVSpecHtml(result, { includeStyles: false });
     assert.ok(!wireframe.includes(note));
     for (const html of [renderDesignDocumentHtml(result, wireframe), renderStaticDesignDocumentHtml(result)]) {
-      const comparison = html.match(/<div class="state-comparison"[^>]*>[\s\S]*?<\/table>/)?.[0] ?? "";
-      assert.ok(comparison.includes(note));
+      assert.doesNotMatch(html, /class="state-comparison"/);
       const rows = (html.slice(html.indexOf('class="doc-section state-views-section"')).match(/<tr\b[\s\S]*?<\/tr>/g) ?? []).filter((row) => row.includes(note));
       assert.equal(rows.length, 4); // Layout, form input, input label and text value.
       for (const row of rows) {
@@ -6889,7 +6888,7 @@ route: /users/:id
   assert.match(previewHtml, /runPreviewInitializer\("initActiveTableOfContents", \(\) => initActiveTableOfContents\(\)\);/);
   assert.match(previewHtml, /runPreviewInitializer\("initTableOfContentsToggle", \(\) => initTableOfContentsToggle\(\)\);/);
   assert.match(previewHtml, /function headingText\(heading\)/);
-  assert.match(previewHtml, /const sections = Array\.from\(document\.querySelectorAll\("\.document \.doc-section, \.document \.state-viewport-section, \.document \.state-comparison"\)\)/);
+  assert.match(previewHtml, /const sections = Array\.from\(document\.querySelectorAll\("\.document \.doc-section, \.document \.state-viewport-section"\)\)/);
   assert.match(previewHtml, /function representativeSectionHeading\(section\)/);
   assert.doesNotMatch(previewHtml, /document\.querySelectorAll\(".document .doc-section > h2"\)/);
   assert.match(previewHtml, /function updateActiveTableOfContents\(\)/);

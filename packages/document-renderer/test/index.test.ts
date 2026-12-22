@@ -1548,22 +1548,16 @@ test("form submit scenarios render only their own field message inside the email
   }
 });
 
-test("comparison indexes only changing placements and points to each viewport and scenario", () => {
+test("ordinary static documents keep state views and scenarios without comparison links", () => {
   for (const file of ["04-real-world-screens/search-list", "04-real-world-screens/login-basic", "02-states/scenario-samples"]) {
     const result = parseMarkVSpec(readFileSync(resolve("../../examples/" + file + ".vspec.md"), "utf8"));
     const html = renderStaticDesignDocumentHtml(result);
-    const comparison = html.slice(html.indexOf('<div class="state-comparison"'), html.indexOf('<section class="doc-section state-flow-section"'));
-    const links = [...comparison.matchAll(/href="#(view-[^"]+)"/g)];
-    assert.ok(links.length >= result.states.length);
-    for (const [, target] of links) assert.equal(html.split(`id="${target}"`).length, 2);
-    if (file.endsWith("search-list")) {
-      assert.equal(links.length, 4);
-      assertOrder(comparison, ["L-SearchToolbar", "L-StatusArea", "L-Results", "L-Pagination"]);
-      assert.doesNotMatch(comparison, /L-Page/);
-      assert.match(comparison, /disabled.*E-LoadingSpinner/);
-    } else {
-      assert.match(comparison, /<small>↳ /);
-    }
+    assert.doesNotMatch(html, /state-comparison|states:comparison|State comparison|状態比較/);
+    const anchors = [...html.matchAll(/id="(view-[^"]+)"/g)].map(match => match[1]);
+    assert.ok(anchors.length >= result.states.length);
+    assert.equal(new Set(anchors).size, anchors.length);
+    for (const scenario of result.previewScenarios)
+      assert.ok(anchors.some(id => id.endsWith(scenario.state ? "." + scenario.state + "." + scenario.name : "." + scenario.name + ".")), scenario.name);
   }
 });
 
@@ -1576,19 +1570,6 @@ test("flowchart marks only proven failure paths and names the initial state", ()
     assert.ok(html.includes(`S0 -.-&gt;|&quot;A1 / ${name}&quot;| S0`));
     assert.ok(html.includes("S0 --&gt;|&quot;A1 / sent&quot;| S0"));
   }
-});
-
-test("comparison retains menu item conditions, enabled layouts and mapped partial states", () => {
-  const menu = readFileSync(resolve("../../examples/04-real-world-screens/action-menu.vspec.md"), "utf8");
-  const index = (source: string) => renderStaticDesignDocumentHtml(parseMarkVSpec(source))
-    .split('class="state-comparison"')[1].split("</table>")[0];
-  assert.match(index(menu), /E-RowActions open Disable disabled/);
-  assert.match(index(menu.replace("- stack", "- stack\n- enabled when: menu-open")), /disabled .*E-RowActions.*enabled .*E-RowActions/);
-  const profile = readFileSync(resolve("../../examples/05-reuse/profile-page-with-template.vspec.md"), "utf8");
-  const shell = readFileSync(resolve("../../examples/05-reuse/template-shell.vspec.md"), "utf8");
-  const page = composeMarkVSpecTemplate(parseMarkVSpec(shell), parseMarkVSpec(profile));
-  assert.match(renderStaticDesignDocumentHtml(page).split("</table>").find(table => table.includes('class="state-comparison"')) ?? "",
-    /L-ProfileSummaryHost.*PRT-PROFILE-SUMMARY → loaded/);
 });
 
 test("static action details retain all triggers while each state lists only rendered origins", () => {

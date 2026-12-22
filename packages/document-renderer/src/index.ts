@@ -3,7 +3,6 @@ import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, 
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
 import { buildViewportStateScreenReadModels, resolveDisplayMessageReference } from "@markvspec/core/browser";
-import { renderStateComparison } from "./state-comparison.js";
 export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
 import { requests } from "@markvspec/core/browser";
@@ -256,7 +255,6 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
     { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
-    { id: "state-comparison", label: messages.stateComparison, html: renderStateComparison(result, views, messages, escapeHtml) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
     { id: "state-transition-table", label: messages.actionTransitions, html: renderStaticActionTransitionsSection(documentResult, messages) },
     { id: "entries", label: "Entry Points", html: renderEntryPoints(documentResult, messages) },

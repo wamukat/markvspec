@@ -160,10 +160,9 @@ export function ordinaryFacts(html: string): Facts {
   for (const chart of $(".mermaid-source")) {
     add("state-flow/chart", $(chart).text().split("\n").filter(line => !line.trim().startsWith("classDef ")).join(" "));
   }
-  for (const section of $(".doc-section:has(> h2), .state-comparison")) {
+  for (const section of $(".doc-section:has(> h2)")) {
     const root = $(section);
-    const key = root.hasClass("state-comparison") ? "comparison" :
-      root.children("h2").attr("id") ?? clean(root.children("h2").text());
+    const key = root.children("h2").attr("id") ?? clean(root.children("h2").text());
     for (const [i, table] of root.find("table:not(.process-case)").toArray().entries()) {
       const view = $(table).closest(".state-screen-section").find(".state-view-anchor").attr("id");
       const path = [key, view, "table " + (i + 1)].filter(Boolean).join("/");
@@ -352,10 +351,6 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
     for (const scenario of doc.previewScenarios) {
       const key = prefix + scenario.state + "." + scenario.name;
       contains("figures", key);
-      const routes = Object.keys(facts).filter(p => p.startsWith("comparison/") && p.endsWith("/links"));
-      if (routes.length && !routes.some(p => facts[p].includes(scenario.name + " → #" + key + " →"))) {
-        issues.push(key + " missing comparison link");
-      }
       expect(key + "/cases", scenario.cases.map(ref => ref.raw));
       for (const ref of scenario.cases) {
         const action = doc.actions.find(a => a.id === ref.actionId);

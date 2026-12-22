@@ -39,27 +39,13 @@ function checkDocument(t: TestContext, example: string, probe: () => void) {
   }
 }
 
-test("narrow state comparison keeps every region and value clear of the state column", t => {
+test("narrow preview goes from states to the flow without a comparison section", t => {
   checkDocument(t, "02-states/scenario-samples", () => {
-    const table = document.querySelector<HTMLTableElement>(".state-comparison table")!;
-    const wrap = table.parentElement!;
-    const headers = table.tHead!.rows[0].cells;
-    if (headers.length !== 3 || !table.querySelector("small a")) throw Error("Missing comparison columns or scenarios");
-    for (const offset of [0, wrap.scrollWidth / 2, wrap.scrollWidth]) {
-      wrap.scrollLeft = offset;
-      for (const row of table.tBodies[0].rows) {
-        const state = row.cells[0].getBoundingClientRect();
-        for (const cell of Array.from(row.cells).slice(1)) {
-          const box = cell.getBoundingClientRect();
-          if (box.top < state.bottom && box.left < state.right && box.right > state.left)
-            throw Error("State covers " + cell.innerText);
-          if (!box.height || cell.scrollWidth > cell.clientWidth || box.right > wrap.getBoundingClientRect().right + 1)
-            throw Error("Clipped value " + cell.innerText);
-          if (cell.dataset.region !== headers[cell.cellIndex].textContent || getComputedStyle(cell, "::before").content === "none")
-            throw Error("Missing region heading");
-        }
-      }
-    }
+    if (document.querySelector('.state-comparison, [href="#state-comparison"], [data-mm-render-key="states:comparison"]'))
+      throw Error("Unexpected comparison section or link");
+    const headings = Array.from(document.querySelectorAll(".document > .doc-section > h2"), h => h.textContent);
+    if (!headings.some((h, i) => h?.includes("States") && headings[i + 1]?.includes("State Flow")))
+      throw Error("Missing states or flow");
   });
 });
 
@@ -102,23 +88,22 @@ test("display updates and ordinary fields link to the definition in their own vi
   });
 });
 
-test("comparison links lead to the same scenario as the display marker definition", t => {
+test("contents links lead to each viewport's scenario and marker definition", t => {
   checkDocument(t, "04-real-world-screens/login-basic", () => {
-    const regions = document.querySelectorAll(".state-comparison table");
-    if (regions.length !== 2) throw Error("Missing mobile or desktop comparison");
-    for (const [index, region] of regions.entries()) {
-      const link = Array.from(region.querySelectorAll("a")).find(a => a.textContent === "idle-auth-error");
-      if (!link?.getClientRects().length) throw Error("Missing scenario link");
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".toc a"))
+      .filter(a => a.textContent?.includes("idle-auth-error"));
+    if (links.length !== 2) throw Error("Missing mobile or desktop scenario");
+    for (const [index, link] of links.entries()) {
       const view = document.getElementById(link.hash.slice(1))?.closest(".state-screen-section");
       if (view?.getAttribute("data-viewport") !== ["mobile", "desktop"][index] ||
         view.getAttribute("data-state-view-title") !== "idle / idle-auth-error")
-        throw Error("Comparison targets another view");
+        throw Error("Contents target another view");
       const banner = Array.from(view.querySelectorAll<HTMLElement>(".wireframe-section .mm-marker-element"))
         .find(marker => marker.textContent === "9");
       banner?.click();
       if (document.activeElement?.closest(".state-screen-section") !== view ||
         !document.activeElement?.querySelector('[data-mm-ref-id="E-AuthErrorBanner"]'))
-        throw Error("Lost definition after comparison link");
+        throw Error("Lost definition after scenario link");
     }
   });
 });

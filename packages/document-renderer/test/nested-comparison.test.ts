@@ -1,14 +1,23 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
-import { parseMarkVSpec } from "@markvspec/core";
-import { renderStaticDesignDocumentHtml } from "../src/index.js";
+import { buildViewportStateScreenReadModels, composeMarkVSpecTemplate, messagesForLocale, parseMarkVSpec } from "@markvspec/core";
+import { renderStateComparison } from "../src/index.js";
 
 const login = readFileSync("../../examples/04-real-world-screens/login-basic.vspec.md", "utf8");
 
+// The standalone helper remains available to callers outside ordinary documents.
+function renderComparison(result: ReturnType<typeof parseMarkVSpec>) {
+  const messages = messagesForLocale("en");
+  const views = buildViewportStateScreenReadModels(result, result, undefined, {
+    label: key => key === "default" ? messages.default : messages.viewport
+  });
+  return renderStateComparison(result, views, messages, value => value);
+}
+
 function comparison(source: string) {
-  const html = renderStaticDesignDocumentHtml(parseMarkVSpec(source));
-  return html.split('class="state-comparison"')[1].split('class="doc-section state-flow-section"')[0];
+  return renderComparison(parseMarkVSpec(source));
 }
 
 test("comparison follows disabled ancestors for both direct and nested login controls", () => {
@@ -47,4 +56,16 @@ test("comparison separates reused placements, hidden parents and unevaluated chi
   assert.match(table, /L-Other → [^"]*L-DesktopActions">[^<]*E-SignInButton/);
   assert.match(table, /L-Other → [^"]*L-DesktopActions">—</);
   assert.doesNotMatch(table, /L-Other → [^"]*L-DesktopActions">disabled/);
+});
+
+test("comparison retains menu item conditions, enabled layouts and mapped partial states", () => {
+  const menu = readFileSync(resolve("../../examples/04-real-world-screens/action-menu.vspec.md"), "utf8");
+  const index = comparison;
+  assert.match(index(menu), /E-RowActions open Disable disabled/);
+  assert.match(index(menu.replace("- stack", "- stack\n- enabled when: menu-open")), /disabled .*E-RowActions.*enabled .*E-RowActions/);
+  const profile = readFileSync(resolve("../../examples/05-reuse/profile-page-with-template.vspec.md"), "utf8");
+  const shell = readFileSync(resolve("../../examples/05-reuse/template-shell.vspec.md"), "utf8");
+  const page = composeMarkVSpecTemplate(parseMarkVSpec(shell), parseMarkVSpec(profile));
+  assert.match(renderComparison(page),
+    /L-ProfileSummaryHost.*PRT-PROFILE-SUMMARY → loaded/);
 });

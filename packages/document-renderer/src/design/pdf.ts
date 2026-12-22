@@ -34,7 +34,7 @@ export function renderPdfHtml(body: string, id: string, locale: string, messages
     <script nonce="${nonce}">
     const toc = document.querySelector("[data-toc-list]");
     toc?.replaceChildren();
-    for (const [index, section] of document.querySelectorAll(".document > .doc-section, .document > .state-comparison, .state-viewport-section, .state-screen-section, .pdf-screen").entries()) {
+    for (const [index, section] of document.querySelectorAll(".document > .doc-section, .state-viewport-section, .state-screen-section, .pdf-screen").entries()) {
       const heading = section.querySelector("h2,h3,h4");
       if (!heading || !toc) continue;
       section.id ||= "pdf-section-" + index;

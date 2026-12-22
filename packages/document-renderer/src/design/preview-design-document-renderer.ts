@@ -135,7 +135,6 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         support.renderHistorySpec(detailsResult),
         support.renderInlineTableOfContents(detailsResult),
         numberedSection((number) => withSectionNumber(support.renderStatesSpec(detailsResult, scope.sourceResult), number, support)),
-        renderStateComparison(views.detailsResult, views.models, messages, escapeHtml),
         numberedSection((number) => withSectionNumber(support.renderStateFlowSpec(detailsResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderActionTransitionsSpec(detailsResult, scope.sourceResult), number, support)),
         options.pdf ? numberedSection(number => {

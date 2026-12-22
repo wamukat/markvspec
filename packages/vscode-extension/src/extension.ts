@@ -743,14 +743,7 @@ async function updatePreviewAsync(document: vscode.TextDocument, generationId: n
       }
       if (plan.kind === "fragment") {
         const patchStarted = Date.now();
-        // The index depends on both layout and element placements. Patch it atomically
-        // with the invalidated fragments, after checking the original group count.
-        const comparison = previewDesignDocumentRenderer.renderComparisonFragment(
-          buildDocumentScope(screen.result, screen.focus, screen.documentResult)
-        );
-        const patchResult = await postPreviewFragmentUpdate(panel, comparison
-          ? [...fragments, { renderKey: "states:comparison", html: [comparison] }]
-          : fragments, generationId);
+        const patchResult = await postPreviewFragmentUpdate(panel, fragments, generationId);
         const patchMs = Date.now() - patchStarted;
         logPreviewUpdateTelemetry({
           sourceLabel,

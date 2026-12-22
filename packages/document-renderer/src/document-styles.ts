@@ -18,8 +18,8 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .screen-summary .screen-description{margin-top:10px}
 .document .screen-summary + .screen-meta-block{margin:18px 0 0;border-top:1px solid var(--doc-line)}
 .document .screen-id code{background:none;border:none;color:var(--doc-link);padding:0}
-.document .doc-section>h2,.document .state-comparison>h3{color:var(--doc-ink);line-height:1.5;border-bottom:2px solid currentColor;padding-bottom:8px;break-after:avoid}
-.document :is(.state-screen-heading,.state-viewport-section>h3,.state-comparison h4,.action-detail h3){color:var(--doc-ink);background:var(--doc-band)}
+.document .doc-section>h2{color:var(--doc-ink);line-height:1.5;border-bottom:2px solid currentColor;padding-bottom:8px;break-after:avoid}
+.document :is(.state-screen-heading,.state-viewport-section>h3,.action-detail h3){color:var(--doc-ink);background:var(--doc-band)}
 .document :is(.state-screen-subheading,.state-screen-detail-heading,.element-detail-group>h4){color:var(--doc-accent)}
 /* The rail identifies the steps of one action. It carries no direction:
    only a branch with an explicit instruction says whether processing continues. */
@@ -55,7 +55,7 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .process-card-header{background:#edf6f5;color:var(--doc-accent)}
 .document .process-card-title .mm-doc-label{color:white;background:#126760;border:0;border-radius:3px}
 .document .section-number,.document .screen-id,.document .action-detail dt{color:var(--doc-link)}
-.document .spec-empty,.state-comparison p{color:var(--doc-muted)}
+.document .spec-empty{color:var(--doc-muted)}
 .document .spec-table{line-height:1.45;background:var(--doc-page)}
 .document .spec-table :is(th,td){border-width:1px 0;border-color:var(--doc-line);white-space:normal;overflow-wrap:anywhere}
 .document .spec-table th{background:var(--doc-band);color:var(--doc-ink);font-weight:650}
@@ -81,24 +81,18 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .mm-marker:is(.mm-marker-action,.mm-marker-form-group){color:#146143;background:#eaf7f1;border:1px solid currentColor;border-radius:2px}
 .document .mm-marker.mm-marker-form-group{border-left:4px double currentColor}
 main:not(.content) .document{counter-reset:chapter}
-main:not(.content) .document>:is(.doc-section,.state-comparison){counter-increment:chapter}
-main:not(.content) .document>.doc-section>h2::before,main:not(.content) .document>.state-comparison>h3::before{content:counter(chapter) ". ";color:var(--doc-link)}
-.state-comparison h4{margin:12px 0 6px;color:var(--doc-muted)}
-.state-comparison small{display:block;margin:4px 0 0 8px}
-.state-comparison .spec-table-wrap{margin:0 0 12px}
-.state-comparison .spec-table{table-layout:fixed}
-.state-comparison a,.toc-list a{color:var(--doc-link);text-underline-offset:3px}
+main:not(.content) .document>.doc-section{counter-increment:chapter}
+main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ". ";color:var(--doc-link)}
+.toc-list a{color:var(--doc-link);text-underline-offset:3px}
 .state-view-anchor{display:block}
-.state-comparison{scroll-margin-top:var(--markvspec-sticky-offset,12px);margin-block:16px 24px}
-.state-comparison .state-badge{margin-left:6px}
 .document :is(.state-view-anchor,tr,.action-detail){scroll-margin-top:var(--markvspec-sticky-offset,12px)}
 .repeated-guide{display:none}
 @media screen{
   :root{--markvspec-heading-state-views:${live ? 19 : 24}px;--markvspec-heading-viewport:${live ? 17 : 20}px;--markvspec-heading-state:${live ? 16 : 19}px;--markvspec-heading-detail:${live ? 14 : 16}px;--markvspec-heading-badge:12px}
   .document{font-size:${live ? 14 : 16}px;line-height:1.65}
   .document .screen-title,main>h1{font-size:${live ? 24 : 26}px;font-weight:700;line-height:1.55;letter-spacing:.025em;color:var(--doc-ink)}
-  .document .doc-section>h2,.document .state-comparison>h3{font-size:var(--markvspec-heading-state-views);margin:0 0 16px;letter-spacing:.035em}
-  .document :is(.state-screen-heading,.state-viewport-section>h3,.state-comparison h4,.action-detail h3){border-left:4px solid #24537a;padding:8px 12px;line-height:1.5}
+  .document .doc-section>h2{font-size:var(--markvspec-heading-state-views);margin:0 0 16px;letter-spacing:.035em}
+  .document :is(.state-screen-heading,.state-viewport-section>h3,.action-detail h3){border-left:4px solid #24537a;padding:8px 12px;line-height:1.5}
   .document :is(.state-screen-detail-heading,.element-detail-group>h4){padding:6px 0;border-bottom:1px solid #b6d6d3}
   .document .action-detail-list{gap:32px}
   .document .action-detail{border:0;padding:0}
@@ -123,7 +117,7 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .state-flow-section .mermaid-render{border-color:var(--doc-line);border-radius:0;background:#fafcfe}
   .document .toc-inline{background:#f6f9fc}
   .document .doc-section{margin-block-end:32px}
-  .document .spec-table,.document .action-detail :is(dt,dd),.document .state-screen-detail-heading,.state-comparison p{font-size:${live ? 13 : 14}px}
+  .document .spec-table,.document .action-detail :is(dt,dd),.document .state-screen-detail-heading{font-size:${live ? 13 : 14}px}
   .document .spec-table :is(th,td){padding:10px 12px;line-height:1.65}
   .document .spec-table thead th{font-size:13px;letter-spacing:.025em}
   .document .wireframe-section{border:1px solid var(--doc-line);background:#eff3f6;padding:clamp(6px,1.5vw,16px);box-sizing:border-box}
@@ -166,14 +160,6 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .spec-table>.spec-item>tr:has(:focus-visible)>td:not([rowspan]){box-shadow:inset 0 -2px #438b86}
   .state-transition-matrix .state-transition-axis-cell{width:112px}
   :is(.spec-table-wrap,.scenario-sample-rows-wrap){scroll-padding-left:128px}
-  .state-comparison{container-type:inline-size}
-  /* Use the available document width, including when the contents panel is open. */
-  @container (width < 38rem){
-    .state-comparison .spec-table,.state-comparison :is(tbody,tr,th[scope=row],td){display:block;width:auto;min-width:0}
-    .state-comparison .spec-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-    .document .state-comparison .spec-table th[scope=row]{position:static;border-top:2px solid var(--doc-muted)}
-    .state-comparison .spec-table td::before{content:attr(data-region);display:block;color:var(--doc-muted);font-weight:650;margin-bottom:3px}
-  }
   .document .mermaid-render svg{display:block;margin-inline:auto}
   .document .state-flow-section .mermaid-render:has(.edgeLabel){padding-top:42px}
   .document .state-flow-section :not(.has-flow-zoom)>.mermaid-render svg:has(.edgeLabel:nth-child(n+6)){min-width:780px}
@@ -214,9 +200,9 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .toolbar .control-label{display:none}
   .document .spec-table{font-size:13px}
   .document .spec-table :is(td,th){padding:6px}
-  .document .spec-table:not(.state-transition-matrix,.state-comparison table):has(>thead>tr>th:nth-child(5)){min-width:30rem}
-  .document .spec-table:not(.state-comparison table)>thead>tr>th:first-child{width:112px;min-width:112px}
-  .document .spec-table:not(.state-transition-matrix,.state-comparison table)>thead>tr:has(>th:nth-child(5))>th+th{min-width:5rem}
+  .document .spec-table:not(.state-transition-matrix):has(>thead>tr>th:nth-child(5)){min-width:30rem}
+  .document .spec-table>thead>tr>th:first-child{width:112px;min-width:112px}
+  .document .spec-table:not(.state-transition-matrix)>thead>tr:has(>th:nth-child(5))>th+th{min-width:5rem}
   .document .state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}
   .document .spec-table-wrap{overflow-x:auto}
   .document .screen-title,main>h1{font-size:24px}
@@ -256,11 +242,9 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document :is(h2,h3,h4,h5,h6,.process-card-header,.spec-table thead){break-after:avoid}
   .document .spec-table{print-color-adjust:exact}
   .document .spec-table :is(th,td){overflow-wrap:anywhere}
-  .document .state-comparison th,.document .state-comparison td{font-size:9pt}
   .document .mermaid-render svg{max-width:100%;max-height:150mm;width:auto!important;height:auto!important;display:block;margin:auto}
   .document .mermaid-render{break-inside:avoid;overflow:visible}
   .document .state-flow-section :is(.mermaid-block,.mermaid-render,.state-flow-diagram){min-height:0!important}
-  .document .state-comparison{break-inside:avoid}
   .document .flow-controls,.document .mermaid-source-toggle,.document .state-flow-table-link,.doc-position,.repeated-guide{display:none!important}
   .document .mm-marker{box-shadow:none!important}
   .document .mm-marker.mm-marker-form-group{border-left:4px double currentColor!important}
@@ -274,7 +258,7 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
 export function wireframePrintScript(): string {
   return `window.addEventListener("beforeprint", () => {
     for (const article of document.querySelectorAll("article.document")) {
-      const chapters = Array.from(article.querySelectorAll(":scope > .doc-section, :scope > .state-comparison"));
+      const chapters = Array.from(article.querySelectorAll(":scope > .doc-section"));
       const views = article.querySelector(".state-views-section");
       if (!views) continue;
       const viewports = Array.from(views.querySelectorAll(".state-viewport-section"));

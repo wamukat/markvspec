@@ -74,18 +74,20 @@ test("origin names belong to their own event, including in prior inline output",
 test("an existing figure is not an interchangeable destination", () => {
   const { before, html, source } = fixture(form);
   const $ = load(html);
-  const destinations = $(".state-comparison a");
-  destinations.eq(1).attr("href", destinations.eq(2).attr("href")!);
+  assert.equal($(".state-comparison").length, 0);
+  const anchors = $(".state-view-anchor");
+  const missing = anchors.eq(1).attr("id")!;
+  anchors.eq(1).attr("id", anchors.eq(2).attr("id")!);
   $(".mm-field-error-message .mm-marker").first().text("R1");
   const cases = $(".action-detail").last().find("table.process-case");
   cases.first().after(cases.first().clone());
   const after = ordinaryFacts($.html());
   const problems = sourceIssues(source, after);
-  assert.ok(problems.some(p => p.includes("missing comparison link")));
+  assert.ok(problems.some(p => p.includes(missing)));
   assert.ok(problems.some(p => p.includes("/error/E-EmailInput.error")));
   assert.ok(problems.some(p => p.includes("P1/cases")));
   const delta = ordinaryChanges(before, after);
-  assert.ok(delta.issues.some(p => p.startsWith("comparison/") && p.includes("/links")));
+  assert.ok(delta.issues.some(p => p.includes("figures")));
   assert.ok(delta.issues.some(p => p.includes("P1/cases")));
 });
 

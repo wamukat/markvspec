@@ -28,7 +28,7 @@ test("all specification tables keep the first key and heading visible while scro
     assert.ok(screen.includes(".spec-table>.spec-item>tr+tr>:first-child{position:static}"));
     assert.ok(css.includes("tr:where(:has(.mm-unplaced-badge))>td{background:#fff7ed}"));
     assert.ok(screen.includes("scroll-padding-left:128px"));
-    assert.ok(screen.includes("th[scope=row]{position:static;"));
+    assert.doesNotMatch(screen, /\.state-comparison/);
     // Field / Value and From / To / Case / Trigger should fit the narrow view.
     assert.ok(screen.includes(":has(>thead>tr>th:nth-child(5)){min-width:30rem}"));
     assert.ok(screen.includes("thead>tr>th:first-child{width:112px;min-width:112px}"));

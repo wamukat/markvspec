@@ -714,7 +714,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
 
         try {
           lists.forEach((list) => setTableOfContentsStatus(list, "loading"));
-          const sections = Array.from(document.querySelectorAll(".document > .doc-section, .document > .state-comparison"));
+          const sections = Array.from(document.querySelectorAll(".document > .doc-section"));
           lists.forEach((list) => {
             list.innerHTML = "";
             appendTableOfContentsItems(list, sections);
@@ -781,7 +781,6 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       }
 
       function representativeSectionHeading(section) {
-        if (section.classList.contains("state-comparison")) return section.querySelector("h3");
         if (section.classList.contains("screen-spec-section")) {
           return undefined;
         }
@@ -990,7 +989,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       }
 
       function findActiveSection() {
-        const sections = Array.from(document.querySelectorAll(".document .doc-section, .document .state-viewport-section, .document .state-comparison"))
+        const sections = Array.from(document.querySelectorAll(".document .doc-section, .document .state-viewport-section"))
           .filter((section) => !section.hidden && section.offsetParent !== null);
         const offset = updateStickyOffset();
         // A centered definition can be closer to the next heading than its own.
@@ -1008,7 +1007,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           // A short final section cannot always reach the toolbar.
           const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
           if (Math.abs(top - offset) <= 2 || (atEnd && top > offset && top < window.innerHeight)) {
-            const section = target.closest(".doc-section, .state-viewport-section, .state-comparison");
+            const section = target.closest(".doc-section, .state-viewport-section");
             if (section) return section;
           }
         }
