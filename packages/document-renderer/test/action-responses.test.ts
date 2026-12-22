@@ -342,6 +342,8 @@ test("composed element references distinguish template actions from screen detai
   const template = parseMarkVSpec(readFileSync("../../examples/05-reuse/template-shell.vspec.md", "utf8")
     .replace("L-Sidebar Sidebar", "L-Sidebar Sidebar\n\nSee #{A-Home} and #{R-Access}.")
     .replace("E-HomeLink Link", "E-HomeLink Button")
+    .replace("E-ProfileLink Link", "E-ProfileLink ActionMenu")
+    .replace("href: /mypage/profile", "items:\n  - Home\n    - action: A-Home")
     .replace("href: /mypage\n", "action: A-Home\n") + `
 ## Actions
 
@@ -365,15 +367,23 @@ test("composed element references distinguish template actions from screen detai
   const composed = composeMarkVSpecTemplate(template, screen);
   assert.deepEqual(composed.diagnostics.filter(d => d.severity === "error"), []);
   const standalone = renderStaticDesignDocumentHtml(composed, { documentResult: screen });
-  const caption = /data-mm-id="E-HomeLink">[^<]*<\/button><span class="mm-annotation-row"><\/span><small [^>]*>TPL-MYPAGE-SHELL \/ E-HomeLink \/ A-Home<\/small>/;
-  assert.match(standalone, caption);
+  const checkCaptions = (html: string) => {
+    const views = html.split('data-state-view-title="').slice(1);
+    assert.ok(views.some(view => view.startsWith('fetching"')));
+    for (const view of views) {
+      const captions = Array.from(view.matchAll(/<small class="mm-template-caption"[^>]*>(.*?)<\/small>/g), m => text(m[1]).trim());
+      const action = view.startsWith('idle"') ? " / A-Home" : "";
+      assert.deepEqual(captions, ["E-HomeLink", "E-ProfileLink"].map(id => "TPL-MYPAGE-SHELL / " + id + action));
+    }
+  };
+  checkCaptions(standalone);
   assert.match(standalone, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
   assert.match(standalone, /<span data-mm-ref-id="R-Access">TPL-MYPAGE-SHELL \/ R1 \/ R-Access Access<\/span>/);
   assert.doesNotMatch(standalone, /href="#action-detail-A-Home"/);
   assert.match(standalone, /href="#action-detail-A-RefreshProfile"/);
   for (const pdf of [false, true]) {
     const html = renderDesignDocumentHtml(composed, "", { documentResult: screen, pdf });
-    assert.match(html, caption);
+    checkCaptions(html);
     assert.doesNotMatch(html, /#\{(?:A-Home|R-Access)\}/);
     assert.match(html, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
     assert.match(html, /<span data-mm-ref-id="R-Access">TPL-MYPAGE-SHELL \/ R1 \/ R-Access Access<\/span>/);

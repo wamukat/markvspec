@@ -788,7 +788,7 @@ export interface MarkVSpecRenderOptions {
   showIds?: boolean;
   includeConditionalContent?: boolean;
   /** Non-interactive captions for controls whose actions belong to the template. */
-  templateActionLabels?: ReadonlyMap<string, string>;
+  showTemplateActionLabels?: boolean;
   markerFilter?: (id: string, category: "layout" | "element" | "action" | "form-group") => boolean;
   markerLink?: (id: string, category: "layout" | "element" | "action" | "form-group") => string | undefined;
   markerVisibility?: {

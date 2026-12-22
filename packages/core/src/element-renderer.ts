@@ -1,3 +1,4 @@
+import { actionAppliesToState } from "./action-applicability.js";
 import { displayStrings } from "./display-references.js";
 import { documentModelOptions } from "./model-paths.js";
 import { parseFieldErrorTarget, resolveDisplayMessageReference } from "./display-effect.js";
@@ -80,8 +81,8 @@ export function renderElement(
   if (replacement !== undefined) return replacement;
   const errors = options.renderDisplay?.(element.id, forceDisabled, true, context.slotName)
     ?? renderFieldMessages(element.id, options.fieldErrorDisplays, context.result);
-  const templateLabel = !context.suppressMarkers && isMarkerVisible("action", options)
-    ? options.templateActionLabels?.get(element.id) : undefined;
+  const templateLabel = options.showTemplateActionLabels && !context.suppressMarkers
+    ? templateControlCaption(element, context.result, activeState, options) : "";
   const renderAnnotatedElement = (markers: string, elementType: string, html: string, style?: string) =>
     wrapElement(markers, elementType,
       label && (refs.label !== undefined || refs.value !== undefined) &&
@@ -829,7 +830,32 @@ function renderFieldMessages(
   return html;
 }
 
-function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string, templateLabel?: string): string {
+// A composed control belongs to its template in every view. Only the
+// actions applicable to this view appear beside it, without local links.
+function templateControlCaption(
+  element: MarkVSpecElement,
+  result: MarkVSpecParseResult | undefined,
+  state: string | undefined,
+  options: MarkVSpecRenderOptions
+): string {
+  if (element.documentRole !== "template" || !result?.screen.template) return "";
+  const controls = result.actions.filter(action => action.documentRole === "template" && (
+    action.id === element.properties.action || action.trigger?.elementId === element.id ||
+    action.sharedTriggers?.some(trigger => trigger.elementId === element.id)
+  ));
+  if (!controls.length) return "";
+  const owner = isMarkerVisible("element", options)
+    ? `<span class="mm-template-element"> / ${escapeHtml(element.id)}</span>` : "";
+  const actions = isMarkerVisible("action", options)
+    ? controls.filter(action => actionAppliesToState(action, state, { unscoped: "always" }))
+      .map(action => `<span class="mm-template-action"> / ${escapeHtml(action.id)}</span>`).join("")
+    : "";
+  if (!owner && !actions) return "";
+  // Long IDs use their own line, outside the numbered marker overlay.
+  return `<small class="mm-template-caption" style="display:block;overflow-wrap:anywhere;line-height:1.3">${escapeHtml(result.screen.template)}${owner}${actions}</small>`;
+}
+
+function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string, templateLabel: string): string {
   const classes = [
     "mm-element-wrap",
     cssClass("mm-element-wrap", elementType),
@@ -839,11 +865,7 @@ function wrapElement(markers: string, elementType: string, elementHtml: string, 
   const elementId = /\sdata-mm-id="([^"]+)"/u.exec(elementHtml)?.[1];
   const renderKey = elementId ? `<!--mm-render-key:element:${elementId}-->` : "";
   const renderKeyAttribute = elementId ? ` data-mm-render-key="${escapeHtml(`element:${elementId}`)}"` : "";
-  // Long document IDs need their own line, outside the numbered marker overlay.
-  const caption = templateLabel
-    ? `<small class="mm-template-action" style="display:block;overflow-wrap:anywhere;line-height:1.3">${escapeHtml(templateLabel)}</small>`
-    : "";
-  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${caption}${errors}</div>`;
+  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${templateLabel}${errors}</div>`;
 }
 
 function isMarkerVisible(category: "layout" | "element" | "action" | "form-group", options: MarkVSpecRenderOptions): boolean {

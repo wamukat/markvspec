@@ -50,7 +50,6 @@ import {
 import type { TableCell } from "./design-document-renderer.js";
 import { scenarioRouteValues } from "@markvspec/core";
 import type { FocusScope, StateScreenReadModel } from "@markvspec/core";
-import { templateActionLabels } from "../state-view-details.js";
 import type { StateViewsRenderContext } from "./state-views-renderer.js";
 import { createStateViewSpecTableRenderer } from "./state-view-spec-tables.js";
 import type { DocumentScope } from "./document-scope.js";
@@ -335,7 +334,7 @@ export function renderWireframeFor(
 ): string {
   const options: MarkVSpecRenderOptions = {
     renderControl,
-    templateActionLabels: renderControl ? undefined : templateActionLabels(result),
+    showTemplateActionLabels: !renderControl,
     includeConditionalContent: false,
     viewport,
     state,

@@ -1659,6 +1659,9 @@ function renderScreenPreviewHtml(
     <title>${escapeHtml(title)}</title>
     <style>
 ${renderScreenPreviewStyles()}
+body.hide-marker-action .mm-template-action,body.hide-marker-element .mm-template-element{display:none}
+body.hide-marker-element.hide-marker-action .mm-template-caption,
+body.hide-marker-element .mm-template-caption:not(:has(.mm-template-action)){display:none!important}
 ${documentDesignCss(options.target === "webview", result.screen.id)}
     </style>
   </head>
