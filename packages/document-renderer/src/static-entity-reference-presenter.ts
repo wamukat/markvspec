@@ -46,14 +46,14 @@ export function renderStaticPreviewIcon(name: StaticPreviewIconName): string {
 
 export function renderStaticEntityReference(
   reference: StaticEntityReference,
-  support: StaticEntityReferencePresenterSupport
+  support: StaticEntityReferencePresenterSupport,
+  href = staticEntityReferenceHref(reference)
 ): string {
   const category = reference.kind === "business-rule" || reference.kind === "validation"
     ? "message"
     : reference.kind;
   const marker = reference.marker ?? reference.id;
   const label = reference.label && reference.label !== reference.id ? ` ${support.escapeHtml(reference.label)}` : "";
-  const href = staticEntityReferenceHref(reference);
   return `<a class="mm-ref-chip mm-ref-chip-${support.escapeHtml(category)}" href="${support.escapeHtml(href)}" data-mm-ref-id="${support.escapeHtml(reference.id)}"><code class="mm-id mm-marker mm-marker-${support.escapeHtml(category)}" data-mm-marker-category="${support.escapeHtml(category)}">${support.escapeHtml(marker)}</code>${label}</a>`;
 }
 

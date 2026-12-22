@@ -50,6 +50,7 @@ export function ordinaryFacts(html: string): Facts {
         continue;
       }
       const field = ({
+        "受信元": "source", "Response source": "source",
         "トリガー": "trigger", Trigger: "trigger", "開始状態": "from", "Start state": "from",
         "遷移元": "from", From: "from", // v0.9.2 labels for the same source states
         "フォーム送信": "form", "Form submission": "form", "概要": "prose", Overview: "prose",
@@ -99,7 +100,7 @@ export function ordinaryFacts(html: string): Facts {
                 for (const field of li.children("ul").children("li")) add(key + "/display", $(field).text());
               } else {
                 const text = clean(li.text());
-                const response = /^(?:レスポンス|response)(?:\s+|$)/.exec(text);
+                const response = /^(?:応答条件|Response condition|レスポンス|response)(?:\s+|$)/.exec(text);
                 if (response) add(key + "/case-response", text.slice(response[0].length));
                 else add(key + (/^(説明|description):/.test(text) ? "/description" : ""), text);
               }
@@ -225,17 +226,13 @@ export function sourceIssues(source: string, facts: Facts, review: string[] = []
     const forms = doc.formGroups.filter(f => f.submit?.actionId === a.id);
     const receivers = a.processSteps.flatMap(s => s.receives.filter(r => r.key === "response").map(r => r.value));
     const triggers = [...events, ...controls.map(e =>
-      (e.properties.label ? e.properties.label + " " : "") + e.id + "." + (e.properties.event ?? "click")
+      (e.properties.label ? e.properties.label + " " : "") + e.id + "." + (e.properties["action event"] ?? "click")
     )];
-    if (triggers.length === 0 && receivers.length === 1) triggers.push(receivers[0]);
-    if (triggers.length === 0 && receivers.length > 1) {
-      if (facts[a.id + "/trigger"]?.length && !receivers.every(r => facts[a.id + "/trigger"].some(t => t.includes(r)))) {
-        issues.push(a.id + "/trigger incomplete origins " + receivers.join(", "));
-      }
-    } else {
-      for (const event of triggers) exact(a.id + "/trigger", event);
-      if (facts[a.id + "/trigger"]?.length !== triggers.length) issues.push(a.id + "/trigger count");
-    }
+    const sources = [...new Set(receivers)];
+    if (triggers.length === 0 && sources.length === 1) triggers.push(sources[0]);
+    expect(a.id + "/source", triggers.length ? [] : sources);
+    for (const event of triggers) exact(a.id + "/trigger", event);
+    if ((facts[a.id + "/trigger"]?.length ?? 0) !== triggers.length) issues.push(a.id + "/trigger count");
     expect(a.id + "/title", [a.id + " " + a.name]);
     expect(a.id + "/from", a.fromStates);
     expect(a.id + "/form", forms.map(f => (f.name ? f.name + " " : "") + f.id + ".submit"));

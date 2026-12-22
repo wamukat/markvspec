@@ -14,17 +14,6 @@ function fixture(file: string) {
   return { source, before, html };
 }
 
-// These are known product omissions (#2563). Keep the positive expectations
-// in sourceIssues, including in blind trials. Remove entries as gaps are fixed.
-const omissions = [
-  "A-SubmitRequest/P1/invalid/display missing V1",
-  "A-SubmitRequest/P1/invalid/display missing Email is required before submitting the subscription request.",
-  "A-HandleSubmitResponse/P1/business-rule-violation missing R-EmailMustBeUnique",
-  "A-HandleSubmitResponse/P1/business-rule-violation missing ERR-EMAIL-ALREADY-REGISTERED",
-  "A-HandleSubmitResponse/P1/business-rule-violation/display missing R1",
-  "A-HandleSubmitResponse/P1/business-rule-violation/display missing This email address is already registered."
-];
-
 const form = "../../examples/03-actions/form-submit-flow.vspec.md";
 const fields = "../../examples/03-actions/single-field-validation.vspec.md";
 const shared = "test/fixtures/ordinary/ja/shared.vspec.md";
@@ -32,7 +21,7 @@ for (const file of [form, fields, shared, "../../examples/04-real-world-screens/
   "../../examples/04-real-world-screens/profile-edit-rich.vspec.md"]) {
   test("ordinary document against manuscript: " + file, () => {
     const { before, source, html } = fixture(file);
-    assert.deepEqual(sourceIssues(source, before), file === form ? omissions : []);
+    assert.deepEqual(sourceIssues(source, before), []);
     assert.deepEqual(ordinaryChanges(before, ordinaryFacts(html)), { issues: [], review: [] });
   });
 }
@@ -130,9 +119,12 @@ test("parallel receivers remain independent of their order and of the inferred f
   const { before, source } = fixture("../../examples/03-actions/parallel-initial-load.vspec.md");
   const key = "A-HandleInitialLoadResponse/P1/details";
   assert.deepEqual(before[key], ["response: A-InitialLoad.P1.response", "response: A-InitialLoad.P2.response"]);
-  const issues = sourceIssues(source, before);
-  assert.equal(issues.length, 1);
-  assert.match(issues[0], /incomplete origins/);
+  assert.deepEqual(sourceIssues(source, before), []);
+  const action = "A-HandleInitialLoadResponse";
+  assert.deepEqual(before[action + "/source"], ["A-InitialLoad.P1.response", "A-InitialLoad.P2.response"]);
+  assert.equal(before[action + "/trigger"], undefined);
+  const incomplete = { ...before, [action + "/source"]: ["A-InitialLoad.P1.response"] };
+  assert.ok(sourceIssues(source, incomplete).some(issue => issue.startsWith(action + "/source")));
   const altered = structuredClone(before);
   altered[key].reverse();
   assert.deepEqual(ordinaryChanges(before, altered).issues.map(p => p.split(" ")[0]), [key]);
@@ -160,7 +152,7 @@ test("an explanation must exist, but semantic differences require a reader", () 
     paragraph.text(original.replace("Ignore further", wording));
     const candidate = ordinaryFacts($.html());
     const review: string[] = [];
-    assert.deepEqual(sourceIssues(source, candidate, review), omissions);
+    assert.deepEqual(sourceIssues(source, candidate, review), []);
     assert.equal(review.length, 1);
     assert.match(review[0], /A-SubmitRequest\/prose/);
     assert.equal(ordinaryChanges(before, candidate).review.length, 1);
@@ -206,7 +198,7 @@ test("response wording needs review, while missing, duplicate or altered codes a
   ]) {
     const candidate = { ...before, [key]: [wording] };
     const review: string[] = [];
-    assert.deepEqual(sourceIssues(source, candidate, review), omissions);
+    assert.deepEqual(sourceIssues(source, candidate, review), []);
     assert.equal(review.length, 1);
     assert.ok(review[0].startsWith(key));
     const changes = ordinaryChanges(before, candidate);
@@ -229,7 +221,7 @@ test("response references are distinct from the case's free text and the step's 
   const key = "A-Read/P1/found/case-response";
   const original = "A-Search.P1.response";
   const spec = source.replace("response: 200 OK", "response: " + original);
-  const baseline = ordinaryFacts(html.replace("レスポンス 200 OK", "レスポンス " + original));
+  const baseline = ordinaryFacts(html.replace("応答条件 200 OK", "応答条件 " + original));
   assert.deepEqual(sourceIssues(spec, baseline), []);
   assert.deepEqual(before[key], ["200 OK"]);
   for (const value of ["A-Search.P2.response", "A-Search.P1.responseX", "A-Other.P1.response", "A-search.P1.response"]) {

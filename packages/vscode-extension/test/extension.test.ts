@@ -546,8 +546,8 @@ test("renders generated design document sections without launching VS Code", () 
   assert.match(submitActionDetail, /description: all required fields are valid/);
   assert.match(submitActionDetail, new RegExp(`<strong>${docLabel("sent", "result")}</strong>[\\s\\S]*effect set state ${docLabel("authenticating", "state")}`));
   assert.match(submitActionDetail, new RegExp(`<strong>${docLabel("send-failed", "result")}</strong>[\\s\\S]*effect set state ${docLabel("idle", "state")}`));
-  assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("success", "result")}</strong>[\\s\\S]*response 200 authenticated[\\s\\S]*effect navigate to ${documentRef("SCR-HOME")}`));
-  assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*response 401 invalid credentials[\\s\\S]*effect set state ${docLabel("idle", "state")}`));
+  assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("success", "result")}</strong>[\\s\\S]*Response condition 200 authenticated[\\s\\S]*effect navigate to ${documentRef("SCR-HOME")}`));
+  assert.match(responseActionDetail, new RegExp(`<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*Response condition 401 invalid credentials[\\s\\S]*effect set state ${docLabel("idle", "state")}`));
   assert.match(html, /flowchart TB/);
   assert.doesNotMatch(html, /Handle login response \/ success \/ navigate/);
   assert.match(html, /A2 \/ failure/);
@@ -7045,8 +7045,8 @@ This note remains attached to the first request step.
 
   assert.doesNotMatch(actionDetail, /<dt>Request<\/dt>|<dt>Parameters<\/dt>/);
   assert.doesNotMatch(actionDetail, /<dt>Overview<\/dt>/);
-  assert.match(actionDetail, new RegExp(`<dt>Process</dt><dd><div class="process-flow" role="list">[\\s\\S]*${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Send request`)}[\\s\\S]*<div class="entity-overview"><p class="note-paragraph">Prepare a paged user request\\.</p></div>[\\s\\S]*<li>path: /users\\?filter=&lt;active&gt;</li>[\\s\\S]*<li>page: ${sourceCodePattern("${model.requestedPage}")}</li>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*response HTTP 200 users[\\s\\S]*effect set state ${docLabel("loaded", "state")}[\\s\\S]*stop process[\\s\\S]*<div class="entity-notes"><p class="note-paragraph">This note remains attached to the first request step\\.</p></div>`));
-  assert.match(actionDetail, new RegExp(`${processTitleGroupPattern("unplug", `${docLabel("P2", "result")} Send request`)}[\\s\\S]*<li>path: /roles</li>[\\s\\S]*<li>requestedPage: ${sourceCodePattern("${model.requestedPage}")}</li>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*response HTTP 200 roles[\\s\\S]*effect set state ${docLabel("roles-loaded", "state")}[\\s\\S]*<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*response HTTP error`));
+  assert.match(actionDetail, new RegExp(`<dt>Process</dt><dd><div class="process-flow" role="list">[\\s\\S]*${processTitleGroupPattern("unplug", `${docLabel("P1", "result")} Send request`)}[\\s\\S]*<div class="entity-overview"><p class="note-paragraph">Prepare a paged user request\\.</p></div>[\\s\\S]*<li>path: /users\\?filter=&lt;active&gt;</li>[\\s\\S]*<li>page: ${sourceCodePattern("${model.requestedPage}")}</li>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*Response condition HTTP 200 users[\\s\\S]*effect set state ${docLabel("loaded", "state")}[\\s\\S]*stop process[\\s\\S]*<div class="entity-notes"><p class="note-paragraph">This note remains attached to the first request step\\.</p></div>`));
+  assert.match(actionDetail, new RegExp(`${processTitleGroupPattern("unplug", `${docLabel("P2", "result")} Send request`)}[\\s\\S]*<li>path: /roles</li>[\\s\\S]*<li>requestedPage: ${sourceCodePattern("${model.requestedPage}")}</li>[\\s\\S]*<strong>${docLabel("success", "result")}</strong>[\\s\\S]*Response condition HTTP 200 roles[\\s\\S]*effect set state ${docLabel("roles-loaded", "state")}[\\s\\S]*<strong>${docLabel("failure", "result")}</strong>[\\s\\S]*Response condition HTTP error`));
   assert.doesNotMatch(actionDetail, /flow (?:stop|continue)/);
   assert.doesNotMatch(actionDetail, /<dt>Case success<\/dt>|<dt>Case failure<\/dt>|<dt>Responses<\/dt>/);
   assert.doesNotMatch(actionDetail, /<active>/);
@@ -7334,7 +7334,7 @@ locale: ja
   assert.match(actionDetail, /実行条件/);
   assert.match(actionDetail, /スキップ条件/);
   assert.match(actionDetail, /説明: keep this English author text/);
-  assert.match(actionDetail, /レスポンス 200 loaded/);
+  assert.match(actionDetail, /応答条件 200 loaded/);
   assert.match(actionDetail, /表示 [\s\S]*要素 [\s\S]*E-Message/);
   assert.match(actionDetail, /処理を継続/);
   assert.match(actionDetail, /<strong><code class="mm-doc-label mm-doc-label-result">success<\/code><\/strong>[\s\S]*<li>表示 [\s\S]*E-Message[\s\S]*<\/li><li>処理を継続<\/li>/);

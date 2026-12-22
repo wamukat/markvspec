@@ -1,3 +1,4 @@
+import { renderActionOrigins } from "../action-origins.js";
 import { escapeHtml, renderPlacementConditions } from "../index.js";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
 import {
@@ -7,7 +8,6 @@ import {
   type TableCell
 } from "./design-document-renderer.js";
 import {
-  actionTriggerLabels,
   formControlSpecForElement,
   isPreviewEvaluableCondition,
   layoutConditionValues,
@@ -265,7 +265,7 @@ export function createStateViewSpecTableRenderer(
     overview = ""
   ): string[] => [
     renderRepeatedEntityRefCell(action.id, repeated),
-    actionTriggerLabels(action, renderedElementIds).map(trigger => helpers.renderTrigger(trigger)).join("<br>"),
+    renderActionOrigins(action, escapeHtml(helpers.label("responseSource")), helpers.renderTrigger, renderedElementIds),
     ...(showOverview ? [overview] : [])
   ];
 

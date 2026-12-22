@@ -582,7 +582,7 @@ title: Business Rule Display
   assert.doesNotMatch(scenarioSection, /Displayed messages/);
   const displayUpdates = scenarioSection.match(/<aside class="display-explanations-box display-updates-box">[\s\S]*?<\/aside>/)?.[0] ?? "";
   assert.match(displayUpdates, new RegExp(`${refActionChip("A-Submit", "A-Submit", "Submit")}[\\s\\S]*P1\\.business-rule-violation[\\s\\S]*${detailElementRef("E-EmailInput", "E-EmailInput")}<span class="display-update-suffix">\\.error</span>[\\s\\S]*receives[\\s\\S]*${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}<span class="display-update-suffix">\\.messages</span>`));
-  assert.match(html, new RegExp(`<li>Business Rule ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}</li>`));
+  assert.match(html, new RegExp(`<li>Business Rule ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")} <code>R-EmailMustBeUnique</code></li>`));
   assert.match(html, new RegExp(`message ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}<span class="mm-detail-ref-suffix">\\.messages</span>`));
   assert.doesNotMatch(html, new RegExp(`message <code class="mm-id mm-marker mm-marker-message" data-mm-marker-category="message" data-mm-display-source="R-EmailMustBeUnique">R1</code> ${refMessageChip("R1", "R-EmailMustBeUnique", "Email must be unique")}`));
 });

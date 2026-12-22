@@ -1,12 +1,11 @@
-import { actionOriginRows } from "../action-origins.js";
+import { actionOriginRows, multipleResponseSources, renderActionOrigins, responseSourceNote } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
 import {
-  actionTriggerLabels,
   effectiveHistoryFields,
   latestHistoryBasicInfo,
-  parseDisplayMessageReference,
+  resolveDisplayMessageReference,
   parseMarkVSpec,
   renderDiagnosticMessageForLocale,
   renderMarkVSpecHtml,
@@ -928,7 +927,7 @@ function renderActionTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>, 
 
       const key = transitionMatrixKey(transition.from, transition.to);
       const events = cellEvents.get(key) ?? [];
-      events.push(renderTransitionMatrixEvent(result, action, transition.result));
+      events.push(renderTransitionMatrixEvent(result, action, transition));
       cellEvents.set(key, events);
     }
   }
@@ -1014,13 +1013,13 @@ function renderTransitionMatrixCell(events: string[] | undefined): string {
 function renderTransitionMatrixEvent(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  resultName: string | undefined
+  transition: ReturnType<typeof parseMarkVSpec>["actions"][number]["transitions"][number]
 ): string {
   const actionReference = referenceForDetailId(result, action.id);
   const notes = [
     isDocumentLifecycleTrigger(action.triggeredBy) ? text(action.triggeredBy) : "",
-    resultName ? text(resultName) : "",
-    renderTransitionOriginChainText(result, action, resultName)
+    transition.result ? text(transition.result) : "",
+    renderTransitionOriginChainText(result, action, transition)
   ].filter(Boolean);
   return `${actionReference}${notes.map((note) => `<div class="mm-ref-chip-note">${note}</div>`).join("")}`;
 }
@@ -1029,7 +1028,7 @@ function renderScreenTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>):
   const rows = result.actions.flatMap((action) => action.transitions
     .filter((transition) => isTerminalTransitionTarget(transition.to))
     .map((transition) => [
-      actionTriggerLabels(action).map(trigger => renderTrigger(result, trigger)).join("<br>"),
+      renderActionOrigins(action, escapeHtml(label(result, "responseSource")), trigger => renderTrigger(result, trigger)),
       renderScreenTransitionAction(result, action, transition.result),
       renderStateLabel(transition.from),
       renderScreenTransitionTarget(result, transition.to),
@@ -1353,7 +1352,7 @@ function renderActionDetail(
     [label(result, "overview"), renderActionOverview(markdownResult, action)],
     ...actionOriginRows(result, action).map(([key, value]) => [
       label(result, key),
-      key === "trigger" ? renderActionDetailTrigger(result, value)
+      key === "trigger" || key === "responseSource" ? renderActionDetailTrigger(result, value)
         : key === "formSubmission" ? renderTriggerLabel(value) : escapeHtml(value)
     ]),
     [label(result, "actionStartState"), renderFromStates(action.fromStates)],
@@ -1696,7 +1695,7 @@ function renderProcessStepCases(
     const update = renderUpdateEffect(result, outcome, true);
     const details = [
       outcome.description ? `${escapeHtml(label(result, "processDescription"))}: ${text(outcome.description)}` : "",
-      outcome.response ? `${escapeHtml(label(result, "processResponse"))} ${text(outcome.response.definition)}` : "",
+      outcome.response ? `${escapeHtml(label(result, "responseCondition"))} ${text(outcome.response.definition)}` : "",
       outcome.request ? `${escapeHtml(label(result, "processRequest"))} ${renderActionRequest(outcome)}` : "",
       outcome.businessRules.length ? `${escapeHtml(label(result, "businessRule"))} ${renderDetailReferences(result, outcome.businessRules)}` : "",
       outcome.errorCodes.length ? `${escapeHtml(label(result, "errorCodes"))} ${renderDetailReferences(result, outcome.errorCodes)}` : "",
@@ -1745,12 +1744,12 @@ function renderActionTransitionDetails(
   return `<ul class="spec-list">${sortActionTransitionsByState(result, transitions).map((transition) => {
     const outcome = transition.result ? findActionOutcomeForTransition(action, transition) : undefined;
     const params = kind === "navigation" ? renderActionNavigationParams(result, action, outcome) : "";
-    const originChain = renderTransitionOriginChainText(result, action, transition.result);
+    const originChain = renderTransitionOriginChainText(result, action, transition, true);
     const details = [
       `${label(result, "from")}: ${renderStateLabel(transition.from)}`,
       transition.result ? `${label(result, "case")}: ${renderResultLabel(transition.result)}` : "",
       `${label(result, "to")}: ${kind === "navigation" ? renderNavigationTarget(transition.to) : renderStateLabel(transition.to)}`,
-      originChain ? `${label(result, "triggeredBy")}: ${originChain}` : "",
+      originChain,
       params ? `${label(result, "params")}: ${params}` : ""
     ].filter(Boolean);
     return `<li>${details.join("; ")}</li>`;
@@ -1760,13 +1759,18 @@ function renderActionTransitionDetails(
 function renderTransitionOriginChainText(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  resultName: string | undefined
+  transition: ReturnType<typeof parseMarkVSpec>["actions"][number]["transitions"][number],
+  showLabel = false
 ): string {
-  const chain = transitionOriginChain(result, action, resultName);
+  if (multipleResponseSources(action).length) {
+    return escapeHtml(responseSourceNote(result, action, label(result, "responseSource"), transition));
+  }
+  const chain = transitionOriginChain(result, action, transition.result);
   if (chain.length === 0) {
     return "";
   }
-  return chain.map((part) => escapeHtml(part)).join(" -&gt; ");
+  const prefix = showLabel ? `${escapeHtml(label(result, "triggeredBy"))}: ` : "";
+  return prefix + chain.map((part) => escapeHtml(part)).join(" -&gt; ");
 }
 
 function transitionOriginChain(
@@ -1862,9 +1866,13 @@ function renderActionCaseRows(
 }
 
 function renderDetailReferences(result: ReturnType<typeof parseMarkVSpec>, ids: string[]): string {
-  return ids.length === 1
-    ? referenceForDetailId(result, ids[0] ?? "")
-    : `<ul class="spec-list spec-nested-list">${ids.map((id) => `<li>${referenceForDetailId(result, id)}</li>`).join("")}</ul>`;
+  const refs = ids.map(id => {
+    const ref = resolveMarkVSpecEntityReference(result, id);
+    const suffix = ref?.marker && ref.marker !== id && ref.label !== id ? " " + code(id) : "";
+    return referenceForDetailId(result, id) + suffix;
+  });
+  return refs.length === 1 ? refs[0]!
+    : `<ul class="spec-list spec-nested-list">${refs.map(ref => `<li>${ref}</li>`).join("")}</ul>`;
 }
 
 function renderActionOverview(
@@ -1960,11 +1968,12 @@ function referenceForDisplayTarget(
 }
 
 function renderDisplayMessageReference(result: ReturnType<typeof parseMarkVSpec>, message: string): string {
-  const reference = parseDisplayMessageReference(message);
+  const reference = resolveDisplayMessageReference(message, result);
   if (!reference) {
     return text(message);
   }
-  return `${referenceForDetailId(result, reference.sourceId)}<span class="mm-detail-ref-suffix">.messages</span>`;
+  const summary = reference.textSummary.map(value => `<br>${escapeHtml(value)}`).join("");
+  return `${referenceForDetailId(result, reference.sourceId)}<span class="mm-detail-ref-suffix">.messages</span>${summary}`;
 }
 
 function targetlessDisplayTargetLabel(result: ReturnType<typeof parseMarkVSpec>, elementId?: string): string {

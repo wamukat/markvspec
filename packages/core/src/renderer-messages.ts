@@ -149,6 +149,8 @@ export type MessageKey =
   | "processParallelGroup"
   | "processReceive"
   | "processRequest"
+  | "responseSource"
+  | "responseCondition"
   | "processResponse"
   | "processServer"
   | "processSetState"
@@ -403,6 +405,8 @@ const en: Record<MessageKey, string> = {
   processParallelGroup: "Parallel group",
   processReceive: "receive",
   processRequest: "request",
+  responseSource: "Response source",
+  responseCondition: "Response condition",
   processResponse: "response",
   processServer: "server",
   processSetState: "set state",
@@ -658,6 +662,8 @@ const ja: Record<MessageKey, string> = {
   processParallelGroup: "並列グループ",
   processReceive: "受信",
   processRequest: "リクエスト",
+  responseSource: "受信元",
+  responseCondition: "応答条件",
   processResponse: "レスポンス",
   processServer: "サーバ",
   processSetState: "状態更新",

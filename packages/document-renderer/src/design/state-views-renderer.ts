@@ -11,6 +11,7 @@ import {
   type MessageKey,
   type StateScreenReadModel
 } from "@markvspec/core";
+import { multipleResponseSources } from "../action-origins.js";
 import { viewportPrintStyle, stateViewAnchor } from "../index.js";
 import type { EntityReference } from "./entity-reference-presenter.js";
 import { markRepeatedMarkerCodeHtml } from "./preview-html-postprocess.js";
@@ -484,8 +485,10 @@ function renderSystemEventItem(
   action: MarkVSpecParseResult["actions"][number],
   repeated = false
 ): string {
+  const sources = multipleResponseSources(action);
+  const label = context.format.label(sources.length ? "responseSource" : "trigger");
   const trigger = action.triggeredBy
-    ? `<span class="system-event-trigger">（${context.format.label("trigger")}: ${context.format.renderTrigger(action.triggeredBy)}）</span>`
+    ? `<span class="system-event-trigger">（${context.format.escapeHtml(label)}: ${(sources.length ? sources : [action.triggeredBy]).map(context.format.renderTrigger).join(", ")}）</span>`
     : "";
   return `<li>${context.specTables.renderRepeatedMarkerCell(action.id, repeated)} ${context.format.text(action.name)}${trigger}</li>`;
 }

@@ -1,7 +1,7 @@
-import { actionOriginRows } from "./action-origins.js";
+import { actionOriginRows, multipleResponseSources, responseSourceNote } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
-import { buildViewportStateScreenReadModels } from "@markvspec/core/browser";
+import { buildViewportStateScreenReadModels, resolveDisplayMessageReference } from "@markvspec/core/browser";
 import { renderStateComparison } from "./state-comparison.js";
 export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
@@ -745,7 +745,7 @@ export function renderTransitionDetails(result: MarkVSpecParseResult, messages: 
       renderStaticStateLabel(transition.from),
       renderStaticStateLabel(transition.to),
       transition.result ? renderStaticResultLabel(transition.result) : "",
-      renderStaticActionTransitionSource(result, action, transition.result)
+      renderStaticActionTransitionSource(result, messages, action, transition)
     ]))
   ];
   if (rows.length === 0) {
@@ -852,15 +852,14 @@ function renderStaticProcessStepDetailList(
   step: MarkVSpecParseResult["actions"][number]["processSteps"][number]
 ): string {
   const items = [
+    ...step.when.map(value => `${escapeHtml(messages.processWhen)} ${escapeHtml(value)}`),
+    ...step.skipWhen.map(value => `${escapeHtml(messages.processSkipWhen)} ${escapeHtml(value)}`),
     renderStaticProcessDataDetails(messages.processReceive, step.receives),
     ...renderStaticProcessStepDetails(messages, step),
     renderStaticProcessDataDetails(messages.result, step.results),
     step.to ? `${escapeHtml(messages.processEffect)} ${renderStaticTransitionEffect(step.to)}` : "",
     step.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(result, messages, step.display)}` : "",
-    step.target ? `${escapeHtml(messages.processUpdate)} ${escapeHtml(step.target)}` : "",
-    step.mode ? `${escapeHtml(messages.processMode)} ${escapeHtml(step.mode)}` : "",
-    step.fragment ? `${escapeHtml(messages.processFragment)} ${escapeHtml(step.fragment)}` : "",
-    step.content ? `${escapeHtml(messages.processContent)} ${escapeHtml(step.content)}` : "",
+    ...staticUpdateDetails(messages, step),
     renderStaticProcessStepCases(result, messages, step)
   ].filter(Boolean);
   return items.length > 0 ? `<ul class="spec-list spec-effect-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "";
@@ -895,6 +894,27 @@ function renderStaticProcessStepDetail(detail: MarkVSpecParseResult["actions"][n
   return `${escapeHtml(detail.key)}: ${escapeHtml(detail.value)}`;
 }
 
+function staticUpdateDetails(
+  messages: RendererMessages,
+  update: Pick<MarkVSpecParseResult["actions"][number]["outcomes"][number], "target" | "mode" | "fragment" | "content">
+): string[] {
+  return [
+    update.target ? `${escapeHtml(messages.processUpdate)} ${escapeHtml(update.target)}` : "",
+    update.mode ? `${escapeHtml(messages.processMode)} ${escapeHtml(update.mode)}` : "",
+    update.fragment ? `${escapeHtml(messages.processFragment)} ${escapeHtml(update.fragment)}` : "",
+    update.content ? `${escapeHtml(messages.processContent)} ${escapeHtml(update.content)}` : ""
+  ];
+}
+
+function staticCaseReference(result: MarkVSpecParseResult, id: string, suffix = ""): string {
+  const ref = resolveMarkVSpecEntityReference(result, id);
+  if (!ref) return escapeHtml(id + suffix);
+  const href = ref.kind === "validation" ? "#validations" :
+    ref.kind === "business-rule" ? "#business-rules" : "#error-codes";
+  const chip = renderStaticEntityReference(ref, staticEntityReferencePresenterSupport, href);
+  return ref.marker === id && !suffix ? chip : `${chip} ${escapeHtml(id + suffix)}`;
+}
+
 function renderStaticProcessStepCases(
   result: MarkVSpecParseResult,
   messages: RendererMessages,
@@ -906,9 +926,13 @@ function renderStaticProcessStepCases(
   return `${escapeHtml(messages.case)}<ul class="spec-list spec-nested-list">${step.outcomes.map((outcome) => {
     const details = [
       outcome.description ? `${escapeHtml(messages.processDescription)}: ${escapeHtml(outcome.description)}` : "",
-      outcome.response ? `${escapeHtml(messages.processResponse)} ${escapeHtml(outcome.response.definition)}` : "",
+      outcome.response ? `${escapeHtml(messages.responseCondition)} ${escapeHtml(outcome.response.definition)}` : "",
+      ...outcome.businessRules.map(id => `${escapeHtml(messages.businessRule)} ${staticCaseReference(result, id)}`),
+      ...outcome.errorCodes.map(id => `${escapeHtml(messages.errorCodes)} ${staticCaseReference(result, id)}`),
+      ...outcome.routeParams.map(param => `${escapeHtml(messages.routeParameters)} ${escapeHtml(param.name)}: ${escapeHtml(param.source)}`),
       outcome.to ? `${escapeHtml(messages.processEffect)} ${renderStaticTransitionEffect(outcome.to)}` : "",
       outcome.display ? `${escapeHtml(messages.processDisplay)} ${renderStaticDisplayEffect(result, messages, outcome.display)}` : "",
+      ...staticUpdateDetails(messages, outcome),
       outcome.flow === "stop" ? escapeHtml(messages.processStop) : "",
       outcome.flow === "continue" ? escapeHtml(messages.processContinue) : ""
     ].filter(Boolean);
@@ -927,10 +951,14 @@ function renderStaticDisplayEffect(
   messages: RendererMessages,
   display: NonNullable<MarkVSpecParseResult["actions"][number]["outcomes"][number]["display"]>
 ): string {
+  const reference = display.message && resolveDisplayMessageReference(display.message, result);
+  const message = reference
+    ? staticCaseReference(result, reference.sourceId, ".messages") + reference.textSummary.map(value => `<br>${escapeHtml(value)}`).join("")
+    : escapeHtml(display.message ?? "");
   const parts = [
     display.target ? escapeHtml(display.target) : "",
     display.element ? `${escapeHtml(messages.processElement)} ${escapeHtml(display.element)}${escapeHtml(displayElementDefinition(result, display.element))}` : "",
-    display.message ? `${escapeHtml(messages.processMessage)} ${escapeHtml(display.message)}` : "",
+    display.message ? `${escapeHtml(messages.processMessage)} ${message}` : "",
     display.partial ? `${escapeHtml(messages.partial)} ${escapeHtml(display.partial)}` : "",
     display.content ? `${escapeHtml(messages.processContent)} ${escapeHtml(display.content)}` : ""
   ].filter(Boolean);
@@ -1038,13 +1066,18 @@ function flowLabel(value: string): string {
 
 function renderStaticActionTransitionSource(
   result: MarkVSpecParseResult,
+  messages: RendererMessages,
   action: MarkVSpecParseResult["actions"][number],
-  resultName: string | undefined
+  transition: MarkVSpecParseResult["actions"][number]["transitions"][number]
 ): string {
   const actionReference = renderStaticActionReference(result, action);
+  if (multipleResponseSources(action).length) {
+    const note = responseSourceNote(result, action, messages.responseSource, transition);
+    return note ? `${actionReference}<div class="mm-ref-chip-note">${escapeHtml(note)}</div>` : actionReference;
+  }
   const notes = [
     isStaticDocumentLifecycleTrigger(action.triggeredBy) ? action.triggeredBy : "",
-    ...staticTransitionOriginChain(result, action, resultName)
+    ...staticTransitionOriginChain(result, action, transition.result)
   ].filter(Boolean);
   if (notes.length === 0) {
     return actionReference;

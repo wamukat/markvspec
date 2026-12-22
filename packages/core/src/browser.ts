@@ -1,3 +1,4 @@
+export { resolveDisplayMessageReference } from "./display-effect.js";
 export { actionTriggerLabels } from "./action-envelope-read-model.js";
 export { displayReferences, type DisplayContext } from "./display-references.js";
 export { requests } from "./sending.js";

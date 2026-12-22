@@ -1,3 +1,4 @@
+import { appendDisplayOverlays } from "../display-overlays.js";
 import { isPartialId } from "./references.js";
 import { partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "../index.js";
 import { pathToFileURL } from "node:url";
@@ -5,8 +6,7 @@ import {
   baselineRenderOptions,
   resolveViewport,
   parseFieldErrorTarget,
-  renderMarkVSpecHtml,
-  renderMarkVSpecHtmlFragment
+  renderMarkVSpecHtml
 } from "@markvspec/core";
 import type {
   MarkVSpecParseResult,
@@ -15,7 +15,6 @@ import type {
 } from "@markvspec/core";
 import { escapeHtml } from "./design-document-renderer.js";
 import {
-  appendHtmlBeforeClosingRootDiv,
   namespacePreviewRenderKeys
 } from "./preview-html-postprocess.js";
 
@@ -113,8 +112,6 @@ function embedPartialPreviewsForResult(
   showPartialMarkers = false
 ): string {
   let output = html;
-  const modalDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Dialog");
-  const toastDisplays = displayEffects.filter((display) => !display.target && display.element && elementType(result, display.element) === "Toast");
   const hosts = partialTargets(result, viewport);
   // A refresh selects the declared host again. A second unscoped insertion
   // would discard its state mapping and overwrite same-named sibling slots.
@@ -157,95 +154,14 @@ function embedPartialPreviewsForResult(
       { renderControl: fragmentValues?.renderControl }, showPartialMarkers);
     output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId), target.matchesLayout);
   }
-  for (const display of modalDisplays) {
-    const elementId = display.element;
-    if (!elementId) {
-      continue;
-    }
-    const renderKey = `element:${elementId}`;
-    const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
-      ...fragmentValues,
-      includeConditionalContent: false,
-      viewport,
-      state: screenState,
-      messages: messagesForResult(result),
-      markerVisibility: { layout: true, element: true, action: true },
-      markerLink,
-      includeStyles: false
-    });
-    if (fragment?.html) {
-      output = appendModalOverlay(output, fragment.html, elementId);
-    }
-  }
-  const toastOverlays = toastDisplays.flatMap((display) => {
-    const elementId = display.element;
-    if (!elementId) {
-      return [];
-    }
-    const renderKey = `element:${elementId}`;
-    const fragment = renderMarkVSpecHtmlFragment(result, renderKey, {
-      ...fragmentValues,
-      includeConditionalContent: false,
-      viewport,
-      state: screenState,
-      messages: messagesForResult(result),
-      markerVisibility: { layout: true, element: true, action: true },
-      markerLink,
-      includeStyles: false
-    });
-    return fragment?.html ? [{
-      elementId,
-      html: fragment.html,
-      placement: elementProperty(result, elementId, "placement") || "top-right"
-    }] : [];
+  return appendDisplayOverlays(output, result, displayEffects, {
+    ...fragmentValues,
+    viewport,
+    state: screenState,
+    messages: messagesForResult(result),
+    markerVisibility: { layout: true, element: true, action: true },
+    markerLink
   });
-  if (toastOverlays.length > 0) {
-    output = appendToastOverlays(output, toastOverlays);
-  }
-  return output;
-}
-
-function appendModalOverlay(html: string, dialogHtml: string, dialogId: string): string {
-  const overlay = `<div class="mm-modal-overlay" data-mm-display-modal="${escapeHtml(dialogId)}"><div class="mm-modal-content">${dialogHtml}</div></div>`;
-  return appendHtmlBeforeClosingRootDiv(html, overlay);
-}
-
-function appendToastOverlays(
-  html: string,
-  toasts: Array<{ elementId: string; html: string; placement: string }>
-): string {
-  const groups = new Map<string, Array<{ elementId: string; html: string }>>();
-  for (const toast of toasts) {
-    const placement = normalizeToastPlacement(toast.placement);
-    const group = groups.get(placement) ?? [];
-    group.push({ elementId: toast.elementId, html: toast.html });
-    groups.set(placement, group);
-  }
-
-  const overlays = [...groups.entries()]
-    .map(([placement, group]) => {
-      const items = group
-        .map((toast) => `<div class="mm-toast-item" data-mm-display-toast="${escapeHtml(toast.elementId)}">${toast.html}</div>`)
-        .join("");
-      return `<div class="mm-toast-region mm-toast-region-${escapeHtml(placement)}" data-mm-display-toast-region="${escapeHtml(placement)}">${items}</div>`;
-    })
-    .join("");
-  return appendHtmlBeforeClosingRootDiv(html, overlays);
-}
-
-function normalizeToastPlacement(value: string): string {
-  return ["top-right", "top-left", "bottom-right", "bottom-left", "top", "bottom"].includes(value)
-    ? value
-    : "top-right";
-}
-
-function elementType(result: MarkVSpecParseResult, elementId: string): string | undefined {
-  return result.elements.find((element) => element.id === elementId)?.type;
-}
-
-function elementProperty(result: MarkVSpecParseResult, elementId: string, key: string): string | undefined {
-  const value = result.elements.find((element) => element.id === elementId)?.properties[key];
-  return typeof value === "string" ? value : undefined;
 }
 
 function renderPartialPreviewPlaceholder(message: string): string {

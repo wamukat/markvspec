@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { parseMarkVSpec } from "@markvspec/core";
+import { renderDesignDocumentHtml } from "../src/design/document.js";
+import { renderStaticDesignDocumentHtml } from "../src/index.js";
+
+function documents(source: string) {
+  const result = parseMarkVSpec(source);
+  return [
+    renderStaticDesignDocumentHtml(result),
+    renderDesignDocumentHtml(result, ""),
+    renderDesignDocumentHtml(result, "", { pdf: true })
+  ];
+}
+
+const parallel = readFileSync("../../examples/03-actions/parallel-initial-load.vspec.md", "utf8");
+const receivers = ["A-InitialLoad.P1.response", "A-InitialLoad.P2.response"];
+const text = (html: string) => html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+
+test("ordinary views list both responses without selecting one as the start event", () => {
+  for (const order of [receivers, [...receivers].reverse()]) {
+    const source = parallel.replace(receivers.join("\n  - response: "), order.join("\n  - response: "));
+    assert.equal(parseMarkVSpec(source).actions[1].triggeredBy, order[0]);
+    for (const html of documents(source)) {
+      const detail = html.split('<article class="action-detail"')[2].split("</article>")[0];
+      const rows = [...detail.matchAll(/<dt>Response source<\/dt><dd>(.*?)<\/dd>/gu)];
+      assert.deepEqual(rows.map(match => text(match[1]).trim()), order);
+      assert.doesNotMatch(detail, /<dt>Trigger<\/dt>/);
+      assert.match(text(detail), /Response condition profile and points loaded.*idle.*stop process.*Response condition one or more calls failed.*initialize-error.*stop process/);
+      const transitions = text(html.split('<article class="action-detail"')[0]);
+      assert.ok(transitions.includes("A-HandleInitialLoadResponse.P1.ready"));
+      assert.ok(transitions.includes("A-HandleInitialLoadResponse.P1.failed"));
+      for (const entry of html.split('<article class="action-detail"')[0].matchAll(/<(?:td|li)>[^]*?<\/(?:td|li)>/gu)) {
+        if (entry[0].includes("A-InitialLoad.P1.response")) assert.ok(entry[0].includes("A-InitialLoad.P2.response"));
+      }
+    }
+  }
+});
+
+const probe = `---
+id: SCR-CHECK
+type: screen
+title: Check
+locale: ja
+---
+
+# SCR-CHECK Check
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Open
+
+## Elements
+
+### E-Open Button
+
+- label: Open
+- action: A-Open
+- action event: change
+
+## Actions
+
+### A-Open Open
+
+#### From
+- idle
+
+#### P1: Process Calculate
+- sync:
+  - calculate()
+#### P2: Process Choose
+- case: selected
+  - update:
+    - target: L-Page
+    - mode: replace
+    - fragment: notice
+  - stop
+- case: next
+  - state: idle
+  - stop
+`;
+
+test("a declared event, synchronous step and case update stay in their own scopes", () => {
+  for (const html of documents(probe)) {
+    const detail = html.split('<article class="action-detail"')[1].split("</article>")[0];
+    const [first, second] = detail.split('class="process-card process-step-card"').slice(1);
+    assert.match(text(detail).replaceAll(" ", ""), /E-Open\.change/);
+    assert.match(text(first), /calculate\(\)/);
+    assert.doesNotMatch(text(first), /ケース|notice|HTTP/);
+    const [selected, next] = second.split("</dd>")[0].split("<strong>").slice(1);
+    assert.match(text(selected), /selected.*(?:L-Page|Page).*replace.*notice.*処理を停止/);
+    assert.doesNotMatch(text(next), /replace|notice/);
+  }
+});
+
+test("only the matching scenario renders the dialog, its actions and stacked toasts", () => {
+  const profile = readFileSync("../../examples/04-real-world-screens/profile-edit-rich.vspec.md", "utf8");
+  const toast = readFileSync("../../examples/03-actions/toast-feedback.vspec.md", "utf8");
+  for (const html of documents(profile)) {
+    const [idle, dialog] = html.split('class="doc-section state-screen-section').slice(1);
+    assert.doesNotMatch(idle, /data-mm-display-modal/);
+    const drawing = dialog.split('class="wireframe-section">')[1].split("<aside")[0];
+    assert.match(drawing, /data-mm-display-modal="E-DiscardDialog"[^]*E-CancelDiscardButton[^]*E-ConfirmDiscardButton/);
+  }
+  const html = renderStaticDesignDocumentHtml(parseMarkVSpec(toast));
+  const stack = html.split('class="doc-section state-screen-section').find(s => s.startsWith('" data-state-view-title="idle / idle-toast-stack"'));
+  assert.match(stack ?? "", /data-mm-display-toast="E-SavedToast"[^]*data-mm-display-toast="E-SyncQueuedToast"/);
+});
+
+test("an explicit element still starts the action when two responses are read later", () => {
+  const source = parallel.replace("## Events", `### E-Open Button
+
+- label: Open
+- action: A-HandleInitialLoadResponse
+
+## Events`);
+  for (const html of documents(source)) {
+    const detail = html.split('<article class="action-detail"')[2].split("</article>")[0];
+    assert.match(text(detail).replaceAll(" ", ""), /Trigger.*E-Open\.clickElementlabelOpen/);
+    assert.doesNotMatch(detail, /<dt>Response source<\/dt>/);
+    assert.match(text(detail), /\.P1\.response.*\.P2\.response/);
+  }
+});
+
+test("case references do not bind to a namesake in another receiving step", () => {
+  const source = parallel.split("  - response: A-InitialLoad.P2.response")[0] + `- case: accepted
+  - response: first
+  - state: idle
+#### P2: Process Read second
+- receive:
+  - response: A-InitialLoad.P2.response
+- case: accepted
+  - response: second
+  - state: initialize-error
+`;
+  for (const html of documents(source)) {
+    const transitions = text(html.split('<article class="action-detail"')[0]);
+    assert.match(transitions, /A-HandleInitialLoadResponse\.P1\.accepted · Response source: A-InitialLoad\.P1\.response/);
+    assert.match(transitions, /A-HandleInitialLoadResponse\.P2\.accepted · Response source: A-InitialLoad\.P2\.response/);
+  }
+});
+
+test("a route parameter and conditional processing remain in their declared step", () => {
+  const source = probe.replace("- sync:", "- when: idle\n- sync:").replace(
+    /  - update:[^]*?  - stop/u, '  - navigate: SCR-NEXT\n  - params:\n    - status: "active"\n  - stop'
+  );
+  const html = renderStaticDesignDocumentHtml(parseMarkVSpec(source));
+  const detail = html.split('<article class="action-detail"')[1].split("</article>")[0];
+  assert.match(text(detail), /idle.*calculate\(\).*selected.*status: &quot;active&quot;.*SCR-NEXT.*next/);
+  assert.equal(detail.match(/status:/g)?.length, 1);
+});

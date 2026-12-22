@@ -1,5 +1,7 @@
+import { appendDisplayOverlays } from "./display-overlays.js";
 import { stateViewAnchor } from "./state-comparison.js";
-import { actionTriggerLabels, stateScreenActionsForModel, documentDisplayRenderer, buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
+import { renderActionOrigins } from "./action-origins.js";
+import { stateScreenActionsForModel, documentDisplayRenderer, buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderDisplayContentSpecBox,
@@ -106,9 +108,10 @@ function renderStateScreenSection(
     viewport: model.viewport,
     viewValues: model.viewValues
   };
-  const wireframe = renderMarkVSpecHtml(result, {
+  const body = renderMarkVSpecHtml(result, {
     ...options, renderDisplay: documentDisplayRenderer(result, model.displayEffects, options)
   });
+  const wireframe = appendDisplayOverlays(body, result, model.displayEffects, options);
   const stateNames = new Set(result.states.map((state) => state.name));
   const elementSpecSupport = staticElementSpecRenderingSupport(support, stateNames, model.renderedIds.knownConditions);
 
@@ -148,7 +151,7 @@ function renderSharedActionContext(
   if (!result.actions.some(action => action.sharedTriggers)) return "";
   const rows = stateScreenActionsForModel(result, model).map(action => [
     support.escapeHtml(action.id),
-    actionTriggerLabels(action, model.renderedIds.elementIds).map(trigger => support.escapeHtml(trigger)).join("<br>")
+    renderActionOrigins(action, support.escapeHtml(messages.responseSource), support.escapeHtml, model.renderedIds.elementIds)
   ]);
   return rows.length ? `<h5 class="state-screen-subheading">${support.escapeHtml(messages.actions)}</h5>
     ${support.renderTable([messages.action, messages.trigger], rows)}` : "";

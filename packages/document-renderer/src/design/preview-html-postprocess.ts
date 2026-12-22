@@ -74,7 +74,7 @@ export function markRepeatedMarkerCodeHtml(
 }
 
 export function appendHtmlBeforeClosingRootDiv(html: string, content: string): string {
-  return html.replace(/<\/div>\s*$/u, `${content}</div>`);
+  return html.replace(/<\/div>\s*$/u, () => `${content}</div>`);
 }
 
 export function namespacePreviewRenderKeys(html: string, prefix: string): string {
