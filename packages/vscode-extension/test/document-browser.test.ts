@@ -140,3 +140,23 @@ test("the next chapter does not own the last case of a long action", t => {
     if (!position.includes("Action Details")) throw Error("Wrong chapter at 409: " + position);
   });
 });
+
+test("a short final detail owns the position after a link clamped at the end", t => {
+  checkDocument(t, "03-actions/form-submit-flow", () => {
+    const detail = document.querySelector<HTMLElement>(".action-detail:last-child")!;
+    const link = document.querySelector<HTMLAnchorElement>('a[href="#' + detail.querySelector("h3")!.id + '"]')!;
+    const chapter = detail.closest(".doc-section")!;
+    // Leave a short final detail and a following chapter in the same viewport.
+    detail.style.height = "80px";
+    detail.style.overflow = "hidden";
+    const next = chapter.nextElementSibling as HTMLElement;
+    next.style.height = "460px";
+    next.style.overflow = "hidden";
+    while (next.nextElementSibling) next.nextElementSibling.remove();
+    link.click();
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    window.dispatchEvent(new Event("scroll"));
+    const position = document.querySelector(".doc-position")?.textContent ?? "";
+    if (!position.includes("Action Details")) throw Error("Wrong final detail: " + position);
+  });
+});

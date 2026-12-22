@@ -75,6 +75,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       let previewSourceJumpEventsInitialized = false;
       let previewDiagnosticsSummaryInitialized = false;
       let activePreviewSourceAnchor = "";
+      let navigationTargetId = "";
       const markvspecMermaidRenderIdPrefix = ${scriptJson(options.mermaidRenderIdPrefix)};
       const pendingRenderCommits = new Map();
       runPreviewInitializer("renderMermaidDiagrams", () => renderMermaidDiagrams());
@@ -291,6 +292,9 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         bar.prepend(position);
         bar.ownerDocument.addEventListener("click", event => {
           if (event.target.closest("[data-restore-repeated]")) restoreRepeatedContent();
+          // Webviews may scroll to a local link without setting :target.
+          navigationTargetId = event.target.closest('a[href^="#"]')?.hash.slice(1) || "";
+          if (navigationTargetId) requestAnimationFrame(updateActiveTableOfContents);
         });
       }
 
@@ -992,10 +996,15 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         }
         // A fragment aligned below the toolbar owns the position until
         // the reader scrolls away. Otherwise follow the centered content.
-        const target = document.querySelector(".document :target");
-        if (target && Math.abs(target.getBoundingClientRect().top - offset) <= 2) {
-          const section = target.closest(".doc-section, .state-viewport-section, .state-comparison");
-          if (section) return section;
+        const target = document.getElementById(navigationTargetId) || document.querySelector(".document :target");
+        if (target && target.getClientRects().length) {
+          const top = target.getBoundingClientRect().top;
+          // A short final section cannot always reach the toolbar.
+          const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+          if (Math.abs(top - offset) <= 2 || (atEnd && top > offset && top < window.innerHeight)) {
+            const section = target.closest(".doc-section, .state-viewport-section, .state-comparison");
+            if (section) return section;
+          }
         }
         const anchorY = Math.max(offset + 16, window.innerHeight / 2);
         // Prefer the innermost section containing the reading line. A long
