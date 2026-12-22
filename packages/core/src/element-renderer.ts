@@ -80,11 +80,13 @@ export function renderElement(
   if (replacement !== undefined) return replacement;
   const errors = options.renderDisplay?.(element.id, forceDisabled, true, context.slotName)
     ?? renderFieldMessages(element.id, options.fieldErrorDisplays, context.result);
+  const templateLabel = !context.suppressMarkers && isMarkerVisible("action", options)
+    ? options.templateActionLabels?.get(element.id) : undefined;
   const renderAnnotatedElement = (markers: string, elementType: string, html: string, style?: string) =>
     wrapElement(markers, elementType,
       label && (refs.label !== undefined || refs.value !== undefined) &&
       ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput", "Select", "MultiSelect"].includes(elementType)
-        ? `<label>${escapeHtml(label)}${html}</label>` : html, style, errors);
+        ? `<label>${escapeHtml(label)}${html}</label>` : html, style, errors, templateLabel);
 
   const classes = [
     "mm-element",
@@ -827,7 +829,7 @@ function renderFieldMessages(
   return html;
 }
 
-function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string): string {
+function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string, templateLabel?: string): string {
   const classes = [
     "mm-element-wrap",
     cssClass("mm-element-wrap", elementType),
@@ -837,7 +839,11 @@ function wrapElement(markers: string, elementType: string, elementHtml: string, 
   const elementId = /\sdata-mm-id="([^"]+)"/u.exec(elementHtml)?.[1];
   const renderKey = elementId ? `<!--mm-render-key:element:${elementId}-->` : "";
   const renderKeyAttribute = elementId ? ` data-mm-render-key="${escapeHtml(`element:${elementId}`)}"` : "";
-  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${errors}</div>`;
+  // Long document IDs need their own line, outside the numbered marker overlay.
+  const caption = templateLabel
+    ? `<small class="mm-template-action" style="display:block;overflow-wrap:anywhere;line-height:1.3">${escapeHtml(templateLabel)}</small>`
+    : "";
+  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${caption}${errors}</div>`;
 }
 
 function isMarkerVisible(category: "layout" | "element" | "action" | "form-group", options: MarkVSpecRenderOptions): boolean {

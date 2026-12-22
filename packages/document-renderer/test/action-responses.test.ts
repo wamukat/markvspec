@@ -365,12 +365,15 @@ test("composed element references distinguish template actions from screen detai
   const composed = composeMarkVSpecTemplate(template, screen);
   assert.deepEqual(composed.diagnostics.filter(d => d.severity === "error"), []);
   const standalone = renderStaticDesignDocumentHtml(composed, { documentResult: screen });
+  const caption = /data-mm-id="E-HomeLink">[^<]*<\/button><span class="mm-annotation-row"><\/span><small [^>]*>TPL-MYPAGE-SHELL \/ E-HomeLink \/ A-Home<\/small>/;
+  assert.match(standalone, caption);
   assert.match(standalone, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
   assert.match(standalone, /<span data-mm-ref-id="R-Access">TPL-MYPAGE-SHELL \/ R1 \/ R-Access Access<\/span>/);
   assert.doesNotMatch(standalone, /href="#action-detail-A-Home"/);
   assert.match(standalone, /href="#action-detail-A-RefreshProfile"/);
   for (const pdf of [false, true]) {
     const html = renderDesignDocumentHtml(composed, "", { documentResult: screen, pdf });
+    assert.match(html, caption);
     assert.doesNotMatch(html, /#\{(?:A-Home|R-Access)\}/);
     assert.match(html, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
     assert.match(html, /<span data-mm-ref-id="R-Access">TPL-MYPAGE-SHELL \/ R1 \/ R-Access Access<\/span>/);

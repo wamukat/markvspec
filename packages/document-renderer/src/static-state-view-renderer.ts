@@ -1,4 +1,4 @@
-import { renderScenarioCases, renderLayoutNotes } from "./state-view-details.js";
+import { renderScenarioCases, renderLayoutNotes, templateActionLabels } from "./state-view-details.js";
 import { appendDisplayOverlays } from "./display-overlays.js";
 import { stateViewAnchor } from "./state-comparison.js";
 import { renderActionOrigins } from "./action-origins.js";
@@ -100,6 +100,7 @@ function renderStateScreenSection(
   const options: import("@markvspec/core/browser").MarkVSpecRenderOptions = {
     includeStyles,
     renderPartial: support.renderPartial,
+    templateActionLabels: templateActionLabels(result),
     markerVisibility: { layout: true, element: true, action: true },
     messages,
     modelValues: model.modelValues,
