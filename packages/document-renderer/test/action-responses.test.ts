@@ -340,7 +340,7 @@ test("static definitions keep unnamed rule IDs, fields, validation inputs and su
 
 test("composed element references distinguish template actions from screen details", () => {
   const template = parseMarkVSpec(readFileSync("../../examples/05-reuse/template-shell.vspec.md", "utf8")
-    .replace("L-Sidebar Sidebar", "L-Sidebar Sidebar\n\nSee #{A-Home}.")
+    .replace("L-Sidebar Sidebar", "L-Sidebar Sidebar\n\nSee #{A-Home} and #{R-Access}.")
     .replace("E-HomeLink Link", "E-HomeLink Button")
     .replace("href: /mypage\n", "action: A-Home\n") + `
 ## Actions
@@ -354,12 +354,19 @@ test("composed element references distinguish template actions from screen detai
 - case: success
   - state: idle
   - stop
+
+## Business Rules
+
+### R1:R-Access Access
+
+- description: Members only.
 `);
   const screen = parseMarkVSpec(readFileSync("../../examples/05-reuse/profile-page-with-template.vspec.md", "utf8"));
   const composed = composeMarkVSpecTemplate(template, screen);
   assert.deepEqual(composed.diagnostics.filter(d => d.severity === "error"), []);
   const standalone = renderStaticDesignDocumentHtml(composed, { documentResult: screen });
   assert.match(standalone, /See <span data-mm-ref-id="A-Home">TPL-MYPAGE-SHELL \/ A-Home Go home<\/span>/);
+  assert.match(standalone, /<span data-mm-ref-id="R-Access">TPL-MYPAGE-SHELL \/ R1 \/ R-Access Access<\/span>/);
   assert.doesNotMatch(standalone, /href="#action-detail-A-Home"/);
   assert.match(standalone, /href="#action-detail-A-RefreshProfile"/);
   for (const pdf of [false, true]) {
