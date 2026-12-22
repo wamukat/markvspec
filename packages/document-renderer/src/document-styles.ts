@@ -41,7 +41,10 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .process-case .process-instruction{font-weight:650;color:var(--doc-accent)}
 .document .process-card-header[id]{scroll-margin-top:var(--markvspec-sticky-offset,72px)}
 .document .branch-title{font-weight:700;color:var(--doc-accent);margin-top:14px;line-height:1.7;overflow-wrap:anywhere;break-after:avoid}
-.document .branch-title b{font:700 13px Menlo,monospace}
+.document .branch-title b,.document .receive-property{font:700 13px Menlo,monospace}
+.document .receive-label{display:block;color:var(--doc-muted);font-size:.93em}
+.document .receive-value{display:inline-block;max-width:100%;box-sizing:border-box;padding-left:7px;text-wrap:pretty}
+.document .receive-property{white-space:nowrap}
 .document .branch-title a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .document .branch-source{font-weight:400;white-space:normal;overflow-wrap:anywhere}
 .document .case-line{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}

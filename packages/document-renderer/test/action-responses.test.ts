@@ -402,10 +402,11 @@ test("case headings identify the sending step, validation and receiver without d
   for (const [i, html] of documents(form).entries()) {
     const details = html.split('<article class="action-detail"').slice(1).join("");
     assert.equal(details.match(/class="branch-title"/g)?.length, 3);
-    assert.match(details, /Branch on the result of .*V1/);
+    assert.equal(details.match(/class="receive-label">receive</g)?.length, 2);
+    assert.match(details, /Validation result: <span title="V-SubmitRequest\.result"><b>V1<\/b>.*Required subscription email.*<span class="receive-property">\.result<\/span>/);
     assert.match(details, /Dispatch results/);
     assert.match(details, /id="process-A-SubmitRequest-P2"/);
-    assert.match(details, /Branch on the response from <a href="#process-A-SubmitRequest-P2"[^>]*>.*A1\.P2.*Submit subscription/);
+    assert.match(details, /Response: <a href="#process-A-SubmitRequest-P2"[^>]*>.*A1\.P2.*Submit subscription.*<span class="receive-property">\.response<\/span><\/a>/);
     if (i === 1) assert.match(details, /href="#process-A-SubmitRequest-P2"[^>]*data-mm-source-anchor="action:A-SubmitRequest"/);
     assert.doesNotMatch(details, /<li>receive<ul/);
     const predicates = [...details.matchAll(/<span class="case-condition">([^<]+)<\/span>/g)];
@@ -417,7 +418,22 @@ test("case headings identify the sending step, validation and receiver without d
 test("multiple response sources stay explicit and do not become a single branching source", () => {
   for (const html of documents(parallel)) {
     const receive = html.split('<article class="action-detail"')[2];
-    assert.doesNotMatch(receive, /Branch on the response from/);
+    assert.doesNotMatch(receive, /class="receive-value"/);
     assert.match(receive, /<li>receive<ul[^>]*>.*\.P1\.response.*\.P2\.response/);
+  }
+});
+
+test("Japanese receive headings expose the property in the visible text before the cases", () => {
+  const form = readFileSync("../../examples/03-actions/form-submit-flow.vspec.md", "utf8")
+    .replace("locale: en", "locale: ja")
+    .replace("Required subscription email", "メールアドレスの必須検査")
+    .replace("Submit subscription", "申込内容を送信");
+  for (const html of documents(form)) {
+    const headings = [...html.matchAll(/<div class="branch-title">(.*?)<\/div>\s*<div class="case-branch">/g)]
+      .map(match => match[1].replace(/<[^>]+>/g, ""));
+    assert.equal(headings.length, 3);
+    assert.ok(headings[0].startsWith("受信 検証結果：V1「メールアドレスの必須検査」.result"));
+    assert.equal(headings[1], "送信結果で分岐");
+    assert.ok(headings[2].startsWith("受信 レスポンス：A1.P2「申込内容を送信」.response"));
   }
 });

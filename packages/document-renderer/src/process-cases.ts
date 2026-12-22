@@ -63,10 +63,13 @@ export function caseGroup(
     label = sourceLabel(String(validation.properties.marker || validation.id), validation.name);
     pattern = messages.branchValidation;
   } else return fallback;
+  // Keep the received property visible even when a marker replaces the source ID.
+  label += `<span class="receive-property">${text(value.slice(value.lastIndexOf(".")))}</span>`;
   const attributes = source && href ? sourceAttributes?.(source.id) ?? "" : "";
   const name = href ? `<a href="${text(href)}" title="${text(value)}"${attributes}>${label}</a>`
     : `<span title="${text(value)}">${label}</span>`;
-  let heading = text(pattern).replace("{source}", () => name);
+  const received = text(pattern).replace("{source}", () => name);
+  let heading = `<span class="receive-label">${text(messages.processReceive)}</span> <span class="receive-value">${received}</span>`;
   if (format !== "preview") {
     const ref = source ? `<a href="#action-detail-${text(encodeURIComponent(source.id))}">${text(value)}</a>` : text(value);
     heading += ` <code class="branch-source">${text(receive.key)}: ${ref}</code>`;
