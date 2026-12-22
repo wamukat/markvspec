@@ -29,7 +29,11 @@ export function isOutcomeForTransition(
 // A case name may be repeated in different steps. Match the source
 // location of the state or navigation, just as for its route parameters.
 function stepForTransition(action: Action, transition: Action["transitions"][number]) {
-  return action.processSteps.find(step => step.outcomes.some(outcome => isOutcomeForTransition(outcome, transition)));
+  return action.processSteps.find(step => {
+    if (transition.result) return step.outcomes.some(outcome => isOutcomeForTransition(outcome, transition));
+    const locations = [...(step.propertyLocations.state ?? []), ...(step.propertyLocations.navigate ?? [])];
+    return step.to === transition.to && locations.some(location => location.line === transition.location.line);
+  });
 }
 
 function transitionCaseReference(
@@ -72,22 +76,31 @@ export function isDocumentLifecycleTrigger(trigger: string | undefined): trigger
 
 // Keep the lifecycle context and case address without drawing an execution
 // arrow from any of the candidate response sources to this transition.
-export function responseSourceNotes(
+export function transitionResponseContext(
   result: MarkVSpecParseResult,
   action: Action,
-  sourceLabel: string,
   transition: Action["transitions"][number]
-): string[] {
+): { caseRef: string; sources: string[] } {
   const step = stepForTransition(action, transition);
-  if (!step || !transition.result) return [];
-  const caseRef = transitionCaseReference(action, transition, step);
-  const refs = step.receives.filter(item => item.key === "response").map(({ value: source }) => {
+  if (!step) return { caseRef: "", sources: [] };
+  const caseRef = transition.result ? transitionCaseReference(action, transition, step) : "";
+  const sources = step.receives.filter(item => item.key === "response").map(({ value: source }) => {
     const id = source.split(".")[0];
     const event = result.actions.find(candidate => candidate.id === id)?.triggeredBy;
     return isDocumentLifecycleTrigger(event)
       ? `${source} (${event})` : source;
   });
-  return refs.length ? [caseRef, `${sourceLabel}: ${refs.join(", ")}`] : [caseRef];
+  return { caseRef, sources };
+}
+
+export function responseSourceNote(
+  result: MarkVSpecParseResult,
+  action: Action,
+  sourceLabel: string,
+  transition: Action["transitions"][number]
+): string {
+  const { caseRef, sources } = transitionResponseContext(result, action, transition);
+  return [caseRef, sources.length ? `${sourceLabel}: ${sources.join(", ")}` : ""].filter(Boolean).join(" · ");
 }
 
 export function renderActionOrigins(

@@ -1,4 +1,4 @@
-import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, responseSourceNotes, transitionOriginChain } from "./action-origins.js";
+import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, responseSourceNote, transitionOriginChain } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
 import { buildViewportStateScreenReadModels, resolveDisplayMessageReference } from "@markvspec/core/browser";
@@ -1072,7 +1072,7 @@ function renderStaticActionTransitionSource(
 ): string {
   const actionReference = renderStaticActionReference(result, action);
   if (multipleResponseSources(action).length) {
-    const note = responseSourceNotes(result, action, messages.responseSource, transition).join(" · ");
+    const note = responseSourceNote(result, action, messages.responseSource, transition);
     return note ? `${actionReference}<div class="mm-ref-chip-note">${escapeHtml(note)}</div>` : actionReference;
   }
   const notes = [

@@ -1,4 +1,4 @@
-import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNotes, transitionOriginChain } from "../action-origins.js";
+import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
@@ -1028,15 +1028,27 @@ function renderTransitionMatrixEvent(
 function renderScreenTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>): string {
   const rows = result.actions.flatMap((action) => action.transitions
     .filter((transition) => isTerminalTransitionTarget(transition.to))
-    .map((transition) => [
-      multipleResponseSources(action).length
-        ? responseSourceNotes(result, action, label(result, "responseSource"), transition).map(escapeHtml).join("<br>")
-        : actionTriggerLabels(action).map(trigger => renderTrigger(result, trigger)).join("<br>"),
-      renderScreenTransitionAction(result, action, transition.result),
-      renderStateLabel(transition.from),
-      renderScreenTransitionTarget(result, transition.to),
-      renderScreenTransitionParams(result, action, transition)
-    ]));
+    .map((transition) => {
+      const multiple = multipleResponseSources(action).length > 0;
+      const repeated = transition.result && action.processSteps.filter(step =>
+        step.outcomes.some(outcome => outcome.result === transition.result)).length > 1;
+      const { caseRef, sources } = transitionResponseContext(result, action, transition);
+      // The case describes the result of a step, never its trigger. A later
+      // step can navigate without receiving any response of its own.
+      let origin = "-";
+      if (!multiple) {
+        origin = actionTriggerLabels(action).map(trigger => renderTrigger(result, trigger)).join("<br>");
+      } else if (sources.length) {
+        origin = `${escapeHtml(label(result, "responseSource"))}:<br>${sources.map(escapeHtml).join("<br>")}`;
+      }
+      return [
+        origin,
+        renderScreenTransitionAction(result, action, transition.result, multiple || repeated ? caseRef : ""),
+        renderStateLabel(transition.from),
+        renderScreenTransitionTarget(result, transition.to),
+        renderScreenTransitionParams(result, action, transition)
+      ];
+    }));
 
   return `<section class="doc-section">
     <h2>${label(result, "screenTransitions")}</h2>
@@ -1047,13 +1059,15 @@ function renderScreenTransitionsSpec(result: ReturnType<typeof parseMarkVSpec>):
 function renderScreenTransitionAction(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  resultName: string | undefined
+  resultName: string | undefined,
+  caseRef: string
 ): string {
   const actionRef = referenceForDetailId(result, action.id);
   if (!resultName) {
     return actionRef;
   }
-  return `${actionRef}<ul class="spec-list"><li>${label(result, "case")}: ${renderResultLabel(resultName)}</li></ul>`;
+  const address = caseRef ? `<div class="mm-ref-chip-note">${escapeHtml(caseRef)}</div>` : "";
+  return `${actionRef}<ul class="spec-list"><li>${label(result, "case")}: ${renderResultLabel(resultName)}${address}</li></ul>`;
 }
 
 function renderScreenTransitionTarget(result: ReturnType<typeof parseMarkVSpec>, target: string): string {
@@ -1751,7 +1765,7 @@ function renderTransitionOriginChainText(
   showLabel = false
 ): string {
   if (multipleResponseSources(action).length) {
-    return escapeHtml(responseSourceNotes(result, action, label(result, "responseSource"), transition).join(" · "));
+    return escapeHtml(responseSourceNote(result, action, label(result, "responseSource"), transition));
   }
   const chain = transitionOriginChain(result, action, transition);
   if (chain.length === 0) {

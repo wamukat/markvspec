@@ -161,30 +161,57 @@ test("a route parameter and conditional processing remain in their declared step
   assert.equal(detail.match(/status:/g)?.length, 1);
 });
 
-test("the screen transition table keeps namesake navigation cases with their own response", () => {
-  const source = parallel.split("  - response: A-InitialLoad.P2.response")[0] + `- case: accepted
+function screenTransitionRows(source: string, pdf: boolean): string[][] {
+  const html = renderDesignDocumentHtml(parseMarkVSpec(source), "", { pdf });
+  const table = html.split("Screen Transitions").at(-1) ?? "";
+  return [...table.matchAll(/<tr\b[^>]*>[^]*?<\/tr>/gu)]
+    .map(row => [...row[0].matchAll(/<td\b[^>]*>[^]*?<\/td>/gu)].map(cell => text(cell[0]).trim()))
+    .filter(row => row.length > 0);
+}
+
+test("screen transitions keep namesake cases in the action column, separate from response sources", () => {
+  for (const second of receivers) {
+    const source = parallel.split("  - response: A-InitialLoad.P2.response")[0] + `- case: accepted
   - response: first
   - navigate: SCR-FIRST
   - stop
 #### P2: Process Read second
 - receive:
-  - response: A-InitialLoad.P2.response
+  - response: ${second}
 - case: accepted
   - response: second
   - navigate: SCR-SECOND
   - stop
 `;
-  const result = parseMarkVSpec(source);
-  for (const pdf of [false, true]) {
-    const html = renderDesignDocumentHtml(result, "", { pdf });
-    const table = html.split("Screen Transitions").at(-1) ?? "";
-    const rows = [...table.matchAll(/<tr\b[^>]*>[^]*?<\/tr>/gu)].map(row => text(row[0]));
-    const first = rows.find(row => row.includes("SCR-FIRST")) ?? "";
-    const second = rows.find(row => row.includes("SCR-SECOND")) ?? "";
-    assert.match(first, /A-HandleInitialLoadResponse\.P1\.accepted Response source: A-InitialLoad\.P1\.response/);
-    assert.doesNotMatch(first, /P2\.response|SCR-SECOND/);
-    assert.match(second, /A-HandleInitialLoadResponse\.P2\.accepted Response source: A-InitialLoad\.P2\.response/);
-    assert.doesNotMatch(second, /P1\.response|SCR-FIRST/);
+    for (const pdf of [false, true]) {
+      const rows = screenTransitionRows(source, pdf);
+      assert.equal(rows.length, 2);
+      for (const [index, [origin, action, from, to]] of rows.entries()) {
+        const expected = index === 0 ? receivers[0] : second;
+        assert.equal(origin, second === receivers[0] ? expected : `Response source: ${expected} (page.load)`);
+        assert.match(action, /Case: accepted/);
+        assert.ok(action.includes(`A-HandleInitialLoadResponse.P${index + 1}.accepted`));
+        assert.ok(!action.includes(`P${2 - index}.accepted`));
+        assert.equal(from, "initializing");
+        assert.equal(to, index === 0 ? "screen SCR-FIRST" : "screen SCR-SECOND");
+      }
+    }
+  }
+});
+
+test("navigation without a receive does not turn a later step's case into a trigger", () => {
+  for (const withCase of [true, false]) {
+    const next = withCase ? "- case: accepted\n  - description: yes\n  - navigate: SCR-NEXT\n  - stop" : "- navigate: SCR-NEXT";
+    const source = parallel.replace("  - state: idle\n  - stop", "  - continue") + `\n#### P2: Process Go ahead\n${next}\n`;
+    for (const pdf of [false, true]) {
+      const rows = screenTransitionRows(source, pdf);
+      assert.equal(rows.length, 1);
+      const [origin, action, , to] = rows[0];
+      assert.equal(origin, "-");
+      assert.equal(to, "screen SCR-NEXT");
+      if (withCase) assert.match(action, /Case: accepted A-HandleInitialLoadResponse\.P2\.accepted/);
+      else assert.doesNotMatch(action, /Case:|accepted/);
+    }
   }
 });
 
