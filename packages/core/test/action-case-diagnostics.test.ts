@@ -56,10 +56,10 @@ title: Check
 
 test("points at ignored case effects without inventing a display or consuming the next case", () => {
   const cases = [
-    ["display: Show notice", "  - display: Show notice", "inlineDisplay", 'text after "display:"', "文章"],
-    ["display:\n    - target: L-Page\n      element: E-Note", "      element: E-Note", "missingElementBullet", 'align "- element:" with "- target:"', "同じ深さ"],
-    ["update:\n      element: E-Note", "      element: E-Note", "updateElement", '"element:" is invalid under "update:"', "使えません"],
-    ["update:\n    - element: E-Note", "    - element: E-Note", "updateElement", '"element:" is invalid under "update:"', "使えません"]
+    ["display: Show notice", "  - display: Show notice", "inlineDisplay", 'Unexpected text follows "display:"', "文章"],
+    ["display:\n    - target: L-Page\n      element: E-Note", "      element: E-Note", "missingElementBullet", 'The list marker before "element:" is missing', "同じ深さ"],
+    ["update:\n      element: E-Note", "      element: E-Note", "updateElement", 'The "update:" block cannot contain "element:"', "使えません"],
+    ["update:\n    - element: E-Note", "    - element: E-Note", "updateElement", 'The "update:" block cannot contain "element:"', "使えません"]
   ];
   for (const [effect, line, code, en, ja] of cases) {
     const source = screen(effect);
@@ -69,10 +69,13 @@ test("points at ignored case effects without inventing a display or consuming th
     assert.equal(warning.severity, "warning");
     assert.equal(warning.code, `action.process.${code}`);
     assert.equal(warning.line, lineNumber(source, line));
-    assert.ok(warning.message.includes(en));
+    assert.ok(warning.message.startsWith(en));
+    assert.ok(warning.message.includes("in action A-Open, step P1, case selected."));
     assert.doesNotMatch(warning.message, /:[.,]/);
     if (code === "updateElement") {
-      assert.ok(warning.message.includes('"- target:" and "- element:" on separate lines under "- display:"'));
+      assert.ok(warning.message.includes('a "display:" block with separate "- target:" and "- element:" bullets'));
+    } else if (code === "missingElementBullet") {
+      assert.ok(warning.message.includes('Align "- element:" with "- target:" under "display:"'));
     }
     assert.ok(renderDiagnosticMessageForLocale(warning, "ja").includes(ja));
     const [selected, next] = actions[0].processSteps[0].outcomes;
@@ -206,6 +209,7 @@ test("points only at the unmarked element when the display already has content",
         assert.deepEqual(diagnostics.map(d => [d.code, d.line, d.severity]), [
           ["action.process.missingElementBullet", lineNumber(source, "element: E-Open"), softBreak ? "error" : "warning"]
         ]);
+        assert.match(diagnostics[0].message, /^The list marker before "element:" is missing in action A-Open, step P1, case selected\./);
         assert.match(diagnostics[0].message, /keep "- target:" and exactly one content bullet/);
         assert.match(renderDiagnosticMessageForLocale(diagnostics[0], "ja"), /表示内容を1つだけ残し、不要な行を削除/);
         assert.equal(evaluateMarkVSpecDiagnostics(diagnostics).exitCode, softBreak ? 1 : 0);
