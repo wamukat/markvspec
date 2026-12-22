@@ -1,3 +1,4 @@
+import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 import {
   createRepresentedExtensionItemDiagnostic,
   createUnrepresentedSourceTextDiagnostic,
@@ -585,6 +586,29 @@ function applyProcessStepCaseEffect(
   diagnostics: MarkVSpecDiagnostic[],
   flowUnderEffects = false
 ): void {
+  // Markdown folds a line without a list marker into the preceding item.
+  // Diagnose it before splitKeyValue loses the line or treats it as a value.
+  const [first, second] = bullet.text.split(/\r?\n/u, 2);
+  const params = { actionId: action.id, step: step.marker ?? step.name, result };
+  if (!currentNestedBlock && /^display\s*:\s*\S/u.test(bullet.text)) {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.inlineDisplay", params, bullet.location.line));
+    return;
+  }
+  if (currentNestedBlock === "update" && /^element\s*:/u.test(first)) {
+    diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, bullet.location.line));
+    return;
+  }
+  if (second && /^\s*element\s*:/u.test(second)) {
+    if (currentNestedBlock === "display" && /^target\s*:/u.test(first)) {
+      diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.missingElementBullet", params, bullet.location.line + 1));
+      return;
+    }
+    if ((!currentNestedBlock && /^update\s*:\s*$/u.test(first)) ||
+        (currentNestedBlock === "update" && /^target\s*:/u.test(first))) {
+      diagnostics.push(createMarkVSpecDiagnostic("warning", "action.process.updateElement", params, bullet.location.line + 1));
+      return;
+    }
+  }
   const outcome = getProcessStepOutcome(step, result, bullet.location);
   applyStructuredEffectToOutcome(action, outcome, result, bullet, currentNestedBlock, diagnostics, `process step ${step.name} case ${result}`, flowUnderEffects);
 }

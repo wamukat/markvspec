@@ -15,6 +15,9 @@ export type MarkVSpecDiagnosticCode =
   | "action.process.mixesExecutionDetailAndImmediateEffects"
   | "action.process.mixesResultClassificationAndImmediateEffects"
   | "action.parallelProcess.caseShouldNotSetStateOrNavigate"
+  | "action.process.inlineDisplay"
+  | "action.process.missingElementBullet"
+  | "action.process.updateElement"
   | "action.process.caseResponseWithoutReceive"
   | "unrepresented-source-text"
   | "partial.referenceMissing"
@@ -56,6 +59,12 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       `Action ${param(params, "actionId")} process step ${param(params, "stepLabel")} mixes result classification with direct immediate effects. Put effects under the classified case.`,
     "action.parallelProcess.caseShouldNotSetStateOrNavigate": (params) =>
       `Action ${param(params, "actionId")} parallel process step ${param(params, "stepName")} case ${param(params, "result")} should not set state or navigate. Use a Resolve step for final transitions.`,
+    "action.process.inlineDisplay": (params) =>
+      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Do not put text after display:. Under display:, add - target: and one of - element:, - message: or - partial: as separate bullets.`,
+    "action.process.missingElementBullet": (params) =>
+      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before element:. Under display:, align - element: with - target:.`,
+    "action.process.updateElement": (params) =>
+      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. update: does not accept element:. To show an element, use display: with - target: and - element: on separate lines.`,
     "action.process.caseResponseWithoutReceive": (params) =>
       `Action ${param(params, "actionId")} process step ${param(params, "stepLabel")} case ${param(params, "result")} uses response without receiving a response. Use description for validation, branching, sent, send-failed, or other non-response case explanations.`,
     "unrepresented-source-text": (params) =>
@@ -98,6 +107,12 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       `Action ${param(params, "actionId")} の Process step ${param(params, "stepLabel")} で、result 分類と直接の immediate effect が混在しています。effect は分類された case 配下へ移してください。`,
     "action.parallelProcess.caseShouldNotSetStateOrNavigate": (params) =>
       `Action ${param(params, "actionId")} の parallel Process step ${param(params, "stepName")} case ${param(params, "result")} では state や navigate を設定しないでください。最終遷移は Resolve step に任せてください。`,
+    "action.process.inlineDisplay": (params) =>
+      `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。display: の後に文章は書けません。display: の下に「- target:」と「- element:」「- message:」「- partial:」のいずれか1つを別の行に書いてください。`,
+    "action.process.missingElementBullet": (params) =>
+      `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。element: の前に「- 」がありません。display: の下で「- target:」と同じ深さに「- element:」を書いてください。`,
+    "action.process.updateElement": (params) =>
+      `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。update: では element: を使えません。要素を表示するには display: の下に「- target:」と「- element:」を別の行に書いてください。`,
     "action.process.caseResponseWithoutReceive": (params) =>
       `Action ${param(params, "actionId")} の Process step ${param(params, "stepLabel")} case ${param(params, "result")} は response を受信していないのに response を使っています。validation、branching、sent、send-failed など response 以外の説明には description を使ってください。`,
     "unrepresented-source-text": (params) =>
