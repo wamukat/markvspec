@@ -138,6 +138,9 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
             const rendered = await window.mermaid.render(markvspecMermaidRenderIdPrefix + index, item.source);
             output.innerHTML = rendered.svg;
             item.placeholder.replaceWith(output);
+            ${webviewMessaging ? `if (item.wrapper.closest(".state-flow-diagram") && output.querySelector("svg")) {
+              enableStateFlowZoom(item.wrapper, output);
+            }` : ""}
             rememberMermaidSize(item.cacheKey, item.wrapper);
           } catch (error) {
             diagramFailure(item, markvspecMessages.mermaidRenderFailed);
@@ -146,6 +149,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         }
       }
 
+      ${webviewMessaging ? renderStateFlowZoomScript() : ""}
       function prepareMermaidBlock(block, cacheKey) {
         const wrapper = document.createElement("div");
         wrapper.className = "mermaid-block";
@@ -209,7 +213,9 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
             return;
           }
           mermaidSizeCache().set(cacheKey, { height });
-          element.style.minHeight = height + "px";
+          if (!element.classList.contains("has-flow-zoom")) {
+            element.style.minHeight = height + "px";
+          }
         });
       }
 
@@ -1189,4 +1195,42 @@ function renderVscodeApiClientScript(): string {
 
 function scriptJson(value: unknown): string {
   return JSON.stringify(value).replaceAll("<", "\\u003c");
+}
+
+function renderStateFlowZoomScript(): string {
+  return `
+      function enableStateFlowZoom(wrapper, output) {
+        // Cached sizes reserve space only until the responsive SVG is ready.
+        wrapper.style.removeProperty("min-height");
+        output.style.removeProperty("min-height");
+        wrapper.classList.add("has-flow-zoom");
+        const controls = document.createElement("div");
+        controls.className = "flow-controls";
+        const scale = document.createElement("output");
+        let zoom = 100;
+        function button(text, label, action) {
+          const control = document.createElement("button");
+          control.type = "button";
+          control.textContent = text;
+          control.title = label;
+          control.setAttribute("aria-label", label);
+          control.addEventListener("click", action);
+          return control;
+        }
+        const smaller = button("−", markvspecMessages.diagramZoomOut, () => resize(zoom - 25));
+        const larger = button("+", markvspecMessages.diagramZoomIn, () => resize(zoom + 25));
+        const fit = button(markvspecMessages.diagramFitWidth, markvspecMessages.diagramFitWidth, () => resize(100));
+        function resize(percent) {
+          zoom = percent;
+          output.style.setProperty("--flow-width", zoom + "%");
+          scale.textContent = zoom + "%";
+          smaller.disabled = zoom <= 25;
+          larger.disabled = zoom >= 400;
+          if (zoom <= 100) output.scrollLeft = 0;
+        }
+        controls.append(smaller, scale, larger, fit, wrapper.querySelector(".mermaid-source-toggle"));
+        wrapper.prepend(controls);
+        resize(100);
+      }
+  `;
 }

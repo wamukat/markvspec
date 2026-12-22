@@ -107,6 +107,9 @@ export type MessageKey =
   | "mermaidUnavailable"
   | "mermaidRenderFailed"
   | "mermaidRendering"
+  | "diagramZoomOut"
+  | "diagramZoomIn"
+  | "diagramFitWidth"
   | "mermaidShowSource"
   | "markers"
   | "message"
@@ -363,6 +366,9 @@ const en: Record<MessageKey, string> = {
   mermaidUnavailable: "Mermaid is unavailable.",
   mermaidRenderFailed: "Unable to render Mermaid diagram.",
   mermaidRendering: "Rendering Mermaid diagram...",
+  diagramZoomOut: "Zoom out",
+  diagramZoomIn: "Zoom in",
+  diagramFitWidth: "Fit width",
   mermaidShowSource: "Show source",
   markers: "Markers",
   message: "Message",
@@ -620,6 +626,9 @@ const ja: Record<MessageKey, string> = {
   mermaidUnavailable: "Mermaid を読み込めませんでした。",
   mermaidRenderFailed: "Mermaid 図を描画できませんでした。",
   mermaidRendering: "Mermaid 図を描画しています...",
+  diagramZoomOut: "縮小",
+  diagramZoomIn: "拡大",
+  diagramFitWidth: "幅に合わせる",
   mermaidShowSource: "ソースを表示",
   markers: "マーカー",
   message: "メッセージ",

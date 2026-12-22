@@ -111,6 +111,9 @@ export function previewClientMessages(
   | "mermaidUnavailable"
   | "mermaidRenderFailed"
   | "mermaidRendering"
+  | "diagramZoomOut"
+  | "diagramZoomIn"
+  | "diagramFitWidth"
   | "mermaidShowSource"
   | "showRepeatedContent"
   | "showContents"
@@ -130,6 +133,9 @@ export function previewClientMessages(
     mermaidUnavailable: messages.mermaidUnavailable,
     mermaidRenderFailed: messages.mermaidRenderFailed,
     mermaidRendering: messages.mermaidRendering,
+    diagramZoomOut: messages.diagramZoomOut,
+    diagramZoomIn: messages.diagramZoomIn,
+    diagramFitWidth: messages.diagramFitWidth,
     mermaidShowSource: messages.mermaidShowSource,
     showRepeatedContent: messages.showRepeatedContent,
     showContents: messages.showContents,

@@ -170,8 +170,18 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   }
   .document .mermaid-render svg{display:block;margin-inline:auto}
   .document .state-flow-section .mermaid-render:has(.edgeLabel){padding-top:42px}
-  .document .state-flow-section .mermaid-render svg:has(.edgeLabel:nth-child(n+6)){min-width:780px}
+  .document .state-flow-section :not(.has-flow-zoom)>.mermaid-render svg:has(.edgeLabel:nth-child(n+6)){min-width:780px}
   .document .mermaid-render{overflow:auto}
+  .document .state-flow-section .has-flow-zoom .mermaid-render{padding:12px;min-height:0}
+  .document .state-flow-section .has-flow-zoom .mermaid-render>svg{min-width:0;max-width:none!important;width:var(--flow-width,100%);height:auto}
+  .document .state-flow-diagram:has(.has-flow-zoom),.document .state-flow-diagram .has-flow-zoom{min-height:0}
+  .flow-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;padding:8px 4px 8px 42px}
+  .flow-controls button{position:static;background:white;border:1px solid var(--doc-line);border-radius:4px;color:var(--doc-ink);cursor:pointer;font-family:inherit;font-weight:600;font-size:12px;min-width:28px;height:28px;padding:0 3px}
+  .flow-controls button:disabled{opacity:.45;cursor:default}
+  .flow-controls button:focus-visible{outline:2px solid var(--doc-link);outline-offset:2px}
+  .flow-controls output{min-width:4ch;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+  .is-source-visible .flow-controls>:not(.mermaid-source-toggle){display:none}
+  .has-flow-zoom .mermaid-source{padding-top:12px}
   body.hide-repeated-content .repeated-guide{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:var(--doc-band);border-left:3px solid var(--doc-link);color:var(--doc-ink);font-size:13px}
   .repeated-guide button{background:white;border:1px solid var(--doc-link);color:var(--doc-link);font:inherit;cursor:pointer;padding:4px 8px}
   .toolbar input{accent-color:var(--doc-link)}
@@ -245,7 +255,7 @@ main:not(.content) .document>.doc-section>h2::before,main:not(.content) .documen
   .document .mermaid-render{break-inside:avoid;overflow:visible}
   .document .state-flow-section :is(.mermaid-block,.mermaid-render,.state-flow-diagram){min-height:0!important}
   .document .state-comparison{break-inside:avoid}
-  .document .mermaid-source-toggle,.document .state-flow-table-link,.doc-position,.repeated-guide{display:none!important}
+  .document .flow-controls,.document .mermaid-source-toggle,.document .state-flow-table-link,.doc-position,.repeated-guide{display:none!important}
   .document .mm-marker{box-shadow:none!important}
   .document .mm-marker.mm-marker-form-group{border-left:4px double currentColor!important}
 }

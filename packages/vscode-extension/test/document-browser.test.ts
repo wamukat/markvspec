@@ -160,3 +160,29 @@ test("a short final detail owns the position after a link clamped at the end", t
     if (!position.includes("Action Details")) throw Error("Wrong final detail: " + position);
   });
 });
+
+test("state flow webview fits dense diagrams and only scrolls on enlargement", t => {
+  checkDocument(t, "02-states/scenario-samples", () => {
+    const section = document.createElement("section");
+    section.className = "state-flow-section";
+    section.innerHTML = `<div class="state-flow-diagram"><div class="mermaid-block has-flow-zoom">
+      <div class="mermaid-render"><svg width="100%" style="max-width:120px" viewBox="0 0 800 400">
+        ${'<g class="edgeLabel"></g>'.repeat(6)}
+      </svg></div></div></div>`;
+    document.querySelector(".document")!.append(section);
+    const output = section.querySelector<HTMLElement>(".mermaid-render")!;
+    const svg = section.querySelector("svg")!;
+    for (const width of [330, 220]) {
+      section.style.width = width + "px";
+      for (const zoom of [100, 150, 75, 100]) {
+        output.style.setProperty("--flow-width", zoom + "%");
+        const rect = svg.getBoundingClientRect();
+        const style = getComputedStyle(output);
+        const available = output.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        if (Math.abs(rect.width - available * zoom / 100) > 1 || Math.abs(rect.width - 2 * rect.height) > 1)
+          throw Error("Incorrect diagram scale at " + width + "px and " + zoom + "%");
+        if ((output.scrollWidth > output.clientWidth) !== (zoom > 100)) throw Error("Unexpected overflow");
+      }
+    }
+  });
+});
