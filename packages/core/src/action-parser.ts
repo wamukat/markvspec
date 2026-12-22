@@ -620,23 +620,27 @@ function checkCaseEffectBullet(
   if (offset < 0 || !/^\s*element\s*:/u.test(lines[offset])) return bullet;
 
   const first = lines[0].replace(/^\s*(?:[-+*]|\d+[.)])\s+/u, "").replace(/\\$/u, "").trimEnd();
-  const [key] = splitKeyValue(first);
+  const [key, value] = splitKeyValue(first);
   if (nestedBlock === "display" && key.trim() === "target") {
-    const diagnostic = createMarkVSpecDiagnostic("warning", "action.process.missingElementBullet", params, line + offset);
-    diagnostics.push(diagnostic);
-    // Only a folded target used to create a display and trigger the missing
-    // payload error. An explicit payload can precede or follow this item.
-    if (splitKeyValue(bullet.text)[1] !== undefined) {
-      deferredDisplayChecks.push(() => {
-        const display = outcome.display;
-        if (!display) {
-          diagnostic.severity = "error";
-        } else if (!display.target && (display.element || display.message || display.partial)) {
-          const target = splitKeyValue(first)[1]?.trim();
-          if (target) applyDisplayEffect(outcome, "target", target, bullet.location);
-        }
-      });
-    }
+    const target = value?.trim();
+    // Markdown folds hard breaks into the target but leaves soft breaks
+    // unparseable. Preserve the validation failure on the malformed line.
+    const folded = splitKeyValue(bullet.text)[1] !== undefined;
+    deferredDisplayChecks.push(() => {
+      const display = outcome.display;
+      const hasContent = Boolean(display?.element || display?.message || display?.partial);
+      const restoreTarget = hasContent && !display?.target && !!target;
+      if (restoreTarget) applyDisplayEffect(outcome, "target", target, bullet.location);
+
+      const missingContent = folded && !display;
+      const missingTarget = !folded && restoreTarget;
+      diagnostics.push(createMarkVSpecDiagnostic(
+        missingContent || missingTarget ? "error" : "warning",
+        "action.process.missingElementBullet",
+        hasContent ? { ...params, hasContent } : params,
+        line + offset
+      ));
+    });
     return undefined;
   }
   if ((!nestedBlock && /^update\s*:$/u.test(first)) || (nestedBlock === "update" && isUpdateEffectKey(key.trim()))) {

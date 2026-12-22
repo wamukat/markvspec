@@ -61,8 +61,9 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       `Action ${param(params, "actionId")} parallel process step ${param(params, "stepName")} case ${param(params, "result")} should not set state or navigate. Use a Resolve step for final transitions.`,
     "action.process.inlineDisplay": (params) =>
       `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Do not put text after display:. Under display:, add - target: and one of - element:, - message: or - partial: as separate bullets.`,
-    "action.process.missingElementBullet": (params) =>
-      `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before element:. Under display:, align - element: with - target:.`,
+    "action.process.missingElementBullet": (params) => params.hasContent
+      ? `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before element:. Under display:, keep - target: and exactly one content bullet. Remove the extra line.`
+      : `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. Missing bullet before element:. Under display:, align - element: with - target:.`,
     "action.process.updateElement": (params) =>
       `Action ${param(params, "actionId")} ${param(params, "step")} case ${param(params, "result")}. update: does not accept element:. To show an element, use display: with - target: and - element: on separate lines.`,
     "action.process.caseResponseWithoutReceive": (params) =>
@@ -109,8 +110,9 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       `Action ${param(params, "actionId")} の parallel Process step ${param(params, "stepName")} case ${param(params, "result")} では state や navigate を設定しないでください。最終遷移は Resolve step に任せてください。`,
     "action.process.inlineDisplay": (params) =>
       `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。display: の後に文章は書けません。display: の下に「- target:」と「- element:」「- message:」「- partial:」のいずれか1つを別の行に書いてください。`,
-    "action.process.missingElementBullet": (params) =>
-      `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。element: の前に「- 」がありません。display: の下で「- target:」と同じ深さに「- element:」を書いてください。`,
+    "action.process.missingElementBullet": (params) => params.hasContent
+      ? `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。この element: は箇条書きになっていません。display: の下には「- target:」と表示内容を1つだけ残し、不要な行を削除してください。`
+      : `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。element: の前に「- 」がありません。display: の下で「- target:」と同じ深さに「- element:」を書いてください。`,
     "action.process.updateElement": (params) =>
       `${param(params, "actionId")} の ${param(params, "step")}、case ${param(params, "result")}。update: では element: を使えません。要素を表示するには display: の下に「- target:」と「- element:」を別の行に書いてください。`,
     "action.process.caseResponseWithoutReceive": (params) =>

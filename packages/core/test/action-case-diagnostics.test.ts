@@ -178,3 +178,44 @@ test("preserves the default validation gate for folded targets, considering expl
     }
   }
 });
+
+test("points only at the unmarked element when the display already has content", () => {
+  for (const [key, value] of [
+    ["element", "E-Note"],
+    ["message", "R-Notice.messages"],
+    ["partial", "PRT-NOTICE"]
+  ] as const) {
+    for (const separator of ["\n", "\r\n", "  \n", "\\\n", "\n\n"]) {
+      const target = `    - target: L-Page${separator}      element: E-Open`;
+      const content = `    - ${key}: ${value}`;
+      for (const fields of [[target, content], [content, target]]) {
+        let source = screen("display:\n" + fields.join("\n"));
+        if (key === "message") {
+          source += "\n## Business Rules\n\n### R1:R-Notice Notice\n- description: Show a notice.\n- messages:\n  - Ready.\n";
+        }
+        if (key === "partial") {
+          source = source.replace("type: screen", "type: screen\nreferences:\n  partials:\n    PRT-NOTICE: ./notice.vspec.md")
+            .replace("- stack", "- stack\n- partial:\n  - id: PRT-NOTICE\n  - states:\n    - idle: loaded");
+        }
+        const { diagnostics, actions } = parseMarkVSpec(source);
+        const softBreak = separator === "\n" || separator === "\r\n";
+        assert.deepEqual(diagnostics.map(d => [d.code, d.line, d.severity]), [
+          ["action.process.missingElementBullet", lineNumber(source, "element: E-Open"), softBreak ? "error" : "warning"]
+        ]);
+        assert.match(diagnostics[0].message, /exactly one content bullet/);
+        assert.match(renderDiagnosticMessageForLocale(diagnostics[0], "ja"), /表示内容を1つだけ残し、不要な行を削除/);
+        assert.equal(evaluateMarkVSpecDiagnostics(diagnostics).exitCode, softBreak ? 1 : 0);
+        assert.equal(evaluateMarkVSpecDiagnostics(diagnostics, { failOnWarnings: true }).exitCode, 1);
+        const [selected, next] = actions[0].processSteps[0].outcomes;
+        assert.equal(selected.display?.target, "L-Page");
+        assert.equal(selected.display?.propertyLocations.target[0].line, source.slice(0, source.indexOf(target)).split("\n").length);
+        assert.equal(selected.display?.[key], value);
+        assert.equal(selected.display?.element, key === "element" ? "E-Note" : undefined);
+        assert.equal(next.display?.element, "E-Note");
+        assert.equal(next.flow, "stop");
+        const corrected = source.replace(target, "    - target: L-Page");
+        assert.deepEqual(parseMarkVSpec(corrected).diagnostics, []);
+      }
+    }
+  }
+});
