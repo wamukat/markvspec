@@ -13,6 +13,7 @@ export async function resolve(specifier, context, nextResolve) {
           createdDirectories: [],
           saveDialogCalls: [],
           shownDocuments: [],
+          webviewPanels: [],
           revealedRanges: [],
           activeTextEditor: undefined,
           saveDialogResult: undefined,
@@ -27,6 +28,7 @@ export async function resolve(specifier, context, nextResolve) {
             this.createdDirectories.length = 0;
             this.saveDialogCalls.length = 0;
             this.shownDocuments.length = 0;
+            this.webviewPanels.length = 0;
             this.revealedRanges.length = 0;
             this.activeTextEditor = undefined;
             this.openDialogResult = undefined;
@@ -34,6 +36,7 @@ export async function resolve(specifier, context, nextResolve) {
             this.openedDocuments.clear();
           }
         };
+        const disposable = () => ({ dispose() {} });
         function uriFromPath(path) {
           return {
             scheme: "file",
@@ -45,8 +48,9 @@ export async function resolve(specifier, context, nextResolve) {
           };
         }
         export const languages = {
-          registerCodeActionsProvider: () => ({ dispose() {} }),
-          registerDocumentSymbolProvider: () => ({ dispose() {} })
+          createDiagnosticCollection: () => ({ ...disposable(), set() {}, delete() {} }),
+          registerCodeActionsProvider: disposable,
+          registerDocumentSymbolProvider: disposable
         };
         export const commands = {
           registerCommand: (name, callback) => {
@@ -59,6 +63,37 @@ export async function resolve(specifier, context, nextResolve) {
           }
         };
         export const window = {
+          createOutputChannel: () => ({ ...disposable(), appendLine() {} }),
+          onDidChangeTextEditorSelection: disposable,
+          onDidChangeActiveTextEditor: disposable,
+          createWebviewPanel: (viewType, title, column) => {
+            const disposeListeners = [];
+            const panel = {
+              viewType,
+              title,
+              column,
+              viewColumn: column === ViewColumn.Active ? __vscodeMock.activeTextEditor?.viewColumn : column,
+              disposed: false,
+              webview: {
+                cspSource: "mock-webview",
+                html: "",
+                asWebviewUri: (uri) => uri,
+                onDidReceiveMessage: disposable,
+                postMessage: async () => true
+              },
+              onDidDispose(listener) {
+                disposeListeners.push(listener);
+                return disposable();
+              },
+              reveal() {},
+              dispose() {
+                this.disposed = true;
+                disposeListeners.splice(0).forEach((listener) => listener());
+              }
+            };
+            __vscodeMock.webviewPanels.push(panel);
+            return panel;
+          },
           get activeTextEditor() {
             return __vscodeMock.activeTextEditor;
           },
@@ -96,6 +131,14 @@ export async function resolve(specifier, context, nextResolve) {
         export const env = { language: "en" };
         export const workspace = {
           textDocuments: [],
+          asRelativePath: (uri) => uri.fsPath,
+          onDidChangeTextDocument: disposable,
+          onDidOpenTextDocument: disposable,
+          onDidSaveTextDocument: disposable,
+          onDidCloseTextDocument: disposable,
+          createFileSystemWatcher: () => ({
+            ...disposable(), onDidCreate: disposable, onDidChange: disposable, onDidDelete: disposable
+          }),
           getWorkspaceFolder: () => undefined,
           getConfiguration: () => ({ get: key => key === "exportFormat" ? __vscodeMock.exportFormat : undefined }),
           fs: {
@@ -123,7 +166,7 @@ export async function resolve(specifier, context, nextResolve) {
           file: (path) => uriFromPath(path),
           joinPath: (base, ...parts) => uriFromPath([base.fsPath || base.path || String(base), ...parts].join("/"))
         };
-        export const ViewColumn = { One: 1, Beside: 2 };
+        export const ViewColumn = { Active: -1, Beside: -2, One: 1, Two: 2, Three: 3 };
         export const TextEditorRevealType = { InCenterIfOutsideViewport: 1 };
         export class CodeAction {
           constructor(title, kind) {

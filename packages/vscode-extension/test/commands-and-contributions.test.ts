@@ -196,51 +196,68 @@ test("declares MarkVSpec syntax highlighting contributions", () => {
   assert.match(packageJson.capabilities?.untrustedWorkspaces?.description ?? "", /opening referenced local files from the webview is blocked/);
   assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onLanguage:markvspec"));
   assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.openPreview"));
+  assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.previewHere"));
+  assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.editSource"));
   assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.formatStructure"));
   assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.exportHtml"));
   assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.exportPdf"));
   assert((packageJson as { activationEvents?: string[] }).activationEvents?.includes("onCommand:markvspec.refreshPreview"));
-  assert.deepEqual(packageJson.contributes?.commands?.[0], {
+  const contributedCommands = packageJson.contributes?.commands;
+  const commandById = (id: string) => contributedCommands?.find((entry) => entry.command === id);
+  assert.equal(commandById("markvspec.previewHere")?.icon, "$(eye)");
+  assert.equal(commandById("markvspec.editSource")?.icon, "$(edit)");
+  assert.deepEqual(commandById("markvspec.openPreview"), {
     command: "markvspec.openPreview",
     title: "Open Preview",
     category: "MarkVSpec",
     icon: "$(open-preview)"
   });
-  assert.deepEqual(packageJson.contributes?.commands?.[1], {
+  assert.deepEqual(commandById("markvspec.formatStructure"), {
     command: "markvspec.formatStructure",
     title: "Format Structure",
     category: "MarkVSpec",
     icon: "$(symbol-structure)"
   });
-  assert.deepEqual(packageJson.contributes?.commands?.[2], {
+  assert.deepEqual(commandById("markvspec.exportHtml"), {
     command: "markvspec.exportHtml",
     title: "Export Static HTML",
     category: "MarkVSpec",
     icon: "$(file-code)"
   });
-  assert.deepEqual(packageJson.contributes?.commands?.[3], {
+  assert.deepEqual(commandById("markvspec.exportPdf"), {
     command: "markvspec.exportPdf",
     title: "Export PDF",
     category: "MarkVSpec",
     icon: "$(file-pdf)"
   });
-  assert.deepEqual(packageJson.contributes?.commands?.[4], {
+  assert.deepEqual(commandById("markvspec.refreshPreview"), {
     command: "markvspec.refreshPreview",
     title: "Refresh Preview",
     category: "MarkVSpec",
     icon: "$(refresh)"
   });
-  assert.deepEqual(packageJson.contributes?.menus?.["editor/title"]?.[0], {
+  const editorTitle = packageJson.contributes?.menus?.["editor/title"];
+  assert.deepEqual(editorTitle?.find((entry) => entry.command === "markvspec.previewHere"), {
+    command: "markvspec.previewHere",
+    when: "resourceFilename =~ /(^|\\.)vspec(\\.project)?\\.md$/",
+    group: "navigation@0"
+  });
+  assert.deepEqual(editorTitle?.find((entry) => entry.command === "markvspec.editSource"), {
+    command: "markvspec.editSource",
+    when: "activeWebviewPanelId == markvspecPreview",
+    group: "navigation@0"
+  });
+  assert.deepEqual(editorTitle?.find((entry) => entry.command === "markvspec.openPreview"), {
     command: "markvspec.openPreview",
     when: "resourceFilename =~ /(^|\\.)vspec(\\.project)?\\.md$/",
-    group: "navigation"
+    group: "navigation@1"
   });
-  assert.deepEqual(packageJson.contributes?.menus?.["editor/title"]?.[1], {
+  assert.deepEqual(editorTitle?.find((entry) => entry.command === "markvspec.exportHtml"), {
     command: "markvspec.exportHtml",
     when: "resourceFilename =~ /(^|\\.)vspec(\\.project)?\\.md$/",
     group: "navigation@2"
   });
-  assert.deepEqual(packageJson.contributes?.menus?.["editor/title"]?.[2], {
+  assert.deepEqual(editorTitle?.find((entry) => entry.command === "markvspec.exportPdf"), {
     command: "markvspec.exportPdf",
     when: "resourceFilename =~ /(^|\\.)vspec(\\.project)?\\.md$/",
     group: "navigation@3"
