@@ -91,6 +91,20 @@ locale: ja
   }
 });
 
+test("uses the Markdown title without its marker or duplicate ID when metadata lacks a title", () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-exporter-heading-"));
+  try {
+    const sourcePath = join(dir, "account.vspec.md");
+    writeFileSync(sourcePath, "---\nid: TPL-ACCOUNT\ntype: template\n---\n\n# TPL-ACCOUNT Account details\n");
+    const $ = load(renderStandaloneHtmlForFile(sourcePath).html);
+    assert.equal($("title").text(), "Account details");
+    assert.equal($("h1#screen").text(), "Account details");
+    assert.equal($(".screen-id").text(), "TPL-ACCOUNT");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("exports a shared document header for standalone screen, template, and partial HTML", () => {
   const dir = mkdtempSync(join(tmpdir(), "markvspec-exporter-header-"));
   try {

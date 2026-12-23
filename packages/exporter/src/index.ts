@@ -21,6 +21,7 @@ import {
   printSpecTableChipCss,
   printWireframeViewportCss,
   printScrollbarSuppressCss,
+  documentSummaryTitle,
   renderStaticDesignDocumentHtml,
   standardPrintPolicyCss,
   wireframePrintSectionCss
@@ -260,7 +261,7 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
     ...markVSpecDiagnosticsForRendererMessages(resolvedMessages)
   ];
   const titleFallback = basename(sourcePath);
-  const title = documentResult.screen.title || documentResult.screen.heading || documentResult.screen.id || titleFallback;
+  const title = documentSummaryTitle(documentResult.screen, titleFallback);
   const content = [
     renderStaticDesignDocumentHtml(result, {
       messages: resolvedMessages.messages,

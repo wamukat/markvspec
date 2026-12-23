@@ -174,8 +174,13 @@ export function renderDesignDocumentSections(sections: readonly string[]): strin
   </article>`;
 }
 
+export function documentSummaryTitle(screen: MarkVSpecParseResult["screen"], fallback: string): string {
+  const headingTitle = screen.heading?.replace(/^\s*#\s+\S+\s+/u, "").trim();
+  return screen.title || headingTitle || screen.id || fallback;
+}
+
 export function renderDocumentSummary(screen: MarkVSpecParseResult["screen"], titleFallback: string, descriptionHtml: string): string {
-  const title = screen.title || screen.heading || screen.id || titleFallback;
+  const title = documentSummaryTitle(screen, titleFallback);
   return `<div class="screen-overview screen-summary">
       <h1 id="screen" class="screen-title">${text(title)}</h1>
       ${screen.id && screen.id !== title ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
