@@ -39,7 +39,9 @@ Declare a rule with the `### R-* Name` form.
 
 ### Common Properties
 
-In static HTML, look in the Business Rules text for `appliesTo`, `priority`, `when` and `effect`. The [PDF Properties table](../start/export.md) also lists these four keys. They document intent. They neither schedule operations by priority nor disable inputs. In the preview, Rule Text favors `description` when present, and the Message column shows the effective wording.
+In classic static HTML, look in the Business Rules text for `appliesTo`, `priority`, `when` and `effect`. The [classic PDF Properties table](output.md#rules) also lists these four keys. They document intent. They neither schedule operations by priority nor disable inputs. In the preview, Rule Text favors `description` when present, and the Message column shows the effective wording.
+
+In handoff HTML and PDF, look up rule and code IDs in section 4 and compare the source line numbers. Check section 3 for the branch that displays each error. In classic output, match markers such as `R1` and `ER1` to the source headings.
 
 <!-- markvspec-generated:reference-rules:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
@@ -48,8 +50,8 @@ In static HTML, look in the Business Rules text for `appliesTo`, `priority`, `wh
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | represented | - | Business Rule property. |
-| `description` | `canonical` | represented | - | Business Rule property. |
+| `marker` | `canonical` | represented | - | Rule marker, e.g. `R1`. |
+| `description` | `canonical` | represented | - | Decision, e.g. `description: A registered email cannot be reused.` |
 | `when` | `canonical` | represented | - | Condition, e.g. `when: account.status is locked`. |
 | `effect` | `canonical` | represented | - | Effect, e.g. `effect: disable E-SignInButton`. |
 | `message` | `canonical` | represented | - | Wording, e.g. `message: Account is locked.` |
@@ -61,13 +63,13 @@ In static HTML, look in the Business Rules text for `appliesTo`, `priority`, `wh
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | represented | - | Error Code property. |
-| `business rule` | `canonical` | represented | - | Error Code property. |
-| `target` | `canonical` | represented | - | Error Code property. |
-| `message` | `canonical` | represented | - | Error Code property. |
-| `display` | `canonical` | represented | - | Error Code property. |
-| `tone` | `canonical` | represented | - | Error Code property. |
-| `description` | `canonical` | represented | - | Error Code property. |
+| `marker` | `canonical` | represented | - | Code marker, e.g. `ER1`. |
+| `business rule` | `canonical` | represented | - | Required. ID of the violated rule. |
+| `target` | `canonical` | represented | - | Required. Destination such as `E-EmailInput.error`. |
+| `message` | `canonical` | represented | - | Required. Text for the error code table. |
+| `display` | `canonical` | represented | - | Required. Display mode such as `inline`. |
+| `tone` | `canonical` | represented | - | Intent of the message, e.g. `danger`. |
+| `description` | `canonical` | represented | - | Cause or recovery instructions. |
 <!-- markvspec-generated:reference-rules:end -->
 
 ## Small Example
@@ -153,6 +155,10 @@ In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html), `ER1` i
 
 This example uses `inline`. The [Sections example](sections.md#error-codes) uses `banner` for the same code in a different specification. When you edit the action’s `display.target` or the rule’s `messages`, check and update the table’s `target`, `display` and `message` manually. Changes do not propagate automatically. See the [feedback walkthrough](../guide/actions.md).
 
+### Check a target ending in `.error`
+
+In Form Submit Flow, change only the code’s `target`. A bare `E-Missing` produces an error. Both `E-Missing.error` and `E-EmailInput.error` pass this check, but only the latter points to a defined field. Strip the suffix, find the input under Elements and compare the case’s `display.target`.
+
 ## Action Result Cases
 
 [Choose between input validation and policy](../guide/validation.md), then follow the [response example in Actions](actions.md#receive-and-result) for a server decision.
@@ -161,18 +167,39 @@ When an action result is a business rule violation, put `business rule:` under
 `case: business-rule-violation`. Other case names with `business rule:` are
 reported as non-canonical.
 
+In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html), an empty address stops `A-SubmitRequest.P1` before submission. The field displays `V-SubmitRequest.messages`. With valid input, P2 sends the request. The `sent` case means the response is still pending. Only a 409 received in `A-HandleSubmitResponse.P1` displays `R-EmailMustBeUnique.messages` in the same field. Check `idle-duplicate-email` in State Views.
+
 ```markdown markvspec-skip reason=requires-rule-error-context
 ## Actions
 
-### A-Submit Submit
+### A1:A-SubmitRequest Submit request
 
-#### P1: Process Submit request
+#### P2: Process Submit subscription
+- server:
+  - SubscriptionService.create()
+  - params:
+    - email: E-EmailInput.value
+    - plan: E-PlanSelect.value
+- result:
+  - subscription creation request
+- case: sent
+  - state: submitting
+
+### A2:A-HandleSubmitResponse Handle submit response
+
+#### From
+- submitting
+#### P1: Process Handle server response
+- receive:
+  - response: A-SubmitRequest.P2.response
 - case: business-rule-violation
-    - business rule: R-EmailMustBeUnique
-    - error code: ERR-EMAIL-ALREADY-REGISTERED
-    - display:
-      - target: E-EmailInput.error
-      - message: R-EmailMustBeUnique.messages
+  - response: 409 duplicate email
+  - business rule: R-EmailMustBeUnique
+  - error code: ERR-EMAIL-ALREADY-REGISTERED
+  - state: idle
+  - display:
+    - target: E-EmailInput.error
+    - message: R-EmailMustBeUnique.messages
 ```
 
 ## Difference From Validator Diagnostics

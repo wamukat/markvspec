@@ -1,6 +1,6 @@
 # Reference
 
-Find syntax by what you want to describe. For a first screen, start with the [Guide](../guide/index.md). For warnings in older files, see [Migration](../guide/migration.md).
+Start with the nearest heading and follow each bullet back to its parent. A `message` under a validation constraint defines text. Under an action’s `display` it can refer to that text. [Trace a button across sections](structure.md) or [try changing its label](../guide/document-structure.md). For a first screen, start with the [Guide](../guide/index.md). For warnings in older files, see [Migration](../guide/migration.md).
 
 <div id="how-to-use-this-reference"></div>
 
@@ -9,14 +9,14 @@ Find syntax by what you want to describe. For a first screen, start with the [Gu
 ## Look up syntax by task
 
 - **Arrange a screen.** Check layout modes, groups and parent visibility in [Layout](layout.md).
-- **Define an element.** Look up display values and input properties in [Elements](elements.md).
+- **Define an element.** Choose a [type by appearance](../guide/gallery.md) or look up display values and input properties in [Elements](elements.md).
 - **Keep working notes out of the output.** Put [comments on separate lines](file-format.md#authoring-comments).
 - **Structure a file.** Choose a [file format](file-format.md), check [section order](sections.md), distinguish [IDs and markers](ids.md) or find a rule in the [grammar](grammar.md).
 - **Describe an action.** Find requests, responses and navigation in [Actions](actions.md).
 - **Define states and preview examples.** Set the initial state in [States](sections.md#states) and declare display choices in [View Context](sections.md#view-context). Use [sample values](sections.md#view-context-samples) in [Preview Scenarios](sections.md#preview-scenarios).
 - **Handle incoming data.** Look up accepted inputs in [Entry Points](actions.md#entry-points) and declarations for later use in [Screen Data](actions.md#screen-data).
 - **Check conditions and record changes.** Use [Validations](validations.md) for input checks, [Business Rules](rules.md) for policy decisions and [History](history.md) for revisions.
-- **Run the tools.** Find commands in [CLI](cli.md), precedence in [Configuration](configuration.md) and evaluation boundaries in [Limitations](limitations.md).
+- **Run the tools.** Find [VS Code commands](vscode.md), [CLI arguments](cli.md), precedence in [Configuration](configuration.md) and evaluation boundaries in [Limitations](limitations.md).
 
 Try single-screen syntax in the [Online Live Editor](../../../examples/editor/hello-screen.html) to check diagnostics and rendering.
 
@@ -94,12 +94,6 @@ route: /hello
 ```
 
 To try an edit, follow [First Screen](../start/first-screen.md).
-
-The public example links below open showcase pages. Showcase uses dynamic
-browser rendering as the primary preview when JavaScript is available: the
-browser generates the design document from the published source. Runtime
-failures show diagnostics and source/raw links, not a pre-generated example HTML
-fallback.
 
 ## Related Pages
 

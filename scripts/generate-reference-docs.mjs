@@ -1,3 +1,4 @@
+import { grammarItemNotesEn } from "./grammar-item-notes-en.mjs";
 import { grammarItemNotesJa } from "./grammar-item-notes-ja.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -81,14 +82,21 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], 
     continue: "`case` の最後に置き、次の工程に進みます。",
     "send when": "`request` → `params` → 送信項目の下に一つだけ置きます。",
     "after initial display": "初回表示を決める `case` の最後に置き、表示後に一度だけ後続を起動します。"
-  } : {})}`;
+  } : {
+    response: "Source under `receive` or response condition under `case`.",
+    validation: "Read a result such as `V-LoginForm.result` under `receive`.",
+    stop: "End the case with this directive to stop processing.",
+    continue: "End the case with this directive to advance to the next step.",
+    "send when": "Use once under an individual `request` parameter in `params`.",
+    "after initial display": "End the initial display case with this directive to start a follow-up action once."
+  })}`;
 }
 
 function renderElements(ja) {
   return `${generatedNotice()}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["element.common-property"], ja, {
-    ...(ja ? grammarItemNotesJa["element.common-property"] : {}),
+    ...(ja ? grammarItemNotesJa : grammarItemNotesEn)["element.common-property"],
     variant: (ja ? "優先度" : "Priority") + " — `primary`, `secondary`, `tertiary`",
     tone: (ja ? "意味" : "Intent") + " — `neutral`, `info`, `success`, `warning`, `danger`"
   })}
@@ -121,7 +129,7 @@ ${ja ? "節の推奨順" : "Recommended section order:"} \`${grammarSectionOrder
 
 ${ja
     ? "`## Notes` と `## Open Questions` は自由記述の節です。画面の図には反映されませんが、HTML 設計書の補足に掲載されます。"
-    : "`## Notes` and `## Open Questions` are not recognized sections in the structured render model; they remain hand-written prose."}`;
+    : "`## Notes` and `## Open Questions` contain free-form prose. They appear as supplementary text in HTML, outside the wireframe."}`;
 }
 
 function renderValidations(ja) {
@@ -130,8 +138,7 @@ function renderValidations(ja) {
     "error code": "未定義の [Error Codes](rules.md#error-codes) 参照はエラー。",
     target: "[検証対象](#targets)を省略するとエラー。例 `target: E-EmailInput`"
   } : {
-    scope: "Derived from the section. Explicit use raises a warning.",
-    run: "Values other than `client` raise a warning.",
+    ...grammarItemNotesEn["validation.property"],
     "error code": "Undefined [error code](rules.md#error-codes) references are errors.",
     target: "A missing [target](#targets) is an error."
   };
@@ -145,18 +152,11 @@ function renderRules(ja) {
 
 ${ja ? "<div id=\"business-rule-property\"></div>\n\n#### 業務ルールの属性" : "#### Business Rule Properties"}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["business-rule.property"], ja, ja ? grammarItemNotesJa["business-rule.property"] : {
-    appliesTo: "Document the subject, e.g. `appliesTo: E-Name`.",
-    priority: "Document priority, e.g. `priority: high`.",
-    when: "Condition, e.g. `when: account.status is locked`.",
-    effect: "Effect, e.g. `effect: disable E-SignInButton`.",
-    message: "Wording, e.g. `message: Account is locked.`",
-    messages: "List of messages. Nonempty entries take precedence over `message`."
-  })}
+${itemTable(grammarStructuredItemDefinitionsByContext["business-rule.property"], ja, (ja ? grammarItemNotesJa : grammarItemNotesEn)["business-rule.property"])}
 
 ${ja ? "<div id=\"error-code-property\"></div>\n\n#### エラーコードの属性" : "#### Error Code Properties"}
 
-${itemTable(grammarStructuredItemDefinitionsByContext["error-code.property"], ja, ja ? grammarItemNotesJa["error-code.property"] : {})}`;
+${itemTable(grammarStructuredItemDefinitionsByContext["error-code.property"], ja, (ja ? grammarItemNotesJa : grammarItemNotesEn)["error-code.property"])}`;
 }
 
 function contextSummaryTable(contexts, ja) {

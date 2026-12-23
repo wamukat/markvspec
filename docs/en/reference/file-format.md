@@ -125,7 +125,7 @@ The index lists files explicitly. It does not scan directories.
 
 #### Project Outputs
 
-When the input is a project file, the lists cover screens and templates. The diagram and table show transitions between screens.
+For [handoff output](vscode.md#project-outputs), HTML and PDF include listed screen bodies. The table below covers preview and classic output. When the input is a project file, the lists cover screens and templates. The diagram and table show transitions between screens.
 
 | Feature | Overview and notes | Lists | Transition diagram and table | Screen bodies |
 | --- | --- | --- | --- | --- |

@@ -9,7 +9,7 @@ A `##` section tells the parser how to read the headings and bullets that follow
 - **Input and actions.** Group fields in [forms](#form-groups), define [checks](#field-and-cross-field-validations) and use [events](#events) for triggers such as page load.
 - **References.** Check [scope](#reference-declarations-and-scope) to see which values survive a process step.
 
-See [Layout](./layout.md) for placement rules. The table after the excerpt gives the recommended order. Include only the sections you need.
+Start with the [section map](structure.md#sections). Write `## Layout: mobile` or another named viewport. A bare `## Layout` triggers a warning and its contents are ignored. See [Layout](./layout.md) for placement rules. The table after the excerpt gives the recommended order. Include only the sections you need.
 For ordering warnings and missing fields, see [file diagnostics](./file-format.md#diagnostics).
 
 ## Syntax You Can Write
@@ -64,7 +64,7 @@ MarkVSpec recognizes these top-level sections.
 
 Recommended section order: `States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History`
 
-`## Notes` and `## Open Questions` are not recognized sections in the structured render model; they remain hand-written prose.
+`## Notes` and `## Open Questions` contain free-form prose. They appear as supplementary text in HTML, outside the wireframe.
 <!-- markvspec-generated:reference-sections:end -->
 
 ## States
@@ -242,7 +242,7 @@ preview/export rendering. It includes scalar Element display values, Element
 
 Use it when a reviewer must see error, empty, dialog, toast, or direct-link
 states. `samples:` is Scenario Preview Data for Element-specific values.
-`route:` is Route Preview Data for route parameters and hash fragments.
+`route:` supplies route parameters and fragments. In [Tabs Settings](../../../examples/showcase/tabs-settings.html), the screen declares `route: /settings/tabs`. The scenario supplies `- hash: billing` for `${route.hash}`. A hash needs no `:hash` placeholder, but omitting the screen route triggers `screen route is not defined`. A named path parameter such as `memberId` needs `:memberId` in the path. Removing it can raise warnings for both the sample and expression. These warnings fail `validate --fail-on-warnings`.
 
 See [Scenario Preview Data](../../../examples/showcase/scenario-samples.html)
 and [Display Effects](../../../examples/showcase/display-effects.html).
@@ -334,36 +334,33 @@ See [required error code properties and display modes](rules.md#error-codes) for
 
 ## History
 
-Use `## History Fields` to define structured fields, then write release entries
-under `## History`.
+For a first revision, append this to the file.
 
-```markdown markvspec-skip reason=requires-cross-section-context
-## History Fields
-
-- date
-  label: Date
-  required: true
-
+```markdown markvspec-fragment section=history
 ## History
 
 ### 0.1
 
 - date: 2026-05-10
 - author: Docs Team
-- reason: Initial version.
+- reason: Members need a separate entrance.
+
+Added a login screen.
 ```
 
-Use it for specification files that need review history. See
+To add columns or rename Date, put [History Fields](history.md#history-fields) before History. Preserve `type: date` and `required: true` to keep both checks. See
 [History And Errors](../../../examples/showcase/history-and-errors.html).
 
 <div id="reference-scope-in-080"></div>
 
 ## Reference declarations and scope
 
+A screen and template can declare the same data name without sharing values. Check the declaration and supplied value in the document containing the condition. An unknown value and an explicit `false` may look alike in a diagram.
+
 | Reference | Declaration | Scope |
 | --- | --- | --- |
 | `${entry.restoreInput}` | Entry Points params | Entry and initialization. Use a target to retain a value after the initial response |
-| `${model.profile.name}` | Screen Data or Action Data | Declared scope, with origin recorded in source |
+| `${model.profile.name}` | Screen Data or Action Data | Any action in the same document. `scope` describes availability and `source` records the origin |
 | `${view.selectedTab}` | View Context | Display selection |
 | `${input.hasErrors}` | Business Rule Inputs | Results of the same rule |
 | `${rule.field}` | Business Rule Results | Unique name within the document. Check for collisions after composition |
@@ -395,7 +392,7 @@ External template expressions in `src` have separate semantics. See [Decisions](
 - Markdown headings declare objects. They are not visual heading decoration.
 - Objects use `### ID Name` or marker-prefixed `### marker:ID Name` headings.
 - Subsections such as `#### Items` belong to the previous object.
-- Unknown sections may be treated as prose and may not participate in preview or validation.
+- Misspelled sections can appear as supplementary prose. Put private notes in [standalone comments](file-format.md#authoring-comments). Declare elements with a type (`### E-Email Input`) and actions with a name (`### A-Save Save`).
 
 ## Related Pages
 

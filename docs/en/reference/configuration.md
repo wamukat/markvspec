@@ -2,7 +2,9 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-For output settings such as the language or message dictionary, choose where to set them based on how widely they should apply.
+Choose HTML and PDF formats in [VS Code settings](#vs-code-extension-settings) or with [CLI options](#cli-options). Older versions such as 0.9.2 only offer the default (`classic`).
+
+Message dictionaries apply to preview and classic output. Handoff skips automatic dictionary lookup and rejects an explicit CLI `--messages` option.
 
 - **One document.** Set the locale or dictionary in [front matter](#front-matter). List related screens in a [project file](#project-files).
 - **One export.** The [CLI option](#cli-options) `--messages` takes precedence over the document’s `messages` field and nearby default files.
@@ -16,7 +18,7 @@ For output settings such as the language or message dictionary, choose where to 
 | --- | --- | --- |
 | Screen document metadata | YAML Front Matter in `.vspec.md` | Parser, preview, export |
 | Project file | `.vspec.project.md` | Project preview, project HTML/PDF export, `export document-list` |
-| Renderer messages | CLI `--messages`, Front Matter `messages`, or nearby `markvspec.messages.*` files | HTML/PDF export, VS Code preview labels |
+| Renderer messages | CLI `--messages`, Front Matter `messages`, or nearby `markvspec.messages.*` files | Classic HTML/PDF export, VS Code preview labels |
 | CLI options | Command line flags such as `--out`, `--messages`, and `--fail-on-warnings` | CLI validation and export |
 | VS Code commands | Command Palette commands contributed by the extension | VS Code preview, format, export, refresh |
 | PDF browser | Installed Chrome-compatible browser | PDF export |
@@ -71,7 +73,21 @@ Open `out/hello.html` and find “Canvas”. If it is missing, check the diction
 2. [Front Matter](file-format.md#front-matter) `messages: ./file.yml`. Use a relative path inside the source directory. The CLI warns and drops absolute paths and paths outside this directory, so it can still discover a default file.
 3. Search from the source directory upwards and use the first file found. In each directory try `markvspec.messages.<locale>.yml`, then the same name with `.yaml` and `.json`, followed by `markvspec.messages.yml`, `.yaml` and `.json`. A nearby generic file wins over a locale-specific file in a parent directory.
 
-For single-screen CLI HTML export the search stops at the working directory, or stays in the source directory if the file is outside that tree. CLI project HTML and all CLI PDF exports search only the input file’s directory. Preview inside a workspace searches up to the workspace root.
+For single-screen CLI HTML export the search stops at the working directory, or stays in the source directory if the file is outside that tree. CLI project HTML and all CLI PDF exports search only the input file’s directory. Inside a workspace, VS Code preview and classic HTML and PDF search up to the workspace root. For example, place `markvspec.messages.yml` one level above `screens/hello.vspec.md`. Open that parent folder in VS Code and run the CLI there. The extension and CLI single-screen HTML can find it, but CLI PDF cannot. Move it next to the screen or pass `--messages` to use it for both CLI exports.
+
+### Find a heading key
+
+Under `messages:`, spell each key exactly. Edit button captions and input error text in the specification itself.
+
+| Heading | Dictionary key |
+| --- | --- |
+| Basic Info | `basicInfo` |
+| State Views | `stateViews` |
+| Wireframe | `wireframe` |
+| Action Details | `actionDetails` |
+| Client Field Validations | `clientFieldValidations` |
+| Business Rules | `businessRules` |
+| Diagnostics | `diagnostics` |
 
 ### Troubleshoot partial overrides
 
@@ -119,7 +135,8 @@ See [CLI inputs and outputs](cli.md#inputs-and-outputs) for file expansion. `exp
 | Option | Meaning |
 | --- | --- |
 | `--out <dir>` / `-o <dir>` | Required output directory for every export. |
-| `--messages <path>` | Explicit renderer message file for HTML/PDF export. |
+| `--format classic` or `--format handoff` | Choose the format for this HTML/PDF export. Omit if missing from CLI usage. |
+| `--messages <path>` | Explicit renderer message file for classic HTML/PDF export. |
 | `--fail-on-warnings` | Make `validate` and `export project-summary` fail on warnings as well as errors. |
 | `--version` / `-v` | Print the installed CLI version. |
 
@@ -130,20 +147,15 @@ See [CLI](cli.md) for command syntax and inputs.
 <!-- markvspec-coverage:external-input.vscode-commands -->
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
-The VS Code extension currently does not contribute MarkVSpec-specific user
-settings in VS Code Settings. Its user-facing inputs are the active `.vspec.md`
-or `.vspec.project.md` file, referenced message files, referenced partial files,
-and Command Palette commands such as `MarkVSpec: Open Preview`,
-`MarkVSpec: Format Structure`, `MarkVSpec: Export Static HTML`,
-`MarkVSpec: Export PDF`, and `MarkVSpec: Refresh Preview`.
+Search VS Code Settings for `markvspec.exportFormat`. If it is absent after installing the extension, use classic output without adding a setting.
 
-See the [VS Code command list](../start/preview.md#vs-code-commands).
+Select `handoff` to create a screen specification or return to `classic` for the default. A workspace setting takes precedence over a user setting. Run [Export Static HTML or Export PDF](vscode.md#project-outputs) again. The preview and CLI do not change.
 
 ## PDF Export Environment
 
 PDF export needs a Chrome-compatible browser. The CLI and extension look for
 Chrome, Edge, Brave, or Chromium depending on the operating system. This is an
-environment dependency rather than MarkVSpec source syntax.
+environment dependency. If discovery fails, set `MARKVSPEC_PDF_BROWSER` to the absolute browser executable path and restart VS Code or run the CLI in that environment. Unset it to restore automatic discovery. See [PDF preparation](../recipes/pdf-export.md).
 
 If PDF export fails, export HTML first and inspect the generated HTML before
 debugging browser-specific page breaks, fonts, or print behavior.

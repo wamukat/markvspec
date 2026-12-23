@@ -300,6 +300,9 @@ diagnostic coverage は `supportedDiagnosticMessageCodes()` を起点にしま�
 | `element.unknownType` | warning | Element heading が unsupported element type を使っている。 | [Elements](../reference/elements.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.missingTrigger` | warning | Action に element action、event、response receive trigger がない。 | [Actions](../reference/actions.md)、[Elements](../reference/elements.md)、[Sections](../reference/sections.md) | Covered |
 | `action.invalidTrigger` | warning | Action trigger が unsupported trigger shape。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
+| `action.process.inlineDisplay` | warning | display 行の後ろの文字を除き、直下に表示先と表示内容を一つずつ箇条書きする。 | [Actions](../reference/actions.md) | Covered |
+| `action.process.missingElementBullet` | warning | element に箇条書き記号を付けて target と同じ深さにする。内容が指定済みなら余分な行を削除する。 | [Actions](../reference/actions.md) | Covered |
+| `action.process.updateElement` | warning | 要素を表示するには update を display に変え、target と element を別の箇条書きにする。 | [Actions](../reference/actions.md) | Covered |
 | `action.process.multipleExecutionDetails` | warning | 1つの Process step に複数の execution detail block がある。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.process.mixesExecutionDetailAndImmediateEffects` | warning | 1つの Process step で execution detail と direct immediate effect が混在。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.process.mixesResultClassificationAndImmediateEffects` | warning | 1つの Process step で result classification と direct immediate effect が混在。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
@@ -345,6 +348,9 @@ classification row にその source を追加しないと audit は fail しま�
 | `element.unknownType` | `packages/core/src/validator.ts` | Stable covered | [Elements](../reference/elements.md)、[Grammar](../reference/grammar.md) | 同じ fix: supported element type を使う。 |
 | `action.missingTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Elements](../reference/elements.md)、[Sections](../reference/sections.md) | 同じ fix: canonical trigger source を追加する。 |
 | `action.invalidTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: supported trigger shape を使う。 |
+| `action.process.inlineDisplay` | `packages/core/src/action-parser.ts` | Stable covered | [Actions](../reference/actions.md) | display 行の後ろの文字を除き、直下に表示先と表示内容を一つずつ箇条書きする。 |
+| `action.process.missingElementBullet` | `packages/core/src/action-parser.ts` | Stable covered | [Actions](../reference/actions.md) | element に箇条書き記号を付けて target と同じ深さにする。内容が指定済みなら余分な行を削除する。 |
+| `action.process.updateElement` | `packages/core/src/action-parser.ts` | Stable covered | [Actions](../reference/actions.md) | 要素を表示するには update を display に変え、target と element を別の箇条書きにする。 |
 | `action.process.multipleExecutionDetails` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: execution detail を別々の Process step に分ける。 |
 | `action.process.mixesExecutionDetailAndImmediateEffects` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: immediate effect を case 配下へ移すか Process を分ける。 |
 | `action.process.mixesResultClassificationAndImmediateEffects` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: effect を分類された case 配下へ置く。 |

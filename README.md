@@ -20,7 +20,9 @@ For a login screen, compare the form before submission and during authentication
 
 ## Try It
 
-[Try the registration example in your browser](https://wamukat.github.io/markvspec/en/guide/#workshop) without installing anything.
+1. [Open the registration form in your browser](https://wamukat.github.io/markvspec/examples/editor/form-submit-flow.html). No installation is required.
+2. Under `E-SubmitButton`, change `- label: Submit` to `- label: Apply`. Check the button in the preview and confirm that the action is still `A-SubmitRequest`. The preview sends no request.
+3. Use **Download** to save your version. [Continue editing in VS Code](https://wamukat.github.io/markvspec/en/start/preview/) or [try a different control](https://wamukat.github.io/markvspec/en/guide/gallery/).
 
 ### Preview a file in VS Code
 
@@ -33,12 +35,12 @@ You do not need to clone this repository to try MarkVSpec.
    code --install-extension wamukat.markvspec
    ```
 
-2. Open any folder in VS Code and create `hello.vspec.md`.
+2. Open your downloaded `.vspec.md` file in VS Code. For a fresh example, create `hello.vspec.md` in any folder.
 
-3. Paste the Hello Screen source from the
+3. For the fresh example, paste the Hello Screen source from the
    [Start guide](https://wamukat.github.io/markvspec/en/start/) and save it.
 
-4. Run:
+4. Select the file tab, press **F1** and run the following command. Check for Apply in the edited form or Continue in Hello Screen.
 
    ```text
    MarkVSpec: Open Preview

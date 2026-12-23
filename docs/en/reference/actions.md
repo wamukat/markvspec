@@ -141,8 +141,8 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 | `receive` | `canonical` | represented | - | External result block. |
 | `sync` | `canonical` | represented | - | Synchronous service or calculation detail. |
 | `server` | `canonical` | represented | - | Server-side service call detail. HTTP method/path belongs under request. |
-| `response` | `canonical` | represented | - | Response classification detail. |
-| `validation` | `canonical` | represented | - | Validation process detail. |
+| `response` | `canonical` | represented | - | Source under `receive` or response condition under `case`. |
+| `validation` | `canonical` | represented | - | Read a result such as `V-LoginForm.result` under `receive`. |
 | `when` | `canonical` | represented | - | Process guard. |
 | `skip when` | `canonical` | represented | - | Skip guard. |
 | `parallel` | `canonical` | represented | - | Parallel process group. |
@@ -154,14 +154,14 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 | `update` | `canonical` | represented | - | Partial update effect block. |
 | `model` | `canonical` | represented | - | Structured model side effect. |
 | `view` | `canonical` | represented | - | Structured view side effect. |
-| `stop` | `canonical` | represented | - | Process case flow directive. |
+| `stop` | `canonical` | represented | - | End the case with this directive to stop processing. |
 | `save` | `canonical` | represented | - | Case transfer. |
 | `restore` | `canonical` | represented | - | Case transfer. |
 | `consume` | `canonical` | represented | - | Case transfer. |
 | `discard` | `canonical` | represented | - | Case transfer. |
-| `send when` | `canonical` | represented | - | Guard one request parameter. |
-| `after initial display` | `canonical` | represented | - | Start an action once after initial display. |
-| `continue` | `canonical` | represented | - | Process case flow directive. |
+| `send when` | `canonical` | represented | - | Use once under an individual `request` parameter in `params`. |
+| `after initial display` | `canonical` | represented | - | End the initial display case with this directive to start a follow-up action once. |
+| `continue` | `canonical` | represented | - | End the case with this directive to advance to the next step. |
 | `Effects` | `non-canonical` | not represented | `warning` | Legacy effect wrapper. |
 | `input` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
 | `inputs` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
@@ -275,6 +275,8 @@ This is a `Process` snippet inside an action.
     - partial: PRT-PROFILE-SUMMARY
 ```
 
+Leave the `display:` line empty. Indent `- target:` and exactly one content bullet below it. An inline value or a missing list marker before `element:` triggers a warning. If another payload is already present, remove the extra line. To show an element, put `- element:` alongside `- target:` in `display:`. Putting `element:` inside `update:` triggers a warning.
+
 Use `display` fields consistently:
 
 - `target`: the layout or element ID to update, or a field error target such as `E-EmailInput.error`.
@@ -380,7 +382,7 @@ A trailing `?` on a direct field type allows explicit `null`. Omitting `number` 
 
 Declarations supply no values. Action `model:` effects, View Context selections and external `src` expressions retain their separate roles.
 The Screen Data table links definition and use line numbers with an arrow. Preview marks unavailable information as unevaluated.
-In core, `readScreenData("完了情報.number", snapshot)` returns `unknown` without a snapshot, `missing` for an absent field and `supplied` for explicit values including null, false and zero. Screen Data has no `optional` property.
+A declaration under an action can be referenced by other actions in the same document. A screen and its template do not share values merely because the names match. In [evaluation](cli.md#evaluation), distinguish unknown input from a missing field and explicit values such as null, false and zero. Screen Data has no `optional` property.
 
 ## Entry Points
 

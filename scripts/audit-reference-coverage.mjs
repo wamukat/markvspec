@@ -374,8 +374,9 @@ async function elementGeneratedCoverageInventory() {
   };
   for (const target of Object.values(targets)) {
     target.generatedRows = generatedTableFirstCellValues(generatedBlock(target.source, "reference-elements"));
-    const gallery = target === targets.ja ? await requiredSource("docs/ja/manual/gallery.md") : "";
-    target.elementTypeCatalogEntries = elementTypeCatalogEntries(target.source, gallery);
+    const directory = target === targets.ja ? "manual" : "guide";
+    const gallery = await requiredSource(target === targets.ja ? "docs/ja/manual/gallery.md" : "docs/en/guide/gallery.md");
+    target.elementTypeCatalogEntries = elementTypeCatalogEntries(target.source, gallery, directory);
   }
 
   const generatedEntries = [
@@ -937,7 +938,7 @@ async function externalInputConfigurationInventory(cliSurface, vscodeCommands) {
     externalInputCategory("cli-options", "CLI options", cliSurface.options, ["docs/en/reference/cli.md", "docs/ja/reference/cli.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
     externalInputCategory("front-matter-fields", "Front Matter fields", frontMatterFields, ["docs/en/reference/file-format.md", "docs/ja/reference/file-format.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
     externalInputCategory("project-file-fields", "Project file fields", projectFileFields, ["docs/en/reference/file-format.md", "docs/ja/reference/file-format.md"]),
-    externalInputCategory("vscode-commands", "VS Code commands", vscodeCommands, ["docs/en/start/preview.md", "docs/ja/reference/vscode.md", "docs/en/reference/configuration.md"]),
+    externalInputCategory("vscode-commands", "VS Code commands", vscodeCommands, ["docs/en/reference/vscode.md", "docs/ja/reference/vscode.md", "docs/en/reference/configuration.md"]),
     externalInputCategory("vscode-settings", "VS Code settings absence/presence", vscodeSettings, ["docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"]),
     externalInputCategory("renderer-message-resolution", "Renderer message resolution", rendererMessageResolution, ["docs/en/reference/cli.md", "docs/ja/reference/cli.md", "docs/en/reference/file-format.md", "docs/ja/reference/file-format.md", "docs/en/reference/configuration.md", "docs/ja/reference/configuration.md"])
   ];
@@ -1418,7 +1419,7 @@ function generatedTableFirstCellValues(source) {
   }));
 }
 
-function elementTypeCatalogEntries(source, gallery) {
+function elementTypeCatalogEntries(source, gallery, directory) {
   const anchors = new Set(Array.from(
     gallery.matchAll(/^<div id="(part-[a-z0-9-]+)"(?:><\/div>| class="gallery-item(?: gallery-wide)?">)\s*$/gmu),
     (match) => match[1]
@@ -1426,24 +1427,10 @@ function elementTypeCatalogEntries(source, gallery) {
   const section = markdownSectionBeforeHeading(source, "Common Types", "Common Properties")
     || markdownSectionBeforeHeading(source, "主な型", "共通の属性");
   return new Set(section.split(/\r?\n/u).flatMap((line) => {
-    const sample = line.match(/^\|\s*\[`([^`]+)`\]\(\.\.\/manual\/gallery\.md#(part-[a-z0-9-]+)\)\s*\|/u);
-    if (sample) {
-      const [, type, anchor] = sample;
-      return anchor === `part-${type.toLowerCase()}` && anchors.has(anchor) ? [type] : [];
-    }
-    const linked = line.match(/^\|\s*\[`([^`]+)`\]\(#([a-z0-9-]+)\)\s*\|/u);
-    if (linked) {
-      const [, type, anchor] = linked;
-      return anchor === `sample-${type.toLowerCase()}` && source.includes(`<div id="${anchor}"></div>`) ? [type] : [];
-    }
-    const tableRow = line.match(/^\|\s*`([^`]+)`\s*\|/u);
-    if (tableRow) {
-      return [tableRow[1]];
-    }
-    if (!line.match(/^-\s+/u)) {
-      return [];
-    }
-    return [...line.matchAll(/`([^`]+)`/gu)].map((match) => match[1]);
+    const sample = line.match(/^\|\s*\[`([^`]+)`\]\(\.\.\/(guide|manual)\/gallery\.md#(part-[a-z0-9-]+)\)\s*\|/u);
+    if (!sample) return [];
+    const [, type, folder, anchor] = sample;
+    return folder === directory && anchor === `part-${type.toLowerCase()}` && anchors.has(anchor) ? [type] : [];
   }));
 }
 

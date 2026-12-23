@@ -315,6 +315,9 @@ go to understand and fix each diagnostic.
 | `element.unknownType` | warning | Element heading uses an unsupported element type. | [Elements](../reference/elements.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.missingTrigger` | warning | Action has no element action, event, or response receive trigger. | [Actions](../reference/actions.md), [Elements](../reference/elements.md), [Sections](../reference/sections.md) | Covered |
 | `action.invalidTrigger` | warning | Action trigger uses an unsupported trigger shape. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
+| `action.process.inlineDisplay` | warning | Move text off the display line. Indent a target and one content bullet below it. | [Actions](../reference/actions.md) | Covered |
+| `action.process.missingElementBullet` | warning | Align the element bullet with target. Remove the extra line if content is already present. | [Actions](../reference/actions.md) | Covered |
+| `action.process.updateElement` | warning | Move the element and target to separate bullets under display instead of update. | [Actions](../reference/actions.md) | Covered |
 | `action.process.multipleExecutionDetails` | warning | One Process step contains more than one execution detail block. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.process.mixesExecutionDetailAndImmediateEffects` | warning | One Process step mixes execution detail with direct immediate effects. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.process.mixesResultClassificationAndImmediateEffects` | warning | One Process step mixes result classification with direct immediate effects. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
@@ -361,6 +364,9 @@ audit fails.
 | `element.unknownType` | `packages/core/src/validator.ts` | Stable covered | [Elements](../reference/elements.md), [Grammar](../reference/grammar.md) | Same fix: use a supported element type. |
 | `action.missingTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Elements](../reference/elements.md), [Sections](../reference/sections.md) | Same fix: add one canonical trigger source. |
 | `action.invalidTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: use a supported trigger shape. |
+| `action.process.inlineDisplay` | `packages/core/src/action-parser.ts` | Stable covered | [Actions](../reference/actions.md) | Move text off the display line. Indent a target and one content bullet below it. |
+| `action.process.missingElementBullet` | `packages/core/src/action-parser.ts` | Stable covered | [Actions](../reference/actions.md) | Align the element bullet with target. Remove the extra line if content is already present. |
+| `action.process.updateElement` | `packages/core/src/action-parser.ts` | Stable covered | [Actions](../reference/actions.md) | Move the element and target to separate bullets under display instead of update. |
 | `action.process.multipleExecutionDetails` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: split execution details into separate Process steps. |
 | `action.process.mixesExecutionDetailAndImmediateEffects` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: move immediate effects under a case or split the Process. |
 | `action.process.mixesResultClassificationAndImmediateEffects` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: put effects under the classified case. |

@@ -58,29 +58,39 @@ Both declarations use the type `Paragraph`. Refer to the element as `E-HelpText`
 
 ### Common Types
 
+Each type links to a diagram and source in the [element gallery](../guide/gallery.md). Indent choices under `- options:`.
+
 These keys supplement the [common properties](#common-properties). A dash means no additional keys. See [input width](#width) and [specialized controls](#other-showcase-types).
 
 | Type | Use | Type-specific keys |
 | --- | --- | --- |
-| `Heading` | Screen or section headings. Always pair it with `level: 1..6`. | `level` |
-| `Paragraph` | Descriptive prose and longer text. | — |
-| `Text` | Short labels, values, and compact text. | — |
-| `Input` | Text, email, password, search, and similar inputs. | `type`, `placeholder`, `width` |
-| `Button` | Controls that trigger actions. | `size` |
-| `Link` | Navigation to another screen or external URL. | `href` |
-| `Image` | Meaningful images or avatars. | `src`, `alt` |
-| `List` | Repeated items or menus. | `items`, `sample rows` |
-| `Spinner` | Loading indicator for an in-flight state. | — |
-| `Banner` | Page or section message such as error, warning, success, or info. | — |
-| `Badge` | Compact status, role, or category label. | — |
-| `Table` | Structured rows and columns. | `sample rows` |
-| `Select` | Single-choice input from options. | `width` |
-| `Dialog` | Modal confirmation or blocking prompt. | `title`, `content`, `actions` |
-| `Toast` | Temporary feedback after an action. | `placement`, `duration` |
-| `Tabs` | Mutually exclusive panels inside one screen. | `active`, `items` |
-| `ActionMenu` | Contextual actions for a row or item. | `open`, `open when`, `placement`, `items` |
+| [`Heading`](../guide/gallery.md#part-heading) | Screen or section headings. Always pair it with `level: 1..6`. | `level` |
+| [`Paragraph`](../guide/gallery.md#part-paragraph) | Descriptive prose and longer text. | — |
+| [`Text`](../guide/gallery.md#part-text) | Short labels, values, and compact text. | — |
+| [`Input`](../guide/gallery.md#part-input) | Text, email, password, search, and similar inputs. | `type`, `placeholder`, `width` |
+| [`Button`](../guide/gallery.md#part-button) | Controls that trigger actions. | `size` |
+| [`Link`](../guide/gallery.md#part-link) | Navigation to another screen or external URL. | `href` |
+| [`Image`](../guide/gallery.md#part-image) | Meaningful images or avatars. | `src`, `alt` |
+| [`List`](../guide/gallery.md#part-list) | Repeated items or menus. | `items`, `sample rows` |
+| [`Spinner`](../guide/gallery.md#part-spinner) | Loading indicator for an in-flight state. | — |
+| [`Banner`](../guide/gallery.md#part-banner) | Page or section message such as error, warning, success, or info. | — |
+| [`Badge`](../guide/gallery.md#part-badge) | Compact status, role, or category label. | — |
+| [`Table`](../guide/gallery.md#part-table) | Structured rows and columns. | `Columns`, `sample rows` |
+| [`Select`](../guide/gallery.md#part-select) | Single-choice input from options. | `width`, `options` |
+| [`Dialog`](../guide/gallery.md#part-dialog) | Modal confirmation or blocking prompt. | `title`, `content`, `actions` |
+| [`Toast`](../guide/gallery.md#part-toast) | Temporary feedback after an action. | `placement`, `duration` |
+| [`Tabs`](../guide/gallery.md#part-tabs) | Mutually exclusive panels inside one screen. | `active`, `items` |
+| [`ActionMenu`](../guide/gallery.md#part-actionmenu) | Contextual actions for a row or item. | `open`, `open when`, `placement`, `items` |
 
-When reading an existing document, check these values by element type. Other strings trigger warnings.
+### Input type and validation
+
+Directly under Input, `type` sets the HTML input type and defaults to `text`. Verify `type="email"` in the exported HTML. Unknown strings pass through without a reliable warning. Under `input rule` the same key describes a constraint for the specification table. Changing only that key leaves the control unchanged. To stop submission, add [validation and an action branch](../guide/validation.md).
+
+### Priority, meaning and defaults
+
+For a main destructive action, write `variant: primary` and `tone: danger` on separate lines. Both are optional and independent. Primary buttons have a dark background. Compare secondary with tertiary and neutral with an omitted tone in the source, since the preview can look identical. Unlisted variants and tones do not trigger warnings.
+
+Buttons default to their standard appearance without a size attribute. Toast defaults to `top-right` and `medium` duration. Unlisted values for these three properties trigger warnings.
 
 - `Button` · `size` — `small`, `medium`, `large`
 - `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
@@ -92,24 +102,24 @@ Use a specialized type to express a distinction. For example, date entry and dat
 
 | Type | Use | Type-specific keys |
 | --- | --- | --- |
-| `Checkbox` | Single consent box | `checked` |
-| `CheckboxGroup` | Several visible choices | `name` |
-| `RadioGroup` | One of several visible choices | `name` |
-| `Switch` | On/off setting | `checked` |
-| `Textarea` | Multiline text | `placeholder`, `rows`, `width` |
-| `NumberInput` | Number with bounds or increments | `min`, `max`, `step`, `placeholder`, `width` |
-| `DateInput` | Date entered by hand | `min`, `max`, `placeholder`, `width` |
-| `DatePicker` | Date chosen from a picker | `min`, `max`, `placeholder`, `width` |
-| `TimeInput` | Time of day | `min`, `max`, `placeholder`, `width` |
-| `MultiSelect` | Multiple selections in a selector | `width` |
-| `FileInput` | Choose a file | `accept`, `multiple`, `width` |
-| `FileUpload` | File upload control | `accept`, `multiple`, `width` |
-| `Accordion` | Several collapsible sections | `open`, `items` |
-| `Disclosure` | Toggle one detail panel | `open`, `open when`, `panel` |
-| `Popover` | Context panel beside an anchor | `anchor`, `placement` |
-| `Tooltip` | Short hint for an anchor | `anchor`, `placement` |
-| `Icon` | Symbol with a specific meaning | `name` |
-| `Divider` | Separator between groups | — |
+| [`Checkbox`](../guide/gallery.md#part-checkbox) | Single consent box | `checked` |
+| [`CheckboxGroup`](../guide/gallery.md#part-checkboxgroup) | Several visible choices | `name`, `options` |
+| [`RadioGroup`](../guide/gallery.md#part-radiogroup) | One of several visible choices | `name`, `options` |
+| [`Switch`](../guide/gallery.md#part-switch) | On/off setting | `checked` |
+| [`Textarea`](../guide/gallery.md#part-textarea) | Multiline text | `placeholder`, `rows`, `width` |
+| [`NumberInput`](../guide/gallery.md#part-numberinput) | Number with bounds or increments | `min`, `max`, `step`, `placeholder`, `width` |
+| [`DateInput`](../guide/gallery.md#part-dateinput) | Date entered by hand | `min`, `max`, `placeholder`, `width` |
+| [`DatePicker`](../guide/gallery.md#part-datepicker) | Date chosen from a picker | `min`, `max`, `placeholder`, `width` |
+| [`TimeInput`](../guide/gallery.md#part-timeinput) | Time of day | `min`, `max`, `placeholder`, `width` |
+| [`MultiSelect`](../guide/gallery.md#part-multiselect) | Multiple selections in a selector | `width`, `options` |
+| [`FileInput`](../guide/gallery.md#part-fileinput) | Choose a file | `accept`, `multiple`, `width` |
+| [`FileUpload`](../guide/gallery.md#part-fileupload) | File upload control | `accept`, `multiple`, `width` |
+| [`Accordion`](../guide/gallery.md#part-accordion) | Several collapsible sections | `open`, `items` |
+| [`Disclosure`](../guide/gallery.md#part-disclosure) | Toggle one detail panel | `open`, `open when`, `panel` |
+| [`Popover`](../guide/gallery.md#part-popover) | Context panel beside an anchor | `anchor`, `placement` |
+| [`Tooltip`](../guide/gallery.md#part-tooltip) | Short hint for an anchor | `anchor`, `placement` |
+| [`Icon`](../guide/gallery.md#part-icon) | Symbol with a specific meaning | `name` |
+| [`Divider`](../guide/gallery.md#part-divider) | Separator between groups | — |
 
 ### Width
 
@@ -118,7 +128,15 @@ The ten types listing `width` accept `short`, `medium`, `long` and `full` as rel
 - On `Input`, `width: 240px` raises a warning. On `Button`, `width: medium` raises an informational diagnostic for an extension property. Both values are preserved but neither changes the width. See [dimension limits](limitations.md#read-input-widths-in-existing-files).
 - An unknown type such as `Widget` raises a warning. [Grammar diagnostics and output](grammar.md#structured-item-classification) distinguish preserved extension properties from text retained only in the source.
 
+### Rows and numeric steps
+
+For Textarea, `rows: 4` sets visible rows, without limiting input length. Minimum height can mask small differences. Omitted, nonpositive or nonnumeric values fall back to 3. `2.6` and `6abc` yield 2 and 6 respectively.
+
+On NumberInput use a positive `step` such as `0.5`, or `any` for arbitrary decimals. The HTML default is 1. Values such as `0`, `-1` or `abc` pass through to HTML but give no valid increment. These mistakes in `rows` and `step` do not raise value warnings. Inspect the attributes in classic HTML with browser developer tools. Use [validations](validations.md#common-constraints) for bounds.
+
 ### Common Properties
+
+With an `action`, choose `click`, `change`, `focus`, `blur`, `submit`, `open` or `close` for `action event`. It defaults to `submit` for `custom:Form` and `click` otherwise.
 
 For type-specific `width`, see [input width](#width).
 
@@ -127,37 +145,37 @@ For type-specific `width`, see [input width](#width).
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | represented | - | Common element property. |
-| `label` | `canonical` | represented | - | Common element property. |
-| `label src` | `canonical` | represented | - | Common element property. |
-| `placeholder src` | `canonical` | represented | - | Common element property. |
-| `description` | `canonical` | represented | - | Common element property. |
-| `help` | `canonical` | represented | - | Common element property. |
-| `help src` | `canonical` | represented | - | Common element property. |
-| `hint` | `canonical` | represented | - | Common element property. |
-| `message` | `canonical` | represented | - | Common element property. |
-| `message src` | `canonical` | represented | - | Common element property. |
-| `sample` | `canonical` | represented | - | Common element property. |
-| `source` | `canonical` | represented | - | Common element property. |
-| `purpose` | `canonical` | represented | - | Common element property. |
-| `text` | `canonical` | represented | - | Common element property. |
-| `value` | `canonical` | represented | - | Common element property. |
-| `src` | `canonical` | represented | - | Common element property. |
-| `format` | `canonical` | represented | - | Common element property. |
-| `initial value` | `canonical` | represented | - | Common element property. |
-| `required` | `canonical` | represented | - | Common element property. |
-| `readonly` | `canonical` | represented | - | Common element property. |
-| `optional` | `canonical` | represented | - | Common element property. |
-| `visible when` | `canonical` | represented | - | Common element property. |
-| `hidden when` | `canonical` | represented | - | Common element property. |
-| `disabled when` | `canonical` | represented | - | Common element property. |
+| `marker` | `canonical` | represented | - | Match an element in the diagram to its row in the table. |
+| `label` | `canonical` | represented | - | Field name or button caption, e.g. `label: Reserve`. |
+| `label src` | `canonical` | represented | - | Source for the label. |
+| `placeholder src` | `canonical` | represented | - | Source for the prompt in an empty field. |
+| `description` | `canonical` | represented | - | Description in the screen element summary. |
+| `help` | `canonical` | represented | - | Instructions for using the control. |
+| `help src` | `canonical` | represented | - | Source for the instructions. |
+| `hint` | `canonical` | represented | - | Short input hint. |
+| `message` | `canonical` | represented | - | Notification text. On Toast a nonempty message takes precedence over text. |
+| `message src` | `canonical` | represented | - | Source for the notification text. |
+| `sample` | `canonical` | represented | - | Example value for preview. |
+| `source` | `canonical` | represented | - | Fallback source type such as `data`. Put reference expressions in properties such as `value`. |
+| `purpose` | `canonical` | represented | - | Why the screen needs this element. |
+| `text` | `canonical` | represented | - | Read-only copy, e.g. `text: Saved`. |
+| `value` | `canonical` | represented | - | Input value or reference, e.g. `value: ${model.profile.name}`. |
+| `src` | `canonical` | represented | - | Resource location, e.g. `src: cover.png`. |
+| `format` | `canonical` | represented | - | Display format. The preview may not reproduce it. |
+| `initial value` | `canonical` | represented | - | Value initially shown in an input. |
+| `required` | `canonical` | represented | - | Marks required input. Define checks and messages separately. |
+| `readonly` | `canonical` | represented | - | Prevents editing the value. |
+| `optional` | `canonical` | represented | - | Allows omission. |
+| `visible when` | `canonical` | represented | - | Condition for showing the element, e.g. `visible when: done`. |
+| `hidden when` | `canonical` | represented | - | Condition for hiding the element. |
+| `disabled when` | `canonical` | represented | - | Keep visible but disable interaction, e.g. `disabled when: waiting`. |
 | `variant` | `canonical` | represented | - | Priority — `primary`, `secondary`, `tertiary` |
 | `tone` | `canonical` | represented | - | Intent — `neutral`, `info`, `success`, `warning`, `danger` |
-| `validation` | `canonical` | represented | - | Common element property. |
-| `input rule` | `canonical` | represented | - | Common element property. |
-| `error text` | `canonical` | represented | - | Common element property. |
-| `action` | `canonical` | represented | - | Common element property. |
-| `action event` | `canonical` | represented | - | Common element property. |
+| `validation` | `canonical` | represented | - | Check associated with the element. |
+| `input rule` | `canonical` | represented | - | Constraint in the input specification. Nest `max length: 40` here. |
+| `error text` | `canonical` | represented | - | Description of an input error. |
+| `action` | `canonical` | represented | - | Action ID, e.g. `action: A-Reserve`. |
+| `action event` | `canonical` | represented | - | Trigger, e.g. `action event: change`. |
 
 Element type-specific item properties are defined by these contexts.
 
@@ -180,7 +198,7 @@ Use the marker and ID to find the element heading in the source.
 - **Format and Source** — Check `format` and the property’s `kind` and `source`. See [display references](#display-references) for fallback order.
 - **Condition** — Check the element’s `visible when` and other conditions along with placement conditions on parent layouts.
 
-Element `description` appears in the screen element summary’s Description column. The [PDF Properties table](../start/export.md) lists properties without dedicated columns for form groups, validations, business rules and error codes. It excludes element extensions. Return to [editing elements](../guide/elements.md).
+Element `description` appears in the screen element summary’s Description column. The [classic PDF Properties table](output.md#rules) lists properties without dedicated columns for form groups, validations, business rules and error codes. It excludes element extensions. Return to [editing elements](../guide/elements.md).
 
 ### Element Source Metadata
 
@@ -288,7 +306,7 @@ A label can also use `${model.profile.caption}`. Origin precedence in the displa
 
 **To check which value appears**, pass the screen specification and a separate JSON file containing the values at that moment to [the CLI’s `evaluate` command](./cli.md#evaluation). Read the result in the terminal. Keep the JSON input separate from the Markdown specification.
 
-Supply `model`, `rule` and `view` in the `evaluate` JSON or render `snapshot`. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. An explicit `initial value` can initialize a control while the table still reports an unknown reference. Scenarios and samples cannot replace it. Inspect Display references for reasons and check parent visibility separately.
+Supply `model`, `rule` and `view` in the `evaluate` JSON. A `snapshot` is available only through the rendering API. Neither the source document, VS Code preview nor CLI HTML/PDF accepts this option. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. An explicit `initial value` can initialize a control while the table still reports an unknown reference. Scenarios and samples cannot replace it. Inspect Display references for reasons and check parent visibility separately.
 
 The wireframe and state specifications evaluate `${rule.*}` visibility on both parent layouts and elements. Unresolved conditions stay marked as unevaluated. Display references distinguish `${view.*}` values in precedence order: supplied, default sample (sample), then declaration fallback (default).
 In [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html), find marker `4` (`E-DisplayName`) in **Display Content Spec**. On the `value` row, `Content` shows the example value `Morgan Lee` and its source `${data.member.displayName}`. The separate `Source` column gives the category from `kind: data`.

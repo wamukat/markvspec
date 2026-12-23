@@ -1,3 +1,4 @@
+import { grammarItemNotesEn } from "./grammar-item-notes-en.mjs";
 import { grammarItemNotesJa } from "./grammar-item-notes-ja.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,7 +43,6 @@ if (mismatches.length > 0) {
 
 function grammarPage(locale, site) {
   const ja = locale === "ja";
-  const idName = ja ? "id_name" : "name";
   const fence = site ? "text" : "ebnf";
   const pageTitle = ja ? "文法（Grammar）" : "Grammar";
   const title = site
@@ -60,25 +60,25 @@ ${heading(ja, "##", "Lexical Tokens", "字句")}
 letter = "A" | ... | "Z" | "a" | ... | "z" ;
 digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 name_char = letter | digit | "-" | "_" ;
-name = name_char , { name_char } ;${ja ? `
-id_char = ? Unicode の文字（L）・数字（N）または半角ハイフン ? ;
-id_name = id_char , { id_char } ;` : ""}
+name = name_char , { name_char } ;
+id_char = ? ${ja ? "Unicode の文字（L）・数字（N）または半角ハイフン" : "Unicode letter (L), number (N) or ASCII hyphen"} ? ;
+id_name = id_char , { id_char } ;
 
 screen_id = "SCR-" , name ;
-layout_id = "L-" , ${idName} ;
-panel_id = "P-" , ${idName} ;
-element_id = "E-" , ${idName} ;
-action_id = "A-" , ${idName} ;
-rule_id = "R-" , ${idName} ;
-validation_id = "V-" , ${idName} ;
-form_group_id = "F-" , ${idName} ;
-partial_id = "PRT-" , ${idName} ;
+layout_id = "L-" , id_name ;
+panel_id = "P-" , id_name ;
+element_id = "E-" , id_name ;
+action_id = "A-" , id_name ;
+rule_id = "R-" , id_name ;
+validation_id = "V-" , id_name ;
+form_group_id = "F-" , id_name ;
+partial_id = "PRT-" , id_name ;
 template_id = "TPL-" , name ;
-error_code = "ERR-" , ${idName} ;
+error_code = "ERR-" , id_name ;
 object_id = screen_id | layout_id | panel_id | element_id | action_id | rule_id
           | validation_id | form_group_id | partial_id | template_id | error_code ;
 
-marker = ${ja ? "? 半角英数字で始まる1〜12文字。2文字目以降は半角英数字、下線、半角ハイフン ?" : "name"} ;
+marker = ${ja ? "? 半角英数字で始まる1〜12文字。2文字目以降は半角英数字、下線、半角ハイフン ?" : "? 1–12 ASCII letters, digits, underscores or hyphens, starting with a letter or digit ?"} ;
 viewport = name ;
 state_name = name ;
 slot_name = name ;
@@ -103,15 +103,15 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-${ja ? `outcome_item = bullet , ( key_value | display_block | update_block | params_block ) ;
-params_block = "params:" , { bullet , ? 引数名 ? , ":" , expression } ;
+outcome_item = bullet , ( key_value | display_block | update_block | params_block ) ;
+params_block = "params:" , { bullet , ? ${ja ? "引数名" : "parameter name"} ? , ":" , expression } ;
 display_block = "display:" , ? indented list of target and payload properties ? ;
-update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;` : 'outcome_item = bullet , key_value ;'}
+update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;
 request_item = bullet , http_method , inline_text
-             | bullet , "params:" , { ${ja ? "request_param" : "bullet , key_value"} }
+             | bullet , "params:" , { request_param }
              | bullet , key_value ;
-${ja ? `request_param = bullet , ? 送信キー ? , ":" , expression , [ bullet , "send when:" , expression ] ;
-` : ""}sync_detail = service_call | expression ;
+request_param = bullet , ? ${ja ? "送信キー" : "request key"} ? , ":" , expression , [ bullet , "send when:" , expression ] ;
+sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
 \`\`\`
@@ -121,7 +121,7 @@ ${ja
     : "Use \`panel_id\` only for placement in Layout or Slot group headings and child references under \`Items\`. Use \`layout_id\` for a marker or an action \`target\`. See [Layout groups](layout.md#groups)."}
 
 ${heading(ja, "##", "Document", "文書")}
-${ja ? "\n以下は画面（`type: screen`）の構造です。`[ front_matter ]` は省略しても本文を解析できるという意味です。[検証に必要な項目](file-format.md#front-matter)の `id`、`type`、`title` がなければエラーになります。\n\n共通枠、部分画面、プロジェクト索引の先頭見出しには、それぞれの[文書の種類に合う ID](file-format.md) を使います。\n" : ""}
+${ja ? "\n以下は画面（`type: screen`）の構造です。`[ front_matter ]` は省略しても本文を解析できるという意味です。[検証に必要な項目](file-format.md#front-matter)の `id`、`type`、`title` がなければエラーになります。\n\n共通枠、部分画面、プロジェクト索引の先頭見出しには、それぞれの[文書の種類に合う ID](file-format.md) を使います。\n" : "\nThis production covers screens. A body can be parsed without front matter, but validation requires `id`, `type` and `title`. See [file types](file-format.md) for template, partial and project IDs.\n"}
 \`\`\`${fence}
 document = [ front_matter ] , screen_heading , { top_level_block } ;
 front_matter = "---" , yaml_mapping , "---" ;
@@ -152,16 +152,16 @@ ${ja ? "節は次の順に書くことを推奨します。" : "The recommended 
 ${heading(ja, "##", "Entity Headings", "要素や操作を宣言する見出し")}
 
 \`\`\`${fence}
-${ja ? `entity_heading = element_heading | action_heading | other_heading ;
+entity_heading = element_heading | action_heading | other_heading ;
 element_heading = h3 , [ marker , ":" ] , element_id , inline_text ;
-other_heading = ? レイアウト、パネル、フォーム、検証、業務ルール、エラーコードの各節に従う見出し ? ;` : 'entity_heading = h3 , [ marker , ":" ] , object_id , [ inline_text ] ;'}
+other_heading = ? ${ja ? "レイアウト、パネル、フォーム、検証、業務ルール、エラーコードの各節に従う見出し" : "section-specific heading for a layout, panel, form group, validation, business rule or error code"} ? ;
 named_heading = h3 , name , [ inline_text ] ;
 subsection_heading = h4 , inline_text ;
 \`\`\`
 
 ${ja
     ? "ID の後の `inline_text` は、要素では型、操作では名前です。`### E-Email Input` の `Input` は入力欄の型、`### A-Save 保存` の「保存」は操作名です。\n\n`action_heading` の定義は[アクションの文法](#action-grammar)にあります。プレビューや出力した参照表に短いマーカーを表示したい場合は、ID の前にマーカーを付けます。省略もできます。"
-    : "The marker prefix is optional. It is used when previews or generated reference views should display a short marker."}
+    : "The `inline_text` after an element ID gives its type (`Input` in `### E-Email Input`). After an action ID it gives the action name (`Save` in `### A-Save Save`). Include both in their respective headings. See `action_heading` in [Action Grammar](#action-grammar). The marker prefix is optional. It is used when previews or generated reference views should display a short marker."}
 
 ${heading(ja, "##", "Structured Item Classification", "項目の分類と診断")}
 
@@ -212,13 +212,13 @@ ${ja
 
 ${ja ? '<div id="節別の項目"></div>\n\n' : ""}${heading(ja, "###", "Section Structured Items", "節別の項目名と診断")}
 
-${ja ? "表の「診断」の `-` は、項目名を認識した段階では診断がないことを示します。項目の使い方や値による警告は「説明」で確認してください。\n\nForm Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : ""}${contextTables(ja)}
+${ja ? "表の「診断」の `-` は、項目名を認識した段階では診断がないことを示します。項目の使い方や値による警告は「説明」で確認してください。\n\nForm Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : "A dash in Diagnostic means the key alone raises no diagnostic. Values and placement can still trigger warnings. In Field Validations, for example, `scope: field` is redundant and `run` must be `client`. Unknown keys directly under Form Groups, Preview Scenarios or Business Rules produce an `Unknown structured item` warning and are omitted from output.\n\n"}${contextTables(ja)}
 
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
 
 ${ja
     ? "[Data の宣言](./actions.md#action-data)は画面データと同じ書式です。[遷移の引数](actions.md#navigation)と[サーバー処理の引数](rules.md#action-result-cases)は `params_block` で表します。`case:` または `server:` の下に `- params:` を置き、引数の行をさらに一段下げます。HTTP 要求の `request:` では `request_param` の子に `send when` を一つだけ置けます。`result_block` は要求などの結果の説明で、応答の分類には `process_case` の中の `response` を使います。\n\n検証結果を読む場合、`process_item` は `receive_block`、その中の `key_value` が `validation: V-LoginForm.result` に当たります。工程直下に `validation: V-LoginForm` と書くと警告が出ます。`receive` の下では参照の誤りを検出できない場合があるので、[検証 ID と参照の末尾](./actions.md#receive-and-result)を確認してください。"
-    : "To read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result)."}
+    : "Indent `params:` under a [navigation case](actions.md#navigation) or [server operation](rules.md#action-result-cases), then indent each argument one more level (`params_block`). Only HTTP request parameters (`request_param`) take a nested `send when`, at most once per parameter. A step’s `result:` lists expected results. Match responses with `response` under `case:`.\n\nTo read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result)."}
 
 ${ja
     ? "[工程の分岐](./actions.md#case-and-otherwise)では `stop` と `continue` の一方だけを `case` の末尾に置けます。`Otherwise` では使えません。[並列工程](./actions.md#parallel-and-resolve)の集約には `Resolve` で始まる工程名を使います。"
@@ -227,30 +227,31 @@ ${ja
 \`\`\`${fence}
 actions_section = h2 , "Actions" , { action_entity | section_prose } ;
 action_entity = action_heading , { action_item | entity_prose } ;
-action_heading = h3 , [ marker , ":" ] , action_id , ${ja ? "inline_text" : "[ inline_text ]"} ;
+action_heading = h3 , [ marker , ":" ] , action_id , inline_text ;
 
 action_item = data_block | from_block | process_block | otherwise_block ;
 data_block = h4 , "Data" , { bullet , data_declaration } ;
-${ja ? "data_declaration = ? Action Data の名前・型とその下の source、scope、fields などの指定 ? ;\n" : ""}from_block = h4 , "From" , { bullet , state_name } ;
+data_declaration = ? ${ja ? "Action Data の名前・型とその下の source、scope、fields などの指定" : "action data name and type with nested source, scope or fields"} ? ;
+from_block = h4 , "From" , { bullet , state_name } ;
 otherwise_block = h4 , "Otherwise" , { outcome_item } ;
 
 process_block = h4 , process_marker , ":" , "Process" , inline_text ,
                 { process_item | process_case | immediate_effect } ;
 process_item = request_block | receive_block | sync_block | server_block
-             | ${ja ? "result_block | " : ""}when_item | skip_when_item | parallel_group | resolve_group ;
+             | result_block | when_item | skip_when_item | parallel_group | resolve_group ;
 request_block = bullet , "request:" , { request_item } ;
-${ja ? `result_block = bullet , "result:" , { bullet , inline_text } ;
-` : ""}receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
+result_block = bullet , "result:" , { bullet , inline_text } ;
+receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
 sync_block = bullet , "sync:" , { bullet , sync_detail | bullet , key_value } ;
-server_block = bullet , "server:" , { bullet , service_call | bullet , key_value${ja ? " | bullet , params_block" : ""} } ;
+server_block = bullet , "server:" , { bullet , service_call | bullet , key_value | bullet , params_block } ;
 when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
 process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
-${ja ? `immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
-                 | bullet , ( display_block | update_block ) ;` : 'immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;'}
+immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
+                 | bullet , ( display_block | update_block ) ;
 \`\`\`
 
 ${heading(ja, "##", "Non-Canonical Forms", "旧記法などの扱い")}
@@ -324,7 +325,7 @@ below, rather than by a character-level lexer.`;
 }
 
 function itemTable(items, ja, context) {
-  const notes = ja ? grammarItemNotesJa[context] : undefined;
+  const notes = (ja ? grammarItemNotesJa : grammarItemNotesEn)[context];
   const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? (ja ? "あり" : "yes") : (ja ? "なし" : "no")} | ${item.diagnosticSeverity ?? "-"} | ${notes?.[item.key] ?? item.description[ja ? "ja" : "en"]} |`);
   return `${ja ? "| 項目 | 分類 | 出力 | 診断 | 説明 |" : "| Item | Classification | Output | Diagnostic | Description |"}
 | --- | --- | --- | --- | --- |
@@ -379,7 +380,23 @@ function contextTables(ja) {
     "history-entry.property": "この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)と[項目と変更本文の境目](history.md#項目と変更本文の境目)を参照してください。",
     "preview-scenario.route-property": "シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。",
     "preview-scenario.sample-property": "シナリオの `- samples:` の下に、要素 ID ごとの値を書きます。表やリストの行はさらに `rows:` の下に置きます。[記入例](sections.md#preview-scenarios)を確認してください。"
-  } : {};
+  } : {
+    "form-group.property": "List one input ID per bullet under [fields](sections.md#form-groups).",
+    "view-context.property": "Declare a [display variable](sections.md#view-context) with `type` and `values`.",
+    "view-context-sample.property": "Select a [sample](sections.md#view-context-samples) by name with `view` in a scenario.",
+    "preview-scenario.property": "A [baseline named after a state](sections.md#preview-scenarios) takes only `samples` and `route`. Other names require `state`.",
+    "validation.property": "Nest a [message](validations.md#error-messages) under each constraint to vary the text.",
+    "business-rule.property": "Compare [inputs](rules.md#inputs-expressions-and-mappings) and [named results](rules.md#named-decisions).",
+    "error-code.property": "In the [declaration](sections.md#error-codes), `ER1` is the marker and `ERR-EMAIL-ALREADY-REGISTERED` the ID.",
+    "element.tab-item.property": "Put the [panel](../guide/gallery.md#part-tabs) under the tab name.",
+    "element.accordion-item.property": "Put [panel and open when](../guide/gallery.md#part-accordion) under the item name.",
+    "element.action-menu-item.property": "Nest the [action ID](../guide/gallery.md#part-actionmenu) under the menu item.",
+    "element.display-value-property": "Write `label` and `value` at the same depth. Nest metadata under the relevant property.",
+    "element.display-value-metadata": "See [source types and examples](elements.md#element-source-metadata).",
+    "history-entry.property": "Compare [custom keys](history.md#history-fields) with [the start of the entry body](history.md#entry-metadata).",
+    "preview-scenario.route-property": "Indent each name and value under [route](sections.md#preview-scenarios).",
+    "preview-scenario.sample-property": "Indent each element ID under [samples](sections.md#preview-scenarios). Nest table and list rows under `rows`."
+  };
   const entries = Object.entries(labels);
   const tables = (items) => items
     .map(([context, label]) => [
