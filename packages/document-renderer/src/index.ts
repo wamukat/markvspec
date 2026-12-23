@@ -181,9 +181,11 @@ export function documentSummaryTitle(screen: MarkVSpecParseResult["screen"], fal
 
 export function renderDocumentSummary(screen: MarkVSpecParseResult["screen"], titleFallback: string, descriptionHtml: string): string {
   const title = documentSummaryTitle(screen, titleFallback);
+  // While front matter is invalid, the heading may be the only source of the ID.
+  const id = screen.id || screen.heading?.match(/^\s*#\s+(\S+)\s+/u)?.[1];
   return `<div class="screen-overview screen-summary">
       <h1 id="screen" class="screen-title">${text(title)}</h1>
-      ${screen.id && screen.id !== title ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
+      ${id && id !== title ? `<div class="screen-id">${code(id)}</div>` : ""}
       ${descriptionHtml ? `<div class="screen-description">${descriptionHtml}</div>` : ""}
     </div>`;
 }
