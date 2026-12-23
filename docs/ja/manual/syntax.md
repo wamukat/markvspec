@@ -116,7 +116,7 @@ route: /plans
 | 工程での処理と分岐 | `request`、`receive`、`sync`、`server`、`response`、`validation`、`when`、`skip when`、`parallel`、`resolve`、`case`、`state`、`navigate`、`display`、`update`、`model`、`view`、`stop`、`save`、`restore`、`consume`、`discard`、`send when`、`after initial display`、`continue` |
 | 工程内のブロック | `display`、`params`、`receive`、`result`、`update` |
 | 要素の共通項目 | `marker`、`label`、`label src`、`placeholder src`、`description`、`help`、`help src`、`hint`、`message`、`message src`、`sample`、`source`、`purpose`、`text`、`value`、`src`、`format`、`initial value`、`required`、`readonly`、`optional`、`visible when`、`hidden when`、`disabled when`、`variant`、`tone`、`validation`、`input rule`、`error text`、`action`、`action event` |
-| 配置グループ | `active when`、`align`、`columns`、`description`、`disabled when`、`enabled when`、`gap`、`hidden when`、`justify`、`marker`、`overlay`、`partial`、`purpose`、`selected when`、`variant`、`visible when` |
+| 配置グループ | `active when`、`align`、`columns`、`description`、`disabled when`、`enabled when`、`gap`、`hidden when`、`justify`、`marker`、`overlay`、`partial`、`purpose`、`selected when`、`variant`、`visible when`、[`wrap`](../reference/layout.md#properties) |
 | 差し込み先 | `required`、`default`、`purpose`、`description` |
 | フォームグループ | `marker`、`description`、`purpose`、`fields`、`submit` |
 | 表示用の値 | `type`、`values` |
