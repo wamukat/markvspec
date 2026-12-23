@@ -90,6 +90,10 @@ for (const slug of english) {
   const html = readSiteFile(file);
   expectLocalLinks(file);
   expectNotContains(html, 'http-equiv="refresh"', file + " must contain English content");
+  expectContains(html, 'href="' + base + '/en/' + slug + '/" aria-current="page"', file + " should highlight its own sidebar link");
+  if (slug === "concepts") {
+    expectContains(html, 'href="' + base + '/en/start/" rel="next"', "Concepts should lead to the sample");
+  }
   if (slug in counterparts || ["reference/vscode", "reference/structure"].includes(slug)) {
     const ja = isReference(slug) ? slug : "manual/" + counterparts[slug];
     expectContains(html, 'href="' + base + '/ja/' + ja + '/"', file + " missing Japanese counterpart");
