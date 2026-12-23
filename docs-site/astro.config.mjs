@@ -50,7 +50,7 @@ export default defineConfig({
   site: 'https://wamukat.github.io',
   base: '/markvspec',
   integrations: [
-    sitemap({ filter: url => !url.includes('/en/manual/') && !url.endsWith('/en/reference/vscode/') && !url.endsWith('/en/reference/structure/') }),
+    sitemap({ filter: url => !url.includes('/en/manual/') }),
     {
       name: 'separate-manual-editions',
       hooks: {
@@ -58,13 +58,11 @@ export default defineConfig({
           // Starlight automatically copies untranslated default-language pages.
           // Exclude just those files before Pagefind indexes the site.
           for (const name of Object.values(manual).flat()) {
-            if (name === 'index' || name === 'reference/vscode' || existsSync(new URL('./src/content/docs/en/' + japaneseSource(name) + '.md', import.meta.url))) continue;
+            if (name === 'index' || existsSync(new URL('./src/content/docs/en/' + japaneseSource(name) + '.md', import.meta.url))) continue;
             const fallback = new URL('en/' + japaneseRoute(japaneseSource(name)) + 'index.html', dir);
             if (existsSync(fallback)) unlinkSync(fallback);
           }
           const moves = Object.entries(legacy).filter(([path]) => !isReference(path) && path !== 'concepts').map(([path, name]) => ['ja/' + path, name]);
-          // This English URL used to show the Japanese VS Code page.
-          moves.push(['en/reference/vscode', 'reference/vscode']);
           for (const [path, name] of moves) {
             const folder = new URL(path + '/', dir);
             const href = '/markvspec/ja/' + japaneseRoute(japaneseSource(name));
@@ -114,7 +112,7 @@ export default defineConfig({
         })),
         {
           label: 'Concepts',
-          items: [english('concepts')],
+          items: [english('concepts'), english('guide/find')],
         },
         {
           label: 'Start',
@@ -125,6 +123,14 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Library tutorial',
+          items: [
+            english('guide/library'),
+            english('guide/library-search'),
+            english('guide/library-deliver'),
+          ],
+        },
+        {
           label: 'Guide',
           items: [
             english('guide'),
@@ -132,6 +138,7 @@ export default defineConfig({
             english('guide/document-structure'),
             english('guide/layout'),
             english('guide/elements'),
+            english('guide/gallery'),
             english('guide/states'),
             english('guide/actions'),
             english('guide/validation'),
@@ -146,12 +153,13 @@ export default defineConfig({
         },
         {
           label: 'Sharing and review',
-          items: [english('start/export'), english('reference/output')],
+          items: [english('start/export'), english('reference/output'), english('start/cli')],
         },
         {
           label: 'Reference',
           items: [
             english('reference'),
+            english('reference/structure'),
             english('reference/layout'),
             english('reference/elements'),
             english('reference/file-format'),
@@ -162,6 +170,7 @@ export default defineConfig({
             english('reference/rules'),
             english('reference/history'),
             english('reference/configuration'),
+            english('reference/vscode'),
             english('reference/cli'),
             english('reference/grammar'),
             english('reference/limitations'),

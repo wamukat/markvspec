@@ -42,7 +42,7 @@ To change that text, choose **Open editor** at the top of the example.
 ![Open editor is to the left of View on GitHub](../../assets/walkthrough/showcase-open.png)
 
 [Open Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html).
-Change the `Hello MarkVSpec` label to see the initial wireframe update.
+In **Markdown source**, change the `E-Title` label from `Hello MarkVSpec` to `Welcome`. Look for **Welcome** above the paragraph in **Live Preview**. The button still says **Continue**. To change the order separately, [move the button in Items](../guide/index.md#workshop).
 Select a diagnostic location to jump to the affected line. The column marks
 its first non-space character. Reset restores the original example.
 
@@ -65,7 +65,8 @@ Compare a missing address with a duplicate address in [Form Submit Flow](../../.
 - Copy the closest `.vspec.md` into your workspace.
 - For project preview, copy the `.vspec.project.md` plus its listed screen,
   template, and partial files.
-- Change Front Matter `id`, `title`, and `route`.
+- Change the front matter `id`, `title` and `route`. Match the first Markdown heading to the new screen ID and title. For example, if the ID becomes `SCR-ENROLL` and the title becomes `Enroll`, use `# SCR-ENROLL Enroll`.
+- Update references to the old ID in project files and other screens that navigate here. Search for the old ID again before exporting.
 - Rename states, layout groups, elements, and actions to match your screen.
 - Keep behavior semantic. Write what changes on the screen before adding framework-specific details.
 - Open preview and check that states, actions, and messages are visible.

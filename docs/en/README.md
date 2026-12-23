@@ -4,9 +4,14 @@ Describe a screen’s layout and behavior in one Markdown file. Review the speci
 
 <div id="documentation"></div>
 
-## Try an example, write a specification or review a screen
+<div id="try-an-example-write-a-specification-or-review-a-screen"></div>
+
+## What do you want to do?
+
+[Find a task or term](guide/find/) to look up a specific change, command or section.
 
 - **Try it out.** [Build a registration screen in your browser](guide/#workshop) or [create a file in VS Code](start/).
+- **Build a two-screen project.** [Reserve a book](guide/library/), add a catalog search and share both screens in one PDF.
 - **Adapt an example to your screen.** Compare source and output in [Examples](examples/). Follow a [recipe](recipes/) for a login form or a partial update.
 - **Write or edit a specification.** Learn how the pieces fit together in the [Guide](guide/). Look up a property or constraint in the [Reference](reference/).
 - **Review a document you received.** [Read the HTML or PDF](reference/output/) to find the state after submission and where input errors appear.

@@ -34,6 +34,8 @@ You cannot jump from locations without a jump hint, such as the State Flow headi
 
 ## What To Look At
 
+For screens with several states, the transition diagram fits the preview width. Use **+** and **−** to zoom, scroll horizontally to see the edges, and choose **Fit width** to reset. Compare the drawings for the same viewport in **State Views**.
+
 - Source headings become preview sections.
 - Layout groups appear as wireframe groups.
 - Elements show semantic details such as type, label, variant, and tone.
@@ -89,6 +91,8 @@ Save and check both the diagnostics and the preview again. See [VS Code commands
 - If syntax is ambiguous, use [Reference](../reference/index.md) for the exact form.
 
 ## Project Preview
+
+To try this with [Account Project](../../../examples/project/account-project.html), keep the index and its referenced files together. Open the folder that contains the project file, then run **MarkVSpec: Open Preview** on the index. Opening a single screen instead will show only that screen.
 
 Use project preview when you already have a `.vspec.project.md` file that lists
 the screens and templates you want to review together. Project preview does not
@@ -149,33 +153,16 @@ Project preview, project export, and `document-list` have different purposes:
 | Feature | Use When | Output |
 | --- | --- | --- |
 | Project preview | You need to read project intent, screen/template lists, transition graph, and diagnostics inside VS Code. | Live preview webview. |
-| VS Code Static HTML | Share the project overview. | Overview, notes, lists, transition diagram and table. |
-| CLI HTML / PDF | Share the specifications for the listed screens too. | HTML or PDF including the loaded screen documents. |
+| VS Code Static HTML (classic) | Share the project overview. | Overview, notes, lists, transition diagram and table. |
+| VS Code handoff HTML, VS Code PDF or CLI HTML / PDF | Share the specifications for the listed screens too. | HTML or PDF including the loaded screen documents. |
 | `export document-list` | List screens, templates and referenced partials. | `document-list.md` |
 | `export project-summary` | Inspect the source documents in a directory. | `project-summary.md` |
 
 The project index determines what appears in the preview. Use the [CLI](../reference/cli.md) to inspect a whole directory.
 
-## VS Code Commands
+<div id="vs-code-commands"></div>
 
-<!-- markvspec-coverage:external-input.vscode-commands -->
-
-These commands are available from the Command Palette. The displayed command
-name is `MarkVSpec: <title>`.
-
-| Command | Use When |
-| --- | --- |
-| `MarkVSpec: Open Preview` | Open or focus the live preview for the current `.vspec.md` or `.vspec.project.md` file. |
-| `MarkVSpec: Format Structure` | Clean up recognized MarkVSpec structure in the active source file before review. It is not a general Markdown formatter: prose, unknown sections, Markdown tables, and list indentation are preserved. |
-| `MarkVSpec: Export Static HTML` | Write a standalone HTML review artifact for the current screen or project file. |
-| `MarkVSpec: Export PDF` | Write a PDF review artifact for the current screen or project file when a compatible browser is available. |
-| `MarkVSpec: Refresh Preview` | Force the current preview to re-render when automatic updates are paused, delayed, or did not pick up a source/message-file change. |
-
-Use `Open Preview` while authoring, `Refresh Preview` when you need a manual
-reload of the existing preview, and `Export Static HTML` or `Export PDF` when
-you need a shareable artifact. Use `Format Structure` only when you want the
-extension to normalize recognized MarkVSpec blocks without rewriting narrative
-Markdown.
+For format changes, export options and shortcuts, see [VS Code commands](../reference/vscode.md). Before using **Format Structure**, check how it affects whitespace in prose.
 
 ## Next
 
