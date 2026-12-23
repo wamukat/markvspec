@@ -18,6 +18,6 @@ Describe a screen’s layout and behavior in one Markdown file. Review the speci
 - **Review a document you received.** [Read the HTML or PDF](reference/output/) to find the state after submission and where input errors appear.
 - **Migrate a file to a newer version of MarkVSpec.** Find your version or warning in the [migration guide](guide/migration/).
 
-Considering MarkVSpec for your team? [Concepts](concepts/) explains which decisions belong in a screen specification and which belong in the implementation.
+Considering MarkVSpec for your team? [Review the terms and try one change with your team](concepts/#use-and-redistribution). [Concepts](concepts/) explains which decisions belong in a screen specification and which belong in the implementation.
 
 [日本語ドキュメント](../ja/)

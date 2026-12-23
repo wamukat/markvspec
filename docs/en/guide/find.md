@@ -2,6 +2,22 @@
 
 Start with the file or question you have. If you know a Markdown heading or ID, use the [term index](#term-index).
 
+## Before writing a specification
+
+Check the brief for missing inputs with [`diagnose input`](../reference/cli.md#diagnose-input). Agree on unanswered questions with the requester before turning a suggestion into a requirement.
+
+## Edit in VS Code
+
+[Return to the source from the preview](../start/preview.md#return-to-the-source). If a drawing still shows an earlier edit, save the source, close the preview and run **MarkVSpec: Open Preview** from the screen again.
+
+## Review an AI edit and regenerate the output
+
+The person who requested the change should compare the Markdown diff with the request. For a new file, read the entire specification. Check the affected states in preview, then [export HTML or PDF again](../start/export.md) and check the same states in that file. Editing Markdown leaves previously exported copies unchanged.
+
+## Migrate an older file
+
+[Check the source version and plan the migration](migration.md) before changing the syntax.
+
 ## Choose a starting point
 
 | I want to… | Open | Check the result |

@@ -112,7 +112,7 @@ export default defineConfig({
         })),
         {
           label: 'Concepts',
-          items: [english('concepts'), english('guide/find')],
+          items: [english('guide/find'), english('concepts')],
         },
         {
           label: 'Start',

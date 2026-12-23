@@ -82,6 +82,18 @@ Check the specification for `action: A-SubmitRequest` and the preview for the fa
 
 Product owners, designers and developers can agree on the screen’s contents and behavior before implementation. Use a design tool for precise colors and spacing. Leave CSS, component boundaries, API and database schemas, and network requests to the implementation team. See [preview and evaluation limits](../reference/limitations.md).
 
+## Try the example first
+
+[Change the button on a sample screen](../guide/index.md#workshop) in your browser. Then compare the [source structure](../guide/document-structure.md) with the drawing and [trace a click to its result](../guide/actions.md). To work locally, [create a screen in VS Code](../start/index.md).
+
+## Use and redistribution
+
+MarkVSpec and the accompanying documentation use the [MIT license](https://github.com/wamukat/MarkVSpec/blob/v0.9.3/LICENSE). Keep the copyright and permission notices with copies or substantial portions. No AI account is required. Try public examples before opening project files. Check which files your editor extensions or AI tools can read and send before sharing a specification.
+
+## Try one change with your team
+
+Choose a change such as showing a duplicate email warning under the address field. Ask one person to edit the specification and another to read the exported result independently. Compare the message, its position and whether the user can retry. Resolve disagreements in the source and regenerate the export before deciding whether to use the format for more screens.
+
 ## Read Next
 
 - [Start](../start/)
