@@ -329,7 +329,8 @@ test("limits State Views layout signatures to state-view-affecting properties in
     "overlay",
     "selected when",
     "variant",
-    "visible when"
+    "visible when",
+    "wrap"
   ]);
 
   const equivalentSource = `---
@@ -7829,7 +7830,7 @@ title: Button Link Sizing
   assert.match(html, /\.mm-layout-stack > \.mm-element-wrap\{align-self:stretch;width:auto\}/);
   assert.match(html, /\.mm-layout-stack\.mm-variant-navigation:not\(\.mm-gap-xs\):not\(\.mm-gap-sm\):not\(\.mm-gap-md\):not\(\.mm-gap-lg\):not\(\.mm-gap-xl\)\{gap:var\(--mm-gap-sm,8px\)\}/);
   assert.match(html, /\.mm-layout-stack > \.mm-element-button,\.mm-layout-stack > \.mm-element-link,\.mm-layout-stack > \.mm-element-wrap-button,\.mm-layout-stack > \.mm-element-wrap-link\{align-self:flex-start;max-width:100%;white-space:normal;width:max-content\}/);
-  assert.match(html, /\.mm-layout-stack > \.mm-element-wrap-heading,\.mm-layout-stack > \.mm-element-wrap-paragraph,\.mm-layout-stack > \.mm-element-wrap-text,\.mm-layout-stack > \.mm-element-wrap-checkbox\{align-self:flex-start;max-width:100%;width:max-content\}/);
+  assert.match(html, /\.mm-layout-stack > \.mm-element-wrap-heading,\.mm-layout-stack > \.mm-element-wrap-paragraph,\.mm-layout-stack > \.mm-element-wrap-text,\.mm-layout-stack > \.mm-element-wrap-checkbox\{align-self:flex-start;max-width:100%;width:auto\}/);
   assert.match(html, /\.mm-layout-stack > \.mm-element-wrap-button > \.mm-element-button,\.mm-layout-stack > \.mm-element-wrap-link > \.mm-element-link\{max-width:100%;white-space:normal;width:max-content\}/);
   assert.doesNotMatch(html, /\n\.mm-element-link\{align-self:flex-start/);
   assert.doesNotMatch(html, /\n\.mm-element-button\{align-self:flex-start/);
@@ -11706,8 +11707,11 @@ assert.deepEqual(
     "frontMatter.missingRequired",
     "frontMatter.missingYaml",
     "layout.groupIgnoredWithoutViewport",
+    "layout.invalidWrap",
     "layout.missingViewport",
     "layout.unsupportedItemsEntry",
+    "layout.wrapRequiresMetadata",
+    "layout.wrapRequiresRow",
     "partial.referenceMissing",
     "previewScenario.missingState",
     "previewScenario.samplesMissingElement",

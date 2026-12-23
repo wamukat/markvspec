@@ -297,6 +297,9 @@ diagnostic coverage は `supportedDiagnosticMessageCodes()` を起点にしま�
 | `layout.missingViewport` | warning | `## Layout` section に viewport suffix がない。 | [Sections](../reference/sections.md)、[Grammar](../reference/grammar.md) | Covered |
 | `layout.groupIgnoredWithoutViewport` | warning | viewport のない Layout section 配下に layout group がある。 | [Sections](../reference/sections.md) | Covered |
 | `layout.unsupportedItemsEntry` | warning | `#### Items` に `L-*` / `E-*` 以外の entry がある。 | [Sections](../reference/sections.md)、[ID](../reference/ids.md) | Covered |
+| `layout.invalidWrap` | warning | `wrap` の値が不正。 | [Layout](../reference/layout.md) | Covered |
+| `layout.wrapRequiresMetadata` | warning | `wrap` が Items 内にある。 | [Layout](../reference/layout.md) | Covered |
+| `layout.wrapRequiresRow` | warning | `row` 以外に `wrap` がある。 | [Layout](../reference/layout.md) | Covered |
 | `element.unknownType` | warning | Element heading が unsupported element type を使っている。 | [Elements](../reference/elements.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.missingTrigger` | warning | Action に element action、event、response receive trigger がない。 | [Actions](../reference/actions.md)、[Elements](../reference/elements.md)、[Sections](../reference/sections.md) | Covered |
 | `action.invalidTrigger` | warning | Action trigger が unsupported trigger shape。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
@@ -345,6 +348,9 @@ classification row にその source を追加しないと audit は fail しま�
 | `layout.missingViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md)、[Grammar](../reference/grammar.md) | 同じ fix: viewport suffix を追加する。 |
 | `layout.groupIgnoredWithoutViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md) | 同じ fix: viewport 付き Layout section 配下に group を置く。 |
 | `layout.unsupportedItemsEntry` | `packages/core/src/validator.ts` | Stable covered | [Sections](../reference/sections.md)、[ID](../reference/ids.md) | 同じ fix: `L-*` または `E-*` entry を使う。 |
+| `layout.invalidWrap` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | `true` か `false` を指定する。 |
+| `layout.wrapRequiresMetadata` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | `#### Items` の前に移す。 |
+| `layout.wrapRequiresRow` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | 削除するか、対象の `row` に移す。 |
 | `element.unknownType` | `packages/core/src/validator.ts` | Stable covered | [Elements](../reference/elements.md)、[Grammar](../reference/grammar.md) | 同じ fix: supported element type を使う。 |
 | `action.missingTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Elements](../reference/elements.md)、[Sections](../reference/sections.md) | 同じ fix: canonical trigger source を追加する。 |
 | `action.invalidTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: supported trigger shape を使う。 |

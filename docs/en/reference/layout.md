@@ -74,17 +74,20 @@ Use one standalone bullet. Omitting it gives `stack`. An unknown mode such as `-
 
 ## Properties
 
-These values describe the built-in preview styles. Validation does not enforce this list. For example, `gap: huge` has no matching gap style even if validation passes.
+These values describe the built-in preview styles. For example, validation accepts `gap: huge`, which has no matching gap style.
 
 | Key | Values and effect |
 | --- | --- |
 | `gap` | `xs`, `sm`, `md`, `lg`, `xl` increase spacing between children. |
 | `align` | `start`, `center`, `end`, `stretch` align items across the direction of a row or stack. In a row, `align: center` centers vertically. |
 | `justify` | `center`, `end`, `between`, `around` distribute space along a row or stack. In a row, `justify: end` moves items to the horizontal end. |
+| `wrap` | For `row` only. `true` (the default) allows items to wrap. `false` keeps the direct children on one line. |
 | `overlay` | `area` covers the enclosing positioned area. `screen` covers the viewport. |
 | `variant` | `navigation` gives a stack an `sm` gap unless a supported gap is set. |
 | `columns` | Recognized metadata. Even with `columns: 3`, the standard grid stays at two columns. |
 | `purpose`, `description` | Document intent without changing the arrangement. |
+
+Write `- wrap: false` below `- row`, before `#### Items`. Text within a child and rows nested inside the outer row can still wrap. Content may extend beyond the available width in a narrow preview. Validation reports a diagnostic for `wrap` on another mode or with a value other than `true` or `false`.
 
 See [Grammar](grammar.md#layout-metadata-properties) for all keys. Unknown keys are preserved with an informational diagnostic.
 

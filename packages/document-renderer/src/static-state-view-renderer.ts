@@ -283,7 +283,8 @@ function staticLayoutSettingItems(layout: StaticParsedLayout, messages: Renderer
     ["align", settings.align],
     ["justify", settings.justify],
     ["overlay", settings.overlay],
-    ["gap", settings.gap]
+    ["gap", settings.gap],
+    ["wrap", settings.wrap?.toString()]
   ].filter(([, value]) => value) as Array<[string, string | true]>;
   return entries.map(([key, value]) => `${support.escapeHtml(key)}: ${support.escapeHtml(value === true ? messages.requiredYes : value)}`);
 }

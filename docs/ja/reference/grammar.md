@@ -307,6 +307,7 @@ ID の後の `inline_text` は、要素では型、操作では名前です。`#
 - `selected when`
 - `variant`
 - `visible when`
+- `wrap`
 
 レイアウトの未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。
 

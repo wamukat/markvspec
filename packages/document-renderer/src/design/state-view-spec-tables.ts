@@ -282,7 +282,8 @@ export function createStateViewSpecTableRenderer(
       ["align", settings.align],
       ["justify", settings.justify],
       ["overlay", settings.overlay],
-      ["gap", settings.gap]
+      ["gap", settings.gap],
+      ["wrap", settings.wrap?.toString()]
     ]
       .filter(([, value]) => value)
       .map(([key, value]) => `${helpers.text(key)}: ${helpers.text(value)}`);

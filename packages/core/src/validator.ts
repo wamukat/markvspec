@@ -1,3 +1,4 @@
+import { layoutWrapDiagnostics } from "./layout-domain.js";
 import { primaryDisplayState } from "./display-state.js";
 import {
   actionIdPattern,
@@ -297,6 +298,7 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
     if (group.kind && !layoutKinds.has(group.kind)) {
       diagnostics.push(layoutKindDiagnostic(group));
     }
+    diagnostics.push(...layoutWrapDiagnostics(group));
     validateLayoutPartialProperties(group, stateNames, diagnostics);
     if (!isPresentationPanelId(group.id)) {
       collectPartialReference(group.partial?.id, group.partial?.location ?? group.location, referencedPartialIds);
@@ -1583,6 +1585,7 @@ function validateLayoutGroups(
     if (group.kind && !layoutKinds.has(group.kind)) {
       diagnostics.push(layoutKindDiagnostic(group));
     }
+    diagnostics.push(...layoutWrapDiagnostics(group));
     validateLayoutPartialProperties(group, stateNames, diagnostics);
 
     for (const item of group.items) {

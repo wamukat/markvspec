@@ -312,6 +312,9 @@ go to understand and fix each diagnostic.
 | `layout.missingViewport` | warning | `## Layout` section lacks a viewport suffix. | [Sections](../reference/sections.md), [Grammar](../reference/grammar.md) | Covered |
 | `layout.groupIgnoredWithoutViewport` | warning | Layout group appears under a Layout section that has no viewport. | [Sections](../reference/sections.md) | Covered |
 | `layout.unsupportedItemsEntry` | warning | `#### Items` contains an entry that is not an `L-*` or `E-*` item. | [Sections](../reference/sections.md), [IDs](../reference/ids.md) | Covered |
+| `layout.invalidWrap` | warning | Invalid `wrap` value. | [Layout](../reference/layout.md) | Covered |
+| `layout.wrapRequiresMetadata` | warning | `wrap` is inside Items. | [Layout](../reference/layout.md) | Covered |
+| `layout.wrapRequiresRow` | warning | `wrap` is on a non-row layout. | [Layout](../reference/layout.md) | Covered |
 | `element.unknownType` | warning | Element heading uses an unsupported element type. | [Elements](../reference/elements.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.missingTrigger` | warning | Action has no element action, event, or response receive trigger. | [Actions](../reference/actions.md), [Elements](../reference/elements.md), [Sections](../reference/sections.md) | Covered |
 | `action.invalidTrigger` | warning | Action trigger uses an unsupported trigger shape. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
@@ -361,6 +364,9 @@ audit fails.
 | `layout.missingViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md), [Grammar](../reference/grammar.md) | Same fix: add a viewport suffix. |
 | `layout.groupIgnoredWithoutViewport` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Sections](../reference/sections.md) | Same fix: place the group under a viewported Layout section. |
 | `layout.unsupportedItemsEntry` | `packages/core/src/validator.ts` | Stable covered | [Sections](../reference/sections.md), [IDs](../reference/ids.md) | Same fix: use `L-*` or `E-*` entries. |
+| `layout.invalidWrap` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | Use `true` or `false`. |
+| `layout.wrapRequiresMetadata` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | Move it before `#### Items`. |
+| `layout.wrapRequiresRow` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | Remove it or apply it to a row. |
 | `element.unknownType` | `packages/core/src/validator.ts` | Stable covered | [Elements](../reference/elements.md), [Grammar](../reference/grammar.md) | Same fix: use a supported element type. |
 | `action.missingTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Elements](../reference/elements.md), [Sections](../reference/sections.md) | Same fix: add one canonical trigger source. |
 | `action.invalidTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: use a supported trigger shape. |

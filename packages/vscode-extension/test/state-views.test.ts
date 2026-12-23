@@ -1614,7 +1614,8 @@ test("limits State Views layout signatures to state-view-affecting properties an
     "overlay",
     "selected when",
     "variant",
-    "visible when"
+    "visible when",
+    "wrap"
   ]);
 
   const equivalentSource = `---

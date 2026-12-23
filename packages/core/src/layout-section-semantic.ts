@@ -447,9 +447,9 @@ function applyLayoutMetadataBullet(
     return "partial";
   }
 
-  if (value !== undefined) {
+  if (value !== undefined || key.trim() === "wrap") {
     const normalizedKey = key.trim();
-    const normalizedValue = value.trim();
+    const normalizedValue = value?.trim() ?? "";
     layout.properties[normalizedKey] = normalizedValue;
     support.addPropertyLocation(layout.propertyLocations, normalizedKey, bullet.location);
     if (!layoutGroupMetadataPropertyKeys.has(normalizedKey)) {
@@ -609,11 +609,11 @@ function applyLayoutItemBullet(
     return;
   }
 
-  if (value !== undefined) {
+  if (value !== undefined || key.trim() === "wrap") {
     layout.items.push({
       type: "property",
       key: key.trim(),
-      value: value.trim(),
+      value: value?.trim() ?? "",
       scope: "items",
       location: bullet.location,
       raw: bullet.text

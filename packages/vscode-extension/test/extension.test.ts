@@ -313,7 +313,7 @@ title: ${title}
 `;
 }
 
-test("maps unrepresented source text warnings to VS Code diagnostics", () => {
+test("maps unrepresented source text and invalid row settings to VS Code diagnostics", () => {
   const source = `---
 id: SCR-VSCODE-UNREPRESENTED
 type: screen
@@ -330,7 +330,8 @@ title: VS Code Unrepresented
 
 ### L-Page
 
-- stack
+- row
+- wrap: auto
 - unsupported layout sentence
 
 ## Elements
@@ -367,6 +368,9 @@ title: VS Code Unrepresented
   const diagnostic = calls[0]?.diagnostics.find((item) => item.message.includes("unsupported layout sentence"));
   assert.equal(diagnostic?.severity, vscode.DiagnosticSeverity.Warning);
   assert.equal(diagnostic?.range.start.line, lineNumber(source, "- unsupported layout sentence") - 1);
+  const wrapDiagnostic = calls[0]?.diagnostics.find((item) => item.message.includes("wrap must be true or false"));
+  assert.equal(wrapDiagnostic?.severity, vscode.DiagnosticSeverity.Warning);
+  assert.equal(wrapDiagnostic?.range.start.line, lineNumber(source, "- wrap: auto") - 1);
 });
 
 test("maps Action migration and process item warnings to VS Code diagnostic lines", () => {
@@ -1532,6 +1536,7 @@ locale: en
 - justify: between
 - overlay: modal
 - gap: sm
+- wrap: false
 - visible when: idle
 - hidden when: archived
 - disabled when: saving
@@ -1561,10 +1566,11 @@ Layout note.
   const idleSection = stateSection(html, "idle");
   const layouts = idleSection.match(/<h5 class="state-screen-subheading">Layouts<\/h5>[\s\S]*?<\/table>/)?.[0] ?? "";
 
+  assert.match(stateWireframeSection(idleSection), /class="[^"]*\bmm-layout-nowrap\b[^"]*"[^>]*data-mm-id="L-Page"/);
   assert.match(layouts, /<th>Marker\/ID<\/th><th>Kind<\/th><th>Setting\/Items<\/th><th>Condition<\/th><th>Notes<\/th>/);
   assert.doesNotMatch(layouts, /<th>Settings<\/th>|<th>Conditions<\/th>|<th>Items<\/th>/);
   assert.doesNotMatch(layouts, /<th>Properties<\/th>/);
-  assert.match(layouts, /<td><div class="spec-section"><strong>Setting<\/strong><ul class="spec-list"><li>align: center<\/li><li>justify: between<\/li><li>overlay: modal<\/li><li>gap: sm<\/li><\/ul><\/div><div class="spec-section"><strong>Items<\/strong>/);
+  assert.match(layouts, /<td><div class="spec-section"><strong>Setting<\/strong><ul class="spec-list"><li>align: center<\/li><li>justify: between<\/li><li>overlay: modal<\/li><li>gap: sm<\/li><li>wrap: false<\/li><\/ul><\/div><div class="spec-section"><strong>Items<\/strong>/);
   assert.match(layouts, /<td><ul class="spec-list"><li>visible: idle<\/li><li>hidden: archived \[not evaluated in preview\]<\/li><li>disabled: saving<\/li><li>selected: current<\/li><li>active: editing<\/li><\/ul><\/td>/);
   assert.match(layouts, new RegExp(`<strong>Items</strong><ul class="spec-list"><li>Email: ${detailIdRef("E-Email")}</li><li>${detailIdRef("L-Child")}</li><li>slot: content</li></ul>`));
   assert.match(layouts, /<td><div class="entity-notes"><p class="note-paragraph">Layout note\.<\/p><\/div><\/td>/);

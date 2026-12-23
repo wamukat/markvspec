@@ -466,6 +466,7 @@ function renderLayoutGroupOnce(
     "mm-layout",
     presentationPanel ? "mm-layout-presentation" : "",
     cssClass("mm-layout", kind),
+    kind === "row" && settings.wrap === false ? "mm-layout-nowrap" : "",
     settings.align ? cssClass("mm-align", settings.align) : "",
     settings.justify ? cssClass("mm-justify", settings.justify) : "",
     settings.gap ? cssClass("mm-gap", settings.gap) : "",
@@ -1117,8 +1118,13 @@ export function renderDefaultStyles(): string {
 .mm-layout-depth-deep{background:rgba(248,250,252,.55);border-color:#e2e8f0;border-style:dotted}
 .mm-layout-stack{display:flex;flex-direction:column}
 .mm-layout-row{align-items:center;display:flex;flex-direction:row;flex-wrap:wrap}
-/* Size a wrapping group by its narrowest line before deciding to wrap the outer row. */
-.mm-layout-row > :is(.mm-layout-row,.mm-layout-stack:has(.mm-layout-row)){flex:1 1 min-content;max-width:fit-content;min-width:0}
+.mm-layout-row.mm-layout-nowrap{flex-wrap:nowrap}
+/* Measure each column at its breakable width, regardless of the layouts inside it.
+   A short column stops growing at its natural width; longer siblings get the rest. */
+.mm-layout-row > :is(.mm-layout-row,.mm-layout-stack,.mm-layout-grid){flex:1 1 min-content;max-width:fit-content;min-width:0}
+/* An inline width sets the column's flex basis. Match width declarations only. */
+.mm-layout-row > :is(.mm-layout-row,.mm-layout-stack,.mm-layout-grid):is([style^="width:"],[style*=";width:"],[style*="; width:"]){flex:0 1 auto;max-width:100%}
+.mm-layout-nowrap > :is(.mm-layout,.mm-element-wrap,.mm-field-row){min-width:0}
 .mm-layout-grid{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
 .mm-layout-inline{align-items:center;display:inline-flex}
 .mm-layout-disabled{opacity:.72}
@@ -1239,7 +1245,11 @@ export function renderDefaultStyles(): string {
 .mm-layout-stack > .mm-element-wrap{align-self:stretch;width:auto}
 .mm-layout-stack.mm-variant-navigation:not(.mm-gap-xs):not(.mm-gap-sm):not(.mm-gap-md):not(.mm-gap-lg):not(.mm-gap-xl){gap:var(--mm-gap-sm,8px)}
 .mm-layout-stack > .mm-element-button,.mm-layout-stack > .mm-element-link,.mm-layout-stack > .mm-element-wrap-button,.mm-layout-stack > .mm-element-wrap-link{align-self:flex-start;max-width:100%;white-space:normal;width:max-content}
-.mm-layout-stack > .mm-element-wrap-heading,.mm-layout-stack > .mm-element-wrap-paragraph,.mm-layout-stack > .mm-element-wrap-text,.mm-layout-stack > .mm-element-wrap-checkbox{align-self:flex-start;max-width:100%;width:max-content}
+.mm-layout-stack > .mm-element-wrap-heading,.mm-layout-stack > .mm-element-wrap-paragraph,.mm-layout-stack > .mm-element-wrap-text,.mm-layout-stack > .mm-element-wrap-checkbox{align-self:flex-start;max-width:100%;width:auto}
+/* A side annotation occupies real space. Do not let it paint over the next column. */
+.mm-layout-stack > :is(.mm-element-wrap-text,.mm-element-wrap-button,.mm-element-wrap-link,.mm-element-wrap-badge).mm-element-wrap-annotated{align-items:center;column-gap:4px;display:flex;max-width:100%;width:auto}
+.mm-layout-stack > :is(.mm-element-wrap-text,.mm-element-wrap-button,.mm-element-wrap-link,.mm-element-wrap-badge) > .mm-annotation-row{position:static;transform:none}
+.mm-layout-stack > .mm-element-wrap-annotated > .mm-element{min-width:0}
 .mm-layout-stack > .mm-element-wrap-button > .mm-element-button,.mm-layout-stack > .mm-element-wrap-link > .mm-element-link{max-width:100%;white-space:normal;width:max-content}
 .mm-element[disabled],.mm-element[aria-disabled="true"]{cursor:not-allowed;opacity:.58}
 .mm-wireframe input{accent-color:#475569}

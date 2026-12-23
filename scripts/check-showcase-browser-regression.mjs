@@ -130,6 +130,72 @@ async function exerciseEditor(failFirst) {
     source.value = value;
     source.dispatchEvent(new Event("input", { bubbles: true }));
   };
+  // Exercise parsed layouts as well as the fixed-width CSS probes. A paragraph
+  // must not decide whether its enclosing columns fit on one line.
+  if (original.includes("SCR-HELLO") && !failFirst) {
+    for (const wrap of ["", "true", "false"]) {
+      const prose = "説明文".repeat(60) + "X".repeat(120);
+      edit(`---
+id: SCR-COLUMNS
+type: screen
+title: Columns
+---
+# SCR-COLUMNS Columns
+
+## Layout: desktop
+
+### L-Columns Columns
+
+- row
+${wrap ? "- wrap: " + wrap : ""}
+
+#### Items
+
+- L-Side
+- L-Main
+
+### L-Side Side
+
+- stack
+
+#### Items
+
+- E-Nav
+
+### L-Main Main
+
+- stack
+
+#### Items
+
+- E-Prose
+
+## Elements
+
+### E-Nav Button
+
+- label: Navigation
+
+### E-Prose Text
+
+- value: ${prose}${wrap || "default"}`);
+      const ready = await wait(() => preview.textContent.includes(prose + (wrap || "default")));
+      const outer = preview.querySelector('[data-mm-id="L-Columns"]');
+      if (!ready || !outer) {
+        issues.push("row example did not render: " + wrap);
+        continue;
+      }
+      outer.style.cssText += ";width:640px;max-width:none";
+      const side = outer.querySelector('[data-mm-id="L-Side"]');
+      const main = outer.querySelector('[data-mm-id="L-Main"]');
+      if (main.offsetLeft < side.offsetLeft + side.offsetWidth || main.scrollWidth > main.clientWidth + 1)
+        issues.push("long prose displaced or overflowed its column: " + wrap);
+      outer.style.width = "240px";
+      side.style.minWidth = main.style.minWidth = "130px";
+      if ((main.offsetLeft === side.offsetLeft) !== (wrap !== "false"))
+        issues.push("wrong line break for wrap: " + wrap);
+    }
+  }
   const edited = original.replace(/- label: (Hello MarkVSpec|Login)/u, "- label: Updated title");
   edit(edited);
   if (!await wait(() => preview.textContent.includes("Updated title"))) issues.push("preview did not update");

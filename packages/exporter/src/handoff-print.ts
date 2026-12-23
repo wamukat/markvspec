@@ -30,7 +30,6 @@ main .drawing .mm-layout:has(.mm-layout) > .mm-marker { break-after:avoid }
 main .drawing .mm-partial-preview-badge { break-after:avoid }
 main figure.drawing { margin-inline:0; overflow:visible; break-inside:auto }
 main figure.drawing .mm-wireframe { min-width:0!important; width:100%!important; max-width:100%!important; box-sizing:border-box }
-main figure.drawing .mm-layout-row { flex-wrap:wrap }
 main .print-frame > tbody > tr { break-inside:auto }
 main .print-frame > tbody > tr > td { padding:0; border:none; background:white }
 /* Keep compact lists with their labels. Oversized lists are promoted to

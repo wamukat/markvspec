@@ -12,7 +12,8 @@ export const STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS = [
   "overlay",
   "selected when",
   "variant",
-  "visible when"
+  "visible when",
+  "wrap"
 ] as const;
 
 const stateViewAffectingLayoutPropertyKeys = new Set<string>(STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS);
@@ -73,7 +74,7 @@ function stateViewLayoutPropertiesSignature(layout: MarkVSpecLayoutGroup): Recor
     .filter(([key]) => stateViewAffectingLayoutPropertyKeys.has(key))
     .map(([key, value]): [string, string | string[]] => [key, value]);
 
-  for (const key of stateViewAffectingLayoutPropertyKeys) {
+  for (const key of STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS) {
     const values = layout.items
       .filter((item) => item.type === "property" && item.scope === "metadata" && item.key === key)
       .map((item) => item.type === "property" ? item.value : "");

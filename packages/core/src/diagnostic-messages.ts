@@ -7,7 +7,10 @@ export type MarkVSpecDiagnosticCode =
   | "condition.commaSeparatedStates"
   | "layout.missingViewport"
   | "layout.groupIgnoredWithoutViewport"
+  | "layout.invalidWrap"
   | "layout.unsupportedItemsEntry"
+  | "layout.wrapRequiresMetadata"
+  | "layout.wrapRequiresRow"
   | "element.unknownType"
   | "action.missingTrigger"
   | "action.invalidTrigger"
@@ -45,6 +48,12 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       "Layout group is ignored because its Layout section has no viewport.",
     "layout.unsupportedItemsEntry": (params) =>
       `Layout ${param(params, "layoutId")} has unsupported Items entry: ${param(params, "entry")}.`,
+    "layout.invalidWrap": (params) =>
+      `Layout ${param(params, "layoutId")} wrap must be true or false.`,
+    "layout.wrapRequiresMetadata": (params) =>
+      `Layout ${param(params, "layoutId")} must declare wrap before #### Items.`,
+    "layout.wrapRequiresRow": (params) =>
+      `Layout ${param(params, "layoutId")} can use wrap only with row.`,
     "element.unknownType": (params) =>
       `Unknown element type: ${param(params, "type")}.`,
     "action.missingTrigger": (params) =>
@@ -94,6 +103,12 @@ const diagnosticMessageTemplates: Record<DiagnosticLocale, Record<MarkVSpecDiagn
       "Layout section に viewport がないため、この Layout group は無視されます。親 section を ## Layout: mobile のように直してください。",
     "layout.unsupportedItemsEntry": (params) =>
       `Layout ${param(params, "layoutId")} の Items entry ${param(params, "entry")} はサポートされていません。Items には L-* または E-* を指定してください。`,
+    "layout.invalidWrap": (params) =>
+      `Layout ${param(params, "layoutId")} の wrap には true または false を指定してください。`,
+    "layout.wrapRequiresMetadata": (params) =>
+      `Layout ${param(params, "layoutId")} の wrap は #### Items より前に書いてください。`,
+    "layout.wrapRequiresRow": (params) =>
+      `Layout ${param(params, "layoutId")} で wrap を指定できるのは row の場合だけです。`,
     "element.unknownType": (params) =>
       `Element type ${param(params, "type")} は未定義です。Button/Input/Text/Table などのサポート済み type を使ってください。`,
     "action.missingTrigger": (params) =>

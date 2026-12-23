@@ -301,13 +301,11 @@ body.hide-marker-action .mm-marker-action{display:none}
     ${printWireframeViewportCss({ includeMinWidth: true })}
     .state-screen-section[data-viewport] .wireframe-section .mm-partial-preview .mm-wireframe{max-width:100%!important;min-width:0!important;padding:0!important;width:100%!important;zoom:1!important}
     .wireframe-section .mm-layout{max-width:100%;overflow-wrap:anywhere}
-    .wireframe-section .mm-layout-row{flex-wrap:wrap}
     .wireframe-section input,.wireframe-section select,.wireframe-section textarea{max-width:100%;min-width:0}
     .wireframe-section .mm-element-wrap-table{align-self:stretch!important;box-sizing:border-box!important;display:block!important;max-width:100%!important;min-width:0!important;width:100%!important}
     .wireframe-section .mm-element-table{max-width:100%!important;min-width:0!important;table-layout:fixed!important;width:100%!important}
     .wireframe-section .mm-element-table th,.wireframe-section .mm-element-table td{box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
     .state-wireframe{break-inside:avoid;page-break-inside:avoid}
-    .state-wireframe .mm-layout-row{flex-wrap:wrap}
     .state-wireframe input,.state-wireframe select,.state-wireframe textarea{max-width:100%;min-width:0}
     .spec-table-wrap{overflow:visible}
     .spec-table{font-size:8.5pt;table-layout:auto;width:100%}

@@ -288,6 +288,9 @@ test("declares MarkVSpec syntax highlighting contributions", () => {
   assert(grammar.repository?.["references"]);
   assert(grammar.repository?.["properties"]?.patterns?.some((pattern) => pattern.name === "meta.property.marker.markvspec"));
   assert(!grammar.repository?.["references"]?.patterns?.some((pattern) => pattern.name === "constant.other.marker.markvspec"));
+  const propertyMatch = grammar.repository?.["properties"]?.patterns?.find((pattern) => pattern.name === "meta.property.markvspec")?.match;
+  assert(propertyMatch);
+  assert.equal(new RegExp(propertyMatch, "u").exec("- wrap: false")?.[2], "wrap");
 
   const grammarSource = readFileSync(grammarPath, "utf8");
   for (const token of ["SCR|TPL|PRT", "L|P|E|F|A|V|R", "L|P", "E-", "F-", "A-", "V-", "R-", "Slot", "Events", "Process", "View Context", "View Context Samples", "Preview Scenarios", "Form Groups", "Business Rules", "Error Codes", "History Fields", "History", "params", "group", "stop|continue"]) {

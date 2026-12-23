@@ -1,5 +1,5 @@
 import { parseMarkdownDocument, topLevelProseLines } from "./markdown-document.js";
-import { layoutConditionValues } from "./layout-domain.js";
+import { layoutConditionValues, layoutWrapDiagnostics } from "./layout-domain.js";
 import { collectSectionAst, type BlockAst, type SectionAst } from "./markdown-section-ast.js";
 import {
   parseActionSectionSemantics,
@@ -67,6 +67,8 @@ export function computeMarkVSpecRenderInvalidation(previousSource: string, curre
     }
   }
   const safePartial = safePartialRenderInvalidation(previous, current, changedSectionIds, impactedRenderKeys);
+  const diagnosticsMayChange = safePartial.diagnosticsMayChange
+    || previous.layoutWrapDiagnosticFingerprint !== current.layoutWrapDiagnosticFingerprint;
 
   return {
     changedSectionIds,
@@ -75,8 +77,8 @@ export function computeMarkVSpecRenderInvalidation(previousSource: string, curre
       : safePartial.impactedRenderKeys,
     wireframeRenderKeys: safePartial.requiresFullRender ? [] : safePartial.wireframeRenderKeys,
     previewDocumentRenderKeys: safePartial.requiresFullRender ? [] : safePartial.previewDocumentRenderKeys,
-    diagnosticsRenderKeys: safePartial.diagnosticsMayChange ? ["diagnostics:list"] : [],
-    diagnosticsMayChange: safePartial.diagnosticsMayChange,
+    diagnosticsRenderKeys: diagnosticsMayChange ? ["diagnostics:list"] : [],
+    diagnosticsMayChange,
     dependencies,
     requiresFullRender: safePartial.requiresFullRender,
     fullRenderReasons: safePartial.fullRenderReasons
@@ -126,6 +128,7 @@ function renderSemanticsForSource(source: string): {
   elements: MarkVSpecElement[];
   formGroups: MarkVSpecFormGroup[];
   layoutGroups: MarkVSpecLayoutGroup[];
+  layoutWrapDiagnosticFingerprint: string;
   states: string[];
 } {
   const diagnostics: MarkVSpecDiagnostic[] = [];
@@ -157,6 +160,10 @@ function renderSemanticsForSource(source: string): {
     elements: elementSemantics.elements,
     formGroups: sectionSemanticPayloadValues(smallPayloads, "formGroups"),
     layoutGroups: layoutSemantics.layoutGroups,
+    layoutWrapDiagnosticFingerprint: JSON.stringify([
+      ...layoutSemantics.layoutGroups.flatMap(layoutWrapDiagnostics),
+      ...layoutSemantics.slotContents.flatMap((slot) => slot.layoutGroups.flatMap(layoutWrapDiagnostics))
+    ]),
     states: sectionSemanticPayloadValues(smallPayloads, "states").map((state) => state.name)
   };
 }
@@ -369,7 +376,8 @@ const safeLayoutPartialProperties = new Set([
   "justify",
   "marker",
   "overlay",
-  "variant"
+  "variant",
+  "wrap"
 ]);
 
 function unsafeLayoutPartialReasons(

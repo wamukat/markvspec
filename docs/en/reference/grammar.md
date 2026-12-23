@@ -279,6 +279,7 @@ Write these keys before `#### Items`. A [layout mode](layout.md#modes) occupies 
 - `selected when`
 - `variant`
 - `visible when`
+- `wrap`
 
 Undefined layout metadata is a preserved extension item and receives an information diagnostic.
 

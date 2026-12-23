@@ -1,6 +1,7 @@
-import type { MarkVSpecLayoutGroup } from "./types.js";
+import type { MarkVSpecDiagnostic, MarkVSpecLayoutGroup } from "./types.js";
+import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 
-export type LayoutDisplaySettingKey = "align" | "justify" | "gap" | "overlay" | "marker" | "variant";
+export type LayoutDisplaySettingKey = "align" | "justify" | "gap" | "overlay" | "marker" | "variant" | "wrap";
 export type LayoutConditionKey =
   | "visible when"
   | "hidden when"
@@ -16,6 +17,7 @@ export interface LayoutDisplaySettings {
   gap?: string;
   overlay?: string;
   variant?: string;
+  wrap?: boolean;
 }
 
 export function layoutDomainFor(layout: MarkVSpecLayoutGroup): LayoutDomain {
@@ -23,18 +25,46 @@ export function layoutDomainFor(layout: MarkVSpecLayoutGroup): LayoutDomain {
 }
 
 export function layoutDisplaySettings(layout: MarkVSpecLayoutGroup): LayoutDisplaySettings {
+  const wrap = layout.kind === "row" ? parseLayoutWrap(layoutPropertyValue(layout, "wrap")) : undefined;
   return {
     marker: layoutPropertyValue(layout, "marker"),
     align: layoutPropertyValue(layout, "align"),
     justify: layoutPropertyValue(layout, "justify"),
     gap: layoutPropertyValue(layout, "gap"),
     overlay: layoutPropertyValue(layout, "overlay"),
-    variant: layoutPropertyValue(layout, "variant")
+    variant: layoutPropertyValue(layout, "variant"),
+    ...(wrap === undefined ? {} : { wrap })
   };
 }
 
 export function layoutPropertyValue(layout: MarkVSpecLayoutGroup, key: LayoutDisplaySettingKey): string | undefined {
   return nonEmpty(layout.properties[key]);
+}
+
+export function layoutWrapDiagnostics(layout: MarkVSpecLayoutGroup): MarkVSpecDiagnostic[] {
+  const diagnostics: MarkVSpecDiagnostic[] = [];
+  for (const item of layout.items) {
+    if (item.type !== "property" || item.key !== "wrap") {
+      continue;
+    }
+
+    const params = { layoutId: layout.id };
+    const line = item.location.line;
+    if (item.scope === "items") {
+      diagnostics.push(createMarkVSpecDiagnostic("warning", "layout.wrapRequiresMetadata", params, line));
+    } else if (layout.kind !== "row") {
+      diagnostics.push(createMarkVSpecDiagnostic("warning", "layout.wrapRequiresRow", params, line));
+    } else if (parseLayoutWrap(item.value) === undefined) {
+      diagnostics.push(createMarkVSpecDiagnostic("warning", "layout.invalidWrap", params, line));
+    }
+  }
+  return diagnostics;
+}
+
+function parseLayoutWrap(value: string | undefined): boolean | undefined {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return undefined;
 }
 
 export function layoutConditionValues(layout: MarkVSpecLayoutGroup, key: LayoutConditionKey): string[] {

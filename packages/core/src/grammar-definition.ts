@@ -206,6 +206,7 @@ export const layoutGroupMetadataPropertyKeys = [
   "selected when",
   "variant",
   "visible when",
+  "wrap",
 ] as const;
 
 export const slotDefinitionPropertyKeys = ["required", "default", "purpose", "description"] as const;
@@ -222,7 +223,9 @@ export const grammarStructuredItemDefinitionsByContext: Partial<Record<GrammarSt
     item(key, "canonical", true, "Common element property.", "要素に共通する属性。")
   ),
   "layout.metadata": layoutGroupMetadataPropertyKeys.map((key) =>
-    item(key, "canonical", true, "Layout group metadata property.", "Layout group metadata property。")
+    key === "wrap"
+      ? item(key, "canonical", true, "Allows row items to wrap onto a new line. Accepts true or false and defaults to true.", "row の項目を次の行に折り返すか指定します。true または false を指定でき、既定値は true です。")
+      : item(key, "canonical", true, "Layout group metadata property.", "Layout group metadata property。")
   ),
   "slot.definition": slotDefinitionPropertyKeys.map((key) =>
     item(key, "canonical", true, "Slot definition property.", "Slot definition property。")
