@@ -1,6 +1,6 @@
 {
   "name": "@markvspec/cli",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "Command line tools for validating and exporting MarkVSpec screen specifications.",
   "license": "MIT",
   "type": "module",
@@ -37,8 +37,8 @@
     "mermaid": "11.15.0"
   },
   "devDependencies": {
-    "@markvspec/core": "0.9.3",
-    "@markvspec/exporter": "0.9.3",
+    "@markvspec/core": "0.9.4",
+    "@markvspec/exporter": "0.9.4",
     "esbuild": "^0.28.0"
   }
 }

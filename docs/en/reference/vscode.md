@@ -12,7 +12,9 @@
 
 | Command | Effect |
 | --- | --- |
-| `MarkVSpec: Open Preview` | Open or focus the preview for the active `.vspec.md` or `.vspec.project.md` file. |
+| `MarkVSpec: Preview in Current Editor Group` | Click the eye at the top right to preview the active file in the same group, including unsaved edits. |
+| `MarkVSpec: Edit Source` | Click the pencil in the preview to return to your editing position. This closes a preview opened in the same group. |
+| `MarkVSpec: Open Preview` | Open the preview beside the active `.vspec.md` or `.vspec.project.md` file. |
 | `MarkVSpec: Format Structure` | Adjust blank lines and remove trailing spaces in [selected sections](#format-structure). |
 | `MarkVSpec: Export Static HTML` | Save a screen or project as HTML. Check [which screens are included](#project-outputs). |
 | `MarkVSpec: Export PDF` | Print a screen or project with a [compatible browser](configuration.md#pdf-export-environment). |
@@ -22,8 +24,8 @@
 
 The transition diagram fits the preview width. Use **+** and **−** to zoom between 25% and 400%, scroll sideways to see the edges and choose **Fit width** to return to 100%.
 
-- With the preview open, selecting another `.vspec.md` tab switches the preview. For a project tab, run **Open Preview** again.
-- Turning off **Auto update** pauses updates while editing. Switching screens still changes the view.
+- In side-by-side mode, selecting another `.vspec.md` tab switches the preview. For a project tab, run **Open Preview** again.
+- Turning off **Auto update** pauses updates while editing. In side-by-side mode, switching screens still changes the view.
 - Check the preview target and refresh after inserting or deleting lines. An old diagram can take you to the wrong line. Double-click an item or row with a source location, or focus it and press Enter. Compare its ID with the source.
 
 <div id="format-structure"></div>

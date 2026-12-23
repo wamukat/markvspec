@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.4
+
+### Added
+
+- In VS Code, use **Preview in Current Editor Group** to read a specification without splitting the editor. **Edit Source** returns to your editing position. **Open Preview** still opens the preview beside the source.
+
+### Changed
+
+- Screens, templates and partials now start with the title, ID and description in preview and standalone classic documents.
+- Updated the English and Japanese guides to cover both preview modes.
+
+### Fixed
+
+- Items in nested rows can wrap before a wide footer pushes the main content below the sidebar.
+
 ## 0.9.3
 
 ### Added

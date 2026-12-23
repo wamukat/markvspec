@@ -79,7 +79,7 @@ For this exercise switch to [05-reuse](https://github.com/wamukat/MarkVSpec/tree
 - `basic-slot-page.vspec.md` and `profile-page-with-template.vspec.md` are the screens.
 - `template-shell.vspec.md` and `profile-summary.partial.vspec.md` supply the frame and summary.
 
-Use the [CLI](../reference/cli.md) from the **parent of account**. The remaining commands assume `markvspec` is on your path. With npm, you can replace it with `npx @markvspec/cli@0.9.3`.
+Use the [CLI](../reference/cli.md) from the **parent of account**. The remaining commands assume `markvspec` is on your path. With npm, you can replace it with `npx @markvspec/cli@0.9.4`.
 
 ```bash
 markvspec export project-summary account --out report

@@ -32,10 +32,10 @@
 - 普段 `markvspec validate …` を使う場合は、同じターミナルで `markvspec --version` を実行します。
 - プロジェクト内に導入済みの CLI を直接使う場合は、その実行ファイルを指定します。例えば Bash なら `./node_modules/.bin/markvspec --version` です。
 
-以上は既存の版を調べる方法です。`npx` で版を指定して実行する場合は、必要なパッケージを取得することがあります。例えば 0.9.3 に固定した検証には次の確認方法を使います。
+以上は既存の版を調べる方法です。`npx` で版を指定して実行する場合は、必要なパッケージを取得することがあります。例えば 0.9.4 に固定した検証には次の確認方法を使います。
 
 ```bash
-npx @markvspec/cli@0.9.3 --version
+npx @markvspec/cli@0.9.4 --version
 ```
 
 次は最新版を指定して起動する例です。結果はそのとき `@latest` で起動した CLI の版です。手元の固定版や VS Code の拡張機能の版とは異なることがあります。
@@ -278,7 +278,7 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 
 `edits` には、要素 ID ごとに編集後の**文字列**を指定します。名前の欄を空にした場合と、一度も編集していない場合を区別してみましょう。
 
-[decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/decisions.vspec.md) を保存し、同じフォルダーに次の JSON を `name.json` として保存します。
+[decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/08-contracts/decisions.vspec.md) を保存し、同じフォルダーに次の JSON を `name.json` として保存します。
 
 ```json
 {
@@ -290,12 +290,12 @@ npx @markvspec/cli@latest export document-list site.vspec.project.md --out markv
 そのフォルダーで次のコマンドを実行します。
 
 ```bash
-npx @markvspec/cli@0.9.3 evaluate decisions.vspec.md name.json
+npx @markvspec/cli@0.9.4 evaluate decisions.vspec.md name.json
 ```
 
 出力の `display` 配列で `id` が `E-Name`、`property` が `value` の項目を探します。`result.value` は元の式の値 `"Alice"` のまま、隣の `edit` は空文字列です。次に `edits` の行と直前の行末のカンマを削除して保存し、再実行します。今度は `edit` がありません。
 
-`"edits": {"E-Name": {"value": ""}}` のように値をオブジェクトで囲むのは誤りです。0.9.3 ではそのオブジェクトがそのまま `edit` に出ます。3通りとも終了値は 0 です。名前以外の判定に使う `model.profile.code` などを省いているため、全体の `status` は `unknown` になります。
+`"edits": {"E-Name": {"value": ""}}` のように値をオブジェクトで囲むのは誤りです。0.9.4 ではそのオブジェクトがそのまま `edit` に出ます。3通りとも終了値は 0 です。名前以外の判定に使う `model.profile.code` などを省いているため、全体の `status` は `unknown` になります。
 
 <div id="090-で完了案内を評価する"></div>
 
@@ -305,14 +305,14 @@ npx @markvspec/cli@0.9.3 evaluate decisions.vspec.md name.json
 
 作業フォルダーに `receipt` フォルダーを作り、次の4ファイルを名前を変えずに保存します。
 
-- **画面仕様書**　[enroll.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/enroll.vspec.md)、[review.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/review.vspec.md)、[receipt.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/receipt.vspec.md)。画面間の受け渡しを検証するため、3画面とも必要です。
-- **入力データ**　[receipt-email.json](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/receipt-email.json)。完了画面に渡す値が入っています。
+- **画面仕様書**　[enroll.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/08-contracts/enroll.vspec.md)、[review.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/08-contracts/review.vspec.md)、[receipt.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/08-contracts/receipt.vspec.md)。画面間の受け渡しを検証するため、3画面とも必要です。
+- **入力データ**　[receipt-email.json](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/08-contracts/receipt-email.json)。完了画面に渡す値が入っています。
 
 作業フォルダーでターミナルを開き、次のコマンドを実行します。Bash で3画面をまとめて検証し、成功した場合だけ入力データを使って完了画面を評価します。作例と同じ版の CLI を指定しています。
 
 ```sh
-npx @markvspec/cli@0.9.3 validate "receipt/*.vspec.md" --fail-on-warnings &&
-npx @markvspec/cli@0.9.3 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
+npx @markvspec/cli@0.9.4 validate "receipt/*.vspec.md" --fail-on-warnings &&
+npx @markvspec/cli@0.9.4 evaluate receipt/receipt.vspec.md receipt/receipt-email.json
 ```
 
 [Receipt](../../../examples/showcase/receipt.html) の `first` に番号が `null` の完了情報を渡します。`results.notice.value` は `email`、`results.showError.value` は `true`、消費後の `transfer.handoffs` は空です。JSON をコピーして `number` キーを削除すると、必須の値が未供給になり `invalid` になります。

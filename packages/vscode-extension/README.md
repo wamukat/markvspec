@@ -12,13 +12,15 @@ For your first screen, copy the Markdown from [Hello Screen](https://wamukat.git
 into a new file in VS Code. Save it as `hello.vspec.md`.
 If you already have a `.vspec.md` file, open it instead.
 
-With the file active, open the preview in any of these ways:
+To read the preview in the same editor group, click the eye (**Preview in Current Editor Group**) at the top right. This includes unsaved edits to the active file. Click the pencil (**Edit Source**) to return to your editing position.
+
+同じ列で読むには右上の目のボタン（**Preview in Current Editor Group**）を押します。鉛筆（**Edit Source**）で元の編集位置に戻ります。左右に並べるには **Open Preview** を使います。
+
+To keep the file and preview side by side, use any of these methods:
 
 - Run `MarkVSpec: Open Preview` from the Command Palette.
 - Click **Open Preview** at the top right of the editor. Look for a magnifying glass over a split window, just before the HTML and PDF icons.
 - Right-click the file in Explorer and select `Open Preview`.
-
-![Open Preview is the first icon here, followed by HTML and PDF export](assets/preview-tools.png)
 
 For Hello Screen, keep the Markdown on the left. In the preview on the right, find **State Views → mobile → idle**.
 Change the button label from `Continue` to `Next` and watch the wireframe update.

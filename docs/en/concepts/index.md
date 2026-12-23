@@ -98,7 +98,7 @@ Product owners, designers and developers can agree on the screen’s contents an
 
 ### 2. Check what you can share
 
-MarkVSpec and the accompanying documentation use the [MIT license](https://github.com/wamukat/MarkVSpec/blob/v0.9.3/LICENSE). Keep the copyright and permission notices with copies or substantial portions. No AI account is required. Try public examples before opening project files. Check which files your editor extensions or AI tools can read and send before sharing a specification.
+MarkVSpec and the accompanying documentation use the [MIT license](https://github.com/wamukat/MarkVSpec/blob/v0.9.4/LICENSE). Keep the copyright and permission notices with copies or substantial portions. No AI account is required. Try public examples before opening project files. Check which files your editor extensions or AI tools can read and send before sharing a specification.
 
 <div id="try-one-change-with-your-team"></div>
 

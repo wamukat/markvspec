@@ -115,7 +115,7 @@ In `hello.vspec.md`, change only the heading’s `label` to `Welcome`. The first
 If you already use Node.js 22 or later and npm, save the file and run the following command in its folder.
 
 ```bash
-npx @markvspec/cli@0.9.3 validate hello.vspec.md --fail-on-warnings
+npx @markvspec/cli@0.9.4 validate hello.vspec.md --fail-on-warnings
 ```
 
 Expect zero errors and warnings for the complete example. If the command fails, resolve the reported lines and rerun it before exporting. The [CLI exercise](cli.md) explains how to check the installed version.

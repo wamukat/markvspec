@@ -236,7 +236,7 @@ With the last pattern, validation and export can succeed even when they skip top
 
 ### Compare an edited field with its original value
 
-Save [decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/decisions.vspec.md) and save this JSON beside it as `name.json`. Use strings for edits.
+Save [decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/08-contracts/decisions.vspec.md) and save this JSON beside it as `name.json`. Use strings for edits.
 
 ```json
 {
@@ -245,7 +245,7 @@ Save [decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0
 }
 ```
 
-Run `npx @markvspec/cli@0.9.3 evaluate decisions.vspec.md name.json` there. In `display`, find `id` equal to `E-Name` and `property` equal to `value`. The expression still yields `result.value` of `Alice`. Its neighboring `edit` holds the empty string. Remove the `edits` line and the preceding comma, save and run again. The `edit` key should now be absent.
+Run `npx @markvspec/cli@0.9.4 evaluate decisions.vspec.md name.json` there. In `display`, find `id` equal to `E-Name` and `property` equal to `value`. The expression still yields `result.value` of `Alice`. Its neighboring `edit` holds the empty string. Remove the `edits` line and the preceding comma, save and run again. The `edit` key should now be absent.
 
 <div id="evaluate-a-receipt-in-090"></div>
 
