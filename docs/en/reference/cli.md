@@ -42,6 +42,8 @@ npx @markvspec/cli@latest validate hello.vspec.md
 npx @markvspec/cli@latest validate screens --fail-on-warnings
 ```
 
+If no inputs match, `No MarkVSpec files matched the input.` gives exit code 1. A count of one in this case represents the failed input specification. No screen was checked.
+
 Parse and validate source files, checking syntax gaps and reference problems. Use
 `--fail-on-warnings` when CI should fail on warnings as well as errors.
 
@@ -71,7 +73,7 @@ With multiple paths, e.g. `diagnose input brief.md notes.md`, the JSON on standa
 
 HTML and PDF default to `--format classic`. For a screen specification, supply an explicit input and `--format handoff`. The result is `<base>.handoff.html` or `<base>.handoff.pdf`. Handoff PDF leaves no intermediate HTML. Handoff ignores nearby message files and rejects `--messages`.
 
-With one starting screen you can repeat `--related <screen>` to include related screens. Give distinct screen files. Indexes, templates and partials are ineligible. Save [Account Dashboard](https://github.com/wamukat/MarkVSpec/blob/main/examples/07-project-documents/screens/account-dashboard.vspec.md) and [Account Settings](https://github.com/wamukat/MarkVSpec/blob/main/examples/07-project-documents/screens/account-settings.vspec.md) under `screens` and run from its parent.
+With one starting screen you can repeat `--related <screen>` to include related screens. Give distinct screen files. Indexes, templates and partials are ineligible. Keep the [complete project example](https://github.com/wamukat/MarkVSpec/tree/main/examples/07-project-documents) together. Run from `07-project-documents`, where `screens`, `templates` and `partials` are siblings. The two screens depend on `templates/account-shell.vspec.md` and the dashboard also needs `partials/account-summary.partial.vspec.md`.
 
 ```bash
 markvspec export html screens/account-dashboard.vspec.md --format handoff --related screens/account-settings.vspec.md --out review
@@ -89,7 +91,7 @@ npx @markvspec/cli@latest export html screens --out markvspec-html
 Generate static HTML for preview and sharing.
 
 See [project outputs](file-format.md#project-outputs) to check which exports include screen specifications and transition diagrams.
-Each input produces one HTML file. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
+Each input produces one HTML file. Classic output lists diagnostics and output paths. If the exit code is 1, withhold the files even when the log says `Exported 1 HTML file(s).` Correct the errors and export to a fresh directory. Success returns 0.
 
 Check the [diagnostics table](output.md#diagnostics) for the referenced file and line.
 
@@ -101,7 +103,7 @@ npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
 PDF export needs a Chrome-compatible browser.
-The CLI reads saved files on disk and produces one PDF per input. Standard output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
+The CLI reads saved files on disk and produces one PDF per input. Supply a project index to combine multiple screens into a single PDF. Classic output lists diagnostics and output paths. Even after writing the file, the command exits with 1 for errors and 0 otherwise.
 
 Before sharing, check [links, image alternatives and page breaks](output.md#print).
 
@@ -175,17 +177,20 @@ If Transitions shows an unexpected destination, check [screen ID and URL matchin
 
 ## Small Example
 
+Save [Hello Screen](../start/index.md#hello-source) as `hello.vspec.md` and run from its directory in Bash. The second command runs only after successful validation.
+
 ```bash
-npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings
+npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings &&
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
-npx @markvspec/cli@latest export document-list markvspec.project.md --out markvspec-docs
 ```
+
+For a separate inventory, run [Export Document List](#export-document-list) from the complete project folder with the index and its references in place.
 
 ## Inputs And Outputs
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
-All export commands require `--out <dir>` (short form `-o <dir>`). For example, `export html hello.vspec.md -o out` writes `out/hello.html`.
+`evaluate` and `diagnose input` print JSON to standard output. All export commands require `--out <dir>` (short form `-o <dir>`). For example, `export html hello.vspec.md -o out` writes `out/hello.html`.
 
 Suppose you have `screens/main.vspec.md` and `screens/mobile/form.vspec.md`. The input determines which files each command processes.
 
@@ -222,6 +227,19 @@ With the last pattern, validation and export can succeed even when they skip top
 | [Transfer](actions.md#case-specific-handoff) `transferCase` and `handoffs` | Applied changes and remaining values in `transfer` |
 
 `markvspec evaluate screen.vspec.md snapshot.json` accepts JSON such as `{"query":"page=00&sortJoken=1"}`. Omitted query means unknown, empty query means no keys. The default point is GET route. Evaluation performs no network requests.
+
+### Compare an edited field with its original value
+
+Save [decisions.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/08-contracts/decisions.vspec.md) and save this JSON beside it as `name.json`. Use strings for edits.
+
+```json
+{
+  "model": {"profile": {"name": "Alice", "caption": "Name"}},
+  "edits": {"E-Name": ""}
+}
+```
+
+Run `npx @markvspec/cli@0.9.3 evaluate decisions.vspec.md name.json` there. In `display`, find `id` equal to `E-Name` and `property` equal to `value`. The expression still yields `result.value` of `Alice`. Its neighboring `edit` holds the empty string. Remove the `edits` line and the preceding comma, save and run again. The `edit` key should now be absent.
 
 <div id="evaluate-a-receipt-in-090"></div>
 
