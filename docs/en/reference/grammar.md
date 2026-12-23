@@ -510,7 +510,7 @@ when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
-process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
+process_case = bullet , "case:" , letter , { name_char } , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
 immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
                  | bullet , ( display_block | update_block ) ;
