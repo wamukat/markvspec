@@ -25,7 +25,7 @@
 The transition diagram fits the preview width. Use **+** and **−** to zoom between 25% and 400%, scroll sideways to see the edges and choose **Fit width** to return to 100%.
 
 - In side-by-side mode, selecting another `.vspec.md` tab switches the preview. For a project tab, run **Open Preview** again.
-- Turning off **Auto update** pauses updates while editing. In side-by-side mode, switching screens still changes the view.
+- In side-by-side mode, **Auto update** shows changes to the active file before you save. Turning it off pauses updates while editing. Switching screens still changes the view.
 - Check the preview target and refresh after inserting or deleting lines. An old diagram can take you to the wrong line. Double-click an item or row with a source location, or focus it and press Enter. Compare its ID with the source.
 
 <div id="format-structure"></div>
