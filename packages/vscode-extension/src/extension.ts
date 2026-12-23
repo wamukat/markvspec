@@ -358,12 +358,12 @@ export function activate(context: vscode.ExtensionContext): void {
             void vscode.window.showWarningMessage("MarkVSpec blocked a reference outside the trusted workspace.");
             return;
           }
-          void showSource(vscode.Uri.file(message.path));
+          void openPreviewLink(vscode.Uri.file(message.path));
           return;
         }
 
         if (message.command === "jumpToSource" && previewDocumentUri) {
-          void revealPreviewSourceLocation(previewDocumentUri, message, showSource);
+          void revealPreviewSourceLocation(previewDocumentUri, message, openPreviewLink);
         }
       }, undefined, context.subscriptions);
     }
@@ -391,6 +391,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     return editor;
   };
+  const openPreviewLink = (uri: vscode.Uri) =>
+    previewInPlace ? showSource(uri) : openSourceInFirstColumn(uri);
   const editSource = async () => {
     if (previewDocumentUri) {
       await showSource(previewDocumentUri);
@@ -573,11 +575,14 @@ function formatPreviewClientErrorDetail(detail: unknown): string {
   }
 }
 
+async function openSourceInFirstColumn(uri: vscode.Uri): Promise<vscode.TextEditor> {
+  return vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), vscode.ViewColumn.One);
+}
+
 export async function revealPreviewSourceLocation(
   documentUri: vscode.Uri,
   message: Parameters<typeof previewSourceJumpTargetFromMessage>[0],
-  showSource: (uri: vscode.Uri) => Promise<vscode.TextEditor | undefined> = async uri =>
-    vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), vscode.ViewColumn.One)
+  showSource: (uri: vscode.Uri) => Promise<vscode.TextEditor | undefined> = openSourceInFirstColumn
 ): Promise<void> {
   const target = previewSourceJumpTargetFromMessage(message);
   if (!target) {
