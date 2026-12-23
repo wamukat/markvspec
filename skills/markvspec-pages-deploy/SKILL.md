@@ -7,6 +7,11 @@ description: "Project-specific GitHub Pages workflow for MarkVSpec. Use when cha
 
 Use this skill for MarkVSpec GitHub Pages work.
 
+Follow the [project guidance on roles and model selection](../../AGENTS.md#司令塔とモデルの選択).
+Delegate local builds, link checks, browser inspection, and workflow monitoring
+to the appropriate roles. Prefer completion notifications for long checks.
+The lead checks the evidence against the intended diff and confirms deployment authorization.
+
 ## Directory Model
 
 - `docs-site/`: Astro Starlight app and published documentation source.

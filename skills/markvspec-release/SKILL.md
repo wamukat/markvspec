@@ -7,6 +7,11 @@ description: "Project-specific release workflow for MarkVSpec. Use when preparin
 
 Use this skill for MarkVSpec release preparation and execution.
 
+Follow the [project guidance on roles and model selection](../../AGENTS.md#司令塔とモデルの選択).
+Delegate version edits, artifact checks, and workflow monitoring to the appropriate
+roles. Prefer completion notifications for long checks. The lead verifies the
+candidate and evidence and confirms authorization before publication steps.
+
 ## Scope
 
 Repository: `wamukat/markvspec`

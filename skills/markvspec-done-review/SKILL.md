@@ -10,12 +10,17 @@ description: "Use for MarkVSpec Kanbalone todo implementation, independent revie
 
 Use this skill for implementation handoff and acceptance review on board 7.
 
+Follow the [project guidance on roles and model selection](../../AGENTS.md#司令塔とモデルの選択).
+Delegate implementation, test runs, and evidence collection to the appropriate roles.
+The lead checks the diff and evidence for each decision. Assign the handoff
+review and acceptance to separate independent sub-agents. Neither may have
+worked on the implementation.
+
 ## Rule
 
-When the user asks to process todo tickets, the assistant's role is to pick
-todo tickets, implement them, commit the work, require sub-agent review, fix
-review findings, and keep going until the requested todo set is exhausted or
-blocked.
+When the user asks to process todo tickets, the lead selects eligible tickets,
+coordinates implementation and commits, obtains independent review, and ensures
+findings are resolved. Continue until the requested todo set is exhausted or blocked.
 
 An independent sub-agent must review the completed changes before handoff to
 `acceptance`. Verify that review again before final completion in `done`.
@@ -161,9 +166,9 @@ not inspect the resulting preview/export/PDF, the ticket is not accepted.
    - changed file list
    - verification commands and results
    - `AGENTS.md` and the relevant specification or reference paths at the candidate SHA
-5. Do not ask the sub-agent to implement changes unless the review explicitly
-   finds issues and the user authorizes delegation.
-6. Address all blocking review findings locally.
+5. Keep the reviewer independent of implementation. Send blocking findings to
+   the implementation owner for correction.
+6. Confirm that every blocking finding has been addressed.
 7. If changes were made after the review, run verification again. For material
    changes, request another sub-agent review.
 8. Add a Kanbalone comment summarizing:

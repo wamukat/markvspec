@@ -104,6 +104,11 @@ for each required document and language.
 
 ## Review Workflow
 
+Follow the [project guidance on roles and model selection](../../AGENTS.md#司令塔とモデルの選択).
+Delegate link and command checks, image inspection, and independent assessment
+to the corresponding roles. The lead checks their evidence against the README
+claims and decides what to revise in each language.
+
 1. Read the inputs above and note mismatches between README claims and project
    reality.
 2. Score the current README out of 100. Use a strict public-facing standard:
