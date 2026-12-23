@@ -14,9 +14,9 @@ Use a **state** to describe what people see and what they can do at a particular
 
 Open **State Views** in [Login](../../../examples/showcase/login-basic.html) and use the same viewport for both states.
 
-In the English example, look under **mobile**. Compare the dark **Sign in** button in `idle` with the faded button and fields behind “Signing in...” in `authenticating`.
+In the English example, look under **mobile**. Compare the dark **Sign in** button in `idle` with the “Signing in...” overlay that covers the form in `authenticating`.
 
-![Idle form with Sign in below the email and password fields](../../assets/walkthrough/login-idle.png) ![The disabled form fades behind Signing in... during authentication](../../assets/walkthrough/login-wait.png)
+![Idle form with Sign in below the email and password fields](../../assets/walkthrough/login-html-idle.png) ![Signing in... covers the disabled form during authentication](../../assets/walkthrough/login-html-wait.png)
 
 These are the state names from the `States` section of Login.
 
@@ -30,7 +30,7 @@ These are the state names from the `States` section of Login.
 - `idle*` marks the initial state. The form has no authentication lock.
 - In `authenticating`, “Signing in...” appears and the entire form, including **Sign in**, is disabled.
 
-Find `disabled when: authenticating` on `L-LoginForm` and `visible when: authenticating` on `L-AuthProgress`. The button also has empty-field conditions. The preview leaves those unevaluated, so the button’s appearance in `idle` alone cannot tell you whether you can submit.
+Find `disabled when: authenticating` on `L-LoginForm` and `visible when: authenticating` on `L-AuthProgress`. In `idle`, you can press **Sign in** even with a blank field. The [validation step](./validation.md#check-the-missing-input-message) stops the action before it sends a request if either field is empty.
 See [conditions on parent layouts](../reference/layout.md#conditions) for why disabling the form also disables its button.
 
 <div id="common-patterns"></div>
@@ -88,7 +88,9 @@ the leading state name.
 An unevaluated `visible when` allows display. An unevaluated `hidden when` does
 not hide anything. Rows with the same key are alternatives, and hiding takes
 precedence. To limit visibility to a state, use the state name alone and put
-the business rule in the description.
+the business rule in the description. To show a form in either of two states,
+[repeat `visible when` on separate lines](../reference/layout.md#conditions).
+A comma between state names leaves the whole condition unevaluated.
 
 ## Next Reading
 

@@ -66,6 +66,19 @@ In the file you received, find **mobile → idle → idle-validation-error**. Fo
 
 ![The invalid case targets L-MessageArea with E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
+In both `mobile` and `desktop`, the plain `idle` view has no error. Keep the state at `idle` and compare these scenarios above Email in the preview, static HTML and PDF.
+
+| Scenario | Case in Action Details | Message in L3 |
+| --- | --- | --- |
+| `idle-validation-error` | `A1.P1.invalid` | Enter both email and password. |
+| `idle-request-error` | `A1.P2.send-failed` | The login request could not be sent. |
+| `idle-auth-error` | `A2.P1.failure` (401) | The email address or password is incorrect. |
+| `idle-service-error` | `A2.P1.unavailable` (5xx or timeout) | Sign-in is temporarily unavailable. Please try again. |
+
+![Static HTML for idle-auth-error shows banner 9 in L3 above Email](../../assets/walkthrough/login-html-auth.png)
+
+For the 401 response, match marker `9` to `E-AuthErrorBanner` in **Display Content Spec**. In VS Code, use **Show repeated content** to reveal repeated markers. In older CLI 0.9.0 HTML, an error view may show only the “Message area” frame. Check the target in **Action Details** and the text in **Display Content Spec**, or regenerate the file with CLI 0.9.3.
+
 **For authors comparing the preview with the export** — Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
 
 For unexpected results, check the visibility and disabled conditions on the [element](elements.md#display-references) and its parent layouts, then the values in [View Context Samples](sections.md#view-context-samples) and [Preview Scenarios](sections.md#preview-scenarios). When conditions remain unevaluated, the wireframe alone cannot establish runtime visibility or availability.
@@ -76,7 +89,7 @@ For unexpected results, check the visibility and disabled conditions on the [ele
 
 In [Form Groups](sections.md#form-groups), `F1` (`F-LoginForm`) lists email, password and the remember-device checkbox, plus submit action `A1`. In the state view’s input table, find marker `5` for `E-PasswordInput`. Check its type, required flag, value, source, spec (`type: password`) and condition. The PDF Properties table maps markers to IDs and lists attributes without dedicated columns.
 
-[Validation](validations.md) `V1` targets the whole group but checks only inputs `3` and `5`. The required flag alone cannot tell you which fields are checked together.
+[Validation](validations.md) `V1` targets the whole group but checks only inputs `3` and `5`. In **Input Form Spec**, Email and Password show **yes** under **Required** and Remember this device shows **no**. The flag comes from each input’s `required` setting. Check the validation separately to see which fields it checks together.
 
 <div id="rules"></div>
 

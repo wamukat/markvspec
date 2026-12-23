@@ -126,6 +126,18 @@ In the **Layouts** table for this example, trace `E-Save` through `L-Actions` to
 
 In **State Views**, compare the wireframes for the same viewport. Look for `E-Save` in `editing` and `saving`. It should be disabled in `saving` and absent in `closed`.
 
+For a layout or an element, put each alternative on its own line. Suppose you declare `idle`, `submitting` and `accepted`. With `visible when: idle, submitting`, the preview leaves the whole condition unevaluated, so the form can remain visible in `accepted`. Look for “Preview cannot evaluate the comma-separated states” in VS Code’s **Problems** panel or [CLI validation](cli.md#validate). This warning (`condition.commaSeparatedStates`) applies when every item names a declared state and the entire value is not itself a state name.
+
+Replace the line on the form with the two visibility conditions below. Keep the form disabled while sending.
+
+```markdown markvspec-skip reason=requires-layout-context
+- visible when: idle
+- visible when: submitting
+- disabled when: submitting
+```
+
+Check that the warning clears and the form disappears in `accepted`. A missing warning alone does not prove that the preview evaluated the condition.
+
 ## When an element is missing
 
 If a control is missing, check the [viewport](#viewport), its [placement](#items) and its [parents’ conditions](#conditions).

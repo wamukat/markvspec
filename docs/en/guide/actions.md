@@ -57,7 +57,7 @@ Keep steps in sequence when one needs the previous result. To fetch a profile an
 
 ## Where to write navigation and errors
 
-Login displayed a `401` in the message area. For a `409` during registration, show the duplicate email error under the field to correct. Compare [receipt and outcomes](../reference/actions.md#receive-and-result) in [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
+Login shows a banner above the form when the server replies with `401`. For a `409` during registration, show the duplicate email error under the field to correct. Compare [receipt and outcomes](../reference/actions.md#receive-and-result) in [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
 Process P1 of `A-HandleSubmitResponse` handles registration. These two cases
 record what happens and use IDs to point to the rule and message.
 
@@ -87,12 +87,16 @@ links the `business rule` and repeats the `message`, `target`, and `display` sty
 The table in this example does not inherit the text or location automatically.
 Update the row when either changes.
 
-Compare the wireframes in VS Code preview, static HTML and PDF. Check the
-message under the email field. The specification tables also list other outcomes.
+In **State Views → desktop → idle**, check **Input Form Spec**. Email is required and Plan is optional. Compare the wireframes in VS Code preview, static HTML and PDF. The plain `idle` view has no error.
 
-- **Missing email** (`idle-validation-error`). `A-SubmitRequest.P1.invalid` reads `V-SubmitRequest.messages`.
-- **Already registered** (`idle-duplicate-email`). `A-HandleSubmitResponse.P1.business-rule-violation` reads `R-EmailMustBeUnique.messages`.
-- The email field shows neither message in `idle`, `idle-submit-error` or `idle-submit-response-error`.
+| Outcome | Scenario | What to check |
+| --- | --- | --- |
+| Missing email | `idle-validation-error` | `A-SubmitRequest.P1.invalid` shows `V-SubmitRequest.messages` under Email and stops before sending. |
+| Request could not be sent | `idle-submit-error` | `A-SubmitRequest.P2.send-failed` displays `E-SubmitError` below the form in `L-MessageArea`. |
+| Duplicate email (409) | `idle-duplicate-email` | `A-HandleSubmitResponse.P1.business-rule-violation` shows `R-EmailMustBeUnique.messages` under Email only. The banner stays hidden. |
+| Other 4xx or any 5xx | `idle-submit-response-error` | `A-HandleSubmitResponse.P1.failure` shows the same banner as a failed send. The email field has no error. |
+
+A successful send puts the form in `submitting`, which disables it until the reply. Each failure leaves the form in `idle` for another attempt. For a `201` reply, follow `success` to `SCR-THANK-YOU` in Action Details.
 
 In Action Details, find `409 duplicate email` under
 `A-HandleSubmitResponse`. Check that the condition for `failure` reads

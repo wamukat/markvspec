@@ -6,9 +6,9 @@ In [Login](../../../examples/showcase/login-basic.html), find the message a user
 
 ## Check the missing-input message
 
-1. Under `## Cross-field Validations`, `V-LoginForm` requires both inputs.
+1. In **Input Form Spec**, check **Required** for Email and Password. Each input declares `required: true`. Under `## Cross-field Validations`, `V-LoginForm` checks the two inputs together.
 2. The [submit action](./actions.md) stops at `A-SubmitLogin.P1.invalid` and displays `E-ValidationMessage` in `L-MessageArea`.
-3. In **State Views**, find `idle-validation-error`. Read **Display Content Spec** even if the wireframe only labels the region “Message area”. The element supplies “Enter both email and password.” The validation definition has its own `message`, “Email and password are required.”
+3. In **State Views → mobile → idle → idle-validation-error**, look for “Enter both email and password.” above the email field. In **Display Content Spec**, match the text to `E-ValidationMessage`. The validation’s own `message` uses the same wording. If you edit the element, check both definitions.
 
 Follow `invalid` in **Check validation** in the English example. Find the target and the instruction to stop before sending. Match the element ID to the message in the table row below.
 
