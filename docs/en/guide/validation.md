@@ -60,11 +60,11 @@ Rules that can be decided from one input belong in `## Field Validations`. Keep 
     - message: Enter a valid email address.
 ```
 
-In preview and review, the reader can inspect the input metadata and validation contract separately. `Element` describes the UI. `Validation` describes the check and message.
+The input’s own `type: email` sets the control type. The same line under `input rule` describes the field in the **Constraints** column of **Input Form Spec**. It doesn’t run a check or supply an error message. `V-EmailRules` defines both checks and their messages.
 
 ## Client Cross-field Checks
 
-Rules that compare multiple inputs should not be hidden on one element.
+To compare a password with its confirmation, group the two inputs after `## Elements`. Put `## Cross-field Validations` after `## Actions`. The marker `V1` identifies the check in the specification.
 
 ```markdown markvspec-skip reason=requires-validation-context
 ## Form Groups
@@ -77,7 +77,7 @@ Rules that compare multiple inputs should not be hidden on one element.
 
 ## Cross-field Validations
 
-### V-PasswordMatches Password matches
+### V1:V-PasswordMatches Password matches
 
 - target: F-PasswordForm
 - inputs:
@@ -87,7 +87,24 @@ Rules that compare multiple inputs should not be hidden on one element.
 - message: Password confirmation does not match.
 ```
 
-Name the fields the rule reads and where the error is shown.
+The validation’s `target` is the group `F-PasswordForm`. Its `inputs` name the two fields to compare. In `## Actions`, start the submit action with this step and put the request in the next step.
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Check password
+- receive:
+  - validation: V-PasswordMatches.result
+- case: invalid
+  - display:
+    - target: E-PasswordConfirmInput.error
+    - message: V-PasswordMatches.messages
+  - stop
+- case: valid
+  - continue
+```
+
+If the passwords differ, the `invalid` case stops submission and shows “Password confirmation does not match.” below the confirmation field.
+
+To move the message to the top of the form, place a `Text` element named `E-FormMessage` above both inputs in the layout. In `invalid`, change only the `target` under `display` to `E-FormMessage`. Check **Action Details** for the new destination and the unchanged `V-PasswordMatches.messages` reference. The validation still targets `F-PasswordForm`.
 
 See [Form Groups](../reference/sections.md#form-groups) for grouping fields and [Validations](../reference/validations.md#targets) for targets and warnings.
 
