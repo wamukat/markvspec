@@ -169,7 +169,7 @@
 
 いずれの誤指定も値に対する警告は出ません。上限の数値も MarkVSpec では検査しません。送信前に許容範囲を判定する処理は[検証](validations.md)に書きます。
 
-**HTML で属性を確かめたいとき**　[入力欄の見本](../manual/gallery.md#情報を入力する)を使い、[VS Code で通常形式の HTML を出力](../manual/editor.md#読みやすく整えて渡す)します。CLI を使う場合は[検証](cli.md#検証)してから [HTML を出力](cli.md#html-出力)します。ブラウザーで状態別ビューを開き、開発者ツールで `textarea` の `rows` と `input type="number"` の `step` を確認します。PDF の見た目から刻みは判別できません。
+**HTML で属性を確かめたいとき**　[完成した原文](../../../docs-site/public/manual-files/parts.vspec.md)を `parts.vspec.md` として保存します。[入力欄の見本](../manual/gallery.md#情報を入力する)で対象の部品を確認し、[VS Code で通常形式の HTML を出力](../manual/editor.md#読みやすく整えて渡す)します。CLI を使う場合は[検証](cli.md#検証)してから [HTML を出力](cli.md#html-出力)します。ブラウザーで状態別ビューの `ready` を開き、開発者ツールで `textarea` の `rows="3"` と `input type="number"` の `step="1"` を確認します。PDF の見た目から刻みは判別できません。
 
 ### 組み込み以外の型と属性
 
