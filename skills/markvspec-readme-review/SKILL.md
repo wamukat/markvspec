@@ -95,6 +95,13 @@ Before a bilingual rewrite:
    own language. Do not make the Japanese version a literal translation of the
    English version, or vice versa.
 
+Follow the [project verification policy](../../AGENTS.md). Distinguish the
+repository README, extension README and site landing page. Trace shared examples
+and screenshots once per applicable version, then verify each entry point in
+context. A changed command, linked page or installation step can invalidate a
+quick start even when its text is unchanged. Keep separate scores and evidence
+for each required document and language.
+
 ## Review Workflow
 
 1. Read the inputs above and note mismatches between README claims and project

@@ -31,6 +31,20 @@ This applies to all tickets on:
 - Board URL: `http://localhost:3470/boards/7`
 - Board ID: `7`
 
+## Evidence at each review
+
+Apply the [project verification policy](../../AGENTS.md). At each gate, check the
+latest criteria against the candidate SHA. For each criterion, identify the
+original artifact or test record, what changed since it was produced, why it
+still applies or what was rerun, and any gaps. A shared record may support
+several tickets. Verify each ticket independently.
+
+Use paths and focused diffs in review requests. Keep complete logs and findings
+in the evidence directory. Inspect the actual outputs and make a fresh judgment
+at each gate. Repeat all checks required at that gate, including fresh blind
+trials and regeneration where specified. If a shared dependency changed, trace
+its consumers and retest affected outputs across formats and languages.
+
 ## Generated screen specifications
 
 For generated designs, follow the [block-level regression and blind mutation protocol](references/generated-document.md) at both handoff and acceptance. Keep recipient evidence separate from the automated checks.
@@ -146,8 +160,7 @@ not inspect the resulting preview/export/PDF, the ticket is not accepted.
    - acceptance criteria
    - changed file list
    - verification commands and results
-   - relevant docs such as `AGENTS.md`, `docs/en/design-spec.md`,
-     `docs/en/dsl.md`, `docs/ja/design-spec.md`, or `docs/ja/dsl.md`
+   - `AGENTS.md` and the relevant specification or reference paths at the candidate SHA
 5. Do not ask the sub-agent to implement changes unless the review explicitly
    finds issues and the user authorizes delegation.
 6. Address all blocking review findings locally.
@@ -174,14 +187,14 @@ Review MarkVSpec ticket <ID>: <title>.
 Context:
 - Project notes: read AGENTS.md.
 - Relevant spec docs: <paths>.
-- Acceptance criteria: <paste criteria>.
-- Changed files: <list>.
-- Verification run: <commands and pass/fail result>.
+- Acceptance criteria: <latest ticket and applicable requirements>.
+- Candidate: <base and candidate SHAs, changed paths and affected consumers>.
+- Evidence: <record paths, commands, results, changes and remaining gaps>.
 
 Task:
 Perform a code-review style check of the current local changes for this ticket.
 Prioritize bugs, regressions, missing validation, missing tests, and mismatches
-with AGENT.md or the relevant docs. Do not edit files. Return findings ordered
+with AGENTS.md or the relevant docs. Do not edit files. Return findings ordered
 by severity with file/line references where possible. If there are no blocking
 findings, say so clearly and mention residual risks.
 ```
