@@ -112,7 +112,7 @@ export default defineConfig({
         })),
         {
           label: 'Concepts',
-          items: [english('guide/find'), english('concepts')],
+          items: [{ label: title('en/README'), link: '/' }, english('concepts')],
         },
         {
           label: 'Start',
@@ -188,7 +188,7 @@ export default defineConfig({
         },
         {
           label: 'Examples',
-          items: [english('examples')],
+          items: [english('examples'), english('guide/find')],
         },
       ],
     }),

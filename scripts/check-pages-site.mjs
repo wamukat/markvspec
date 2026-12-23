@@ -85,6 +85,7 @@ for (const [path, name] of Object.entries(legacy)) {
   if (isReference(path) || path === "concepts") continue;
   expectContains(readSiteFile("ja/" + path + "/index.html"), "url=" + base + "/ja/manual/" + name + "/", path + " lost its redirect");
 }
+expectContains(readSiteFile("en/index.html"), 'href="' + base + '/en/concepts/" rel="next"', "English home should lead to Concepts");
 for (const slug of english) {
   const file = "en/" + slug + "/index.html";
   const html = readSiteFile(file);
