@@ -358,16 +358,16 @@ Initial \`static\` release.
   assert.match(html, /<a href="#state-views">State Views<\/a>/);
   assert.doesNotMatch(html, /<a href="#action-details">Action Details<\/a>/);
   assertOrder(html, [
-    `<section class="doc-section screen-spec-section"><h2 id="screen">Screen</h2>`,
+    `<h1 id="screen" class="screen-title">Static</h1>`,
     `<section class="doc-section history-section"><h2 id="history">History</h2>`,
     `<nav class="toc-inline" aria-label="Contents">`,
     `<section class="doc-section states-section"><h2 id="states">States</h2>`,
     `<section class="doc-section state-views-section">`
   ]);
-  assert.match(html, /<section class="doc-section screen-spec-section"><h2 id="screen">Screen<\/h2>/);
+  assert.match(html, /<section class="doc-section screen-spec-section"><div class="screen-overview screen-summary">\s*<h1 id="screen" class="screen-title">Static<\/h1>/);
   assert.match(html, /<div class="screen-description"><p>Static screen overview\.<\/p><\/div>/);
   assert.match(html, /<th>Field<\/th><th>Value<\/th>/);
-  assert.match(html, /<td>ID<\/td><td>SCR-STATIC<\/td>/);
+  assert.match(html, /<div class="screen-id"><code>SCR-STATIC<\/code><\/div>/);
   assert.match(html, /<td>Version<\/td><td>ver 1\.0<\/td>/);
   assert.match(html, /<td>Date<\/td><td>2026-05-13<\/td>/);
   assert.match(html, /<td>Author<\/td><td>Alice<\/td>/);
@@ -425,12 +425,12 @@ title: Browser Document
   assert.match(html, /<a href="#states">States<\/a>/);
   assert.match(html, /<a href="#state-views">State Views<\/a>/);
   assertOrder(html, [
-    `<section class="doc-section screen-spec-section"><h2 id="screen">Screen</h2>`,
+    `<h1 id="screen" class="screen-title">Browser Document</h1>`,
     `<nav class="toc-inline" aria-label="Contents">`,
     `<section class="doc-section states-section"><h2 id="states">States</h2>`,
     `<section class="doc-section state-views-section">`
   ]);
-  assert.match(html, /<section class="doc-section screen-spec-section"><h2 id="screen">Screen<\/h2>/);
+  assert.match(html, /<section class="doc-section screen-spec-section"><div class="screen-overview screen-summary">\s*<h1 id="screen" class="screen-title">Browser Document<\/h1>/);
   assert.match(html, /<section class="doc-section state-views-section">/);
   assert.match(html, /class="mm-wireframe"/);
 });

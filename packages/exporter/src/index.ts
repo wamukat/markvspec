@@ -259,13 +259,14 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
     ...frontMatterMessages.diagnostics,
     ...markVSpecDiagnosticsForRendererMessages(resolvedMessages)
   ];
-  const title = result.screen.title ?? result.screen.id ?? basename(sourcePath);
+  const titleFallback = basename(sourcePath);
+  const title = documentResult.screen.title || documentResult.screen.heading || documentResult.screen.id || titleFallback;
   const content = [
-    `<h1>${escapeHtml(title)}</h1>`,
     renderStaticDesignDocumentHtml(result, {
       messages: resolvedMessages.messages,
       documentResult,
-      partials: loaded.partials
+      partials: loaded.partials,
+      titleFallback
     }),
     renderDiagnostics(diagnostics, resolvedMessages.messages, resolvedMessages.locale, sourcePath)
   ].join("\n");

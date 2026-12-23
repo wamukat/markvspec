@@ -31,6 +31,7 @@ export interface RenderStaticDesignDocumentOptions {
   partials?: ReadonlyMap<string, MarkVSpecParseResult>;
   messages?: RendererMessages;
   documentResult?: MarkVSpecParseResult;
+  titleFallback?: string;
 }
 
 export function viewportCanvasWidth(viewport: string): string {
@@ -173,6 +174,15 @@ export function renderDesignDocumentSections(sections: readonly string[]): strin
   </article>`;
 }
 
+export function renderDocumentSummary(screen: MarkVSpecParseResult["screen"], titleFallback: string, descriptionHtml: string): string {
+  const title = screen.title || screen.heading || screen.id || titleFallback;
+  return `<div class="screen-overview screen-summary">
+      <h1 id="screen" class="screen-title">${text(title)}</h1>
+      ${screen.id && screen.id !== title ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
+      ${descriptionHtml ? `<div class="screen-description">${descriptionHtml}</div>` : ""}
+    </div>`;
+}
+
 export const PARTIAL_PREVIEW_MAX_DEPTH = 10;
 
 export function partialStateForTarget(
@@ -252,7 +262,7 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     renderMarkdownLines: (lines, view) => renderMarkdownLines(lines, view, documentResult)
   };
   const sections: StaticDocumentSection[] = [
-    { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages) },
+    { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages, options) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
     { id: "states", label: messages.states, html: renderStaticStatesSection(documentResult, messages) },
     { id: "state-flow", label: messages.stateFlow, html: renderStaticStateFlowSection(documentResult, messages) },
@@ -306,28 +316,39 @@ function renderStaticTableOfContents(sections: readonly StaticDocumentSection[],
     </nav>`;
 }
 
-function renderDocumentOverviewSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
+function renderDocumentOverviewSection(
+  result: MarkVSpecParseResult,
+  messages: RendererMessages,
+  options: RenderStaticDesignDocumentOptions
+): string {
   const screen = result.screen;
   const heading = documentOverviewLabel(result, messages);
+  const projectChapter = options.projectScreenIndex !== undefined;
   const latestHistory = latestHistoryBasicInfo(result.historyEntries);
   const facts = [
-    [messages.id, screen.id ?? ""],
+    ...(projectChapter ? [[messages.id, screen.id ?? ""]] : []),
     [messages.route, screen.route ?? ""],
     [messages.version, latestHistory?.version ?? ""],
     [messages.date, latestHistory?.date ?? ""],
     [messages.author, latestHistory?.author ?? ""]
   ].filter(([, value]) => value.trim().length > 0);
-  if (!screen.description && facts.length === 0) {
+  if (projectChapter && !screen.description && facts.length === 0) {
     return "";
   }
 
   const description = screen.description
-    ? `<div class="screen-description">${renderMarkdownLines(screen.description.split(/\r?\n/u), result)}</div>`
+    ? renderMarkdownLines(screen.description.split(/\r?\n/u), result)
     : "";
   const table = facts.length > 0
     ? renderTable([messages.field, messages.value], facts.map(([key, value]) => [escapeHtml(key), escapeHtml(value)]))
     : "";
-  return `<section class="doc-section screen-spec-section"><h2 id="screen">${escapeHtml(heading)}</h2>${description}${table}</section>`;
+  if (projectChapter) {
+    const overview = description ? `<div class="screen-description">${description}</div>` : "";
+    return `<section class="doc-section screen-spec-section"><h2 id="screen">${escapeHtml(heading)}</h2>${overview}${table}</section>`;
+  }
+  const summary = renderDocumentSummary(screen, options.titleFallback ?? heading, description);
+  const basicInfo = table ? `<section class="screen-meta-block"><h3>${escapeHtml(messages.basicInfo)}</h3>${table}</section>` : "";
+  return `<section class="doc-section screen-spec-section">${summary}${basicInfo}</section>`;
 }
 
 function renderStaticEntityOverview(result: MarkVSpecParseResult, lines: readonly string[], owner = result): string {

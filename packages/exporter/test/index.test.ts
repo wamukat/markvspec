@@ -91,6 +91,42 @@ locale: ja
   }
 });
 
+test("exports a shared document header for standalone screen, template, and partial HTML", () => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-exporter-header-"));
+  try {
+    for (const [type, id] of [["screen", "SCR-ACCOUNT"], ["template", "TPL-ACCOUNT"], ["partial", "PRT-ACCOUNT"]]) {
+      const sourcePath = join(dir, `${type}.vspec.md`);
+      writeFileSync(sourcePath, `---
+id: ${id}
+type: ${type}
+title: Account details
+locale: en
+---
+
+# ${id} Account details
+
+Shows account details.
+
+## States
+
+- idle*
+`);
+      const $ = load(renderStandaloneHtmlForFile(sourcePath).html);
+      const summary = $(".screen-summary");
+      assert.equal($("title").text(), "Account details");
+      assert.equal($("h1").length, 1);
+      assert.equal(summary.find("h1#screen").text(), "Account details");
+      assert.equal(summary.find(".screen-id").text(), id);
+      assert.equal(summary.find(".screen-description").text(), "Shows account details.");
+      assert.equal($("h2#screen, .screen-overview-badges").length, 0);
+      assert.equal($("nav.toc-inline a[href='#screen']").length, 1);
+      assert.equal($("nav.toc-inline a[href='#states']").length, 1);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("exports unrepresented source text warnings in diagnostics section", () => {
   const dir = mkdtempSync(join(tmpdir(), "markvspec-exporter-unrepresented-text-"));
   try {
@@ -1359,6 +1395,7 @@ test("project contents link to the corresponding screen's own sections", () => {
   for (const [i, document] of documents.entries()) {
     const screen = $(document);
     const prefix = `screen-${i}-`;
+    assert.equal(screen.find(`h2#${prefix}screen`).length, 1);
     assert.equal(screen.find(`nav.toc-inline a[href="#${prefix}states"]`).length, 1);
     const ids = screen.find("[id]").toArray().map(node => node.attribs.id);
     for (const link of screen.find('[href^="#"]').toArray()) {

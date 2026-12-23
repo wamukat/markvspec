@@ -2148,10 +2148,8 @@ test("does not render viewport filter controls in the preview shell", () => {
   assert.doesNotMatch(html, /\.spec-table td \.entity-overview\{margin-top:12px\}/);
   assert.doesNotMatch(html, /\.spec-table td \.entity-notes\{margin-top:12px\}/);
   assert.match(html, /\.screen-overview\{border:var\(--markvspec-screen-overview-border\) solid #d1d5db;border-radius:6px;margin:0 0 12px;padding:var\(--markvspec-screen-overview-padding\)\}/);
-  assert.match(html, /\.screen-overview-main\{min-width:0\}/);
   assert.match(html, /\.screen-description\{color:#374151;font-size:13px;line-height:1\.6;overflow-wrap:anywhere\}/);
   assert.doesNotMatch(html, /\.screen-description\{[^}]*max-width:72ch/);
-  assert.match(html, /\.screen-overview-badges\{align-items:center;display:flex;float:right;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0 0 6px 12px\}/);
   assert.match(html, /\.screen-meta-block\{margin:12px var\(--markvspec-screen-content-inset\) 0\}/);
   assert.match(html, /\.screen-id code,\.mm-document-ref-id\{align-items:center;background:#fff;border:1px solid #111827;border-left:3px solid #111827;border-radius:4px;color:#111827;display:inline-flex;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:11px;font-variant-numeric:tabular-nums;font-weight:700;justify-content:center;letter-spacing:0;line-height:1\.2;min-height:18px;padding:1px 6px;vertical-align:baseline;white-space:nowrap;width:max-content\}/);
   assert.doesNotMatch(html, /\.spec-table code\.mm-marker-element\{/);
@@ -2804,6 +2802,38 @@ title: ユーザー編集
   assert.match(html, /<div class="screen-description"><p class="note-paragraph">管理者がユーザ情報を編集するための画面。<\/p><\/div>/);
   assert.doesNotMatch(html, /preview hidden comment/);
   assert.match(html, /<div class="screen-overview screen-summary">\s*<h1 id="screen"[\s\S]*?<div class="screen-id">[\s\S]*?<div class="screen-description">/);
+});
+
+test("renders template and partial document headers in the screen summary format", () => {
+  for (const [type, id] of [["template", "TPL-ACCOUNT"], ["partial", "PRT-ACCOUNT"]]) {
+    const result = parseMarkVSpec(`---
+id: ${id}
+type: ${type}
+title: Account details
+locale: en
+category: Accounts
+---
+
+# ${id} Account details
+
+Shows **account details**.
+
+## States
+
+- idle*
+`);
+    const html = renderDesignDocumentHtml(result, "");
+    assertPatternsInOrder(html, [
+      new RegExp(`<section class="doc-section screen-spec-section"[^>]*data-mm-source-anchor="screen:${id}"`),
+      /<div class="screen-overview screen-summary">\s*<h1 id="screen" class="screen-title">Account details<\/h1>/,
+      new RegExp(`<div class="screen-id"><code>${id}</code></div>`),
+      /<div class="screen-description"><p class="note-paragraph">Shows <strong>account details<\/strong>\.<\/p><\/div>/,
+      /<dt>category<\/dt><dd>Accounts<\/dd>/,
+      /<nav class="toc-inline"/,
+      numberedHeadingPattern(2, "States")
+    ]);
+    assert.doesNotMatch(html, /<h2 id="screen">|class="screen-overview-badges"|class="mm-chip mm-chip-type"/);
+  }
 });
 
 test("extracts preview render key fragments for partial updates", () => {
@@ -6273,7 +6303,7 @@ default-state: loaded
   const emptySection = stateSection(html, "empty");
   const errorSection = stateSection(html, "load-error");
 
-  assert.match(html, /<h2 id="screen">Partial<\/h2>/);
+  assert.match(html, /<h1 id="screen" class="screen-title">Notices Partial<\/h1>/);
   assert.match(loadedSection, /data-mm-id="L-NoticeCard"/);
   assert.equal([...loadedSection.matchAll(/<a class="mm-element mm-element-link" data-mm-id="E-NoticeLink"/g)].length, 1);
   assert.match(loadedSection, /data-mm-id="E-NoticeLink"/);

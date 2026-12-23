@@ -29,7 +29,7 @@ import type {
   MessageKey,
   RendererMessages
 } from "@markvspec/core";
-import { renderMermaidStateDiagram } from "../index.js";
+import { renderDocumentSummary, renderMermaidStateDiagram } from "../index.js";
 import { messagesForLocale } from "@markvspec/core";
 import {
   joinProseLineGroups,
@@ -77,7 +77,6 @@ import {
   renderDetailRefId,
   renderDocumentRefId,
   renderEntityRefChip,
-  screenAnchor,
   validationRulesAnchor
 } from "./entity-reference-presenter.js";
 import { sourceAnchorAttributesForId, sourceAnchorAttributesForScreen, sourceAnchorAttributesForSection } from "./source-anchor.js";
@@ -596,8 +595,6 @@ function renderLayoutSpecFragment(
 
 function renderScreenSpec(result: ReturnType<typeof parseMarkVSpec>): string {
   const screen = result.screen;
-  const heading = screen.type === "template" ? label(result, "template") : screen.type === "partial" ? label(result, "partial") : label(result, "screen");
-  const title = screen.title || screen.heading || screen.id || "";
   const latestHistory = latestHistoryBasicInfo(result.historyEntries);
   const facts = ([
     [label(result, "route"), screen.route ?? ""],
@@ -608,25 +605,9 @@ function renderScreenSpec(result: ReturnType<typeof parseMarkVSpec>): string {
   const references = renderScreenReferences(result);
   const otherMetadata = renderScreenOtherMetadata(result);
 
-  const isScreen = screen.type !== "template" && screen.type !== "partial";
-  const description = screen.description ? `<div class="screen-description">${renderMarkdownSectionContent(result, screen.description.split(/\r?\n/u))}</div>` : "";
-  const overview = isScreen
-    ? `<div class="screen-overview screen-summary">
-        <h1 id="${screenAnchor()}" class="screen-title">${text(title || heading)}</h1>
-        ${screen.id && screen.id !== title ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
-        ${description}
-      </div>`
-    : `<h2 id="${screenAnchor()}">${heading}</h2>
-      <div class="screen-overview">
-        <div class="screen-overview-badges">${renderSemanticChip(screen.type ?? "screen", undefined, "type")}</div>
-        <div class="screen-overview-main">
-          ${screen.id ? `<div class="screen-id">${code(screen.id)}</div>` : ""}
-          ${title ? `<div class="screen-title">${text(title)}</div>` : ""}
-          ${description}
-        </div>
-      </div>`;
+  const description = screen.description ? renderMarkdownSectionContent(result, screen.description.split(/\r?\n/u)) : "";
   return `<section class="doc-section screen-spec-section"${sourceAnchorAttributesForScreen(result)}>
-    ${overview}
+    ${renderDocumentSummary(screen, label(result, screen.type ?? "screen"), description)}
     ${facts.length > 0 ? `<section class="screen-meta-block"><h3>${label(result, "basicInfo")}</h3>${renderDefinitionList(facts)}</section>` : ""}
     ${references}
     ${otherMetadata}
@@ -2247,15 +2228,8 @@ function renderToneSummary(element: ReturnType<typeof parseMarkVSpec>["elements"
   return tone ? renderSemanticChip(tone, tone) : "";
 }
 
-function renderSemanticChip(value: string, tone: string | undefined, role: "type" | "tone" = "tone"): string {
-  const classes = ["mm-chip"];
-  if (role === "type") {
-    classes.push("mm-chip-type");
-  } else {
-    classes.push(`mm-chip-tone-${semanticChipTone(tone)}`);
-  }
-
-  return `<span class="${classes.join(" ")}">${text(value)}</span>`;
+function renderSemanticChip(value: string, tone: string | undefined): string {
+  return `<span class="mm-chip mm-chip-tone-${semanticChipTone(tone)}">${text(value)}</span>`;
 }
 
 function semanticChipTone(tone: string | undefined): "neutral" | "info" | "success" | "warning" | "danger" {
