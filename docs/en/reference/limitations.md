@@ -4,9 +4,11 @@
 
 If the preview differs from the running application, first check which conditions the tools can evaluate.
 
+Check the `sent` case before concluding that a disabled form blocks repeat submissions. Its `state` must match the disabled view. Likewise, a scenario showing a duplicate email error cannot reveal whether a generic response condition also matches 409. Compare the response cases. Test actual receipt, persistence and retries in the implementation.
+
 ## Find the symptom
 
-- **An empty field still appears to allow submission.** Compare `idle` and `authenticating` in [Login](../../../examples/showcase/login-basic.html). The preview applies the named state. Verify conditions marked as unevaluated, such as empty inputs, in the application.
+- **An empty field still appears to allow submission.** Compare `idle` and `authenticating` in [Login](../../../examples/showcase/login-basic.html). In idle the button can be pressed, but A1 step P1 stops incomplete input before dispatch. The form is disabled during authentication. Verify conditions marked as unevaluated, such as empty inputs, in the application.
 - **A visible value does not settle a decision.** [Scenario samples](../guide/scenarios.md) illustrate a view. Supply inputs to [CLI evaluation](cli.md#evaluation), which sends no network requests.
 - **Validation passes but the request has `ready: false`.** Validation checks [nested request keys](actions.md#nested-request-keys). Evaluation expands only one level. Check the affected parameter’s `reason`.
 - **Tools report different warnings.** [Check the versions and recovery steps](../guide/migration.md).

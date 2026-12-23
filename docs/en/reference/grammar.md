@@ -34,22 +34,24 @@ letter = "A" | ... | "Z" | "a" | ... | "z" ;
 digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 name_char = letter | digit | "-" | "_" ;
 name = name_char , { name_char } ;
+id_char = ? Unicode letter (L), number (N) or ASCII hyphen ? ;
+id_name = id_char , { id_char } ;
 
 screen_id = "SCR-" , name ;
-layout_id = "L-" , name ;
-panel_id = "P-" , name ;
-element_id = "E-" , name ;
-action_id = "A-" , name ;
-rule_id = "R-" , name ;
-validation_id = "V-" , name ;
-form_group_id = "F-" , name ;
-partial_id = "PRT-" , name ;
+layout_id = "L-" , id_name ;
+panel_id = "P-" , id_name ;
+element_id = "E-" , id_name ;
+action_id = "A-" , id_name ;
+rule_id = "R-" , id_name ;
+validation_id = "V-" , id_name ;
+form_group_id = "F-" , id_name ;
+partial_id = "PRT-" , id_name ;
 template_id = "TPL-" , name ;
-error_code = "ERR-" , name ;
+error_code = "ERR-" , id_name ;
 object_id = screen_id | layout_id | panel_id | element_id | action_id | rule_id
           | validation_id | form_group_id | partial_id | template_id | error_code ;
 
-marker = name ;
+marker = ? 1–12 ASCII letters, digits, underscores or hyphens, starting with a letter or digit ? ;
 viewport = name ;
 state_name = name ;
 slot_name = name ;
@@ -74,10 +76,14 @@ expression = ? non-empty semantic expression text ? ;
 reference = object_id , [ "." , name , { "." , name } ] ;
 value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
-outcome_item = bullet , key_value ;
+outcome_item = bullet , ( key_value | display_block | update_block | params_block ) ;
+params_block = "params:" , { bullet , ? parameter name ? , ":" , expression } ;
+display_block = "display:" , ? indented list of target and payload properties ? ;
+update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;
 request_item = bullet , http_method , inline_text
-             | bullet , "params:" , { bullet , key_value }
+             | bullet , "params:" , { request_param }
              | bullet , key_value ;
+request_param = bullet , ? request key ? , ":" , expression , [ bullet , "send when:" , expression ] ;
 sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
 service_name = name , { "." , name } ;
@@ -86,6 +92,8 @@ service_name = name , { "." , name } ;
 Use `panel_id` only for placement in Layout or Slot group headings and child references under `Items`. Use `layout_id` for a marker or an action `target`. See [Layout groups](layout.md#groups).
 
 ## Document
+
+This production covers screens. A body can be parsed without front matter, but validation requires `id`, `type` and `title`. See [file types](file-format.md) for template, partial and project IDs.
 
 ```ebnf
 document = [ front_matter ] , screen_heading , { top_level_block } ;
@@ -153,12 +161,14 @@ The recommended section order is:
 ## Entity Headings
 
 ```ebnf
-entity_heading = h3 , [ marker , ":" ] , object_id , [ inline_text ] ;
+entity_heading = element_heading | action_heading | other_heading ;
+element_heading = h3 , [ marker , ":" ] , element_id , inline_text ;
+other_heading = ? section-specific heading for a layout, panel, form group, validation, business rule or error code ? ;
 named_heading = h3 , name , [ inline_text ] ;
 subsection_heading = h4 , inline_text ;
 ```
 
-The marker prefix is optional. It is used when previews or generated reference views should display a short marker.
+The `inline_text` after an element ID gives its type (`Input` in `### E-Email Input`). After an action ID it gives the action name (`Save` in `### A-Save Save`). Include both in their respective headings. See `action_heading` in [Action Grammar](#action-grammar). The marker prefix is optional. It is used when previews or generated reference views should display a short marker.
 
 ## Structured Item Classification
 
@@ -283,24 +293,32 @@ Undefined slot definition properties do not enter the render model and receive w
 
 ### Section Structured Items
 
+A dash in Diagnostic means the key alone raises no diagnostic. Values and placement can still trigger warnings. In Field Validations, for example, `scope: field` is redundant and `run` must be `client`. Unknown keys directly under Form Groups, Preview Scenarios or Business Rules produce an `Unknown structured item` warning and are omitted from output.
+
 #### Form Groups
+
+List one input ID per bullet under [fields](sections.md#form-groups).
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Form Group property. |
-| `description` | canonical | yes | - | Form Group property. |
-| `purpose` | canonical | yes | - | Form Group property. |
-| `fields` | canonical | yes | - | Form Group property. |
-| `submit` | canonical | yes | - | Form Group property. |
+| `marker` | canonical | yes | - | Group marker, e.g. `F1`. |
+| `description` | canonical | yes | - | Description of the group. |
+| `purpose` | canonical | yes | - | Reason for grouping these fields. |
+| `fields` | canonical | yes | - | List of field IDs. |
+| `submit` | canonical | yes | - | Submission action, e.g. `submit: A-Submit`. |
 
 #### View Context
 
+Declare a [display variable](sections.md#view-context) with `type` and `values`.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `type` | canonical | yes | - | View Context property. |
-| `values` | canonical | yes | - | View Context property. |
+| `type` | canonical | yes | - | Use `boolean` for true or false and `enum` for named choices. |
+| `values` | canonical | yes | - | Available choices. Append `*` to the default. |
 
 #### View Context Samples
+
+Select a [sample](sections.md#view-context-samples) by name with `view` in a scenario.
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
@@ -308,23 +326,29 @@ Undefined slot definition properties do not enter the render model and receive w
 
 #### Preview Scenarios
 
+A [baseline named after a state](sections.md#preview-scenarios) takes only `samples` and `route`. Other names require `state`.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `state` | canonical | yes | - | Preview Scenario property. |
-| `model` | canonical | yes | - | Preview Scenario property. |
-| `view` | canonical | yes | - | Preview Scenario property. |
-| `route` | canonical | yes | - | Preview Scenario property. |
-| `samples` | canonical | yes | - | Preview Scenario property. |
-| `before` | canonical | yes | - | Preview Scenario property. |
-| `cases` | canonical | yes | - | Preview Scenario property. |
+| `state` | canonical | yes | - | Name of the state to display. |
+| `model` | canonical | yes | - | Model used in this scenario. |
+| `view` | canonical | yes | - | Sample name from View Context Samples. |
+| `route` | canonical | yes | - | Example path parameters or fragment. |
+| `samples` | canonical | yes | - | Values to display in elements and repeated rows. |
+| `before` | canonical | yes | - | Place this scenario before the named state or scenario. |
+| `cases` | canonical | yes | - | References to outcomes such as `A-SubmitLogin.P1.invalid`. |
 
 #### Preview Scenario Route Entries
+
+Indent each name and value under [route](sections.md#preview-scenarios).
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
 | `route parameter key` | represented-extension | yes | info | Route sample value keyed by screen route parameters. |
 
 #### Preview Scenario Sample Entries
+
+Indent each element ID under [samples](sections.md#preview-scenarios). Nest table and list rows under `rows`.
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
@@ -333,108 +357,128 @@ Undefined slot definition properties do not enter the render model and receive w
 
 #### Validations
 
+Nest a [message](validations.md#error-messages) under each constraint to vary the text.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Validation property. |
-| `description` | canonical | yes | - | Validation property. |
-| `target` | canonical | yes | - | Validation property. |
-| `scope` | canonical | yes | - | Validation property. |
-| `run` | canonical | yes | - | Validation property. |
-| `inputs` | canonical | yes | - | Validation property. |
-| `rules` | canonical | yes | - | Validation property. |
-| `constraints` | canonical | yes | - | Validation property. |
-| `check` | canonical | yes | - | Validation property. |
-| `when` | canonical | yes | - | Validation property. |
-| `message` | canonical | yes | - | Validation property. |
-| `messages` | canonical | yes | - | Validation property. |
-| `error code` | canonical | yes | - | Validation property. |
+| `marker` | canonical | yes | - | Validation marker, e.g. `V1`. |
+| `description` | canonical | yes | - | What this validation checks. |
+| `target` | canonical | yes | - | Field, form group or incoming value to check. |
+| `scope` | canonical | yes | - | Derived from the section. Explicit use raises a warning. |
+| `run` | canonical | yes | - | Values other than `client` raise a warning. |
+| `inputs` | canonical | yes | - | Field IDs to compare in a cross-field validation. |
+| `rules` | canonical | yes | - | Rules included in this validation. |
+| `constraints` | canonical | yes | - | Requirements such as `required` or `email`. |
+| `check` | canonical | yes | - | Test, e.g. `check: digits, final 1..100`. |
+| `when` | canonical | yes | - | Condition for running the check. |
+| `message` | canonical | yes | - | Text to show on failure. |
+| `messages` | canonical | yes | - | Messages on failure. Refer to them as `V-SubmitRequest.messages`. |
+| `error code` | canonical | yes | - | ID declared in Error Codes. |
 
 #### Business Rules
 
+Compare [inputs](rules.md#inputs-expressions-and-mappings) and [named results](rules.md#named-decisions).
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Business Rule property. |
-| `description` | canonical | yes | - | Business Rule property. |
-| `when` | canonical | yes | - | Business Rule property. |
-| `effect` | canonical | yes | - | Business Rule property. |
-| `message` | canonical | yes | - | Business Rule property. |
-| `messages` | canonical | yes | - | Business Rule property. |
-| `appliesTo` | canonical | yes | - | Business Rule property. |
-| `priority` | canonical | yes | - | Business Rule property. |
+| `marker` | canonical | yes | - | Rule marker, e.g. `R1`. |
+| `description` | canonical | yes | - | Decision, e.g. `description: A registered email cannot be reused.` |
+| `when` | canonical | yes | - | Condition, e.g. `when: account.status is locked`. |
+| `effect` | canonical | yes | - | Effect, e.g. `effect: disable E-SignInButton`. |
+| `message` | canonical | yes | - | Wording, e.g. `message: Account is locked.` |
+| `messages` | canonical | yes | - | List of messages. Nonempty entries take precedence over `message`. |
+| `appliesTo` | canonical | yes | - | Document the subject, e.g. `appliesTo: E-Name`. |
+| `priority` | canonical | yes | - | Document priority, e.g. `priority: high`. |
 
 #### Error Codes
 
+In the [declaration](sections.md#error-codes), `ER1` is the marker and `ERR-EMAIL-ALREADY-REGISTERED` the ID.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | canonical | yes | - | Error Code property. |
-| `business rule` | canonical | yes | - | Error Code property. |
-| `target` | canonical | yes | - | Error Code property. |
-| `message` | canonical | yes | - | Error Code property. |
-| `display` | canonical | yes | - | Error Code property. |
-| `tone` | canonical | yes | - | Error Code property. |
-| `description` | canonical | yes | - | Error Code property. |
+| `marker` | canonical | yes | - | Code marker, e.g. `ER1`. |
+| `business rule` | canonical | yes | - | Required. ID of the violated rule. |
+| `target` | canonical | yes | - | Required. Destination such as `E-EmailInput.error`. |
+| `message` | canonical | yes | - | Required. Text for the error code table. |
+| `display` | canonical | yes | - | Required. Display mode such as `inline`. |
+| `tone` | canonical | yes | - | Intent of the message, e.g. `danger`. |
+| `description` | canonical | yes | - | Cause or recovery instructions. |
 
 #### Element Tabs Items
 
+Put the [panel](../guide/gallery.md#part-tabs) under the tab name.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `panel` | canonical | yes | - | Tabs item property. |
-| `action` | canonical | yes | - | Tabs item property. |
-| `active when` | canonical | yes | - | Tabs item property. |
+| `panel` | canonical | yes | - | Region shown when selected. |
+| `action` | canonical | yes | - | Action ID for selection. |
+| `active when` | canonical | yes | - | Condition for selecting this tab. |
 
 #### Element Accordion Items
 
+Put [panel and open when](../guide/gallery.md#part-accordion) under the item name.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `panel` | canonical | yes | - | Accordion item property. |
-| `action` | canonical | yes | - | Accordion item property. |
-| `open when` | canonical | yes | - | Accordion item property. |
+| `panel` | canonical | yes | - | Region shown when expanded. |
+| `action` | canonical | yes | - | Action ID for the item. |
+| `open when` | canonical | yes | - | Condition for expanding this item. |
 
 #### Element ActionMenu Items
 
+Nest the [action ID](../guide/gallery.md#part-actionmenu) under the menu item.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `action` | canonical | yes | - | ActionMenu item property. |
-| `tone` | canonical | yes | - | ActionMenu item property. |
-| `disabled when` | canonical | yes | - | ActionMenu item property. |
+| `action` | canonical | yes | - | Action ID invoked by this item. |
+| `tone` | canonical | yes | - | Meaning of this choice. |
+| `disabled when` | canonical | yes | - | Condition that disables this item. |
 
 #### Element Display Value Properties
 
+Write `label` and `value` at the same depth. Nest metadata under the relevant property.
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `value` | canonical | yes | - | Display value property. |
+| `value` | canonical | yes | - | Input or selection value. |
 | `label` | canonical | yes | - | Display value property. |
 | `placeholder` | canonical | yes | - | Display value property. |
-| `text` | canonical | yes | - | Display value property. |
+| `text` | canonical | yes | - | Read-only text. |
 | `message` | canonical | yes | - | Display value property. |
 | `hint` | canonical | yes | - | Display value property. |
-| `href` | canonical | yes | - | Display value property. |
+| `href` | canonical | yes | - | Link destination. |
 | `src` | canonical | yes | - | Display value property. |
 | `alt` | canonical | yes | - | Display value property. |
 
 #### Element Display Value Metadata
 
+See [source types and examples](elements.md#element-source-metadata).
+
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `kind` | canonical | yes | - | Display value metadata property. |
-| `source` | canonical | yes | - | Display value metadata property. |
-| `format` | canonical | yes | - | Display value metadata property. |
+| `kind` | canonical | yes | - | Value type such as fixed text or data. |
+| `source` | canonical | yes | - | Source of the value. |
+| `format` | canonical | yes | - | Display format. |
 
 #### History Fields
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `label` | canonical | yes | - | History Field property. |
-| `required` | canonical | yes | - | History Field property. |
-| `type` | canonical | yes | - | History Field property. |
+| `label` | canonical | yes | - | Column heading. Defaults to the key. |
+| `required` | canonical | yes | - | Set to `true` to require an entry. Defaults to false. |
+| `type` | canonical | yes | - | `string` (default) or `date`. |
 
 #### History
+
+Compare [custom keys](history.md#history-fields) with [the start of the entry body](history.md#entry-metadata).
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
 | `field key` | represented-extension | yes | info | History entry metadata keyed by History Fields. |
 
 ## Action Grammar
+
+Indent `params:` under a [navigation case](actions.md#navigation) or [server operation](rules.md#action-result-cases), then indent each argument one more level (`params_block`). Only HTTP request parameters (`request_param`) take a nested `send when`, at most once per parameter. A step’s `result:` lists expected results. Match responses with `response` under `case:`.
 
 To read a validation result, use `receive_block` as the `process_item`. Inside it, `validation: V-LoginForm.result` is a `key_value`. Writing `validation: V-LoginForm` directly under the step triggers a warning. Under `receive`, some mistakes go undetected. [Check the ID and the result suffix](./actions.md#receive-and-result).
 
@@ -443,28 +487,31 @@ In a [process branch](./actions.md#case-and-otherwise), only one of stop and con
 ```ebnf
 actions_section = h2 , "Actions" , { action_entity | section_prose } ;
 action_entity = action_heading , { action_item | entity_prose } ;
-action_heading = h3 , [ marker , ":" ] , action_id , [ inline_text ] ;
+action_heading = h3 , [ marker , ":" ] , action_id , inline_text ;
 
 action_item = data_block | from_block | process_block | otherwise_block ;
 data_block = h4 , "Data" , { bullet , data_declaration } ;
+data_declaration = ? action data name and type with nested source, scope or fields ? ;
 from_block = h4 , "From" , { bullet , state_name } ;
 otherwise_block = h4 , "Otherwise" , { outcome_item } ;
 
 process_block = h4 , process_marker , ":" , "Process" , inline_text ,
                 { process_item | process_case | immediate_effect } ;
 process_item = request_block | receive_block | sync_block | server_block
-             | when_item | skip_when_item | parallel_group | resolve_group ;
+             | result_block | when_item | skip_when_item | parallel_group | resolve_group ;
 request_block = bullet , "request:" , { request_item } ;
+result_block = bullet , "result:" , { bullet , inline_text } ;
 receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
 sync_block = bullet , "sync:" , { bullet , sync_detail | bullet , key_value } ;
-server_block = bullet , "server:" , { bullet , service_call | bullet , key_value } ;
+server_block = bullet , "server:" , { bullet , service_call | bullet , key_value | bullet , params_block } ;
 when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
 process_case = bullet , "case:" , name , { outcome_item } , [ flow_directive ] ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
-immediate_effect = bullet , ( "state:" | "navigate:" | "display:" | "update:" | "model:" | "view:" ) , expression ;
+immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
+                 | bullet , ( display_block | update_block ) ;
 ```
 
 ## Non-Canonical Forms

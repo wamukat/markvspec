@@ -8,6 +8,24 @@ Record specification revisions in `## History`. Use the English section names ev
 - **Add a column.** Define the key and label in [History Fields](#history-fields). The [example](#example) uses `ticket` to show `DOC-118` under `Ticket`.
 - **Compare dates.** Check the [rendering rules](#rendering). Basic Info uses the final entry in source order. The document list uses the greatest nonempty date. Invalid dates trigger [diagnostics](#validation).
 
+## Record the first change
+
+Append this to the screen file. If it already has `## History`, append only the entry starting with `### 0.1` and adapt its version, date, author and text.
+
+```markdown markvspec-fragment section=history
+## History
+
+### 0.1
+
+- date: 2026-05-01
+- author: Docs Team
+- reason: Members need a separate entrance.
+
+Added the sign-in screen.
+```
+
+[Export classic HTML](vscode.md) and find row `0.1`. The reason appears in **Reason** and the sentence in **Changes**. A reason alone leaves Changes empty.
+
 ## History Fields
 
 `## History Fields` is optional. Use it when the standard fields need a different
@@ -55,7 +73,18 @@ Effective History Fields always start with these standard fields.
 | `reason` | `Reason` | no | `string` |
 
 Custom fields are merged by key. If a custom field uses one of the standard
-keys, it replaces that standard field definition.
+keys, it replaces that entire definition. To rename Date while preserving both checks, put these lines under `## History Fields`.
+
+```markdown markvspec-fragment section=history
+## History Fields
+
+- date
+  label: Updated
+  required: true
+  type: date
+```
+
+A label alone changes the defaults to optional text. Keep `required: true` to catch omissions and `type: date` to warn about impossible dates such as `2026-02-30`.
 
 ## History
 
@@ -102,6 +131,15 @@ Any field key is syntactically accepted in entry metadata, because the key space
 is defined by `## History Fields`. Undefined keys are preserved by the parser but
 produce a warning diagnostic.
 
+A blank line does not end metadata. Replace the sentence in version `0.2` above with each example and compare the HTML.
+
+| First content after the blank line | Author | Changes | Diagnostic |
+| --- | --- | --- | --- |
+| `- Added examples` | Docs Team | A list | None |
+| `- Change: Added examples` | Docs Team | `-` | Undefined key `Change` |
+| `- author: QA` | QA | `-` | None |
+| A sentence followed by `- author: QA` | Docs Team | Sentence and list | None |
+
 After the first non-metadata body line, later lines belong to the entry body.
 The entry body is rendered as Markdown in the `Changes` column.
 
@@ -134,18 +172,15 @@ The document Basic Info uses the latest history entry in source order:
 - `Date`: the entry `date` field.
 - `Author`: the entry `author` field.
 
-Project `document-list` export uses the greatest non-empty `date` metadata value
-as `lastUpdated`, independently of source order. Parseable values are sorted as
-dates; otherwise the exporter falls back to string ordering. Invalid date values
-still produce diagnostics.
+The final entry supplies these values even if its author is missing. Correct the error in that entry.
 
-## Generated Grammar
+[Document List](cli.md#export-document-list) compares only nonempty `date` values across versions for **Last Updated**. A custom `reviewDate` with `type: date` receives validation but never contributes. Two parseable dates are compared chronologically, otherwise as strings. Invalid values remain candidates and interpretation can vary with the runtime. For example, `2026-02-30` can outrank `2026-03-01`. Fix warnings before exporting.
 
-The generated grammar page lists `History Fields` and `History` in the canonical
-section order and marks History entry field keys as represented extensions:
+<div id="generated-grammar"></div>
 
-- [Grammar](grammar.md)
-- [Sections](sections.md)
+## Use custom columns
+
+Declare `ticket` in [History Fields](#history-fields) before [History](#history). Changing its label leaves the key `ticket` unchanged. See [column properties](grammar.md#history-fields) and [section order](sections.md).
 
 ## Example
 

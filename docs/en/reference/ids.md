@@ -27,9 +27,25 @@ does not show layout chrome or layout markers for it; it only arranges child
 items. Use `L-*` when the region needs a `target`, visibility, disabled state,
 or partial host behavior.
 
+### Characters in headings and references
+
+After `E-`, `L-`, `P-`, `F-`, `A-`, `V-`, `R-` or `ERR-`, use one or more Unicode letters, numbers or ASCII hyphens. IDs are case-sensitive. For screen and template names, use [ASCII letters, digits, hyphens or underscores](grammar.md#lexical-tokens).
+
+In [Hello Screen](../../../examples/showcase/hello-screen.html), change both `### 1:E-Title Heading` and `- E-Title` under `Items`.
+
+| New ID | Heading | Items |
+| --- | --- | --- |
+| `E-表題` or `E-Page-Title` | Recognized as a Heading | Placed |
+| `E-Page_Title` or `E-` | Warning for the underscore or missing name | Unsupported item warning |
+| `E-Page Title` | The ID ends at `E-Page` and the type `Title Heading` triggers a warning | Unsupported item warning |
+
+In `E-EmailInput.value` the ID ends before the period. The suffix reads the field value.
+
 ## Marker-Prefixed Headings
 
-Object headings may include a preview marker before the ID.
+After the ID include the element type or action name, as shown in the first two headings below.
+
+A marker before the ID has 1–12 ASCII characters. Start with a letter or digit, then use letters, digits, `_` or `-`. Both `1` and `A23456789012` work. `_2`, `-2` and `A234567890123` trigger warnings.
 
 ```markdown markvspec-skip reason=requires-elements-context
 ### 5:E-SignInButton Button
@@ -114,13 +130,20 @@ Find `5` in **Display Content Spec**. The ID beside it, `E-SignInButton`, is the
 - state: idle
 ```
 
+## Sharing IDs across viewports
+
+In [Login](../../../examples/showcase/login-basic.html), both `mobile` and `desktop` define `L3:L-MessageArea`. Each layout places the same `E-EmailInput`, defined once in Elements.
+
+- Changing `## Layout: desktop` to `## Layout: mobile` duplicates the layout ID in one viewport (error) and repeats the marker (warning). Restore the viewport.
+- Changing only one heading to `L9:L-MessageArea` triggers a warning about inconsistent markers. Restore `L3` in both layouts.
+
 ## Notes
 
 - IDs are for references; `label` and `text` are for display.
 - Write IDs with an uppercase prefix and a meaningful name.
-- Do not duplicate IDs within the same file.
+- Define an element or action once per file and a layout ID once per viewport.
 - `Items`, `action`, `target`, and `navigate` refer to IDs, not preview markers.
-- Rename IDs carefully so references keep working when screens are split.
+- After renaming an ID, search the entire folder for old references. Save and check Problems in VS Code.
 - Do not mix raw routes, CSS classes, or database primary keys into IDs.
 
 ## Related Pages

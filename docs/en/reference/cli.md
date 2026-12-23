@@ -29,7 +29,7 @@ npx @markvspec/cli@latest --version
 npx @markvspec/cli@latest -v
 ```
 
-Print the installed `@markvspec/cli` version.
+These commands request the latest release. For the executable on your PATH use `markvspec --version` or `markvspec -v`. [Pin the release](../start/cli.md) to compare results. Run `markvspec` with no arguments to check usage. If `--format` is absent, omit it and use classic output.
 
 If results differ from the extension or authoring skill, [check tool versions and recovery steps](../guide/migration.md).
 
@@ -67,6 +67,18 @@ create or revise MarkVSpec source from a planning document. The command exits
 non-zero when the report is `high-risk`.
 With multiple paths, e.g. `diagnose input brief.md notes.md`, the JSON on standard output contains a `reports` array in input order. Exit status is 1 if any report is `high-risk`, otherwise 0.
 
+### Choose an export format
+
+HTML and PDF default to `--format classic`. For a screen specification, supply an explicit input and `--format handoff`. The result is `<base>.handoff.html` or `<base>.handoff.pdf`. Handoff PDF leaves no intermediate HTML. Handoff ignores nearby message files and rejects `--messages`.
+
+With one starting screen you can repeat `--related <screen>` to include related screens. Give distinct screen files. Indexes, templates and partials are ineligible. Save [Account Dashboard](https://github.com/wamukat/MarkVSpec/blob/main/examples/07-project-documents/screens/account-dashboard.vspec.md) and [Account Settings](https://github.com/wamukat/MarkVSpec/blob/main/examples/07-project-documents/screens/account-settings.vspec.md) under `screens` and run from its parent.
+
+```bash
+markvspec export html screens/account-dashboard.vspec.md --format handoff --related screens/account-settings.vspec.md --out review
+```
+
+With `--related`, success prints `Exported` in place of the output path. Open `review/account-dashboard.handoff.html`. Under **6 Transfers across screens**, check the two IDs. These screens declare no transfers. For navigation arrows, use a [project index](../guide/project-documents.md).
+
 ### Export HTML
 
 ```bash
@@ -93,7 +105,7 @@ The CLI reads saved files on disk and produces one PDF per input. Standard outpu
 
 Before sharing, check [links, image alternatives and page breaks](output.md#print).
 
-The CLI leaves an intermediate `<base>.pdf-source.html` next to `<base>.pdf`. Reusing a directory leaves PDFs from earlier batches in place. Use a fresh directory for each run. Only after exit code 0, match the intended inputs to the output paths and [select the PDFs to share](../recipes/pdf-export.md).
+Classic PDF leaves an intermediate `<base>.pdf-source.html` next to `<base>.pdf`. Reusing a directory leaves PDFs from earlier batches in place. Use a fresh directory for each run. Only after exit code 0, match the intended inputs to the output paths and [select the PDFs to share](../recipes/pdf-export.md).
 
 ### Export Document List
 
@@ -186,8 +198,8 @@ Suppose you have `screens/main.vspec.md` and `screens/mobile/form.vspec.md`. The
 With the last pattern, validation and export can succeed even when they skip top-level files. Pass the directory name to include both levels. [Project summaries](#export-project-summary) have additional exclusions.
 
 - Add `--messages markvspec.messages.yml` only if you have a dictionary for custom output labels.
-- `validate`, `export html`, and `export pdf` accept a file, directory, or glob.
-- If no input is passed, the CLI scans the current directory for `.vspec.md` and `.vspec.project.md` files. Specify a file, directory, or pattern in scripts.
+- `validate`, `export html`, and `export pdf` accept multiple files, directories and quoted globs in classic mode. A combined run can succeed even if one pattern matches nothing. Check required patterns separately and compare counts.
+- For validation and classic output, if no input is passed, the CLI scans the current directory for `.vspec.md` and `.vspec.project.md` files. Specify a file, directory, or pattern in scripts.
 - Directory and glob expansion skips `.git` and `node_modules`.
 - `export html` writes `<base>.html`; `export pdf` writes `<base>.pdf`.
 - `login.vspec.md` exports as `login.html` / `login.pdf`.
@@ -196,6 +208,8 @@ With the last pattern, validation and export can succeed even when they skip top
 - If two inputs would write the same output name, export fails instead of overwriting one file with another.
 
 ## Evaluation
+
+[Try changing a receipt value](../start/cli.md#evaluate-a-decision) to see where each JSON key goes.
 
 `evaluate <screen> [snapshot.json]` reads one screen and prints JSON to standard output. Omitting the snapshot supplies `{}`. An evaluation with `status: invalid` exits with 1. Other results, including `unknown` for insufficient information, exit with 0. With [Listing](../../../examples/showcase/listing.html), `{}` leaves the query unknown, `{"query":""}` selects page 1 by default and `{"query":"page="}` is invalid.
 
@@ -235,7 +249,7 @@ The `first` case in [Receipt](../../../examples/showcase/receipt.html) receives 
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-Use `--messages <path>` to override HTML and PDF labels. Check the selected file on the `messages:` line in standard output. For missing labels see [lookup order and supported keys](configuration.md#renderer-message-files).
+Use `--messages <path>` to override classic HTML and PDF labels. Check the selected file on the `messages:` line in standard output. For missing labels see [lookup order and supported keys](configuration.md#renderer-message-files).
 
 ## PDF Environment
 

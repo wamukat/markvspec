@@ -8,6 +8,8 @@ Specify the input check separately from where its feedback appears. A `V-*` ID n
 - **Several fields.** In [Login](../../../examples/showcase/login-basic.html), `V-LoginForm` checks both email and password. The `A-SubmitLogin.P1.invalid` case shows `E-ValidationMessage` in `L-MessageArea`.
 - **Conditional checks.** Set the [target and condition](#validation-targets-and-conditions). Define permissions or contract restrictions in [Business Rules](rules.md).
 
+In [classic output](output.md#rules), compare **Rules** and **Properties** for a validation. In the handoff format, match IDs and source lines in section 4 to the display branch in section 3.
+
 Use `display.message` with `V-*.messages` for the validation’s wording. With `display.element`, the referenced element supplies the wording.
 
 For the order of checks on URL parameters and when values are stored, see [receiving parameters](actions.md#receiving-parameters).
@@ -72,18 +74,18 @@ The table classifies recognized keys as `canonical`. Field and cross-field secti
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `marker` | `canonical` | represented | - | Validation property. |
-| `description` | `canonical` | represented | - | Validation property. |
+| `marker` | `canonical` | represented | - | Validation marker, e.g. `V1`. |
+| `description` | `canonical` | represented | - | What this validation checks. |
 | `target` | `canonical` | represented | - | A missing [target](#targets) is an error. |
 | `scope` | `canonical` | represented | - | Derived from the section. Explicit use raises a warning. |
 | `run` | `canonical` | represented | - | Values other than `client` raise a warning. |
-| `inputs` | `canonical` | represented | - | Validation property. |
-| `rules` | `canonical` | represented | - | Validation property. |
-| `constraints` | `canonical` | represented | - | Validation property. |
-| `check` | `canonical` | represented | - | Validation property. |
-| `when` | `canonical` | represented | - | Validation property. |
-| `message` | `canonical` | represented | - | Validation property. |
-| `messages` | `canonical` | represented | - | Validation property. |
+| `inputs` | `canonical` | represented | - | Field IDs to compare in a cross-field validation. |
+| `rules` | `canonical` | represented | - | Rules included in this validation. |
+| `constraints` | `canonical` | represented | - | Requirements such as `required` or `email`. |
+| `check` | `canonical` | represented | - | Test, e.g. `check: digits, final 1..100`. |
+| `when` | `canonical` | represented | - | Condition for running the check. |
+| `message` | `canonical` | represented | - | Text to show on failure. |
+| `messages` | `canonical` | represented | - | Messages on failure. Refer to them as `V-SubmitRequest.messages`. |
 | `error code` | `canonical` | represented | - | Undefined [error code](rules.md#error-codes) references are errors. |
 <!-- markvspec-generated:reference-validations:end -->
 
@@ -94,8 +96,34 @@ The table classifies recognized keys as `canonical`. Field and cross-field secti
 | `required` | `- required:` | Do not allow an empty value |
 | `email` | `- email:` | Email format |
 | `length: element` | `- length: element` | Use `input rule` `min length` / `max length` metadata |
-| `range: element` | `- range: element` | Use `NumberInput` `min` / `max` / `step` metadata |
+| `range: element` | `- range: element` | Use `NumberInput` `min` or `max`, or both |
 | `pattern` | `- pattern:` | Domain-specific input format |
+
+### Numeric bounds and custom patterns
+
+In [Single Field Validation](../../../examples/showcase/single-field-validation.html), `V-AgeRange` checks `E-AgeInput`. With `range: element`, `min: 13` or `max: 120` alone suffices. Keeping only `step: 1` triggers a warning. Update the message manually whenever the bounds change.
+
+For a username, define the pattern under `input rule`, then put its message under the validation constraint.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Elements
+
+### 3:E-UsernameInput Input
+
+- input rule:
+  - pattern: [a-z0-9-]+
+
+## Field Validations
+
+### V-UsernameRules Username rules
+
+- target: E-UsernameInput
+- constraints:
+  - pattern:
+    - message: Username can contain lowercase letters, numbers, and hyphens.
+```
+
+Removing the input pattern while leaving the validation produces no warning. Compare the field and validation tables. Preview can show the message without checking a typed string. In the implemented screen, verify that `user-1` passes and `user_1` fails.
 
 ### Error Messages
 

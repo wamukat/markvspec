@@ -4,6 +4,33 @@ Separate words that appear on screen from notes for reviewers. Open [Hello Scree
 
 [Look up terms](#terms-title) · [Arrange items](./layout.md) · [Edit elements](./elements.md) · [Choose where to keep data](./screen-data.md)
 
+## Change a button label and its position
+
+In [Hello Screen](../../../examples/editor/hello-screen.html), trace `E-ContinueButton` through the file.
+
+```text
+## Layout: mobile
+└─ ### L1:L-Page Hello page
+   └─ #### Items
+      ├─ - E-Title
+      ├─ - E-Lead
+      └─ - E-ContinueButton
+## Elements
+└─ ### 3:E-ContinueButton Button
+   ├─ - label: Continue
+   └─ - action: A-Continue
+## Actions
+└─ ### A1:A-Continue Continue
+```
+
+1. Under `### 3:E-ContinueButton Button`, change only `label: Continue` to `label: Next`. Check that Next still appears below the paragraph and `action: A-Continue` remains in the source.
+2. Under `#### Items`, move `- E-ContinueButton` above `- E-Lead`. Next should appear between the heading and the paragraph. Move it back below the paragraph.
+3. Find `A-Continue` under Actions. The `3:` and `A1:` markers help match definitions to the diagram. Leave them out of references.
+
+![In the original Hello Screen, Continue is last in Items and appears below the paragraph](../../assets/manual-editing/hello-initial.png)
+
+Use [the complete section map](../reference/structure.md) to follow states, checks and shared content.
+
 <div id="map-title"></div>
 
 ## Match the diagram to the source
