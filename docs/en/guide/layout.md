@@ -4,7 +4,7 @@ To move a button and keep its wording, reorder the IDs in the layout’s `Items`
 
 ## Move a button above a paragraph
 
-In [Hello Screen](../../../examples/editor/hello-screen.html), find `#### Items` under `## Layout: mobile`. Move `- E-ContinueButton` between `- E-Title` and `- E-Lead`.
+Start with the original file. If you edited it, choose **Download** to keep a copy before **Reset**. In [Hello Screen](../../../examples/editor/hello-screen.html), find `#### Items` under `## Layout: mobile`. Move `- E-ContinueButton` between `- E-Title` and `- E-Lead`.
 
 **Before moving the button.** In a vertical `stack`, read the IDs in `Items` from top to bottom. The paragraph comes before “Continue”.
 
@@ -107,6 +107,23 @@ Resizing the preview does not switch layouts automatically. Choose the breakpoin
 ## Group related content with L-*
 
 Use `L-*` layout groups for meaningful units such as forms, headers, lists, detail areas, and message areas. Use `stack` for vertical groups, `row` for horizontal groups, `grid` for grid-like groups, and `inline` for compact inline groups, then use `Items` to state which elements or subgroups belong inside the group.
+
+Try nesting a group in a copy of Contacts before switching to another example. Under `L-Phone`, replace both `Items` entries with a single `- L-Details`. Insert this definition immediately **before** `## Layout: desktop`.
+
+```markdown markvspec-skip reason=requires-layout-context
+### L-Details Contact details
+
+- stack
+
+#### Items
+
+- E-Phone
+- E-Email
+```
+
+Save and check the mobile view. The phone now appears above the email address. The desktop layout keeps its own order. If the mobile view is empty, check the parent’s `- L-Details` line and the child’s two IDs. This example fits in one screen file.
+
+For a search field and button, try [grouping only the search controls](./library-deliver.md#move-the-search-button-to-the-right-on-wide-screens) with the files from the [library exercise](./library.md). For a group with its own file and states, see [partial updates](./partial-updates.md).
 
 The next excerpt shows just the layout of a separate login form.
 

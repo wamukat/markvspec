@@ -62,7 +62,7 @@ To try this in VS Code, save the file as `hello.vspec.md` and run the extensionâ
 
 In `1:E-Title`, the [marker](../reference/ids.md#marker-prefixed-headings) `1` helps you match the wireframe to its tables. Only `E-Title` goes in `Items`.
 
-If you want to keep your changes, save them with **Download** first. Choose **Reset** to restore the paragraph and button.
+If you want to keep your changes, save them with **Download** first. Choose **Reset** to restore the paragraph and button. With that full example, [change the heading and button labels](./elements.md) or [move the button in Items](./layout.md).
 
 <div id="common-patterns"></div>
 
@@ -72,7 +72,7 @@ If you want to keep your changes, save them with **Download** first. Choose **Re
 - Use `### ID Name` or `### marker:ID Name` for objects. The marker is optional; the ID is what references use.
 - Write states as bullets under `## States`; use `*` on one state for the initial state.
 - Put only document-level information in Front Matter. Put element labels, actions, and behavior in the body.
-- Use `##` sections for major concerns. Put visual structure in `Layout` and `Elements`, behavior in `Actions`, and constraints in `Business Rules` or validation-oriented sections.
+- Use `##` sections for major concerns. Put visual structure in `Layout` and `Elements`, behavior in `Actions`, and business decisions in `## Business Rules`, individual input checks in `## Field Validations` and checks across inputs in `## Cross-field Validations`. See [validation examples](./validation.md).
 - Put explanatory prose under `## Notes` or directly under a section. Avoid mixing free-form notes into object property lists.
 - Markdown tables are fine for explanation, but headings and bullets should remain the canonical source.
 

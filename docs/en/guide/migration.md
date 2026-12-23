@@ -16,6 +16,15 @@ For each path, [assess the impact](#assess-the-impact), run `validate --fail-on-
 
 ## Upgrade from 0.8.0 to 0.9.0
 
+Before upgrading, save a copy of the source and its dependencies. In a separate folder with Node.js 22 and npm, save the [Login source](../../../examples/editor/login-basic.html) as `login.vspec.md`. For a historical comparison use the same file in both runs.
+
+```bash
+npx @markvspec/cli@0.8.0 validate login.vspec.md --fail-on-warnings
+npx @markvspec/cli@0.9.0 validate login.vspec.md --fail-on-warnings
+```
+
+Record differences before editing. For each version, replace `validate login.vspec.md --fail-on-warnings` with `export html login.vspec.md --out old` or `export html login.vspec.md --out new` respectively. Repeat with `pdf` in place of `html` if you have a [supported browser](../reference/configuration.md#pdf-export-environment). Resolve unexpected diagnostics or [restore your working versions](#recover-from-mixed-versions) before distributing anything.
+
 Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks in 0.9.0. In 0.9.3, compare `idle` and `authenticating` under [State Views](../reference/output.md#transitions) in the same viewport.
 
 Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. During [CLI evaluation](../reference/cli.md#evaluation), `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
@@ -214,11 +223,15 @@ Split “default if empty” into `on missing` for absent keys and `on blank` fo
 
 Validate digits and range, convert to integer, use `0: 1` in `replace` for an exact same-type match and check final bounds. Decide separately whether zero is an error.
 
-Use `send when` to omit only null status and preserve strings 0 and 1. In [Preferences](../../../examples/showcase/preferences.html), unchecked rows retain IDs and indexes.
+Use `send when` to omit only null status and preserve strings 0 and 1. Check the [Catalog input and request](./screen-data.md#follow-a-value-into-a-request) with both allowed and denied branches. Inspect `A-Receive` for success and failure, then verify that filtering resets the page and paging keeps the accepted filter.
+
+Switch to a separate example. In [Preferences](../../../examples/showcase/preferences.html), unchecked rows retain IDs and indexes.
+
+Compare the submission parameters for a checked and an unchecked row in that example. Verify row IDs and indexes before continuing.
 
 ### 4. Compare outputs
 
-Save the four files from the [receipt example](../reference/cli.md#evaluate-the-instructions-on-a-receipt) in a `receipt` folder. Keep these separate from the earlier screen with the same name. From your working folder, run the commands with the CLI version used in the example. PDF export requires a [supported browser](../reference/configuration.md#pdf-export-environment).
+This last check covers Receipt only. Save the four files from the [receipt example](../reference/cli.md#evaluate-the-instructions-on-a-receipt) in a `receipt` folder. Keep these separate from the earlier screen with the same name. From your working folder, run the commands with the CLI version used in the example. PDF export requires a [supported browser](../reference/configuration.md#pdf-export-environment).
 
 ```sh
 npx @markvspec/cli@0.9.0 validate "receipt/*.vspec.md" --fail-on-warnings
@@ -234,6 +247,6 @@ The input file `receipt-email.json` contains the following data.
 {"transferCase":"A-Go.P1.first","handoffs":{"SCR-REVIEW.A-Go.P1.accepted.completion":{"number":null,"failed":true}}}
 ```
 
-Check Diagnostics. Expect email in display, true for showError and empty handoffs after consumption. In the extension preview, HTML and PDF without a snapshot, check consume in Transfers, unknown reasons in Display references and ancestor conditions in State Views for ready. Verify external contracts and live traffic separately.
+Check Diagnostics. Expect email in display, true for showError and empty handoffs after consumption. In the extension preview, HTML and PDF without a snapshot, check consume in Transfers, unknown reasons in Display references and the `ready` state in State Views. Only trace ancestor conditions if the containing layouts actually declare them. A missing condition and an unevaluated expression mean different things. Verify external contracts and live traffic separately.
 
 If identical inputs give different results, check the fields and exit status against the [CLI evaluation example](../reference/cli.md#evaluation).
