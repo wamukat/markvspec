@@ -1117,6 +1117,8 @@ export function renderDefaultStyles(): string {
 .mm-layout-depth-deep{background:rgba(248,250,252,.55);border-color:#e2e8f0;border-style:dotted}
 .mm-layout-stack{display:flex;flex-direction:column}
 .mm-layout-row{align-items:center;display:flex;flex-direction:row;flex-wrap:wrap}
+/* Size a wrapping group by its narrowest line before deciding to wrap the outer row. */
+.mm-layout-row > :is(.mm-layout-row,.mm-layout-stack:has(.mm-layout-row)){flex:1 1 min-content;max-width:fit-content;min-width:0}
 .mm-layout-grid{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
 .mm-layout-inline{align-items:center;display:inline-flex}
 .mm-layout-disabled{opacity:.72}

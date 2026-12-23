@@ -168,6 +168,51 @@ async function exerciseEditor(failFirst) {
   return issues;
 }
 
+// Exercise the shipped wireframe CSS without depending on a particular screen or template.
+function checkNestedRows() {
+  const frame = document.querySelector("[data-dynamic-preview-output] .mm-wireframe");
+  if (!frame) return ["missing wireframe for nested row check"];
+  const outer = document.createElement("section");
+  outer.className = "mm-layout mm-layout-row mm-align-stretch";
+  outer.style.cssText = "position:absolute;visibility:hidden;max-width:none;width:640px";
+  outer.innerHTML = `
+    <section class="mm-layout mm-layout-stack" style="width:150px">A</section>
+    <section class="mm-layout mm-layout-stack">
+      <div>B</div>
+      <section class="mm-layout mm-layout-row">
+        ${'<span style="width:120px;min-width:120px">Item</span>'.repeat(6)}
+      </section>
+    </section>`;
+  frame.append(outer);
+  try {
+    const [side, main] = outer.children;
+    const row = main.lastElementChild;
+    const issues = [];
+    if (main.offsetTop !== side.offsetTop || main.offsetLeft < side.offsetLeft + side.offsetWidth)
+      issues.push("the outer row wrapped before the inner row");
+    if (row.firstElementChild.offsetTop === row.lastElementChild.offsetTop || row.scrollWidth > row.clientWidth)
+      issues.push("the inner row did not wrap within its available width");
+    outer.style.width = "280px";
+    if (main.offsetTop < side.offsetTop + side.offsetHeight || outer.scrollWidth > outer.clientWidth)
+      issues.push("the outer row must still wrap when its children cannot fit");
+    // Short groups must leave the spare space to longer siblings.
+    outer.style.width = "640px";
+    side.classList.replace("mm-layout-stack", "mm-layout-row");
+    side.style.removeProperty("width");
+    side.replaceChildren(row.firstElementChild.cloneNode(true));
+    row.replaceChildren(...Array.from(row.children).slice(0, 3));
+    main.replaceWith(row);
+    if (side.offsetTop !== row.offsetTop || row.firstElementChild.offsetTop !== row.lastElementChild.offsetTop)
+      issues.push("a short row took space needed to keep its sibling on one line");
+    outer.style.width = "140px";
+    if (row.offsetWidth > outer.clientWidth)
+      issues.push("a wrapped group exceeded its parent on a narrow screen");
+    return issues;
+  } finally {
+    outer.remove();
+  }
+}
+
 async function checkDynamicShowcase(slug, viewport) {
   const label = `${slug} ${viewport.name}`;
   console.log(`Checking ${label}...`);
@@ -217,6 +262,10 @@ async function checkDynamicShowcase(slug, viewport) {
     }
     if (result.horizontalOverflow) {
       failures.push(`${label}: page should not overflow horizontally at ${result.viewport.width}px.`);
+    }
+    if (slug === "hello-screen") {
+      const issues = await page.evaluate(`(${checkNestedRows.toString()})()`);
+      failures.push(...issues.map((issue) => `${label}: ${issue}`));
     }
     const maximizeResult = await page.evaluate(inspectPreviewMaximizeScript());
     if (!maximizeResult.buttonExists) {
