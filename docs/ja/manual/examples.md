@@ -76,7 +76,11 @@
 
 ### 手動で更新する一覧を同じ幅で比べる
 
-別の英語の作例 [Async Fetching](../../../examples/editor/async-loading.html) は、最初の取得も失敗後の再試行も **Refresh** から始めます。`A-RefreshItems` の P1 で `path: /items` を `path: /tasks` に変え、処理詳細の `path` を確認します。**mobile** で送信後の図を比べましょう。
+別の英語の作例 [Async Fetching](../../../examples/editor/async-loading.html) は、最初の取得も失敗後の再試行も **Refresh** から始めます。
+
+1. 作例の **Download** で原文を保存し、[VS Code で開きます](editor.md)。
+2. `A-RefreshItems` の P1 で `path: /items` を `path: /tasks` に変えて保存します。プレビューの **Action Details** で、その工程の `path` が `/tasks` になったことを確認します。
+3. **State Views** の幅を **mobile** にそろえ、送信後の図を比べます。
 
 | 取得中の `fetching` では Refresh が無効 | 成功した `loaded` では表に2行 |
 | --- | --- |

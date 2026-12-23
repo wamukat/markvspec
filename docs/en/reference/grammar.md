@@ -322,7 +322,7 @@ Select a [sample](sections.md#view-context-samples) by name with `view` in a sce
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `view context key` | represented-extension | yes | info | Sample value keyed by View Context definition. |
+| `view context key` | represented-extension | yes | - | Sample value keyed by View Context definition. |
 
 #### Preview Scenarios
 
@@ -344,7 +344,7 @@ Indent each name and value under [route](sections.md#preview-scenarios).
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `route parameter key` | represented-extension | yes | info | Route sample value keyed by screen route parameters. |
+| `route parameter key` | represented-extension | yes | - | Route sample value keyed by screen route parameters. |
 
 #### Preview Scenario Sample Entries
 
@@ -352,8 +352,8 @@ Indent each element ID under [samples](sections.md#preview-scenarios). Nest tabl
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `element id` | represented-extension | yes | info | Sample value keyed by Element id. |
-| `source row key` | represented-extension | yes | info | Sample row value keyed by source data columns. |
+| `element id` | represented-extension | yes | - | Sample value keyed by Element id. |
+| `source row key` | represented-extension | yes | - | Sample row value keyed by source data columns. |
 
 #### Validations
 
@@ -418,7 +418,7 @@ Compare [custom keys](history.md#history-fields) with [the start of the entry bo
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
-| `field key` | represented-extension | yes | info | History entry metadata keyed by History Fields. |
+| `field key` | represented-extension | yes | - | History entry metadata keyed by History Fields. |
 
 ### Nested element items and display values
 

@@ -63,7 +63,7 @@ markvspec validate form-submit-flow.vspec.md --fail-on-warnings
 
 ## 通常形式で配布用のファイルを作る
 
-[VS Code から出力](editor.md#読みやすく整えて渡す)するか、[CLI で検査](#一画面だけ検査する)して以下のコマンドを実行します。
+[VS Code から出力](editor.md#読みやすく整えて渡す)するか、CLI で以下のコマンドを実行します。出力前の[原文の検査](#一画面だけ検査する)は任意です。
 
 ### CLI で HTML または PDF を出力する
 

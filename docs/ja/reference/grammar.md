@@ -358,7 +358,7 @@ Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表�
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `view context key` | represented-extension | あり | info | `View Context` で宣言した名前をキーとするサンプル値。 |
+| `view context key` | represented-extension | あり | - | `View Context` で宣言した名前をキーとするサンプル値。 |
 
 #### Preview Scenarios
 
@@ -382,7 +382,7 @@ Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表�
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `route parameter key` | represented-extension | あり | info | 画面のルートパラメーター名をキーとするサンプル値。 |
+| `route parameter key` | represented-extension | あり | - | 画面のルートパラメーター名をキーとするサンプル値。 |
 
 <div id="preview-scenario-sample-entries"></div>
 
@@ -392,8 +392,8 @@ Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表�
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `element id` | represented-extension | あり | info | 要素 ID をキーとするサンプル値。 |
-| `source row key` | represented-extension | あり | info | 元データの列名をキーとするサンプル行の値。 |
+| `element id` | represented-extension | あり | - | 要素 ID をキーとするサンプル値。 |
+| `source row key` | represented-extension | あり | - | 元データの列名をキーとするサンプル行の値。 |
 
 #### Validations
 
@@ -460,7 +460,7 @@ Form Groups、Preview Scenarios、Business Rules の各定義の直下に、表�
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
-| `field key` | represented-extension | あり | info | `History Fields` で定義した項目に記録する値。 |
+| `field key` | represented-extension | あり | - | `History Fields` で定義した項目に記録する値。 |
 
 ### 要素内の項目と表示する値
 

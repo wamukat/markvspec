@@ -326,7 +326,12 @@ below, rather than by a character-level lexer.`;
 
 function itemTable(items, ja, context) {
   const notes = (ja ? grammarItemNotesJa : grammarItemNotesEn)[context];
-  const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? (ja ? "あり" : "yes") : (ja ? "なし" : "no")} | ${item.diagnosticSeverity ?? "-"} | ${notes?.[item.key] ?? item.description[ja ? "ja" : "en"]} |`);
+  // Dynamic sample and history keys have a classification severity, but valid keys emit no diagnostic.
+  const dynamicKeys = ["view-context-sample.property", "preview-scenario.route-property", "preview-scenario.sample-property", "history-entry.property"];
+  const diagnostic = (item) => dynamicKeys.includes(context) && item.classification === "represented-extension"
+    ? "-"
+    : item.diagnosticSeverity ?? "-";
+  const rows = items.map((item) => `| \`${item.key}\` | ${item.classification} | ${item.represented ? (ja ? "あり" : "yes") : (ja ? "なし" : "no")} | ${diagnostic(item)} | ${notes?.[item.key] ?? item.description[ja ? "ja" : "en"]} |`);
   return `${ja ? "| 項目 | 分類 | 出力 | 診断 | 説明 |" : "| Item | Classification | Output | Diagnostic | Description |"}
 | --- | --- | --- | --- | --- |
 ${rows.join("\n")}`;
