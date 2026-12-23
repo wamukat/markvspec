@@ -211,7 +211,9 @@ export function activate(context: vscode.ExtensionContext): void {
     readMermaidScript: () => readMermaidScript(extensionRootUri),
     logDuration
   });
-  const openPreview = async (resource?: vscode.Uri) => {
+  let previewInPlace = false;
+  let sourceColumn: vscode.ViewColumn | undefined;
+  const showPreview = async (resource: vscode.Uri | undefined, inPlace: boolean) => {
     const document = resource
       ? await vscode.workspace.openTextDocument(resource)
       : vscode.window.activeTextEditor?.document;
@@ -220,15 +222,21 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
 
+    const column = inPlace ? vscode.ViewColumn.Active : vscode.ViewColumn.Beside;
+    if (previewPanel && previewInPlace !== inPlace) {
+      previewPanel.dispose();
+    }
+    previewInPlace = inPlace;
+    sourceColumn = vscode.window.activeTextEditor?.viewColumn;
     previewDocumentUri = document.uri;
 
     if (previewPanel) {
-      previewPanel.reveal(vscode.ViewColumn.Beside);
+      previewPanel.reveal(column);
     } else {
       previewPanel = vscode.window.createWebviewPanel(
         "markvspecPreview",
         "MarkVSpec Preview",
-        vscode.ViewColumn.Beside,
+        column,
         {
           enableScripts: true,
           enableFindWidget: true,
@@ -350,12 +358,12 @@ export function activate(context: vscode.ExtensionContext): void {
             void vscode.window.showWarningMessage("MarkVSpec blocked a reference outside the trusted workspace.");
             return;
           }
-          void vscode.workspace.openTextDocument(vscode.Uri.file(message.path)).then((document) => vscode.window.showTextDocument(document, vscode.ViewColumn.One));
+          void showSource(vscode.Uri.file(message.path));
           return;
         }
 
         if (message.command === "jumpToSource" && previewDocumentUri) {
-          void revealPreviewSourceLocation(previewDocumentUri, message);
+          void revealPreviewSourceLocation(previewDocumentUri, message, showSource);
         }
       }, undefined, context.subscriptions);
     }
@@ -363,6 +371,30 @@ export function activate(context: vscode.ExtensionContext): void {
     cancelScheduledPreviewUpdate();
     updatePreview(document, reservePreviewGeneration(), { force: true });
     scheduleDiagnostics(document);
+  };
+
+  const showSource = async (uri: vscode.Uri) => {
+    const panel = previewPanel;
+    const original = previewDocumentUri;
+    if (!panel || !original) {
+      return;
+    }
+    const document = await vscode.workspace.openTextDocument(uri);
+    if (panel !== previewPanel || original !== previewDocumentUri) {
+      return;
+    }
+    // Let VS Code restore the editor's own selection and scroll position.
+    const viewColumn = previewInPlace ? panel.viewColumn : sourceColumn ?? vscode.ViewColumn.One;
+    const editor = await vscode.window.showTextDocument(document, { viewColumn, preview: false });
+    if (previewInPlace && panel === previewPanel) {
+      panel.dispose();
+    }
+    return editor;
+  };
+  const editSource = async () => {
+    if (previewDocumentUri) {
+      await showSource(previewDocumentUri);
+    }
   };
 
   const onDidChangeTextDocument = (event: vscode.TextDocumentChangeEvent) => {
@@ -403,11 +435,12 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   const onDidChangeActiveTextEditor = (editor: vscode.TextEditor | undefined) => {
-    if (!previewPanel || !editor || !isMarkVSpecDocument(editor.document) || isMarkVSpecProjectDocument(editor.document)) {
+    if (!previewPanel || previewInPlace || !editor || !isMarkVSpecDocument(editor.document) || isMarkVSpecProjectDocument(editor.document)) {
       clearPreviewSourceSelection();
       return;
     }
 
+    sourceColumn = editor.viewColumn;
     if (shouldSkipActiveEditorPreviewUpdate(previewDocumentUri?.toString(), editor.document.uri.toString())) {
       scheduleDiagnostics(editor.document);
       return;
@@ -465,7 +498,9 @@ export function activate(context: vscode.ExtensionContext): void {
     createDocumentSymbolsProvider: createMarkVSpecDocumentSymbolsProvider,
     createCodeActionsProvider,
     formatStructure,
-    openPreview,
+    openPreview: resource => showPreview(resource, false),
+    previewHere: resource => showPreview(resource, true),
+    editSource,
     refreshPreview,
     onDidChangeTextDocument,
     onDidChangeTextEditorSelection,
@@ -538,20 +573,28 @@ function formatPreviewClientErrorDetail(detail: unknown): string {
   }
 }
 
-export async function revealPreviewSourceLocation(documentUri: vscode.Uri, message: Parameters<typeof previewSourceJumpTargetFromMessage>[0]): Promise<void> {
+export async function revealPreviewSourceLocation(
+  documentUri: vscode.Uri,
+  message: Parameters<typeof previewSourceJumpTargetFromMessage>[0],
+  showSource: (uri: vscode.Uri) => Promise<vscode.TextEditor | undefined> = async uri =>
+    vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri), vscode.ViewColumn.One)
+): Promise<void> {
   const target = previewSourceJumpTargetFromMessage(message);
   if (!target) {
     void vscode.window.showWarningMessage("MarkVSpec source location is unavailable for this preview item.");
     return;
   }
 
-  const document = await vscode.workspace.openTextDocument(documentUri);
+  const editor = await showSource(documentUri);
+  if (!editor) {
+    return;
+  }
+  const document = editor.document;
   const startLineIndex = Math.min(target.startLine - 1, Math.max(document.lineCount - 1, 0));
   const endLineIndex = Math.min(target.endLine - 1, Math.max(document.lineCount - 1, 0));
   const start = new vscode.Position(startLineIndex, 0);
   const end = new vscode.Position(endLineIndex, document.lineAt(endLineIndex).text.length);
   const range = new vscode.Range(start, end);
-  const editor = await vscode.window.showTextDocument(document, vscode.ViewColumn.One);
   editor.selection = new vscode.Selection(start, end);
   editor.revealRange(range, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
 }

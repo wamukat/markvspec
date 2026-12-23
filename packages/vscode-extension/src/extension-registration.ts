@@ -8,6 +8,8 @@ export interface RegisterMarkVSpecExtensionOptions {
   createCodeActionsProvider(): vscode.CodeActionProvider;
   formatStructure(): Promise<void> | void;
   openPreview(resource?: vscode.Uri): Promise<void> | void;
+  previewHere(resource?: vscode.Uri): Promise<void> | void;
+  editSource(): Promise<void> | void;
   refreshPreview(): Promise<void> | void;
   onDidChangeTextDocument(event: vscode.TextDocumentChangeEvent): void;
   onDidChangeTextEditorSelection(event: vscode.TextEditorSelectionChangeEvent): void;
@@ -33,6 +35,8 @@ export function registerMarkVSpecExtension(options: RegisterMarkVSpecExtensionOp
   );
   const formatStructure = vscode.commands.registerCommand("markvspec.formatStructure", options.formatStructure);
   const openPreview = vscode.commands.registerCommand("markvspec.openPreview", options.openPreview);
+  const previewHere = vscode.commands.registerCommand("markvspec.previewHere", options.previewHere);
+  const editSource = vscode.commands.registerCommand("markvspec.editSource", options.editSource);
   const refreshPreview = vscode.commands.registerCommand("markvspec.refreshPreview", options.refreshPreview);
   const liveUpdate = vscode.workspace.onDidChangeTextDocument(options.onDidChangeTextDocument);
   const selectionUpdate = vscode.window.onDidChangeTextEditorSelection(options.onDidChangeTextEditorSelection);
@@ -51,6 +55,8 @@ export function registerMarkVSpecExtension(options: RegisterMarkVSpecExtensionOp
     codeActions,
     documentSymbols,
     openPreview,
+    previewHere,
+    editSource,
     refreshPreview,
     liveUpdate,
     selectionUpdate,

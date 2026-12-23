@@ -42,6 +42,8 @@
   "activationEvents": [
     "onLanguage:markvspec",
     "onCommand:markvspec.openPreview",
+    "onCommand:markvspec.previewHere",
+    "onCommand:markvspec.editSource",
     "onCommand:markvspec.formatStructure",
     "onCommand:markvspec.exportHtml",
     "onCommand:markvspec.exportPdf",
@@ -89,6 +91,18 @@
     ],
     "commands": [
       {
+        "command": "markvspec.previewHere",
+        "title": "Preview in Current Editor Group",
+        "category": "MarkVSpec",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "markvspec.editSource",
+        "title": "Edit Source",
+        "category": "MarkVSpec",
+        "icon": "$(edit)"
+      },
+      {
         "command": "markvspec.openPreview",
         "title": "Open Preview",
         "category": "MarkVSpec",
@@ -132,9 +146,19 @@
     "menus": {
       "editor/title": [
         {
+          "command": "markvspec.previewHere",
+          "when": "resourceFilename =~ /(^|\\.)vspec(\\.project)?\\.md$/",
+          "group": "navigation@0"
+        },
+        {
+          "command": "markvspec.editSource",
+          "when": "activeWebviewPanelId == markvspecPreview",
+          "group": "navigation@0"
+        },
+        {
           "command": "markvspec.openPreview",
           "when": "resourceFilename =~ /(^|\\.)vspec(\\.project)?\\.md$/",
-          "group": "navigation"
+          "group": "navigation@1"
         },
         {
           "command": "markvspec.exportHtml",
