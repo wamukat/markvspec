@@ -2,6 +2,8 @@
 
 Open the preview in VS Code to see the screen beside your Markdown. Check the button label you changed in [First Screen](./first-screen.md), then jump from the preview to the line that defines the heading.
 
+Already looking at a drawing? [Jump back to the source](#return-to-the-source) or [check why an edit is missing](#when-preview-looks-wrong).
+
 ## Open Preview
 
 <div id="step-1-open-the-source"></div>

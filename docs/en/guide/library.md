@@ -1,8 +1,10 @@
 # 1 Reserve a book
 
-You want to pick up *Night on the Galactic Railroad* at the Central branch. You press **Reserve this book** and nothing happens right away. Is it safe to press it again?
+You want to pick up *Night on the Galactic Railroad* at the Central branch. You press **Reserve this book** and nothing happens right away. Pressing it twice could reserve the same book twice. Keep the button disabled while the library is processing your request. If the library reports that it was too busy to accept the request, let the reader try again.
 
-In VS Code, you'll write a [reservation specification](https://wamukat.github.io/markvspec/manual-files/library/en/07/book.html), connect a catalog search screen to it, then share both screens in one PDF. Your first goal is to **show a book title in the preview**.
+To see the result in a browser, open the [reservation example](https://wamukat.github.io/markvspec/manual-files/library/en/07/book.html) and compare `waiting` with `failed` in **State Views**. To write your own version, start with VS Code and the MarkVSpec extension below.
+
+You'll write a reservation specification, connect a catalog search screen to it, then share both screens in one PDF. Your first goal is to **show a book title in the preview**.
 
 <figure class="library-pair">
   <figcaption>The two screens you'll build</figcaption>

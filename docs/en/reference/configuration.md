@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.configuration -->
 
-Choose HTML and PDF formats in [VS Code settings](#vs-code-extension-settings) or with [CLI options](#cli-options). Older versions such as 0.9.2 only offer the default (`classic`).
+To switch between `classic` and `handoff`, choose the format for HTML or PDF in [VS Code settings](#vs-code-extension-settings) or with [CLI options](#cli-options). Older versions such as 0.9.2 only offer the default (`classic`).
 
 Message dictionaries apply to preview and classic output. Handoff skips automatic dictionary lookup and rejects an explicit CLI `--messages` option.
 

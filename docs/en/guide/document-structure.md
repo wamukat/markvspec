@@ -5,7 +5,7 @@ Separate words that appear on screen from notes for reviewers. Open [Hello Scree
 <div id="where-data-belongs-in-080"></div>
 <div id="choose-where-to-keep-data-and-for-how-long"></div>
 
-[Look up terms](#terms-title) · [Arrange items](./layout.md) · [Edit elements](./elements.md) · [Choose where to keep data](./screen-data.md)
+[Match the source to the diagram](#match-the-diagram-to-the-source) · [Look up terms](#terms-title) · [Arrange items](./layout.md) · [Edit elements](./elements.md) · [Choose where to keep data](./screen-data.md)
 
 ## Change a button label and its position
 

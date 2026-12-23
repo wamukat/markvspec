@@ -46,7 +46,9 @@ Keep a screen’s fields, states, actions and outcomes together in a `.vspec.md`
 
 A person who skipped a field needs to correct it. Someone who filled in every field but could not send the request needs a different explanation. Compare the two views to decide where each message belongs.
 
-Save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) and open it in VS Code. Run `MarkVSpec: Open Preview`. Under **State Views**, choose **desktop** and compare two scenarios for the same `idle` state.
+In the [browser example](../../../examples/showcase/form-submit-flow.html), find `idle-submit-error` in **State Views**. The wireframe shows “Request could not be submitted.” below **Submit**. Match it to `E-SubmitError` in **Display Content Spec** below the wireframe.
+
+To compare scenarios in VS Code, save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) and open it in VS Code. Run `MarkVSpec: Open Preview`. Under **State Views**, choose **desktop** and compare two scenarios for the same `idle` state.
 
 | What happened | Scenario | What to check |
 | --- | --- | --- |
@@ -54,8 +56,6 @@ Save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/b
 | The fields were valid but the request could not be sent | `idle-submit-error` | `E-SubmitError` appears in `L-MessageArea` below the form. |
 
 What happens while the request is in progress? Switch to `submitting`. The entire form is disabled. Your team can decide which controls to disable to prevent duplicate submissions before anyone builds the form. The preview shows the specified outcomes without sending a real request.
-
-In the [browser example](../../../examples/showcase/form-submit-flow.html), the wireframe for a failed submission shows the destination as “Message area”. To read the message, find `E-SubmitError` in **Display Content Spec** below the wireframe.
 
 <div id="review-a-button-change"></div>
 
