@@ -22,7 +22,8 @@ Save the [registration form source](https://github.com/wamukat/MarkVSpec/blob/ma
 
 ```bash
 npx @markvspec/cli@0.9.3 --version
-npx @markvspec/cli@0.9.3 validate form-submit-flow.vspec.md --fail-on-warnings && npx @markvspec/cli@0.9.3 export html form-submit-flow.vspec.md --out review-0.9.3
+npx @markvspec/cli@0.9.3 validate form-submit-flow.vspec.md --fail-on-warnings &&
+npx @markvspec/cli@0.9.3 export html form-submit-flow.vspec.md --out review-0.9.3
 ```
 
 Open `review-0.9.3/form-submit-flow.html`. To compare another release, change all version numbers and the output folder. This leaves your installed CLI unchanged.
@@ -46,7 +47,7 @@ Expect `readinessLevel` to be `high-risk` and exit code 1. Read `missingInformat
 
 ## Evaluate a decision
 
-Save [Receipt](https://github.com/wamukat/MarkVSpec/blob/main/examples/08-contracts/receipt.vspec.md) as `receipt.vspec.md` and save this input beside it. Choose any JSON filename and use it in the command.
+Save [Receipt](https://github.com/wamukat/MarkVSpec/blob/main/examples/08-contracts/receipt.vspec.md) as `receipt.vspec.md` and save this input beside it. Use `trial.json` here. If you choose another filename, use it in the command too.
 
 ```json
 {
