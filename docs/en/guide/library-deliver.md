@@ -121,7 +121,7 @@ Save and preview the search screen. Look for “Starlight Public Library” abov
 
 Add the same three template lines to `book.vspec.md`. The reservation screen stacks its contents at both widths, so change `## Layout: desktop` to `## Slot: main` without a width. Save and check that the book title appears below the library name.
 
-**Try renaming the library.** Which file and line would you change? Edit one line, save, then reopen each screen's preview to check both. Keep your new name for the rest of the exercise.
+**Try renaming the library.** Which file and line would you change? Edit one line, save, then reopen each screen's preview to check both. If a preview still shows the old name, check that you saved the shared template, close the stale preview and run **MarkVSpec: Open Preview** again from that screen file. Keep your new name for the rest of the exercise.
 
 <details>
 <summary>If only one screen shows the new name</summary>

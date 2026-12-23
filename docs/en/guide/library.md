@@ -216,7 +216,7 @@ In `### E-Reserve Button`, `Button` is the element type. In `### A-Reserve Submi
 <details>
 <summary>Check after comparing the two versions</summary>
 
-The button looked enabled all along. The start states changed from `ready` alone to `ready` and `failed`. The specification now allows another attempt.
+The button looked enabled all along. In the annotated diagram, look for the new action marker on the button in `failed`. The start states changed from `ready` alone to `ready` and `failed`. The specification now allows another attempt.
 
 </details>
 
