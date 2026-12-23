@@ -37,7 +37,9 @@ and file-level references.
 See [File Format](file-format.md) for the current Front Matter fields and source
 shape.
 
-## Project Files
+<div id="project-files"></div>
+
+## Choose screens and templates for the project index
 
 <!-- markvspec-coverage:external-input.project-file-fields -->
 
@@ -136,7 +138,7 @@ See [CLI inputs and outputs](cli.md#inputs-and-outputs) for file expansion. `exp
 | --- | --- |
 | `--out <dir>` / `-o <dir>` | Required output directory for every export. |
 | `--format classic` or `--format handoff` | Choose the format for this HTML/PDF export. Omit if missing from CLI usage. |
-| `--messages <path>` | Explicit renderer message file for classic HTML/PDF export. |
+| `--messages <path>` | Explicit dictionary for classic HTML/PDF. Check [precedence and relative paths](#renderer-message-files). |
 | `--fail-on-warnings` | Make `validate` and `export project-summary` fail on warnings as well as errors. |
 | `--version` / `-v` | Print the installed CLI version. |
 

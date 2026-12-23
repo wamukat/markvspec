@@ -10,7 +10,7 @@ Specify the input check separately from where its feedback appears. A `V-*` ID n
 
 In [classic output](output.md#rules), compare **Rules** and **Properties** for a validation. In the handoff format, match IDs and source lines in section 4 to the display branch in section 3.
 
-Use `display.message` with `V-*.messages` for the validation’s wording. With `display.element`, the referenced element supplies the wording.
+For [feedback beside the email field](../guide/validation.md), set `target: E-EmailInput.error` inside `display`. Use `display.message` with `V-*.messages` for the validation’s wording. With `display.element`, the referenced element supplies the wording.
 
 For the order of checks on URL parameters and when values are stored, see [receiving parameters](actions.md#receiving-parameters).
 
@@ -66,6 +66,8 @@ Omitting `target` or targeting an undefined `E-*`, `F-*` or `L-*` is an error. A
 ```
 
 ### Structured Properties
+
+`target` is required. `when` and `message` are optional, but referencing a validation without wording from `display.message` raises a warning. A dash in Diagnostic applies to the key alone. Field and cross-field sections supply `scope` and `run: client`, whereas the general section does not.
 
 The table classifies recognized keys as `canonical`. Field and cross-field sections supply `scope` as `field` and `cross-field` respectively and set `run` to `client`. The general section supplies neither. Diagnostic covers the key itself. Description covers checks on its use.
 
@@ -182,7 +184,7 @@ Write error messages as `message` rows under each `## Field Validations` constra
 
 In `## Validations` in [Decisions](../../../examples/showcase/decisions.html), `target: E-Name` identifies the field and `when: confirm AND ${rule.field} = required` selects when to check it. Use `check` for the test and `message` for the failure text. Specify visibility independently with `visible when`.
 
-In [Listing](../../../examples/showcase/listing.html), `validation: V-Page` connects the incoming parameter to a check targeting `${entry.page}`. Use `send when` for [outgoing key selection](./actions.md).
+In [Listing](../../../examples/showcase/listing.html), `validation: V-Page` connects the incoming parameter to a check targeting `${entry.page}`. An input of `page=abc` is present and nonempty. It bypasses missing and blank defaults and fails integer conversion, so the incoming value is not stored. Use `send when` for [outgoing key selection](./actions.md#conditional-sending).
 
 ## Notes
 

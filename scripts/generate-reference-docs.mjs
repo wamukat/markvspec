@@ -69,11 +69,11 @@ function replaceGeneratedBlock(content, marker, generated) {
 function renderActions(ja) {
   return `${generatedNotice()}
 
-${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n### 操作の直下に書く項目" : "#### Action Top-Level Structured Items"}
+${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n### 操作の直下に書く項目" : "### Action Top-Level Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.top-level"], ja)}
 
-${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。" : "#### Process Structured Items"}
+${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。" : "### Process Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], ja, ja ? {
     response: "`receive` の下で受信元を、`case` の下で応答条件を指定します。",

@@ -11,6 +11,8 @@ In [Decisions](../../../examples/showcase/decisions.html), `R-Field` classifies 
 
 ## Syntax You Can Write
 
+See [how to declare an error code](sections.md#error-codes) alongside a rule.
+
 ```markdown markvspec-fragment section=business-rules
 ## Business Rules
 
@@ -38,6 +40,8 @@ Declare a rule with the `### R-* Name` form.
 ```
 
 ### Common Properties
+
+Rule properties in the table are optional. An error code requires four properties. A dash in Diagnostic only describes recognition of the key.
 
 In classic static HTML, look in the Business Rules text for `appliesTo`, `priority`, `when` and `effect`. The [classic PDF Properties table](output.md#rules) also lists these four keys. They document intent. They neither schedule operations by priority nor disable inputs. In the preview, Rule Text favors `description` when present, and the Message column shows the effective wording.
 
@@ -71,6 +75,8 @@ In handoff HTML and PDF, look up rule and code IDs in section 4 and compare the 
 | `tone` | `canonical` | represented | - | Intent of the message, e.g. `danger`. |
 | `description` | `canonical` | represented | - | Cause or recovery instructions. |
 <!-- markvspec-generated:reference-rules:end -->
+
+Compare [the marker and code ID in the heading](sections.md#error-codes).
 
 ## Small Example
 
@@ -204,7 +210,7 @@ In [Form Submit Flow](../../../examples/showcase/form-submit-flow.html), an empt
 
 ## Difference From Validator Diagnostics
 
-Validator Diagnostics are tool output from parser / validator checks. `## Business Rules` is author-written specification content for screen decisions.
+A duplicate registration can produce `ERR-EMAIL-ALREADY-REGISTERED` in your application. A missing `target` in that code definition produces a diagnostic about your specification. Validator Diagnostics are tool output from parser / validator checks. `## Business Rules` is author-written specification content for screen decisions.
 
 ## Notes
 
