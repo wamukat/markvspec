@@ -9,7 +9,7 @@ export const legacy = {
   'reference/sections':'syntax','reference/ids':'syntax','reference/actions':'response','reference/validations':'checks',
   'reference/rules':'checks','reference/history':'project','reference/configuration':'labels','reference/vscode':'editor',
   'reference/cli':'cli','reference/output':'read','reference/grammar':'syntax','reference/limitations':'fix',
-  recipes:'examples','recipes/login-form':'handoff','recipes/loading-error':'load','recipes/server-partial-update':'response',
+  recipes:'examples','recipes/login-form':'examples','recipes/loading-error':'load','recipes/server-partial-update':'response',
   'recipes/pdf-export':'share',examples:'examples',
 };
 

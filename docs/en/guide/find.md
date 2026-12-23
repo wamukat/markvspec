@@ -9,7 +9,7 @@ Start with the file or question you have. If you know a Markdown heading or ID, 
 | See what a screen specification looks like | [Try an example in the browser](../examples/index.md#edit-in-the-browser) | Compare the heading in the source and the drawing. No installation is needed. |
 | Write my first screen | [Create a file in VS Code](../start/index.md) | Look for the heading, note and button in that order. |
 | Build a complete example | [Reserve a book](library.md) | Check that the button is disabled while a request is pending. Continue to [search](library-search.md) and [delivery](library-deliver.md). |
-| Change an existing screen | [Jump from the preview to the source](../start/preview.md#return-to-the-source) | Confirm the file and ID before editing. [Record the change](history.md) with its reason. |
+| Change an existing screen | [Jump from the preview to the source](../start/preview.md#return-to-the-source) | Confirm the file and ID. [Add a field to the existing layout](elements.md#add-a-field-to-an-existing-screen). [Record the change](history.md) with its reason. |
 | Share the result | [Save and export](../start/export.md) | Open the delivered file and locate the result for a failed submission. |
 | Read someone else’s document | [Read HTML or PDF](../reference/output.md) | Identify the state, action, message and where it appears. |
 | Update an older file | [Migrate a specification](migration.md) | Match the version or warning to the applicable change. |

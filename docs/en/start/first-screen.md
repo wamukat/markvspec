@@ -41,7 +41,7 @@ states, elements, layout, and actions to produce a meaningful wireframe preview.
 
 When you adapt Hello Screen to your own screen, change it in this order:
 
-1. Update Front Matter `id`, `title`, and `route`.
+1. Update Front Matter `id`, `title`, and `route`. Match the ID and title in the first heading. For example, use `# SCR-VISIT Book a visit` for `id: SCR-VISIT` and `title: Book a visit`.
 2. Replace `Elements` labels and text with real screen copy.
 3. Reorder `Layout` `Items` to match the screen.
 4. Update button and link `action` references to match the intended behavior.

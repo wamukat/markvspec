@@ -14,6 +14,7 @@ Describe a screen’s layout and behavior in one Markdown file. Review the speci
 - **Build a two-screen project.** [Reserve a book](guide/library/), add a catalog search and share both screens in one PDF.
 - **Adapt an example to your screen.** Compare source and output in [Examples](examples/). Follow a [recipe](recipes/) for a login form or a partial update.
 - **Write or edit a specification.** Learn how the pieces fit together in the [Guide](guide/). Look up a property or constraint in the [Reference](reference/).
+- **Share your work.** [Export HTML or PDF in VS Code](start/export/) or [validate and export with the CLI](start/cli/).
 - **Review a document you received.** [Read the HTML or PDF](reference/output/) to find the state after submission and where input errors appear.
 - **Migrate a file to a newer version of MarkVSpec.** Find your version or warning in the [migration guide](guide/migration/).
 

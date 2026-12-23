@@ -1,6 +1,6 @@
 # Export
 
-Save your [first screen](./index.md#hello-source) and choose a format for the people who will read it. For several screens, open a `.vspec.project.md` file.
+Save your [first screen](./index.md#hello-source) and choose a format for the people who will read it. For several screens, open a [project file](#export-a-project). In VS Code, classic project HTML gives an overview. Choose PDF, handoff HTML or CLI HTML to include the screen specifications.
 
 - Choose [HTML](#html) for browsing the specification and checking states and actions.
 - Choose [PDF](#pdf) for printing or distributing a paginated copy. You’ll need a supported browser.

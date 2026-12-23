@@ -2,6 +2,23 @@
 
 When adapting a welcome screen for registration, you might want to rename the button or move it above the instructions. Edit the element for the wording and the [layout](./layout.md) for its position.
 
+## Add a field to an existing screen
+
+Open [Hello Screen](../../../examples/editor/hello-screen.html). Keep the existing IDs. To collect an email address above the button, make two edits.
+
+1. Under `#### Items`, insert `- E-Email` immediately before `- E-ContinueButton`.
+2. Append this definition to `## Elements`, before `## Actions`.
+
+```markdown markvspec-fragment section=elements
+### E-Email Input
+
+- label: Email
+```
+
+In the mobile preview, check that Email appears once between the paragraph and Continue. The new field does not send data. If your screen also has a desktop layout, add the same ID to its `Items` and check both widths. Define the field only once.
+
+To replace the field with a phone number instead, change its definition to `### E-Phone Input` and `- label: Phone`. Replace every reference to `E-Email` with `E-Phone`, including both layouts. Check that Email is gone and Phone appears once at each width. For a wording change alone, keep the ID and edit only the label.
+
 ## Rename a heading and a button
 
 Open [Hello Screen](../../../examples/editor/hello-screen.html) and edit two lines under `## Elements`.
