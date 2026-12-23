@@ -6,7 +6,7 @@
 
 - **何をきっかけに動くか**　要素の [`action event` の値と省略時の動作](elements.md#common-properties)、[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
 - **どの階層に書くか**　[操作の直下](#操作の直下に書く項目)と[工程内](#工程に書く項目)の項目を照合します。工程直下の `result` と、分岐の下に置く `business rule`、`error code` は、[応答の受信と処理結果](#receive-and-result)で階層を確認できます。
-- **何を送るか**　[HTTP 要求](#http-request)、[条件付き送信](#条件付き送信)、[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
+- **要求を送るか、何を含めるか**　要求全体は[工程の条件](#process-conditions)で制御します。[HTTP 要求](#http-request)に含める項目は[送信するキーの条件](#送信するキーを条件で選ぶ)と[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
 - **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[遷移](#navigation)、[display による部分更新](#partial-update)、[更新と代入](#update-model-and-view)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 
 ## 書ける構文
@@ -104,7 +104,7 @@
 
 **工程を実行するかどうかを試すには**　[CLI の評価](./cli.md#評価)では、画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを `evaluate` に渡します。端末に出る結果を確認します。入力用の JSON を仕様書に貼り付ける必要はありません。
 
-工程直下の `when: idle` が偽なら、`evaluate` は要求全体をスキップします。`skip when: idle` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#条件付き送信) は偽でもそのキーだけを省きます。
+工程直下の `when: idle` が偽なら、`evaluate` は要求全体をスキップします。`skip when: idle` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#送信するキーを条件で選ぶ) は偽でもそのキーだけを省きます。
 
 <div id="parallel-and-resolve"></div>
 
@@ -211,9 +211,13 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
     - userId: ${route.userId}
 ```
 
-#### 条件付き送信
+<div id="条件付き送信"></div>
 
-[Preferences](../../../examples/showcase/preferences.html) の `A-Save.P1` では、行ごとに ID と名前を送り、選択した行だけにフラグを付けます。`request.params` の項目ごとに、直下に一つだけ `send when` を置けます。
+#### 送信するキーを条件で選ぶ
+
+`request.params` の項目直下に `send when` を一つ置き、そのキーを含める条件を指定します。要求全体を送るかどうかは[工程の条件](#process-conditions)で指定します。
+
+[Preferences](../../../examples/showcase/preferences.html) の `A-Save.P1` では、行ごとに ID と名前を送り、選択した行だけにフラグを付けます。
 
 ```markdown
 - interestList[].attrId: E-Id.value
@@ -243,7 +247,7 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 
 `send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
 
-`send when` が決めるのは HTTP 要求にそのキーを含めるかどうかです。サービス呼び出しで引数に `null` を渡せるか、サービスから先の通信で値を省くかは、それぞれの呼び出し先の仕様で確認してください。
+サービス呼び出しで引数に `null` を渡せるか、サービスから先の通信で値を省くかは、それぞれの呼び出し先の仕様で確認してください。
 
 #### 多段の繰り返しキー
 
