@@ -15,7 +15,7 @@ Already looking at a drawing? [Jump back to the source](#return-to-the-source) o
 If you just created `hello.vspec.md` in [First Screen](./first-screen.md), keep it open. To try a change without editing an original, [install the extension](./index.md) and choose a starting point.
 
 - **Sample screen.** Open [Hello Screen on GitHub](https://github.com/wamukat/MarkVSpec/blob/v0.9.4/examples/01-basics/hello-screen.vspec.md), select **Raw** and copy the entire text into a new file. Save it as `hello.vspec.md`. Check that the first three lines are `---`, `id: SCR-HELLO` and `type: screen`. Saving the GitHub page itself can include HTML.
-- **Your own screen.** Choose a `.vspec.md` file with a button. Note its initial state, the button ID and the current label. Use these in place of the sample values below.
+- **Your own screen.** Choose a `.vspec.md` file with a button. Note the viewport, initial state, button ID and label. Use those in place of the sample values below. For the jump back to the source, use an item with a jump hint if your screen has no `E-Title`.
 
 To keep the original intact, copy the file into a separate practice folder. If it uses templates or partials, copy the project folder so relative paths still work. Close the original preview, open the copy and check its folder in the editor tab’s tooltip.
 
@@ -29,17 +29,17 @@ On the right, find **State Views → mobile → idle**. Check the button below �
 
 ![The label in the editor and the preview button both read Next](../../assets/walkthrough/next-en.png)
 
-If nothing changes, save the file and run `MarkVSpec: Refresh Preview`.
+With **Auto update** on, the side-by-side preview follows edits before you save. Selecting another screen tab changes the preview target. If nothing changes, check the file name, save your edit and run `MarkVSpec: Refresh Preview`.
 
 If you made a copy, save your edit and check the same button in the initial state. Open the original in a separate window and verify that its label is unchanged. Return to the copy before continuing.
 
 ## Return to the source
 
-To edit the heading, find **Element Summary** below the wireframe.
+To resume editing where you left off, click the pencil (**Edit Source**). To jump to a particular item instead, find **Element Summary** below the wireframe. This example uses the heading in Hello Screen.
 
 ![E-Title in the first row of the Marker/ID column](../../assets/walkthrough/jump-en.png)
 
-Hover over `E-Title` in the element table for the current state. When you see “Double-click or press Enter to jump to source”, double-click the item or focus it and press Enter. VS Code selects `### E-Title Heading` in the source.
+Hover over `E-Title` in the element table for the current state. When you see “Double-click or press Enter to jump to source”, double-click the item or focus it and press Enter. VS Code selects the heading that defines `E-Title` in the source.
 
 ![Selected heading definition above the label in the editor](../../assets/walkthrough/heading.png)
 
