@@ -126,7 +126,7 @@ Use a specialized type to express a distinction. For example, date entry and dat
 The ten types listing `width` accept `short`, `medium`, `long` and `full` as relative sizes. The [search field](../../../examples/showcase/event-triggers.html) uses `width: medium`.
 
 - On `Input`, `width: 240px` raises a warning. On `Button`, `width: medium` raises an informational diagnostic for an extension property. Both values are preserved but neither changes the width. See [dimension limits](limitations.md#read-input-widths-in-existing-files).
-- An unknown type such as `Widget` raises a warning. [Grammar diagnostics and output](grammar.md#structured-item-classification) distinguish preserved extension properties from text retained only in the source.
+- An unknown type such as `Widget` raises a warning. A placed `### E-Help Widget` with only `label: Help` can show the word Help without supplying a dedicated control. [Grammar diagnostics and output](grammar.md#structured-item-classification) distinguish preserved extension properties from text retained only in the source.
 
 ### Rows and numeric steps
 
@@ -271,7 +271,7 @@ Use these three properties consistently:
   `Heading`, `Paragraph`, `Text`, `Banner`, and `Toast` entries.
 - `label`: visible name of a control or link. Use it for `Button`, `Input`,
   `Select`, `Checkbox`, `RadioGroup`, `Switch`, and `Link`.
-- `value`: current value, binding name, or sample value for input-like elements.
+- `value`: current value, binding name, or sample value for input-like elements. See [when initial value applies](#display-references).
 
 For a new `Heading`, set `level` and `text`. If a heading already has a `label`, as in [Hello Screen](../start/index.md#hello-source), edit its value. To switch to `text`, replace `label`. If you keep both, `label` takes precedence.
 
@@ -340,6 +340,7 @@ In [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html),
 
 ## Related Pages
 
+- [Place elements in Items](layout.md#items)
 - [Sections](sections.md)
 - [Actions](actions.md)
 - [Validations](validations.md)

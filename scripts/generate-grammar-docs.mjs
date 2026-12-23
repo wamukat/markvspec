@@ -188,7 +188,7 @@ ${keyList(commonElementPropertyKeys)}
 
 ${ja
     ? "[共通の属性](elements.md#common-properties)で値の書き方を、[要素の一覧](elements.md#common-types)で型ごとに使える属性を確認できます。未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。"
-    : "Element type-specific properties are handled from `elementTypeRegistry` together with this grammar definition. Undefined properties are preserved extension items and receive information diagnostics."}
+    : "Compare [type-specific keys](elements.md#common-types) with [common properties](elements.md#common-properties). Undefined properties are preserved extension items and receive information diagnostics."}
 
 ${heading(ja, "###", "Layout Metadata Properties", "レイアウトの属性")}
 
@@ -208,7 +208,7 @@ ${keyList(slotDefinitionPropertyKeys)}
 
 ${ja
     ? "[Slots と Slot の記入例](sections.md#slots)で、テンプレートの定義と画面側の指定を見比べます。スロットの定義で未定義の属性を使うと、表示用のデータに含まれず警告が出ます。"
-    : "Undefined slot definition properties do not enter the render model and receive warning diagnostics."}
+    : "Compare [slot declarations and content](sections.md#slots). Undefined slot definition properties do not enter the render model and receive warning diagnostics."}
 
 ${ja ? '<div id="節別の項目"></div>\n\n' : ""}${heading(ja, "###", "Section Structured Items", "節別の項目名と診断")}
 
@@ -266,7 +266,7 @@ ${ja ? '<div id="同期処理の診断"></div>\n\n' : ""}${heading(ja, "##", "Sy
 
 ${ja
     ? "`sync:` は[アクション](actions.md)で使える標準の記法です。値を付けずに書いたサービス呼び出しや計算式も、キーと値の組も、`sync:` の下では標準の項目として扱うため、拡張項目の通知は出ません。工程内で文法にないブロックを使うと、拡張データとして保持され、情報（`info`）として通知されることがあります。"
-    : "`sync:` is canonical in this grammar and in the Actions reference. Value-less service or calculation entries and key/value entries under `sync:` are standard process details, not extension item information diagnostics. Unknown process detail blocks outside the canonical Action EBNF may still be retained as extension data with information diagnostics."}
+    : "See [process steps](actions.md#blocks) for a `sync:` example. Value-less service or calculation entries and key/value entries under `sync:` are standard process details, not extension item information diagnostics. Unknown process detail blocks outside the canonical Action EBNF may still be retained as extension data with information diagnostics."}
 `;
 }
 
@@ -281,7 +281,7 @@ function intro(ja) {
 このページで、仕様書の記法と検証時の制約を確認できます。`
     : `MarkVSpec reads headings, lists, tables and paragraphs after Markdown parsing. Heading levels, section titles, list text and nesting determine their meaning. Markdown handles indentation, line wrapping and inline formatting.
 
-- **Read an ID.** Find \`element_id\` under [lexical tokens](#lexical-tokens). The sequence \`"E-" , name\` means a fixed prefix followed by a name. See [IDs and markers](ids.md) for examples.
+- **Read an ID.** Find \`element_id\` under [lexical tokens](#lexical-tokens). The sequence \`"E-" , id_name\` means a fixed prefix followed by a name. See [IDs and markers](ids.md) for examples.
 - **Place a section.** Follow [document](#document) to [recognized sections](#recognized-sections) and compare the [recommended order](sections.md).
 - **Check a process.** Compare [action grammar](#action-grammar) with [action examples](actions.md). For syntax that parses with a warning, check [non-canonical forms](#non-canonical-forms) and [semantic constraints](#semantic-constraints).
 
@@ -406,11 +406,10 @@ function contextTables(ja) {
       itemTable(grammarStructuredItemDefinitionsByContext[context] ?? [], ja, context)
     ].filter(Boolean).join("\n\n"))
     .join("\n\n");
-  if (!ja) return tables(entries);
   const elementItem = ([context]) => context.startsWith("element.");
   return [
     tables(entries.filter((entry) => !elementItem(entry))),
-    "### 要素内の項目と表示する値",
+    ja ? "### 要素内の項目と表示する値" : "### Nested element items and display values",
     tables(entries.filter(elementItem))
   ].join("\n\n");
 }
@@ -426,11 +425,11 @@ function nonCanonicalList(ja) {
     ]
     : [
       "- HTTP method/path entries such as `POST /login` under `server:`. Put them under `request:`.",
-      "- Raw framework attributes such as htmx attributes, CSS selectors, raw colors, widths, heights, classes, and implementation-level styling in authored DSL."
+      "- Raw framework attributes such as htmx attributes, CSS selectors, raw colors, pixel dimensions and CSS classes. Use [relative width presets](elements.md#width) on supported inputs."
     ];
   return ja
     ? `次の記法は診断や互換性のためにのみ認識します。新しい仕様書では使わないでください。分岐ごとの結果は、[工程と分岐の例](actions.md#case-and-otherwise)に沿って各 \`case\` の下に結果を書きます。\n\n${lines.concat(extra).join("\n")}`
-    : `The following forms are recognized only for diagnostics or compatibility and are not canonical grammar:\n\n${lines.concat(extra).join("\n")}`;
+    : `Use [the process and case example](actions.md#case-and-otherwise) to write outcomes inside each case. The following forms are recognized only for diagnostics or compatibility.\n\n${lines.concat(extra).join("\n")}`;
 }
 
 function semanticConstraints(ja) {
@@ -449,7 +448,7 @@ function semanticConstraints(ja) {
     : [
       "One document represents one screen.",
       "Only one state may be marked as initial with `*`.",
-      "Referenced `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, and `SCR-*` IDs should exist in the related document set.",
+      "Referenced `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, and `SCR-*` IDs should exist in the related document set. Check [uniqueness across viewports](ids.md#sharing-ids-across-viewports).",
       "`Heading` uses `level: 1` through `level: 6`.",
       "`variant` is priority: `primary`, `secondary`, or `tertiary`.",
       "`tone` is semantic intent: `neutral`, `info`, `success`, `warning`, or `danger`.",

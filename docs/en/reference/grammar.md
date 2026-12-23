@@ -4,7 +4,7 @@
 
 MarkVSpec reads headings, lists, tables and paragraphs after Markdown parsing. Heading levels, section titles, list text and nesting determine their meaning. Markdown handles indentation, line wrapping and inline formatting.
 
-- **Read an ID.** Find `element_id` under [lexical tokens](#lexical-tokens). The sequence `"E-" , name` means a fixed prefix followed by a name. See [IDs and markers](ids.md) for examples.
+- **Read an ID.** Find `element_id` under [lexical tokens](#lexical-tokens). The sequence `"E-" , id_name` means a fixed prefix followed by a name. See [IDs and markers](ids.md) for examples.
 - **Place a section.** Follow [document](#document) to [recognized sections](#recognized-sections) and compare the [recommended order](sections.md).
 - **Check a process.** Compare [action grammar](#action-grammar) with [action examples](actions.md). For syntax that parses with a warning, check [non-canonical forms](#non-canonical-forms) and [semantic constraints](#semantic-constraints).
 
@@ -257,7 +257,7 @@ In this table, `validation` supplies the result of an input check. In the [Login
 - `action`
 - `action event`
 
-Element type-specific properties are handled from `elementTypeRegistry` together with this grammar definition. Undefined properties are preserved extension items and receive information diagnostics.
+Compare [type-specific keys](elements.md#common-types) with [common properties](elements.md#common-properties). Undefined properties are preserved extension items and receive information diagnostics.
 
 ### Layout Metadata Properties
 
@@ -289,7 +289,7 @@ Undefined layout metadata is a preserved extension item and receives an informat
 - `purpose`
 - `description`
 
-Undefined slot definition properties do not enter the render model and receive warning diagnostics.
+Compare [slot declarations and content](sections.md#slots). Undefined slot definition properties do not enter the render model and receive warning diagnostics.
 
 ### Section Structured Items
 
@@ -404,6 +404,24 @@ In the [declaration](sections.md#error-codes), `ER1` is the marker and `ERR-EMAI
 | `tone` | canonical | yes | - | Intent of the message, e.g. `danger`. |
 | `description` | canonical | yes | - | Cause or recovery instructions. |
 
+#### History Fields
+
+| Item | Classification | Output | Diagnostic | Description |
+| --- | --- | --- | --- | --- |
+| `label` | canonical | yes | - | Column heading. Defaults to the key. |
+| `required` | canonical | yes | - | Set to `true` to require an entry. Defaults to false. |
+| `type` | canonical | yes | - | `string` (default) or `date`. |
+
+#### History
+
+Compare [custom keys](history.md#history-fields) with [the start of the entry body](history.md#entry-metadata).
+
+| Item | Classification | Output | Diagnostic | Description |
+| --- | --- | --- | --- | --- |
+| `field key` | represented-extension | yes | info | History entry metadata keyed by History Fields. |
+
+### Nested element items and display values
+
 #### Element Tabs Items
 
 Put the [panel](../guide/gallery.md#part-tabs) under the tab name.
@@ -460,22 +478,6 @@ See [source types and examples](elements.md#element-source-metadata).
 | `source` | canonical | yes | - | Source of the value. |
 | `format` | canonical | yes | - | Display format. |
 
-#### History Fields
-
-| Item | Classification | Output | Diagnostic | Description |
-| --- | --- | --- | --- | --- |
-| `label` | canonical | yes | - | Column heading. Defaults to the key. |
-| `required` | canonical | yes | - | Set to `true` to require an entry. Defaults to false. |
-| `type` | canonical | yes | - | `string` (default) or `date`. |
-
-#### History
-
-Compare [custom keys](history.md#history-fields) with [the start of the entry body](history.md#entry-metadata).
-
-| Item | Classification | Output | Diagnostic | Description |
-| --- | --- | --- | --- | --- |
-| `field key` | represented-extension | yes | info | History entry metadata keyed by History Fields. |
-
 ## Action Grammar
 
 Indent `params:` under a [navigation case](actions.md#navigation) or [server operation](rules.md#action-result-cases), then indent each argument one more level (`params_block`). Only HTTP request parameters (`request_param`) take a nested `send when`, at most once per parameter. A step’s `result:` lists expected results. Match responses with `response` under `case:`.
@@ -516,7 +518,7 @@ immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , ex
 
 ## Non-Canonical Forms
 
-The following forms are recognized only for diagnostics or compatibility and are not canonical grammar:
+Use [the process and case example](actions.md#case-and-otherwise) to write outcomes inside each case. The following forms are recognized only for diagnostics or compatibility.
 
 - `Triggered`: Legacy trigger wrapper. Use Element action or Events.
 - `Effects`: Legacy effect wrapper.
@@ -526,7 +528,7 @@ The following forms are recognized only for diagnostics or compatibility and are
 - `conditions`: Old process wrapper label.
 - `cases`: Old process wrapper label.
 - HTTP method/path entries such as `POST /login` under `server:`. Put them under `request:`.
-- Raw framework attributes such as htmx attributes, CSS selectors, raw colors, widths, heights, classes, and implementation-level styling in authored DSL.
+- Raw framework attributes such as htmx attributes, CSS selectors, raw colors, pixel dimensions and CSS classes. Use [relative width presets](elements.md#width) on supported inputs.
 
 ## Semantic Constraints
 
@@ -534,7 +536,7 @@ These constraints are intentionally outside the EBNF body:
 
 - One document represents one screen.
 - Only one state may be marked as initial with `*`.
-- Referenced `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, and `SCR-*` IDs should exist in the related document set.
+- Referenced `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, and `SCR-*` IDs should exist in the related document set. Check [uniqueness across viewports](ids.md#sharing-ids-across-viewports).
 - `Heading` uses `level: 1` through `level: 6`.
 - `variant` is priority: `primary`, `secondary`, or `tertiary`.
 - `tone` is semantic intent: `neutral`, `info`, `success`, `warning`, or `danger`.
@@ -544,4 +546,4 @@ These constraints are intentionally outside the EBNF body:
 
 ## Sync Diagnostics
 
-`sync:` is canonical in this grammar and in the Actions reference. Value-less service or calculation entries and key/value entries under `sync:` are standard process details, not extension item information diagnostics. Unknown process detail blocks outside the canonical Action EBNF may still be retained as extension data with information diagnostics.
+See [process steps](actions.md#blocks) for a `sync:` example. Value-less service or calculation entries and key/value entries under `sync:` are standard process details, not extension item information diagnostics. Unknown process detail blocks outside the canonical Action EBNF may still be retained as extension data with information diagnostics.

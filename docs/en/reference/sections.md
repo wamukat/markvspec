@@ -12,7 +12,9 @@ A `##` section tells the parser how to read the headings and bullets that follow
 Start with the [section map](structure.md#sections). Write `## Layout: mobile` or another named viewport. A bare `## Layout` triggers a warning and its contents are ignored. See [Layout](./layout.md) for placement rules. The table after the excerpt gives the recommended order. Include only the sections you need.
 For ordering warnings and missing fields, see [file diagnostics](./file-format.md#diagnostics).
 
-## Syntax You Can Write
+<div id="syntax-you-can-write"></div>
+
+## Section order with state and layout examples
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## States
@@ -110,7 +112,7 @@ A non-input in `fields` raises a warning. A missing element or an undefined `sub
 
 ## Events
 
-Use `## Events` to trigger an action on a lifecycle event such as page load. Define the action in `## Actions`.
+Use `## Events` to trigger an action on a lifecycle event such as page load. Follow the [action heading](actions.md#action-heading) to its [outcome branches](actions.md#case-and-otherwise).
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Events

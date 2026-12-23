@@ -77,7 +77,9 @@ Open the [minimal Markdown example](../guide/markdown-model.md#minimal-example) 
 
 The outlined reference chip in this cell shows the wireframe marker followed by the element ID. If you omit the marker, the ID takes its place. Both copies of the ID refer to the same element. In HTML this link opens **State Views** in the same document.
 
-## Syntax You Can Write
+<div id="syntax-you-can-write"></div>
+
+## Trace layout, element and action references
 
 This excerpt shows the references within a screen.
 
@@ -148,6 +150,7 @@ In [Login](../../../examples/showcase/login-basic.html), both `mobile` and `desk
 
 ## Related Pages
 
+- [Place elements in Items](layout.md#items)
 - [File Format](./file-format.md)
 - [Sections](./sections.md)
 - [Elements](./elements.md)

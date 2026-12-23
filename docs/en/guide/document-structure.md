@@ -2,6 +2,9 @@
 
 Separate words that appear on screen from notes for reviewers. Open [Hello Screen](../../../examples/editor/hello-screen.html) and find `## Elements`.
 
+<div id="where-data-belongs-in-080"></div>
+<div id="choose-where-to-keep-data-and-for-how-long"></div>
+
 [Look up terms](#terms-title) · [Arrange items](./layout.md) · [Edit elements](./elements.md) · [Choose where to keep data](./screen-data.md)
 
 ## Change a button label and its position
@@ -159,8 +162,3 @@ Owner: design team.
 
 Users can reset a forgotten password.
 ```
-
-<div id="where-data-belongs-in-080"></div>
-<div id="choose-where-to-keep-data-and-for-how-long"></div>
-
-The guide to keeping a page number from a URL for later use has moved to [Screen Data](./screen-data.md).

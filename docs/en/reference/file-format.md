@@ -40,6 +40,8 @@ locale: en
 - gap: md
 ```
 
+The star in `idle*` marks the initial [state](sections.md#states).
+
 ### Front Matter
 
 <!-- markvspec-coverage:external-input.front-matter-fields -->
@@ -61,7 +63,7 @@ Front Matter contains document-level metadata only.
 
 Do not put element properties, actions, or layout items in Front Matter. Put them in the Markdown body.
 
-For preview and export labels, set `messages` to a relative path inside the source directory. Absolute paths and paths outside it trigger warnings. See [dictionary lookup and invalid values](configuration.md#renderer-message-files).
+For preview and classic export labels, set `messages` to a relative path inside the source directory. Absolute paths and paths outside it trigger warnings. See [dictionary lookup and invalid values](configuration.md#renderer-message-files).
 
 Use `references.partials` when a screen or template references `PRT-*` partial
 documents. Missing `references.partials` entries are reported as diagnostics,
@@ -72,7 +74,9 @@ See [Partial Updates](../guide/partial-updates.md) for mapping host states
 to partial states with `partial.states`. [Project Documents](../guide/project-documents.md)
 explains when a `navigate` destination matches a screen's `route`.
 
-### Template
+<div id="template"></div>
+
+### Reference templates and partials from a screen
 
 Pair the shared frame ID with its relative source path in the screen’s Front Matter. The project index lists templates separately under `templates`.
 
@@ -123,7 +127,9 @@ The index lists files explicitly. It does not scan directories.
 - An entry’s optional `title` supplies the title in project lists and screen entries in the PDF table of contents when the source lacks one. The source still reports an error for its missing `title`.
 - A screen entry can specify a shared frame by ID in `template`. The screen source’s `template.id` takes precedence when present. If the source specifies `template.src`, MarkVSpec loads the template from that path.
 
-#### Project Outputs
+<div id="project-outputs"></div>
+
+#### Compare project contents by export format
 
 For [handoff output](vscode.md#project-outputs), HTML and PDF include listed screen bodies. The table below covers preview and classic output. When the input is a project file, the lists cover screens and templates. The diagram and table show transitions between screens.
 
@@ -241,7 +247,6 @@ See [Preview](../start/preview.md) to compare a file with its rendered output.
 - Use `type: partial` for reusable partial documents or screen fragments,
   including server-rendered HTML partials when that is your implementation.
 - Use `type: project` only in `.vspec.project.md` files that list related screens and templates.
-- Write states as bullets under `## States`; use `*` on one state for the initial state.
 
 ## Related Pages
 

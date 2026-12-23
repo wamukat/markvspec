@@ -116,14 +116,14 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
   - state: idle
 ```
 
-[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) uses `group: initial-load`, which acts like `parallel` in ordinary steps. In steps starting with `Resolve`, `group` acts like `resolve`. The example decides the transition in a separate action receiving both responses. Preview does not run the calls in parallel.
+[Parallel Initial Load](../../../examples/showcase/parallel-initial-load.html) uses `group: initial-load`, which acts like `parallel` in ordinary steps. In steps starting with `Resolve`, `group` acts like `resolve`. In `A-HandleInitialLoadResponse.P1`, check both the profile (`A-InitialLoad.P1.response`) and points (`A-InitialLoad.P2.response`). Two successes lead to `ready` and `idle`. Either failure leads to `failed` and `initialize-error`. Preview does not run the calls in parallel.
 
 [Data under an action](#action-data) follows the [Screen Data](#screen-data) declaration rules.
 
 <!-- markvspec-generated:reference-actions:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
 
-#### Action Top-Level Structured Items
+### Action Top-Level Structured Items
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 | `#### Otherwise` | `canonical` | represented | - | Fallback outcome subsection. |
 | `Triggered` | `non-canonical` | not represented | `warning` | Legacy trigger wrapper. Use Element action or Events. |
 
-#### Process Structured Items
+### Process Structured Items
 
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
@@ -170,6 +170,8 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 | `cases` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
 <!-- markvspec-generated:reference-actions:end -->
 
+These rows cover both step-level and nested keys. A step with both a direct effect and a `case` triggers a warning. [Move the effect into the branch](#blocks).
+
 ### HTTP Request
 
 Put HTTP request details under `request:` inside a `#### Pn: Process ...`
@@ -201,7 +203,9 @@ In [Preferences](../../../examples/showcase/preferences.html), nest one guard di
   - send when: ${model.検索条件.利用状態} != null
 ```
 
-Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic. Supply obligations, entry defaults, browser URL updates, nullable service arguments and downstream omission have independent contracts.
+Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic.
+
+`send when` controls only whether the HTTP request includes that key. Check the service contract separately for nullable arguments and whether a subsequent request omits a value.
 
 Compound guards such as `send when: E-InterestCheckbox.checked AND true` validate every control and row binding, but read only the same-row values needed after short-circuiting.
 
@@ -223,6 +227,8 @@ In the [Login walkthrough](../guide/actions.md), input validation and the HTTP r
 | `result:` directly in P2 | Describe the step’s output. Its child `- login submission request` names the request. |
 | `response: A-SubmitLogin.P2.response` under `receive` in the handler | Identify the sending action and step. A missing action or a nonexistent marker such as `P9` is an error. |
 | `response: 401 invalid credentials` under a `case` in that step | Classify the response received. |
+
+Keep `result:` aligned with `request:`. Nesting it under `case: sent` raises a warning. Use `description:` to explain the branch.
 
 Use `.result` to read a validation outcome. Directly under a step, `validation: V-LoginForm` triggers a warning and an undefined ID such as `validation: V-Missing.result` is an error. Under `receive` as below, the current validator reports neither issue. Compare the ID with the [validation declaration](./validations.md).
 
@@ -293,14 +299,6 @@ Do not write raw HTML, CSS selectors, or raw framework attributes in `display`.
 Describe the user-visible content result with MarkVSpec IDs and semantic
 messages.
 
-The same `display` block can be read through different implementation models:
-
-| Implementation style | Reading |
-| --- | --- |
-| Thymeleaf / htmx | A server-rendered partial or response content becomes visible in the target region. |
-| React / Vue / Svelte | State, store, or component data changes and the target component subtree re-renders. |
-| SSR + fetch | A fetch result updates the view model or HTML for the target region. |
-
 ### Update, model and view
 
 Use [`display`](#partial-update) to specify what the user sees. To record a target and fragment name, group them under `update`. This example assumes a layout `L-MessageArea`, an integer Screen Data value `count` and a boolean View Context `busy`.
@@ -315,7 +313,7 @@ Use [`display`](#partial-update) to specify what the user sees. To record a targ
 - view: ${view.busy} = false
 ```
 
-The HTML action details show `update L-MessageArea`, `mode replace` and `fragment notice`. Modes other than `replace` trigger a warning. Each assignment uses its corresponding namespace, `model` or `view`. The parsed step’s `sideEffects` array retains both assignments as strings. Preview neither fetches the fragment nor executes the assignments.
+The HTML action details show `update L-MessageArea`, `mode replace` and `fragment notice`. Modes other than `replace` trigger a warning. Each assignment uses its corresponding namespace, `model` or `view`. Preview neither fetches the fragment nor executes the assignments.
 
 ## Small Example
 
@@ -343,7 +341,11 @@ Declare values shared across actions in `## Screen Data` after Actions. For data
 - Under `fields` of an `object`, declare only direct children used by this screen. Cite an external authority with `source: external Profile contract`. Embedded identifiers need no new declarations. External fields that cannot be verified at the source of a handoff yield an `info` diagnostic.
 - Duplicate declarations, undeclared `${model.customer}` and unknown children such as `${model.登録入力.typo}` are errors. Templates and partials resolve their own names.
 
+See [the count assignment](#update-model-and-view) for an example of updating a declared value.
+
 ### Action Data
+
+`scope` documents intended availability. It cannot restrict another action in the same document from referencing a declared name.
 
 In [Registration](../../../examples/showcase/screen-data.html), the form input declaration sits directly under `### A-Send Submit registration`.
 

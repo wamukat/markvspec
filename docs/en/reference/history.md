@@ -42,7 +42,7 @@ label, required flag, type, or when the document needs custom metadata fields.
 
 ### Field Bullet
 
-Each top-level bullet defines one field key.
+Each top-level bullet defines one field key. See [fields followed by entries](#history). Columns start with Version, then standard fields, then added fields in declaration order and finally Changes. Redefining a standard field preserves its position.
 
 | Syntax | Meaning |
 | --- | --- |
@@ -87,6 +87,8 @@ keys, it replaces that entire definition. To rename Date while preserving both c
 A label alone changes the defaults to optional text. Keep `required: true` to catch omissions and `type: date` to warn about impossible dates such as `2026-02-30`.
 
 ## History
+
+The last entry supplies Basic Info. Check [how the document list selects its date](#rendering).
 
 `## History` contains revision entries. Each `### <version>` heading creates one
 entry, and the heading text becomes the entry `Version`.
@@ -183,6 +185,8 @@ The final entry supplies these values even if its author is missing. Correct the
 Declare `ticket` in [History Fields](#history-fields) before [History](#history). Changing its label leaves the key `ticket` unchanged. See [column properties](grammar.md#history-fields) and [section order](sections.md).
 
 ## Example
+
+In row `0.2` look for `DOC-118` under Ticket. Row `0.1` has `DOC-101`.
 
 - Source: `examples/06-structured-sections/history-and-errors.vspec.md`
 - Showcase: [History And Errors](../../../examples/showcase/history-and-errors.html)

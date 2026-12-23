@@ -23,7 +23,7 @@ Check the `sent` case before concluding that a disabled form blocks repeat submi
 
 The preview ignores custom colors, CSS classes and pixel dimensions. Use `stack`, `row`, `gap` and `align` for layout. A semantic value such as `tone: danger` does not guarantee a particular color. See [why specifications capture priority and meaning](../concepts/index.md).
 
-### Read input widths in existing files
+## Read input widths in existing files
 
 The search field in [Event Triggers](../../../examples/showcase/event-triggers.html) uses `width: medium` as a relative size. Only [types supporting width](elements.md#width), such as `Input`, accept the four presets `short`, `medium`, `long` and `full`. A pixel value such as `width: 240px` is invalid.
 
