@@ -58,7 +58,7 @@ and export behavior.
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
-To change the wireframe heading to “Canvas”, save the following as `labels.yml` beside your document. Button labels still come from the screen source.
+Save [Hello Screen](../start/index.md#hello-source) as `hello.vspec.md` in a new folder. Run the commands below from that folder. To change the wireframe heading to “Canvas”, save the following as `labels.yml` beside the screen. Button labels still come from the screen source.
 
 ```yaml
 messages:
@@ -69,13 +69,33 @@ messages:
 npx @markvspec/cli@latest export html hello.vspec.md --out out --messages labels.yml
 ```
 
-Open `out/hello.html` and find “Canvas”. If it is missing, check the dictionary paths in the following order.
+Check that the terminal prints a `messages:` path ending in `labels.yml`. Open `out/hello.html` and find “Canvas”. If it is missing, check the dictionary paths in the following order.
 
 1. CLI `--messages <path>`. Relative paths start at the working directory.
 2. [Front Matter](file-format.md#front-matter) `messages: ./file.yml`. Use a relative path inside the source directory. The CLI warns and drops absolute paths and paths outside this directory, so it can still discover a default file.
 3. Search from the source directory upwards and use the first file found. In each directory try `markvspec.messages.<locale>.yml`, then the same name with `.yaml` and `.json`, followed by `markvspec.messages.yml`, `.yaml` and `.json`. A nearby generic file wins over a locale-specific file in a parent directory.
 
 For single-screen CLI HTML export the search stops at the working directory, or stays in the source directory if the file is outside that tree. CLI project HTML and all CLI PDF exports search only the input file’s directory. Inside a workspace, VS Code preview and classic HTML and PDF search up to the workspace root. For example, place `markvspec.messages.yml` one level above `screens/hello.vspec.md`. Open that parent folder in VS Code and run the CLI there. The extension and CLI single-screen HTML can find it, but CLI PDF cannot. Move it next to the screen or pass `--messages` to use it for both CLI exports.
+
+### Choose a dictionary for one screen or a folder
+
+Try a Japanese screen with an English wireframe heading. These steps use classic HTML. Keep the original folder open and change the output directory each time.
+
+1. In **hello.vspec.md**, change `locale: en` to `locale: ja-JP` in front matter. This change persists after export. The `--messages` flag affects just one command.
+2. In **labels.yml**, add `locale: ja` above `messages:` at the same indentation. Keep `wireframe: Canvas` nested under `messages:`. The file lookup uses `ja` for locales starting with `ja` and `en` otherwise.
+3. To apply this dictionary to one screen, add `messages: ./labels.yml` directly below `locale: ja-JP` in **hello.vspec.md**. Run `npx @markvspec/cli@latest export html hello.vspec.md --out fixed`. The terminal should show `labels.yml` on the `messages:` line. VS Code preview also prefers the screen’s setting over automatic lookup.
+4. To share the dictionary, copy **labels.yml** to **markvspec.messages.ja.yml** beside the screen. Remove `messages: ./labels.yml` from the screen, leaving both locale settings in place. Run the first command below. The path should now end in `markvspec.messages.ja.yml` and `shared/hello.html` should show Canvas.
+
+```bash
+npx @markvspec/cli@latest export html hello.vspec.md --out shared
+npx @markvspec/cli@latest export html hello.vspec.md --out broken --messages missing.yml
+```
+
+The second command deliberately selects a missing file. Check for `warning:` mentioning `missing.yml`. No `messages:` line appears because no dictionary was loaded. The CLI skips the shared candidate and uses the built-in Japanese heading `ワイヤーフレーム` in `broken/hello.html`. Check warnings even if the exit code is 0.
+
+Remove `--messages missing.yml` and export again to a fresh folder. The shared path and Canvas should return. Move `markvspec.messages.ja.yml` outside the folder and repeat. With no remaining candidate, expect the Japanese heading and neither a warning nor a `messages:` line. In contrast, an unknown dictionary key produces a warning **and** a selected path because valid entries still apply.
+
+To restore the original screen, revert its `locale` to `en` (or remove the line if originally absent), remove any added `messages` setting and omit `--messages`.
 
 ### Find a heading key
 
