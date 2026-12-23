@@ -71,6 +71,8 @@ markvspec validate form-submit-flow.vspec.md --fail-on-warnings
 
 必要な形式の行だけ実行できます。`r1` は今回の出力先です。
 
+手元の原文を使う場合は `form-submit-flow.vspec.md` をそのファイル名に、プロジェクト内に CLI を入れた場合は `markvspec` を `npx markvspec` に置き換えます。
+
 ```bash
 markvspec export html form-submit-flow.vspec.md --out r1
 markvspec export pdf form-submit-flow.vspec.md --out r1
