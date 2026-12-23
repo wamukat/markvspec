@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.5
+
+### Added
+
+- Set `wrap: false` before `#### Items` in a `row` to keep its direct children on one line in preview and HTML or PDF exports. Rows still wrap by default. Text and nested rows can wrap independently.
+- Validation warns when `wrap` is placed under `#### Items`, used outside a `row`, or given a value other than `true` or `false`.
+
+### Fixed
+
+- Long text can wrap inside its column without forcing adjacent columns onto a new line when they fit. Annotations in stacked columns take up space alongside their labels, reducing overlap with neighboring columns.
+
 ## 0.9.4
 
 ### Added

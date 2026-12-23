@@ -1,6 +1,6 @@
 {
   "name": "@markvspec/exporter",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,8 +20,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@markvspec/core": "0.9.4",
-    "@markvspec/document-renderer": "0.9.4",
+    "@markvspec/core": "0.9.5",
+    "@markvspec/document-renderer": "0.9.5",
     "mermaid": "^11.14.0",
     "pdf-lib": "^1.17.1"
   }
