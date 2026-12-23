@@ -105,6 +105,9 @@ Use `## Form Groups` when several inputs are validated or submitted together.
 Use it for login, search, profile, and settings forms. See
 [Login Basic](../../../examples/showcase/login-basic.html) and
 [Form Submit Flow](../../../examples/showcase/form-submit-flow.html).
+In Form Submit Flow, `F-SubmitRequest` lists the email and plan fields and
+declares `submit: A-SubmitRequest`. To see which button calls that action,
+check `action` on `E-SubmitButton`.
 
 A non-input in `fields` raises a warning. A missing element or an undefined `submit` action is an error. If all listed fields exist but no layout contains them all, including descendants, the validator warns and the preview shows the group only in details. See [cross-field targets](validations.md#targets).
 

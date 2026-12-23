@@ -106,7 +106,7 @@
 - submit: A-SubmitLogin
 ```
 
-[Login Basic](../../../examples/showcase/login-basic.html) の `F-LoginForm` には、上の2項目に加えて `E-RememberMe` も入ります。[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の `F-SubmitRequest` は `fields` にメール欄とプラン選択欄を並べ、`submit` を省略しています。
+[Login Basic](../../../examples/showcase/login-basic.html) の `F-LoginForm` には、上の2項目に加えて `E-RememberMe` も入ります。[Form Submit Flow](../../../examples/showcase/form-submit-flow.html) の `F-SubmitRequest` は `fields` にメール欄とプラン選択欄を並べ、`submit: A-SubmitRequest` で送信処理を指定します。この処理を呼び出すボタンは、`E-SubmitButton` の `action` で確認できます。
 
 `fields` に入力欄以外を含めると警告が出ます。未定義の要素や `submit` の未定義の操作はエラーです。指定した全項目が存在しても、子孫を含めて全項目をまとめるレイアウトが見つからない場合は警告が出ます。プレビューではグループを詳細にだけ表示します。[複合検証の対象](validations.md#targets)も確認してください。
 
