@@ -108,6 +108,8 @@ Resizing the preview does not switch layouts automatically. Choose the breakpoin
 
 Use `L-*` layout groups for meaningful units such as forms, headers, lists, detail areas, and message areas. Use `stack` for vertical groups, `row` for horizontal groups, `grid` for grid-like groups, and `inline` for compact inline groups, then use `Items` to state which elements or subgroups belong inside the group.
 
+To keep a side menu beside the main content, add `- wrap: false` to the outer layout, below `- row` and before `#### Items`. This keeps its direct children on one line. Use a separate `row` with default wrapping for the footer buttons. Paragraphs within the main content can still wrap. Check the arrangement in a narrow viewport in **State Views**. See [layout properties](../reference/layout.md#properties).
+
 Try nesting a group in a copy of Contacts before switching to another example. Under `L-Phone`, replace both `Items` entries with a single `- L-Details`. Insert this definition immediately **before** `## Layout: desktop`.
 
 ```markdown markvspec-skip reason=requires-layout-context

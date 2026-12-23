@@ -16,7 +16,7 @@ AI の利用は任意です。MarkVSpec の VS Code 拡張に AI へ送信する
 
 > 個人の利用者がメールアドレスでプランを申し込む。空欄のときは送信しない。登録済みなら入力欄に理由を出す。支払いは対象外。通信が途切れた場合に同じ内容を送り直せるかは未決。
 
-[CLI](cli.md) の `npx @markvspec/cli@0.9.4 diagnose input brief.md` で、企画メモから読み取れる情報と不足の候補を見ます。出力は確認する問いを作るために使います。記載があるだけで決定済みとは限りません。未決の再送を許すかどうかは担当者に聞き、回答が来るまで分岐を作りません。
+[CLI](cli.md) の `npx @markvspec/cli@0.9.5 diagnose input brief.md` で、企画メモから読み取れる情報と不足の候補を見ます。出力は確認する問いを作るために使います。記載があるだけで決定済みとは限りません。未決の再送を許すかどうかは担当者に聞き、回答が来るまで分岐を作りません。
 
 [一画面のひな形](screen.md)とメモを渡し、まず配置と項目だけを作ってもらいます。次に入力不備、送信中、成功、失敗を一つずつ加えます。外部に渡せない顧客データや認証情報は架空の値に置き換えます。
 
@@ -51,8 +51,8 @@ AI の利用は任意です。MarkVSpec の VS Code 拡張に AI へ送信する
 
 スキルは、記法や検査手順を AI に伝えるための指示書と作例のセットです。スキルに対応するツールでは、次の手順で仕様書の検査に使う CLI と版をそろえられます。
 
-1. `markvspec --version` で版を確認します。0.9.4 なら [v0.9.4 の配布ページ](https://github.com/wamukat/MarkVSpec/releases/tag/v0.9.4)の **Assets** から **Source code (zip)** を取得して展開します。
-2. 展開先の [skills/markvspec-authoring](https://github.com/wamukat/MarkVSpec/tree/v0.9.4/skills/markvspec-authoring) をフォルダーごと、利用するツールのスキル登録手順に従って読み込ませます。`SKILL.md` と一緒に `references/dsl-authoring-reference.md` と `references/examples/` を残します。
+1. `markvspec --version` で版を確認します。0.9.5 なら [v0.9.5 の配布ページ](https://github.com/wamukat/MarkVSpec/releases/tag/v0.9.5)の **Assets** から **Source code (zip)** を取得して展開します。
+2. 展開先の [skills/markvspec-authoring](https://github.com/wamukat/MarkVSpec/tree/v0.9.5/skills/markvspec-authoring) をフォルダーごと、利用するツールのスキル登録手順に従って読み込ませます。`SKILL.md` と一緒に `references/dsl-authoring-reference.md` と `references/examples/` を残します。
 3. 取得したタグと登録先を控えます。ツールで `markvspec-authoring` を指定し、使った作例、維持した ID、検査コマンドと結果を示すよう依頼します。CLI が使えなければ、失敗したコマンドと未確認の項目を聞き取り、手元で検査します。
 
 以前の記法が混じったときは、[登録したスキルの版を照合して戻す](upgrade.md#以前の版で再現する)手順を使います。

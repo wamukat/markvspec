@@ -18,15 +18,15 @@ Replace angle brackets and their contents with paths. Square brackets indicate o
 
 ## Compare CLI versions
 
-Save the [registration form source](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md) with **Download raw file** as `form-submit-flow.vspec.md`. Open a terminal in that folder. Check that the first command prints `0.9.4`. Run the next command and stop on errors or warnings. Export only after fixing and rechecking the source.
+Save the [registration form source](https://github.com/wamukat/MarkVSpec/blob/v0.9.5/examples/03-actions/form-submit-flow.vspec.md) with **Download raw file** as `form-submit-flow.vspec.md`. Open a terminal in that folder. Check that the first command prints `0.9.5`. Run the next command and stop on errors or warnings. Export only after fixing and rechecking the source.
 
 ```bash
-npx @markvspec/cli@0.9.4 --version
-npx @markvspec/cli@0.9.4 validate form-submit-flow.vspec.md --fail-on-warnings &&
-npx @markvspec/cli@0.9.4 export html form-submit-flow.vspec.md --out review-0.9.4
+npx @markvspec/cli@0.9.5 --version
+npx @markvspec/cli@0.9.5 validate form-submit-flow.vspec.md --fail-on-warnings &&
+npx @markvspec/cli@0.9.5 export html form-submit-flow.vspec.md --out review-0.9.5
 ```
 
-Open `review-0.9.4/form-submit-flow.html`. To compare another release, change all version numbers and the output folder. This leaves your installed CLI unchanged.
+Open `review-0.9.5/form-submit-flow.html`. To compare another release, change all version numbers and the output folder. This leaves your installed CLI unchanged.
 
 ## Confirm the input set
 

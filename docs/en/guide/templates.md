@@ -7,8 +7,8 @@ Here you’ll keep the menu on the left and change the heading and paragraph on 
 ## Preview the frame and screen together
 
 1. With VS Code and the MarkVSpec extension installed, save both files in a new folder. Keep the filenames shown here. You can also copy each link’s contents into a new file.
-   - [template-shell.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/05-reuse/template-shell.vspec.md) defines the shared frame, including the left menu and a space for content on the right.
-   - [basic-slot-page.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.4/examples/05-reuse/basic-slot-page.vspec.md) selects the frame and supplies the screen content.
+   - [template-shell.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.5/examples/05-reuse/template-shell.vspec.md) defines the shared frame, including the left menu and a space for content on the right.
+   - [basic-slot-page.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.5/examples/05-reuse/basic-slot-page.vspec.md) selects the frame and supplies the screen content.
 2. Open the **screen file, `basic-slot-page.vspec.md`**. Press **F1** and choose `MarkVSpec: Open Preview`.
 3. Under **State Views → Viewport desktop → idle**, look for Home, Profile, Billing and Support on the left and “Account overview” on the right. Seeing both confirms the files are combined.
 

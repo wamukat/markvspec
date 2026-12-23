@@ -14,7 +14,7 @@ Already looking at a drawing? [Jump back to the source](#return-to-the-source) o
 
 If you just created `hello.vspec.md` in [First Screen](./first-screen.md), keep it open. To try a change without editing an original, [install the extension](./index.md) and choose a starting point.
 
-- **Sample screen.** Open [Hello Screen on GitHub](https://github.com/wamukat/MarkVSpec/blob/v0.9.4/examples/01-basics/hello-screen.vspec.md), select **Raw** and copy the entire text into a new file. Save it as `hello.vspec.md`. Check that the first three lines are `---`, `id: SCR-HELLO` and `type: screen`. Saving the GitHub page itself can include HTML.
+- **Sample screen.** Open [Hello Screen on GitHub](https://github.com/wamukat/MarkVSpec/blob/v0.9.5/examples/01-basics/hello-screen.vspec.md), select **Raw** and copy the entire text into a new file. Save it as `hello.vspec.md`. Check that the first three lines are `---`, `id: SCR-HELLO` and `type: screen`. Saving the GitHub page itself can include HTML.
 - **Your own screen.** Choose a `.vspec.md` file with a button. Note the viewport, initial state, button ID and label. Use those in place of the sample values below. For the jump back to the source, use an item with a jump hint if your screen has no `E-Title`.
 
 To keep the original intact, copy the file into a separate practice folder. If it uses templates or partials, copy the project folder so relative paths still work. Close the original preview, open the copy and check its folder in the editor tab’s tooltip.

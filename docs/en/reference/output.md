@@ -77,7 +77,7 @@ In both `mobile` and `desktop`, the plain `idle` view has no error. Keep the sta
 
 ![Static HTML for idle-auth-error shows banner 9 in L3 above Email](../../assets/walkthrough/login-html-auth.png)
 
-For the 401 response, match marker `9` to `E-AuthErrorBanner` in **Display Content Spec**. In VS Code, use **Show repeated content** to reveal repeated markers. In older CLI 0.9.0 HTML, an error view may show only the “Message area” frame. Check the target in **Action Details** and the text in **Display Content Spec**, or regenerate the file with CLI 0.9.4.
+For the 401 response, match marker `9` to `E-AuthErrorBanner` in **Display Content Spec**. In VS Code, use **Show repeated content** to reveal repeated markers. In older CLI 0.9.0 HTML, an error view may show only the “Message area” frame. Check the target in **Action Details** and the text in **Display Content Spec**, or regenerate the file with CLI 0.9.5.
 
 **For authors comparing the preview with the export** — Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
 

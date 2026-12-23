@@ -5,7 +5,7 @@
 この文書は MarkVSpec をリリースする担当者向けのチェックリストです。通常利用者が
 MarkVSpec 設計書を書くための文書ではありません。
 
-このドキュメントは、MarkVSpec `0.9.4` リリースの確認手順を定義します。
+このドキュメントは、MarkVSpec `0.9.5` リリースの確認手順を定義します。
 対象は VS Code Marketplace の `wamukat.markvspec` と npm の `@markvspec/cli` です。
 
 ## 初回公開で伝える体験
@@ -140,7 +140,7 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
   以前の ID が既に公開済みの場合は、この package の公開前に deprecate、unpublish、
   または移行案内の方針を決めている。
 - [ ] package metadata と VSIX packaging script が、このリリース用の
-  `dist/markvspec-0.9.4.vsix` artifact を生成する。
+  `dist/markvspec-0.9.5.vsix` artifact を生成する。
 - [ ] `npm run package:vsix -w packages/vscode-extension` で期待する
   `dist/markvspec-<version>.vsix` artifact が作成される。
 - [ ] `npm run smoke:vscode-vsix` で、生成済み VSIX を clean な VS Code
@@ -181,9 +181,9 @@ Kanbalone の運用では、実装後に独立したサブエージェントレ�
 
 ### npm workspace package 依存方針
 
-0.9.4 で npm に公開するのは `@markvspec/cli` だけです。core、document-renderer、exporter はバンドルに含めます。Mermaid は CLI の実行時依存です。リポジトリ外で tarball を新規導入し、0.8.0 からの更新も試します。どちらも図を含む HTML と PDF を確認します。
+0.9.5 で npm に公開するのは `@markvspec/cli` だけです。core、document-renderer、exporter はバンドルに含めます。Mermaid は CLI の実行時依存です。リポジトリ外で tarball を新規導入し、0.8.0 からの更新も試します。どちらも図を含む HTML と PDF を確認します。
 
-`v0.9.4` タグの push と Release の手動実行は、検証後に npm、Marketplace、GitHub Release へ順に公開します。手動実行も公開操作です。main の push では別途 Pages が更新されます。日英の移行ガイドと作例を確認してから配布を案内します。
+`v0.9.5` タグの push と Release の手動実行は、検証後に npm、Marketplace、GitHub Release へ順に公開します。手動実行も公開操作です。main の push では別途 Pages が更新されます。日英の移行ガイドと作例を確認してから配布を案内します。
 
 1. `npm run build -w @markvspec/cli` を実行する。
 2. `npm pack --dry-run -w @markvspec/cli` で package 内容を確認する。
