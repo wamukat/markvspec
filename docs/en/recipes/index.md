@@ -19,6 +19,12 @@
 2. Edit and save the screen’s `.vspec.md` file. Keep links to templates and partials intact and update references if you rename an ID.
 3. Refresh the preview and [export HTML or PDF](../start/export.md) from that same saved file. Compare the state, display target and destination for each `case`. If anything needs correcting, edit the source and export again.
 
+### Check one label in all three views
+
+With the [extension and a browser for PDF export](../start/export.md), save [Hello Screen](../../../examples/editor/hello-screen.html) as `hello.vspec.md`. In VS Code, change `label: Continue` under `E-ContinueButton` to `label: Next` and save.
+
+From that same file run **MarkVSpec: Open Preview**, **MarkVSpec: Export Static HTML** and **MarkVSpec: Export PDF**. Pick fresh destinations. In **State Views → mobile → idle**, check that all three show “Next” below the paragraph. If one still says “Continue”, check the source path and save it again. Repeat both exports and open the new files. Keep previous exports separate until the new ones pass.
+
 ## Browse By Example
 
 - [Hello Screen](../../../examples/showcase/hello-screen.html): Minimal document structure.

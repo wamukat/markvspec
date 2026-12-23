@@ -23,7 +23,7 @@ Save the [first screen](../start/index.md#hello-source) as `hello.vspec.md`. Ins
 
 ### Export From VS Code
 
-1. Open a `.vspec.md` file in VS Code.
+1. Open `hello.vspec.md` in VS Code with the MarkVSpec extension. Check that `markvspec.exportFormat` is `classic`.
 2. Run `MarkVSpec: Open Preview` and check the preview.
 3. Run `MarkVSpec: Export Static HTML` and `MarkVSpec: Export PDF` from the Command Palette and save both files.
 4. Open the generated HTML / PDF and verify that the screen title, states, wireframe, and messages are readable.
@@ -52,6 +52,11 @@ For a batch, put the specifications to export in `screens` and run these command
 
 ```bash
 npx @markvspec/cli@latest validate screens --fail-on-warnings
+```
+
+Continue only on exit code 0. If validation fails, fix each reported file and rerun the check before starting the export.
+
+```bash
 npx @markvspec/cli@latest export pdf screens --out review-02
 ```
 
@@ -71,7 +76,7 @@ message files, output names, and PDF browser details.
 
 ### Match the source and environment before distribution
 
-Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions).
+Check [links, images and page breaks](../reference/output.md#print). Compare printed relative paths with the source. If an image appears as alternative text and a path, check that the file is accessible from the source. If a diagram is missing, trace the source and destination in the [transition table](../reference/output.md#transitions). For a form, [compare the actual error location in Login](../reference/output.md#views) as well. In `idle-validation-error`, look for “Enter both email and password.” above Email. Trace the target to `L-MessageArea` in the invalid branch.
 
 <div id="verify"></div>
 
@@ -81,11 +86,7 @@ In the PDF contents, follow **State Views → mobile → idle**. In this example
 
 ![One PDF page showing the entire Hello Screen wireframe below the transition details](../../assets/walkthrough/hello-pdf-en.png)
 
-- HTML export creates the target screen `.html`.
-- The HTML opens in a browser and shows readable title, states, wireframe, and actions.
-- PDF export has no obvious page break or text overflow problems.
-- For CI usage, command, output directory, and browser dependency are clear.
-- When sharing artifacts, include a link to the source `.vspec.md` when useful.
+Open the same view in `hello.html`. Compare both files with the saved source. If “Continue” has changed to “Next”, [rebuild both from the revised file](./index.md#check-one-label-in-all-three-views). Ask the recipient to confirm the new wording and check that the button still fits on the page. For automated exports, record the command, output directory and browser version alongside the source revision.
 
 <div id="common-pitfalls"></div>
 

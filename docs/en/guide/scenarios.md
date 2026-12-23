@@ -39,6 +39,12 @@ The message alone cannot tell you which response triggers it. Follow `idle-auth-
 
 Switch to [Scenario Preview Data](../../../examples/showcase/scenario-samples.html). Compare Sam Carter with no rows in `loaded-empty-account` to Alex Rivera with two rows in `loaded-renewal-risk`. Both stay in `loaded` and use `samples` to replace names and rows.
 
+Try the change in a copy. [Download Scenario Preview Data](../../../examples/editor/scenario-samples.html), open the file in VS Code and run `MarkVSpec: Open Preview`. In **desktop**, the regular `loaded` view shows Workspace and Analytics.
+
+1. Under `## Preview Scenarios` → `### loaded`, keep just the first `row:` in `E-SubscriptionTable`. Change `product: Workspace` to `product: Alice` and `seats: 8` to `seats: 12`. Save and look for a single row with Alice. The matching name `loaded` supplies baseline data, so omit `state:` here.
+2. Under `### loaded-empty-account`, add `- before: loaded` directly below `- state: loaded` at the same indentation. Keep `rows: []`. Save and check that the empty view now appears just before Alice and the renewal example still follows. To restore the original order, remove the new line.
+3. Follow `A-HandleAccountResponse.P1.empty` to see why the empty result still uses `loaded`. A failed request leads to `initialize-error`, where the row count is unknown.
+
 ## What Goes Where
 
 | Need | Write |
@@ -55,6 +61,8 @@ or new action. Keep the real screen behavior in `## States`, `## Elements`, and
 `## Actions`; use scenarios only to name useful review views.
 
 ## Baseline State Samples
+
+The following excerpts use a separate screen with an `E-Title` element and an `E-Users` table with a `name` column. Keep the subscription example above intact.
 
 When a scenario name is exactly the same as a state name and omits `state:`, it
 adds sample data to that state's normal preview.
@@ -125,7 +133,9 @@ the scenario needs to show an empty result.
   - A-SubmitLogin.P1.invalid
 ```
 
-`route:` must be a block. Keys other than `hash` should match a `:param` in the
+Declare a screen path such as `route: /members/:memberId` in the front matter for the following scenario. To test only `hash: details`, remove the `memberId` line and use a static path such as `route: /members`. Omitting the screen route altogether produces a warning even for a hash alone.
+
+Inside the scenario, `route:` must be a block. Keys other than `hash` should match a `:param` in the
 screen `route:`.
 
 ```markdown markvspec-skip reason=requires-preview-scenario-heading

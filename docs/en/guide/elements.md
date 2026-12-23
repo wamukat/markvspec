@@ -15,7 +15,7 @@ Start with the original “Hello MarkVSpec” heading and “Continue” button.
 
 ![Open house registration and Register replace the original labels while the paragraph stays the same](../../assets/walkthrough/hello-labels-en.png)
 
-Keep the IDs and `action` unchanged. To move the button, edit the [layout](./layout.md).
+To change the paragraph as well, replace the `text` under `E-Lead` with `Reserve a place at our open house.` Leave the explanation under `# SCR-HELLO Hello Screen` alone. That paragraph describes the specification for reviewers. Only `E-Lead` supplies the paragraph in this wireframe. Keep the IDs and `action` unchanged. The button still follows the original action. Renaming it does not submit a registration. Choose **Download** to keep your copy before using **Reset**. To move the button, edit the [layout](./layout.md).
 
 Hello Screen uses `label` for its existing heading. For a new heading, use `level` and `text` as shown below. Keep `label` for the button name.
 

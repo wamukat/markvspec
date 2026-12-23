@@ -11,7 +11,7 @@ Start with **Refresh profile** in [Profile Home](../../../examples/showcase/prof
 The summary is a partial inside the parent screen. The parent’s `references.partials` identifies the file, and the layout uses the partial ID to place it. [Map the parent and partial states](../guide/partial-updates.md) so an idle parent can show an already loaded summary. Changing only the endpoint leaves the IDs intact.
 
 1. Keep `profile-page-with-template.vspec.md`, `template-shell.vspec.md` and `profile-summary.partial.vspec.md` together from [`examples/05-reuse`](https://github.com/wamukat/markvspec/tree/main/examples/05-reuse). Open the parent screen in VS Code.
-2. Adapt the endpoint in `A-RefreshProfile`. In the excerpt below, `target` identifies the region and `partial` identifies the document to show. Keep renamed IDs in sync with `references.partials` and the layout.
+2. In `A-RefreshProfile.P1`, change `/members/:memberId/profile-summary` to `/members/:memberId/summary` and save. In the excerpt below, `target` identifies the region and `partial` identifies the document to show. Keep renamed IDs in sync with `references.partials` and the layout.
 3. Run `MarkVSpec: Open Preview`. Check that the parent’s `idle` selects the child’s `loaded`. In `fetch-error`, look for “Profile summary could not be loaded.” in the child and “Profile summary could not be refreshed.” in the parent.
 
 Compare the same summary in the English example before refresh and after failure. The name stays visible and an error appears below it. The preview does not send a live request.
@@ -78,11 +78,11 @@ Read these actions with the [host state mapping](../guide/partial-updates.md). B
 
 ## Verify
 
-- Request method, path, and required parameters are visible.
-- The update target is traceable through a MarkVSpec layout ID.
-- Replacement content is described through `partial`, `element`, or `message`.
-- Success and failure have separate user-visible results.
-- The spec reads as semantic action / display change, not as htmx or framework attributes.
+1. In **Action Details**, find `A-RefreshProfile.P1`. Check for `GET /members/:memberId/summary` with `memberId` set to `${route.memberId}`. If the path still ends in `profile-summary`, correct the request and reopen the parent. The wireframes look the same with either path.
+2. Follow `A-RefreshProfile.P1.response` to `A-HandleProfileSummaryResponse`. Only `success` should put `PRT-PROFILE-SUMMARY` into `L-ProfileSummaryHost`. Compare this pair with the parent layout.
+3. Follow both `send-failed` and the response case `failure` to `fetch-error`. In **State Views**, verify that Jane Doe remains through `fetching` and both [error messages appear](../guide/partial-updates.md#check-both-errors-after-editing-the-child) on failure.
+
+If you rename the partial, update the child's front matter and top heading along with the parent's `references.partials`, host `partial.id` and `display.partial`. Keep the layout ID as the target.
 
 ## Common Pitfalls
 

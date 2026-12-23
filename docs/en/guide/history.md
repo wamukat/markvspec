@@ -12,7 +12,7 @@ Git can be enough to track edits to a draft. Add a revision history when the dis
 
 ## Record one revision
 
-Copy the source of [History And Errors](../../../examples/showcase/history-and-errors.html) into `history.vspec.md`. Append this excerpt at the end of `## History`. The heading `### 0.3` supplies the specification version, so leave out any separate `version` field.
+Copy the source of [History And Errors](../../../examples/showcase/history-and-errors.html) into `history.vspec.md`. If this is your first revision in a different file, add `## History` at the end and begin with your own version heading. In the example, append this excerpt at the end of `## History`. The heading `### 0.3` supplies the specification version, so leave out any separate `version` field.
 
 ```markdown markvspec-fragment section=history
 ### 0.3
@@ -35,7 +35,7 @@ Save your changes and run `MarkVSpec: Open Preview` from the VS Code Command Pal
 
 ![Exported History table with DOC-118 and QA Lead on row 0.2 and the retry instructions under Changes on row 0.3](../../assets/walkthrough/ref-changes.png)
 
-The opening fields use the last entry in source order. The [document list](./project-documents.md) uses the greatest nonempty date for `Last Updated`. If a date fails to parse, the comparison falls back to string order. Invalid dates produce diagnostics.
+On row 0.3, **Reason** says “Explain save failures.” The sentence after the blank line supplies **Changes**. The opening fields and the **Screens** section of `project-summary` use the last entry in source order. The [document list](./project-documents.md) uses the greatest nonempty date for `Last Updated`. If a date fails to parse, the comparison falls back to string order. A field declared as `date` checks calendar dates. If you rename the date column under `## History Fields`, repeat `required: true` and `type: date` to retain both checks. A custom key such as `approvedOn` does not replace `date` for `Last Updated`.
 
 ### Optional CLI export
 
@@ -63,7 +63,7 @@ This example uses `## History Fields` to add a ticket and an approver. Reusing a
 
 ## Entry Body
 
-Leave a blank line after the fields and describe what changed. The body can include a list, as in this excerpt.
+Start the description with a sentence. A blank line alone does not end the fields. If the next line is `- author: QA`, the author becomes QA without a warning and **Changes** shows `-` when there is no other body text. Starting with `- Change: Updated labels` produces an undefined-field warning. Put such lists after your opening sentence to keep them in **Changes**. The body can include a list, as in this excerpt.
 
 ```markdown markvspec-fragment section=history
 ### 1.0

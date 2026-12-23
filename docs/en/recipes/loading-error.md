@@ -8,28 +8,50 @@
 
 In [Async Fetching](../../../examples/showcase/async-loading.html), compare `fetching`, `loaded`, `empty` and `fetch-error` under **State Views**. Zero rows give “No items are available.” A failure gives “Items could not be loaded.”
 
-Compare the **mobile** views in the English example. The empty message sits below the status area. The error appears inside it.
+### Start with the Refresh button
 
-![The empty view shows No items are available.](../../assets/walkthrough/async-empty.png) ![The failed request shows Items could not be loaded.](../../assets/walkthrough/async-error.png)
+Copy the example’s **Markdown source** to `async.vspec.md` in VS Code. Follow `E-RefreshButton` to `A-RefreshItems`. Its `From` list allows a first request in `idle` and a retry in `fetch-error`, plus updates from `loaded` and `empty`.
 
-That example starts with **Refresh**. For an automatic request when the screen opens, use the excerpt below.
+Change `path: /items` to `path: /tasks` in P1. Leave `route: /async-loading` alone. Save and run `MarkVSpec: Open Preview`. In **Action Details**, check for `GET /tasks`. An unchanged endpoint produces the same wireframes. No network request runs in preview.
+
+Compare the **mobile** views in the English example. While waiting, Refresh is disabled and a spinner appears. On success, the table shows two sample rows.
+
+![Fetching items appears inside the status area and Refresh is disabled](../../assets/walkthrough/async-fetching-en.png)
+
+![The loaded table contains Account setup and Billing review, with Refresh available again](../../assets/walkthrough/async-loaded-en.png)
+
+Follow `A-RefreshItems.P1.response` to `A-HandleItemsResponse`. Check that a successful response with no rows leads to `empty` and a failed response leads to `fetch-error`. A send failure goes straight to `fetch-error`. Compare each case’s `state` with the message’s `visible when` condition. The empty message sits below the status area. The error appears inside it.
+
+![The empty view shows No items are available.](../../assets/walkthrough/async-empty-en.png)
+
+![The failed request shows Items could not be loaded.](../../assets/walkthrough/async-error-en.png)
+
+To try an automatic request, start a separate file below.
 
 For an automatic request, separate the [pre-initial and initial states](../reference/sections.md#states). The `+` in `before-load+` marks where `page.load` starts before display. The `*` in `loading*` marks the first view while the request is pending.
 
-The excerpt covers waiting, an empty result, failure and retry. To show rows as well, first locate `E-ItemsTable` under `Elements` in [Async Fetching](../../../examples/showcase/async-loading.html) and its entry in `Layout` → `Items`. The first defines the table and the second places it.
+The example below includes the table so you can compare the loaded and empty states.
 
-1. Add the excerpt to a new screen. Both `page.load` and the retry button call `A-LoadItems`. This version uses `loading` while waiting and `error` after failure.
-2. Adjust `/items` and the empty and error messages. The excerpt omits the list for `loaded`. Define a table such as `E-ItemsTable` from the example and add it to `Items`.
+1. Save the complete screen below. Both `page.load` and the retry button call `A-LoadItems`. This version uses `loading` while waiting and `error` after failure.
+2. Change `/items` to `/tasks` in the shared request and save.
 3. With the sample text, switch to `empty` and check for “No items yet”. Switch to `error` and check that “Could not load items” replaces it and the Retry button appears.
 
 <div id="minimal-shape"></div>
 
 ## Define the initial request and retry
 
-This is a screen body example. In a new `.vspec.md` file, place it under the
-front matter and `# SCR-* ...` screen heading.
+Save the full example as `items.vspec.md` before adapting it.
 
-```markdown markvspec-fragment section=screen
+```markdown markvspec
+---
+id: SCR-ITEMS
+type: screen
+title: Items
+locale: en
+---
+
+# SCR-ITEMS Items
+
 ## States
 
 - before-load+
@@ -48,6 +70,7 @@ front matter and `# SCR-* ...` screen heading.
 #### Items
 
 - E-LoadingMessage
+- E-ItemsTable
 - E-EmptyMessage
 - E-ErrorMessage
 - E-RetryButton
@@ -58,6 +81,18 @@ front matter and `# SCR-* ...` screen heading.
 
 - visible when: loading
 - text: Loading items
+
+### E-ItemsTable Table
+
+- source: data
+- Columns:
+  - name: Name
+  - status: Status
+- sample rows:
+  - row:
+    - name: Account setup
+    - status: Ready
+- visible when: loaded
 
 ### E-EmptyMessage Text
 
@@ -132,11 +167,9 @@ front matter and `# SCR-* ...` screen heading.
 
 ## Verify
 
-- States before and after the request are readable.
-- Loading, loaded, empty, and error are separately traceable.
-- Empty and failure are separate cases.
-- Message and retry placement is clear to the reader.
-- Each required trigger is present, such as initial load, retry, or filter change.
+1. In `items.vspec.md`, check that both `page.load` and `E-RetryButton.action` point to `A-LoadItems`. Its `From` must allow `before-load` and `error`.
+2. Reopen preview and check **Action Details** for `GET /tasks` and `sent` → `loading`. If you see `/items`, correct P1 in this file. Follow `A-LoadItems.P1.response` into the second action.
+3. In **State Views**, compare “Loading items”, the Account setup row, “No items yet” and “Could not load items”. Only `error` offers Retry. If two results overlap, inspect the corresponding elements’ `visible when` lines.
 
 ## Common Pitfalls
 

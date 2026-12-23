@@ -7,8 +7,8 @@ Here you’ll keep the menu on the left and change the heading and paragraph on 
 ## Preview the frame and screen together
 
 1. With VS Code and the MarkVSpec extension installed, save both files in a new folder. Keep the filenames shown here. You can also copy each link’s contents into a new file.
-   - [template-shell.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/05-reuse/template-shell.vspec.md) defines the shared frame, including the left menu and a space for content on the right.
-   - [basic-slot-page.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.0/examples/05-reuse/basic-slot-page.vspec.md) selects the frame and supplies the screen content.
+   - [template-shell.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/05-reuse/template-shell.vspec.md) defines the shared frame, including the left menu and a space for content on the right.
+   - [basic-slot-page.vspec.md](https://raw.githubusercontent.com/wamukat/markvspec/v0.9.3/examples/05-reuse/basic-slot-page.vspec.md) selects the frame and supplies the screen content.
 2. Open the **screen file, `basic-slot-page.vspec.md`**. Press **F1** and choose `MarkVSpec: Open Preview`.
 3. Under **State Views → Viewport desktop → idle**, look for Home, Profile, Billing and Support on the left and “Account overview” on the right. Seeing both confirms the files are combined.
 
@@ -60,5 +60,13 @@ If the frame has [multiple layouts](./layout.md#two-viewports), you can supply d
 1. For `desktop`, `## Slot: content: desktop` takes precedence. You see “Desktop overview”.
 2. With no section specific to `mobile`, the screen uses `## Slot: content` and shows “Mobile overview”. This section can also serve other viewports.
 3. If neither section supplies content, the template can provide a `default`. In [Default Slot Page](../../../examples/showcase/default-slot-page.html), `E-EmptySlotMessage` displays “No content has been assigned to this template slot.”
+
+To verify both layouts locally, create a separate `responsive` folder. Use **Download raw file** for [responsive-template-shell.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-template-shell.vspec.md) and [responsive-slot-page.vspec.md](https://github.com/wamukat/MarkVSpec/blob/main/examples/05-reuse/responsive-slot-page.vspec.md). Keep both filenames. Preview the screen file or use the [CLI](../reference/cli.md) from the parent of `responsive`.
+
+```bash
+markvspec export html responsive/responsive-slot-page.vspec.md --out widths
+```
+
+In `widths/responsive-slot-page.html`, look for “Open settings” alongside the desktop heading. Keep these files separate from your original two-file example.
 
 If content is missing, check the [slot names and selection order](../reference/sections.md#slots), then find the group in the [composed layout table](../reference/layout.md#composition).
