@@ -60,7 +60,7 @@ Rules that can be decided from one input belong in `## Field Validations`. Keep 
     - message: Enter a valid email address.
 ```
 
-The input’s own `type: email` sets the control type. The same line under `input rule` describes the field in the **Constraints** column of **Input Form Spec**. It doesn’t run a check or supply an error message. `V-EmailRules` defines both checks and their messages.
+The input’s own `type: email` sets the control type. The same line under `input rule` describes the field under **Constraints** in the **Spec** column of **Input Form Spec**. It doesn’t run a check or supply an error message. `V-EmailRules` defines both checks and their messages.
 
 ## Client Cross-field Checks
 
