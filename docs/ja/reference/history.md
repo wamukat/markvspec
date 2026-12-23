@@ -230,4 +230,4 @@ markvspec export html history-and-errors.vspec.md --out out
 
 一つ上の `0.2` では、`Approved By` が `QA Lead`、`Ticket` が `DOC-118` です。`Reviewer` にも同じ名前がありますが、承認者は原文の `approvedBy` と照合します。図を選ぶと拡大できます。
 
-![履歴表で 0.2 の管理番号と承認者の下がハイフンになり、0.3 の右端に保存エラーの説明を直した記録がある](../../assets/walkthrough/history-versions.png)
+![履歴表の 0.2 は Ticket が DOC-118、Approved By が QA Lead。0.3 は両列ともハイフンで、Changes は「Clarified the save error message.」](../../assets/walkthrough/history-versions.png)

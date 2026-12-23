@@ -67,6 +67,8 @@ markvspec validate form-submit-flow.vspec.md --fail-on-warnings
 
 ### CLI で HTML または PDF を出力する
 
+未導入なら、先に[CLI を用意](#cli-を用意する)します。[原文の保存手順](#一画面だけ検査する)に沿って保存し、そのフォルダーで端末を開きます。原文の検査は任意です。
+
 必要な形式の行だけ実行できます。`r1` は今回の出力先です。
 
 ```bash
