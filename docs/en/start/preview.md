@@ -12,7 +12,14 @@ Already looking at a drawing? [Jump back to the source](#return-to-the-source) o
 
 <div id="step-3-run-the-preview-command"></div>
 
-Open `hello.vspec.md` in VS Code. Press **F1** to open the Command Palette and choose `MarkVSpec: Open Preview`.
+If you just created `hello.vspec.md` in [First Screen](./first-screen.md), keep it open. To try a change without editing an original, [install the extension](./index.md) and choose a starting point.
+
+- **Sample screen.** Open [Hello Screen on GitHub](https://github.com/wamukat/MarkVSpec/blob/v0.9.3/examples/01-basics/hello-screen.vspec.md), select **Raw** and copy the entire text into a new file. Save it as `hello.vspec.md`. Check that the first three lines are `---`, `id: SCR-HELLO` and `type: screen`. Saving the GitHub page itself can include HTML.
+- **Your own screen.** Choose a `.vspec.md` file with a button. Note its initial state, the button ID and the current label. Use these in place of the sample values below.
+
+To keep the original intact, copy the file into a separate practice folder. If it uses templates or partials, copy the project folder so relative paths still work. Close the original preview, open the copy and check its folder in the editor tab’s tooltip.
+
+Select the Markdown tab for the file you want to preview. Press **F1** to open the Command Palette and choose `MarkVSpec: Open Preview`.
 
 ![MarkVSpec: Open Preview selected in the Command Palette](../../assets/walkthrough/open-command.png)
 
@@ -21,6 +28,8 @@ On the right, find **State Views → mobile → idle**. Check the button below �
 ![The label in the editor and the preview button both read Next](../../assets/walkthrough/next-en.png)
 
 If nothing changes, save the file and run `MarkVSpec: Refresh Preview`.
+
+If you made a copy, save your edit and check the same button in the initial state. Open the original in a separate window and verify that its label is unchanged. Return to the copy before continuing.
 
 ## Return to the source
 

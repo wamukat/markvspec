@@ -10,7 +10,9 @@ An image shows where a button sits. Rename that button and you have to edit the 
 
 With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Because Markdown is plain text, you can compare the changed lines. Linking actions to conditions and display targets lets you tell whether an edit changed just the wording or also changed the behavior.
 
-## Preview the screen from the same specification
+## How a screen specification describes behavior
+
+### Preview the screen from the same specification
 
 If a subscription fails, will someone notice a message below the Submit button? Open the specification alongside its preview in VS Code so your team can check the placement together before building the screen.
 
@@ -26,7 +28,7 @@ On the left, find “Request could not be submitted.” under `E-SubmitError`. O
 
 <div id="why-one-file-per-screen"></div>
 
-## Specify which action matters most
+### Specify which action matters most
 
 Imagine a form with Submit and Back buttons. If the specification says “Make Submit blue,” a designer working with another palette has to guess which button should stand out.
 
@@ -34,7 +36,7 @@ Use `variant: primary` to identify Submit as the main action. A button’s `vari
 
 <div id="why-use-markdown-headings-and-lists"></div>
 
-## Connect each condition to its result
+### Connect each condition to its result
 
 Markdown headings give fields and actions IDs. Bullets connect each condition to a message and its destination. Follow the IDs to see which part of the screen an action affects. Explicit conditions and destinations also leave less room for interpretation if you share the specification with an AI assistant.
 
@@ -42,7 +44,7 @@ Keep a screen’s fields, states, actions and outcomes together in a `.vspec.md`
 
 <div id="where-should-the-error-appear"></div>
 
-### Example: Compare a missing email with a failed request
+#### Example: Compare a missing email with a failed request
 
 A person who skipped a field needs to correct it. Someone who filled in every field but could not send the request needs a different explanation. Compare the two views to decide where each message belongs.
 
@@ -61,7 +63,9 @@ What happens while the request is in progress? Switch to `submitting`. The entir
 
 <div id="ask-an-ai-assistant-for-a-change-and-check-the-result"></div>
 
-## Check what changed and what stayed the same
+<div id="check-what-changed-and-what-stayed-the-same"></div>
+
+### Distinguish wording changes from behavior changes
 
 Suppose you change the label on `E-SubmitButton` from “Submit” to “Subscribe” and want to keep the action and error locations intact. Here is the Git diff.
 
@@ -78,21 +82,23 @@ Check the specification for `action: A-SubmitRequest` and the preview for the fa
 
 <div id="when-to-use-it"></div>
 
-## Agree on what to build
+## How to evaluate MarkVSpec with your team
+
+### Agree on what to build
 
 Product owners, designers and developers can agree on the screen’s contents and behavior before implementation. Use a design tool for precise colors and spacing. Leave CSS, component boundaries, API and database schemas, and network requests to the implementation team. See [preview and evaluation limits](../reference/limitations.md).
 
-## Try the example first
+### Try the example first
 
 [Change the button on a sample screen](../guide/index.md#workshop) in your browser. Then compare the [source structure](../guide/document-structure.md) with the drawing and [trace a click to its result](../guide/actions.md). To work locally, [create a screen in VS Code](../start/index.md).
 
-<a id="use-and-redistribution"></a>
+<div id="use-and-redistribution"></div>
 
-## Check what you can share before a team trial
+### Check what you can share before a team trial
 
 MarkVSpec and the accompanying documentation use the [MIT license](https://github.com/wamukat/MarkVSpec/blob/v0.9.3/LICENSE). Keep the copyright and permission notices with copies or substantial portions. No AI account is required. Try public examples before opening project files. Check which files your editor extensions or AI tools can read and send before sharing a specification.
 
-## Try one change with your team
+### Try one change with your team
 
 Choose a change such as showing a duplicate email warning under the address field. Ask one person to edit the specification and another to read the exported result independently. Compare the message, its position and whether the user can retry. Resolve disagreements in the source and regenerate the export before deciding whether to use the format for more screens.
 
