@@ -25,3 +25,13 @@ export function japaneseRoute(path) {
 export function isReference(path) {
   return path === 'reference' || path.startsWith('reference/');
 }
+
+// New English pages have counterparts, but no legacy URLs to redirect.
+export const counterparts = {
+  'guide/library': 'library',
+  'guide/library-search': 'library-search',
+  'guide/library-deliver': 'library-deliver',
+  'guide/gallery': 'gallery',
+  'guide/find': 'find',
+  'start/cli': 'cli',
+};

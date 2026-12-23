@@ -100,23 +100,25 @@ Try changing the button label in [First Screen](./first-screen.md). If you see a
 
 ![VS Code showing hello.vspec.md beside the MarkVSpec preview](../../assets/walkthrough/hello-en.png)
 
-### Step 4: Export HTML / PDF
+<div id="step-4-export-html--pdf"></div>
 
-To share the screen, press F1 and type `MarkVSpec: Export` in the Command Palette. See [Export](./export.md) to choose between HTML and PDF.
+### Choose what to do with your screen
 
-```text
-MarkVSpec: Export Static HTML
-MarkVSpec: Export PDF
-```
+- To share it, save the source and [export HTML or PDF](export.md). Open the copy and check the heading and button.
+- To build a larger example from scratch, [start the library tutorial](../guide/library.md).
+- To automate validation and export, [try the CLI](cli.md).
 
-![VS Code Command Palette showing MarkVSpec HTML and PDF export commands](../../assets/walkthrough/export-commands.png)
+## Check your work
 
-If you prefer the CLI, pass the same file. See [CLI reference](../reference/cli.md) for options.
+In `hello.vspec.md`, change only the heading’s `label` to `Welcome`. The first line in the wireframe changes while the order stays the same. Restore the original label for the next exercise. [Try a layout warning and repair it](preview.md#locate-a-warning) to learn where to find diagnostics.
+
+If you already use Node.js 22 or later and npm, save the file and run the following command in its folder.
 
 ```bash
-npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
-npx @markvspec/cli@latest export pdf hello.vspec.md --out markvspec-pdf
+npx @markvspec/cli@0.9.3 validate hello.vspec.md --fail-on-warnings
 ```
+
+Expect zero errors and warnings for the complete example. If the command fails, resolve the reported lines and rerun it before exporting. The [CLI exercise](cli.md) explains how to check the installed version.
 
 ## Details
 

@@ -1,5 +1,5 @@
 import menu from "../docs-site/src/manual.json" with { type: "json" };
-import { legacy, isReference, japaneseSource, japaneseRoute } from "../docs-site/src/routes.mjs";
+import { counterparts, legacy, isReference, japaneseSource, japaneseRoute } from "../docs-site/src/routes.mjs";
 import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -67,7 +67,7 @@ const jaDocs = collectDocsMarkdown("ja");
 const enDocs = collectDocsMarkdown("en");
 const routes = Object.values(menu).flat().map(japaneseSource);
 expectSameList(jaDocs, routes.map(path => (path === "manual/index" ? "index" : path) + ".md").sort(), "Japanese manual navigation");
-const english = Object.keys(legacy).filter(path => path !== "reference/vscode");
+const english = [...Object.keys(legacy), "reference/structure", ...Object.keys(counterparts)];
 expectSameList(enDocs, ["index.md", ...english.map(path => path + (path.includes("/") ? ".md" : "/index.md"))].sort(), "English edition");
 for (const path of routes) {
   const file = "ja/" + japaneseRoute(path) + "index.html";
@@ -85,7 +85,18 @@ for (const [path, name] of Object.entries(legacy)) {
   if (isReference(path) || path === "concepts") continue;
   expectContains(readSiteFile("ja/" + path + "/index.html"), "url=" + base + "/ja/manual/" + name + "/", path + " lost its redirect");
 }
-expectContains(readSiteFile("en/reference/vscode/index.html"), base + "/ja/reference/vscode/", "Missing former VS Code fallback");
+for (const slug of english) {
+  const file = "en/" + slug + "/index.html";
+  const html = readSiteFile(file);
+  expectLocalLinks(file);
+  expectNotContains(html, 'http-equiv="refresh"', file + " must contain English content");
+  if (slug in counterparts || ["reference/vscode", "reference/structure"].includes(slug)) {
+    const ja = isReference(slug) ? slug : "manual/" + counterparts[slug];
+    expectContains(html, 'href="' + base + '/ja/' + ja + '/"', file + " missing Japanese counterpart");
+    expectContains(readSiteFile("ja/" + ja + "/index.html"), 'href="' + base + '/en/' + slug + '/"', file + " missing return path");
+    expectContains(readSiteFile("en/guide/index.html"), 'href="' + base + '/en/' + slug + '/"', file + " missing from navigation");
+  }
+}
 for (const route of routes.filter(path => path.startsWith("manual/") && path !== "manual/index")) {
   if (existsSync(join(siteDir, "en", route, "index.html"))) failures.push("Unexpected fallback " + route);
 }

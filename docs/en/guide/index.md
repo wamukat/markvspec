@@ -8,10 +8,12 @@ Write a screen specification in Markdown and see it take shape in the preview. N
 
 ## Find a task
 
+For a continuous VS Code exercise, [build a library reservation screen](library.md), [connect a search screen](library-search.md) and [deliver both screens](library-deliver.md). For a specific keyword, [find a task or term](find.md).
+
 | I want to… | Guides |
 | --- | --- |
 | Write my first file | [Markdown model](./markdown-model.md) · [Document structure](./document-structure.md) |
-| Arrange a screen | [Layout](./layout.md) · [Elements](./elements.md) |
+| Arrange a screen | [Layout](./layout.md) · [Element gallery](gallery.md) · [Elements](./elements.md) |
 | Change the arrangement for phones and computers | [Compare viewports](./layout.md#two-viewports) |
 | Share a menu across screens | [Templates](./templates.md) |
 | Check and submit input | [Validation](./validation.md) · [Actions](./actions.md) |
@@ -35,7 +37,7 @@ By the end, the registration button will sit just above a note about admission.
 
 ### 1. Change the heading, note and button
 
-Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). Find `## Elements` in the source. This section controls what each item says.
+Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). Check that the source starts with `id: SCR-HELLO`. If you were working on another example, download your changes before switching. On a narrow screen, scroll past the source to see **Live Preview**. Find `## Elements` in the source. This section controls what each item says.
 
 This heading already has a `label`, so edit its value. For a new heading, use [`level` and `text`](./elements.md).
 
@@ -77,6 +79,14 @@ You changed the wording in `Elements` and the order in the layout’s `Items` li
 <div id="examples"></div>
 
 ## Extend the registration screen
+
+To show what happens while a registration is in progress, keep working in the downloaded file. Open it in VS Code.
+
+1. Add `- submitting` after `- idle*` in `## States`.
+2. Under `### 3:E-ContinueButton Button`, add `- disabled when: submitting`. Keep the existing action reference.
+3. In **State Views**, compare **mobile → idle** with **mobile → submitting**. Only the second diagram should show a disabled Register button. To check your edit, remove the new condition and confirm that the button is enabled in both diagrams. Restore the condition.
+
+This only describes the two views. `A-Continue` still stays in `idle`. To send a request and change state, start with a separate example below.
 
 - **Add a name field.** In [Decisions](../../../examples/showcase/decisions.html), an optional field stays visible even when you can leave it blank. [Compare the visibility and validation conditions](./validation.md#share-a-decision-between-visibility-and-validation).
 - **Submit the form.** Follow [Form Submit Flow](../../../examples/showcase/form-submit-flow.html) from the button through validation to the result.

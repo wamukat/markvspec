@@ -9,7 +9,9 @@ Need to trace a field error from the wireframe to the action that caused it? [Ex
 
 ## Before Exporting
 
-Check the main states, elements and actions in preview.
+Save the source and its referenced files. In preview, check the main states, elements and actions. Resolve errors in **Problems**. Decide whether any remaining warnings affect what the recipient will see.
+
+If you started in the browser, use **Download** in the example editor to save the Markdown. Open the saved file in VS Code before using the commands below.
 
 <div id="vs-code"></div>
 
@@ -71,7 +73,14 @@ If an export fails, an older file may still be there. Hold off on sharing, fix t
 
 To follow a failure from a wireframe to its cause, use the [handoff CLI commands](../recipes/pdf-export.md#export-a-handoff-from-the-cli). For classic exports of multiple files, pass an explicit output directory.
 
-With Node.js 22 or later and npm, run the command for your format in the folder containing `hello.vspec.md`. Use `--out` to choose the output folder.
+With Node.js 22 or later and npm, save `hello.vspec.md` and run these checks in its folder. The `@latest` tag follows new releases. To compare results across machines, replace it with the same version on every command.
+
+```bash
+npx @markvspec/cli@latest --version
+npx @markvspec/cli@latest validate hello.vspec.md --fail-on-warnings
+```
+
+Stop if validation fails. Correct the reported lines and repeat the check. For a project, validate all referenced screens as well. Choose an empty output folder for each delivery so files left over from earlier runs cannot be mistaken for new results. Run the command for your format below.
 
 ```bash
 npx @markvspec/cli@latest export html hello.vspec.md --out markvspec-html
@@ -100,7 +109,7 @@ For a project file, check that the project preview lists the intended screens, t
 
 Use `.vspec.project.md` when recipients need one artifact for a related screen set. Use `document-list` when they only need the inventory.
 
-For a project, CLI HTML collects the loaded screen specifications. VS Code Static HTML shows the project overview, notes, lists, transition graph and transition table.
+For a project, VS Code **Export Static HTML** in `classic` format gives the overview, notes, lists, transition graph and table. To include the loaded screen specifications, use handoff HTML, PDF or the CLI HTML export. Check the exported file for a screen heading and its actual content before sending it.
 
 For a compact inventory of screens, templates, and referenced partials in a
 project file, use CLI `export document-list`. See [CLI reference](../reference/cli.md).
