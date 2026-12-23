@@ -142,7 +142,7 @@ A blank field needs a prompt before the search begins. Append this validation to
 `target` identifies the field to check. `check: required` tests whether it has a value. The search action decides when to run that check.
 
 1. To prevent duplicate requests, add `- disabled when: searching` to both `E-Query` and `E-Search`.
-2. Add `- action: A-Search` to `E-Search`.
+2. In `E-Search`, add `- action: A-Search` directly below the label.
 3. Insert this section **immediately before** `## Validations`.
 
 ```markdown markvspec-skip reason=requires-cross-section-context
@@ -214,7 +214,7 @@ Save and trace `A-Search` in **Action Details**. For a blank field, `P1` puts â€
 
 Two books can share a title. Identify the book by its ID. This example has exactly one match, so the button always passes `42`.
 
-In `search.vspec.md`, add `- E-Open` after `- E-Results` in `#### Items`. Append this button to `## Elements`.
+In `search.vspec.md`, add `- E-Open` after `- E-Results` in `#### Items`. In `## Elements`, insert this button between the `E-Results` and `E-Empty` definitions.
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ### E-Open Button
