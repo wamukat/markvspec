@@ -6,7 +6,7 @@ Use this skill to check how a screen specification you or an AI wrote expresses 
 
 ## Get and register the skill
 
-1. In the [MarkVSpec repository](https://github.com/wamukat/MarkVSpec), choose a commit that contains `skills/markvspec-review/`. Download and extract the source ZIP for that commit or check it out. Record the commit you used. The v0.9.5 release does not include this skill.
+1. The `markvspec-review` folder containing this guide is the complete skill. If you already have the folder, proceed to step 2. If you’re reading this guide on GitHub, download and extract the source ZIP for the same revision as the README you’re viewing, or check out that revision, and use `skills/markvspec-review/`. Record the commit you used. The v0.9.5 release does not include this skill.
 2. Follow your AI tool’s instructions to register the entire `markvspec-review` folder. Keep [SKILL.md](SKILL.md) and [references/](references/) together. For example, in Codex, copy the folder to `.agents/skills/markvspec-review/` at the root of the project that contains your spec, then start a new session there. [Codex skill setup](https://developers.openai.com/codex/skills)
 3. To also check with the CLI, use Node.js 22 or later and npm. Run `npx @markvspec/cli@0.9.5 --version` and check that it prints `0.9.5`. The validation below uses the same CLI version.
 
@@ -29,7 +29,7 @@ The AI may suggest changes grounded in your spec even when the CLI reports no di
 ## Try the suggestion on a copy
 
 1. Copy the spec into a working folder and apply only the suggestion you want to test. If it references templates or partials, copy those too and preserve the folder structure. For an excerpt, prepare a test `.vspec.md` that includes the relevant states and elements.
-2. From the folder containing the copy, run the following command and check for errors and warnings. Substitute the name of your copy.
+2. If you have access to the CLI, run the following command from the folder containing the copy and check for errors and warnings. Substitute the name of your copy. If you can’t use the CLI, mark CLI validation as unverified and continue to step 3.
 
    ```sh
    npx @markvspec/cli@0.9.5 validate signup.vspec.md --fail-on-warnings
