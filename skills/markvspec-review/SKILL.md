@@ -27,9 +27,12 @@ All bundled material works outside the MarkVSpec repository.
    `node packages/cli/dist/index.js` can stand in for `markvspec`.
 2. For pasted excerpts or unfinished Markdown drafts, review the supplied
    text and identify the surrounding context you can establish. If there is no
-   specification file to validate, record that limitation. Use section headings
-   and quoted phrases when source line numbers are unavailable. Suggest only local
-   fragments and their insertion points for intent the text already establishes.
+   specification file to validate, record that limitation. When a confirmed part
+   lacks notation, show a local fragment and its insertion point even if other
+   parts of the screen are undecided. For example, if the text confirms that
+   `loading` is initial and `empty` is another state, show the `- loading*` and
+   `- empty` bullets under `## States`. Unresolved actions, layout or metadata
+   do not prevent this suggestion.
 3. Trace each applicable statement to state declarations, the element and its
    placements, the action and its source/result branches, and existing business
    rules. Check ancestor layouts in the relevant viewports. Read referenced
@@ -40,9 +43,9 @@ All bundled material works outside the MarkVSpec repository.
 4. Offer the smallest change that expresses the same intent. Skip a proposal when
    existing notation already covers it, including an equivalent parent condition.
    When two passages disagree, quote and locate both and ask which is intended.
-   When context is missing, state what must be confirmed. In either case, leave
-   that point without a proposed behavioral change. Keep rationale and undecided
-   items as prose.
+   When context is missing, state what must be confirmed. Hold only the suggestion
+   that depends on that answer and give independently supported fragments now.
+   Keep rationale and undecided items as prose.
 5. When checking a suggested change, use a disposable copy that retains the
    necessary project context and relative references. Run strict validation on
    the copy. For visibility and availability, compare affected states and
@@ -52,9 +55,9 @@ All bundled material works outside the MarkVSpec repository.
 
 ## Report the review
 
-- **CLI diagnostics** — Report the actual severity, location and message, or
-  state that the run produced none. If validation could not run, say so here and
-  give the reason.
+- **CLI diagnostics** — Report the tool's actual severity, location and message,
+  or state that the run produced none. If validation could not run, say so here
+  and give the reason. Assess optional suggestions independently of that result.
 - **Optional notation suggestions** — For each finding, cite the file and line
   or section, quote the source, describe its current interpretation and effect,
   name the relevant notation rule, show a minimal snippet and where it goes, and
@@ -62,3 +65,8 @@ All bundled material works outside the MarkVSpec repository.
 - **Questions and unverified checks** — Include contradictory passages, missing
   context and unavailable checks. State which conclusion depends on the answer or
   check. Answer in the user's language.
+
+For your own source citations, read the exact reviewed file with line numbers
+(for example, `nl -ba "path/to/screen.vspec.md"`) and verify that each cited line
+contains the quoted text or heading. For excerpts, missing files, or any line
+number you cannot verify, identify the nearest known section and quote the phrase.
