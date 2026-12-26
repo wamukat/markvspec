@@ -270,14 +270,18 @@ title: Help
 `samples:` には要素ごとの表示例を指定します。`route:` には
 ルートパラメーターや URL の `#` 以降の部分に使う値を指定します。
 
-### リンクから開いたときの値を試す
+<div id="リンクから開いたときの値を試す"></div>
 
-シナリオの `- route:` の下に、次の表の例を一段下げて書きます。画面のパスはファイル冒頭の `route` に書きます。
+### パス引数とハッシュを試す
+
+シナリオの `- route:` の下に、次の表の例を一段下げて書きます。画面のパスはファイル冒頭の `route` に書きます。URL のクエリ文字列を試す場合は、[入口で受け取る値を定義](../manual/load.md#開いた-url-から何を受け取るか)し、[`evaluate` の入力 JSON](cli.md#画面の条件と表示する値の評価)に `query` を指定します。
+
+各作例を開き、`Dynamic Preview` の `State Views` で対象の状態を探します。
 
 | 画面のパス | シナリオの値 | 状態別ビューで確認する場所 |
 | --- | --- | --- |
-| `route: /settings/tabs` | `- hash: billing` | [Tabs Settings](../../../examples/showcase/tabs-settings.html) の `billing-direct-link`。タブの `active when` が `${route.hash}` を参照します。 |
-| `route: /members/:memberId/source-kind` | `- memberId: M-200` | [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) の `loaded`。表示内容仕様で `E-MemberId` の値 `M-200` と取得元 `${route.memberId}` を照合します。 |
+| `route: /settings/tabs` | `- hash: billing` | [Tabs Settings](../../../examples/showcase/tabs-settings.html) の `billing-tab / billing-direct-link` にある `Route Parameters`（ルートパラメータ）表で `hash` の値 `billing` を確認します。タブの `active when` が `${route.hash}` を参照します。 |
+| `route: /members/:memberId/source-kind` | `- memberId: M-200` | [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) の `loaded` にある同じ表で `memberId` の値 `M-200` を確認します。表示内容仕様で `E-MemberId` の値 `M-200` と取得元 `${route.memberId}` を照合します。 |
 
 `hash` に `:hash` は不要です。ただし画面のパス自体を省くと、`hash` だけでも `screen route is not defined` の警告が出ます。2行目のパスから `:memberId` を外すと、サンプルと参照式の両方に警告が出ます。いずれも `validate --fail-on-warnings` は失敗します。
 

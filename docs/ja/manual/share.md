@@ -135,7 +135,9 @@ MARKVSPEC_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 
 申込フォームのメール欄にエラーが出たときに、入力漏れと登録済みのどちらが原因かを調べられる資料にします。ここまで編集した人は保存済みのコピーを使います。まだ手元にない場合だけ[申込フォームの原文](https://github.com/wamukat/MarkVSpec/blob/main/examples/03-actions/form-submit-flow.vspec.md)を `form-submit-flow.vspec.md` として保存します。PDF には Chrome などの対応ブラウザーを用意します。別ファイルを参照する場合は、両方を含むフォルダーを VS Code または端末で開きます。
 
-CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` があるか、拡張機能の設定に `handoff` があるか、使う方で確認してください。選べない版では上の既定形式の手順を使ってください。
+プロジェクトに CLI を入れた場合は、導入したフォルダーかその配下で端末を開き、`npx markvspec --version` で導入時と同じ版が出ることを確認します。以降は使い方の確認も出力も `markvspec` を `npx markvspec` に読み替えます。
+
+CLI の使い方（引数なしのコマンド）に `--format classic|handoff` があるか、拡張機能の設定に `handoff` があるか、使う方で確認してください。選べない版では上の既定形式の手順を使ってください。
 
 ### VS Code で画面設計書を出力する
 
@@ -143,7 +145,7 @@ CLI の使い方（引数なしの `markvspec`）に `--format classic|handoff` 
 
 ### CLI で画面設計書を出力する
 
-[CLI](#cli-を用意する) では保存済みの原文を使います。申込フォームのあるフォルダーで、次のうち必要な行だけ実行します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
+[CLI](#cli-を用意する) では保存済みの原文を使います。申込フォームのあるフォルダーで、次のうち必要な行だけ実行します。プロジェクトに CLI を入れた場合は、そこで `npx markvspec --version` で導入時と同じ版を確認し、`npx markvspec` で出力します。`--format` を省くか `--format classic` にすると既定の形式に戻ります。辞書を指定する `--messages` は `classic` 専用です。
 
 ```bash
 markvspec export html form-submit-flow.vspec.md --format handoff --out review-1
@@ -154,7 +156,7 @@ markvspec export pdf form-submit-flow.vspec.md --format handoff --out review-1
 
 画面設計書形式では、CLI を実行したフォルダーの外にあるファイルを参照できません。[アカウント画面の作例一式](https://github.com/wamukat/MarkVSpec/tree/main/examples/07-project-documents)では、`screens` の中で `account-dashboard.vspec.md` の検査に通っても、出力時に `Reference must be relative and within the supplied source set.` と出ます。原文の `../templates` と `../partials` がこの範囲を外れるためです。
 
-三つのフォルダーを含む `07-project-documents` で端末を開きます。原文の参照はそのままにし、ここから画面までの相対パスを指定します。
+三つのフォルダーを含む `07-project-documents` で端末を開きます。原文の参照はそのままにし、ここから画面までの相対パスを指定します。プロジェクトに CLI を入れた場合は、ここで `npx markvspec --version` で導入時と同じ版を確認し、検査と出力の両方に `npx markvspec` を使います。
 
 ```bash
 markvspec validate screens/account-dashboard.vspec.md --fail-on-warnings

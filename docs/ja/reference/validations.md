@@ -2,7 +2,7 @@
 
 <!-- markvspec-coverage:reference.page.validations -->
 
-入力値を受け付ける条件と、失敗したときの表示先を分けて指定します。`V-*` は検証の ID です。
+入力検証（バリデーション）では、入力値を受け付ける条件と、失敗したときの表示先を分けて指定します。`V-*` は検証の ID です。
 
 - **入力欄が一つ**　[制約一覧](#common-constraints)で条件を選び、[エラー文](#error-messages)を設定します。条件を定義しただけでは送信は止まりません。[送信前に検査する実習](../manual/checks.md#送信前に形式を確かめる)で、検証結果を受け取り、失敗時に処理を止める指定を確認できます。
 - **複数の入力欄**　[Login](../../../examples/showcase/login-basic.html) の `V-LoginForm` はメールとパスワードの両方を検査します。`A-SubmitLogin.P1.invalid` は `L-MessageArea` に要素 `E-ValidationMessage` を表示します。
