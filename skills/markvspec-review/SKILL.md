@@ -21,10 +21,16 @@ All bundled material works outside the MarkVSpec repository.
    `markvspec --version`. Use the target version when specified and report the
    version used when the project leaves it open. Run
    `markvspec validate "path/to/screen.vspec.md" --fail-on-warnings`.
+   If the CLI was prepared with the guide's `npx @markvspec/cli@0.9.5`,
+   use `npx --offline --yes=false @markvspec/cli@0.9.5` in place of
+   `markvspec` for version checks, strict validation and HTML export.
+   This works even when `markvspec` is absent from the shell's PATH.
+   Obtain permission before downloading or installing a CLI.
+   In a built MarkVSpec checkout, the matching
+   `node packages/cli/dist/index.js` can also stand in for `markvspec`.
    Record the version, command, exit status and diagnostics. Treat a missing CLI,
    version mismatch without a matching executable, or a run that checked no input
-   as an unverified CLI check. In a built MarkVSpec checkout, the matching
-   `node packages/cli/dist/index.js` can stand in for `markvspec`.
+   as an unverified CLI check.
 2. For pasted excerpts or unfinished Markdown drafts, review the supplied
    text and identify the surrounding context you can establish. If there is no
    specification file to validate, record that limitation. When a confirmed part

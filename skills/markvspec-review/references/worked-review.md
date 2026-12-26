@@ -1,11 +1,15 @@
 # Worked review
 
 Use [reserve.vspec.md](examples/reserve.vspec.md) as review input. It intentionally
-leaves some confirmed intent in prose.
+leaves some confirmed intent in prose. If you prepared the CLI using
+`npx @markvspec/cli@0.9.5` as shown in the guide, run the commands below even if
+`markvspec` is absent from your PATH. The options keep the review offline and
+prevent npm from installing a missing CLI. If you have a matching `markvspec`
+executable, you can use it in place of the npx prefix.
 
 ```sh
-markvspec --version
-markvspec validate "reserve.vspec.md" --fail-on-warnings
+npx --offline --yes=false @markvspec/cli@0.9.5 --version
+npx --offline --yes=false @markvspec/cli@0.9.5 validate "reserve.vspec.md" --fail-on-warnings
 ```
 
 Run this from the directory containing the input. Report the actual diagnostics
@@ -68,8 +72,8 @@ Make a copy in a separate directory, run strict validation on the copy after
 applying the fragments, then export it and open the result.
 
 ```sh
-markvspec validate "reserve.vspec.md" --fail-on-warnings
-markvspec export html "reserve.vspec.md" --out "review-output"
+npx --offline --yes=false @markvspec/cli@0.9.5 validate "reserve.vspec.md" --fail-on-warnings
+npx --offline --yes=false @markvspec/cli@0.9.5 export html "reserve.vspec.md" --out "review-output"
 ```
 
 Compare `idle`, `submitting` and `empty` in the mobile State Views. Check the
