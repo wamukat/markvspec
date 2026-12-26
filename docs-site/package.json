@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@markvspec/core": "0.9.5",
-    "@markvspec/document-renderer": "0.9.5",
-    "@markvspec/exporter": "0.9.5"
+    "@markvspec/core": "0.9.6",
+    "@markvspec/document-renderer": "0.9.6",
+    "@markvspec/exporter": "0.9.6"
   },
   "scripts": {
     "predev": "node ../scripts/sync-docs-site-content.mjs",
@@ -20,5 +20,5 @@
     "@astrojs/starlight": "^0.39.2",
     "astro": "^6.3.6"
   },
-  "version": "0.9.5"
+  "version": "0.9.6"
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6
+
+### Added
+
+- Review how a screen specification expresses its intended behavior with the [`markvspec-review` skill](https://github.com/wamukat/markvspec/tree/v0.9.6/skills/markvspec-review). Set it up separately by registering the skill folder from the v0.9.6 source archive with your AI tool.
+
 ## 0.9.5
 
 ### Added
