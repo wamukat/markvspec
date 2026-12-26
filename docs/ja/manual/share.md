@@ -30,7 +30,7 @@ markvspec --version
 
 最後にバージョン番号が出れば準備完了です。端末全体にインストールできないときは、出力コマンドを実行するフォルダーで `npm install --save-dev @markvspec/cli` を実行します。複数のフォルダーを含む画面を共通の親から出力する場合は、その親に入れます。導入したフォルダーで `npx markvspec --version` を実行し、版を確認します。以降の `markvspec` は `npx markvspec` に読み替えます。
 
-他の人の出力を再現する場合は、共有された版番号を使います。例えば 0.9.0 なら、空の作業フォルダーで `npm install --save-dev @markvspec/cli@0.9.0` を実行し、`npx markvspec --version` を照合します。その作業フォルダーから出力し、以降のコマンドにも `npx` を付けます。
+他の人の出力を再現する場合は、共有された版番号を使います。例えば 0.9.0 なら、空の作業フォルダーで `npm install --save-dev @markvspec/cli@0.9.0` を実行し、`npx markvspec --version` を照合します。以降のコマンドにも `npx` を付けます。
 
 ### 一画面だけ検査する
 
