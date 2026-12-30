@@ -21,6 +21,8 @@ import {
 import { basename } from "node:path";
 import {
   composeMarkVSpecTemplate,
+  type MarkVSpecParseResult,
+  scenarioDocumentPath,
   computeMarkVSpecRenderInvalidation,
   loadMarkVSpecProject,
   parseMarkVSpec,
@@ -277,6 +279,7 @@ export function activate(context: vscode.ExtensionContext): void {
         sourceAnchor?: string;
         sourceId?: string;
         sourceKind?: string;
+        sourceDocument?: string;
         startLine?: number | string;
         stack?: string;
         success?: boolean;
@@ -363,7 +366,19 @@ export function activate(context: vscode.ExtensionContext): void {
         }
 
         if (message.command === "jumpToSource" && previewDocumentUri) {
-          void revealPreviewSourceLocation(previewDocumentUri, message, openPreviewLink);
+          let uri = previewDocumentUri;
+          if (message.sourceDocument) {
+            // Only follow a declaration from the displayed document. Never accept a path from a case link.
+            const displayed = lastGoodPreviewByUri.get(uri.toString());
+            const refs = displayed && documentReferencePathsByResult.get(displayed.result);
+            const path = refs?.templates.get(message.sourceDocument)?.path ?? refs?.partials.get(message.sourceDocument)?.path;
+            if (!path || !canOpenPreviewReference(path, workspaceRootForUri(uri), isWorkspaceTrusted(), resolveFsRealPath)) {
+              void vscode.window.showWarningMessage("MarkVSpec blocked a reference outside the trusted workspace.");
+              return;
+            }
+            uri = vscode.Uri.file(path);
+          }
+          void revealPreviewSourceLocation(uri, message, openPreviewLink);
         }
       }, undefined, context.subscriptions);
     }
@@ -1094,15 +1109,20 @@ export function loadScreenDocumentResult(document: vscode.TextDocument): ScreenD
   const workspaceRoot = workspaceRootForDocument(document);
   const documentReferencePaths = resolveDocumentReferencePaths(document.uri.fsPath, screen);
   documentReferencePathsByResult.set(screen, documentReferencePaths);
-  const partialPreviewLoad = loadPartialPreviewsForScreen({
-    sourcePath: document.uri.fsPath,
-    result: screen,
-    referenceInfo: documentReferencePaths.partials,
-    workspaceRoot,
-    parseFile: parseProjectMarkVSpecFile,
-    resolveRealPath: resolveFsRealPath
-  });
-  const { partials, paths: partialPaths } = partialPreviewLoad;
+  const loadPartials = (result: MarkVSpecParseResult) => {
+    const { partials, paths } = loadPartialPreviewsForScreen({
+      sourcePath: document.uri.fsPath,
+      result,
+      referenceInfo: documentReferencePaths.partials,
+      workspaceRoot,
+      parseFile: parseProjectMarkVSpecFile,
+      resolveRealPath: resolveFsRealPath
+    });
+    if (partials.size > 0) {
+      enrichPartialReferenceInfo(documentReferencePaths.partials, partials);
+      registerPartialPreviews(result, partials, paths);
+    }
+  };
   const templateRef = screen.screen.template;
   const templatePathReference = templateRef && screen.screen.templateSrc
     ? {
@@ -1115,10 +1135,7 @@ export function loadScreenDocumentResult(document: vscode.TextDocument): ScreenD
     if (templateRef) {
       updateDocumentReferenceInfo(documentReferencePaths.templates, templateRef, { status: "missing" });
     }
-    if (partials.size > 0) {
-      enrichPartialReferenceInfo(documentReferencePaths.partials, partials);
-      registerPartialPreviews(screen, partials, partialPaths);
-    }
+    loadPartials(screen);
     const loaded = screenDocumentResult(document, screen);
     setCachedScreenDocumentResult(document, loaded);
     return loaded;
@@ -1131,6 +1148,7 @@ export function loadScreenDocumentResult(document: vscode.TextDocument): ScreenD
       message: `Template file is outside the workspace: ${templatePathReference.displayPath}.`,
       line: 1
     });
+    loadPartials(screen);
     const loaded = screenDocumentResult(document, screen);
     setCachedScreenDocumentResult(document, loaded);
     return loaded;
@@ -1144,22 +1162,23 @@ export function loadScreenDocumentResult(document: vscode.TextDocument): ScreenD
       message: `Template file not found: ${templatePathReference.displayPath}.`,
       line: 1
     });
+    loadPartials(screen);
     const loaded = screenDocumentResult(document, screen);
     setCachedScreenDocumentResult(document, loaded);
     return loaded;
   }
 
-  screen.diagnostics.push(...template.diagnostics);
   if (templatePathReference.expectedId && template.screen.id !== templatePathReference.expectedId) {
     updateDocumentReferenceInfo(documentReferencePaths.templates, templateRef, {
       title: template.screen.title,
       status: "id mismatch"
     });
-    screen.diagnostics.push({
+    screen.diagnostics.push(...template.diagnostics, {
       severity: "error",
       message: `Template reference ${templatePathReference.expectedId} points to file with template ID ${template.screen.id ?? "missing"}.`,
       line: 1
     });
+    loadPartials(screen);
     const loaded = screenDocumentResult(document, screen);
     setCachedScreenDocumentResult(document, loaded);
     return loaded;
@@ -1169,26 +1188,24 @@ export function loadScreenDocumentResult(document: vscode.TextDocument): ScreenD
       title: template.screen.title,
       status: "wrong type"
     });
-    screen.diagnostics.push({
+    screen.diagnostics.push(...template.diagnostics, {
       severity: "error",
       message: `Template path ${templatePathReference.displayPath} points to a non-template document.`,
       line: 1
     });
+    loadPartials(screen);
     const loaded = screenDocumentResult(document, screen);
     setCachedScreenDocumentResult(document, loaded);
     return loaded;
   }
 
-  const composed = composeMarkVSpecTemplate(template, screen);
+  const composed = composeMarkVSpecTemplate(template, screen, templatePathReference.path, document.uri.fsPath);
   updateDocumentReferenceInfo(documentReferencePaths.templates, templateRef, {
     title: template.screen.title,
     status: "loaded"
   });
-  enrichPartialReferenceInfo(documentReferencePaths.partials, partials);
   documentReferencePathsByResult.set(composed, documentReferencePaths);
-  if (partials.size > 0) {
-    registerPartialPreviews(composed, partials, partialPaths);
-  }
+  loadPartials(composed);
   const loaded = {
     result: composed,
     documentResult: screen,
@@ -1539,6 +1556,12 @@ export function renderPreviewFragmentUpdates(
   invalidation: Pick<ReturnType<typeof computeMarkVSpecRenderInvalidation>, "wireframeRenderKeys" | "previewDocumentRenderKeys">
 ): PreviewFragmentUpdate[] {
   const { result, focus } = normalizeScreenDocumentResult(screen);
+  // An enclosing template can introduce repeats absent from the edited source.
+  // A definition-only fragment cannot replace each of its distinct placements.
+  if (result.layoutGroups.some((layout) => layout.repeat !== undefined) ||
+    result.slotContents.some((slot) => slot.layoutGroups.some((layout) => layout.repeat !== undefined))) {
+    return [];
+  }
   const documentResult = "documentResult" in screen ? screen.documentResult : undefined;
   const scope = buildDocumentScope(result, focus, documentResult);
   const wireframeHtml = renderViewportStateScreensSpec(scope);
@@ -1675,7 +1698,7 @@ function renderScreenPreviewHtml(
   if (documentResult) {
     rendererMessagesByResult.set(documentResult, messages);
   }
-  const document = renderDesignDocumentHtml(result, "", { focus, messages, documentResult });
+  const document = renderDesignDocumentHtml(result, "", { focus, messages, documentResult, processSourceLinks: options.target === "webview" });
   const previewDiagnostics = previewDiagnosticsForResult(options.staleDiagnosticsResult ?? result);
   const title = result.screen.title ?? result.screen.id ?? "Untitled MarkVSpec Screen";
   const resolvedLocale = resolveLocale(result.screen.locale);
@@ -1780,7 +1803,8 @@ function normalizeScreenDocumentResult(screen: ReturnType<typeof parseMarkVSpec>
 
 function previewDiagnosticsForResult(result: ReturnType<typeof parseMarkVSpec>): PreviewDiagnosticItem[] {
   return result.diagnostics.map((diagnostic) => {
-    const target = diagnostic.line ? sourceAnchorTargetForLine(result, diagnostic.line) : undefined;
+    const foreign = diagnostic.sourcePath && diagnostic.sourcePath !== scenarioDocumentPath(result);
+    const target = diagnostic.line && !foreign ? sourceAnchorTargetForLine(result, diagnostic.line) : undefined;
     return {
       severity: diagnostic.severity,
       message: renderDiagnosticMessageForLocale(diagnostic, result.screen.locale),

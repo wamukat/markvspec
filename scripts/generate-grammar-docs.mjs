@@ -105,11 +105,13 @@ value_ref = element_id , ".value" ;
 key_value = property_key , ":" , inline_text ;
 outcome_item = bullet , ( key_value | display_block | update_block | params_block ) ;
 params_block = "params:" , { bullet , ? ${ja ? "引数名" : "parameter name"} ? , ":" , expression } ;
-display_block = "display:" , ? indented list of target and payload properties ? ;
+display_block = "display:" , { display_item } ;
+display_item = bullet , ( key_value | match_by_item ) ;
+match_by_item = "match by:" , ? a single row property name ? ;
 update_block = "update:" , ? indented list of update properties such as target, mode and fragment ? ;
 request_item = bullet , http_method , inline_text
              | bullet , "params:" , { request_param }
-             | bullet , key_value ;
+             | bullet , ? ${ja ? "supersede requests in 以外の key_value" : "key_value other than supersede requests in"} ? ;
 request_param = bullet , ? ${ja ? "送信キー" : "request key"} ? , ":" , expression , [ bullet , "send when:" , expression ] ;
 sync_detail = service_call | expression ;
 service_call = service_name , [ "(" , [ inline_text ] , ")" ] ;
@@ -142,8 +144,13 @@ ${heading(ja, "##", "Recognized Sections", "認識される節")}
 \`\`\`${fence}
 recognized_section = ${grammarSectionDefinitions.map((section) => `${snake(section.kind)}_section`).join("\n                   | ")} ;
 
-${grammarSectionDefinitions.map((section) => `${snake(section.kind)}_section = h2 , ( ${section.heading.pattern} ) , { section_block } ;`).join("\n")}
+${grammarSectionDefinitions.filter((section) => section.kind !== "Actions")
+    .map((section) => `${snake(section.kind)}_section = h2 , ( ${section.heading.pattern} ) , { ${section.kind === "BusinessRules" ? "section_prose | business_rule" : "section_block"} } ;`).join("\n")}
 \`\`\`
+
+${ja
+    ? "`actions_section` の定義は[アクションの文法](#action-grammar)にあります。"
+    : "See [Action Grammar](#action-grammar) for the definition of `actions_section`."}
 
 ${ja ? "節は次の順に書くことを推奨します。" : "The recommended section order is:"}
 
@@ -152,6 +159,11 @@ ${ja ? "節は次の順に書くことを推奨します。" : "The recommended 
 ${heading(ja, "##", "Entity Headings", "要素や操作を宣言する見出し")}
 
 \`\`\`${fence}
+business_rule = h3 , [ marker , ":" ] , rule_id , [ inline_text ] ,
+                { rule_item } , [ first_violation , { rule_item } ] , { rule_subsection } ;
+rule_item = ? ${ja ? "判定列を除くルール直下の属性または説明" : "a direct rule property other than first violation, or rule prose"} ? ;
+rule_subsection = ? ${ja ? "Inputs または Results の見出しとその内容" : "an Inputs or Results heading and its contents"} ? ;
+first_violation = bullet , "first violation:" , bullet , rule_id , { bullet , rule_id } ;
 entity_heading = element_heading | action_heading | other_heading ;
 element_heading = h3 , [ marker , ":" ] , element_id , inline_text ;
 other_heading = ? ${ja ? "レイアウト、パネル、フォーム、検証、業務ルール、エラーコードの各節に従う見出し" : "section-specific heading for a layout, panel, form group, validation, business rule or error code"} ? ;
@@ -182,6 +194,18 @@ ${ja
 
 ${itemTable(actionProcessDetailItemDefinitions, ja)}
 
+${ja
+    ? "[判定の説明](actions.md#rule-check)は工程直下または分岐内の \`check\` の下に置きます。\`includes violation\` は受信分岐に限ります。判定順は [Business Rules](rules.md#first-violation) の \`first violation\` で指定します。"
+    : "Indent [check descriptions](actions.md#rule-check) under a step or case’s \`check\`. Only receiving cases take \`includes violation\`. Define the order with \`first violation\` in [Business Rules](rules.md#first-violation)."}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["action.check-property"], ja)}
+
+${ja
+    ? "[入力欄ごとの検査](actions.md#field-validation-order)は工程直下の `validations for field:` に書き、次の項目を一段下に置きます。"
+    : "Write [ordered checks for an input field](actions.md#field-validation-order) directly under the step using `validations for field:` and nest the following item one level below it."}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["action.field-validation-property"], ja)}
+
 ${heading(ja, "###", "Element Structured Properties", "要素に共通する属性")}
 
 ${keyList(commonElementPropertyKeys)}
@@ -202,6 +226,24 @@ ${ja
     ? "レイアウトの未定義の属性も拡張項目として出力に残り、情報（`info`）として通知されます。"
     : "Undefined layout metadata is a preserved extension item and receives an information diagnostic."}
 
+${heading(ja, "###", "Repeated layouts and dynamic options", "レイアウトの反復と動的な選択候補")}
+
+${ja
+    ? "[レイアウトを1段反復する](layout.md#repeat-layout)には、グループの直下で `repeat:` の下に `src:` を書きます。[選択方式が行によって変わる要素](elements.md#choice-group)では、要素の直下に `multiple when:` と `options:` を置きます。`options:` の子は、行から候補を得る `src:` と候補1件の属性名です。"
+    : "To [repeat a layout once per row](layout.md#repeat-layout), put `repeat:` directly under the group and indent `src:` beneath it. Put `multiple when:` and `options:` directly under a [ChoiceGroup](elements.md#choice-group). Its option `src:` reads the current row. The other option keys name properties of an individual option."}
+
+${heading(ja, "####", "Layout repeat source", "レイアウトの反復元")}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["layout.repeat-property"], ja)}
+
+${heading(ja, "####", "ChoiceGroup properties", "ChoiceGroup の項目")}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["element.choice-group-property"], ja)}
+
+${heading(ja, "####", "ChoiceGroup option mapping", "ChoiceGroup の候補属性")}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["element.choice-group-option-property"], ja)}
+
 ${heading(ja, "###", "Slot Definition Properties", "スロットの属性")}
 
 ${keyList(slotDefinitionPropertyKeys)}
@@ -212,7 +254,7 @@ ${ja
 
 ${ja ? '<div id="節別の項目"></div>\n\n' : ""}${heading(ja, "###", "Section Structured Items", "節別の項目名と診断")}
 
-${ja ? "表の「診断」の `-` は、項目名を認識した段階では診断がないことを示します。項目の使い方や値による警告は「説明」で確認してください。\n\nForm Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : "A dash in Diagnostic means the key alone raises no diagnostic. Values and placement can still trigger warnings. In Field Validations, for example, `scope: field` is redundant and `run` must be `client`. Unknown keys directly under Form Groups, Preview Scenarios or Business Rules produce an `Unknown structured item` warning and are omitted from output.\n\n"}${contextTables(ja)}
+${ja ? "表の「診断」の `-` は、項目名を認識した段階では診断がないことを示します。項目の使い方や値の診断は「説明」で確認してください。\n\nForm Groups、Preview Scenarios、Business Rules の各定義の直下に、表にない `- customFlag: true` を書くと、`validate` は `Unknown structured item` と警告し、出力にはその指定が残りません。要素の拡張属性とは扱いが異なります。\n\n" : "A dash in Diagnostic means the key alone raises no diagnostic. Values and placement can still trigger diagnostics. In Field Validations, for example, explicitly writing `scope: field` raises a warning. Unknown keys directly under Form Groups, Preview Scenarios or Business Rules produce an `Unknown structured item` warning and are omitted from output.\n\n"}${contextTables(ja)}
 
 ${heading(ja, "##", "Action Grammar", "アクションの文法")}
 
@@ -238,8 +280,14 @@ otherwise_block = h4 , "Otherwise" , { outcome_item } ;
 process_block = h4 , process_marker , ":" , "Process" , inline_text ,
                 { process_item | process_case | immediate_effect } ;
 process_item = request_block | receive_block | sync_block | server_block
-             | result_block | when_item | skip_when_item | parallel_group | resolve_group ;
-request_block = bullet , "request:" , { request_item } ;
+             | rule_check | result_block | when_item | skip_when_item | parallel_group | resolve_group
+             | field_validation_sequence | row_from_item ;
+row_from_item = bullet , "row from:" , element_id ;
+field_validation_sequence = bullet , "validations for field:" , element_id , field_first_violation ;
+field_first_violation = bullet , "first violation:" , bullet , validation_id , { bullet , validation_id } ;
+request_block = bullet , "request:" , { request_item } ,
+                [ request_supersession , { request_item } ] ;
+request_supersession = bullet , "supersede requests in:" , layout_id ;
 result_block = bullet , "result:" , { bullet , inline_text } ;
 receive_block = bullet , "receive:" , { bullet , key_value | bullet , reference } ;
 sync_block = bullet , "sync:" , { bullet , sync_detail | bullet , key_value } ;
@@ -248,11 +296,32 @@ when_item = bullet , "when:" , expression ;
 skip_when_item = bullet , "skip when:" , expression ;
 parallel_group = bullet , "parallel:" , name ;
 resolve_group = bullet , "resolve:" , name ;
-process_case = bullet , "case:" , letter , { name_char } , { outcome_item } , [ flow_directive ] ;
+process_case = bullet , "case:" , letter , { name_char } , { outcome_item | rule_check | possible_violation } , [ flow_directive ] ;
+rule_check = bullet , "check:" , rule_id , { check_note } ;
+check_note = bullet , ( "when:" | "passed:" | "violation:" ) , inline_text ;
+possible_violation = bullet , "includes violation:" , rule_id ;
 flow_directive = bullet , "stop" | bullet , "continue" ;
 immediate_effect = bullet , ( "state:" | "navigate:" | "model:" | "view:" ) , expression
                  | bullet , ( display_block | update_block ) ;
 \`\`\`
+
+${ja
+    ? `- \`case:\` の名前は半角英字で始めます。2文字目以降は半角英数字、ハイフン、アンダースコアを使えます。たとえば \`case: first_attempt-2\` は有効です。
+- \`supersede requests in:\` は \`request:\` の直下に置き、値にはその要求を記述した画面、共通枠、部分画面のファイルで定義した Layout ID を1件書きます。省略できます。空欄、未定義の ID、Layout 以外の ID、複数の ID、同じ \`request\` 内の重複、工程直下や \`case\` 内などへの誤配置は、該当行のエラーになります。\`request.params\` の同名キーは HTTP パラメーターです。\`result:\` 内や工程後のメモでは、同じ文字列を説明として扱います。[競合する要求と応答の扱い](./actions.md#request-supersession)を参照してください。
+- \`process_item\` は繰り返せますが、競合範囲を指定した工程には \`request_block\` を1つだけ置けます。2つ目以降の \`request:\` 行でエラーになります。複数の要求は工程を分けてください。設計書形式で出力する場合は、競合指定のない工程でも複数の \`request:\` ブロックはエラーになります。
+- \`row from:\` は行を使う工程の直下に1件だけ書きます。値はその操作を発火する \`E-*\` です。受信工程、ケース内、重複、未定義の ID、反復外や曖昧な配置は診断されます。[行を選ぶ例](actions.md#row-from)を参照してください。
+- \`match by:\` は \`display:\` の直下に \`target: E-*.error\` と \`message: V-*.messages\` と並べ、行の属性名を1件だけ書きます。\`row.\` や参照式の括弧は付けません。重複、誤配置、未定義の検証、反復内の対象を特定できない場合は診断されます。[エラー表示の例](actions.md#match-by)で \`case\` の入れ子を確認できます。
+- \`validations for field:\` は工程の直下に置き、同じ入力欄の ID は1工程で1回指定できます。その下に値なしの \`first violation:\` を1回だけ書き、同じファイルに定義した検証の ID を1件以上並べます。欄の未定義・非入力要素、検証の未定義・重複、誤配置はエラーです。欄内では参照順に検査します。
+- \`check:\` は工程または \`case:\` の直下に置きます。その下に \`when:\`、\`passed:\`、\`violation:\` をそれぞれ1回まで書けます。値には説明を書きます。
+- \`includes violation:\` は \`receive.response\` がある工程の \`case:\` の直下に置きます。箇条書きの子項目は持てません。送信側の工程で同じ ID の \`check:\` が1件だけ見つかると、その違反が受信分岐に至る原因候補として紐付きます。`
+    : `- A \`case:\` name starts with an ASCII letter. Further characters can be ASCII letters, digits, hyphens or underscores. For example, \`case: first_attempt-2\` is valid.
+- Write \`supersede requests in:\` directly under \`request:\` with one Layout ID defined in the same screen, template, or partial file as the request. The declaration is optional. An empty value, undefined ID, ID of another object type, multiple IDs, duplicate declaration within one request, or a declaration outside the request, such as directly under a step or under a \`case\`, triggers an error on the affected line. The same key in \`request.params\` is an HTTP parameter. The same text in a \`result:\` list or in the notes after a step’s structured content stays part of the description. See [competing requests and their responses](./actions.md#request-supersession).
+- The \`process_item\` production can repeat. A step with a supersession declaration can contain only one \`request_block\`. Each additional \`request:\` line triggers an error. Put separate requests in separate steps. Handoff export rejects multiple \`request:\` blocks in one step even without a supersession declaration.
+- Place \`row from:\` directly under the step that uses the row. Give it one \`E-*\` ID for the element that starts the action. A receive step, a declaration inside a case, a duplicate, an undefined ID or an invalid or ambiguous repeated placement triggers a diagnostic. See [the row-selection example](actions.md#row-from).
+- Place \`match by:\` directly under \`display:\` beside \`target: E-*.error\` and \`message: V-*.messages\`. Give it one row property name, such as \`questionId\`. Duplicate or misplaced declarations, an undefined validation and an unresolved repeated target trigger diagnostics. See [the error display example](actions.md#match-by) for the nesting inside \`case\`.
+- Place \`validations for field:\` directly under a step, once per input element ID. Nest one value-less \`first violation:\` list with at least one validation ID defined in the same file. Undefined or non-input elements, undefined or repeated validations, and invalid placement trigger errors. The reference order applies within that field.
+- Place \`check:\` directly under a step or \`case:\`. Under each check, you can write \`when:\`, \`passed:\` and \`violation:\` once each. Their values are descriptions.
+- Place \`includes violation:\` directly under a \`case:\` in a step with \`receive.response\`. It takes no nested bullets. MarkVSpec links the violation as a possible cause of the receiving case when the sending step contains exactly one \`check:\` with the same ID.`}
 
 ${heading(ja, "##", "Non-Canonical Forms", "旧記法などの扱い")}
 
@@ -301,7 +370,9 @@ function notation(ja) {
 - \`=\` の左側に規則の名前、右側にその定義を書きます。
 - \`;\` は規則の終わりを示します。
 - \`"literal"\` は Markdown の構造を読み取った後に、一字一句一致する必要がある文字列です。
+- \`,\` で区切った項目は左から順に続きます。例えば \`letter , { name_char }\` は、先頭の英字に0文字以上の \`name_char\` が続く形です。
 - \`|\` は選択肢を区切ります。
+- \`...\` は連続する文字の省略を表します。\`"A" | ... | "Z"\` には \`"B"\` から \`"Y"\` も含まれます。
 - \`[ x ]\` は省略できます。
 - \`{ x }\` は0回以上の繰り返しです。
 - 丸括弧で選択肢をまとめます。
@@ -313,7 +384,9 @@ function notation(ja) {
 - \`=\` defines a production.
 - \`;\` ends a production.
 - \`"literal"\` is exact source text after Markdown block parsing.
+- \`,\` joins items in order. For example, \`letter , { name_char }\` is one letter followed by zero or more \`name_char\` characters.
 - \`|\` separates alternatives.
+- \`...\` abbreviates a range of consecutive characters. \`"A" | ... | "Z"\` includes \`"B"\` through \`"Y"\`.
 - \`[ x ]\` means optional.
 - \`{ x }\` means zero or more repetitions.
 - Parentheses group alternatives.
@@ -374,7 +447,7 @@ function contextTables(ja) {
     "view-context.property": "[表示用の値の宣言例](sections.md#view-context-samples)では、`### open` の下に `type:` と `values:` を書きます。",
     "view-context-sample.property": "[サンプルの記入例](sections.md#view-context-samples)では、`### help-open` の下に `- ${view.open}: true` を書きます。シナリオでは `view: help-open` でこのサンプルを選びます。",
     "preview-scenario.property": "[状態と同名の基準データ](sections.md#preview-scenarios)では `state:` を省き、`samples:` と `route:` だけを指定できます。別の名前で表示を追加するときは、`state:` に既存の状態名を指定します。省略するとエラーです。",
-    "validation.property": "例えば `## Field Validations` では `scope` は節から決まるため、`- scope: field` と書くと警告が出ます。`run` も `client` 以外を指定すると警告が出ます。どちらも「診断」欄は `-` です。\n\n制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。",
+    "validation.property": "例えば `## Field Validations` では `scope` は節から決まるため、`- scope: field` と書くと警告が出ます。各検証定義の直下では、[検査場所](validations.md#validation-run)を `run: client` または `run: server` で明示できます。省略時の場所は未指定です。\n\n制約ごとに文言を変えるには、[エラーメッセージの例](validations.md#error-messages)のように、各制約の下に `message:` を書きます。",
     "business-rule.property": "判定に使う値は [Inputs](rules.md#rule-inputs)、結果に名前を付ける場合は [Results](rules.md#名前付き判定結果) の記入例を参照してください。",
     "error-code.property": "[エラーコードの宣言例](sections.md#error-codes)では、`ER1` がマーカー、`ERR-EMAIL-ALREADY-REGISTERED` が ID です。",
     "element.tab-item.property": "[タブの記述例](../manual/gallery.md#part-tabs)では、`items:` の下に `- 契約`、その一段下に `- panel: L-Plan` を書きます。",
@@ -384,13 +457,13 @@ function contextTables(ja) {
     "element.display-value-metadata": "[表示する値の取得元](elements.md#element-source-metadata)で、固定文言を表す `fixed` などの種類と、`value:` の下に `kind: data` を書く例を確認できます。",
     "history-entry.property": "この表は追加列のキーを扱います。版ごとの日付や作成者、変更内容の書き方は[履歴の記入例](history.md#標準の列で記録する)と[項目と変更本文の境目](history.md#項目と変更本文の境目)を参照してください。",
     "preview-scenario.route-property": "シナリオの `- route:` の下に、経路に含まれる名前と値を一段下げて書きます。[記入例](sections.md#preview-scenarios)で `samples:` と比べられます。",
-    "preview-scenario.sample-property": "シナリオの `- samples:` の下に、要素 ID ごとの値を書きます。表やリストの行はさらに `rows:` の下に置きます。[記入例](sections.md#preview-scenarios)を確認してください。"
+    "preview-scenario.sample-property": "シナリオの `- samples:` の下に、要素 ID ごとの値や、反復するレイアウト ID ごとの行を書きます。検証 ID には [照合用の違反キー行](sections.md#matched-error-samples)を指定できます。`rows:` の下に `row:` を並べ、動的な候補の子行は行内の候補キーの直下に置きます。[記入例](sections.md#repeat-scenario-rows)を確認してください。"
   } : {
     "form-group.property": "List one input ID per bullet under [fields](sections.md#form-groups).",
     "view-context.property": "Declare a [display variable](sections.md#view-context) with `type` and `values`.",
     "view-context-sample.property": "Select a [sample](sections.md#view-context-samples) by name with `view` in a scenario.",
     "preview-scenario.property": "A [baseline named after a state](sections.md#preview-scenarios) takes only `samples` and `route`. Other names require `state`.",
-    "validation.property": "Nest a [message](validations.md#error-messages) under each constraint to vary the text.",
+    "validation.property": "Write `run: client` or `run: server` directly under a validation to [specify its location](validations.md#validation-run). The location is unspecified when omitted. Nest a [message](validations.md#error-messages) under each constraint to vary the text.",
     "business-rule.property": "Compare [inputs](rules.md#inputs-expressions-and-mappings) and [named results](rules.md#named-decisions).",
     "error-code.property": "In the [declaration](sections.md#error-codes), `ER1` is the marker and `ERR-EMAIL-ALREADY-REGISTERED` the ID.",
     "element.tab-item.property": "Put the [panel](../guide/gallery.md#part-tabs) under the tab name.",
@@ -400,7 +473,7 @@ function contextTables(ja) {
     "element.display-value-metadata": "See [source types and examples](elements.md#element-source-metadata).",
     "history-entry.property": "Compare [custom keys](history.md#history-fields) with [the start of the entry body](history.md#entry-metadata).",
     "preview-scenario.route-property": "Indent each name and value under [route](sections.md#preview-scenarios).",
-    "preview-scenario.sample-property": "Indent each element ID under [samples](sections.md#preview-scenarios). Nest table and list rows under `rows`."
+    "preview-scenario.sample-property": "Indent each element, repeating layout or validation ID under [samples](sections.md#preview-scenarios). A validation ID takes [rows of violation keys](sections.md#matched-error-samples). Put each `row:` under `rows:` and each nested option row directly under the option list property of its parent row. See [repeating layout sample rows](sections.md#repeat-scenario-rows)."
   };
   const entries = Object.entries(labels);
   const tables = (items) => items
@@ -442,6 +515,7 @@ function semanticConstraints(ja) {
     ? [
       "画面仕様書は1画面につき1ファイルにします。",
       "`*` を付けて初期状態にできるのは1つの状態だけです。",
+      "[状態の `requires:`](sections.md#composed-preview-scenarios) の下には、表示用の値を `- ${view.名前}: 値` で指定します。",
       "参照先の `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, `SCR-*` の各 ID は、関連する仕様書のいずれかで定義します。[ID の重複と参照先の確認](ids.md#id-の重複と参照先の確認)で、要素とレイアウトの違いを確認してください。",
       "`Heading` は `level: 1` から `level: 6` を使います。",
       "`variant` は優先度です。値は `primary`, `secondary`, `tertiary` です。",
@@ -453,6 +527,7 @@ function semanticConstraints(ja) {
     : [
       "One document represents one screen.",
       "Only one state may be marked as initial with `*`.",
+      "Under a [state’s `requires:`](sections.md#composed-preview-scenarios), write a display value as `- ${view.name}: value`.",
       "Referenced `E-*`, `L-*`, `A-*`, `R-*`, `V-*`, `ERR-*`, and `SCR-*` IDs should exist in the related document set. Check [uniqueness across viewports](ids.md#sharing-ids-across-viewports).",
       "`Heading` uses `level: 1` through `level: 6`.",
       "`variant` is priority: `primary`, `secondary`, or `tertiary`.",

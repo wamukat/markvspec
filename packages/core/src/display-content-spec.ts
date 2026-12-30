@@ -1,5 +1,6 @@
 import { displayKeys, displayReference } from "./display-references.js";
 import { sourceTypeForElement, type MarkVSpecSourceType } from "./source-types.js";
+import { repeatRowKey } from "./repeat-domain.js";
 import { tableColumnSampleKeys } from "./table-columns.js";
 import { anchoredOverlayReference, controlledPanelReferences, displaySummaryForElement, displayValueForElement, elementDomainFor, isFormControlElement } from "./element-domain.js";
 import type { MarkVSpecParseResult } from "./types.js";
@@ -58,6 +59,11 @@ export function buildDisplayContentSpecRows(elements: ParsedElement[], context: 
     pushDisplayPropertyRow(rows, element, "sample", displaySample, sourceType, rawStringProperty(properties["format"]), context);
     pushDisplayPropertyRow(rows, element, "src", displaySource, sourceType, rawStringProperty(properties["format"]), context);
     pushDisplayPropertyRow(rows, element, "href", properties["href"], sourceType, rawStringProperty(properties["format"]), context);
+    if (domain.is("Link")) {
+      for (const { name, source } of element.routeParams) {
+        rows.push({ element, location: "params", value: `${name} ← ${source}` });
+      }
+    }
     pushDisplayPropertyRow(rows, element, "value", displayReference(properties.value) ?? displayValueForElement(element), sourceType, rawStringProperty(properties["format"]), context);
     pushDisplayPropertyRow(rows, element, "content", properties["content"], sourceType, undefined, context);
     pushDisplayPropertyRow(rows, element, "text", properties["text"], sourceType, undefined, context);
@@ -90,6 +96,7 @@ function pushDisplayPropertyRow(
     return;
   }
   const reference = displayKeys.some(k => k === location) ? displayReference(value) : undefined;
+  const rowReference = (location === "label" || location === "text") && repeatRowKey(stringValue);
   const resolvedValue = resolveRouteValue(stringValue, context.routeValues);
   const metadata = element.propertyMetadata[location];
   const contentSections = metadata?.source
@@ -103,7 +110,7 @@ function pushDisplayPropertyRow(
     location,
     value: resolvedValue,
     ...(contentSections ? { contentSections } : {}),
-    source: metadata?.kind ?? (reference?.startsWith("${rule.") ? "computed" : reference ? "data" :
+    source: metadata?.kind ?? (reference?.startsWith("${rule.") ? "computed" : reference || rowReference ? "data" :
       location === "label" && displayKeys.some(k => displayReference(element.properties[k])) ? "fixed" : source),
     format: metadata?.format ?? format
   });

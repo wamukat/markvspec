@@ -7,6 +7,7 @@ import {
 import type { MarkVSpecElement, MarkVSpecParseResult, MessageKey } from "@markvspec/core";
 import { text } from "./design-document-renderer.js";
 import { firstEntityProseParagraph } from "./markdown-renderer.js";
+import { renderRepeatChoiceSpecification } from "../state-view-details.js";
 
 type ParsedElement = MarkVSpecParseResult["elements"][number];
 
@@ -78,6 +79,7 @@ export function createElementSpecSummaryRenderer(
         // The Value column shows the initial value. Keep the authored expression too.
         spec.initialValue && spec.value ? `value: ${dependencies.renderExpressionTokens(spec.value)}` : "",
         ...spec.inputProperties.map((property) => `${text(property.key)}: ${dependencies.renderParamSource(property.value ?? "")}`),
+        ...renderRepeatChoiceSpecification(element, dependencies.label, text, dependencies.renderParamSource),
         spec.options.length > 0
           ? `${text(dependencies.label("options"))}: ${spec.options.map((option) => dependencies.renderValueWithOptionalSource(option.label, option.source)).join(", ")}`
           : ""

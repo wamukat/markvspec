@@ -2,7 +2,9 @@
 
 申し込みを送った後、返事を待つ間にもう一度ボタンを押せると、二重に申し込むおそれがあります。送信できたかどうかと、申し込みが受理されたかどうかを別々の操作で扱い、応答待ちの間はフォームを無効にします。メールアドレスの重複を知らされたときにその場で訂正できるよう、受理の返事が来てから完了画面に進みます。
 
-白紙から作った画面には次の例を使います。既に検査がある[申込フォームの送信先を変更する場合](#送信する処理を差し替える)はリンク先へ進んでください。
+白紙から作った画面に初めて送信と受信を書く方は、すぐ下の実習へ進みます。既に送信がある画面に検査を加える方は、[受信した入力をサーバーで検査し、欄ごとにエラーを出す作例](checks.md#submitted-field-checks)へ。既に検査がある[申込フォームの送信先を変更する場合](#送信する処理を差し替える)はリンク先へ進んでください。
+
+既存の画面が送信後に `submitting` に入り、応答後にその状態を抜けるなら、再操作を止めるにはフォームを囲む Layout に `- disabled when: submitting` を足すだけです。既存の送信処理を使い、`idle` の図では操作でき、`submitting` の図では入力欄と送信ボタンが無効になることを確かめます。
 
 ## 白紙から作った画面に送信と受信を加える
 
@@ -55,11 +57,13 @@
 
 `A-Apply.P1.response` の `P1` は**送信した工程**です。入力検査を先頭に追加して送信を P2 に移したら、受信元も `A-Apply.P2.response` に変えます。受信側の工程番号は P1 のままで構いません。
 
-ブラウザーだけで続ける場合は、次の CLI での確認を飛ばして[同じ申込画面に空欄の検査を加える](#同じ申込画面に空欄の検査を加える)へ進みます。
+ブラウザーまたは VS Code 拡張だけで続ける場合は、次の CLI での確認を飛ばして[同じ申込画面に空欄の検査を加える](#同じ申込画面に空欄の検査を加える)へ進みます。
 
 <div id="送信の条件を確かめる"></div>
 
 ### 工程の条件と送信候補を CLI で確かめる
+
+`From` は操作の開始状態を表します。`evaluate` は操作できるかを判定せず、工程の送信候補を調べます。
 
 [CLI](cli.md) で次の二つを確認できます。まず `markvspec validate apply.vspec.md --fail-on-warnings` で記述の誤りを調べます。次に以下を `values.json` として同じフォルダーに保存し、`markvspec evaluate apply.vspec.md values.json` で送る値を確認します。
 
@@ -69,13 +73,15 @@
 
 利用開始日も送る場合は、`elements` の中で `"E-Plan":{"value":"標準"}` の直後に `,"E-Start":{"value":"2027-04-01"}` を加えます。
 
-出力の `requests` で `step` が `A-Apply.P1` の項目を探します。`params` のメールとプランの `status` はどちらも `send` です。`state` を `submitting` に変えても、結果は変わりません。`From` は操作の開始状態を表します。`evaluate` は操作できるかを判定せず、工程の送信候補を調べます。
+出力の `requests` で `step` が `A-Apply.P1` の項目を探します。`params` のメールとプランの `status` はどちらも `send` です。`state` を `submitting` に変えても、結果は変わりません。
 
 工程自体にも条件を付けてみましょう。`- request:` の直前に同じ深さで `- when: idle` を足します。もう一度実行すると、`submitting` では両方が `skipped`、`idle` に戻すと `send` になります。実際の通信は発生しません。
 
 ### 同じ申込画面に空欄の検査を加える
 
 上の手順で送信と受信を加えた `apply.vspec.md` を使います。[入力済みの例](elements.md#空欄と入力済みを区別する)で `E-Email` に `- initial value: hana@example.jp` を追加した場合は、先にその行を削除します。エラーの分岐を選んでも、入力欄の初期値は消えません。ブラウザーの入力欄で作業する場合は、ページを離れる前に原文全体を手元にコピーしてください。
+
+この例の `V-Email` は [`run`](../reference/validations.md#validation-run) を省略しているため、検査場所は未指定です。P1 が送信前にあることは検査の順序を示します。ブラウザーで検査する設計なら `run: client`、サーバーで検査する設計なら `run: server` を `V-Email` に指定します。
 
 1. `A-Apply` の `#### P1: Process 申込を送信` を `#### P2: Process 申込を送信` に変えます。`A-Receive` の `response: A-Apply.P1.response` も `response: A-Apply.P2.response` に変えます。受信側の見出しは P1 のままです。
 2. 変更した **送信側の P2 の直前** に次の検査を挿入します。`invalid` ではメール欄に理由を出して止まり、`valid` でだけ送信へ進みます。
@@ -115,17 +121,19 @@
     - message: メールアドレスを入力してください。
 ```
 
-4. 変更した原文全体を[原文の入力欄](screen.md#原文を確認する)に貼り、**状態ごとの図を作る** を押します。`idle` ではエラーがなく、`empty-email` ではメール欄に「メールアドレスを入力してください。」と出ます。`submitting` ではメール欄、プラン、「申し込む」が無効です。
+4. VS Code では `apply.vspec.md` を保存し、**MarkVSpec: Open Preview** を実行して **状態ビュー** を開きます。ブラウザーでは変更した原文全体を[原文の入力欄](screen.md#原文を確認する)に貼り、**状態ごとの図を作る** を押します。`idle` ではエラーがなく、`empty-email` ではメール欄に「メールアドレスを入力してください。」と出ます。`submitting` ではメール欄、プラン、「申し込む」が無効です。
 
-これは各場面の表示例です。実際に入力して検査を実行する画面ではありません。空欄で送信しないことは、原文の `A-Apply` で P1 の `invalid` に `stop` があり、`request:` が P2 にあることを確かめます。送信候補をもう一度調べる場合も `A-Apply.P2` を見ます。
+状態ビューは各場面の表示例です。実際に入力して検査を実行する画面ではありません。空欄で送信しないことは、原文の `A-Apply` で P1 の `invalid` に `stop` があり、`request:` が P2 にあることを確かめます。送信候補をもう一度調べる場合も `A-Apply.P2` を見ます。
 
 <div id="送信する処理を差し替える"></div>
 
 ## 別の申込フォームで送信処理を HTTP に変える
 
-`apply.vspec.md` は保存して閉じます。ここからは別の[申込フォーム](../../../examples/editor/form-submit-flow.html)を使います。送信先を `POST /subscriptions` と決めたとします。サービス名で書いてある処理を HTTP の仕様に変え、入力した2つの値をどの名前で送るか、送れなかったときと拒否されたときにどう戻るかを確認します。
+`apply.vspec.md` は保存して閉じます。ここからは別の[申込フォーム](../../../examples/editor/form-submit-flow.html)を使います。この作例では送信後に `submitting` に入り、`L-Form` の `- disabled when: submitting` で再操作を止めています。自分の画面にも同じ応答待ち状態があり、再操作だけを止めたい場合は、既存の送信処理を使い、フォームを囲む Layout にこの条件を追加します。
 
-`A-SubmitRequest` の P1 はそのまま残します。P2 の見出しから次の操作の直前までを置き換えます。
+送信先も変更する場合は、`POST /subscriptions` を例に、サービス名で書いてある処理を HTTP の仕様に変えます。入力した2つの値をどの名前で送るか、送れなかったときと拒否されたときにどう戻るかを確認します。
+
+この見本で送信する操作は、原文の `A1:A-SubmitRequest` です。処理表では `A1` で探せます。P1 はそのまま残し、P2 の見出しから次の操作の直前までを置き換えます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 #### P2: Process 申込を送信
@@ -204,6 +212,11 @@
 
 ## evaluate で送信予定の名前と値を照合する
 
+ここまでの図と処理表で、申込フォームを再操作できる条件を確認できます。送信予定のキーや値も照合したいときは、この節の CLI 手順を使います。
+
+<details>
+<summary>申込フォームの送信予定値を評価する</summary>
+
 元の見本と同じ画面 ID なので、集計対象外の新しいフォルダーを作ります。変更した原文を `response.vspec.md`、次の値を `response-values.json` としてそこに保存し、[CLI](cli.md) で確認します。
 
 ```json
@@ -219,11 +232,16 @@ markvspec evaluate response.vspec.md response-values.json
 
 `ready: true` は与えた値から送信内容を組み立てられることを示します。評価では HTTP 通信は発生せず、P1 の入力検証や応答分岐も実行されません。
 
+</details>
+
 <div id="選んだ行だけフラグを送る"></div>
 
-## 全行の ID と名前に、選択行だけフラグを加える
+### 全行の ID と名前に、選択行だけフラグを加える
 
-[興味のある項目を選ぶ例](../../../examples/editor/preferences.html)では、全行の ID と名前を送り、チェックした行だけフラグも送ります。
+<details>
+<summary>別の作例で行ごとの送信条件を評価する</summary>
+
+[興味のある項目を選ぶ例](../../../examples/editor/preferences.html)では、全行の ID と名前を送り、チェックした行だけフラグも送ります。工程全体の実行条件とは別に、`request.params` でフラグのキーに条件を付けます。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 - request:
@@ -246,9 +264,11 @@ markvspec evaluate response.vspec.md response-values.json
 
 `interestList[0].interestFlg` は `omitted` です。`true` にすると `send` で文字列 `"1"` になります。条件が偽なら値を読まず、そのキーだけを省きます。ただし、宣言した項目の値がない場合と、項目そのものが未定義の場合は異なります。未定義の `E-Bad.value` を書けば、条件が偽でも仕様の検査でエラーになります。条件を判定できない場合や、送る値が未指定または `null` の場合は `blocked` になります。`0`、`false`、空文字は送信できます。処理全体の `when` や `skip when` で送らない場合は `skipped` になります。[質問と選択肢のような二重の配列](../../../examples/editor/question-options.html)は仕様に書けますが、評価では入れ子の行を展開できず `blocked` になります。
 
+</details>
+
 ## 画面の一部を更新する
 
-[プロフィール更新の例](../../../examples/showcase/profile-page-with-template.html)では、プロフィールの取得に成功した場合だけ次を指定します。
+別の作例で、応答後に画面の一部だけを更新する場合を確認します。[プロフィール更新の例](../../../examples/showcase/profile-page-with-template.html)では、プロフィールの取得に成功した場合だけ次を指定します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 - case: success

@@ -1,4 +1,9 @@
+import { reportError, reportWarning } from "./report.js";
+import { allResolvedLayoutGroups } from "./layout-resolution.js";
+import { validateRepeatLayoutsAndChoices } from "./repeat-validator.js";
+import { rowFromPlacementDiagnostics, validateMarkVSpecRowFromReferences } from "./row-from.js";
 import { layoutWrapDiagnostics } from "./layout-domain.js";
+import { formGroupLayoutTargets } from "./form-group-scope.js";
 import { primaryDisplayState } from "./display-state.js";
 import {
   actionIdPattern,
@@ -15,6 +20,8 @@ import {
 import { effectiveHistoryFields } from "./history.js";
 import { isPreviewEvaluableCondition } from "./preview-condition.js";
 import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
+import { validateBusinessRuleTrace } from "./business-rule-trace.js";
+import { validateFieldValidationTrace } from "./field-validation-trace.js";
 import {
   isInputElementType,
   isKnownElementType,
@@ -30,6 +37,7 @@ import {
   type DisplayEffectTargetValidationSupport
 } from "./display-effect-validator.js";
 import {
+  isExternalTransitionTarget,
   validateViewContextsAndPreviewScenarios,
   type PreviewScenarioValidationSupport
 } from "./preview-scenario-validator.js";
@@ -38,12 +46,11 @@ import {
   resolveMarkVSpecEntityReference
 } from "./entity-reference.js";
 import {
-  buildMarkVSpecProcessStepReadModel
+  classifyMarkVSpecProcessStep,
+  processParamDetails,
+  processRequestDetail
 } from "./action-process-read-model.js";
-import {
-  buildMarkVSpecActionEnvelopeReadModel,
-  processLifecycleTriggerSource
-} from "./action-envelope-read-model.js";
+import { actionTriggerReadModel } from "./action-envelope-read-model.js";
 import {
   processStepLabel,
   validateProcessBusinessRulePlacement,
@@ -71,7 +78,8 @@ import {
   propertyFirstString,
   propertyList,
   propertyLocation,
-  propertyString
+  propertyString,
+  stringProperty
 } from "./property-accessor.js";
 import { entityMarkerReadModels } from "./entity-marker-read-model.js";
 import {
@@ -84,10 +92,10 @@ import type {
   MarkVSpecDiagnostic,
   MarkVSpecDiagnosticSeverity,
   MarkVSpecElement,
-  MarkVSpecFormGroup,
   MarkVSpecLayoutGroup,
   MarkVSpecParseResult,
   MarkVSpecProcessStep,
+  MarkVSpecRouteParam,
   SourceLocation
 } from "./types.js";
 
@@ -111,24 +119,29 @@ const displayEffectTargetValidationSupport: DisplayEffectTargetValidationSupport
 };
 const previewScenarioValidationSupport: PreviewScenarioValidationSupport = {
   extractRoutePlaceholders,
-  firstPropertyLine,
-  isExternalTransitionTarget
+  firstPropertyLine
 };
 const businessRuleOutcomeDiagnosticSupport: BusinessRuleOutcomeDiagnosticSupport = {
   firstPropertyLine,
   processStepLabel
 };
 
-export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine = 1): MarkVSpecDiagnostic[] {
+function indexById<T extends { id: string }>(items: T[]): Map<string, T> {
+  return new Map(items.map(item => [item.id, item]));
+}
+
+export function validateMarkVSpec(
+  result: MarkVSpecParseResult,
+  defaultStateLine = 1,
+  deferSharedViews = false
+): MarkVSpecDiagnostic[] {
   const diagnostics = result.diagnostics;
   const layoutIds = new Set(result.layoutGroups.map((group) => group.id));
-  const slotContentLayoutIds = new Set(result.slotContents.flatMap((slot) => slot.layoutGroups.map((group) => group.id)));
-  const semanticLayoutIds = new Set(result.layoutGroups.filter((group) => !isPresentationPanelId(group.id)).map((group) => group.id));
-  const semanticSlotContentLayoutIds = new Set(result.slotContents.flatMap((slot) => slot.layoutGroups.filter((group) => !isPresentationPanelId(group.id)).map((group) => group.id)));
-  const targetLayoutIds = new Set([...semanticLayoutIds, ...semanticSlotContentLayoutIds]);
+  const allLayoutGroups = allResolvedLayoutGroups(result);
+  const targetLayoutIds = new Set(allLayoutGroups.map(group => group.id).filter(id => !isPresentationPanelId(id)));
   const layoutIdsByViewport = mapLayoutIdsByViewport(result.layoutGroups);
-  const elementIds = new Set(result.elements.map((element) => element.id));
-  const elementsById = new Map(result.elements.map((element) => [element.id, element]));
+  const elementsById = indexById(result.elements);
+  const elementIds = new Set(elementsById.keys());
   const formGroupIds = new Set(result.formGroups.map((formGroup) => formGroup.id));
   const validationTargetDiagnosticContext: ValidationTargetDiagnosticContext = {
     layoutIds: targetLayoutIds,
@@ -141,31 +154,76 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
     formGroupIds
   };
   const actionIds = new Set(result.actions.map((action) => action.id));
-  const ruleIds = new Set(result.rules.map((rule) => rule.id));
-  const validationIds = new Set(result.validations.map((validation) => validation.id));
-  const validationsById = new Map(result.validations.map((validation) => [validation.id, validation]));
-  const rulesById = new Map(result.rules.map((rule) => [rule.id, rule]));
+  const validationsById = indexById(result.validations);
+  const validationIds = new Set(validationsById.keys());
+  const rulesById = indexById(result.rules);
+  const ruleIds = new Set(rulesById.keys());
   const errorCodeIds = new Set(result.errorCodes.map((errorCode) => errorCode.id));
   const stateNames = new Set(result.states.map((state) => state.name));
-  const viewContextNames = new Set(result.viewContexts.map((context) => context.name));
   const viewContextSampleNames = new Set(result.viewContextSamples.map((sample) => sample.name));
-  const localIds = new Set([...semanticLayoutIds, ...semanticSlotContentLayoutIds, ...elementIds, ...actionIds, ...validationIds, ...ruleIds, ...errorCodeIds]);
+  const localIds = new Set([...targetLayoutIds, ...elementIds, ...actionIds, ...validationIds, ...ruleIds, ...errorCodeIds]);
   const processMarkersByAction = new Map(result.actions.map((action) => [
     action.id,
     new Set(action.processSteps.map((step) => step.marker).filter((marker): marker is string => Boolean(marker)))
   ]));
   validateControlledPanelLayoutUsage(result, targetLayoutIds, diagnostics);
   const referencedPartialIds = new Map<string, SourceLocation>();
-  const allLayoutGroups = [...result.layoutGroups, ...result.slotContents.flatMap((slot) => slot.layoutGroups)];
-  const layoutsById = new Map(allLayoutGroups.map((group) => [group.id, group]));
+  const layoutsById = indexById(allLayoutGroups);
+
+  function missingParamSourceId(source: string): string | undefined {
+    const id = requestParamSourceId(source);
+    return id && isLocalId(id) && !layoutIds.has(id) && !elementIds.has(id) ? id : undefined;
+  }
+
+  function validateRouteParamSources(owner: string, params: MarkVSpecRouteParam[]): void {
+    for (const param of params) {
+      const sourceId = missingParamSourceId(param.source);
+      if (sourceId) {
+        reportError(
+          diagnostics,
+          `${owner} route parameter ${param.name} references missing source ${sourceId}.`,
+          param.location.line
+        );
+      }
+    }
+  }
+
+  function validateUpdateTarget(
+    label: string,
+    owner: { target?: string; propertyLocations: Record<string, SourceLocation[]> },
+    fallbackLine: number
+  ): void {
+    const target = owner.target;
+    if (!target) return;
+    const line = firstPropertyLine(owner, "target") ?? fallbackLine;
+    if (isPresentationPanelId(target)) {
+      diagnostics.push(presentationPanelTargetDiagnostic(label, target, line));
+    } else if (formGroupIdRegex.test(target)) {
+      diagnostics.push(formGroupUpdateTargetDiagnostic(label, target, line));
+    } else if (isLocalId(target) && !targetLayoutIds.has(target) && !elementIds.has(target)) {
+      diagnostics.push({
+        severity: "error",
+        message: `${label} targets missing layout or element ${target}.`,
+        line
+      });
+    } else if (layoutIds.has(target)) {
+      checkLayoutTargetViewportCoverage(target, layoutIdsByViewport, diagnostics, line, `${label} targets layout`);
+    }
+  }
 
   validateTemplateScreenTopLevelLayouts(result, diagnostics);
+  validateRepeatLayoutsAndChoices(result, diagnostics);
+  validateMarkVSpecRowFromReferences(result, diagnostics);
+  const awaitsTemplate = result.screen.type === "screen" && (deferSharedViews || result.screen.template || result.screen.templateSrc);
+  if (!awaitsTemplate) diagnostics.push(...rowFromPlacementDiagnostics(result));
   checkDuplicateLayoutGroups(result.layoutGroups, diagnostics);
   checkDuplicates(result.elements, "element", diagnostics);
   checkDuplicates(result.formGroups, "form group", diagnostics);
   checkDuplicates(result.actions, "action", diagnostics);
   checkDuplicates(result.validations, "validation", diagnostics);
   checkDuplicates(result.rules, "rule", diagnostics);
+  validateBusinessRuleTrace(result, diagnostics);
+  validateFieldValidationTrace(result, diagnostics);
   checkDuplicates(result.errorCodes, "error code", diagnostics);
   checkDuplicates(result.states.map((state) => ({ id: state.name, location: state.location })), "state", diagnostics);
   checkDuplicates(result.viewContexts.map((context) => ({ id: context.name, location: context.location })), "view context", diagnostics);
@@ -173,7 +231,7 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
   checkDuplicates(result.previewScenarios.map((scenario) => ({ id: scenario.name, location: scenario.location })), "preview scenario", diagnostics);
   validateViewContextsAndPreviewScenarios({
     result,
-    viewContextNames,
+    deferSharedViews: result.screen.type === "screen" && Boolean(deferSharedViews || result.screen.template || result.screen.templateSrc),
     viewContextSampleNames,
     stateNames,
     elementsById,
@@ -249,135 +307,63 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
   const requested = result.screen.defaultState;
   if (requested && (!stateNames.has(requested) || preInitialStates.some(s => s.name === requested))) {
     const fallback = primaryDisplayState(result);
-    diagnostics.push({
-      severity: "warning",
-      message: stateNames.has(requested)
+    reportWarning(
+      diagnostics,
+      stateNames.has(requested)
         ? `Default display state ${requested} is pre-initial.` + (fallback ? ` Using ${fallback.name}.` : "")
         : `Default display state ${requested} is not defined in States.`,
-      line: defaultStateLine
-    });
+      defaultStateLine
+    );
   }
 
   if (result.screen.route && /\{[A-Za-z][A-Za-z0-9_-]*\}/u.test(result.screen.route)) {
-    diagnostics.push({
-      severity: "error",
-      message: "Screen route uses unsupported {param} placeholder syntax. Use :param, for example /users/:userId.",
-      line: 1
-    });
+    reportError(
+      diagnostics,
+      "Screen route uses unsupported {param} placeholder syntax. Use :param, for example /users/:userId.",
+      1
+    );
   }
   validateRouteParameterReferences(result, diagnostics);
   validateMarkdownEntityReferences(result, diagnostics);
 
   if (result.states.length > 0 && initialStates.length === 0) {
     const firstDisplayState = result.states.find((state) => !state.preInitial) ?? result.states[0];
-    diagnostics.push({
-      severity: "warning",
-      message: preInitialStates.length
+    reportWarning(
+      diagnostics,
+      preInitialStates.length
         ? firstDisplayState?.preInitial ? "No displayable initial state." : `No initial state is marked; using ${firstDisplayState.name}.`
         : "No initial state is marked; the first state will be treated as initial.",
-      line: firstDisplayState?.location.line
-    });
+      firstDisplayState?.location.line
+    );
   } else if (initialStates.length > 1) {
-    diagnostics.push({
-      severity: "warning",
-      message: "Multiple states are marked initial.",
-      line: initialStates[1]?.location.line
-    });
+    reportWarning(diagnostics, "Multiple states are marked initial.", initialStates[1]?.location.line);
   }
   if (preInitialStates.length > 1) {
-    diagnostics.push({
-      severity: "warning",
-      message: "Multiple states are marked pre-initial; only the first pre-initial state is used for page.load entry checks.",
-      line: preInitialStates[1]?.location.line
-    });
+    reportWarning(
+      diagnostics,
+      "Multiple states are marked pre-initial; only the first pre-initial state is used for page.load entry checks.",
+      preInitialStates[1]?.location.line
+    );
   }
   validatePageLoadPreInitialState(result, diagnostics);
 
-  for (const group of result.layoutGroups) {
-    validatePresentationPanelProperties(group, diagnostics);
-    if (group.kind && !layoutKinds.has(group.kind)) {
-      diagnostics.push(layoutKindDiagnostic(group));
-    }
-    diagnostics.push(...layoutWrapDiagnostics(group));
-    validateLayoutPartialProperties(group, stateNames, diagnostics);
-    if (!isPresentationPanelId(group.id)) {
-      collectPartialReference(group.partial?.id, group.partial?.location ?? group.location, referencedPartialIds);
-    }
-
-    for (const item of group.items) {
-      if (item.type === "contains" && !(layoutIdsByViewport.get(group.viewport)?.has(item.targetId)) && !elementIds.has(item.targetId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Layout ${group.id} contains missing target ${item.targetId}.`,
-          line: item.location.line
-        });
-      } else if (item.type === "field" && !elementIds.has(item.elementId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Field ${item.label} references missing element ${item.elementId}.`,
-          line: item.location.line
-        });
-      } else if (item.type === "property") {
-        if (item.key === "contains") {
-          if (item.scope === "items") {
-            diagnostics.push({
-              severity: "warning",
-              message: `Layout ${group.id} uses contains inside Items; use a bare child reference such as - ${item.value}.`,
-              line: item.location.line
-            });
-          } else {
-            diagnostics.push({
-              severity: "warning",
-              message: `Layout ${group.id} uses direct contains; place child references under #### Items.`,
-              line: item.location.line
-            });
-          }
-        } else if (/^".+"$/.test(item.key)) {
-          diagnostics.push({
-            severity: "warning",
-            message: `Layout ${group.id} uses a direct field mapping; place field mappings under #### Items.`,
-            line: item.location.line
-          });
-        } else if (isConditionProperty(item.key)) {
-          warnCommaSeparatedStates(item.key, item.value, stateNames, diagnostics, item.location.line);
-          checkConditionReferences(item.value, localIds, diagnostics, item.location.line, "warning");
-        }
-      } else if (item.type === "flag" && item.scope === "metadata" && isLayoutItemId(item.value)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Layout ${group.id} uses a direct child reference; place ${item.value} under #### Items.`,
-          line: item.location.line
-        });
-      } else if (item.type === "flag" && item.scope === "items" && !isLayoutItemId(item.value)) {
-        diagnostics.push(createMarkVSpecDiagnostic(
-          "warning",
-          "layout.unsupportedItemsEntry",
-          { layoutId: group.id, entry: item.value },
-          item.location.line
-        ));
-      }
-    }
-  }
+  validateLayoutGroups(result.layoutGroups, layoutIdsByViewport, elementIds, localIds, stateNames, diagnostics, referencedPartialIds, "document");
 
   const slotContentScopes = new Map<string, MarkVSpecParseResult["slotContents"][number]>();
   for (const slot of result.slotContents) {
     const scopeKey = `${slot.name}:${slot.viewport ?? ""}`;
     const existing = slotContentScopes.get(scopeKey);
     if (existing) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Duplicate slot content for ${slot.name}${slot.viewport ? ` in viewport ${slot.viewport}` : ""}.`,
-        line: slot.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Duplicate slot content for ${slot.name}${slot.viewport ? ` in viewport ${slot.viewport}` : ""}.`,
+        slot.location.line
+      );
     } else {
       slotContentScopes.set(scopeKey, slot);
     }
-    validateLayoutGroups(slot.layoutGroups, mapLayoutIdsByViewport(slot.layoutGroups), elementIds, localIds, stateNames, diagnostics);
-    for (const group of slot.layoutGroups) {
-      if (!isPresentationPanelId(group.id)) {
-        collectPartialReference(group.partial?.id, group.partial?.location ?? group.location, referencedPartialIds);
-      }
-    }
+    validateLayoutGroups(slot.layoutGroups, mapLayoutIdsByViewport(slot.layoutGroups), elementIds, localIds,
+      stateNames, diagnostics, referencedPartialIds, "slot");
   }
 
   for (const element of result.elements) {
@@ -394,29 +380,20 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
 
     const action = element.properties["action"];
     if (typeof action === "string" && !actionIds.has(action)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Element ${element.id} references missing action ${action}.`,
-        line: firstPropertyLine(element, "action") ?? element.location.line
-      });
+      reportError(
+        diagnostics,
+        `Element ${element.id} references missing action ${action}.`,
+        firstPropertyLine(element, "action") ?? element.location.line
+      );
     }
     validateDialogActions(element, elementsById, actionIds, diagnostics);
     validateSelectInitialValue(element, diagnostics);
-    validateTabsElement(element, targetLayoutIds, actionIds, stateNames, diagnostics);
+    validatePanelItemElement(element, targetLayoutIds, actionIds, stateNames, diagnostics);
     validateAnchoredOverlayElement(element, elementIds, diagnostics);
-    validateAccordionDisclosureElement(element, targetLayoutIds, actionIds, stateNames, diagnostics);
+    validateDisclosureElement(element, targetLayoutIds, stateNames, diagnostics);
     validateActionMenuElement(element, actionIds, stateNames, diagnostics);
 
-    for (const param of element.routeParams) {
-      const sourceId = requestParamSourceId(param.source);
-      if (sourceId && isLocalId(sourceId) && !layoutIds.has(sourceId) && !elementIds.has(sourceId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Element ${element.id} route parameter ${param.name} references missing source ${sourceId}.`,
-          line: param.location.line
-        });
-      }
-    }
+    validateRouteParamSources(`Element ${element.id}`, element.routeParams);
 
     for (const [key, conditions] of [
       ["visible when", element.visibleWhen],
@@ -434,11 +411,11 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
 
   for (const event of result.events) {
     if (!actionIds.has(event.actionId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Event ${event.event} references missing action ${event.actionId}.`,
-        line: event.location.line
-      });
+      reportError(
+        diagnostics,
+        `Event ${event.event} references missing action ${event.actionId}.`,
+        event.location.line
+      );
     }
     if (!canonicalDocumentLifecycleEvents.has(event.event)) {
       const severity = /^[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]*$/u.test(event.event) ? "error" : "warning";
@@ -449,17 +426,30 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
       });
     }
     if (/^E-[\p{L}\p{N}-]+\.[A-Za-z][A-Za-z0-9_-]*$/u.test(event.event)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Event ${event.event} is a user operation. Connect user operations with Element action: instead of ## Events.`,
-        line: event.location.line
-      });
+      reportError(
+        diagnostics,
+        `Event ${event.event} is a user operation. Connect user operations with Element action: instead of ## Events.`,
+        event.location.line
+      );
     }
   }
 
   for (const action of result.actions) {
-    const envelope = buildMarkVSpecActionEnvelopeReadModel(action);
-    const trigger = envelope.trigger;
+    function validateOutcome(outcome: MarkVSpecActionOutcome, step?: MarkVSpecProcessStep) {
+      const location = step?.location ?? action.location;
+      const prefix = step ? `process step ${step.name} ` : "";
+      const displayPrefix = step ? `process step ${processStepLabel(step)} ` : "";
+      validateUpdateTarget(`Action ${action.id} ${prefix}${outcome.result} outcome`, outcome, location.line);
+      validateOutcomeTransitionTarget(outcome, stateNames, diagnostics);
+      validateUpdateMode(action.id, outcome, diagnostics, `${prefix}case ${outcome.result}`);
+      validateOutcomeReferences(action.id, outcome, errorCodeIds, ruleIds, diagnostics);
+      collectPartialReference(outcome.content, firstPropertyLocation(outcome, "content") ?? outcome.location ?? location, referencedPartialIds);
+      validateDisplayEffect(action.id, `${displayPrefix}case ${outcome.result}`, outcome.display, targetLayoutIds, elementIds,
+        layoutsById, elementsById, validationsById, rulesById, layoutIdsByViewport, diagnostics, referencedPartialIds);
+    }
+
+    const trigger = actionTriggerReadModel(action);
+    const triggerLine = action.triggeredByLocation?.line ?? action.location.line;
     if (trigger.kind === "missing") {
       diagnostics.push(createMarkVSpecDiagnostic(
         "warning",
@@ -467,199 +457,135 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
         { actionId: action.id },
         action.location.line
       ));
-    } else if (trigger.kind === "document-lifecycle") {
-      // Valid document lifecycle trigger.
     } else if (trigger.kind === "invalid-element") {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${action.id} has invalid trigger ${trigger.raw}. Expected E-*.event.`,
-        line: action.triggeredByLocation?.line ?? action.location.line
-      });
-    } else if (trigger.kind === "process-lifecycle") {
+      reportError(
+        diagnostics,
+        `Action ${action.id} has invalid trigger ${trigger.raw}. Expected E-*.event.`,
+        triggerLine
+      );
+    } else if (trigger.kind === "process-lifecycle" || trigger.kind === "action-lifecycle") {
       const sourceActionId = trigger.sourceActionId ?? "";
       const processMarker = trigger.processMarker ?? "";
       const event = trigger.lifecycleEvent ?? "";
-      const sourceAction = result.actions.find((candidate) => candidate.id === sourceActionId);
-      if (!sourceAction) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} trigger references missing action ${sourceActionId}.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
-      } else if (!sourceAction.processSteps.some((step) => step.marker === processMarker)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} trigger references missing process ${sourceActionId}.${processMarker}.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
-      } else if (!actionLifecycleEvents.has(event)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} uses unsupported action lifecycle event ${event}.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
-      }
-    } else if (trigger.kind === "action-lifecycle") {
-      const sourceActionId = trigger.sourceActionId ?? "";
-      const event = trigger.lifecycleEvent ?? "";
       if (!actionIds.has(sourceActionId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} trigger references missing action ${sourceActionId}.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
-      } else if (event === "response") {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} trigger ${action.triggeredBy} is ambiguous. Use A-ActionId.P-marker.response.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
+        reportError(
+          diagnostics,
+          `Action ${action.id} trigger references missing action ${sourceActionId}.`,
+          triggerLine
+        );
+      } else if (trigger.kind === "process-lifecycle" && !result.actions.find((candidate) => candidate.id === sourceActionId)
+        ?.processSteps.some((step) => step.marker === processMarker)) {
+        reportError(
+          diagnostics,
+          `Action ${action.id} trigger references missing process ${sourceActionId}.${processMarker}.`,
+          triggerLine
+        );
+      } else if (trigger.kind === "action-lifecycle" && event === "response") {
+        reportError(
+          diagnostics,
+          `Action ${action.id} trigger ${action.triggeredBy} is ambiguous. Use A-ActionId.P-marker.response.`,
+          triggerLine
+        );
       } else if (!actionLifecycleEvents.has(event)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} uses unsupported action lifecycle event ${event}.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} uses unsupported action lifecycle event ${event}.`,
+          triggerLine
+        );
       }
     } else if (trigger.kind === "element" && trigger.elementId && !elementIds.has(trigger.elementId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${action.id} trigger references missing element ${trigger.elementId}.`,
-        line: action.triggeredByLocation?.line ?? action.location.line
-      });
+      reportError(
+        diagnostics,
+        `Action ${action.id} trigger references missing element ${trigger.elementId}.`,
+        triggerLine
+      );
     } else if (trigger.kind === "element" && trigger.elementEvent && !actionEvents.has(trigger.elementEvent)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${action.id} uses unsupported event ${trigger.elementEvent}.`,
-        line: action.triggeredByLocation?.line ?? action.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Action ${action.id} uses unsupported event ${trigger.elementEvent}.`,
+        triggerLine
+      );
     } else if (trigger.raw && trigger.kind === "unknown") {
       diagnostics.push(createMarkVSpecDiagnostic(
         "warning",
         "action.invalidTrigger",
         { actionId: action.id, trigger: trigger.raw },
-        action.triggeredByLocation?.line ?? action.location.line
+        triggerLine
       ));
     }
 
-    const processResponseTrigger = processLifecycleTriggerSource(action);
-    if (processResponseTrigger?.event === "response") {
+    if (trigger.kind === "process-lifecycle" && trigger.sourceActionId && trigger.processMarker
+      && trigger.lifecycleEvent === "response") {
       const receivesTriggeredResponse = action.processSteps.some((step) => step.receives.some((receive) => receive.value === trigger.raw));
       if (!receivesTriggeredResponse) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} is triggered by ${trigger.raw} but no process receives that response.`,
-          line: action.triggeredByLocation?.line ?? action.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} is triggered by ${trigger.raw} but no process receives that response.`,
+          triggerLine
+        );
       }
     }
 
-    if (action.target && isPresentationPanelId(action.target)) {
-      diagnostics.push(presentationPanelTargetDiagnostic(`Action ${action.id}`, action.target, firstPropertyLine(action, "target") ?? action.location.line));
-    } else if (action.target && formGroupIdRegex.test(action.target)) {
-      diagnostics.push(formGroupUpdateTargetDiagnostic(`Action ${action.id}`, action.target, firstPropertyLine(action, "target") ?? action.location.line));
-    } else if (action.target && isLocalId(action.target) && !targetLayoutIds.has(action.target) && !elementIds.has(action.target)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${action.id} targets missing layout or element ${action.target}.`,
-        line: firstPropertyLine(action, "target") ?? action.location.line
-      });
-    } else if (action.target && layoutIds.has(action.target)) {
-      checkLayoutTargetViewportCoverage(
-        action.target,
-        layoutIdsByViewport,
-        diagnostics,
-        firstPropertyLine(action, "target") ?? action.location.line,
-        `Action ${action.id} targets layout`
-      );
-    }
+    validateUpdateTarget(`Action ${action.id}`, action, action.location.line);
 
-    for (const param of action.routeParams) {
-      const sourceId = requestParamSourceId(param.source);
-      if (sourceId && isLocalId(sourceId) && !layoutIds.has(sourceId) && !elementIds.has(sourceId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} route parameter ${param.name} references missing source ${sourceId}.`,
-          line: param.location.line
-        });
-      }
-    }
+    validateRouteParamSources(`Action ${action.id}`, action.routeParams);
 
     for (const outcome of action.outcomes) {
-      for (const param of outcome.routeParams) {
-        const sourceId = requestParamSourceId(param.source);
-        if (sourceId && isLocalId(sourceId) && !layoutIds.has(sourceId) && !elementIds.has(sourceId)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Action ${action.id} case ${outcome.result} route parameter ${param.name} references missing source ${sourceId}.`,
-            line: param.location.line
-          });
-        }
-      }
+      validateRouteParamSources(`Action ${action.id} case ${outcome.result}`, outcome.routeParams);
     }
     for (const step of action.processSteps) {
       for (const outcome of step.outcomes) {
-        for (const param of outcome.routeParams) {
-          const sourceId = requestParamSourceId(param.source);
-          if (sourceId && isLocalId(sourceId) && !layoutIds.has(sourceId) && !elementIds.has(sourceId)) {
-            diagnostics.push({
-              severity: "error",
-              message: `Action ${action.id} process step ${step.name} case ${outcome.result} route parameter ${param.name} references missing source ${sourceId}.`,
-              line: param.location.line
-            });
-          }
-        }
+        validateRouteParamSources(`Action ${action.id} process step ${step.name} case ${outcome.result}`, outcome.routeParams);
       }
     }
 
     const parallelGroups = new Set(action.processSteps.map((step) => step.parallelGroup).filter((group): group is string => Boolean(group)));
-    const processMarkers = new Set(action.processSteps.map((step) => step.marker).filter((marker): marker is string => Boolean(marker)));
     const seenProcessMarkers = new Set<string>();
 
     for (const step of action.processSteps) {
       if (step.marker) {
         if (seenProcessMarkers.has(step.marker)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Action ${action.id} has duplicate process marker ${step.marker}.`,
-            line: step.location.line
-          });
+          reportError(
+            diagnostics,
+            `Action ${action.id} has duplicate process marker ${step.marker}.`,
+            step.location.line
+          );
         }
         seenProcessMarkers.add(step.marker);
       }
 
-      const processReadModel = buildMarkVSpecProcessStepReadModel(step);
-      if (processReadModel.kind === "HttpRequest" && !processReadModel.execution.request) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} request process step has no request line such as POST /path.`,
-          line: step.location.line
-        });
+      const kind = classifyMarkVSpecProcessStep(step);
+      if (kind === "HttpRequest" && !processRequestDetail(step, kind)) {
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} request process step has no request line such as POST /path.`,
+          step.location.line
+        );
       }
-      for (const detail of processReadModel.execution.params) {
-        const sourceId = requestParamSourceId(detail.value);
-        if (sourceId && isLocalId(sourceId) && !layoutIds.has(sourceId) && !elementIds.has(sourceId)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Action ${action.id} process step ${processStepLabel(step)} parameter ${detail.key} references missing source ${sourceId}.`,
-            line: detail.location.line
-          });
+      for (const detail of processParamDetails(step, kind)) {
+        const sourceId = missingParamSourceId(detail.value);
+        if (sourceId) {
+          reportError(
+            diagnostics,
+            `Action ${action.id} process step ${processStepLabel(step)} parameter ${detail.key} references missing source ${sourceId}.`,
+            detail.location.line
+          );
         }
       }
 
-      if (processReadModel.kind === "Resolve") {
-        if (!processReadModel.execution.resolveGroup) {
-          diagnostics.push({
-            severity: "warning",
-            message: `Action ${action.id} Resolve step must specify a parallel group with group: initial-load.`,
-            line: step.location.line
-          });
-        } else if (!parallelGroups.has(processReadModel.execution.resolveGroup)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Action ${action.id} Resolve step references missing parallel group ${processReadModel.execution.resolveGroup}.`,
-            line: firstPropertyLine(step, "resolve") ?? step.location.line
-          });
+      if (kind === "Resolve") {
+        if (!step.resolveGroup) {
+          reportWarning(
+            diagnostics,
+            `Action ${action.id} Resolve step must specify a parallel group with group: initial-load.`,
+            step.location.line
+          );
+        } else if (!parallelGroups.has(step.resolveGroup)) {
+          reportError(
+            diagnostics,
+            `Action ${action.id} Resolve step references missing parallel group ${step.resolveGroup}.`,
+            firstPropertyLine(step, "resolve") ?? step.location.line
+          );
         }
       }
     }
@@ -668,11 +594,11 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
     const responseResults = new Set(action.responses.map((response) => response.result));
     for (const response of action.responses) {
       if (!transitionResults.has(response.result)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} defines ${response.result} response but has no ${response.result} transition.`,
-          line: response.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} defines ${response.result} response but has no ${response.result} transition.`,
+          response.location.line
+        );
       }
     }
 
@@ -680,51 +606,30 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
       validateBusinessRuleOutcomeCaseName(action.id, undefined, outcome, diagnostics, businessRuleOutcomeDiagnosticSupport);
 
       if (!hasActionOutcomeDetails(outcome) && !outcome.to && !transitionResults.has(outcome.result) && !responseResults.has(outcome.result)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} defines ${outcome.result} case but it has no response, state, navigate, or update details.`,
-          line: outcome.location?.line ?? firstOutcomeLine(outcome) ?? action.location.line
-        });
-      }
-
-      if (hasOutcomeDetailsThatRequireTransition(outcome) && !outcome.to && !transitionResults.has(outcome.result)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} defines ${outcome.result} outcome details but has no ${outcome.result} transition.`,
-          line: firstOutcomeLine(outcome) ?? action.location.line
-        });
-      }
-
-      if (outcome.target && isPresentationPanelId(outcome.target)) {
-        diagnostics.push(presentationPanelTargetDiagnostic(`Action ${action.id} ${outcome.result} outcome`, outcome.target, firstPropertyLine(outcome, "target") ?? action.location.line));
-      } else if (outcome.target && formGroupIdRegex.test(outcome.target)) {
-        diagnostics.push(formGroupUpdateTargetDiagnostic(`Action ${action.id} ${outcome.result} outcome`, outcome.target, firstPropertyLine(outcome, "target") ?? action.location.line));
-      } else if (outcome.target && isLocalId(outcome.target) && !targetLayoutIds.has(outcome.target) && !elementIds.has(outcome.target)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} ${outcome.result} outcome targets missing layout or element ${outcome.target}.`,
-          line: firstPropertyLine(outcome, "target") ?? action.location.line
-        });
-      } else if (outcome.target && layoutIds.has(outcome.target)) {
-        checkLayoutTargetViewportCoverage(
-          outcome.target,
-          layoutIdsByViewport,
+        reportWarning(
           diagnostics,
-          firstPropertyLine(outcome, "target") ?? action.location.line,
-          `Action ${action.id} ${outcome.result} outcome targets layout`
+          `Action ${action.id} defines ${outcome.result} case but it has no response, state, navigate, or update details.`,
+          outcome.location?.line ?? firstOutcomeLine(outcome) ?? action.location.line
         );
       }
 
-      validateOutcomeTransitionTarget(outcome, stateNames, diagnostics);
-      validateUpdateMode(action.id, outcome, diagnostics, `case ${outcome.result}`);
-      validateOutcomeErrorCodes(action.id, outcome, errorCodeIds, diagnostics);
-      validateOutcomeBusinessRules(action.id, outcome, ruleIds, diagnostics);
-      collectPartialReference(outcome.content, firstPropertyLocation(outcome, "content") ?? outcome.location ?? action.location, referencedPartialIds);
-      validateDisplayEffect(action.id, `case ${outcome.result}`, outcome.display, targetLayoutIds, elementIds, layoutsById, elementsById, validationsById, rulesById, layoutIdsByViewport, diagnostics, referencedPartialIds);
+      if (hasOutcomeDetailsThatRequireTransition(outcome) && !outcome.to && !transitionResults.has(outcome.result)) {
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} defines ${outcome.result} outcome details but has no ${outcome.result} transition.`,
+          firstOutcomeLine(outcome) ?? action.location.line
+        );
+      }
+
+      validateOutcome(outcome);
     }
 
     for (const step of action.processSteps) {
-      const processReadModel = buildMarkVSpecProcessStepReadModel(step);
+      const kind = classifyMarkVSpecProcessStep(step);
+      if (step.supersedeRequestsIn && !targetLayoutIds.has(step.supersedeRequestsIn.layoutId)) {
+        const { layoutId, location } = step.supersedeRequestsIn;
+        diagnostics.push(createMarkVSpecDiagnostic("error", "action.request.supersedeMissingLayout", { layoutId }, location.line));
+      }
       for (const [key, conditions] of [
         ["when", step.when],
         ["skip when", step.skipWhen]
@@ -740,25 +645,7 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
         });
       }
 
-      if (step.target && isPresentationPanelId(step.target)) {
-        diagnostics.push(presentationPanelTargetDiagnostic(`Action ${action.id} process step ${step.name}`, step.target, firstPropertyLine(step, "target") ?? step.location.line));
-      } else if (step.target && formGroupIdRegex.test(step.target)) {
-        diagnostics.push(formGroupUpdateTargetDiagnostic(`Action ${action.id} process step ${step.name}`, step.target, firstPropertyLine(step, "target") ?? step.location.line));
-      } else if (step.target && isLocalId(step.target) && !targetLayoutIds.has(step.target) && !elementIds.has(step.target)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${action.id} process step ${step.name} targets missing layout or element ${step.target}.`,
-          line: firstPropertyLine(step, "target") ?? step.location.line
-        });
-      } else if (step.target && layoutIds.has(step.target)) {
-        checkLayoutTargetViewportCoverage(
-          step.target,
-          layoutIdsByViewport,
-          diagnostics,
-          firstPropertyLine(step, "target") ?? step.location.line,
-          `Action ${action.id} process step ${step.name} targets layout`
-        );
-      }
+      validateUpdateTarget(`Action ${action.id} process step ${step.name}`, step, step.location.line);
 
       validateUpdateMode(action.id, step, diagnostics, `process step ${step.name}`);
       validateProcessStepReferences(action.id, step, validationIds, errorCodeIds, diagnostics, actionProcessValidationSupport);
@@ -775,11 +662,11 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
         validateSuspiciousProcessCaseResponse(action.id, step, outcome, diagnostics);
 
         if (step.parallelGroup && outcome.flow === "stop") {
-          diagnostics.push({
-            severity: "warning",
-            message: `Action ${action.id} parallel process step ${step.name} case ${outcome.result} should continue and leave final state decisions to a Resolve step.`,
-            line: firstPropertyLine(outcome, "flow") ?? outcome.location?.line ?? step.location.line
-          });
+          reportWarning(
+            diagnostics,
+            `Action ${action.id} parallel process step ${step.name} case ${outcome.result} should continue and leave final state decisions to a Resolve step.`,
+            firstPropertyLine(outcome, "flow") ?? outcome.location?.line ?? step.location.line
+          );
         }
 
         if (step.parallelGroup && outcome.to) {
@@ -792,73 +679,48 @@ export function validateMarkVSpec(result: MarkVSpecParseResult, defaultStateLine
         }
 
         if (!hasActionOutcomeDetails(outcome) && !outcome.to) {
-          diagnostics.push({
-            severity: "warning",
-            message: `Action ${action.id} process step ${step.name} defines ${outcome.result} case but it has no response, state, navigate, or update details.`,
-            line: outcome.location?.line ?? firstOutcomeLine(outcome) ?? step.location.line
-          });
-        }
-
-        if (!step.parallelGroup && hasOutcomeDetailsThatRequireTransition(outcome) && !outcome.to) {
-          diagnostics.push({
-            severity: "warning",
-            message: `Action ${action.id} process step ${step.name} defines ${outcome.result} outcome details but has no ${outcome.result} transition.`,
-            line: firstOutcomeLine(outcome) ?? step.location.line
-          });
-        }
-
-        if (processReadModel.kind === "Immediate" && outcome.response && !transitionResults.has(outcome.result)) {
-          diagnostics.push({
-            severity: "warning",
-            message: `Action ${action.id} process step ${step.name} defines ${outcome.result} response but has no ${outcome.result} transition.`,
-            line: outcome.response.location.line
-          });
-        }
-
-        if (outcome.target && isPresentationPanelId(outcome.target)) {
-          diagnostics.push(presentationPanelTargetDiagnostic(`Action ${action.id} process step ${step.name} ${outcome.result} outcome`, outcome.target, firstPropertyLine(outcome, "target") ?? step.location.line));
-        } else if (outcome.target && formGroupIdRegex.test(outcome.target)) {
-          diagnostics.push(formGroupUpdateTargetDiagnostic(`Action ${action.id} process step ${step.name} ${outcome.result} outcome`, outcome.target, firstPropertyLine(outcome, "target") ?? step.location.line));
-        } else if (outcome.target && isLocalId(outcome.target) && !targetLayoutIds.has(outcome.target) && !elementIds.has(outcome.target)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Action ${action.id} process step ${step.name} ${outcome.result} outcome targets missing layout or element ${outcome.target}.`,
-            line: firstPropertyLine(outcome, "target") ?? step.location.line
-          });
-        } else if (outcome.target && layoutIds.has(outcome.target)) {
-          checkLayoutTargetViewportCoverage(
-            outcome.target,
-            layoutIdsByViewport,
+          reportWarning(
             diagnostics,
-            firstPropertyLine(outcome, "target") ?? step.location.line,
-            `Action ${action.id} process step ${step.name} ${outcome.result} outcome targets layout`
+            `Action ${action.id} process step ${step.name} defines ${outcome.result} case but it has no response, state, navigate, or update details.`,
+            outcome.location?.line ?? firstOutcomeLine(outcome) ?? step.location.line
           );
         }
 
-        validateOutcomeTransitionTarget(outcome, stateNames, diagnostics);
-        validateUpdateMode(action.id, outcome, diagnostics, `process step ${step.name} case ${outcome.result}`);
-        validateOutcomeErrorCodes(action.id, outcome, errorCodeIds, diagnostics);
-        validateOutcomeBusinessRules(action.id, outcome, ruleIds, diagnostics);
-        collectPartialReference(outcome.content, firstPropertyLocation(outcome, "content") ?? outcome.location ?? step.location, referencedPartialIds);
-        validateDisplayEffect(action.id, `process step ${processStepLabel(step)} case ${outcome.result}`, outcome.display, targetLayoutIds, elementIds, layoutsById, elementsById, validationsById, rulesById, layoutIdsByViewport, diagnostics, referencedPartialIds);
+        if (!step.parallelGroup && hasOutcomeDetailsThatRequireTransition(outcome) && !outcome.to) {
+          reportWarning(
+            diagnostics,
+            `Action ${action.id} process step ${step.name} defines ${outcome.result} outcome details but has no ${outcome.result} transition.`,
+            firstOutcomeLine(outcome) ?? step.location.line
+          );
+        }
+
+        if (kind === "Immediate" && outcome.response && !transitionResults.has(outcome.result)) {
+          reportWarning(
+            diagnostics,
+            `Action ${action.id} process step ${step.name} defines ${outcome.result} response but has no ${outcome.result} transition.`,
+            outcome.response.location.line
+          );
+        }
+
+        validateOutcome(outcome, step);
       }
     }
 
     for (const transition of action.transitions) {
       if (!stateNames.has(transition.from)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Transition references missing source state ${transition.from}.`,
-          line: transition.location.line
-        });
+        reportError(
+          diagnostics,
+          `Transition references missing source state ${transition.from}.`,
+          transition.location.line
+        );
       }
 
       if (!isExternalTransitionTarget(transition.to) && !stateNames.has(transition.to)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Transition references missing target state ${transition.to}.`,
-          line: transition.location.line
-        });
+        reportError(
+          diagnostics,
+          `Transition references missing target state ${transition.to}.`,
+          transition.location.line
+        );
       }
     }
   }
@@ -891,22 +753,22 @@ function validateHistory(result: MarkVSpecParseResult, diagnostics: MarkVSpecDia
 
   for (const field of result.historyFields) {
     if (field.rawType && field.rawType !== "string" && field.rawType !== "date") {
-      diagnostics.push({
-        severity: "warning",
-        message: `History field ${field.key} type ${field.rawType} is not recognized. Use string or date.`,
-        line: field.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `History field ${field.key} type ${field.rawType} is not recognized. Use string or date.`,
+        field.location.line
+      );
     }
   }
 
   for (const entry of result.historyEntries) {
     for (const field of schema) {
       if (field.required && !entry.fields[field.key]) {
-        diagnostics.push({
-          severity: "error",
-          message: `History ${entry.version} is missing required field ${field.key}.`,
-          line: entry.location.line
-        });
+        reportError(
+          diagnostics,
+          `History ${entry.version} is missing required field ${field.key}.`,
+          entry.location.line
+        );
       }
     }
 
@@ -1013,84 +875,59 @@ function validateFormGroups(
   actionIds: Set<string>,
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
+  if (result.formGroups.length === 0) {
+    return;
+  }
+
+  const layoutsByViewport = new Map<string, MarkVSpecLayoutGroup[]>();
+  for (const layout of result.layoutGroups) {
+    const layouts = layoutsByViewport.get(layout.viewport) ?? [];
+    layouts.push(layout);
+    layoutsByViewport.set(layout.viewport, layouts);
+  }
+  const resolvedFormGroups = new Set([
+    ...layoutsByViewport.values(),
+    ...result.slotContents.map((slot) => slot.layoutGroups)
+  ].flatMap((layouts) => [...formGroupLayoutTargets(result.formGroups, layouts).keys()]));
+
   for (const formGroup of result.formGroups) {
     let hasMissingField = false;
     for (const field of formGroup.fields) {
       const element = elementsById.get(field.elementId);
       if (!element) {
         hasMissingField = true;
-        diagnostics.push({
-          severity: "error",
-          message: `FormGroup ${formGroup.id} field references missing element ${field.elementId}.`,
-          line: field.location.line
-        });
+        reportError(
+          diagnostics,
+          `FormGroup ${formGroup.id} field references missing element ${field.elementId}.`,
+          field.location.line
+        );
         continue;
       }
       if (!elementDomainFor(element).isFormControl()) {
-        diagnostics.push({
-          severity: "warning",
-          message: `FormGroup ${formGroup.id} field ${field.elementId} is ${element.type}, which is not an input element.`,
-          line: field.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `FormGroup ${formGroup.id} field ${field.elementId} is ${element.type}, which is not an input element.`,
+          field.location.line
+        );
       }
     }
 
     if (formGroup.submit && !actionIds.has(formGroup.submit.actionId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `FormGroup ${formGroup.id} submit references missing action ${formGroup.submit.actionId}.`,
-        line: formGroup.submit.location.line
-      });
+      reportError(
+        diagnostics,
+        `FormGroup ${formGroup.id} submit references missing action ${formGroup.submit.actionId}.`,
+        formGroup.submit.location.line
+      );
     }
 
-    if (!hasMissingField && formGroup.fields.length > 0 && !formGroupScopeCanBeResolved(result, formGroup)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `FormGroup ${formGroup.id} scope cannot be resolved to a layout group. Preview will show the form group only in details.`,
-        line: formGroup.location.line
-      });
+    if (!hasMissingField && formGroup.fields.length > 0 && !resolvedFormGroups.has(formGroup)) {
+      reportWarning(
+        diagnostics,
+        `FormGroup ${formGroup.id} scope cannot be resolved to a layout group. Preview will show the form group only in details.`,
+        formGroup.location.line
+      );
     }
   }
-}
-
-function formGroupScopeCanBeResolved(result: MarkVSpecParseResult, formGroup: MarkVSpecFormGroup): boolean {
-  const fieldIds = new Set(formGroup.fields.map((field) => field.elementId));
-  if (fieldIds.size === 0) {
-    return false;
-  }
-  const layoutById = new Map(result.layoutGroups.map((group) => [group.id, group]));
-  return result.layoutGroups.some((group) => {
-    const elementIds = layoutElementIds(group, layoutById, new Set());
-    return [...fieldIds].every((fieldId) => elementIds.has(fieldId));
-  });
-}
-
-function layoutElementIds(
-  group: MarkVSpecLayoutGroup,
-  layoutById: Map<string, MarkVSpecLayoutGroup>,
-  visited: Set<string>
-): Set<string> {
-  if (visited.has(group.id)) {
-    return new Set();
-  }
-  visited.add(group.id);
-  const elementIds = new Set<string>();
-  for (const item of group.items) {
-    if (item.type === "contains") {
-      if (item.targetId.startsWith("E-")) {
-        elementIds.add(item.targetId);
-      }
-      const childLayout = layoutById.get(item.targetId);
-      if (childLayout) {
-        for (const elementId of layoutElementIds(childLayout, layoutById, new Set(visited))) {
-          elementIds.add(elementId);
-        }
-      }
-    } else if (item.type === "field") {
-      elementIds.add(item.elementId);
-    }
-  }
-  return elementIds;
 }
 
 function validateErrorCode(
@@ -1102,21 +939,17 @@ function validateErrorCode(
 ): void {
   for (const key of ["business rule", "target", "message", "display"]) {
     if (validationPropertyValues(errorCode, key).length === 0) {
-      diagnostics.push({
-        severity: "error",
-        message: `Error code ${errorCode.id} must define ${key}.`,
-        line: errorCode.location.line
-      });
+      reportError(diagnostics, `Error code ${errorCode.id} must define ${key}.`, errorCode.location.line);
     }
   }
 
   validationPropertyValues(errorCode, "business rule").forEach((rule, index) => {
     if (rule && !ruleIds.has(rule)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Error code ${errorCode.id} references missing business rule ${rule}.`,
-        line: errorCode.propertyLocations["business rule"]?.[index]?.line ?? errorCode.location.line
-      });
+      reportError(
+        diagnostics,
+        `Error code ${errorCode.id} references missing business rule ${rule}.`,
+        errorCode.propertyLocations["business rule"]?.[index]?.line ?? errorCode.location.line
+      );
     }
   });
 
@@ -1124,22 +957,22 @@ function validateErrorCode(
     if (isPresentationPanelId(target)) {
       diagnostics.push(presentationPanelTargetDiagnostic(`Error code ${errorCode.id}`, target, errorCode.propertyLocations["target"]?.[index]?.line ?? errorCode.location.line));
     } else if (isLocalId(target) && !layoutIds.has(target) && !elementIds.has(target)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Error code ${errorCode.id} targets missing layout or element ${target}.`,
-        line: errorCode.propertyLocations["target"]?.[index]?.line ?? errorCode.location.line
-      });
+      reportError(
+        diagnostics,
+        `Error code ${errorCode.id} targets missing layout or element ${target}.`,
+        errorCode.propertyLocations["target"]?.[index]?.line ?? errorCode.location.line
+      );
     }
   });
 
   const displays = new Set(["inline", "form", "global", "banner", "toast", "dialog", "none"]);
   validationPropertyValues(errorCode, "display").forEach((display, index) => {
     if (!displays.has(display)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Error code ${errorCode.id} display ${display} is not recognized. Use inline, form, global, banner, toast, dialog, or none.`,
-        line: errorCode.propertyLocations["display"]?.[index]?.line ?? errorCode.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Error code ${errorCode.id} display ${display} is not recognized. Use inline, form, global, banner, toast, dialog, or none.`,
+        errorCode.propertyLocations["display"]?.[index]?.line ?? errorCode.location.line
+      );
     }
   });
 }
@@ -1182,11 +1015,11 @@ function validateUpdateMode(
   context: string
 ): void {
   if (owner.mode && owner.mode !== "replace") {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} update mode ${owner.mode} is not supported yet. Use replace.`,
-      line: firstPropertyLine(owner, "mode")
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${actionId} ${context} update mode ${owner.mode} is not supported yet. Use replace.`,
+      firstPropertyLine(owner, "mode")
+    );
   }
 }
 
@@ -1208,19 +1041,19 @@ function validateDisplayPartialEffect(
   const target = display.target;
 
   if (display.element) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display.partial ${display.partial} cannot be combined with display.element ${display.element}. Use exactly one display content source.`,
-      line: firstPropertyLine(display, "element") ?? partialLine
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${actionId} ${context} display.partial ${display.partial} cannot be combined with display.element ${display.element}. Use exactly one display content source.`,
+      firstPropertyLine(display, "element") ?? partialLine
+    );
   }
 
   if (display.message) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display.partial ${display.partial} cannot be combined with display.message ${display.message}. Use exactly one display content source.`,
-      line: firstPropertyLine(display, "message") ?? partialLine
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${actionId} ${context} display.partial ${display.partial} cannot be combined with display.message ${display.message}. Use exactly one display content source.`,
+      firstPropertyLine(display, "message") ?? partialLine
+    );
   }
 
   if (!partialIdRegex.test(display.partial)) {
@@ -1228,41 +1061,41 @@ function validateDisplayPartialEffect(
   }
 
   if (!target) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display.partial ${display.partial} requires target to reference an L-* partial host.`,
-      line: partialLine
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display.partial ${display.partial} requires target to reference an L-* partial host.`,
+      partialLine
+    );
     return;
   }
 
   if (!layoutIds.has(target)) {
     const targetKind = elementIds.has(target) ? "element" : "missing layout";
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display.partial ${display.partial} targets ${target}, but target must be an existing L-* partial host (${targetKind}).`,
-      line: targetLine
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display.partial ${display.partial} targets ${target}, but target must be an existing L-* partial host (${targetKind}).`,
+      targetLine
+    );
     return;
   }
 
   const targetLayout = layoutsById.get(target);
   const targetPartialId = targetLayout?.partial?.id;
   if (!targetPartialId) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display.partial ${display.partial} targets ${target}, but layout ${target} is not a partial host with partial.id.`,
-      line: targetLine
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display.partial ${display.partial} targets ${target}, but layout ${target} is not a partial host with partial.id.`,
+      targetLine
+    );
     return;
   }
 
   if (targetPartialId !== display.partial) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display.partial ${display.partial} targets ${target}, but layout ${target} declares partial.id ${targetPartialId}.`,
-      line: partialLine
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display.partial ${display.partial} targets ${target}, but layout ${target} declares partial.id ${targetPartialId}.`,
+      partialLine
+    );
   }
 }
 
@@ -1296,39 +1129,39 @@ function validateDisplayEffect(
   });
 
   if (!display.element && !display.message && !display.partial) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display effect must define element, message, or partial. Use element: for authored UI, message: for a V-*.messages/R-*.messages reference, or partial: for a PRT-* partial document.`,
-      line: display.location.line
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display effect must define element, message, or partial. Use element: for authored UI, message: for a V-*.messages/R-*.messages reference, or partial: for a PRT-* partial document.`,
+      display.location.line
+    );
   } else if (display.element && display.message) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display effect defines both element and message. Use element: for rich UI or message: for simple validation text, but not both.`,
-      line: firstPropertyLine(display, "message") ?? display.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${actionId} ${context} display effect defines both element and message. Use element: for rich UI or message: for simple validation text, but not both.`,
+      firstPropertyLine(display, "message") ?? display.location.line
+    );
   }
 
   validateDisplayPartialEffect(actionId, context, display, layoutIds, elementIds, layoutsById, diagnostics);
 
   if (display.element && (display.propertyLocations["element"]?.length ?? 0) > 1) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display effect must define exactly one element.`,
-      line: firstPropertyLine(display, "element") ?? display.location.line
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display effect must define exactly one element.`,
+      firstPropertyLine(display, "element") ?? display.location.line
+    );
   } else if (display.element && (!isLayoutItemId(display.element) || (!display.element.startsWith("E-") && !display.element.startsWith("L-")))) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display effect element must reference one E-* element or L-* layout.`,
-      line: firstPropertyLine(display, "element") ?? display.location.line
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display effect element must reference one E-* element or L-* layout.`,
+      firstPropertyLine(display, "element") ?? display.location.line
+    );
   } else if (display.element && !layoutIds.has(display.element) && !elementIds.has(display.element)) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display effect references missing element or layout ${display.element}.`,
-      line: firstPropertyLine(display, "element") ?? display.location.line
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display effect references missing element or layout ${display.element}.`,
+      firstPropertyLine(display, "element") ?? display.location.line
+    );
   } else if (display.element && layoutIds.has(display.element)) {
     checkLayoutTargetViewportCoverage(
       display.element,
@@ -1345,17 +1178,17 @@ function validateDisplayEffect(
 
   if (display.partial) {
     if ((display.propertyLocations["partial"]?.length ?? 0) > 1) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${actionId} ${context} display effect must define exactly one partial.`,
-        line: firstPropertyLine(display, "partial") ?? display.location.line
-      });
+      reportError(
+        diagnostics,
+        `Action ${actionId} ${context} display effect must define exactly one partial.`,
+        firstPropertyLine(display, "partial") ?? display.location.line
+      );
     } else if (!partialIdRegex.test(display.partial)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${actionId} ${context} display.partial ${display.partial} must use a PRT-* partial ID.`,
-        line: firstPropertyLine(display, "partial") ?? display.location.line
-      });
+      reportError(
+        diagnostics,
+        `Action ${actionId} ${context} display.partial ${display.partial} must use a PRT-* partial ID.`,
+        firstPropertyLine(display, "partial") ?? display.location.line
+      );
     } else {
       const partialLine = display.propertyLocations["partial"]?.[0] ?? display.location;
       collectPartialReference(display.partial, partialLine, referencedPartialIds);
@@ -1363,11 +1196,11 @@ function validateDisplayEffect(
   }
 
   if (display.content) {
-    diagnostics.push({
-      severity: "error",
-      message: `Action ${actionId} ${context} display.content is not supported. Define an E-* or L-* object and reference it with element:.`,
-      line: firstPropertyLine(display, "content") ?? display.location.line
-    });
+    reportError(
+      diagnostics,
+      `Action ${actionId} ${context} display.content is not supported. Define an E-* or L-* object and reference it with element:.`,
+      firstPropertyLine(display, "content") ?? display.location.line
+    );
   }
 
   if (display.contentSource.length > 0) {
@@ -1376,11 +1209,11 @@ function validateDisplayEffect(
       const guidance = source.key === "elements"
         ? "Use singular element: with one E-* element or L-* layout."
         : "Define an E-* or L-* object and reference it with element:.";
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${actionId} ${context} ${propertyName} is not supported. ${guidance}`,
-        line: source.location.line
-      });
+      reportError(
+        diagnostics,
+        `Action ${actionId} ${context} ${propertyName} is not supported. ${guidance}`,
+        source.location.line
+      );
     }
   }
 
@@ -1404,67 +1237,35 @@ function validateDisplayMessage(
   }
 
   const line = firstPropertyLine(display, "message") ?? display.location.line;
+  const warn = (message: string) => diagnostics.push({
+    severity: "warning", message: `Action ${actionId} ${context} display.message ${message}`, line
+  });
   const reference = parseDisplayMessageReference(display.message);
   if (!reference) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display.message ${display.message} is not recognized. Use V-*.messages or R-*.messages.`,
-      line
-    });
+    warn(`${display.message} is not recognized. Use V-*.messages or R-*.messages.`);
     return;
   }
 
-  const sourceId = reference.sourceId;
-  if (reference.sourceKind === "validation") {
-    const validation = validationsById.get(sourceId);
-    if (!validation) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} ${context} display.message references missing validation ${sourceId}.`,
-        line
-      });
-      return;
-    }
-    if (validationPropertyValues(validation, "marker").length === 0) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} ${context} display.message references validation ${sourceId}, but it defines no marker. Preview will use the validation ID as the display marker.`,
-        line
-      });
-    }
-    if (validationPropertyValues(validation, "message").length === 0) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} ${context} display.message references validation ${sourceId}, but it defines no message.`,
-        line
-      });
-    }
+  const { sourceId, sourceKind } = reference;
+  const validation = sourceKind === "validation";
+  const label = validation ? "validation" : "business rule";
+  const source = validation ? validationsById.get(sourceId) : rulesById.get(sourceId);
+  if (!source) {
+    warn(`references missing ${label} ${sourceId}.`);
     return;
   }
-
-  const rule = rulesById.get(sourceId);
-  if (!rule) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display.message references missing business rule ${sourceId}.`,
-      line
-    });
-    return;
+  const prefix = `references ${label} ${sourceId}, but it defines no`;
+  const checkMarker = () => {
+    if (!validationPropertyValues(source, "marker").length) {
+      warn(`${prefix} marker. Preview will use the ${label} ID as the display marker.`);
+    }
+  };
+  // Validation and rule diagnostics have different established orders.
+  if (validation) checkMarker();
+  if ((validation || !validationPropertyValues(source, "messages").length) && !validationPropertyValues(source, "message").length) {
+    warn(`${prefix} message${validation ? "" : " text"}.`);
   }
-  if (validationPropertyValues(rule, "messages").length === 0 && validationPropertyValues(rule, "message").length === 0) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display.message references business rule ${sourceId}, but it defines no message text.`,
-      line
-    });
-  }
-  if (validationPropertyValues(rule, "marker").length === 0) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} ${context} display.message references business rule ${sourceId}, but it defines no marker. Preview will use the business rule ID as the display marker.`,
-      line
-    });
-  }
+  if (!validation) checkMarker();
 }
 
 function validateDialogActions(
@@ -1479,81 +1280,71 @@ function validateDialogActions(
 
   const actionButtonIds = commaListProperty(element, "actions");
   if (actionButtonIds.length === 0) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Dialog ${element.id} should define actions with at least one Button element.`,
-      line: element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Dialog ${element.id} should define actions with at least one Button element.`,
+      element.location.line
+    );
     return;
   }
 
   for (const buttonId of actionButtonIds) {
     const button = elementsById.get(buttonId);
     if (!button) {
-      diagnostics.push({
-        severity: "error",
-        message: `Dialog ${element.id} actions references missing button element ${buttonId}.`,
-        line: firstPropertyLine(element, "actions") ?? element.location.line
-      });
+      reportError(
+        diagnostics,
+        `Dialog ${element.id} actions references missing button element ${buttonId}.`,
+        firstPropertyLine(element, "actions") ?? element.location.line
+      );
       continue;
     }
     if (button.type !== "Button") {
-      diagnostics.push({
-        severity: "warning",
-        message: `Dialog ${element.id} actions should reference Button elements; ${buttonId} is ${button.type}.`,
-        line: firstPropertyLine(element, "actions") ?? element.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Dialog ${element.id} actions should reference Button elements; ${buttonId} is ${button.type}.`,
+        firstPropertyLine(element, "actions") ?? element.location.line
+      );
       continue;
     }
     const action = stringProperty(button, "action");
     if (!action) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Dialog ${element.id} button ${buttonId} should reference an action.`,
-        line: button.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Dialog ${element.id} button ${buttonId} should reference an action.`,
+        button.location.line
+      );
     } else if (!actionIds.has(action)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Dialog ${element.id} button ${buttonId} references missing action ${action}.`,
-        line: firstPropertyLine(button, "action") ?? button.location.line
-      });
+      reportError(
+        diagnostics,
+        `Dialog ${element.id} button ${buttonId} references missing action ${action}.`,
+        firstPropertyLine(button, "action") ?? button.location.line
+      );
     }
   }
 }
 
-function validateOutcomeErrorCodes(
+function validateOutcomeReferences(
   actionId: string,
   outcome: MarkVSpecActionOutcome,
   errorCodeIds: Set<string>,
-  diagnostics: MarkVSpecDiagnostic[]
-): void {
-  outcome.errorCodes.forEach((errorCode, index) => {
-    if (!errorCodeIds.has(errorCode)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${actionId} case ${outcome.result} references missing error code ${errorCode}.`,
-        line: outcome.propertyLocations["error code"]?.[index]?.line ?? outcome.propertyLocations["error codes"]?.[index]?.line ?? outcome.location?.line
-      });
-    }
-  });
-}
-
-function validateOutcomeBusinessRules(
-  actionId: string,
-  outcome: MarkVSpecActionOutcome,
   ruleIds: Set<string>,
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
-  outcome.businessRules.forEach((ruleId, index) => {
-    if (!ruleIds.has(ruleId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${actionId} case ${outcome.result} references missing business rule ${ruleId}.`,
-        line: outcome.propertyLocations["business rule"]?.[index]?.line ?? outcome.propertyLocations["business rules"]?.[index]?.line ?? outcome.location?.line
-      });
-    }
-  });
+  for (const [key, references, ids] of [
+    ["error code", outcome.errorCodes, errorCodeIds],
+    ["business rule", outcome.businessRules, ruleIds]
+  ] as const) {
+    references.forEach((id, index) => {
+      if (!ids.has(id)) {
+        reportError(
+          diagnostics,
+          `Action ${actionId} case ${outcome.result} references missing ${key} ${id}.`,
+          outcome.propertyLocations[key]?.[index]?.line
+            ?? outcome.propertyLocations[key + "s"]?.[index]?.line ?? outcome.location?.line
+        );
+      }
+    });
+  }
 }
 
 function validateOutcomeTransitionTarget(
@@ -1565,11 +1356,11 @@ function validateOutcomeTransitionTarget(
     return;
   }
 
-  diagnostics.push({
-    severity: "error",
-    message: `Transition references missing target state ${outcome.to}.`,
-    line: firstPropertyLine(outcome, "state") ?? firstPropertyLine(outcome, "navigate") ?? outcome.location?.line ?? 1
-  });
+  reportError(
+    diagnostics,
+    `Transition references missing target state ${outcome.to}.`,
+    firstPropertyLine(outcome, "state") ?? firstPropertyLine(outcome, "navigate") ?? outcome.location?.line ?? 1
+  );
 }
 
 function validateLayoutGroups(
@@ -1578,7 +1369,9 @@ function validateLayoutGroups(
   elementIds: Set<string>,
   localIds: Set<string>,
   stateNames: Set<string>,
-  diagnostics: MarkVSpecDiagnostic[]
+  diagnostics: MarkVSpecDiagnostic[],
+  referencedPartialIds: Map<string, SourceLocation>,
+  scope: "document" | "slot"
 ): void {
   for (const group of groups) {
     validatePresentationPanelProperties(group, diagnostics);
@@ -1587,29 +1380,69 @@ function validateLayoutGroups(
     }
     diagnostics.push(...layoutWrapDiagnostics(group));
     validateLayoutPartialProperties(group, stateNames, diagnostics);
+    if (!isPresentationPanelId(group.id)) {
+      collectPartialReference(group.partial?.id, group.partial?.location ?? group.location, referencedPartialIds);
+    }
 
     for (const item of group.items) {
       if (item.type === "contains" && !(layoutIdsByViewport.get(group.viewport)?.has(item.targetId)) && !elementIds.has(item.targetId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Layout ${group.id} contains missing target ${item.targetId}.`,
-          line: item.location.line
-        });
+        reportError(
+          diagnostics,
+          `Layout ${group.id} contains missing target ${item.targetId}.`,
+          item.location.line
+        );
       } else if (item.type === "field" && !elementIds.has(item.elementId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Field ${item.label} references missing element ${item.elementId}.`,
-          line: item.location.line
-        });
-      } else if (item.type === "property" && isConditionProperty(item.key)) {
-        warnCommaSeparatedStates(item.key, item.value, stateNames, diagnostics, item.location.line);
-        checkConditionReferences(item.value, localIds, diagnostics, item.location.line, "warning");
+        reportError(
+          diagnostics,
+          `Field ${item.label} references missing element ${item.elementId}.`,
+          item.location.line
+        );
+      } else if (item.type === "property") {
+        if (scope === "document" && item.key === "contains") {
+          if (item.scope === "items") {
+            reportWarning(
+              diagnostics,
+              `Layout ${group.id} uses contains inside Items; use a bare child reference such as - ${item.value}.`,
+              item.location.line
+            );
+          } else {
+            reportWarning(
+              diagnostics,
+              `Layout ${group.id} uses direct contains; place child references under #### Items.`,
+              item.location.line
+            );
+          }
+        } else if (scope === "document" && /^".+"$/.test(item.key)) {
+          reportWarning(
+            diagnostics,
+            `Layout ${group.id} uses a direct field mapping; place field mappings under #### Items.`,
+            item.location.line
+          );
+        } else if (isConditionProperty(item.key)) {
+          warnCommaSeparatedStates(item.key, item.value, stateNames, diagnostics, item.location.line);
+          checkConditionReferences(item.value, localIds, diagnostics, item.location.line, "warning");
+        }
+      } else if (scope === "document" && item.type === "flag" && item.scope === "metadata" && isLayoutItemId(item.value)) {
+        reportWarning(
+          diagnostics,
+          `Layout ${group.id} uses a direct child reference; place ${item.value} under #### Items.`,
+          item.location.line
+        );
       } else if (item.type === "flag" && item.scope === "items" && !isLayoutItemId(item.value)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Layout ${group.id} has unsupported Items entry: ${item.value}.`,
-          line: item.location.line
-        });
+        if (scope === "document") {
+          diagnostics.push(createMarkVSpecDiagnostic(
+            "warning",
+            "layout.unsupportedItemsEntry",
+            { layoutId: group.id, entry: item.value },
+            item.location.line
+          ));
+        } else {
+          reportWarning(
+            diagnostics,
+            `Layout ${group.id} has unsupported Items entry: ${item.value}.`,
+            item.location.line
+          );
+        }
       }
     }
   }
@@ -1625,29 +1458,29 @@ function validatePresentationPanelProperties(
 
   const markerLine = firstPropertyLine(group, "marker");
   if (markerLine !== undefined) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Presentation panel ${group.id} ignores marker. Use an L-* Layout when a layout marker is needed.`,
-      line: markerLine
-    });
+    reportWarning(
+      diagnostics,
+      `Presentation panel ${group.id} ignores marker. Use an L-* Layout when a layout marker is needed.`,
+      markerLine
+    );
   }
 
   if (group.partial) {
-    diagnostics.push({
-      severity: "error",
-      message: `Presentation panel ${group.id} cannot host a partial. Use an L-* Layout for partial hosts.`,
-      line: firstPropertyLine(group, "partial") ?? group.location.line
-    });
+    reportError(
+      diagnostics,
+      `Presentation panel ${group.id} cannot host a partial. Use an L-* Layout for partial hosts.`,
+      firstPropertyLine(group, "partial") ?? group.location.line
+    );
   }
 
   for (const key of ["visible when", "hidden when", "disabled when", "enabled when"]) {
     const lines = group.propertyLocations[key] ?? [];
     for (const location of lines) {
-      diagnostics.push({
-        severity: "error",
-        message: `Presentation panel ${group.id} cannot use ${key}. Use an L-* Layout when visibility or disabled control is needed.`,
-        line: location.line
-      });
+      reportError(
+        diagnostics,
+        `Presentation panel ${group.id} cannot use ${key}. Use an L-* Layout when visibility or disabled control is needed.`,
+        location.line
+      );
     }
   }
 }
@@ -1660,27 +1493,27 @@ function validateLayoutPartialProperties(
   if (group.partial) {
     const partialId = group.partial.id;
     if (!partialId) {
-      diagnostics.push({
-        severity: "error",
-        message: `Layout ${group.id} partial block must define id.`,
-        line: firstPropertyLine(group, "partial") ?? group.location.line
-      });
+      reportError(
+        diagnostics,
+        `Layout ${group.id} partial block must define id.`,
+        firstPropertyLine(group, "partial") ?? group.location.line
+      );
     } else if (!partialIdRegex.test(partialId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Layout ${group.id} partial id must use a PRT-* partial ID.`,
-        line: firstPropertyLine(group, "partial id") ?? group.location.line
-      });
+      reportError(
+        diagnostics,
+        `Layout ${group.id} partial id must use a PRT-* partial ID.`,
+        firstPropertyLine(group, "partial id") ?? group.location.line
+      );
     }
 
     for (const [screenState, partialState] of Object.entries(group.partial.states)) {
       validateScreenStateName(group, screenState, stateNames, firstPropertyLine(group, `partial states ${screenState}`) ?? group.location.line, diagnostics);
       if (!partialState.trim()) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Layout ${group.id} partial state mapping has an empty partial state.`,
-          line: firstPropertyLine(group, `partial states ${screenState}`) ?? group.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Layout ${group.id} partial state mapping has an empty partial state.`,
+          firstPropertyLine(group, `partial states ${screenState}`) ?? group.location.line
+        );
       }
     }
   }
@@ -1719,11 +1552,7 @@ function checkDuplicates<T extends { id: string; location: SourceLocation }>(
   const seen = new Map<string, T>();
   for (const item of items) {
     if (seen.has(item.id)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Duplicate ${label} ID: ${item.id}.`,
-        line: item.location.line
-      });
+      reportError(diagnostics, `Duplicate ${label} ID: ${item.id}.`, item.location.line);
     } else {
       seen.set(item.id, item);
     }
@@ -1745,11 +1574,7 @@ function checkDuplicateLayoutGroups(groups: MarkVSpecLayoutGroup[], diagnostics:
   for (const group of groups) {
     const key = `${group.viewport}\u001f${group.id}`;
     if (seen.has(key)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Duplicate layout ID in ${group.viewport}: ${group.id}.`,
-        line: group.location.line
-      });
+      reportError(diagnostics, `Duplicate layout ID in ${group.viewport}: ${group.id}.`, group.location.line);
     } else {
       seen.set(key, group);
     }
@@ -1767,11 +1592,11 @@ function checkDuplicateLayoutMarkers(groups: MarkVSpecLayoutGroup[], diagnostics
     const key = `${group.viewport}\u001f${marker}`;
     const existingId = seen.get(key);
     if (existingId) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Duplicate layout marker ${marker} in ${group.viewport}: ${existingId} and ${group.id}.`,
-        line: firstPropertyLine(group, "marker") ?? group.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Duplicate layout marker ${marker} in ${group.viewport}: ${existingId} and ${group.id}.`,
+        firstPropertyLine(group, "marker") ?? group.location.line
+      );
     } else {
       seen.set(key, group.id);
     }
@@ -1784,11 +1609,11 @@ function checkConsistentLayoutMarkers(groups: MarkVSpecLayoutGroup[], diagnostic
     const marker = propertyString(group, "marker")?.trim() || group.id;
     const existingMarker = markerById.get(group.id);
     if (existingMarker && existingMarker !== marker) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Layout ${group.id} uses inconsistent markers across viewports: ${existingMarker} and ${marker}.`,
-        line: firstPropertyLine(group, "marker") ?? group.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Layout ${group.id} uses inconsistent markers across viewports: ${existingMarker} and ${marker}.`,
+        firstPropertyLine(group, "marker") ?? group.location.line
+      );
     } else {
       markerById.set(group.id, marker);
     }
@@ -1806,11 +1631,11 @@ function checkMarkers(
       continue;
     }
 
-    diagnostics.push({
-      severity: "warning",
-      message: `Invalid ${label} marker ${marker} on ${item.id}. Use 1-12 ASCII letters, numbers, underscores, or hyphens, starting with a letter or number.`,
-      line: item.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Invalid ${label} marker ${marker} on ${item.id}. Use 1-12 ASCII letters, numbers, underscores, or hyphens, starting with a letter or number.`,
+      item.location.line
+    );
   }
 }
 
@@ -1849,11 +1674,11 @@ function checkDuplicateMarkers(
 
     const existingId = seen.get(marker);
     if (existingId) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Duplicate ${label} marker ${marker}: ${existingId} and ${item.id}.`,
-        line: item.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Duplicate ${label} marker ${marker}: ${existingId} and ${item.id}.`,
+        item.location.line
+      );
     } else {
       seen.set(marker, item.id);
     }
@@ -1900,11 +1725,11 @@ function validateTemplateScreenTopLevelLayouts(result: MarkVSpecParseResult, dia
 
   for (const group of result.layoutGroups) {
     const sectionLabel = group.viewport ? `## Layout: ${group.viewport}` : "## Layout";
-    diagnostics.push({
-      severity: "warning",
-      message: `Screen ${result.screen.id ?? "screen"} references a template but defines top-level ${sectionLabel}. Use canonical ## Slot:<name> / ## Slot:<name>:<viewport> sections for template content; top-level Layout sections are ignored in composed screen preview.`,
-      line: group.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Screen ${result.screen.id ?? "screen"} references a template but defines top-level ${sectionLabel}. Use canonical ## Slot:<name> / ## Slot:<name>:<viewport> sections for template content; top-level Layout sections are ignored in composed screen preview.`,
+      group.location.line
+    );
   }
 }
 
@@ -1917,11 +1742,11 @@ function validatePageLoadPreInitialState(result: MarkVSpecParseResult, diagnosti
   const preInitialState = result.states.find((state) => state.preInitial);
   if (!preInitialState) {
     for (const event of pageLoadEvents) {
-      diagnostics.push({
-        severity: "warning",
-        message: "page.load event has no pre-initial state. Add a + state such as before-load+ to show lifecycle entry transitions.",
-        line: event.location.line
-      });
+      reportWarning(
+        diagnostics,
+        "page.load event has no pre-initial state. Add a + state such as before-load+ to show lifecycle entry transitions.",
+        event.location.line
+      );
     }
     return;
   }
@@ -1933,28 +1758,24 @@ function validatePageLoadPreInitialState(result: MarkVSpecParseResult, diagnosti
       continue;
     }
     if (!action.fromStates.includes(preInitialState.name)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `page.load action ${action.id} should include pre-initial state ${preInitialState.name} in From.`,
-        line: event.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `page.load action ${action.id} should include pre-initial state ${preInitialState.name} in From.`,
+        event.location.line
+      );
     }
     if (initialState && !action.transitions.some((transition) => transition.from === preInitialState.name && transition.to === initialState.name)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `page.load action ${action.id} should transition from ${preInitialState.name} to initial state ${initialState.name}.`,
-        line: event.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `page.load action ${action.id} should transition from ${preInitialState.name} to initial state ${initialState.name}.`,
+        event.location.line
+      );
     }
   }
 }
 
 function isConditionProperty(key: string): boolean {
   return key === "visible when" || key === "hidden when" || key === "disabled when" || key === "enabled when";
-}
-
-function isExternalTransitionTarget(value: string): boolean {
-  return value.startsWith("SCR-") || value.startsWith("/") || /^https?:\/\//.test(value);
 }
 
 function layoutKindDiagnostic(group: MarkVSpecLayoutGroup): MarkVSpecDiagnostic {
@@ -2005,6 +1826,12 @@ function validateRouteParameterReferences(result: MarkVSpecParseResult, diagnost
     }
   };
 
+  function checkRouteParams(params: MarkVSpecRouteParam[]): void {
+    for (const param of params) {
+      checkValue(param.source, param.location.line);
+    }
+  }
+
   for (const group of result.layoutGroups) {
     checkProperties(group);
   }
@@ -2036,28 +1863,22 @@ function validateRouteParameterReferences(result: MarkVSpecParseResult, diagnost
     for (const rule of element.inputRules) {
       checkValue(rule.value, rule.location.line);
     }
-    for (const param of element.routeParams) {
-      checkValue(param.source, param.location.line);
-    }
+    checkRouteParams(element.routeParams);
   }
 
   for (const action of result.actions) {
     checkProperties(action);
-    for (const param of action.routeParams) {
-      checkValue(param.source, param.location.line);
-    }
+    checkRouteParams(action.routeParams);
     for (const step of action.processSteps) {
-      const processReadModel = buildMarkVSpecProcessStepReadModel(step);
-      if (processReadModel.kind === "HttpRequest") {
-        for (const detail of processReadModel.execution.params) {
+      const kind = classifyMarkVSpecProcessStep(step);
+      if (kind === "HttpRequest") {
+        for (const detail of processParamDetails(step, kind)) {
           checkValue(detail.value, detail.location.line);
         }
       }
     }
     for (const outcome of action.outcomes) {
-      for (const param of outcome.routeParams) {
-        checkValue(param.source, param.location.line);
-      }
+      checkRouteParams(outcome.routeParams);
       for (const sideEffect of outcome.sideEffects) {
         checkValue(sideEffect, firstPropertyLine(outcome, "side effect") ?? outcome.location?.line);
       }
@@ -2073,9 +1894,7 @@ function validateRouteParameterReferences(result: MarkVSpecParseResult, diagnost
         if (outcome.response) {
           checkValue(outcome.response.definition, outcome.response.location.line);
         }
-        for (const param of outcome.routeParams) {
-          checkValue(param.source, param.location.line);
-        }
+        checkRouteParams(outcome.routeParams);
         for (const sideEffect of outcome.sideEffects) {
           checkValue(sideEffect, firstPropertyLine(outcome, "side effect") ?? outcome.location?.line);
         }
@@ -2111,10 +1930,6 @@ function extractRoutePlaceholders(route: string): Set<string> {
   return placeholders;
 }
 
-function stringProperty(element: MarkVSpecElement, key: string): string {
-  return propertyString(element, key) ?? "";
-}
-
 function firstStringProperty(value: string | string[] | true | undefined): string | undefined {
   return propertyFirstString({ properties: { value } }, "value");
 }
@@ -2142,52 +1957,55 @@ function validateSelectInitialValue(element: MarkVSpecElement, diagnostics: Mark
     if (optionLabelSet.has(value)) {
       continue;
     }
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} initial value "${value}" does not match any options.`,
-      line: firstPropertyLine(element, "initial value") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} initial value "${value}" does not match any options.`,
+      firstPropertyLine(element, "initial value") ?? element.location.line
+    );
   }
 }
 
-function validateTabsElement(
+function validatePanelItemElement(
   element: MarkVSpecElement,
   layoutIds: Set<string>,
   actionIds: Set<string>,
   stateNames: Set<string>,
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
-  if (element.type !== "Tabs") {
-    return;
+  if (element.type !== "Tabs" && element.type !== "Accordion") return;
+
+  const tabs = element.type === "Tabs";
+  const property = tabs ? "active" : "open";
+  const conditionKey = tabs ? "active when" : "open when";
+  const itemKind = tabs ? "tab item" : "accordion item";
+  const items = tabs ? element.tabs : element.accordionItems;
+  const label = stringProperty(element, property).trim();
+  if (label && !items.some((item) => item.label === label)) {
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} ${tabs ? "active tab" : "open item"} "${label}" does not match any items.`,
+      firstPropertyLine(element, property) ?? element.location.line
+    );
   }
 
-  const active = stringProperty(element, "active").trim();
-  if (active && !element.tabs.some((item) => item.label === active)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} active tab "${active}" does not match any items.`,
-      line: firstPropertyLine(element, "active") ?? element.location.line
-    });
-  }
-
-  for (const item of element.tabs) {
-    if (item.panel && !layoutIds.has(item.panel)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Element ${element.id} tab item ${item.label} references missing panel ${item.panel}.`,
-        line: item.propertyLocations.panel[0]?.line ?? item.location.line
-      });
+  const matchedConditions = [];
+  for (const item of items) {
+    for (const [key, ids] of [["panel", layoutIds], ["action", actionIds]] as const) {
+      const id = item[key];
+      if (id && !ids.has(id)) {
+        reportError(
+          diagnostics,
+          `Element ${element.id} ${itemKind} ${item.label} references missing ${key} ${id}.`,
+          item.propertyLocations[key][0]?.line ?? item.location.line
+        );
+      }
     }
-    if (item.action && !actionIds.has(item.action)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Element ${element.id} tab item ${item.label} references missing action ${item.action}.`,
-        line: item.propertyLocations.action[0]?.line ?? item.location.line
-      });
-    }
-    validateControlledConditions(element.id, "tab item", item.label, "active when", item.activeWhen, item.propertyLocations["active when"], stateNames, diagnostics);
+    const conditions = tabs ? item.activeWhen : item.openWhen;
+    const locations = item.propertyLocations[conditionKey];
+    validateControlledConditions(element.id, itemKind, item.label, conditionKey, conditions, locations, stateNames, diagnostics);
+    matchedConditions.push({ label: item.label, conditions, locations });
   }
-  validateSingleMatchedCondition(element.id, "Tabs active when", element.tabs.map((item) => ({ label: item.label, conditions: item.activeWhen, locations: item.propertyLocations["active when"] })), stateNames, diagnostics);
+  validateSingleMatchedCondition(element.id, `${element.type} ${conditionKey}`, matchedConditions, stateNames, diagnostics);
 }
 
 function validateControlledPanelLayoutUsage(
@@ -2216,11 +2034,11 @@ function validateControlledPanelLayoutUsage(
     if (!normalLayoutReferences.has(reference.layoutId)) {
       continue;
     }
-    diagnostics.push({
-      severity: "warning",
-      message: `Layout ${reference.layoutId} is used both as a controlled panel for Element ${reference.elementId} and as a normal layout item. Preview keeps the normal layout display and does not expand it inside the component.`,
-      line: reference.line
-    });
+    reportWarning(
+      diagnostics,
+      `Layout ${reference.layoutId} is used both as a controlled panel for Element ${reference.elementId} and as a normal layout item. Preview keeps the normal layout display and does not expand it inside the component.`,
+      reference.line
+    );
   }
 }
 
@@ -2263,73 +2081,41 @@ function validateAnchoredOverlayElement(
   }
 }
 
-function validateAccordionDisclosureElement(
+function validateBooleanOpen(element: MarkVSpecElement, diagnostics: MarkVSpecDiagnostic[]): void {
+  const open = stringProperty(element, "open").trim();
+  if (open && !["true", "false"].includes(open.toLowerCase())) {
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} ${element.type} open must be true or false.`,
+      firstPropertyLine(element, "open") ?? element.location.line
+    );
+  }
+}
+
+function validateDisclosureElement(
   element: MarkVSpecElement,
   layoutIds: Set<string>,
-  actionIds: Set<string>,
   stateNames: Set<string>,
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
-  if (element.type === "Accordion") {
-    const open = stringProperty(element, "open").trim();
-    if (open && !element.accordionItems.some((item) => item.label === open)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Element ${element.id} open item "${open}" does not match any items.`,
-        line: firstPropertyLine(element, "open") ?? element.location.line
-      });
-    }
-
-    for (const item of element.accordionItems) {
-      if (item.panel && !layoutIds.has(item.panel)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Element ${element.id} accordion item ${item.label} references missing panel ${item.panel}.`,
-          line: item.propertyLocations.panel[0]?.line ?? item.location.line
-        });
-      }
-      if (item.action && !actionIds.has(item.action)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Element ${element.id} accordion item ${item.label} references missing action ${item.action}.`,
-          line: item.propertyLocations.action[0]?.line ?? item.location.line
-        });
-      }
-      validateControlledConditions(element.id, "accordion item", item.label, "open when", item.openWhen, item.propertyLocations["open when"], stateNames, diagnostics);
-    }
-    validateSingleMatchedCondition(element.id, "Accordion open when", element.accordionItems.map((item) => ({ label: item.label, conditions: item.openWhen, locations: item.propertyLocations["open when"] })), stateNames, diagnostics);
-    return;
-  }
-
   if (element.type !== "Disclosure") {
     return;
   }
 
-  const open = stringProperty(element, "open").trim();
-  if (open && !["true", "false"].includes(open.toLowerCase())) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} Disclosure open must be true or false.`,
-      line: firstPropertyLine(element, "open") ?? element.location.line
-    });
-  }
+  validateBooleanOpen(element, diagnostics);
 
   const panel = stringProperty(element, "panel").trim();
   if (!panel) {
-    diagnostics.push({
-      severity: "error",
-      message: `Element ${element.id} Disclosure requires panel: L-*.`,
-      line: element.location.line
-    });
+    reportError(diagnostics, `Element ${element.id} Disclosure requires panel: L-*.`, element.location.line);
     return;
   }
 
   if (!layoutIds.has(panel)) {
-    diagnostics.push({
-      severity: "error",
-      message: `Element ${element.id} references missing panel ${panel}.`,
-      line: firstPropertyLine(element, "panel") ?? element.location.line
-    });
+    reportError(
+      diagnostics,
+      `Element ${element.id} references missing panel ${panel}.`,
+      firstPropertyLine(element, "panel") ?? element.location.line
+    );
   }
   validateControlledConditions(element.id, "Disclosure", element.id, "open when", element.openWhen, element.propertyLocations["open when"] ?? [], stateNames, diagnostics);
 }
@@ -2344,40 +2130,33 @@ function validateActionMenuElement(
     return;
   }
 
-  const open = stringProperty(element, "open").trim();
-  if (open && !["true", "false"].includes(open.toLowerCase())) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} ActionMenu open must be true or false.`,
-      line: firstPropertyLine(element, "open") ?? element.location.line
-    });
-  }
+  validateBooleanOpen(element, diagnostics);
 
   for (const item of element.actionMenuItems) {
     if (!item.action) {
-      diagnostics.push({
-        severity: "error",
-        message: `Element ${element.id} action menu item ${item.label} requires action: A-*.`,
-        line: item.location.line
-      });
+      reportError(
+        diagnostics,
+        `Element ${element.id} action menu item ${item.label} requires action: A-*.`,
+        item.location.line
+      );
       continue;
     }
 
     if (!new RegExp(String.raw`^${actionIdPattern}$`, "u").test(item.action)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Element ${element.id} action menu item ${item.label} action must reference an A-* action.`,
-        line: item.propertyLocations.action[0]?.line ?? item.location.line
-      });
+      reportError(
+        diagnostics,
+        `Element ${element.id} action menu item ${item.label} action must reference an A-* action.`,
+        item.propertyLocations.action[0]?.line ?? item.location.line
+      );
       continue;
     }
 
     if (!actionIds.has(item.action)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Element ${element.id} action menu item ${item.label} references missing action ${item.action}.`,
-        line: item.propertyLocations.action[0]?.line ?? item.location.line
-      });
+      reportError(
+        diagnostics,
+        `Element ${element.id} action menu item ${item.label} references missing action ${item.action}.`,
+        item.propertyLocations.action[0]?.line ?? item.location.line
+      );
     }
     validateControlledConditions(element.id, "action menu item", item.label, "disabled when", item.disabledWhen, item.propertyLocations["disabled when"], stateNames, diagnostics);
   }
@@ -2397,11 +2176,11 @@ function validateControlledConditions(
   conditions.forEach((condition, index) => {
     if (warnCommaSeparatedStates(property, condition, stateNames, diagnostics, locations[index]?.line ?? locations[0]?.line)) return;
     if (!isPreviewEvaluableControlledCondition(condition, stateNames)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Element ${elementId} ${ownerKind} ${ownerLabel} ${property} condition "${condition}" cannot be evaluated in preview. Use a state name, state is ..., or a namespaced condition such as \${state.*}, \${view.*}, or \${route.*}.`,
-        line: locations[index]?.line ?? locations[0]?.line
-      });
+      reportWarning(
+        diagnostics,
+        `Element ${elementId} ${ownerKind} ${ownerLabel} ${property} condition "${condition}" cannot be evaluated in preview. Use a state name, state is ..., or a namespaced condition such as \${state.*}, \${view.*}, or \${route.*}.`,
+        locations[index]?.line ?? locations[0]?.line
+      );
     }
   });
 }
@@ -2416,11 +2195,11 @@ function validateSingleMatchedCondition(
   for (const stateName of stateNames) {
     const matched = items.filter((item) => item.conditions.some((condition) => isActiveControlledStateCondition(condition, stateName, stateNames)));
     if (matched.length > 1) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Element ${elementId} ${label} matches multiple items for state ${stateName}: ${matched.map((item) => item.label).join(", ")}. Preview uses the first matching item.`,
-        line: matched[1]?.locations[0]?.line ?? matched[0]?.locations[0]?.line
-      });
+      reportWarning(
+        diagnostics,
+        `Element ${elementId} ${label} matches multiple items for state ${stateName}: ${matched.map((item) => item.label).join(", ")}. Preview uses the first matching item.`,
+        matched[1]?.locations[0]?.line ?? matched[0]?.locations[0]?.line
+      );
     }
   }
 }
@@ -2472,7 +2251,8 @@ function hasActionOutcomeDetails(outcome: MarkVSpecActionOutcome): boolean {
       outcome.content ??
       outcome.display ??
       outcome.flow
-  ) || outcome.sideEffects.length > 0 || outcome.businessRules.length > 0 || outcome.errorCodes.length > 0 || outcome.routeParams.length > 0;
+  ) || Boolean(outcome.checks?.length || outcome.includesViolations?.length) ||
+    outcome.sideEffects.length > 0 || outcome.businessRules.length > 0 || outcome.errorCodes.length > 0 || outcome.routeParams.length > 0;
 }
 
 function hasOutcomeDetailsThatRequireTransition(outcome: MarkVSpecActionOutcome): boolean {

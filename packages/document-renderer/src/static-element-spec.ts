@@ -14,6 +14,7 @@ import type {
   StateScreenReadModel
 } from "@markvspec/core/browser";
 import { renderStaticElementSampleRowsReference } from "./static-entity-reference-presenter.js";
+import { createMatchedFieldSummary, renderRepeatChoiceSpecification } from "./state-view-details.js";
 
 type StaticElement = MarkVSpecParseResult["elements"][number];
 type StaticTableCell = string | undefined | null | {
@@ -74,15 +75,20 @@ export function renderInputFormSpecBox(
   }
 
   const markerIdHeader = `${messages.marker}/${messages.id}`;
-  const rows = formControls.map((element) => [
-    support.renderScenarioSampleElementRef(result, element.id),
-    support.escapeHtml(element.type),
-    renderStaticRequiredSpec(element, messages, support),
-    renderStaticFormControlValue(element, model, support),
-    renderStaticFormControlSource(element, support),
-    renderStaticInputSpec(element, messages, support),
-    renderPlacementConditions(element, model, support.renderElementConditionSummary(element, messages), messages, support.escapeHtml)
-  ]);
+  const summarize = createMatchedFieldSummary(result, model.viewport, key => messages[key], support.escapeHtml);
+  const rows = formControls.map((element) => {
+    const { required, input } = summarize(element.id, renderStaticRequiredSpec(element, messages, support),
+      renderStaticInputSpec(element, messages, support));
+    return [
+      support.renderScenarioSampleElementRef(result, element.id),
+      support.escapeHtml(element.type),
+      required,
+      renderStaticFormControlValue(element, model, support),
+      renderStaticFormControlSource(element, support),
+      input,
+      renderPlacementConditions(element, model, support.renderElementConditionSummary(element, messages), messages, support.escapeHtml)
+    ];
+  });
   return `<div class="element-detail-group">
     <h6 class="state-screen-detail-heading">${support.escapeHtml(messages.inputFormSpec)}</h6>
     ${support.renderTable([markerIdHeader, messages.type, messages.required, messages.initialValueSource, messages.displaySource, messages.inputSpec, messages.condition], rows, messages.none)}
@@ -142,6 +148,7 @@ export function renderStaticInputSpec(
     // The Value column shows the initial value. Keep the authored expression too.
     spec.initialValue && spec.value ? `value: ${support.renderExpressionTokens(spec.value)}` : "",
     ...spec.inputProperties.map((property) => `${support.escapeHtml(property.key)}: ${support.renderExpressionTokens(property.value ?? "")}`),
+    ...renderRepeatChoiceSpecification(element, (key) => messages[key], support.escapeHtml, support.renderExpressionTokens),
     spec.options.length > 0
       ? `${support.escapeHtml(messages.options)}: ${spec.options.map((option) => renderStaticValueWithOptionalSource(option.label, option.source, support)).join(", ")}`
       : ""

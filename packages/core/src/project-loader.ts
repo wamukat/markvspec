@@ -1,10 +1,16 @@
+import { reportError, reportWarning } from "./report.js";
+import { appendScenarioDiagnostics, markScenarioDocumentPath, registerScenarioTemplate, scenarioCompositionDiagnostics, sharedViewContractDiagnostics, usesIndependentTemplatePreview } from "./scenario-composition.js";
+import { displayMatchPlacementDiagnostics } from "./display-match.js";
+import { isSendingPlacementDiagnostic, sendingDiagnostics } from "./sending.js";
 import { transferDiagnostics } from "./handoffs.js";
+import { PARTIAL_REFERENCE_MAX_DEPTH } from "./partial-reference-limit.js";
 import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 import { parseMarkVSpec } from "./parser.js";
 import { processStepDetail as processStepDetailFromReadModel } from "./action-process-read-model.js";
 import { elementIdPattern, layoutIdPattern } from "./ids.js";
 import { projectRouteLookup } from "./project-graph.js";
 import { missingProjectPathDiagnostic, parseMarkVSpecProject } from "./project-parser.js";
+import { isRowFromPlacementDiagnostic, rowFromPlacementDiagnostics } from "./row-from.js";
 import type {
   MarkVSpecAction,
   MarkVSpecActionOutcome,
@@ -31,7 +37,7 @@ export interface MarkVSpecProjectLoaderOptions {
   readFile(path: string): string | undefined;
 }
 
-export const PARTIAL_REFERENCE_MAX_DEPTH = 10;
+export { PARTIAL_REFERENCE_MAX_DEPTH } from "./partial-reference-limit.js";
 const slotDefaultIdRegex = new RegExp(String.raw`^(?:${elementIdPattern}|${layoutIdPattern})$`, "u");
 
 export function loadMarkVSpecProject(
@@ -106,18 +112,20 @@ function loadProject(
       continue;
     }
 
-    const result = parseMarkVSpec(screenSource);
+    const result = parseMarkVSpec(screenSource, { deferSharedViews: Boolean(indexedScreen.template) });
+    markScenarioDocumentPath(result, resolvedPath);
     loaded.sourceResult = result;
     loaded.result = result;
     diagnostics.push(...result.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
-    if (validatePartials) validateAndAddPartialReferences(documentGraph, result, resolvedPath, options, diagnostics);
+    const partials = new Map<string, MarkVSpecParseResult>();
+    if (validatePartials) validateAndAddPartialReferences(documentGraph, result, resolvedPath, options, diagnostics, partials);
 
     if (indexedScreen.id && result.screen.id && indexedScreen.id !== result.screen.id) {
-      diagnostics.push({
-        severity: "error",
-        message: `Project screen ${indexedScreen.id} points to file with screen ID ${result.screen.id}.`,
-        line: firstScreenPropertyLine(indexedScreen, "id")
-      });
+      reportError(
+        diagnostics,
+        `Project screen ${indexedScreen.id} points to file with screen ID ${result.screen.id}.`,
+        firstScreenPropertyLine(indexedScreen, "id")
+      );
     }
 
     const templateId = result.screen.template ?? indexedScreen.template;
@@ -147,22 +155,27 @@ function loadProject(
         });
       }
       if (validatePartials && templatePath && templateResult) {
-        validateAndAddPartialReferences(documentGraph, templateResult, templatePath, options, diagnostics);
+        validateAndAddPartialReferences(documentGraph, templateResult, templatePath, options, diagnostics, partials);
       }
       if (!templateResult) {
         if (templateId && !templateSrc) {
-          diagnostics.push({
-            severity: "error",
-            message: `Project screen ${indexedScreen.id ?? result.screen.id ?? "entry"} references missing template ${templateId}.`,
-            line: result.screen.frontMatter["template"] ? 1 : firstScreenPropertyLine(indexedScreen, "template")
-          });
+          reportError(
+            diagnostics,
+            `Project screen ${indexedScreen.id ?? result.screen.id ?? "entry"} references missing template ${templateId}.`,
+            result.screen.frontMatter["template"] ? 1 : firstScreenPropertyLine(indexedScreen, "template")
+          );
         }
       } else {
-        const composed = composeMarkVSpecTemplate(templateResult, result);
+        const composed = composeMarkVSpecTemplate(templateResult, result, templatePath, resolvedPath);
         const inheritedDiagnostics = new Set([...templateResult.diagnostics, ...result.diagnostics]);
         loaded.result = composed;
         diagnostics.push(...composed.diagnostics.filter((diagnostic) => !inheritedDiagnostics.has(diagnostic)));
       }
+    }
+    if (validatePartials) {
+      const screenDiagnostics = scenarioCompositionDiagnostics(loaded.result, partials);
+      appendScenarioDiagnostics(loaded.result.diagnostics, screenDiagnostics, resolvedPath);
+      appendScenarioDiagnostics(diagnostics, screenDiagnostics, resolvedPath);
     }
   }
 
@@ -311,6 +324,7 @@ function parseTemplateDefinition(
   if (cached) return cached;
 
   const template = parseMarkVSpec(source);
+  markScenarioDocumentPath(template, path);
   template.diagnostics = template.diagnostics.map((d) => ({ ...d, sourcePath: path }));
   definitions.set(path, template);
   diagnostics.push(...template.diagnostics);
@@ -327,39 +341,27 @@ function loadTemplateResultFromPath(
 ): MarkVSpecParseResult | undefined {
   const resolvedTemplatePath = resolveProjectPath(screenPath, templatePath);
   if (!isProjectReferenceAllowed(resolvedTemplatePath, options.workspaceRoot, options.realpath)) {
-    diagnostics.push({
-      severity: "error",
-      message: `Template file is outside the workspace: ${templatePath}.`,
-      line: 1
-    });
+    reportError(diagnostics, `Template file is outside the workspace: ${templatePath}.`, 1);
     return undefined;
   }
 
   const templateSource = options.readFile(resolvedTemplatePath);
   if (templateSource === undefined) {
-    diagnostics.push({
-      severity: "error",
-      message: `Template file not found: ${templatePath}.`,
-      line: 1
-    });
+    reportError(diagnostics, `Template file not found: ${templatePath}.`, 1);
     return undefined;
   }
 
   const template = parseTemplateDefinition(resolvedTemplatePath, templateSource, templateDefinitions, diagnostics);
   if (expectedTemplateId && template.screen.id !== expectedTemplateId) {
-    diagnostics.push({
-      severity: "error",
-      message: `Template reference ${expectedTemplateId} points to file with template ID ${template.screen.id ?? "missing"}.`,
-      line: 1
-    });
+    reportError(
+      diagnostics,
+      `Template reference ${expectedTemplateId} points to file with template ID ${template.screen.id ?? "missing"}.`,
+      1
+    );
     return undefined;
   }
   if (template.screen.type !== "template") {
-    diagnostics.push({
-      severity: "error",
-      message: `Template path ${templatePath} points to a non-template document.`,
-      line: 1
-    });
+    reportError(diagnostics, `Template path ${templatePath} points to a non-template document.`, 1);
     return undefined;
   }
 
@@ -370,16 +372,8 @@ function loadTemplateResultFromId(
   templateId: string,
   templateById: Map<string | undefined, MarkVSpecLoadedProjectScreen>
 ): MarkVSpecParseResult | undefined {
-  return templateById.get(templateId)?.result;
-}
-
-function validateDocumentReferences(
-  result: MarkVSpecParseResult,
-  sourcePath: string,
-  options: MarkVSpecProjectLoaderOptions,
-  diagnostics: MarkVSpecDiagnostic[]
-): void {
-  validateReferencedPartials(result, sourcePath, options, diagnostics);
+  const result = templateById.get(templateId)?.result;
+  return result?.screen.type === "template" && result.screen.id === templateId ? result : undefined;
 }
 
 function validateAndAddPartialReferences(
@@ -388,112 +382,63 @@ function validateAndAddPartialReferences(
   sourcePath: string,
   options: MarkVSpecProjectLoaderOptions,
   diagnostics: MarkVSpecDiagnostic[],
-  stack: string[] = [],
-  depth = 0
+  previewDefinitions: Map<string, MarkVSpecParseResult>,
+  stack: string[] = []
 ): void {
   addPartialReferenceEdges(graph, result, sourcePath);
-  validateDocumentReferences(result, sourcePath, options, diagnostics);
-
-  for (const partialId of partialIdsReferencedBy(result)) {
-    const referencePath = result.screen.references.partials[partialId];
-    if (!referencePath) {
-      continue;
-    }
-    const resolvedPath = resolveProjectPath(sourcePath, referencePath);
-    if (!isProjectReferenceAllowed(resolvedPath, options.workspaceRoot, options.realpath)) {
-      continue;
-    }
-    if (stack.includes(partialId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Circular partial reference detected: ${[...stack, partialId].join(" -> ")}.`,
-        line: 1
-      });
-      continue;
-    }
-    if (depth >= PARTIAL_REFERENCE_MAX_DEPTH) {
-      diagnostics.push({
-        severity: "error",
-        message: `Partial nesting exceeds maximum depth ${PARTIAL_REFERENCE_MAX_DEPTH} at ${partialId}.`,
-        line: 1
-      });
-      continue;
-    }
-
-    const source = options.readFile(resolvedPath);
-    if (source === undefined) {
-      continue;
-    }
-    const partial = parseMarkVSpec(source);
-    if (partial.screen.id !== partialId || partial.screen.type !== "partial") {
-      continue;
-    }
-    validateAndAddPartialReferences(graph, partial, resolvedPath, options, diagnostics, [...stack, partialId], depth + 1);
-  }
-}
-
-function validateReferencedPartials(
-  result: MarkVSpecParseResult,
-  sourcePath: string,
-  options: MarkVSpecProjectLoaderOptions,
-  diagnostics: MarkVSpecDiagnostic[]
-): void {
   const partials = new Map<string, MarkVSpecParseResult>();
   for (const partialId of partialIdsReferencedBy(result)) {
     const referencePath = result.screen.references.partials[partialId];
-    if (!referencePath) {
-      continue;
-    }
+    if (!referencePath) continue;
 
     const resolvedPath = resolveProjectPath(sourcePath, referencePath);
+    const report = (message: string) => appendScenarioDiagnostics(diagnostics, [{
+      severity: "error", message, line: 1, sourcePath
+    }]);
     if (!isProjectReferenceAllowed(resolvedPath, options.workspaceRoot, options.realpath)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Partial reference ${partialId} is outside the workspace: ${referencePath}.`,
-        line: 1
-      });
+      report(`Partial reference ${partialId} is outside the workspace: ${referencePath}.`);
       continue;
     }
 
     const source = options.readFile(resolvedPath);
     if (source === undefined) {
-      diagnostics.push({
-        severity: "error",
-        message: `Partial reference ${partialId} file not found: ${referencePath}.`,
-        line: 1
-      });
+      report(`Partial reference ${partialId} file not found: ${referencePath}.`);
       continue;
     }
 
     const partial = parseMarkVSpec(source);
-    diagnostics.push(...partial.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
+    markScenarioDocumentPath(partial, resolvedPath);
+    appendScenarioDiagnostics(diagnostics, partial.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
     if (partial.screen.id !== partialId) {
-      diagnostics.push({
-        severity: "error",
-        message: `Partial reference ${partialId} points to file with partial ID ${partial.screen.id ?? "missing"}.`,
-        line: 1
-      });
+      report(`Partial reference ${partialId} points to file with partial ID ${partial.screen.id ?? "missing"}.`);
       continue;
     }
 
     if (partial.screen.type !== "partial") {
-      diagnostics.push({
-        severity: "error",
-        message: `Partial reference ${partialId} points to a non-partial document.`,
-        line: 1
-      });
+      report(`Partial reference ${partialId} points to a non-partial document.`);
       continue;
     }
+
     partials.set(partialId, partial);
+    if (!previewDefinitions.has(partialId)) previewDefinitions.set(partialId, partial);
+    if (stack.includes(partialId)) {
+      report(`Circular partial reference detected: ${[...stack, partialId].join(" -> ")}.`);
+      continue;
+    }
+    if (stack.length >= PARTIAL_REFERENCE_MAX_DEPTH) {
+      report(`Partial nesting exceeds maximum depth ${PARTIAL_REFERENCE_MAX_DEPTH} at ${partialId}.`);
+      continue;
+    }
+    validateAndAddPartialReferences(graph, partial, resolvedPath, options, diagnostics, previewDefinitions, [...stack, partialId]);
   }
 
-  if (!partials.size) return;
   const context = result.screen.type === "partial" ? result.screen.id : undefined;
-  for (const warning of partialStateDiagnostics(result, partials, context)) {
-    // A shared template or nested partial can be visited through several screens.
-    if (!diagnostics.some((d) => d.sourcePath === sourcePath && d.line === warning.line && d.message === warning.message)) {
-      diagnostics.push({ ...warning, sourcePath });
-    }
+  appendScenarioDiagnostics(diagnostics, partialStateDiagnostics(result, partials, context).map(d => ({ ...d, sourcePath })));
+  if (result.screen.type === "partial") {
+    // The selected scenario may itself select a nested partial. Prefer this
+    // document's direct references when the project has reused a partial ID.
+    const reachablePreviews = new Map([...previewDefinitions, ...partials]);
+    appendScenarioDiagnostics(diagnostics, scenarioCompositionDiagnostics(result, reachablePreviews), sourcePath);
   }
 }
 
@@ -570,21 +515,21 @@ function loadProjectEntries(
     }
 
     if (!isProjectReferenceAllowed(resolvedPath, options.workspaceRoot, options.realpath)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Project ${kind} ${entry.id ?? "entry"} is outside the workspace: ${entry.path}.`,
-        line: firstScreenPropertyLine(entry, "path")
-      });
+      reportError(
+        diagnostics,
+        `Project ${kind} ${entry.id ?? "entry"} is outside the workspace: ${entry.path}.`,
+        firstScreenPropertyLine(entry, "path")
+      );
       continue;
     }
 
     const source = options.readFile(resolvedPath);
     if (source === undefined) {
-      diagnostics.push({
-        severity: "error",
-        message: `Project ${kind} ${entry.id ?? "entry"} file not found: ${entry.path}.`,
-        line: firstScreenPropertyLine(entry, "path")
-      });
+      reportError(
+        diagnostics,
+        `Project ${kind} ${entry.id ?? "entry"} file not found: ${entry.path}.`,
+        firstScreenPropertyLine(entry, "path")
+      );
       continue;
     }
 
@@ -593,41 +538,54 @@ function loadProjectEntries(
       : parseMarkVSpec(source);
     loaded.result = result;
     if (kind !== "template") diagnostics.push(...result.diagnostics.map(d => ({ ...d, sourcePath: resolvedPath })));
-    if (validatePartials) validateDocumentReferences(result, resolvedPath, options, diagnostics);
-    addPartialReferenceEdges(documentGraph, result, resolvedPath);
+    if (validatePartials) {
+      const partials = new Map<string, MarkVSpecParseResult>();
+      validateAndAddPartialReferences(documentGraph, result, resolvedPath, options, diagnostics, partials);
+      const scenarioDiagnostics = scenarioCompositionDiagnostics(result, partials);
+      appendScenarioDiagnostics(result.diagnostics, scenarioDiagnostics, resolvedPath);
+      appendScenarioDiagnostics(diagnostics, scenarioDiagnostics, resolvedPath);
+    } else addPartialReferenceEdges(documentGraph, result, resolvedPath);
 
     if (entry.id && result.screen.id && entry.id !== result.screen.id) {
-      diagnostics.push({
-        severity: "error",
-        message: `Project ${kind} ${entry.id} points to file with ${result.screen.type ?? "screen"} ID ${result.screen.id}.`,
-        line: firstScreenPropertyLine(entry, "id")
-      });
+      reportError(
+        diagnostics,
+        `Project ${kind} ${entry.id} points to file with ${result.screen.type ?? "screen"} ID ${result.screen.id}.`,
+        firstScreenPropertyLine(entry, "id")
+      );
     }
 
     if (kind === "template" && result.screen.type !== "template") {
-      diagnostics.push({
-        severity: "error",
-        message: `Project template ${entry.id ?? "entry"} points to a non-template document.`,
-        line: firstScreenPropertyLine(entry, "id")
-      });
+      reportError(
+        diagnostics,
+        `Project template ${entry.id ?? "entry"} points to a non-template document.`,
+        firstScreenPropertyLine(entry, "id")
+      );
     }
   }
 
   return loadedEntries;
 }
 
-export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen: MarkVSpecParseResult, templateSourcePath?: string): MarkVSpecParseResult {
-  const diagnostics = [...template.diagnostics, ...screen.diagnostics];
+export function composeMarkVSpecTemplate(
+  template: MarkVSpecParseResult, screen: MarkVSpecParseResult, templateSourcePath?: string, screenSourcePath?: string
+): MarkVSpecParseResult {
+  const diagnostics = [...template.diagnostics, ...screen.diagnostics].filter(diagnostic =>
+    !isRowFromPlacementDiagnostic(diagnostic) && !isSendingPlacementDiagnostic(diagnostic)
+      && diagnostic.code !== "display.matchByPlacement"
+  );
+  const independentPreview = usesIndependentTemplatePreview(screen, template);
   addCrossDocumentDuplicateDiagnostics(template.elements, screen.elements, "element", diagnostics);
   addCrossDocumentDuplicateDiagnostics(template.formGroups, screen.formGroups, "form group", diagnostics);
-  addCrossDocumentDuplicateDiagnostics(template.actions, screen.actions, "action", diagnostics);
+  if (!independentPreview) {
+    addCrossDocumentDuplicateDiagnostics(template.actions, screen.actions, "action", diagnostics);
+  }
   addCrossDocumentDuplicateDiagnostics(template.validations, screen.validations, "validation", diagnostics);
   addCrossDocumentDuplicateDiagnostics(template.rules, screen.rules, "rule", diagnostics);
   addCrossDocumentDuplicateDiagnostics(template.errorCodes, screen.errorCodes, "error code", diagnostics);
   validateTemplateSlotContract(template, screen, diagnostics, templateSourcePath);
   const states = screen.states.length > 0 ? screen.states : template.states;
 
-  return {
+  const composed: MarkVSpecParseResult = {
     screen: {
       ...screen.screen,
       frontMatter: {
@@ -643,8 +601,8 @@ export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen:
     formGroups: [...cloneTemplateFormGroups(template.formGroups), ...screen.formGroups],
     events: [...template.events, ...screen.events],
     actions: [...cloneTemplateActions(template.actions), ...screen.actions],
-    validations: [...template.validations, ...screen.validations],
-    rules: [...template.rules, ...screen.rules],
+    validations: [...template.validations.map((validation) => ({ ...validation, documentRole: "template" as const })), ...screen.validations],
+    rules: [...template.rules.map((rule) => ({ ...rule, documentRole: "template" as const })), ...screen.rules],
     errorCodes: [...template.errorCodes, ...screen.errorCodes],
     historyFields: [...template.historyFields, ...screen.historyFields],
     historyEntries: [...template.historyEntries, ...screen.historyEntries],
@@ -655,12 +613,23 @@ export function composeMarkVSpecTemplate(template: MarkVSpecParseResult, screen:
     ruleReferences: [...template.ruleReferences ?? [], ...screen.ruleReferences ?? []],
     dataReferences: [...template.dataReferences ?? [], ...screen.dataReferences ?? []],
     viewContexts: [...template.viewContexts, ...screen.viewContexts],
-    viewContextSamples: [...template.viewContextSamples, ...screen.viewContextSamples],
-    previewScenarios: [...template.previewScenarios, ...screen.previewScenarios],
+    viewContextSamples: independentPreview ? screen.viewContextSamples : [...template.viewContextSamples, ...screen.viewContextSamples],
+    previewScenarios: independentPreview ? screen.previewScenarios : [...template.previewScenarios, ...screen.previewScenarios],
     sectionProse: composeSectionProse(template, screen),
     notes: [...template.notes, ...screen.notes],
     diagnostics
   };
+  for (const [definition, path] of [[template, templateSourcePath], [screen, screenSourcePath]] as const) {
+    diagnostics.push(
+      ...sendingDiagnostics(definition, composed, path).filter(isSendingPlacementDiagnostic),
+      ...displayMatchPlacementDiagnostics(definition, composed, path)
+    );
+  }
+  registerScenarioTemplate(composed, screen, template, screenSourcePath, templateSourcePath);
+  appendScenarioDiagnostics(diagnostics, sharedViewContractDiagnostics(screen, template), screenSourcePath);
+  appendScenarioDiagnostics(diagnostics, scenarioCompositionDiagnostics(composed), screenSourcePath);
+  appendScenarioDiagnostics(diagnostics, rowFromPlacementDiagnostics(composed, { screenSourcePath, templateSourcePath }));
+  return composed;
 }
 
 function validateTemplateSlotContract(
@@ -688,18 +657,18 @@ function validateTemplateSlotContract(
     slotContents.push(slotContent);
     screenSlotsByName.set(slotContent.name, slotContents);
     if (!slotDefinitionsByName.has(slotContent.name)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Screen ${screenId} defines slot ${slotContent.name}${slotContent.viewport ? ` for viewport ${slotContent.viewport}` : ""}, but template ${templateId} does not declare it in ## Slots. Add ### ${slotContent.name} under the template ## Slots, or rename/remove the screen slot section.`,
-        line: slotContent.location.line
-      });
+      reportError(
+        diagnostics,
+        `Screen ${screenId} defines slot ${slotContent.name}${slotContent.viewport ? ` for viewport ${slotContent.viewport}` : ""}, but template ${templateId} does not declare it in ## Slots. Add ### ${slotContent.name} under the template ## Slots, or rename/remove the screen slot section.`,
+        slotContent.location.line
+      );
     }
     if (slotContent.viewport && templateViewports.size > 0 && !templateViewports.has(slotContent.viewport)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Screen ${screenId} defines slot ${slotContent.name} for viewport ${slotContent.viewport}, but template ${templateId} has no Layout:${slotContent.viewport}. Add ## Layout:${slotContent.viewport} to the template, or rename/remove the screen slot viewport.`,
-        line: slotContent.location.line
-      });
+      reportError(
+        diagnostics,
+        `Screen ${screenId} defines slot ${slotContent.name} for viewport ${slotContent.viewport}, but template ${templateId} has no Layout:${slotContent.viewport}. Add ## Layout:${slotContent.viewport} to the template, or rename/remove the screen slot viewport.`,
+        slotContent.location.line
+      );
     }
   }
 
@@ -716,11 +685,11 @@ function validateTemplateSlotContract(
       if (slotDefinitionsByName.has(item.name)) {
         continue;
       }
-      diagnostics.push({
-        severity: "error",
-        message: `Template ${templateId} layout ${layout.id} renders slot ${item.name}, but ## Slots does not declare it for screen ${screenId}. Add a slot contract or remove the slot item.`,
-        line: item.location.line
-      });
+      reportError(
+        diagnostics,
+        `Template ${templateId} layout ${layout.id} renders slot ${item.name}, but ## Slots does not declare it for screen ${screenId}. Add a slot contract or remove the slot item.`,
+        item.location.line
+      );
     }
   }
 
@@ -733,26 +702,15 @@ function validateTemplateSlotContract(
       continue;
     }
     const renderedViewports = [...(renderedSlotViewportsByName.get(slotDefinition.name) ?? new Set<string>())];
-    if (renderedViewports.length === 0) {
-      const hasScreenContent = (screenSlotsByName.get(slotDefinition.name) ?? []).length > 0;
-      if (!hasScreenContent) {
-        diagnostics.push({
-          severity: "error",
-          message: `Required slot ${slotDefinition.name} in template ${templateId} has no content in screen ${screenId} and no valid default. Add ## Slot: ${slotDefinition.name} to the screen or default: <E-*|L-*> to the template slot contract.`,
-          line: slotDefinition.location.line
-        });
-      }
-      continue;
-    }
-    for (const viewport of renderedViewports) {
-      if (hasScreenSlotContentForViewport(screenSlotsByName.get(slotDefinition.name) ?? [], viewport)) {
-        continue;
-      }
-      diagnostics.push({
-        severity: "error",
-        message: `Required slot ${slotDefinition.name}${viewport ? ` for viewport ${viewport}` : ""} in template ${templateId} has no content in screen ${screenId} and no valid default. Add ## Slot: ${slotDefinition.name}${viewport ? `: ${viewport}` : ""} to the screen or default: <E-*|L-*> to the template slot contract.`,
-        line: slotDefinition.location.line
-      });
+    const contents = screenSlotsByName.get(slotDefinition.name) ?? [];
+    // A slot without a placement accepts content for any viewport.
+    for (const viewport of renderedViewports.length ? renderedViewports : [undefined]) {
+      if (viewport === undefined ? contents.length : hasScreenSlotContentForViewport(contents, viewport)) continue;
+      reportError(
+        diagnostics,
+        `Required slot ${slotDefinition.name}${viewport ? ` for viewport ${viewport}` : ""} in template ${templateId} has no content in screen ${screenId} and no valid default. Add ## Slot: ${slotDefinition.name}${viewport ? `: ${viewport}` : ""} to the screen or default: <E-*|L-*> to the template slot contract.`,
+        slotDefinition.location.line
+      );
     }
   }
   if (templateSourcePath) {
@@ -833,11 +791,7 @@ function addCrossDocumentDuplicateDiagnostics<T extends { id: string; location: 
       continue;
     }
 
-    diagnostics.push({
-      severity: "error",
-      message: `Screen ${kind} ID ${item.id} duplicates a template ${kind} ID.`,
-      line: item.location.line
-    });
+    reportError(diagnostics, `Screen ${kind} ID ${item.id} duplicates a template ${kind} ID.`, item.location.line);
   }
 }
 
@@ -855,12 +809,36 @@ function cloneLayoutGroups(
           propertyLocations: clonePropertyLocations(group.partial.propertyLocations)
         }
       : undefined,
+    ...(group.repeat ? {
+      repeat: { ...group.repeat, propertyLocations: clonePropertyLocations(group.repeat.propertyLocations) }
+    } : {}),
     items: group.items.map((item) => ({ ...item })),
     properties: cloneProperties(group.properties, options.stripMarkers),
     propertyLocations: clonePropertyLocations(group.propertyLocations, options.stripMarkers),
     overview: group.overview?.slice(),
     notes: group.notes?.slice()
   }));
+}
+
+function clonePanelItem(item: MarkVSpecParseResult["elements"][number]["tabs"][number]) {
+  return {
+    ...item,
+    activeWhen: item.activeWhen.slice(),
+    openWhen: item.openWhen.slice(),
+    propertyLocations: clonePropertyLocations(item.propertyLocations)
+  };
+}
+
+function cloneOutcome(outcome: MarkVSpecActionOutcome) {
+  return {
+    ...outcome,
+    response: outcome.response ? { ...outcome.response } : undefined,
+    display: outcome.display ? cloneDisplayEffect(outcome.display) : undefined,
+    sideEffects: outcome.sideEffects.slice(),
+    errorCodes: outcome.errorCodes.slice(),
+    routeParams: outcome.routeParams.map((param) => ({ ...param })),
+    propertyLocations: clonePropertyLocations(outcome.propertyLocations)
+  };
 }
 
 function cloneTemplateElements(elements: MarkVSpecParseResult["elements"]): MarkVSpecParseResult["elements"] {
@@ -874,22 +852,15 @@ function cloneTemplateElements(elements: MarkVSpecParseResult["elements"]): Mark
     }])),
     propertyLocations: clonePropertyLocations(element.propertyLocations, true),
     routeParams: element.routeParams.map((param) => ({ ...param })),
+    ...(element.choiceOptions ? {
+      choiceOptions: { ...element.choiceOptions, propertyLocations: clonePropertyLocations(element.choiceOptions.propertyLocations) }
+    } : {}),
     selectOptions: element.selectOptions.map((option) => ({
       ...option,
       metadata: option.metadata ? { ...option.metadata, locations: { ...option.metadata.locations } } : undefined
     })),
-    tabs: element.tabs.map((item) => ({
-      ...item,
-      activeWhen: item.activeWhen.slice(),
-      openWhen: item.openWhen.slice(),
-      propertyLocations: clonePropertyLocations(item.propertyLocations)
-    })),
-    accordionItems: element.accordionItems.map((item) => ({
-      ...item,
-      activeWhen: item.activeWhen.slice(),
-      openWhen: item.openWhen.slice(),
-      propertyLocations: clonePropertyLocations(item.propertyLocations)
-    })),
+    tabs: element.tabs.map(clonePanelItem),
+    accordionItems: element.accordionItems.map(clonePanelItem),
     actionMenuItems: element.actionMenuItems.map((item) => ({
       ...item,
       disabledWhen: item.disabledWhen.slice(),
@@ -920,30 +891,22 @@ function cloneTemplateActions(actions: MarkVSpecParseResult["actions"]): MarkVSp
     fromStates: action.fromStates.slice(),
     transitions: action.transitions.map((transition) => ({ ...transition })),
     sideEffects: action.sideEffects.slice(),
-    outcomes: action.outcomes.map((outcome) => ({
-      ...outcome,
-      response: outcome.response ? { ...outcome.response } : undefined,
-      display: outcome.display ? cloneDisplayEffect(outcome.display) : undefined,
-      sideEffects: outcome.sideEffects.slice(),
-      errorCodes: outcome.errorCodes.slice(),
-      routeParams: outcome.routeParams.map((param) => ({ ...param })),
-      propertyLocations: clonePropertyLocations(outcome.propertyLocations)
-    })),
+    outcomes: action.outcomes.map(cloneOutcome),
     processSteps: action.processSteps.map((step) => ({
       ...step,
+      ...(step.validationsForFields ? {
+        validationsForFields: step.validationsForFields.map((sequence) => ({
+          ...sequence,
+          location: { ...sequence.location },
+          ...(sequence.firstViolationLocation ? { firstViolationLocation: { ...sequence.firstViolationLocation } } : {}),
+          firstViolation: sequence.firstViolation.map(reference => ({ ...reference }))
+        }))
+      } : {}),
       when: step.when.slice(),
       skipWhen: step.skipWhen.slice(),
       details: step.details.map((detail) => ({ ...detail })),
       display: step.display ? cloneDisplayEffect(step.display) : undefined,
-      outcomes: step.outcomes.map((outcome) => ({
-        ...outcome,
-        response: outcome.response ? { ...outcome.response } : undefined,
-        display: outcome.display ? cloneDisplayEffect(outcome.display) : undefined,
-        sideEffects: outcome.sideEffects.slice(),
-        errorCodes: outcome.errorCodes.slice(),
-        routeParams: outcome.routeParams.map((param) => ({ ...param })),
-        propertyLocations: clonePropertyLocations(outcome.propertyLocations)
-      })),
+      outcomes: step.outcomes.map(cloneOutcome),
       sideEffects: step.sideEffects.slice(),
       propertyLocations: clonePropertyLocations(step.propertyLocations)
     })),
@@ -1064,21 +1027,21 @@ function validateProjectNavigations(
         if (!transition.to.startsWith("SCR-")) {
           const candidates = lookup(transition.to);
           if (candidates.length > 1) {
-            diagnostics.push({
-              severity: "warning",
-              message: `Project transition from ${sourceScreenId} action ${action.id} has ambiguous route ${transition.to}. Use a screen ID: ${candidates.join(", ")}.`,
-              line: transition.location.line
-            });
+            reportWarning(
+              diagnostics,
+              `Project transition from ${sourceScreenId} action ${action.id} has ambiguous route ${transition.to}. Use a screen ID: ${candidates.join(", ")}.`,
+              transition.location.line
+            );
           }
           continue;
         }
 
         if (!projectScreenIds.has(transition.to)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Project transition from ${sourceScreenId} action ${action.id} targets missing screen ${transition.to}.`,
-            line: transition.location.line
-          });
+          reportError(
+            diagnostics,
+            `Project transition from ${sourceScreenId} action ${action.id} targets missing screen ${transition.to}.`,
+            transition.location.line
+          );
           continue;
         }
 
@@ -1138,11 +1101,11 @@ function validateRouteParams(
       continue;
     }
 
-    diagnostics.push({
-      severity: "error",
-      message: `Project navigation from ${sourceScreenId} ${sourceLabel} to ${targetScreenId} is missing route parameter ${placeholder}.`,
-      line: location.line
-    });
+    reportError(
+      diagnostics,
+      `Project navigation from ${sourceScreenId} ${sourceLabel} to ${targetScreenId} is missing route parameter ${placeholder}.`,
+      location.line
+    );
   }
 
   for (const param of params) {
@@ -1150,11 +1113,11 @@ function validateRouteParams(
       continue;
     }
 
-    diagnostics.push({
-      severity: "warning",
-      message: `Project navigation from ${sourceScreenId} ${sourceLabel} to ${targetScreenId} defines route parameter ${param.name}, but target route ${targetRoute} has no matching placeholder.`,
-      line: param.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Project navigation from ${sourceScreenId} ${sourceLabel} to ${targetScreenId} defines route parameter ${param.name}, but target route ${targetRoute} has no matching placeholder.`,
+      param.location.line
+    );
   }
 }
 

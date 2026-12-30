@@ -350,6 +350,7 @@ initial load separates the `page.load` request action from its response handler.
 
 - marker: V1
 - target: F-PreferencesForm
+- run: client
 - inputs:
   - E-EmailInput
 - check: notification email is present and uses a valid email format

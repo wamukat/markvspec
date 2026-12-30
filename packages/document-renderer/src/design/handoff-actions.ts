@@ -1,3 +1,7 @@
+import { createRowActionDetailsPresenter } from "../row-action-details.js";
+import { renderFieldValidationSequences } from "../field-validation-trace.js";
+import { buildFieldValidationTrace, buildRequestSupersessionTrace, messagesForLocale } from "@markvspec/core/browser";
+import { requestProcessLabel, requestSupersessionRows } from "../request-supersession.js";
 import { proseTables } from "./handoff-prose.js";
 import { citation, displayEvidence, callKind, viewEvidence, marked, validationEvidence, triggerConditions } from "./handoff-evidence.js";
 import type { ReaderDocument, ReaderAction, ReaderBranch, ReaderSourceLine, ReaderStep } from "@markvspec/core";
@@ -186,6 +190,36 @@ function terms({ t }: HandoffContext) {
   }));
 }
 
+function ruleReferenceLabels({ doc, t }: HandoffContext) {
+  const messages = messagesForLocale(t("ja", "en"));
+  const labels = new Map<number, string>();
+  const details = [
+    ["when", messages.businessRuleCheckWhen],
+    ["passed", messages.businessRuleCheckPassed],
+    ["violation", messages.businessRuleCheckViolation]
+  ] as const;
+  // These lines come from the local definition, since each source file has its own line numbers.
+  for (const action of doc.definition.actions) {
+    for (const step of action.processSteps) {
+      for (const owner of [step, ...step.outcomes]) {
+        for (const check of owner.checks ?? []) {
+          labels.set(check.line, messages.businessRuleDirectCheck);
+          for (const [key, label] of details) {
+            const location = check.detailLocations?.[key];
+            if (location) labels.set(location.line, label);
+          }
+        }
+      }
+      for (const outcome of step.outcomes) {
+        for (const reference of outcome.includesViolations ?? []) {
+          labels.set(reference.line, messages.businessRuleIncludesViolation);
+        }
+      }
+    }
+  }
+  return labels;
+}
+
 function connections(c: HandoffContext, a: ReaderAction, p: ReaderStep) {
   const related = a.steps.filter(other => p.step.parallelGroup && other.step.resolveGroup === p.step.parallelGroup
     || p.step.resolveGroup && other.step.parallelGroup === p.step.resolveGroup);
@@ -203,6 +237,14 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
   const { t, doc } = c;
   if (!doc.definition.actions.length) return "";
   const labels = terms(c);
+  const messages = messagesForLocale(t("ja", "en"));
+  const supersession = buildRequestSupersessionTrace(doc.composed);
+  const rowDetails = createRowActionDetailsPresenter(doc.composed, doc.views.map(view => view.view), messages, esc, location => c.source(location));
+  const fieldValidationTrace = buildFieldValidationTrace(doc.definition);
+  const sequenceStartLines = new Map(Array.from(fieldValidationTrace.byStep.values())
+    .filter(sequences => sequences.length)
+    .map(sequences => [sequences[0].sequence.location.line, sequences] as const));
+  const ruleLabels = ruleReferenceLabels(c);
   const parts: string[] = [];
   let rows: string[][] = [];
   function flush() {
@@ -215,6 +257,17 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
   let action: ReaderAction | undefined;
   let step: ReaderStep | undefined;
   let branch: ReaderBranch | undefined;
+  function isSupersessionDeclaration(line: number) {
+    return step?.step.supersedeRequestsIn?.location.line === line;
+  }
+
+  function sourceLabel(key: string, line: number) {
+    if (isSupersessionDeclaration(line)) return messages.requestSupersessionScope;
+    if (step?.step.rowFrom?.location.line === line) return messages.rowFromOrigin;
+    if (key === "match by") return messages.displayMatchBy;
+    return ruleLabels.get(line) ?? labels.get(key) ?? key;
+  }
+
   function renderValue(row: ReaderSourceLine) {
     const n = row.line;
     const value = row.value ?? row.raw;
@@ -226,6 +279,10 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
     if (received?.sources.length) return received.sources.map(sender => c.ref(sender.location,value)).join(" / ");
     if (received?.input.key === "validation") return [c.refs(value), validationEvidence(c, received)].filter(Boolean).join("<br>");
     const owner = branch?.outcome ?? step?.step;
+    if (step?.step.rowFrom?.location.line === n) return rowDetails.origin(step.step);
+    if (owner?.display?.propertyLocations["match by"]?.[0]?.line === n) {
+      return rowDetails.match(owner.display, t("一致したすべての行に表示", "Display on all matching rows"));
+    }
     const transition = (branch ?? step?.direct)?.transitions.filter(edge => edge.location.line === n);
     if (transition?.length) {
       const from = transition.map(edge => esc(edge.from)).join(" / ");
@@ -257,6 +314,13 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
       continue;
     }
     const n = row.line;
+    const sequences = sequenceStartLines.get(n);
+    if (sequences) {
+      flush();
+      parts.push(renderFieldValidationSequences(sequences, key => messages[key], {
+        validationLink: (validation, name) => c.ref(validation, name)
+      }));
+    }
     const id = esc(c.line(n));
     const back = (backlinks.get(c.line(n)) ?? []).join(" / ");
     const definition = definitions.get(n);
@@ -286,7 +350,16 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
         : row.value === "Otherwise" ? t("その他の場合（操作全体）", "Otherwise (entire action)")
         : step ? stepName(step) : row.value;
       parts.push('<h4 id="' + id + '">' + esc(heading) + ' <span class="meta">' + c.source(row) + '</span></h4>');
-      if (step && action) parts.push(back, connections(c, action, step), decision(c, step));
+      if (step && action) {
+        parts.push(back, connections(c, action, step), decision(c, step));
+        const entry = supersession.get(step.step);
+        if (entry) {
+          const rows = requestSupersessionRows(entry, messages, process => c.ref(process.step, requestProcessLabel(process)));
+          parts.push('<div class="request-supersession">' +
+            table([t("項目", "Item"), t("条件・処理・結果", "Conditions, operations and effects")],
+              rows.map(([heading, value]) => [esc(heading), value]), [27, 73]) + '</div>');
+        }
+      }
       continue;
     }
     if (branch && step && n > doc.source.lines[branch.outcome.location!.line - 1].endLine) branch = undefined;
@@ -300,9 +373,10 @@ export function actionDetails(c: HandoffContext, returns: Map<string, string[]>,
     }
     const parent = row.parentLine && doc.source.lines[row.parentLine - 1];
     const key = row.key === "group" ? step?.step.resolveGroup ? "resolve" : "parallel" : row.key;
-    const label = parent && parent.key === "params" ? row.key : key ? labels.get(key) ?? key
+    const label = parent && parent.key === "params" ? row.key : key ? sourceLabel(key, n)
       : row.kind === "item" ? t("指定", "Directive") : row.kind === "code" ? t("コード", "Code") : row.kind === "prose" ? t("説明", "Description") : "—";
-    const prefix = parent && parent.key && parent.key !== "case" ? esc(labels.get(parent.key) ?? parent.key) + " / " : "";
+    const prefix = parent && parent.key && parent.key !== "case"
+      ? esc(sourceLabel(parent.key, parent.line)) + " / " : "";
     rows.push(['<span id="' + id + '">' + prefix + esc(label) + '</span>', [renderValue(row), ...(returns.get(c.line(n)) ?? [])].join("<br>"), "L" + n]);
   }
   flush();

@@ -14,7 +14,12 @@ const referenceFiles = [
   ...(await markdownFiles("docs/ja/reference"))
 ].sort();
 const generatedBlockContexts = {
-  "reference-actions": ["action.top-level", "action.process-detail"],
+  "reference-actions": [
+    "action.top-level",
+    "action.process-detail",
+    "action.field-validation-property",
+    "action.display-property"
+  ],
   "reference-elements": [
     "element.common-property",
     "element.tab-item.property",

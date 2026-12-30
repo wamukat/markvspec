@@ -19,7 +19,15 @@ for (const english of [false, true]) {
     assert.ok(source.includes(`(../../assets/${images}/${type}.png)`), type);
     return type;
   });
-  assert.deepEqual([...types].sort(), [...elementTypeRegistry.keys()].sort());
+  // ChoiceGroup needs scenario rows to show its dynamic modes and options.
+  const choiceExample = `../../../examples/08-contracts/repeated-questions${english ? "" : "-ja"}.vspec.md`;
+  assert.ok(source.includes('<div id="part-choicegroup"></div>'));
+  assert.ok(source.includes(`](${choiceExample})`));
+  const choiceSource = readFileSync(new URL(choiceExample, new URL(english ? "en/guide/gallery.md" : "ja/manual/gallery.md", docs)), "utf8");
+  const choice = parseMarkVSpec(choiceSource);
+  assert.deepEqual(choice.diagnostics.filter(d => d.severity !== "info"), []);
+  assert.ok(choice.elements.some(element => element.type === "ChoiceGroup"));
+  assert.deepEqual([...types, "ChoiceGroup"].sort(), [...elementTypeRegistry.keys()].sort());
 
   assert.ok(source.includes(english ? `${types.length} built-in types` : `${types.length}種類の部品`), "Gallery count must match registered elements");
   const entries = [...source.matchAll(/<div id="part-([a-z0-9]+)" class="gallery-item(?: gallery-wide)?">/gu)];

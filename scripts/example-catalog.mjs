@@ -6,7 +6,7 @@ const validKinds = new Set(["screen", "template", "partial"]);
 const validDocGroups = new Set(["guide", "reference", "recipes"]);
 const validDocKeys = {
   guide: new Set(["markdown-model", "states", "layout", "elements", "actions", "validation", "scenarios", "partial-updates"]),
-  reference: new Set(["file-format", "sections", "elements", "actions", "validations", "rules", "ids", "cli", "limitations"]),
+  reference: new Set(["file-format", "sections", "layout", "elements", "actions", "validations", "rules", "ids", "cli", "limitations"]),
   recipes: new Set(["login-form", "loading-error", "server-partial-update", "pdf-export"])
 };
 

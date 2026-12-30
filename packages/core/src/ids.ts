@@ -5,7 +5,9 @@ export const layoutGroupIdPattern = String.raw`(?:${layoutIdPattern}|${presentat
 export const elementIdPattern = String.raw`E-${idNamePattern}`;
 export const formGroupIdPattern = String.raw`F-${idNamePattern}`;
 export const actionIdPattern = String.raw`A-${idNamePattern}`;
+export const validationIdRegex = new RegExp(String.raw`^V-${idNamePattern}$`, "u");
 export const ruleIdPattern = String.raw`R-${idNamePattern}`;
+export const ruleIdRegex = new RegExp(String.raw`^${ruleIdPattern}$`, "u");
 export const localIdPattern = String.raw`(?:${layoutIdPattern}|${elementIdPattern}|${actionIdPattern}|${ruleIdPattern})`;
 export const layoutItemIdPattern = String.raw`(?:${layoutGroupIdPattern}|${elementIdPattern})`;
 

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0
+
+### Added
+
+- Declare where validations run and in what order a field is checked. Follow validation messages from their definitions to failure displays in preview and exported documents.
+- Document ordered business rule checks and trace them to possible response failures. Describe when a new request supersedes a pending request for the same layout.
+- Share display values between a screen and its template, and preview a screen with specific scenarios for its template and embedded partials.
+- Build repeated layouts and choice groups from sample data. Use `row from` to pass values from the clicked row and `match by` to restore errors on matching rows. Try the new bilingual examples for these workflows.
+
+### Upgrading from 0.9.6
+
+- Field and cross-field validations with no `run` now have an unspecified location. In 0.9.6 they defaulted to `client`. Add `run: client` to preserve a browser check or `run: server` for a server check. Leave it omitted if the location is undecided. See the [migration guide](https://wamukat.github.io/markvspec/en/guide/migration/#validation-run-migration) or the [Japanese migration guide](https://wamukat.github.io/markvspec/ja/manual/upgrade/#validation-run-migration).
+
+### Fixed
+
+- State transition diagrams keep labels associated with their own arrows and clear of nearby labels and nodes.
+- Printed wireframes reserve space for element IDs so they stay clear of heading text.
+- The Display Content Spec shows link parameter names and value sources next to the destination in preview and exports.
+
 ## 0.9.6
 
 ### Added

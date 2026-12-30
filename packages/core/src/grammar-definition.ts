@@ -1,6 +1,31 @@
+import {
+  grammarActionProcessDetailItems,
+  grammarActionTopLevelItems,
+  grammarItems,
+  grammarSections,
+  grammarStructuredItem as findGrammarItem,
+  type GrammarItemClassification,
+  type GrammarSectionKind,
+  type GrammarStructuredItemContext
+} from "./grammar-runtime.js";
 import type { MarkVSpecDiagnosticSeverity } from "./types.js";
 
-export type GrammarItemClassification = "canonical" | "represented-extension" | "non-canonical" | "unsupported";
+export {
+  commonElementPropertyKeys,
+  grammarAllowedStructuredItemKeys,
+  grammarSectionForTitle,
+  grammarSectionOrderRank,
+  grammarSectionOrderText,
+  grammarStructuredItemContexts,
+  isGrammarStructuredItemCanonical,
+  layoutGroupMetadataPropertyKeys,
+  nonCanonicalProcessBlockKeys,
+  normalizeGrammarKey,
+  processDetailBlockKeys,
+  processSyntaxOnlyBlockKeys,
+  slotDefinitionPropertyKeys
+} from "./grammar-runtime.js";
+export type { GrammarItemClassification, GrammarSectionKind, GrammarStructuredItemContext } from "./grammar-runtime.js";
 
 export interface GrammarStructuredItemDefinition {
   key: string;
@@ -12,30 +37,6 @@ export interface GrammarStructuredItemDefinition {
     ja: string;
   };
 }
-
-export type GrammarStructuredItemContext =
-  | "action.top-level"
-  | "action.process-detail"
-  | "action.process-syntax"
-  | "element.common-property"
-  | "layout.metadata"
-  | "slot.definition"
-  | "form-group.property"
-  | "view-context.property"
-  | "view-context-sample.property"
-  | "preview-scenario.property"
-  | "preview-scenario.route-property"
-  | "preview-scenario.sample-property"
-  | "validation.property"
-  | "business-rule.property"
-  | "error-code.property"
-  | "element.tab-item.property"
-  | "element.accordion-item.property"
-  | "element.action-menu-item.property"
-  | "element.display-value-property"
-  | "element.display-value-metadata"
-  | "history-field.property"
-  | "history-entry.property";
 
 export interface GrammarStructuredItemQueryResult extends GrammarStructuredItemDefinition {
   context: GrammarStructuredItemContext;
@@ -61,290 +62,239 @@ export interface GrammarSectionDefinition {
   };
 }
 
-export type GrammarSectionKind =
-  | "States"
-  | "Layout"
-  | "Slot"
-  | "Slots"
-  | "Elements"
-  | "FormGroups"
-  | "Events"
-  | "EntryPoints"
-  | "Actions"
-  | "ScreenData"
-  | "ViewContext"
-  | "ViewContextSamples"
-  | "PreviewScenarios"
-  | "Validations"
-  | "FieldValidations"
-  | "CrossFieldValidations"
-  | "BusinessRules"
-  | "ErrorCodes"
-  | "HistoryFields"
-  | "History";
+const sectionHeadingPatterns: Record<GrammarSectionKind, string> = {
+  States: "\"States\"",
+  Layout: "\"Layout\" | \"Layout:\" , viewport",
+  Slot: "\"Slot:\" , slot_name , [ \":\" , viewport ]",
+  Slots: "\"Slots\"",
+  Elements: "\"Elements\"",
+  FormGroups: "\"Form Groups\"",
+  EntryPoints: "\"Entry Points\"",
+  Events: "\"Events\"",
+  Actions: "\"Actions\"",
+  ScreenData: "\"Screen Data\"",
+  ViewContext: "\"View Context\"",
+  ViewContextSamples: "\"View Context Samples\"",
+  PreviewScenarios: "\"Preview Scenarios\"",
+  FieldValidations: "\"Field Validations\"",
+  CrossFieldValidations: "\"Cross-field Validations\"",
+  Validations: "\"Validations\"",
+  BusinessRules: "\"Business Rules\"",
+  ErrorCodes: "\"Error Codes\"",
+  HistoryFields: "\"History Fields\"",
+  History: "\"History\"",
+};
 
-export const grammarSectionDefinitions = [
-  section("States", "States", 1, "\"States\""),
-  section("Layout", "Layout", 2, "\"Layout\" | \"Layout:\" viewport"),
-  section("Slot", "Slot", 2, "\"Slot:\" slot_name [\":\" viewport]"),
-  section("Slots", "Slots", 3, "\"Slots\""),
-  section("Elements", "Elements", 4, "\"Elements\""),
-  section("FormGroups", "Form Groups", 5, "\"Form Groups\""),
-  section("EntryPoints", "Entry Points", 6, "\"Entry Points\""),
-  section("Events", "Events", 6, "\"Events\""),
-  section("Actions", "Actions", 7, "\"Actions\""),
-  section("ScreenData", "Screen Data", 8, "\"Screen Data\""),
-  section("ViewContext", "View Context", 9, "\"View Context\""),
-  section("ViewContextSamples", "View Context Samples", 10, "\"View Context Samples\""),
-  section("PreviewScenarios", "Preview Scenarios", 11, "\"Preview Scenarios\""),
-  section("FieldValidations", "Field Validations", 12, "\"Field Validations\""),
-  section("CrossFieldValidations", "Cross-field Validations", 13, "\"Cross-field Validations\""),
-  section("Validations", "Validations", 14, "\"Validations\""),
-  section("BusinessRules", "Business Rules", 15, "\"Business Rules\""),
-  section("ErrorCodes", "Error Codes", 16, "\"Error Codes\""),
-  section("HistoryFields", "History Fields", 17, "\"History Fields\""),
-  section("History", "History", 18, "\"History\"")
-] as const satisfies readonly GrammarSectionDefinition[];
+type CatalogEntries<Items extends readonly unknown[], Entry> = { readonly [Index in keyof Items]: Entry };
 
-export const grammarSectionOrderText = "States, Layout:<viewport>/Slot:<name>, Slots, Elements, Form Groups, Entry Points, Events, Actions, Screen Data, View Context, View Context Samples, Preview Scenarios, Field Validations, Cross-field Validations, Validations, Business Rules, Error Codes, History Fields, History";
+export const grammarSectionDefinitions = grammarSections.map((section) => {
+  const pattern = sectionHeadingPatterns[section.kind];
+  return { ...section, heading: { pattern, en: pattern, ja: pattern } };
+}) as unknown as CatalogEntries<typeof grammarSections, GrammarSectionDefinition>;
 
-export const actionTopLevelItemDefinitions = [
-  item("#### Data", "canonical", true, "Screen data declarations.", "画面データ宣言。"),
-  item("#### From", "canonical", true, "Action source states subsection.", "操作を開始できる状態。"),
-  item("#### Pn: Process", "canonical", true, "Marked process step subsection.", "マーカー付きの工程。"),
-  item("#### Otherwise", "canonical", true, "Fallback outcome subsection.", "どの分岐にも当てはまらない場合の結果。"),
-  item("Triggered", "non-canonical", false, "Legacy trigger wrapper. Use Element action or Events.", "操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。")
-] as const satisfies readonly GrammarStructuredItemDefinition[];
+type Description = GrammarStructuredItemDefinition["description"];
+type ContextDescriptions = { default?: Description; items?: Record<string, Description> };
 
-export const actionProcessDetailItemDefinitions = [
-  item("request", "canonical", true, "HTTP request block.", "HTTP リクエストの内容。"),
-  item("receive", "canonical", true, "External result block.", "外部から受け取る結果。"),
-  item("sync", "canonical", true, "Synchronous service or calculation detail.", "同期処理で行うサービス呼び出しや計算。"),
-  item("server", "canonical", true, "Server-side service call detail. HTTP method/path belongs under request.", "サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。"),
-  item("response", "canonical", true, "Response classification detail.", "応答の分類。"),
-  item("validation", "canonical", true, "Validation process detail.", "検証の内容。"),
-  item("when", "canonical", true, "Process guard.", "工程を実行する条件。"),
-  item("skip when", "canonical", true, "Skip guard.", "工程を飛ばす条件。"),
-  item("parallel", "canonical", true, "Parallel process group.", "並列に実行する工程のグループ。"),
-  item("resolve", "canonical", true, "Resolve process group.", "並列処理の結果を集約するグループ。"),
-  item("case", "canonical", true, "Process result branch.", "工程の結果による分岐。"),
-  item("state", "canonical", true, "Immediate state transition effect.", "直ちに切り替える状態。"),
-  item("navigate", "canonical", true, "Immediate navigation effect.", "直ちに移動する画面。"),
-  item("display", "canonical", true, "Display effect block.", "表示先と表示する内容。"),
-  item("update", "canonical", true, "Partial update effect block.", "部分更新の内容。"),
-  item("model", "canonical", true, "Structured model side effect.", "画面データの変更。"),
-  item("view", "canonical", true, "Structured view side effect.", "表示用の値の変更。"),
-  item("stop", "canonical", true, "Process case flow directive.", "分岐後の処理の進め方。"),
-  ...["save", "restore", "consume", "discard"].map(key => item(key, "canonical", true, "Case transfer.", "ケース別データ受渡し。")),
-  item("send when", "canonical", true, "Guard one request parameter.", "送信項目単位の条件。"),
-  item("after initial display", "canonical", true, "Start an action once after initial display.", "初回表示後に一度だけ後続を起動。"),
-  item("continue", "canonical", true, "Process case flow directive.", "分岐後の処理の進め方。"),
-  item("Effects", "non-canonical", false, "Legacy effect wrapper.", "処理の結果をまとめる旧記法。"),
-  item("input", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
-  item("inputs", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
-  item("condition", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
-  item("conditions", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。"),
-  item("cases", "non-canonical", false, "Old process wrapper label.", "工程の項目をまとめる旧記法。")
-] as const satisfies readonly GrammarStructuredItemDefinition[];
+// Reference descriptions accompany the public grammar catalog. The parser uses
+// the same grammar items without loading the explanations used to generate docs.
+const referenceDescriptions: Record<GrammarStructuredItemContext, ContextDescriptions> = {
+  "action.top-level": {
+    items: {
+      "#### Data": { en: "Screen data declarations.", ja: "画面データ宣言。" },
+      "#### From": { en: "Action source states subsection.", ja: "操作を開始できる状態。" },
+      "#### Pn: Process": { en: "Marked process step subsection.", ja: "マーカー付きの工程。" },
+      "#### Otherwise": { en: "Fallback outcome subsection.", ja: "どの分岐にも当てはまらない場合の結果。" },
+      "Triggered": { en: "Legacy trigger wrapper. Use Element action or Events.", ja: "操作のきっかけをまとめる旧記法。要素の `action` または `Events` を使います。" },
+    },
+  },
+  "action.process-detail": {
+    default: { en: "Old process wrapper label.", ja: "工程の項目をまとめる旧記法。" },
+    items: {
+      "request": { en: "HTTP request block.", ja: "HTTP リクエストの内容。" },
+      "supersede requests in": { en: "Optional Layout ID for requests that supersede one another. Write it directly under `request`, once per block.", ja: "先行要求を中止する範囲の Layout ID。指定する場合は `request` の直下に1回だけ書きます。" },
+      "receive": { en: "External result block.", ja: "外部から受け取る結果。" },
+      "sync": { en: "Synchronous service or calculation detail.", ja: "同期処理で行うサービス呼び出しや計算。" },
+      "server": { en: "Server-side service call detail. HTTP method/path belongs under request.", ja: "サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。" },
+      "response": { en: "Response classification detail.", ja: "応答の分類。" },
+      "validation": { en: "Validation process detail.", ja: "検証の内容。" },
+      "validations for field": { en: "Input element ID (E-*) with an independent validation list directly under a Process. Specify each field once per Process.", ja: "工程直下で独立した検査リストを持つ入力要素 ID（E-*）。同じ工程で各欄を1回指定できます。" },
+      "when": { en: "Process guard.", ja: "工程を実行する条件。" },
+      "skip when": { en: "Skip guard.", ja: "工程を飛ばす条件。" },
+      "row from": { en: "One triggering Element ID (E-*) placed in a repeated Layout. Declare it directly under the Process that uses the clicked row.", ja: "反復 Layout に配置した発火元の要素 ID（E-*）を1件指定します。押した行を使う工程の直下に書きます。" },
+      "check": { en: "Reference to a local Business Rule directly under a Process or case.", ja: "工程直下または case 内で同一文書の Business Rule を参照します。" },
+      "parallel": { en: "Parallel process group.", ja: "並列に実行する工程のグループ。" },
+      "resolve": { en: "Resolve process group.", ja: "並列処理の結果を集約するグループ。" },
+      "case": { en: "Process result branch.", ja: "工程の結果による分岐。" },
+      "includes violation": { en: "Reference to a Business Rule violation as one possible cause of a receiving case.", ja: "受信側の case に至り得る原因の一つとして Business Rule の違反を参照します。" },
+      "state": { en: "Immediate state transition effect.", ja: "直ちに切り替える状態。" },
+      "navigate": { en: "Immediate navigation effect.", ja: "直ちに移動する画面。" },
+      "display": { en: "Display effect block.", ja: "表示先と表示する内容。" },
+      "update": { en: "Partial update effect block.", ja: "部分更新の内容。" },
+      "model": { en: "Structured model side effect.", ja: "画面データの変更。" },
+      "view": { en: "Structured view side effect.", ja: "表示用の値の変更。" },
+      "stop": { en: "Process case flow directive.", ja: "分岐後の処理の進め方。" },
+      "save": { en: "Case transfer.", ja: "ケース別データ受渡し。" },
+      "restore": { en: "Case transfer.", ja: "ケース別データ受渡し。" },
+      "consume": { en: "Case transfer.", ja: "ケース別データ受渡し。" },
+      "discard": { en: "Case transfer.", ja: "ケース別データ受渡し。" },
+      "send when": { en: "Guard one request parameter.", ja: "送信項目単位の条件。" },
+      "after initial display": { en: "Start an action once after initial display.", ja: "初回表示後に一度だけ後続を起動。" },
+      "continue": { en: "Process case flow directive.", ja: "分岐後の処理の進め方。" },
+      "Effects": { en: "Legacy effect wrapper.", ja: "処理の結果をまとめる旧記法。" },
+    },
+  },
+  "action.process-syntax": {
+    default: { en: "Action process syntax-only block label.", ja: "Action process syntax-only block label。" },
+  },
+  "action.display-property": {
+    default: { en: "Display effect property.", ja: "表示効果の属性。" },
+    items: {
+      "match by": { en: "Match the sampled Validation violation key to the same key on each repeated field-error row.", ja: "検査の違反キー例と、反復内のエラー表示先の各行にある同じキーを照合します。" },
+    },
+  },
+  "action.check-property": {
+    items: {
+      "when": { en: "Description of when the rule is checked.", ja: "ルールを判定する時点の説明。" },
+      "passed": { en: "Description of what happens if the rule passes.", ja: "判定通過時の処理の説明。" },
+      "violation": { en: "Description of what happens if the rule is violated.", ja: "ルール違反時の処理の説明。" },
+    },
+  },
+  "action.field-validation-property": {
+    items: {
+      "first violation": { en: "Value-less list of local Validation IDs (V-*) in order. The first violation ends the checks for this field.", ja: "同一文書の検査 ID（V-*）を順に並べる、値なしの項目。最初の違反でその欄の検査を打ち切ります。" },
+    },
+  },
+  "element.common-property": {
+    default: { en: "Common element property.", ja: "要素に共通する属性。" },
+  },
+  "layout.metadata": {
+    default: { en: "Layout group metadata property.", ja: "Layout group metadata property。" },
+    items: {
+      "repeat": { en: "Repeat an L-* Layout and its children for each example row. Nest src under repeat.", ja: "L-* の Layout と配下の項目をサンプルの行ごとに繰り返します。repeat の下に src を書きます。" },
+      "wrap": { en: "Allows row items to wrap onto a new line. Accepts true or false and defaults to true.", ja: "row の項目を次の行に折り返すか指定します。true または false を指定でき、既定値は true です。" },
+    },
+  },
+  "layout.repeat-property": {
+    items: {
+      "src": { en: "Source collection. Preview reads rows from a scenario sample keyed by the Layout ID.", ja: "反復元のコレクション。プレビューは Layout ID に対応するシナリオのサンプル行を使います。" },
+    },
+  },
+  "element.choice-group-property": {
+    items: {
+      "multiple when": { en: "Required row condition. True selects multiple-choice controls and false selects single-choice controls.", ja: "必須の行条件。true なら複数選択、false なら単一選択で表示します。" },
+      "options": { en: "Map the option source and candidate properties for each repeated row.", ja: "各行の候補の取得元と、候補内の属性を指定します。" },
+    },
+  },
+  "element.choice-group-option-property": {
+    items: {
+      "src": { en: "Required option collection reference from the current row.", ja: "必須。現在の行から候補一覧を参照します。" },
+      "label": { en: "Required property name for the candidate label.", ja: "必須。候補の表示名を持つ属性名を書きます。" },
+      "value": { en: "Required property name for the candidate ID.", ja: "必須。候補 ID を持つ属性名を書きます。" },
+      "selected": { en: "Optional property name for the candidate's boolean selection sample.", ja: "候補の選択状態を真偽値で示す属性名を書きます。省略できます。" },
+    },
+  },
+  "slot.definition": {
+    default: { en: "Slot definition property.", ja: "Slot definition property。" },
+  },
+  "form-group.property": {
+    default: { en: "Form Group property.", ja: "フォームグループの属性。" },
+  },
+  "view-context.property": {
+    default: { en: "View Context property.", ja: "表示用の値の属性。" },
+  },
+  "view-context-sample.property": {
+    items: {
+      "view context key": { en: "Sample value keyed by View Context definition.", ja: "`View Context` で宣言した名前をキーとするサンプル値。" },
+    },
+  },
+  "preview-scenario.property": {
+    default: { en: "Preview Scenario property.", ja: "表示シナリオの属性。" },
+  },
+  "preview-scenario.route-property": {
+    items: {
+      "route parameter key": { en: "Route sample value keyed by screen route parameters.", ja: "画面のルートパラメーター名をキーとするサンプル値。" },
+    },
+  },
+  "preview-scenario.sample-property": {
+    items: {
+      "element id": { en: "Sample value keyed by Element id.", ja: "要素 ID をキーとするサンプル値。" },
+      "layout id": { en: "Rows sample keyed by a repeating Layout ID (L-*).", ja: "反復する Layout ID（L-*）をキーとするサンプル行。" },
+      "validation id": { en: "Violation-key rows keyed by a Validation ID (V-*) used by match by.", ja: "match by が参照する検査 ID（V-*）をキーとする違反キーのサンプル行。" },
+      "rows": { en: "List of sample rows. An explicit [] overrides inherited rows with zero rows.", ja: "サンプル行の一覧。[] を明示すると継承値を上書きして0件にします。" },
+      "row": { en: "One row of sample fields. A field in a repeating Layout sample can contain candidate rows.", ja: "サンプルの1行。反復 Layout の行内のキーには候補行の一覧を書けます。" },
+      "source row key": { en: "Sample row value keyed by source data columns.", ja: "元データの列名をキーとするサンプル行の値。" },
+    },
+  },
+  "validation.property": {
+    default: { en: "Validation property.", ja: "検証の属性。" },
+    items: {
+      "run": { en: "Optional execution location. Specify client or server once, or omit it to leave the location unspecified.", ja: "検査を行う場所。client または server を1回指定できます。省略すると未指定になります。" },
+    },
+  },
+  "business-rule.property": {
+    default: { en: "Business Rule property.", ja: "業務規則の属性。" },
+    items: {
+      "first violation": { en: "Ordered list of local Business Rules. The first violation ends the check.", ja: "同一文書の Business Rule を順に判定し、最初の違反で判定を打ち切ります。" },
+    },
+  },
+  "error-code.property": {
+    default: { en: "Error Code property.", ja: "エラーコードの属性。" },
+  },
+  "element.tab-item.property": {
+    default: { en: "Tabs item property.", ja: "タブごとの属性。" },
+  },
+  "element.accordion-item.property": {
+    default: { en: "Accordion item property.", ja: "折りたたみ項目ごとの属性。" },
+  },
+  "element.action-menu-item.property": {
+    default: { en: "ActionMenu item property.", ja: "操作メニューの項目ごとの属性。" },
+  },
+  "element.display-value-property": {
+    default: { en: "Display value property.", ja: "表示する値の属性。" },
+  },
+  "element.display-value-metadata": {
+    default: { en: "Display value metadata property.", ja: "表示する値の種類・取得元・書式。" },
+  },
+  "history-field.property": {
+    default: { en: "History Field property.", ja: "履歴に記録する項目の属性。" },
+  },
+  "history-entry.property": {
+    items: {
+      "field key": { en: "History entry metadata keyed by History Fields.", ja: "`History Fields` で定義した項目に記録する値。" },
+    },
+  },
+};
 
-export const processDetailBlockKeys = new Set(["request", "server", "sync", "response", "validation"]);
-export const processSyntaxOnlyBlockKeys = new Set(["content", "display", "input", "params", "receive", "result", "update"]);
-export const nonCanonicalProcessBlockKeys = new Set(
-  actionProcessDetailItemDefinitions
-    .filter((definition) => definition.classification === "non-canonical")
-    .map((definition) => normalizeGrammarKey(definition.key))
-);
+function describeItems<Items extends readonly (typeof grammarItems)[GrammarStructuredItemContext][number][]>(
+  context: GrammarStructuredItemContext,
+  items: Items
+): CatalogEntries<Items, GrammarStructuredItemDefinition> {
+  const descriptions = referenceDescriptions[context];
+  return items.map((item) => {
+    const description = descriptions.items?.[item.key] ?? descriptions.default;
+    if (!description) throw new Error(`Missing grammar reference description for ${context}: ${item.key}.`);
+    return { ...item, description: { ...description } };
+  }) as unknown as CatalogEntries<Items, GrammarStructuredItemDefinition>;
+}
 
-export const commonElementPropertyKeys = [
-  "marker",
-  "label",
-  "label src",
-  "placeholder src",
-  "description",
-  "help",
-  "help src",
-  "hint",
-  "message",
-  "message src",
-  "sample",
-  "source",
-  "purpose",
-  "text",
-  "value",
-  "src",
-  "format",
-  "initial value",
-  "required",
-  "readonly",
-  "optional",
-  "visible when",
-  "hidden when",
-  "disabled when",
-  "variant",
-  "tone",
-  "validation",
-  "input rule",
-  "error text",
-  "action",
-  "action event"
-] as const;
-
-export const layoutGroupMetadataPropertyKeys = [
-  "active when",
-  "align",
-  "columns",
-  "description",
-  "disabled when",
-  "enabled when",
-  "gap",
-  "hidden when",
-  "justify",
-  "marker",
-  "overlay",
-  "partial",
-  "purpose",
-  "selected when",
-  "variant",
-  "visible when",
-  "wrap",
-] as const;
-
-export const slotDefinitionPropertyKeys = ["required", "default", "purpose", "description"] as const;
-
+export const actionTopLevelItemDefinitions = describeItems("action.top-level", grammarActionTopLevelItems);
+export const actionProcessDetailItemDefinitions = describeItems("action.process-detail", grammarActionProcessDetailItems);
 export const grammarStructuredItemDefinitionsByContext: Partial<Record<GrammarStructuredItemContext, readonly GrammarStructuredItemDefinition[]>> = {
+  ...Object.fromEntries(Object.entries(grammarItems).map(([key, items]) => {
+    const context = key as GrammarStructuredItemContext;
+    return [context, describeItems(context, items)];
+  })),
   "action.top-level": actionTopLevelItemDefinitions,
-  "action.process-detail": actionProcessDetailItemDefinitions,
-  "action.process-syntax": canonicalItems(
-    ["content", "display", "input", "params", "receive", "result", "update"],
-    "Action process syntax-only block label.",
-    "Action process syntax-only block label。"
-  ),
-  "element.common-property": commonElementPropertyKeys.map((key) =>
-    item(key, "canonical", true, "Common element property.", "要素に共通する属性。")
-  ),
-  "layout.metadata": layoutGroupMetadataPropertyKeys.map((key) =>
-    key === "wrap"
-      ? item(key, "canonical", true, "Allows row items to wrap onto a new line. Accepts true or false and defaults to true.", "row の項目を次の行に折り返すか指定します。true または false を指定でき、既定値は true です。")
-      : item(key, "canonical", true, "Layout group metadata property.", "Layout group metadata property。")
-  ),
-  "slot.definition": slotDefinitionPropertyKeys.map((key) =>
-    item(key, "canonical", true, "Slot definition property.", "Slot definition property。")
-  ),
-  "form-group.property": canonicalItems(
-    ["marker", "description", "purpose", "fields", "submit"],
-    "Form Group property.",
-    "フォームグループの属性。"
-  ),
-  "view-context.property": canonicalItems(
-    ["type", "values"],
-    "View Context property.",
-    "表示用の値の属性。"
-  ),
-  "view-context-sample.property": [
-    item("view context key", "represented-extension", true, "Sample value keyed by View Context definition.", "`View Context` で宣言した名前をキーとするサンプル値。")
-  ],
-  "preview-scenario.property": canonicalItems(
-    ["state", "model", "view", "route", "samples", "before", "cases"],
-    "Preview Scenario property.",
-    "表示シナリオの属性。"
-  ),
-  "preview-scenario.route-property": [
-    item("route parameter key", "represented-extension", true, "Route sample value keyed by screen route parameters.", "画面のルートパラメーター名をキーとするサンプル値。")
-  ],
-  "preview-scenario.sample-property": [
-    item("element id", "represented-extension", true, "Sample value keyed by Element id.", "要素 ID をキーとするサンプル値。"),
-    item("source row key", "represented-extension", true, "Sample row value keyed by source data columns.", "元データの列名をキーとするサンプル行の値。")
-  ],
-  "validation.property": canonicalItems(
-    ["marker", "description", "target", "scope", "run", "inputs", "rules", "constraints", "check", "when", "message", "messages", "error code"],
-    "Validation property.",
-    "検証の属性。"
-  ),
-  "business-rule.property": canonicalItems(
-    ["marker", "description", "when", "effect", "message", "messages", "appliesTo", "priority"],
-    "Business Rule property.",
-    "業務規則の属性。"
-  ),
-  "error-code.property": canonicalItems(
-    ["marker", "business rule", "target", "message", "display", "tone", "description"],
-    "Error Code property.",
-    "エラーコードの属性。"
-  ),
-  "element.tab-item.property": canonicalItems(
-    ["panel", "action", "active when"],
-    "Tabs item property.",
-    "タブごとの属性。"
-  ),
-  "element.accordion-item.property": canonicalItems(
-    ["panel", "action", "open when"],
-    "Accordion item property.",
-    "折りたたみ項目ごとの属性。"
-  ),
-  "element.action-menu-item.property": canonicalItems(
-    ["action", "tone", "disabled when"],
-    "ActionMenu item property.",
-    "操作メニューの項目ごとの属性。"
-  ),
-  "element.display-value-property": canonicalItems(
-    ["value", "label", "placeholder", "text", "message", "hint", "href", "src", "alt"],
-    "Display value property.",
-    "表示する値の属性。"
-  ),
-  "element.display-value-metadata": canonicalItems(
-    ["kind", "source", "format"],
-    "Display value metadata property.",
-    "表示する値の種類・取得元・書式。"
-  ),
-  "history-field.property": canonicalItems(
-    ["label", "required", "type"],
-    "History Field property.",
-    "履歴に記録する項目の属性。"
-  ),
-  "history-entry.property": [
-    item("field key", "represented-extension", true, "History entry metadata keyed by History Fields.", "`History Fields` で定義した項目に記録する値。")
-  ]
+  "action.process-detail": actionProcessDetailItemDefinitions
 };
 
 export const grammarDefinitionHardCodeInventory: readonly GrammarHardCodeInventoryEntry[] = [];
-
-export function normalizeGrammarKey(value: string): string {
-  return value.trim().replace(/:$/, "").trim().toLowerCase();
-}
-
-export function grammarSectionForTitle(title: string): { kind: GrammarSectionKind; viewport?: string; slotName?: string } | undefined {
-  const layout = /^Layout:\s*(.*?)\s*$/u.exec(title);
-  if (layout) {
-    return { kind: "Layout", viewport: layout[1].trim() };
-  }
-
-  const slot = /^Slot:\s*([^:]*?)(?:\s*:\s*(.*?))?\s*$/u.exec(title);
-  if (slot) {
-    const slotName = slot[1].trim();
-    const viewport = slot[2]?.trim();
-    return {
-      kind: "Slot",
-      slotName,
-      ...(viewport ? { viewport } : {})
-    };
-  }
-
-  const definition = grammarSectionDefinitions.find((candidate) => candidate.title === title);
-  if (!definition && title === "履歴フィールド") {
-    return { kind: "HistoryFields" };
-  }
-  return definition ? { kind: definition.kind } : undefined;
-}
-
-export function grammarSectionOrderRank(kind: string): number {
-  return grammarSectionDefinitions.find((definition) => definition.kind === kind)?.order ?? 0;
-}
 
 export function grammarStructuredItem(
   definitions: readonly GrammarStructuredItemDefinition[],
   key: string
 ): GrammarStructuredItemDefinition | undefined {
-  const normalized = normalizeGrammarKey(key);
-  return definitions.find((definition) => normalizeGrammarKey(definition.key) === normalized);
+  return findGrammarItem(definitions, key);
 }
 
 export function grammarStructuredItemForContext(
@@ -368,63 +318,4 @@ export function grammarStructuredItemForContext(
       ja: `${context} では未対応の structured item。`
     }
   };
-}
-
-export function grammarAllowedStructuredItemKeys(context: GrammarStructuredItemContext): string[] {
-  return [...(grammarStructuredItemDefinitionsByContext[context] ?? [])].map((definition) => definition.key);
-}
-
-export function grammarStructuredItemContexts(): GrammarStructuredItemContext[] {
-  return Object.keys(grammarStructuredItemDefinitionsByContext) as GrammarStructuredItemContext[];
-}
-
-export function isGrammarStructuredItemCanonical(context: GrammarStructuredItemContext, key: string): boolean {
-  return grammarStructuredItemForContext(context, key).classification === "canonical";
-}
-
-function section(kind: GrammarSectionKind, title: string, order: number, pattern: string): GrammarSectionDefinition {
-  return {
-    kind,
-    title,
-    order,
-    heading: {
-      pattern,
-      en: pattern,
-      ja: pattern
-    }
-  };
-}
-
-function item(
-  key: string,
-  classification: GrammarItemClassification,
-  represented: boolean,
-  en: string,
-  ja: string
-): GrammarStructuredItemDefinition {
-  return {
-    key,
-    classification,
-    represented,
-    diagnosticSeverity: classification === "canonical" ? undefined : classification === "represented-extension" ? "info" : "warning",
-    description: { en, ja }
-  };
-}
-
-function canonicalItems(
-  keys: readonly string[],
-  en: string,
-  ja: string
-): GrammarStructuredItemDefinition[] {
-  return keys.map((key) => item(key, "canonical", true, en, ja));
-}
-
-function inventory(
-  source: string,
-  owner: string,
-  targetTicket: number,
-  scope: string,
-  note: string
-): GrammarHardCodeInventoryEntry {
-  return { source, owner, targetTicket, scope, note };
 }

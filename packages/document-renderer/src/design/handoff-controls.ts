@@ -10,7 +10,7 @@ export function masked(e: MarkVSpecElement) {
 // Keep the source and the displayed value separate. A declaration (including
 // the submitted value of a checkbox) is not evidence of selection.
 function field(t: HandoffContext["t"], control: Control) {
-  const {element:e, disabled, caption, origin, unusedSample, selected, checked, placeholder, hint} = control;
+  const {element:e, disabled, caption, origin, unusedSample, selected, checked, rowChecked, repeatChoice, placeholder, hint} = control;
   const {type,properties:p} = e;
   const secret = masked(e);
   const initial = p["initial value"];
@@ -18,7 +18,7 @@ function field(t: HandoffContext["t"], control: Control) {
   const reference = typeof raw === "string" && /^(?:E-.+\.value|model\.\S+|\$\{.+\})$/u.test(raw) ? raw : "";
   const choice = ["Select","MultiSelect","RadioGroup","CheckboxGroup"].includes(type);
   const file = type === "FileUpload" || type === "FileInput";
-  const toggle = checked !== undefined;
+  const toggle = rowChecked || checked !== undefined;
   const unknown = origin === "unknown" || (reference && (origin === "none" || origin === "value" && control.value === reference));
   const empty = t("空文字","Empty string");
   const unspecified = t("値の指定なし","Value unspecified");
@@ -45,11 +45,38 @@ function field(t: HandoffContext["t"], control: Control) {
   }
   if (reference && !secret) detail.push(line(t("参照式","Reference"),reference));
   if (initial !== undefined && (toggle || origin !== "initial")) detail.push(line(sources.initial,value(initial)));
-  if (toggle) {
+  if (repeatChoice) {
+    const mode = repeatChoice.multiple === undefined ? t("選択方式は未評価", "Selection mode not evaluated")
+      : repeatChoice.multiple ? t("複数選択", "Multiple selection") : t("単一選択", "Single selection");
+    sketch.push(line(mode));
+    detail.push(line(mode));
+    const mapping = e.choiceOptions;
+    for (const [key, expression] of [
+      ["multiple when", p["multiple when"]], ["options.src", mapping?.src], ["options.label", mapping?.label],
+      ["options.value", mapping?.value], ["options.selected", mapping?.selected]
+    ] as const) {
+      if (typeof expression === "string") detail.push(line(key, expression));
+    }
+    if (!repeatChoice.options?.length) {
+      const status = repeatChoice.options === undefined ? t("候補は未評価", "Options not evaluated") : t("候補なし", "No options");
+      sketch.push(line(status));
+      detail.push(line(status));
+    }
+    for (const option of repeatChoice.options ?? []) {
+      const label = option.label === undefined ? t("表示名は未評価", "Label not evaluated") : value(option.label);
+      const status = option.selected === undefined ? t("選択状態は未評価", "Selection not evaluated") : selection(option.selected);
+      const modeClass = repeatChoice.multiple === false ? " field-option-radio" : "";
+      const mark = repeatChoice.multiple === undefined ? "" : box(option.selected === undefined ? "unknown" : option.selected ? "on" : "off");
+      sketch.push('<span class="field-option' + modeClass + '">' + mark + line(status, label) + '</span>');
+      const id = option.id === undefined ? unresolved : value(String(option.id));
+      detail.push(line(status, label), line(t("候補ID", "Option ID"), id));
+    }
+  } else if (toggle) {
     if (raw !== undefined && !reference) detail.push(line(sources.value,value(raw)));
     if (p.checked !== undefined) detail.push(line("checked",String(p.checked)));
-    const known = p.checked !== undefined || initial !== undefined;
-    const status = known ? selection(checked) : t("初期選択の指定なし","Initial selection unspecified");
+    const known = rowChecked ? checked !== undefined : p.checked !== undefined || initial !== undefined;
+    const status = known ? selection(checked === true) : rowChecked ? t("選択状態は未評価", "Selection not evaluated")
+      : t("初期選択の指定なし","Initial selection unspecified");
     sketch.push(box(!known ? "unknown" : checked ? "on" : "off") + "<b>" + status + "</b>");
     detail.push(line(status));
   } else {

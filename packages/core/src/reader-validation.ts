@@ -206,13 +206,18 @@ export function readerDiagnostics(spec: Spec, source?: ReaderSource): MarkVSpecD
   // In this case no individual scalar key need occur twice.
   const blocks = new Set<string>();
   if (!source) return diagnostics;
+  const diagnosedRequests = new Set(spec.diagnostics
+    .filter(d => d.code === "action.request.supersedeMultipleRequests")
+    .map(d => d.line));
   for (const row of source.lines) {
     if (row.sectionKind !== "Actions" || row.kind !== "property" || (row.key !== "display" && row.key !== "request") || !row.parentLine) continue;
     const parent = source.lines[row.parentLine - 1];
     if (parent?.depth !== 4 && parent?.key !== "case") continue;
     const key = row.parentLine + ":" + row.key;
-    if (blocks.has(key)) report(row.key === "display" ? "reader.multipleDisplays" : "reader.multipleRequests",
-      row.line, `Separate ${row.key} blocks cannot be combined.`);
+    if (blocks.has(key) && (row.key === "display" || !diagnosedRequests.has(row.line))) {
+      report(row.key === "display" ? "reader.multipleDisplays" : "reader.multipleRequests",
+        row.line, `Separate ${row.key} blocks cannot be combined.`);
+    }
     blocks.add(key);
   }
   return diagnostics;

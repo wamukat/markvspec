@@ -5,7 +5,9 @@
 A button’s `action` or a trigger in [`## Events`](./sections.md#events) calls an action. Define its starting conditions and outcomes in `## Actions`.
 
 - **Trigger and timing.** Look up the [heading](#action-heading) and [starting states and steps](#blocks). Separate [Entry Points](#entry-points) from [later requests](#initial-response-boundary).
-- **Request data.** Check [HTTP requests](#http-request), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
+- **Request data and concurrency.** Check [HTTP requests](#http-request), [competing requests](#request-supersession), [conditional sending](#conditional-sending) and [nested request keys](#nested-request-keys).
+- **Check inputs in order.** [Stop at the first violation for each field](#field-validation-order).
+- **Trace a failure.** [Link a check to a receiving case](#rule-check) when several causes share one failure message.
 - **Results.** Check [receipt and outcomes](#receive-and-result). Choose [navigation](#navigation), [updates and assignments](#update-model-and-view), a [partial update](#partial-update), [Screen Data](#screen-data) or a [handoff](#case-specific-handoff).
 
 ## Syntax You Can Write
@@ -88,9 +90,14 @@ Use a step’s `case` for a named outcome and `#### Otherwise` for the action’
 
 #### Process conditions
 
-**To check whether a step runs**, pass the screen specification and a separate JSON file containing the values at that moment to [the CLI’s `evaluate` command](./cli.md#evaluation). Read the result in the terminal. Keep the JSON input separate from the Markdown specification.
+Put `when` or `skip when` directly under the step to control the entire request. The step skips the request if `when: idle` is false or `skip when: idle` is true. A false [`send when`](#conditional-sending) omits only its key.
 
-A false `when: idle` directly under a step makes `evaluate` skip the entire request. With `skip when: idle`, true skips it. An unknown guard blocks the request. A false [`send when`](#conditional-sending) omits only its key.
+<details>
+<summary>Check whether a step sends a request with the CLI</summary>
+
+Pass the screen specification and a separate JSON file with the values at that moment to [`evaluate`](./cli.md#evaluation). Keep the JSON input separate from the Markdown specification. Read the result in the terminal. If the step condition is unknown, `evaluate` blocks the request.
+
+</details>
 
 #### Parallel and Resolve
 
@@ -138,16 +145,21 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 | Item | Classification | Output | Diagnostic | Description |
 | --- | --- | --- | --- | --- |
 | `request` | `canonical` | represented | - | HTTP request block. |
+| `supersede requests in` | `canonical` | represented | - | Optional Layout ID for requests that supersede one another. Write it directly under `request`, once per block. |
 | `receive` | `canonical` | represented | - | External result block. |
 | `sync` | `canonical` | represented | - | Synchronous service or calculation detail. |
 | `server` | `canonical` | represented | - | Server-side service call detail. HTTP method/path belongs under request. |
 | `response` | `canonical` | represented | - | Source under `receive` or response condition under `case`. |
 | `validation` | `canonical` | represented | - | Read a result such as `V-LoginForm.result` under `receive`. |
+| `validations for field` | `canonical` | represented | - | Input element ID (E-*) with an independent validation list directly under a Process. Specify each field once per Process. |
 | `when` | `canonical` | represented | - | Process guard. |
 | `skip when` | `canonical` | represented | - | Skip guard. |
+| `row from` | `canonical` | represented | - | One triggering Element ID (E-*) placed in a repeated Layout. Declare it directly under the Process that uses the clicked row. |
+| `check` | `canonical` | represented | - | Reference to a local Business Rule directly under a Process or case. |
 | `parallel` | `canonical` | represented | - | Parallel process group. |
 | `resolve` | `canonical` | represented | - | Resolve process group. |
 | `case` | `canonical` | represented | - | Process result branch. |
+| `includes violation` | `canonical` | represented | - | Reference to a Business Rule violation as one possible cause of a receiving case. |
 | `state` | `canonical` | represented | - | Immediate state transition effect. |
 | `navigate` | `canonical` | represented | - | Immediate navigation effect. |
 | `display` | `canonical` | represented | - | Display effect block. |
@@ -168,6 +180,22 @@ Give independent steps the same `parallel` name. Begin the collecting step’s n
 | `condition` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
 | `conditions` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
 | `cases` | `non-canonical` | not represented | `warning` | Old process wrapper label. |
+
+#### Field Validation Items
+
+| Item | Classification | Output | Diagnostic | Description |
+| --- | --- | --- | --- | --- |
+| `first violation` | `canonical` | represented | - | Value-less list of local Validation IDs (V-*) in order. The first violation ends the checks for this field. |
+
+#### Display Items
+
+| Item | Classification | Output | Diagnostic | Description |
+| --- | --- | --- | --- | --- |
+| `target` | `canonical` | represented | - | Element, field error or region receiving the content. |
+| `element` | `canonical` | represented | - | ID of the element to display. |
+| `message` | `canonical` | represented | - | Reference wording defined in a validation with `V-*.messages` or in a business rule with `R-*.messages`. Literal text produces a warning and causes validation with `--fail-on-warnings` to fail. |
+| `partial` | `canonical` | represented | - | ID of the partial to display. |
+| `match by` | `canonical` | represented | - | [Row property used to match repeated fields](#match-by). Requires a `V-*.messages` reference in `message`. |
 <!-- markvspec-generated:reference-actions:end -->
 
 These rows cover both step-level and nested keys. A step with both a direct effect and a `case` triggers a warning. [Move the effect into the branch](#blocks).
@@ -192,9 +220,59 @@ For `${route.userId}` to resolve, declare `route: /users/:userId` in the screen�
     - userId: ${route.userId}
 ```
 
+<div id="request-supersession"></div>
+
+**Competing requests and their responses**
+
+Use `supersede requests in: L-ListRegion` when a new request should cancel an earlier request for the same list. Write it directly under `request`, at the same depth as `method`, `path` and `params`. In these excerpts, filtering and reloading compete. Initial load requests the same URL and omits the declaration, so it runs independently.
+
+A step that declares a scope can contain only one `request:` block. Keep the method, path and parameters for one request in the same block. For separate requests, give each its own `Process` step and update the receiving `receive.response` references to those steps.
+
+<details>
+<summary>Check the request limit when exporting a handoff with the CLI</summary>
+
+With `--format handoff`, use one `request:` block per sending step even when you omit the scope.
+
+</details>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A-Filter Filter list
+#### P1: Process Request filtered items
+- request:
+  - method: GET
+  - path: /items
+  - supersede requests in: L-ListRegion
+  - params:
+    - category: "books"
+
+### A-Reload Reload list
+#### P1: Process Request fresh items
+- request:
+  - method: GET
+  - path: /items
+  - supersede requests in: L-ListRegion
+
+### A-HandleListResponse Apply list response
+#### P1: Process Read response
+- receive:
+  - response: A-Filter.P1.response
+  - response: A-Reload.P1.response
+  - response: A-InitialLoad.P1.response
+```
+
+Each `receive.response` identifies a sending action and step. The receiving step follows each reference back to its request and groups only the senders that declare the same scope. A request competes with repeated sends of its own step as well as sends from other steps in that scope. Different screens and separate placements of a partial have independent scopes. A request defined in a template references a Layout in that template and is independent of requests that use the same Layout ID in the screen. A button outside the layout can participate. An undeclared request inside it runs independently. The URL, source control, waiting area, receiving step and `display.target` or `update.target` do not determine the scope.
+
+When the app starts sending a newer request in the same scope, it cancels the earlier request in flight and ignores all later notifications from it before matching any HTTP case. A filter click that fails validation before sending leaves the earlier request active. For example, if filtering sends first and reloading sends next, the reload result is the only result that can be applied. A late filter success cannot replace a reload failure. Any old success, failure or cancellation notification leaves the display, state, loading indicator, URL, history and scroll position as they are, whether the reload is pending or has already finished. Apply the latest result to end its wait. The declaration does not undo an already-applied result or server-side work.
+
+Use [starting states and steps](#blocks) to describe when another operation can start, States and Layout to describe what remains visible while waiting, and the receiving cases to describe where the result goes and what follows. MarkVSpec validates and displays the declared scope and linked steps. The app implements sending, cancellation and result ordering.
+
+The declaration is optional and takes one defined Layout ID per request. See [Action Grammar](./grammar.md#action-grammar) for line-level errors. A key named `supersede requests in` inside `request.params` is an HTTP parameter and has no effect on competition.
+
 #### Conditional sending
 
-In [Preferences](../../../examples/showcase/preferences.html), nest one guard directly below a `request.params` item.
+**Screen specification syntax**
+
+Nest one `send when` guard directly below a `request.params` item. Use [process conditions](#process-conditions) to control the whole request. The examples come from [Preferences](../../../examples/showcase/preferences.html) and [Catalog](../../../examples/showcase/catalog.html).
 
 ```markdown
 - interestList[].interestFlg: "1"
@@ -203,11 +281,18 @@ In [Preferences](../../../examples/showcase/preferences.html), nest one guard di
   - send when: ${model.検索条件.利用状態} != null
 ```
 
-Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. The `src` pattern `${data.interestList[].field}` identifies the collection without executing external expressions. Use `elements` for standalone controls. Declarations and row ownership are checked statically. A false guard skips only its key before reading its value. Otherwise strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic.
+A false guard skips only its key before reading its value. The control’s `src` pattern `${data.interestList[].field}` identifies the collection. Even a compound guard such as `send when: E-InterestCheckbox.checked AND true` checks every declaration and row binding statically.
 
-`send when` controls only whether the HTTP request includes that key. Check the service contract separately for nullable arguments and whether a subsequent request omits a value.
+Check the service contract separately for nullable arguments and whether a subsequent request omits a value.
 
-Compound guards such as `send when: E-InterestCheckbox.checked AND true` validate every control and row binding, but read only the same-row values needed after short-circuiting.
+<details>
+<summary>Preview which keys a request sends with the CLI</summary>
+
+Pass ordered rows such as `{"E-Id":{"value":0},"E-Name":{"value":""},"E-InterestCheckbox":{"checked":false}}` in `rows.interestList` to `evaluate`. Use `elements` for standalone controls. Evaluation uses the `src` pattern without executing external expressions and reads only the same-row values needed after short-circuiting.
+
+With no guard or a true guard, strings, integers and booleans retain their values. Unknowns, missing values, non-boolean guards and null without a wire representation block the request. `requests` reports per-step projections without running actions or sending traffic.
+
+</details>
 
 #### Nested request keys
 
@@ -215,7 +300,32 @@ In `request.params`, repeat `name[].` at any depth before the final field name. 
 
 `validate` checks the entire collection path in the `src` of controls used in values and `send when` conditions. For example, a Checkbox guarding `questions[].options[].selected` can use `${data.questions[].options[].selected}`. A control under `questions[].choices[]` belongs to a different row.
 
+<details>
+<summary>Check how the CLI expands nested request keys</summary>
+
 `evaluate` expands only one level of indexes from `rows`. For an active step, nested keys retain their original names and report `blocked` with a reason, even for constant values. The request has `ready: false`. Supplying only the outer rows never results in partial expansion. Skipping the step still yields `skipped`.
+
+</details>
+
+<div id="repeated-request-sources"></div>
+
+<div id="match-a-submitted-control-to-its-repeated-list"></div>
+
+#### Request arrays for repeated controls
+
+If `L-Question` repeats over `${data.questionList}`, put the answer control inside its Items and use `questionList[].chosenOptionIds: E-Answer.value` under `request.params`.
+
+MarkVSpec traces the control to its repeated Layout after composition. A different array, an inconsistent explicit `src`, multiple placements in a viewport or a repeat source it cannot resolve can trigger a diagnostic. Use a matching `${data.listName}` or describe the mapping in the parameter value as prose when it cannot be expressed as a supported reference.
+
+[Restoring questionnaire answers](../../../examples/08-contracts/repeated-question-errors.vspec.md) shows what the request sends for each list.
+
+- **Selected IDs.** Choosing both “Gym” options sends `C1` and `C2` as two `chosenOptionIds` values for the same question. Clearing the selection omits those entries. Selecting an option with an empty ID sends one entry with an empty string.
+- **All options.** Use `questionList[].answerOptions[].answerId` and `questionList[].answerOptions[].answerContent` to send the ID and label of every option in that question, including unselected options.
+- **Interests.** The separate `interestList[]` sends `attrId` and `attrName` even for unchecked rows. The condition `send when: E-InterestCheckbox.checked` applies only to `interestList[].interestFlg`. Only checked rows send the flag value `"1"`.
+
+Declare each parameter key once, even when `chosenOptionIds` sends multiple values. Keep fixed indexes out of the same list as `[]`. The request indexes describe the submitted order.
+
+Use the question ID (`match by: questionId`) to [match errors after reloading](#match-by).
 
 ### Receive and result
 
@@ -239,6 +349,114 @@ Use `.result` to read a validation outcome. Directly under a step, `validation: 
 ```
 
 For a registration `409`, put the [`business rule`](./rules.md#action-result-cases) and [`error code`](./rules.md#error-codes) under `case: business-rule-violation`. Putting `business rule` under `receive` or `result` triggers a warning.
+
+<div id="row-from"></div>
+
+<div id="use-the-row-that-started-the-action"></div>
+
+### Triggering row (`row from`)
+
+In the step that uses the clicked row, put `row from: E-DetailLink` directly under `#### P1: Process …`. The element must trigger this action and have an actual placement inside a [repeated Layout](layout.md#row-placement). `From` still lists the screen states in which the action can start.
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process Open the message detail
+- row from: E-DetailLink
+- case: selected
+  - navigate: /messages/{messageNo}
+  - params:
+    - messageNo: ${row.messageNo}
+  - stop
+```
+
+Clicking or pressing Enter selects that instance of the row. The step uses it even if a newer response replaces the list. Use a simple reference such as `${row.messageNo}` in the step’s case parameters. The selected row is available only to this step. A later step, a response receiver and the destination page need their own inputs. The braces in `navigate` show where the parameter belongs in the designed URL. Preview and export document the route and its parameters. Use the case description for decisions such as opening an external URL in another tab.
+
+In [Messages](../../../examples/showcase/message-row-navigation.html), open the mobile view and follow the second “Inquiry” to `/messages/MSG02`. The desktop Table documents the column as text. In [Notices](../../../examples/showcase/notice-row-navigation.html), the two “New opening” links take different paths based on the row. ID 7 opens `/demo/bulletins/view?7` in the same tab. ID 8 uses the normalized external URL in a new tab, keeping the list state. Inspect the origin, repeated layout and case details for `A3.P1`.
+
+<div id="field-validation-order"></div>
+
+<div id="stop-at-the-first-violation-in-each-field"></div>
+
+### Validation order within each field
+
+When a step checks the current and new passwords and can report errors in both fields, write one `validations for field:` item per field directly under the step. Use the ID of an editable input such as `E-CurrentPassword`. Nest one `first violation:` item with no value and then list one validation ID per line. The validations can come from different validation sections in the same file.
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P2: Process Check submitted input
+- validations for field: E-CurrentPassword
+  - first violation:
+    - V-CurrentRequired
+- validations for field: E-NewPassword
+  - first violation:
+    - V-NewRequired
+    - V-PasswordsDiffer
+    - V-NewFormat
+- case: invalid
+  - description: Show an error for each field with a violation.
+  - stop
+- case: valid
+  - continue
+```
+
+An empty new password fails `V-NewRequired` and skips the comparison and format checks in that field. The current password is still checked. Each field keeps its own violation even when the codes match. The order of fields implies neither sequential nor parallel execution. Within each field, the order of references takes precedence over the order of definitions, their display markers, or whether they carry messages.
+
+`validations for field` identifies the input the violation belongs to. A validation's `inputs` specifies the values it compares and its `target` specifies what it validates. The case's `display.target` specifies where to show the error. Set the location of each check with [`run`](validations.md#validation-run). Write the branch, display effect and whether to continue in the applicable `case:`. The list supplies no implicit branch, display, stop or message payload.
+
+Declaring the same field twice in a step or repeating a validation in one list is an error. Use an input element ID for the field. Submission names, display-only elements, `F-*` and `L-*` are invalid there. Each list needs at least one defined `V-*` ID. Display markers such as `V5` and `R-*` IDs are invalid. To share an ordered business decision, use [`first violation` in Business Rules](rules.md#first-violation).
+
+Open the [sign-in](../../../examples/08-contracts/sign-in-checks.vspec.md) or [fictional password change](../../../examples/08-contracts/password-change-checks.vspec.md) example in VS Code. Follow the step details to a validation and its reverse link to the original action, step, field and position. The HTML and print versions also show the cases and possible error codes.
+
+<div id="rule-check"></div>
+
+<div id="trace-a-check-to-a-possible-failure-case"></div>
+
+### Business rule checks and failure cases
+
+This example applies [R-DomeReadiness](rules.md#first-violation) when observing is active. To apply the check to the whole step, move `check` and its children out one level so that `check` aligns with `request`.
+
+```text
+### A-Reserve Reserve the session
+
+#### P1: Process Request reservation
+- request:
+  - method: POST
+  - path: /observatory/sessions/reserve
+- case: live
+  - check: R-DomeReadiness
+    - when: When the new sensor snapshot arrives, before writing the reservation.
+    - passed: Record the reservation while the dome controller permits observing.
+    - violation: Return the first readiness failure and leave the schedule available.
+  - continue
+- case: paused
+  - description: If staff have suspended observing for the night, return PAUSE before reading the sensors.
+  - continue
+
+#### P2: Process Read reservation result
+- receive:
+  - response: A-Reserve.P1.response
+- case: failure
+  - includes violation: R-DomeReadiness
+  - description: A missing sensor snapshot (SIGNAL) or an observing suspension (PAUSE) also reaches this case.
+  - stop
+```
+
+The optional children describe timing (`when`), success (`passed`) and failure (`violation`). They supply no step guards or request arguments.
+
+<details>
+<summary>How the CLI handles decision descriptions</summary>
+
+The CLI does not execute these descriptions.
+
+</details>
+
+Define the check order only in the parent rule’s `first violation` list. Use `passed` to describe what happens after all checks pass.
+
+Use `includes violation` in a receiving case for one possible cause. Reserve `business rule` for a dedicated violation case. A failure proves neither that the check ran nor that it found a violation.
+
+Use a rule ID defined in this document for `includes violation`. An undefined ID is an error.
+
+Even when another action sends the request, MarkVSpec looks for a `check` with the exact same ID only in the sending step named by `receive.response`. Parent and child IDs are distinct. With exactly one match, you can trace the receiving case from the rule’s references. With zero or multiple matches, MarkVSpec issues a warning and leaves the receiving case unlinked to any check.
+
+Match the action ID and step number in `receive.response` to the sending step. Here that is `P1` in `A-Reserve`. Review that reference when you renumber the sending step. If the response changes the screen state, also check `state` on the receiving `case`.
 
 ### Navigation
 
@@ -281,7 +499,7 @@ This is a `Process` snippet inside an action.
     - partial: PRT-PROFILE-SUMMARY
 ```
 
-Leave the `display:` line empty. Indent `- target:` and exactly one content bullet below it. An inline value or a missing list marker before `element:` triggers a warning. If another payload is already present, remove the extra line. To show an element, put `- element:` alongside `- target:` in `display:`. Putting `element:` inside `update:` triggers a warning.
+Leave the `display:` line empty. Indent `- target:` and exactly one content bullet below it. An inline value or a missing list marker before `element:` triggers a warning. If `element:` is inside `update:`, move it next to `target:` in `display:` to clear the warning.
 
 Use `display` fields consistently:
 
@@ -290,14 +508,36 @@ Use `display` fields consistently:
 - `element`: an existing element or layout ID (`E-*` or `L-*`).
 - `partial`: `PRT-*` document ID when the update replaces the target with a
   referenced partial file.
-- `content`: recognized for diagnostics only. Do not use raw inline content in
-  canonical `display`; use `message:`, define an `E-*` / `L-*` object and
-  reference it with `element:`, or reference a `PRT-*` document with `partial:`.
+- `content`: recognized for diagnostics only. Replace raw inline content with one of the three references above.
 - `display` does not accept a `mode` field. The [partial update example](../guide/partial-updates.md) uses `target` and `partial`.
 
 Do not write raw HTML, CSS selectors, or raw framework attributes in `display`.
 Describe the user-visible content result with MarkVSpec IDs and semantic
 messages.
+
+<div id="match-by"></div>
+
+<div id="show-errors-under-matching-rows-after-reloading"></div>
+
+### Field error matching after reload (`match by`)
+
+In the case that restores field errors after a GET, use the error target, the validation’s shared message and a key present on both the violation and display rows.
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: questions-error
+  - state: questions-error
+  - display:
+    - target: E-Answer.error
+    - message: V-RequiredQuestion.messages
+    - match by: questionId
+  - stop
+```
+
+`match by` names one property, here `questionId`. Compare the [scenario’s violation rows and display rows](sections.md#matched-error-samples) for the selected case. If you change only the property name in the case and a violation row lacks that property, static validation reports an error. A display row without the property cannot be evaluated for a match.
+
+If you change only the value in a violation row, every display row that matches the new value and type gets the message. A different value or type is not a validation error. If no matching row remains, the message has no target. Matching by question text can put the message on several different questions with identical wording.
+
+Open [Restoring questionnaire answers](../../../examples/showcase/repeated-question-errors.html). In `reordered-after-error`, Q1 and Q2 are violations, but only Q2 remains on screen. Find Q2’s message below its answer control and Q1’s missing target in the action details. In `duplicate-question-after-error`, both occurrences of Q2 get the same message. See [how to write the check itself](validations.md#validate-repeated-answers).
 
 ### Update, model and view
 
@@ -384,7 +624,14 @@ A trailing `?` on a direct field type allows explicit `null`. Omitting `number` 
 
 Declarations supply no values. Action `model:` effects, View Context selections and external `src` expressions retain their separate roles.
 The Screen Data table links definition and use line numbers with an arrow. Preview marks unavailable information as unevaluated.
-A declaration under an action can be referenced by other actions in the same document. A screen and its template do not share values merely because the names match. In [evaluation](cli.md#evaluation), distinguish unknown input from a missing field and explicit values such as null, false and zero. Screen Data has no `optional` property.
+A declaration under an action can be referenced by other actions in the same document. A screen and its template do not share values merely because the names match. Screen Data has no `optional` property.
+
+<details>
+<summary>Distinguish missing and unknown values with the CLI</summary>
+
+In [evaluation](cli.md#evaluation), distinguish unknown input from a missing field and explicit values such as null, false and zero.
+
+</details>
 
 ## Entry Points
 
@@ -412,9 +659,18 @@ Repeated `input`, `final` or `one of` clauses in a check must all hold at their 
 
 In [Catalog](../../../examples/showcase/catalog.html), [page.load](./sections.md#events) starts server work within the accepted GET. End the case returning the shell with `after initial display: A-Content`. Transition from [`before-load+`](./sections.md#states) to loading* there. Include loading in the next From. The original entry expires when committing the response. Do not combine with stop, continue or navigate. No display is required.
 
-Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action. In evaluate, `{"query":"","branch":"P1.allowed"}` starts /content once. P1.denied or discarded=true starts none. Unspecified branches remain unknown. The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.
+Omit the boundary for server-only or post-display request-only flows. Static screens need no dummy action.
 
-Starting an action does not guarantee dispatch. Check the [process conditions](#process-conditions). False `when` or true `skip when` skips a request. An unknown guard blocks it. Only ready requests appear in `initialization.requests`. Even with initial phase selected, request guards and values use a fresh post-display evaluation without entry values or cached initial decisions.
+The parent receives and displays the response. Child partial.render uses server work inside that request. Updates never restart initialization. Reload creates a new run.
+
+Starting an action does not guarantee dispatch. Check the [process conditions](#process-conditions). False `when` or true `skip when` skips a request. An unknown guard blocks it.
+
+<details>
+<summary>Check the request after the initial display with the CLI</summary>
+
+In `evaluate`, `{"query":"","branch":"P1.allowed"}` counts one request to `/content`. With `P1.denied` or `discarded=true`, the count is zero. Unspecified branches remain unknown. Only ready requests appear in `initialization.requests`. Even with initial phase selected, request guards and values use a fresh post-display evaluation without entry values or cached initial decisions.
+
+</details>
 
 ## Case-specific handoff
 
@@ -426,7 +682,16 @@ Validate [enrollment](../../../examples/showcase/enroll.html), [review](../../..
 
 Declare types, explicit nulls and conditional supply in [Screen Data](#screen-data).
 
-Pass all participants to validate. For evaluate select `transferCase` such as `A-Go.P1.first` and copy the previous `transfer.handoffs` into the next snapshot's `handoffs`. Persistence, expiration, locking and external correctness remain outside this contract.
+Persistence, expiration, locking and external correctness remain outside this contract.
+
+For an example of writing to the same public path again and keeping outcomes by identifier, see [entry and confirmation across tabs](../guide/actions.md#trace-entry-and-confirmation-across-tabs).
+
+<details>
+<summary>Validate screen handoffs and try a case with the CLI</summary>
+
+Pass all participating screens to `validate`. To try a case with `evaluate`, select a `transferCase` such as `A-Go.P1.first` and copy the previous `transfer.handoffs` into the next snapshot’s `handoffs`.
+
+</details>
 
 ## Notes
 
@@ -436,9 +701,7 @@ Pass all participants to validate. For evaluate select `transferCase` such as `A
 - State names should match names written in `## States`.
 - `partial` describes referenced replacement content; it is not an instruction
   to write `hx-*` attributes.
-- `content` is not the canonical display payload. Keep content semantic by
-  choosing `message`, `element`, or `partial`.
-- Use `message`, `element`, or `partial` as the display payload.
+- The canonical display payload keys are `message`, `element`, and `partial`.
 - Request parameters are easiest to review when written as references to element values.
 - Write result branches as `case:` entries under the relevant `#### Pn: Process ...`.
 

@@ -1,10 +1,11 @@
+import { reportError, reportWarning } from "./report.js";
 import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 import { idNamePattern, isLocalId } from "./ids.js";
 import {
-  buildMarkVSpecProcessStepReadModel,
+  processErrorCodeDetails,
   processExecutionDetailRoots,
   processStepDataReferenceDetails,
-  processStepDetail as processStepDetailFromReadModel
+  processValidationDetails
 } from "./action-process-read-model.js";
 import type {
   MarkVSpecActionOutcome,
@@ -27,7 +28,7 @@ export function validateProcessGranularity(
   diagnostics: MarkVSpecDiagnostic[],
   support: ActionProcessValidationSupport
 ): void {
-  const executionDetails = processExecutionDetails(step);
+  const executionDetails = processExecutionDetailRoots(step);
   if (executionDetails.length > 1) {
     diagnostics.push(createMarkVSpecDiagnostic(
       "warning",
@@ -58,32 +59,24 @@ export function validateProcessGranularity(
 
 export function validateUnsupportedProcessLevelPartial(actionId: string, step: MarkVSpecProcessStep, diagnostics: MarkVSpecDiagnostic[]): void {
   for (const detail of step.details.filter((candidate) => candidate.key === "partial")) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} process step ${processStepLabel(step)} has unsupported process-level partial ${detail.value}. Put returned partial content under display.partial on the response case.`,
-      line: detail.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${actionId} process step ${processStepLabel(step)} has unsupported process-level partial ${detail.value}. Put returned partial content under display.partial on the response case.`,
+      detail.location.line
+    );
   }
 }
 
 export function validateProcessBusinessRulePlacement(actionId: string, step: MarkVSpecProcessStep, diagnostics: MarkVSpecDiagnostic[]): void {
-  for (const detail of step.receives) {
-    if (isBusinessRuleDetailKey(detail.key)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} process step ${processStepLabel(step)} receive entry ${detail.key}: ${detail.value} is not allowed. Put business rule: under case: business-rule-violation.`,
-        line: detail.location.line
-      });
-    }
-  }
-
-  for (const detail of step.results) {
-    if (isBusinessRuleDetailKey(detail.key)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} process step ${processStepLabel(step)} result entry ${detail.key}: ${detail.value} is not allowed. Put business rule: under case: business-rule-violation.`,
-        line: detail.location.line
-      });
+  for (const [kind, entries] of [["receive", step.receives], ["result", step.results]] as const) {
+    for (const detail of entries) {
+      if (isBusinessRuleDetailKey(detail.key)) {
+        reportWarning(
+          diagnostics,
+          `Action ${actionId} process step ${processStepLabel(step)} ${kind} entry ${detail.key}: ${detail.value} is not allowed. Put business rule: under case: business-rule-violation.`,
+          detail.location.line
+        );
+      }
     }
   }
 }
@@ -100,21 +93,21 @@ export function validateProcessCaseFlowPlacement(
 
   for (const directive of outcome.flowDirectives) {
     if (directive.underEffects) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} process step ${step.name} case ${outcome.result} has ${directive.value} under an Effects wrapper. Put ${directive.value} directly under the case as the final entry.`,
-        line: directive.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Action ${actionId} process step ${step.name} case ${outcome.result} has ${directive.value} under an Effects wrapper. Put ${directive.value} directly under the case as the final entry.`,
+        directive.location.line
+      );
     }
   }
 
   const flowValues = new Set(outcome.flowDirectives.map((directive) => directive.value));
   if (flowValues.size > 1) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${actionId} process step ${step.name} case ${outcome.result} has both stop and continue. Use only one flow directive.`,
-      line: outcome.flowDirectives[1]?.location.line ?? outcome.flowDirectives[0]?.location.line ?? outcome.location?.line ?? step.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${actionId} process step ${step.name} case ${outcome.result} has both stop and continue. Use only one flow directive.`,
+      outcome.flowDirectives[1]?.location.line ?? outcome.flowDirectives[0]?.location.line ?? outcome.location?.line ?? step.location.line
+    );
   }
 
   for (const directive of outcome.flowDirectives) {
@@ -122,11 +115,11 @@ export function validateProcessCaseFlowPlacement(
       .filter((location) => location.line > directive.location.line)
       .sort((left, right) => left.line - right.line)[0];
     if (laterEntry) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${actionId} process step ${step.name} case ${outcome.result} has entries after ${directive.value}. Put ${directive.value} as the final entry in the case.`,
-        line: laterEntry.line
-      });
+      reportWarning(
+        diagnostics,
+        `Action ${actionId} process step ${step.name} case ${outcome.result} has entries after ${directive.value}. Put ${directive.value} as the final entry in the case.`,
+        laterEntry.line
+      );
     }
   }
 }
@@ -157,35 +150,34 @@ export function validateProcessStepReferences(
   diagnostics: MarkVSpecDiagnostic[],
   support: ActionProcessValidationSupport
 ): void {
-  const processReadModel = buildMarkVSpecProcessStepReadModel(step);
-  for (const detail of processReadModel.execution.validations) {
+  for (const detail of processValidationDetails(step)) {
     for (const validationId of support.splitReferenceList(detail.value)) {
       const resultReference = parseValidationResultReference(validationId);
       const referencedValidationId = resultReference ?? validationId;
       if (!validationIds.has(referencedValidationId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${actionId} process step ${step.name} references missing validation ${referencedValidationId}.`,
-          line: detail.location.line
-        });
+        reportError(
+          diagnostics,
+          `Action ${actionId} process step ${step.name} references missing validation ${referencedValidationId}.`,
+          detail.location.line
+        );
       } else if (validationId.startsWith("V-") && !resultReference) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${actionId} process step ${step.name} should reference ${validationId}.result when consuming validation results.`,
-          line: detail.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Action ${actionId} process step ${step.name} should reference ${validationId}.result when consuming validation results.`,
+          detail.location.line
+        );
       }
     }
   }
 
-  for (const detail of processReadModel.execution.errorCodes) {
+  for (const detail of processErrorCodeDetails(step)) {
     for (const errorCode of support.splitReferenceList(detail.value)) {
       if (!errorCodeIds.has(errorCode)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${actionId} process step ${step.name} references missing error code ${errorCode}.`,
-          line: detail.location.line
-        });
+        reportError(
+          diagnostics,
+          `Action ${actionId} process step ${step.name} references missing error code ${errorCode}.`,
+          detail.location.line
+        );
       }
     }
   }
@@ -204,28 +196,28 @@ export function validateProcessDataReferences(
   for (const detail of processStepDataReferenceDetails(step)) {
     const sourceId = support.requestParamSourceId(detail.value);
     if (sourceId && isLocalId(sourceId) && !layoutIds.has(sourceId) && !elementIds.has(sourceId) && !actionIds.has(sourceId)) {
-      diagnostics.push({
-        severity: "error",
-        message: `Action ${actionId} process step ${processStepLabel(step)} ${detail.key} references missing source ${sourceId}.`,
-        line: detail.location.line
-      });
+      reportError(
+        diagnostics,
+        `Action ${actionId} process step ${processStepLabel(step)} ${detail.key} references missing source ${sourceId}.`,
+        detail.location.line
+      );
       continue;
     }
 
     const processOutput = parseProcessOutputReference(detail.value);
     if (processOutput) {
       if (!actionIds.has(processOutput.actionId)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${actionId} process step ${processStepLabel(step)} references missing action ${processOutput.actionId}.`,
-          line: detail.location.line
-        });
+        reportError(
+          diagnostics,
+          `Action ${actionId} process step ${processStepLabel(step)} references missing action ${processOutput.actionId}.`,
+          detail.location.line
+        );
       } else if (!processMarkersByAction.get(processOutput.actionId)?.has(processOutput.marker)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Action ${actionId} process step ${processStepLabel(step)} references missing process marker ${processOutput.marker}.`,
-          line: detail.location.line
-        });
+        reportError(
+          diagnostics,
+          `Action ${actionId} process step ${processStepLabel(step)} references missing process marker ${processOutput.marker}.`,
+          detail.location.line
+        );
       }
     }
   }
@@ -271,10 +263,6 @@ function processCaseEntryLocations(outcome: MarkVSpecActionOutcome, currentDirec
     locations.push(routeParam.location);
   }
   return locations;
-}
-
-function processExecutionDetails(step: MarkVSpecProcessStep): { name: string; location: SourceLocation }[] {
-  return processExecutionDetailRoots(step);
 }
 
 function firstDirectProcessEffectLocation(

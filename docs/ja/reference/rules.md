@@ -77,6 +77,7 @@
 | `messages` | `canonical` | 出力対象 | - | 文言の一覧。値があれば `message` より優先。 |
 | `appliesTo` | `canonical` | 出力対象 | - | 適用先の記録。例 `appliesTo: E-Name` |
 | `priority` | `canonical` | 出力対象 | - | 優先度の記録。例 `priority: high` |
+| `first violation` | `canonical` | 出力対象 | - | 同一文書の Business Rule を順に判定し、最初の違反で判定を打ち切ります。 |
 
 <div id="error-code-property"></div>
 
@@ -114,6 +115,39 @@
 次に **Error Codes** の `ER1`（`ERR-ACCOUNT-REQUIRED`）を見ます。`business rule` が参照するのは ID の `R-ACCOUNT-REQUIRED` です。
 
 ![ER1 は R-ACCOUNT-REQUIRED を参照し、表示先は E-ValidationMessage](../../assets/walkthrough/ref-errors.png)
+
+<div id="first-violation"></div>
+
+## 最初の違反で判定を打ち切る
+
+架空の灯峰天文台で、空が明るすぎる場合や保護カバーがロックされている場合よりも強風を優先して伝えるには、親の `first violation:` の先頭に風のルールを置きます。複数の操作でこの順序を共有できます。
+
+```markdown markvspec-fragment section=business-rules
+### R4:R-DomeReadiness ドームの観測可否
+- first violation:
+  - R-Wind
+  - R-Twilight
+  - R-Cover
+- effect: 最初に違反したルールのコードを理由として返す。
+
+### R5:R-Wind 強風
+- when: 直近1分間の最大瞬間風速が毎秒12メートル以上。
+- message: GUST
+
+### R6:R-Twilight 空が明るすぎる
+- when: 観測開始時に太陽の高度がマイナス8度より高い。
+- message: GLOW
+
+### R7:R-Cover 保護カバーがロック中
+- when: センサーが保護カバーのロックを引き続き検知している。
+- message: COVER
+```
+
+同一文書の個別ルールを1件以上指定します。`R5` は表示用の目印です。未定義の ID、重複、自分自身、別の判定列を指定するとエラーになります。違反がなければ通過します。違反で打ち切るのは残りの判定だけです。操作を終了する分岐には `stop` を書きます。
+
+判定表で順序と条件を、R7 の参照元で R4 を使う[工程と受信分岐](actions.md#rule-check)を確認します。`priority` や文言の有無は順序に影響しません。値のある `messages` は重複も含めて記載順に載り、空なら `message` を使います。どちらもなければ「定義なし」でも判定はそこで打ち切れます。
+
+`R-DomeReadiness.messages` は親自身の文言だけを指します。上の例で返すコードは `effect` に記した業務上の取り決めです。判定表から返却値や表示内容は決まりません。画面に出す文言は `display.message` で指定します。
 
 ## 名前付き判定結果
 

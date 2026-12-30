@@ -1,4 +1,14 @@
 import {
+  renderFieldValidationReferences,
+  validationAnchorLink,
+  validationCandidateAnchor,
+  validationDefinitionAnchor,
+  validationRunBadge,
+  type FieldValidationTrace
+} from "../field-validation-trace.js";
+import { renderDocumentBusinessRuleTraces, ruleTraceAnchor } from "../business-rule-trace.js";
+import { escapeHtml } from "../index.js";
+import {
   businessRuleMessages,
   validationDomainFor,
   validationErrorCodes,
@@ -42,7 +52,7 @@ export interface ValidationRuleSpecRenderingSupport {
 }
 
 export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRenderingSupport) {
-  const renderValidationRulesSpec = (result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec = result, pdf = false): string => {
+  const renderValidationRulesSpec = (result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, trace: FieldValidationTrace, pdf = false): string => {
     const sectionProse = support.sectionProseForKind(result, "Validations");
     const validationSectionProse = [
       ...sectionProse,
@@ -50,11 +60,11 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       ...support.sectionProseForKind(result, "CrossFieldValidations")
     ];
     const groups: Array<{
-      key: "clientFieldValidations" | "clientCrossFieldValidations";
+      key: "fieldValidations" | "crossFieldValidations";
       rules: ParsedMarkVSpec["validations"];
     }> = [
-      { key: "clientFieldValidations", rules: [] },
-      { key: "clientCrossFieldValidations", rules: [] }
+      { key: "fieldValidations", rules: [] },
+      { key: "crossFieldValidations", rules: [] }
     ];
 
     for (const validation of result.validations) {
@@ -64,7 +74,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     }
     const content = groups
       .map((group) => group.rules.length > 0
-        ? renderValidationRuleGroup(result, support.label(result, group.key), group.key.includes("CrossField") ? "cross-field" : "field", group.rules, markdownResult, pdf)
+        ? renderValidationRuleGroup(result, support.label(result, group.key), group.key === "crossFieldValidations" ? "cross-field" : "field", group.rules, markdownResult, trace, pdf)
         : "")
       .filter(Boolean)
       .join("");
@@ -77,12 +87,27 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
   </section>`;
   };
 
+  const renderValidationDefinition = (result: ParsedMarkVSpec, validation: ParsedValidation, trace: FieldValidationTrace): string => {
+    const reference = support.referenceForDetailId(result, validation.id);
+    if (!trace.byValidation.has(validation)) return reference;
+    return `<span class="validation-definition" id="${escapeHtml(validationDefinitionAnchor(result, validation))}">${reference}</span>`;
+  };
+
+  const renderValidationTarget = (result: ParsedMarkVSpec, validation: ParsedValidation, trace: FieldValidationTrace): string =>
+    renderValidationValues(result, validationDomainTargets(validation)) +
+    renderFieldValidationReferences(trace.byValidation.get(validation), key => support.label(result, key), ({ action, step, reference }, name) =>
+      validationAnchorLink(validationCandidateAnchor(result, action, step, reference.line), name));
+
+  const renderValidationCheck = (result: ParsedMarkVSpec, validation: ParsedValidation, check: string): string =>
+    validationRunBadge(validation, key => support.label(result, key)) + " " + check;
+
   const renderValidationRuleGroup = (
     result: ParsedMarkVSpec,
     heading: string,
     scope: "field" | "cross-field",
     validations: ParsedMarkVSpec["validations"],
     markdownResult: ParsedMarkVSpec,
+    trace: FieldValidationTrace,
     pdf: boolean
   ): string => {
     const showOverview = validations.some((validation) => (validation.overview?.length ?? 0) > 0);
@@ -113,7 +138,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       const mixed = mixedValidationDetails(validation, pdf);
       if (!mixed) {
         const renderRows = scope === "field" ? renderFieldValidationRows : renderCrossFieldValidationRows;
-        return renderRows(result, [validation], showOverview, showNotes, markdownResult);
+        return renderRows(result, [validation], showOverview, showNotes, markdownResult, trace);
       }
 
       const common = [
@@ -138,12 +163,13 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       ];
       return entries.map((entry, index) => [
         ...rowspanPrefixCells(index === 0 ? entries.length : 0, [
-          support.referenceForDetailId(result, validation.id),
+          renderValidationDefinition(result, validation, trace),
           ...(showOverview ? [support.renderEntityOverview(markdownResult, validation.overview)] : []),
-          renderValidationValues(result, validationDomainTargets(validation)),
+          renderValidationTarget(result, validation, trace),
           ...(scope === "cross-field" ? [renderValidationProperty(result, validation, "input") || renderValidationProperty(result, validation, "inputs")] : [])
         ]),
-        ...entry,
+        index === 0 ? renderValidationCheck(result, validation, entry[0]) : entry[0],
+        ...entry.slice(1),
         ...rowspanPrefixCells(index === 0 ? entries.length : 0, [
           ...(showNotes ? [support.renderEntityNotes(markdownResult, validation.notes)] : [])
         ])
@@ -160,7 +186,8 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     validations: ParsedMarkVSpec["validations"],
     showOverview: boolean,
     showNotes: boolean,
-    markdownResult: ParsedMarkVSpec = result
+    markdownResult: ParsedMarkVSpec,
+    trace: FieldValidationTrace
   ): TableCell[][] => {
     return validations.flatMap((validation) => {
       const rules = validation.rules.length > 0 ? validation.rules : [undefined];
@@ -169,20 +196,23 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       const messageValues = hasRuleMessages ? undefined : validationMessages(validation);
       const errorCodeValues = hasRuleErrorCodes ? undefined : validationErrorCodes(validation);
 
-      return rules.map((rule, index) => [
-        ...rowspanPrefixCells(index === 0 ? rules.length : 0, [
-          support.referenceForDetailId(result, validation.id),
-          ...(showOverview ? [support.renderEntityOverview(markdownResult, validation.overview)] : []),
-          renderValidationValues(result, validationDomainTargets(validation))
-        ]),
-        rule ? renderValidationRuleEntry(result, validation, rule) : renderValidationProperty(result, validation, "check") || text("-"),
-        renderValidationRuleProperty(result, rule, validation, "when", index),
-        renderValidationRuleProperty(result, rule, validation, "message", index, messageValues, !hasRuleMessages),
-        renderValidationRuleProperty(result, rule, validation, "error code", index, errorCodeValues, !hasRuleErrorCodes),
-        ...rowspanPrefixCells(index === 0 ? rules.length : 0, [
-          ...(showNotes ? [support.renderEntityNotes(markdownResult, validation.notes)] : [])
-        ])
-      ]);
+      return rules.map((rule, index) => {
+        const check = rule ? renderValidationRuleEntry(result, validation, rule) : renderValidationProperty(result, validation, "check") || text("-");
+        return [
+          ...rowspanPrefixCells(index === 0 ? rules.length : 0, [
+            renderValidationDefinition(result, validation, trace),
+            ...(showOverview ? [support.renderEntityOverview(markdownResult, validation.overview)] : []),
+            renderValidationTarget(result, validation, trace)
+          ]),
+          index === 0 ? renderValidationCheck(result, validation, check) : check,
+          renderValidationRuleProperty(result, rule, validation, "when", index),
+          renderValidationRuleProperty(result, rule, validation, "message", index, messageValues, !hasRuleMessages),
+          renderValidationRuleProperty(result, rule, validation, "error code", index, errorCodeValues, !hasRuleErrorCodes),
+          ...rowspanPrefixCells(index === 0 ? rules.length : 0, [
+            ...(showNotes ? [support.renderEntityNotes(markdownResult, validation.notes)] : [])
+          ])
+        ];
+      });
     });
   };
 
@@ -191,14 +221,15 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
     validations: ParsedMarkVSpec["validations"],
     showOverview: boolean,
     showNotes: boolean,
-    markdownResult: ParsedMarkVSpec = result
+    markdownResult: ParsedMarkVSpec,
+    trace: FieldValidationTrace
   ): TableCell[][] => {
     return validations.map((validation) => [
-      support.referenceForDetailId(result, validation.id),
+      renderValidationDefinition(result, validation, trace),
       ...(showOverview ? [support.renderEntityOverview(markdownResult, validation.overview)] : []),
-      renderValidationValues(result, validationDomainTargets(validation)),
+      renderValidationTarget(result, validation, trace),
       renderValidationProperty(result, validation, "input") || renderValidationProperty(result, validation, "inputs"),
-      renderValidationProperty(result, validation, "check") || renderValidationRules(result, validation),
+      renderValidationCheck(result, validation, renderValidationProperty(result, validation, "check") || renderValidationRules(result, validation)),
       renderValidationProperty(result, validation, "when"),
       renderValidationProperty(result, validation, "message"),
       renderValidationProperty(result, validation, "error code") || renderValidationProperty(result, validation, "error codes"),
@@ -339,7 +370,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
         ...(showNotes ? [support.label(result, "notes")] : [])
       ],
       result.rules.map((rule) => [
-        support.referenceForDetailId(result, rule.id),
+        `<span id="${escapeHtml(ruleTraceAnchor(rule))}">${support.referenceForDetailId(result, rule.id)}</span>`,
         ...(showOverview ? [support.renderEntityOverview(markdownResult, rule.overview)] : []),
         renderRuleText(markdownResult, rule, pdf),
         ...(showMessages ? [renderBusinessRuleMessages(result, rule)] : []),
@@ -347,6 +378,7 @@ export function createValidationRuleSpecRenderer(support: ValidationRuleSpecRend
       ])
     )}
     ${renderRuleResults(result, key => support.label(result, key))}
+    ${renderDocumentBusinessRuleTraces(result, key => support.label(result, key))}
     ${support.renderSectionNotes(markdownResult, sectionProse)}
   </section>`;
   };

@@ -1,13 +1,13 @@
+import { composePreview } from "../docs-site/src/lib/compose-preview.js";
 import menu from "../docs-site/src/manual.json" with { type: "json" };
 import { counterparts, legacy, isReference, japaneseSource, japaneseRoute } from "../docs-site/src/routes.mjs";
 import { getExamples } from "../docs-site/src/lib/example-data.js";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, dirname, extname, join, relative } from "node:path";
+import { runInNewContext } from "node:vm";
 import { gzipSync } from "node:zlib";
 import {
-  composeMarkVSpecTemplate,
-  evaluateMarkVSpecDiagnostics,
   parseMarkVSpec,
 } from "@markvspec/core/browser";
 import { renderBrowserDesignDocumentHtml } from "@markvspec/document-renderer/browser";
@@ -84,6 +84,36 @@ expectContains(readSiteFile("ja/manual/try/index.html"), base + "/examples/edito
 for (const [path, name] of Object.entries(legacy)) {
   if (isReference(path) || path === "concepts") continue;
   expectContains(readSiteFile("ja/" + path + "/index.html"), "url=" + base + "/ja/manual/" + name + "/", path + " lost its redirect");
+}
+for (const [from, to, id, movedTo = to, movedId = id] of [
+  ["actions", "actions", "どの操作から始めるか"],
+  ["actions", "actions", "送信と応答をたどる", "response", "白紙から作った画面に送信と受信を加える"],
+  ["actions", "actions", "まずこれだけ", "response", "白紙から作った画面に送信と受信を加える"],
+  ["validation", "checks", "送信前に形式を確かめる"],
+  ["migration", "upgrade", "validation-run-migration"],
+]) {
+  const legacyHtml = readSiteFile(`ja/guide/${from}/index.html`);
+  const script = legacyHtml.match(/<script>([\s\S]*?)<\/script>/u)?.[1];
+  if (!script) {
+    failures.push(`ja/guide/${from} has no script to retain the section`);
+    continue;
+  }
+  expectContains(readSiteFile(`ja/manual/${movedTo}/index.html`), `id="${movedId}"`, from + " lost its section target");
+  for (const [hash, search, route, fragment] of [
+    ["", "", to, ""],
+    ["#" + id, "", movedTo, "#" + movedId],
+    ["#" + encodeURIComponent(id), "?from=bookmark", movedTo, "#" + encodeURIComponent(movedId)],
+    ["#bad%", "?from=bookmark", to, "#bad%"],
+  ]) {
+    // Normalize fragments as the browser's location.replace does.
+    const origin = "https://example.invalid";
+    const expected = new URL(`${base}/ja/manual/${route}/${search}${fragment}`, origin).href;
+    const destinations = [];
+    runInNewContext(script, { location: { hash, search, replace: (target) => destinations.push(new URL(target, origin).href) } }, { timeout: 1000 });
+    if (destinations.length !== 1 || destinations[0] !== expected) {
+      failures.push(`ja/guide/${from}${hash} should redirect once to ${expected}, got ${destinations.join(", ")}`);
+    }
+  }
 }
 expectContains(readSiteFile("en/index.html"), 'href="' + base + '/en/concepts/" rel="next"', "English home should lead to Concepts");
 for (const slug of english) {
@@ -615,17 +645,8 @@ function smokeRenderDynamicConfig(config, filePath) {
   }
   const result = parseMarkVSpec(source);
   const dependencies = loadDynamicDependencies(config.dependencies, filePath);
-  const renderResult = dependencies.template
-    ? composeMarkVSpecTemplate(dependencies.template.result, result)
-    : result;
-  const diagnostics = [
-    ...renderResult.diagnostics,
-    ...dependencies.partials.flatMap((partial) => partial.result.diagnostics),
-  ];
-  const validation = evaluateMarkVSpecDiagnostics(diagnostics);
-  const html = renderBrowserDesignDocumentHtml(renderResult, {
-    partials: new Map(dependencies.partials.map(({ id, result }) => [id, result]))
-  });
+  const { renderResult, options, validation } = composePreview(result, dependencies);
+  const html = renderBrowserDesignDocumentHtml(renderResult, options);
   if (validation.diagnostics.length > 0) {
     failures.push(`${filePath} dynamic smoke should validate without diagnostics (${validation.diagnostics.length} found).`);
   }

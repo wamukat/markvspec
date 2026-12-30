@@ -1,4 +1,4 @@
-import { renderLayoutNotes } from "../state-view-details.js";
+import { createMatchedFieldSummary, isStateViewConditionEvaluable, renderLayoutNotes } from "../state-view-details.js";
 import { renderActionOrigins } from "../action-origins.js";
 import { escapeHtml, renderPlacementConditions } from "../index.js";
 import type { MarkVSpecParseResult, MessageKey } from "@markvspec/core";
@@ -10,7 +10,6 @@ import {
 } from "./design-document-renderer.js";
 import {
   formControlSpecForElement,
-  isPreviewEvaluableCondition,
   layoutConditionValues,
   layoutDisplaySettings,
   propertyString,
@@ -48,7 +47,7 @@ export interface StateViewSpecTableHelpers {
   renderFormControlValue(element: ParsedElement, sampleValue: string | undefined): string;
   renderFormControlSource(element: ParsedElement): string;
   renderInputSpec(element: ParsedElement): string;
-  renderElementConditionSummary(element: ParsedElement, known?: ReadonlySet<string>): string;
+  renderElementConditionSummary(element: ParsedElement, model?: StateScreenReadModel): string;
   renderContentElementState(element: ParsedElement): string;
   renderDisplayContentValue(element: ParsedElement, value: string, sections?: DisplayContentSpecRow["contentSections"], sampleRowsRef?: DisplayContentSpecRow["sampleRowsRef"]): string;
   renderSourceSummary(value: string | true | undefined): string;
@@ -155,28 +154,31 @@ export function createStateViewSpecTableRenderer(
     ), emptyWhenRepeatedHidden);
 
   const renderConditions = (element: ParsedElement, model?: StateScreenReadModel): string =>
-    renderPlacementConditions(element, model, helpers.renderElementConditionSummary(element, model?.renderedIds.knownConditions), {
+    renderPlacementConditions(element, model, helpers.renderElementConditionSummary(element, model), {
       layouts: helpers.label("layouts"),
       always: helpers.label("always")
     }, escapeHtml);
 
-  const renderFormControlElementsTable = (elements: ParsedElement[], repeatedElementIds: ReadonlySet<string> | undefined, emptyWhenRepeatedHidden: boolean, model?: StateScreenReadModel): string =>
-    markRepeatedHiddenEmptyHtml(helpers.renderLocalizedTable(
+  const renderFormControlElementsTable = (elements: ParsedElement[], repeatedElementIds: ReadonlySet<string> | undefined, emptyWhenRepeatedHidden: boolean, model?: StateScreenReadModel): string => {
+    const summarize = createMatchedFieldSummary(result, model?.viewport, helpers.label, escapeHtml);
+    return markRepeatedHiddenEmptyHtml(helpers.renderLocalizedTable(
       [markerIdHeader(), helpers.label("type"), helpers.label("inputRequired"), helpers.label("initialValueSource"), helpers.label("displaySource"), helpers.label("inputSpec"), helpers.label("condition")],
       elements.map((element) => {
         const sampleValue = model?.scenarioSamples.find((sample) => sample.elementId === element.id && sample.value !== undefined)?.value
           ?? routeResolvedValue(formControlSpecForElement(element).value ?? "", model);
+        const { required, input } = summarize(element.id, helpers.renderRequiredSpec(element), helpers.renderInputSpec(element));
         return [
           renderRepeatedEntityRefCell(element.id, Boolean(repeatedElementIds?.has(element.id))),
           helpers.text(element.type),
-          helpers.renderRequiredSpec(element),
+          required,
           helpers.renderFormControlValue(element, sampleValue),
           helpers.renderFormControlSource(element),
-          helpers.renderInputSpec(element),
+          input,
           renderConditions(element, model)
         ];
       })
     ), emptyWhenRepeatedHidden);
+  };
 
   const renderDisplayContentSpecTable = (rows: DisplayContentSpecRow[], repeatedElementIds: ReadonlySet<string> | undefined, emptyWhenRepeatedHidden: boolean, model?: StateScreenReadModel): string => {
     const spans = consecutiveRowspans(rows, (row, index) => repeatedElementIds?.has(row.element.id) ? `${row.element.id}\u0000${index}` : row.element.id);
@@ -218,7 +220,7 @@ export function createStateViewSpecTableRenderer(
       helpers.text(layout.kind || ""),
       ...(showOverview ? [overviews[index] ?? ""] : []),
       renderLayoutSettingItemsSummary(layout),
-      renderLayoutConditionsSummary(layout, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), model.renderedIds.knownConditions),
+      renderLayoutConditionsSummary(layout, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), model),
       renderLayoutNotesSummary(layout)
     ]);
 
@@ -283,14 +285,15 @@ export function createStateViewSpecTableRenderer(
       ["justify", settings.justify],
       ["overlay", settings.overlay],
       ["gap", settings.gap],
-      ["wrap", settings.wrap?.toString()]
+      ["wrap", settings.wrap?.toString()],
+      [helpers.label("repeatSource"), layout.repeat?.src]
     ]
       .filter(([, value]) => value)
       .map(([key, value]) => `${helpers.text(key)}: ${helpers.text(value)}`);
   };
 
-  const renderLayoutConditionsSummary = (layout: ParsedLayout, controlledPanel = false, known?: ReadonlySet<string>): string => {
-    const annotate = (condition: string) => known?.has(condition) || isPreviewEvaluableCondition(condition, stateNames) ? condition : `${condition} ${helpers.label("conditionNotEvaluated")}`;
+  const renderLayoutConditionsSummary = (layout: ParsedLayout, controlledPanel: boolean, model: StateScreenReadModel): string => {
+    const annotate = (condition: string) => isStateViewConditionEvaluable(condition, layout, stateNames, model) ? condition : `${condition} ${helpers.label("conditionNotEvaluated")}`;
     const conditions = [
       ...layoutConditionValues(layout, "visible when").map((condition) => [helpers.conditionLabel("visible"), annotate(condition)]),
       ...layoutConditionValues(layout, "hidden when").map((condition) => [helpers.conditionLabel("hidden"), annotate(condition)]),

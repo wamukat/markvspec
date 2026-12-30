@@ -1,3 +1,5 @@
+import { reportWarning } from "./report.js";
+import { referenceDependency, renderDependency } from "./semantic-dependency.js";
 import type {
   MarkVSpecDiagnostic,
   MarkVSpecLayoutGroup,
@@ -21,7 +23,7 @@ import {
   type SectionAst
 } from "./markdown-section-ast.js";
 import type { SemanticDependency } from "./markdown-section-semantic.js";
-import { grammarAllowedStructuredItemKeys } from "./grammar-definition.js";
+import { grammarAllowedStructuredItemKeys } from "./grammar-runtime.js";
 
 const slotDefinitionPropertyKeys: ReadonlySet<string> = new Set(grammarAllowedStructuredItemKeys("slot.definition"));
 const layoutGroupMetadataPropertyKeys: ReadonlySet<string> = new Set(grammarAllowedStructuredItemKeys("layout.metadata"));
@@ -31,6 +33,7 @@ const layoutKindPrefixPattern = /^(?:stack|row|grid|inline)(?:\W|$)/u;
 
 interface ListItemView {
   text: string;
+  sourceLines?: string[];
   depth: number;
   range?: { start: { line: number } };
 }
@@ -64,6 +67,7 @@ export interface LayoutSemanticResult {
 
 export interface LayoutSectionSemanticSupport {
   isSectionNotesHeading(block: BlockAst): boolean;
+  isRequestSupersessionBullet(item: ListItemView): boolean;
   isEntityNoteBlock(block: BlockAst): boolean;
   appendEntityProseLines(entity: { overview?: string[]; notes?: string[] }, block: BlockAst, hasStructuredContent: boolean): void;
   listItems(blocks: BlockAst[], depth?: number): ListItemView[];
@@ -147,11 +151,11 @@ function parseLayoutOrSlotSection(section: SectionAst, support: LayoutSectionSem
     ));
   }
   if (isSlotSection && !slotName) {
-    diagnostics.push({
-      severity: "warning",
-      message: "Slot section must specify a slot name, for example ## Slot: content.",
-      line: section.heading.range.start.line
-    });
+    reportWarning(
+      diagnostics,
+      "Slot section must specify a slot name, for example ## Slot: content.",
+      section.heading.range.start.line
+    );
   }
   if (slotContent) {
     slotContents.push(slotContent);
@@ -187,11 +191,11 @@ function parseLayoutOrSlotSection(section: SectionAst, support: LayoutSectionSem
       hasSeenEntity = true;
       const heading = layoutHeadingRegex.exec(block.text);
       if (!heading) {
-        diagnostics.push({
-          severity: "warning",
-          message: "Malformed Layout heading. Expected ### [<marker>:]L-* [name] or ### P-* [name].",
-          line: support.locationFromBlock(block).line
-        });
+        reportWarning(
+          diagnostics,
+          "Malformed Layout heading. Expected ### [<marker>:]L-* [name] or ### P-* [name].",
+          support.locationFromBlock(block).line
+        );
         currentLayout = undefined;
         layoutSubsection = undefined;
         currentLayoutNestedProperty = undefined;
@@ -213,11 +217,11 @@ function parseLayoutOrSlotSection(section: SectionAst, support: LayoutSectionSem
       }
 
       if (isSlotSection && !slotContent) {
-        diagnostics.push({
-          severity: "warning",
-          message: "Slot layout group is ignored because its Slot section has no name.",
-          line: headingLocation.line
-        });
+        reportWarning(
+          diagnostics,
+          "Slot layout group is ignored because its Slot section has no name.",
+          headingLocation.line
+        );
         currentLayout = undefined;
         layoutSubsection = undefined;
         currentLayoutNestedProperty = undefined;
@@ -263,11 +267,11 @@ function parseLayoutOrSlotSection(section: SectionAst, support: LayoutSectionSem
       layoutSubsection = block.text;
       currentLayoutNestedProperty = undefined;
       if (layoutSubsection !== "Items") {
-        diagnostics.push({
-          severity: "warning",
-          message: `Layout ${currentLayout.id} has unsupported subsection ${layoutSubsection}. Use #### Items for child references or layout metadata bullets for settings.`,
-          line: support.locationFromBlock(block).line
-        });
+        reportWarning(
+          diagnostics,
+          `Layout ${currentLayout.id} has unsupported subsection ${layoutSubsection}. Use #### Items for child references or layout metadata bullets for settings.`,
+          support.locationFromBlock(block).line
+        );
       }
       continue;
     }
@@ -283,21 +287,35 @@ function parseLayoutOrSlotSection(section: SectionAst, support: LayoutSectionSem
         continue;
       }
       if (bullet.indent > 0) {
+        if (layoutSubsection === undefined && currentLayoutNestedProperty === "repeat") {
+          applyLayoutRepeatBullet(currentLayout, bullet, support, diagnostics);
+          continue;
+        }
         if (layoutSubsection !== "Items" && (currentLayoutNestedProperty === "partial" || currentLayoutNestedProperty === "partial states")) {
           const partialNestedProperty = currentLayoutNestedProperty === "partial states" && bullet.indent > 1
             ? "partial states"
             : "partial";
+          if (partialNestedProperty === "partial" && support.isRequestSupersessionBullet(item)) {
+            diagnostics.push(createMarkVSpecDiagnostic(
+              "error", "action.request.supersedePlacement", {}, bullet.location.line
+            ));
+            continue;
+          }
           currentLayoutNestedProperty = applyLayoutPartialBullet(currentLayout, bullet, partialNestedProperty, support);
           addPartialDependencies(currentLayout, dependencies);
           continue;
         }
-        diagnostics.push({
-          severity: "warning",
-          message: `Layout ${currentLayout.id} has indented ${layoutSubsection === "Items" ? "Items" : "metadata"} entry: ${bullet.text}. Use an unindented list item.`,
-          line: bullet.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Layout ${currentLayout.id} has indented ${layoutSubsection === "Items" ? "Items" : "metadata"} entry: ${bullet.text}. Use an unindented list item.`,
+          bullet.location.line
+        );
       }
       if (layoutSubsection === "Items") {
+        if (support.splitKeyValue(bullet.text)[0].trim() === "repeat") {
+          diagnostics.push(createMarkVSpecDiagnostic("error", "repeat.invalidProperty", { layoutId: currentLayout.id, property: bullet.text }, bullet.location.line));
+          continue;
+        }
         applyLayoutItemBullet(currentLayout, bullet, support);
         addLayoutItemDependency(currentLayout, currentLayout.items[currentLayout.items.length - 1], dependencies);
       } else {
@@ -329,12 +347,7 @@ function parseLayoutOrSlotSection(section: SectionAst, support: LayoutSectionSem
 function parseSlotsSection(section: SectionAst, support: LayoutSectionSemanticSupport): LayoutSectionSemanticResult {
   const slotDefinitions: MarkVSpecSlotDefinition[] = [];
   const diagnostics: MarkVSpecDiagnostic[] = [];
-  const dependencies: SemanticDependency[] = [{
-    source: { type: "section", id: section.id },
-    target: { type: "render", id: "slots:list" },
-    direction: "source-invalidates-target",
-    kind: "renders"
-  }];
+  const dependencies: SemanticDependency[] = [renderDependency(section.id, "slots:list")];
   let currentSlotDefinition: MarkVSpecSlotDefinition | undefined;
   let currentSlotDefinitionHasStructuredContent = false;
   let hasSeenEntity = false;
@@ -379,12 +392,7 @@ function parseSlotsSection(section: SectionAst, support: LayoutSectionSemanticSu
         direction: "source-invalidates-target",
         kind: "derives"
       });
-      dependencies.push({
-        source: { type: "section", id: section.id },
-        target: { type: "render", id: slotDefinitionRenderKey(currentSlotDefinition.name) },
-        direction: "source-invalidates-target",
-        kind: "renders"
-      });
+      dependencies.push(renderDependency(section.id, slotDefinitionRenderKey(currentSlotDefinition.name)));
       continue;
     }
     if (!currentSlotDefinition) {
@@ -429,6 +437,18 @@ function applyLayoutMetadataBullet(
   diagnostics: MarkVSpecDiagnostic[]
 ): string | undefined {
   const [key, value] = support.splitKeyValue(bullet.text);
+  if (key.trim() === "repeat") {
+    if (!layout.id.startsWith("L-") || layout.repeat || value?.trim() !== "") {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "repeat.invalidProperty", { layoutId: layout.id, property: bullet.text }, bullet.location.line));
+      if (!layout.id.startsWith("L-") || layout.repeat) {
+        return undefined;
+      }
+    }
+    layout.repeat = { location: bullet.location, propertyLocations: {} };
+    support.addPropertyLocation(layout.propertyLocations, "repeat", bullet.location);
+    return "repeat";
+  }
+
   if (key.trim() === "partial" && value !== undefined && value.trim() === "") {
     layout.partial = {
       states: {},
@@ -495,6 +515,22 @@ function applyLayoutMetadataBullet(
     raw: bullet.text
   });
   return undefined;
+}
+
+function applyLayoutRepeatBullet(
+  layout: MarkVSpecLayoutGroup,
+  bullet: ParsedBullet,
+  support: LayoutSectionSemanticSupport,
+  diagnostics: MarkVSpecDiagnostic[]
+): void {
+  const repeat = layout.repeat;
+  const [key, value] = support.splitKeyValue(bullet.text);
+  if (!repeat || bullet.indent !== 1 || key.trim() !== "src" || value === undefined || repeat.propertyLocations.src) {
+    diagnostics.push(createMarkVSpecDiagnostic("error", "repeat.invalidProperty", { layoutId: layout.id, property: bullet.text }, bullet.location.line));
+    return;
+  }
+  repeat.src = value.trim() || undefined;
+  support.addPropertyLocation(repeat.propertyLocations, "src", bullet.location);
 }
 
 function applyLayoutPartialBullet(
@@ -659,12 +695,7 @@ function applySlotDefinitionBullet(
 }
 
 function layoutRenderDependencies(section: SectionAst, layout: MarkVSpecLayoutGroup, slotName?: string): SemanticDependency[] {
-  return [{
-    source: { type: "section", id: section.id },
-    target: { type: "render", id: slotName ? slotContentRenderKey(slotName, section.viewport, layout.id) : `layout:${layout.viewport}:${layout.id}` },
-    direction: "source-invalidates-target",
-    kind: "renders"
-  }];
+  return [renderDependency(section.id, slotName ? slotContentRenderKey(slotName, section.viewport, layout.id) : `layout:${layout.viewport}:${layout.id}`)];
 }
 
 function slotContentRenderKey(slotName: string, viewport: string | undefined, layoutId: string): string {
@@ -680,26 +711,11 @@ function addLayoutItemDependency(layout: MarkVSpecLayoutGroup, item: MarkVSpecLa
     return;
   }
   if (item.type === "contains") {
-    dependencies.push({
-      source: { type: "entity", id: layout.id },
-      target: { type: "entity", id: item.targetId },
-      direction: "source-invalidates-target",
-      kind: "references"
-    });
+    dependencies.push(referenceDependency(layout.id, item.targetId));
   } else if (item.type === "field") {
-    dependencies.push({
-      source: { type: "entity", id: layout.id },
-      target: { type: "entity", id: item.elementId },
-      direction: "source-invalidates-target",
-      kind: "references"
-    });
+    dependencies.push(referenceDependency(layout.id, item.elementId));
   } else if (item.type === "slot") {
-    dependencies.push({
-      source: { type: "entity", id: layout.id },
-      target: { type: "entity", id: `slot:${item.name}` },
-      direction: "source-invalidates-target",
-      kind: "references"
-    });
+    dependencies.push(referenceDependency(layout.id, `slot:${item.name}`));
   }
 }
 
@@ -707,10 +723,5 @@ function addPartialDependencies(layout: MarkVSpecLayoutGroup, dependencies: Sema
   if (!layout.partial?.id) {
     return;
   }
-  dependencies.push({
-    source: { type: "entity", id: layout.id },
-    target: { type: "entity", id: layout.partial.id },
-    direction: "source-invalidates-target",
-    kind: "references"
-  });
+  dependencies.push(referenceDependency(layout.id, layout.partial.id));
 }

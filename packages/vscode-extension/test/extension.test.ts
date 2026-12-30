@@ -1979,6 +1979,40 @@ Screen element prose.
   assert.equal(scope.composition.elements.find((entry) => entry.id === "E-Name")?.origin.kind, "screen");
 });
 
+test("repeated notice rows reserve annotation space and keep both title links identifiable", () => {
+  for (const [suffix, title] of [["", "New opening"], ["-ja", "新店情報"]]) {
+    const name = `notice-row-navigation${suffix}.vspec.md`;
+    const source = readFileSync(resolve("../../examples/08-contracts", name), "utf8")
+      .replace("- row\n", "- row\n- align: end\n");
+    const html = renderPreviewHtml(
+      parseMarkVSpec(source),
+      { cspSource: "vscode-resource:" } as never,
+      { layout: true, element: true, action: true },
+      undefined,
+      name
+    );
+
+    assert.match(html, /\.mm-layout-row\[data-mm-placement\] > \.mm-element-wrap-annotated\{[^}]*display:grid/);
+    assert.doesNotMatch(html, /\.mm-layout-row\[data-mm-placement\] > \.mm-element-wrap-annotated\{[^}]*align-self:/);
+    assert.match(html, /\.mm-layout-row\[data-mm-placement\]:not\(\.mm-align-start,\.mm-align-center,\.mm-align-end,\.mm-align-stretch\) > \.mm-element-wrap-annotated\{align-self:stretch\}/);
+    assert.match(html, /\.mm-layout-row\[data-mm-placement\] > \.mm-element-wrap-annotated > \.mm-annotation-row\{[^}]*position:static;transform:none/);
+
+    const wireframe = stateWireframeSection(stateSection(html, "loaded"));
+    const rows = [...wireframe.matchAll(/<section class="mm-layout mm-layout-row mm-align-end[^>]*data-mm-id="L-Notice"[^>]*data-mm-placement="(\d+)"[^>]*>([\s\S]*?)<\/section>/g)];
+    assert.equal(rows.length, 2);
+    assert.notEqual(rows[0]?.[1], rows[1]?.[1]);
+    for (const [index, row] of rows.entries()) {
+      const body = row[2] ?? "";
+      assert.match(body, new RegExp(`data-mm-id="E-PublishedAt">2026-08-1${index}<`));
+      assert.match(body, new RegExp(`data-mm-id="E-BulletinLink" href="#">${title}</a>`));
+      for (const id of ["E-PublishedAt", "E-NoticeType", "E-BulletinLink"]) {
+        assert.match(body, new RegExp(markerBadge(id, "element")));
+      }
+      assert.match(body, new RegExp(actionBadge("A3", "A-ReadBulletin")));
+    }
+  }
+});
+
 test("does not render viewport filter controls in the preview shell", () => {
   const source = readFileSync(resolve("../../examples/04-real-world-screens/login-basic.vspec.md"), "utf8");
   const result = parseMarkVSpec(source);
@@ -3859,7 +3893,7 @@ locale: ja
   assert.doesNotMatch(scenarioSection, /2 rows/);
 });
 
-test("renders validation rules in client field and cross-field groups", () => {
+test("renders validation rules in field and cross-field groups", () => {
   const source = `---
 id: SCR-VALIDATIONS
 type: screen
@@ -3947,30 +3981,30 @@ locale: ja
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const section = docSectionByHeading(html, "Validations", "業務ルール");
-  const clientField = section.match(/<h3>クライアント単項目検証<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
-  const clientCrossField = section.match(/<h3>クライアント複合項目検証<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
+  const fieldChecks = section.match(/<h3>単項目検査<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
+  const crossField = section.match(/<h3>複合項目検査<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
 
-  assert.match(section, /<h3>クライアント単項目検証<\/h3>/);
-  assert.match(section, /<h3>クライアント複合項目検証<\/h3>/);
-  assert.doesNotMatch(section, /<h3>サーバ単項目検証<\/h3>/);
-  assert.doesNotMatch(section, /<h3>サーバ複合項目検証<\/h3>/);
-  assert.match(clientField, /<th>番号\/ID<\/th><th>対象<\/th><th>ルール<\/th><th>条件<\/th><th>メッセージ<\/th><th>エラーコード<\/th>/);
+  assert.match(section, /<h3>単項目検査<\/h3>/);
+  assert.match(section, /<h3>複合項目検査<\/h3>/);
+  assert.doesNotMatch(section, /<h3>(?:クライアント|サーバー)/u);
+  assert.equal(section.match(/data-validation-run="client">クライアント/g)?.length, 4);
+  assert.match(fieldChecks, /<th>番号\/ID<\/th><th>対象<\/th><th>ルール<\/th><th>条件<\/th><th>メッセージ<\/th><th>エラーコード<\/th>/);
   assert.doesNotMatch(section, /<th>結果<\/th>/);
   assert.doesNotMatch(section, /<th>範囲<\/th>|<th>実行<\/th>/);
-  assert.match(clientField, new RegExp(`<td>${refMessageChip("V-EmailRequired", "V-EmailRequired", "メール必須")}</td>`));
-  assert.match(clientField, new RegExp(`${markerBadge("1", "element")}\\.value is empty`));
-  assert.match(clientField, new RegExp(`<td>${refMessageChip("V-EmailUnique", "V-EmailUnique", "メール重複")}</td>`));
-  assert.match(clientField, /ERR-EMAIL-TAKEN/);
-  assert.doesNotMatch(clientField, /V-PasswordConfirmation|V-AccountConsistency/);
-  assert.match(clientCrossField, /<th>番号\/ID<\/th><th>対象<\/th><th>入力<\/th><th>チェック<\/th><th>条件<\/th><th>メッセージ<\/th><th>エラーコード<\/th>/);
-  assert.match(clientCrossField, new RegExp(`<td>${refMessageChip("V-PasswordConfirmation", "V-PasswordConfirmation", "パスワード確認")}</td>`));
-  assert.match(clientCrossField, new RegExp(`<li>${markerBadge("1", "element")}<\\/li><li>${markerBadge("2", "element")}<\\/li>`));
-  assert.match(clientCrossField, /same-as/);
-  assert.match(clientCrossField, new RegExp(`${markerBadge("1", "element")}\\.value equals ${markerBadge("2", "element")}\\.value`));
-  assert.doesNotMatch(clientCrossField, /V-PasswordConfirmation\.result/);
-  assert.match(clientCrossField, new RegExp(`<td>${refMessageChip("V-AccountConsistency", "V-AccountConsistency", "アカウント整合性")}</td>`));
-  assert.match(clientCrossField, /ERR-ACCOUNT-CONSISTENCY/);
-  assert.doesNotMatch(clientCrossField, /V-EmailRequired|V-EmailUnique/);
+  assert.match(fieldChecks, new RegExp(`<td>${refMessageChip("V-EmailRequired", "V-EmailRequired", "メール必須")}</td>`));
+  assert.match(fieldChecks, new RegExp(`${markerBadge("1", "element")}\\.value is empty`));
+  assert.match(fieldChecks, new RegExp(`<td>${refMessageChip("V-EmailUnique", "V-EmailUnique", "メール重複")}</td>`));
+  assert.match(fieldChecks, /ERR-EMAIL-TAKEN/);
+  assert.doesNotMatch(fieldChecks, /V-PasswordConfirmation|V-AccountConsistency/);
+  assert.match(crossField, /<th>番号\/ID<\/th><th>対象<\/th><th>入力<\/th><th>チェック<\/th><th>条件<\/th><th>メッセージ<\/th><th>エラーコード<\/th>/);
+  assert.match(crossField, new RegExp(`<td>${refMessageChip("V-PasswordConfirmation", "V-PasswordConfirmation", "パスワード確認")}</td>`));
+  assert.match(crossField, new RegExp(`<li>${markerBadge("1", "element")}<\\/li><li>${markerBadge("2", "element")}<\\/li>`));
+  assert.match(crossField, /same-as/);
+  assert.match(crossField, new RegExp(`${markerBadge("1", "element")}\\.value equals ${markerBadge("2", "element")}\\.value`));
+  assert.doesNotMatch(crossField, /V-PasswordConfirmation\.result/);
+  assert.match(crossField, new RegExp(`<td>${refMessageChip("V-AccountConsistency", "V-AccountConsistency", "アカウント整合性")}</td>`));
+  assert.match(crossField, /ERR-ACCOUNT-CONSISTENCY/);
+  assert.doesNotMatch(crossField, /V-EmailRequired|V-EmailUnique/);
 });
 
 test("renders empty validation rules section with none label", () => {
@@ -4613,19 +4647,19 @@ test("keeps validation required distinct from input required in single-field val
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const formControls = html.match(/<div class="element-detail-group"><h6 class="state-screen-detail-heading">Input Form Spec<\/h6>[\s\S]*?<\/table>/)?.[0] ?? "";
   const validationsSection = docSectionByHeading(html, "Validations");
-  const clientFieldValidations = validationsSection.match(/<h3>Client Field Validations<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
+  const fieldValidations = validationsSection.match(/<h3>Field Validations<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
 
   assert.match(formControls, /<th>Required<\/th>/);
   assert.doesNotMatch(formControls, /<th>Input Required<\/th>/);
   assert.match(formControls, new RegExp(`<td>${detailElementRef("3", "E-UsernameInput")}</td><td>Input</td><td>no</td>`));
   assert.match(formControls, new RegExp(`<td>${detailElementRef("4", "E-EmailInput")}</td><td>Input</td><td>no</td>`));
-  assert.match(clientFieldValidations, new RegExp(`<td rowspan="3">${refMessageChip("V1", "V-UsernameRules", "Username rules")}<\\/td><td rowspan="3">${markerBadge("3", "element")}<\\/td>`));
-  assert.match(clientFieldValidations, /<td>required<\/td>[\s\S]*<td>length: element <span class="mm-muted">\(min length: 3, max length: 40\)<\/span><\/td>[\s\S]*<td>pattern<\/td>/);
-  assert.match(clientFieldValidations, /Username is required\.[\s\S]*Username must be 3 to 40 lowercase letters, numbers, or hyphens\.[\s\S]*Username can contain lowercase letters, numbers, and hyphens\./);
-  assert.match(clientFieldValidations, new RegExp(`<td rowspan="2">${refMessageChip("V2", "V-EmailRules", "Email rules")}<\\/td><td rowspan="2">${markerBadge("4", "element")}<\\/td>`));
-  assert.match(clientFieldValidations, /<td>required<\/td>[\s\S]*<td>email<\/td>/);
-  assert.match(clientFieldValidations, new RegExp(`<td>range: element <span class="mm-muted">\\(min: 13, max: 120, step: 1\\)<\\/span><\\/td><td>${markerBadge("5", "element")}\\.value is present<\\/td><td>Age must be between 13 and 120\\.<\\/td>`));
-  assert.doesNotMatch(clientFieldValidations, /<th>Result<\/th>|<th>Condition<\/th>/);
+  assert.match(fieldValidations, new RegExp(`<td rowspan="3">${refMessageChip("V1", "V-UsernameRules", "Username rules")}<\\/td><td rowspan="3">${markerBadge("3", "element")}<\\/td>`));
+  assert.match(fieldValidations, /<td><span class="validation-run"[^>]*>(?:Client|Unspecified)<\/span> required<\/td>[\s\S]*<td>length: element <span class="mm-muted">\(min length: 3, max length: 40\)<\/span><\/td>[\s\S]*<td>pattern<\/td>/);
+  assert.match(fieldValidations, /Username is required\.[\s\S]*Username must be 3 to 40 lowercase letters, numbers, or hyphens\.[\s\S]*Username can contain lowercase letters, numbers, and hyphens\./);
+  assert.match(fieldValidations, new RegExp(`<td rowspan="2">${refMessageChip("V2", "V-EmailRules", "Email rules")}<\\/td><td rowspan="2">${markerBadge("4", "element")}<\\/td>`));
+  assert.match(fieldValidations, /<td><span class="validation-run"[^>]*>(?:Client|Unspecified)<\/span> required<\/td>[\s\S]*<td>email<\/td>/);
+  assert.match(fieldValidations, new RegExp(`<td><span class="validation-run"[^>]*>(?:Client|Unspecified)<\\/span> range: element <span class="mm-muted">\\(min: 13, max: 120, step: 1\\)<\\/span><\\/td><td>${markerBadge("5", "element")}\\.value is present<\\/td><td>Age must be between 13 and 120\\.<\\/td>`));
+  assert.doesNotMatch(fieldValidations, /<th>Result<\/th>|<th>Condition<\/th>/);
 });
 
 test("keeps field validation rule messages attached to their constraint rows", () => {
@@ -4664,11 +4698,11 @@ locale: en
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const validationsSection = docSectionByHeading(html, "Validations");
-  const clientFieldValidations = validationsSection.match(/<h3>Client Field Validations<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
+  const fieldValidations = validationsSection.match(/<h3>Field Validations<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
 
-  assert.match(clientFieldValidations, /<td>required<\/td><td>-<\/td><td>-<\/td><td>-<\/td>/);
-  assert.match(clientFieldValidations, /<td>email<\/td><td>-<\/td><td>Enter a valid email address\.<\/td><td>-<\/td>/);
-  assert.match(clientFieldValidations, /<td>pattern<\/td><td>-<\/td><td><ul class="spec-list"><li>Use a company address\.<\/li><li>Aliases are not allowed\.<\/li><\/ul><\/td><td>-<\/td>/);
+  assert.match(fieldValidations, /<td><span class="validation-run"[^>]*>(?:Client|Unspecified)<\/span> required<\/td><td>-<\/td><td>-<\/td><td>-<\/td>/);
+  assert.match(fieldValidations, /<td>email<\/td><td>-<\/td><td>Enter a valid email address\.<\/td><td>-<\/td>/);
+  assert.match(fieldValidations, /<td>pattern<\/td><td>-<\/td><td><ul class="spec-list"><li>Use a company address\.<\/li><li>Aliases are not allowed\.<\/li><\/ul><\/td><td>-<\/td>/);
 });
 
 test("expands length element validation shortcuts from accepted input metadata aliases", () => {
@@ -4706,10 +4740,10 @@ locale: en
   const result = parseMarkVSpec(source);
   const html = renderDesignDocumentHtml(result, renderMarkVSpecHtml(result, { includeStyles: false }));
   const validationsSection = docSectionByHeading(html, "Validations");
-  const clientFieldValidations = validationsSection.match(/<h3>Client Field Validations<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
+  const fieldValidations = validationsSection.match(/<h3>Field Validations<\/h3>[\s\S]*?<\/table>/)?.[0] ?? "";
 
   assert.equal(result.diagnostics.filter((diagnostic) => diagnostic.severity === "warning").length, 0);
-  assert.match(clientFieldValidations, /<td>length: element <span class="mm-muted">\(min length: 3, max length: 40\)<\/span><\/td>/);
+  assert.match(fieldValidations, /<td><span class="validation-run"[^>]*>(?:Client|Unspecified)<\/span> length: element <span class="mm-muted">\(min length: 3, max length: 40\)<\/span><\/td>/);
 });
 
 test("keeps required metadata in the input required column for input form specs", () => {
@@ -8918,7 +8952,7 @@ test("Preview identifies each validation check, target, condition and message in
       const source = readFileSync(`../../examples/${example}.vspec.md`, "utf8").replace(/^locale: .+$/m, "locale: " + locale);
       const html = renderPreviewHtml(parseMarkVSpec(source), { cspSource: "vscode-resource:" } as never,
         { layout: true, element: true, action: true }, undefined);
-      const section = html.split(locale === "ja" ? "クライアント単項目検証" : "Client Field Validations")[1]?.split("</table>")[0] ?? "";
+      const section = html.split(locale === "ja" ? "単項目検査" : "Field Validations")[1]?.split("</table>")[0] ?? "";
       const row = section.split("</tr>").find(r => r.includes(id)) ?? "";
       const content = row.replace(/<[^>]+>/gu, "");
       for (const value of [target, condition, message, check]) assert.ok(content.includes(value), content);
@@ -8946,8 +8980,8 @@ test("Mixed validation checks and constraints retain common and local messages i
       const preview = renderPreviewHtml(result, { cspSource: "vscode-resource:" } as never,
         { layout: true, element: true, action: true }, undefined);
       const heading = cross
-        ? (locale === "ja" ? "クライアント複合項目検証" : "Client Cross-field Validations")
-        : (locale === "ja" ? "クライアント単項目検証" : "Client Field Validations");
+        ? (locale === "ja" ? "複合項目検査" : "Cross-field Validations")
+        : (locale === "ja" ? "単項目検査" : "Field Validations");
       const table = preview.split(heading)[1]?.split("</table>")[0] ?? "";
       const rows = table.split("</tr>").slice(1, 4).map(row => row.replace(/<[^>]+>/gu, ""));
       assert.ok(rows[0]?.includes(check) && rows[0].includes("Enter a name."), rows.join("|"));

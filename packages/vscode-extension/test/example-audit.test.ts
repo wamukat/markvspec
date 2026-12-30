@@ -66,6 +66,24 @@ test("audits example preview regressions across shipped examples", () => {
   }
 });
 
+test("session errors expose the recheck trigger for the same planning action", () => {
+  for (const suffix of ["", "-ja"]) {
+    const findings: AuditFinding[] = [];
+    const [document] = loadExampleDocuments([
+      resolve(examplesRoot, `06-structured-sections/ordered-business-rules${suffix}.vspec.md`)
+    ], findings);
+    assert.deepEqual(findings, []);
+    const models = buildViewportStateScreenReadModels(document.result, document.result).flatMap(viewport => viewport.models);
+    for (const [state, trigger] of [["schedule", "E-Plan"], ["session-error", "E-Recheck"]]) {
+      const model = models.find(item => item.stateName === state);
+      assert(model);
+      const plan = stateScreenActionsForModel(document.result, model).find(action => action.id === "A-Plan");
+      assert.deepEqual(plan?.sharedTriggers?.filter(item => model.renderedIds.elementIds.has(item.elementId))
+        .map(item => item.elementId), [trigger]);
+    }
+  }
+});
+
 test("pass redemption shows exactly one outcome per preview and exported wireframe", () => {
   const findings: AuditFinding[] = [];
   const [document] = loadExampleDocuments([resolve(examplesRoot, "02-states/redeem-pass.vspec.md")], findings);
@@ -239,7 +257,9 @@ function auditElementTriggerActionVisibility(document: ExampleAuditDocument, fin
   for (const model of stateViewports.flatMap((stateViewport) => stateViewport.models)) {
     for (const action of stateScreenActionsForModel(document.result, model)) {
       const triggerElementId = action.trigger?.elementId;
-      if (!triggerElementId || model.renderedIds.elementIds.has(triggerElementId)) {
+      // A shared action can be triggered by a different button in the retry state.
+      const triggers = action.sharedTriggers ?? (action.trigger ? [action.trigger] : []);
+      if (!triggerElementId || triggers.some(trigger => model.renderedIds.elementIds.has(trigger.elementId))) {
         continue;
       }
       const dialogId = dialogActionIds.get(action.id);
@@ -500,3 +520,27 @@ function knownIssueMatches(knownIssue: KnownIssue, finding: AuditFinding): boole
     (!knownIssue.scenario || knownIssue.scenario === finding.scenario) &&
     (!knownIssue.id || knownIssue.id === finding.id);
 }
+
+test("case links point at the selected menu and news definitions, without exporting local paths", () => {
+  const root = resolve(examplesRoot, "05-reuse");
+  const findings: AuditFinding[] = [];
+  const [board] = loadExampleDocuments([resolve(root, "shared-board.vspec.md")], findings);
+  assert.deepEqual(findings, []);
+  for (const html of [board.html, board.standaloneHtml]) {
+    const cases = html.split('class="scenario-cases">')[1]?.split("</div>")[0];
+    assert.ok(cases);
+    assert.ok(!cases.includes(root));
+    for (const [file, doc, name, ref, branch] of [
+      ["shared-frame", "TPL-BOARD", "show-menu", "A-Expand.P1.open", "open"],
+      ["shared-news.partial", "PRT-NEWS", "refresh-failed", "A-Refresh.P1.failure", "failure"]
+    ]) {
+      const lines = readFileSync(resolve(root, file + ".vspec.md"), "utf8").split("\n");
+      for (const [source, text] of [["### " + name, name], ["- case: " + branch, ref]]) {
+        const line = lines.indexOf(source) + 1;
+        assert.ok(line > 0);
+        const anchor = cases.split(`data-mm-source-start-line="${line}" data-mm-source-document="${doc}">`)[1];
+        assert.ok(anchor?.split("<")[0].includes(text), cases);
+      }
+    }
+  }
+});

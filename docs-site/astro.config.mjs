@@ -17,6 +17,10 @@ function english(path) {
 
 // These sections moved independently of the rest of their original page.
 const movedSections = {
+  'ja/guide/actions': {
+    'まずこれだけ': 'manual/response/#白紙から作った画面に送信と受信を加える',
+    '送信と応答をたどる': 'manual/response/#白紙から作った画面に送信と受信を加える',
+  },
   'ja/recipes/pdf-export': {
     '配布前に原稿と環境をそろえる': 'manual/share/#vs-code-と-cli-の-pdf-を見比べる',
   },
@@ -33,15 +37,23 @@ const movedSections = {
   },
 };
 
+const keepFragment = new Set(['ja/guide/actions', 'ja/guide/validation', 'ja/guide/migration']);
+
 function redirect(path, href) {
   const refresh = `<meta http-equiv="refresh" content="0;url=${href}">`;
-  if (!movedSections[path]) return refresh;
-  const sections = Object.entries(movedSections[path]);
+  const preserve = keepFragment.has(path);
+  if (!movedSections[path] && !preserve) return refresh;
+  const sections = Object.entries(movedSections[path] ?? {});
+  const navigate = preserve
+    ? `const target = targets.get(key);
+    const [pathname, fragment] = (target ? '/markvspec/ja/' + target : ${JSON.stringify(href)}).split('#');
+    location.replace(pathname + location.search + (target ? '#' + fragment : location.hash));`
+    : `location.replace(targets.has(key) ? '/markvspec/ja/' + targets.get(key) : ${JSON.stringify(href)});`;
   return `<script>
     const targets = new Map(${JSON.stringify(sections)});
     let key;
     try { key = decodeURIComponent(location.hash.slice(1)); } catch {}
-    location.replace(targets.has(key) ? '/markvspec/ja/' + targets.get(key) : ${JSON.stringify(href)});
+    ${navigate}
   </script><noscript>${refresh}</noscript>`;
 }
 

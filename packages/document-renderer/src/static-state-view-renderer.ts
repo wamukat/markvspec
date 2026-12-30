@@ -1,8 +1,8 @@
-import { renderScenarioCases, renderLayoutNotes } from "./state-view-details.js";
+import { isStateViewConditionEvaluable, renderScenarioCases, renderLayoutNotes, renderRepeatScenarioRows } from "./state-view-details.js";
 import { appendDisplayOverlays } from "./display-overlays.js";
 import { stateViewAnchor } from "./state-comparison.js";
 import { renderActionOrigins } from "./action-origins.js";
-import { stateScreenActionsForModel, documentDisplayRenderer, buildViewportStateScreenReadModels, isPreviewEvaluableCondition, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
+import { stateScreenActionsForModel, documentDisplayRenderer, buildViewportStateScreenReadModels, layoutConditionValues, layoutDisplaySettings, propertyString, renderMarkVSpecHtml, resolveMarkVSpecEntityReference, sampleRowsAnchorId, scenarioRouteValues, stateScreenControlledPanelPlacementsForModel, stateScreenElementsForModel, stateScreenLayoutsForModel, stateScreenUnplacedLayoutIdsForModel, tableColumnSampleKeys } from "@markvspec/core/browser";
 import type { ControlledPanelPlacement, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderDisplayContentSpecBox,
@@ -21,7 +21,7 @@ type TableCell = string | undefined | null | {
 };
 
 export interface StaticStateViewRenderingSupport {
-  renderPartial?: import("@markvspec/core/browser").MarkVSpecRenderOptions["renderPartial"];
+  renderPartial?(model: StateScreenReadModel): import("@markvspec/core/browser").MarkVSpecRenderOptions["renderPartial"];
   code(value: string | undefined): string;
   consecutiveRowspans<T>(rows: T[], keyFor: (row: T, index: number) => string): number[];
   escapeHtml(value: string): string;
@@ -99,7 +99,8 @@ function renderStateScreenSection(
   const stateMessage = model.message ? `<p class="spec-empty state-message">${support.escapeHtml(model.message)}</p>` : "";
   const options: import("@markvspec/core/browser").MarkVSpecRenderOptions = {
     includeStyles,
-    renderPartial: support.renderPartial,
+    renderPartial: support.renderPartial?.(model),
+    templatePreview: model.templatePreview,
     showTemplateActionLabels: true,
     markerVisibility: { layout: true, element: true, action: true },
     messages,
@@ -115,7 +116,7 @@ function renderStateScreenSection(
   });
   const wireframe = appendDisplayOverlays(body, result, model.displayEffects, options);
   const stateNames = new Set(result.states.map((state) => state.name));
-  const elementSpecSupport = staticElementSpecRenderingSupport(support, stateNames, model.renderedIds.knownConditions);
+  const elementSpecSupport = staticElementSpecRenderingSupport(support, stateNames, model);
 
   return `<section class="doc-section state-screen-section"${stateViewTitleAttr}${stateAttrs}${viewportAttrs}>
   <section class="wireframe-print-section">
@@ -214,7 +215,7 @@ function renderStaticLayoutsSpecBox(
     support.escapeHtml(layout.kind || ""),
     ...(showOverview ? [overviews[index]] : []),
     renderStaticLayoutSettingItems(result, layout, messages, support),
-    renderStaticLayoutConditions(layout, messages, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), support, stateNames, model.renderedIds.knownConditions),
+    renderStaticLayoutConditions(layout, messages, Boolean(controlledPlacementsByLayoutId.get(layout.id)?.length), support, stateNames, model),
     renderStaticLayoutNotes(result, layout, support)
   ]);
   const sectionProse = result.sectionProse.filter((candidate) => candidate.kind === "Layout" && candidate.viewport === model.viewport);
@@ -284,7 +285,8 @@ function staticLayoutSettingItems(layout: StaticParsedLayout, messages: Renderer
     ["justify", settings.justify],
     ["overlay", settings.overlay],
     ["gap", settings.gap],
-    ["wrap", settings.wrap?.toString()]
+    ["wrap", settings.wrap?.toString()],
+    [messages.repeatSource, layout.repeat?.src]
   ].filter(([, value]) => value) as Array<[string, string | true]>;
   return entries.map(([key, value]) => `${support.escapeHtml(key)}: ${support.escapeHtml(value === true ? messages.requiredYes : value)}`);
 }
@@ -316,8 +318,8 @@ function renderStaticDetailRefId(id: string, support: StaticStateViewRenderingSu
   return `<span class="mm-detail-ref-id">${support.escapeHtml(id)}</span>`;
 }
 
-function renderStaticLayoutConditions(layout: StaticParsedLayout, messages: RendererMessages, controlledPanel: boolean, support: StaticStateViewRenderingSupport, stateNames: ReadonlySet<string>, known?: ReadonlySet<string>): string {
-  const annotate = (condition: string) => known?.has(condition) || isPreviewEvaluableCondition(condition, stateNames) ? condition : `${condition} ${messages.conditionNotEvaluated}`;
+function renderStaticLayoutConditions(layout: StaticParsedLayout, messages: RendererMessages, controlledPanel: boolean, support: StaticStateViewRenderingSupport, stateNames: ReadonlySet<string>, model: StateScreenReadModel): string {
+  const annotate = (condition: string) => isStateViewConditionEvaluable(condition, layout, stateNames, model) ? condition : `${condition} ${messages.conditionNotEvaluated}`;
   const conditions = [
     ...layoutConditionValues(layout, "visible when").map((condition) => [messages.conditionVisibleShort, annotate(condition)]),
     ...layoutConditionValues(layout, "hidden when").map((condition) => [messages.conditionHiddenShort, annotate(condition)]),
@@ -360,8 +362,9 @@ function renderScenarioSamplesBox(
     .map((sample) => renderScenarioSampleRowsBlock(result, model, sample, elementById.get(sample.elementId), messages, support))
     .filter(Boolean)
     .join("");
+  const targetHeader = model.scenarioExplicitSamples.some((sample) => sample.elementId.startsWith("L-")) ? messages.target : messages.elements;
   const samplesTable = rows.length > 0
-    ? support.renderTable([messages.elements, messages.sample], rows)
+    ? support.renderTable([targetHeader, messages.sample], rows)
     : "";
   return `<aside class="scenario-samples-box">
     <h6 class="state-screen-detail-heading">${support.escapeHtml(messages.scenarioSamples)}</h6>
@@ -414,7 +417,8 @@ function renderScenarioSampleRowsBlock(
   if (!sample.rows) {
     return "";
   }
-  const rowsTable = renderScenarioSampleRowsTable(sample.rows.rows, element, support);
+  const rowsTable = sample.elementId.startsWith("L-") ? renderRepeatScenarioRows(sample.rows, support.escapeHtml)
+    : renderScenarioSampleRowsTable(sample.rows.rows, element, support);
   if (!rowsTable) {
     return "";
   }
@@ -483,13 +487,13 @@ function scenarioSampleCellValue(fields: Record<string, string>, keys: string[])
   return "";
 }
 
-function staticElementSpecRenderingSupport(support: StaticStateViewRenderingSupport, stateNames: ReadonlySet<string>, known?: ReadonlySet<string>): StaticElementSpecRenderingSupport {
+function staticElementSpecRenderingSupport(support: StaticStateViewRenderingSupport, stateNames: ReadonlySet<string>, model: StateScreenReadModel): StaticElementSpecRenderingSupport {
   return {
     code: support.code,
     consecutiveRowspans: support.consecutiveRowspans,
     escapeHtml: support.escapeHtml,
     renderCondition: (condition) => renderCondition(condition, support),
-    renderElementConditionSummary: (element, messages) => renderElementConditionSummary(element, messages, support, stateNames, known),
+    renderElementConditionSummary: (element, messages) => renderElementConditionSummary(element, messages, support, stateNames, model),
     renderExpressionTokens: (source) => renderExpressionTokens(source, support),
     renderPreviewIcon: renderStaticPreviewIcon,
     renderScenarioSampleElementRef: (result, elementId) => renderElementDetailReference(result, elementId, support),
@@ -513,11 +517,11 @@ function renderElementConditionSummary(
   messages: RendererMessages,
   support: StaticStateViewRenderingSupport,
   stateNames: ReadonlySet<string>,
-  known?: ReadonlySet<string>
+  model: StateScreenReadModel
 ): string {
   const renderVisibility = (condition: string) => {
     const rendered = renderCondition(condition, support);
-    return known?.has(condition) || isPreviewEvaluableCondition(condition, stateNames) ? rendered : `${rendered} ${support.escapeHtml(messages.conditionNotEvaluated)}`;
+    return isStateViewConditionEvaluable(condition, element, stateNames, model) ? rendered : `${rendered} ${support.escapeHtml(messages.conditionNotEvaluated)}`;
   };
   const visibleRows = [
     ...element.visibleWhen.map((condition) => `${messages.conditionVisibleShort}: ${renderVisibility(condition)}`),

@@ -125,3 +125,11 @@ markvspec evaluate flow/receipt.vspec.md first.json
 受け取った値で何が表示されるかは、[表示式を別に評価します](views.md#表示式と画面データ)。上の `redisplay.json` の `model` だけを残した `{"model":{"receipt":{"number":null,"failed":false}}}` を `notice.json` に保存し、`markvspec evaluate flow/receipt.vspec.md notice.json` を実行します。`display` で `E-Notice` の `result.value` が `email` になることを確認します。
 
 値を渡す画面を増やしたら、[プロジェクト全体で参照と診断を確認](project.md)します。
+
+## 別タブからの入力と確定を照合する
+
+確認画面に残っているポイントは、別タブで入力し直した後も交換に使えるでしょうか。[ポイント交換の入力](../../../examples/08-contracts/redemption-entry-ja.vspec.md)、[ポイント交換の確認](../../../examples/08-contracts/redemption-review-ja.vspec.md)、[ポイント交換の完了](../../../examples/08-contracts/redemption-receipt-ja.vspec.md) を開きます。「ポイント交換の確認」の Actions 末尾にある **別タブで入力し直した場合** を探してください。各例は同じ前提から始まります。
+
+自分の画面仕様書を直すときは、`Screen Data` の `source` と `scope` を Actions と照合し、値を作る操作、読む操作、値が消える条件を確かめます。入力画面では、同じ公開パスへの `save` が最新申込を上書きする箇所を探します。確認画面では `restore` が値を残して読む箇所を探し、表示用の詳細、最新申込、識別子に固定した値を見比べます。初回確定でどの値を照合し、どれを `consume` で読んでから取り除くか、どれを `discard` で破棄するかをたどり、再送で先に読む保存済み結果も確かめます。補足では、別タブの入力 POST 後に確認 GET を挟む場合と挟まない場合や、再送する場合の分岐、遷移先、交換に使う値と要求回数を見比べてください。
+
+[受け渡しの検査](../reference/actions.md#ケースごとの画面間データ)では公開パスや項目の型を照合できます。操作順、識別子の有効性、交換結果と要求回数は、補足の期待結果を Actions と検証定義に照らし合わせ、業務アプリ側で確認します。

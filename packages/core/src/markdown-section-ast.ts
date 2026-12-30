@@ -1,5 +1,5 @@
 import type { BlockContent, Blockquote, Content, Heading, List, ListItem, Paragraph, RootContent } from "mdast";
-import { grammarSectionForTitle, type GrammarSectionKind } from "./grammar-definition.js";
+import { grammarSectionForTitle, type GrammarSectionKind } from "./grammar-runtime.js";
 import type { MarkdownDocument } from "./markdown-document.js";
 
 export interface SourcePosition {
@@ -188,6 +188,12 @@ function normalizeIdPart(value: string): string {
   return value.trim().replace(/\s+/g, "-");
 }
 
+function blockSource(node: RootContent | Content, document: MarkdownDocument) {
+  const sourceLines = sourceLinesIfPresent(node, document);
+  const range = sourceRangeIfPresent(node);
+  return { ...(sourceLines ? { sourceLines } : {}), ...(range ? { range } : {}) };
+}
+
 function toBlockAst(node: RootContent | Content, document: MarkdownDocument): BlockAst {
   if (node.type === "heading") {
     return {
@@ -197,8 +203,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
       children: [],
       sourceNodeType: node.type,
       sourceNodeId: sourceNodeId(node),
-      ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-      ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+      ...blockSource(node, document)
     };
   }
 
@@ -214,8 +219,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
         children: [],
         sourceNodeType: node.type,
         sourceNodeId: sourceNodeId(node),
-        ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-        ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+        ...blockSource(node, document)
       };
     }
     return paragraphBlock(node, document);
@@ -241,8 +245,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
       sourceNodeType: node.type,
       sourceNodeId: sourceNodeId(node),
       ...(node.lang ? { lang: node.lang } : {}),
-      ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-      ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+      ...blockSource(node, document)
     };
   }
 
@@ -252,8 +255,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
       children: [],
       sourceNodeType: node.type,
       sourceNodeId: sourceNodeId(node),
-      ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-      ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+      ...blockSource(node, document)
     };
   }
 
@@ -264,8 +266,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
       children: [],
       sourceNodeType: node.type,
       sourceNodeId: sourceNodeId(node),
-      ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-      ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+      ...blockSource(node, document)
     };
   }
 
@@ -277,8 +278,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
       children: childrenOf(node).map((child) => toBlockAst(child, document)),
       sourceNodeType: node.type,
       sourceNodeId: sourceNodeId(node),
-      ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-      ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+      ...blockSource(node, document)
     };
   }
 
@@ -288,8 +288,7 @@ function toBlockAst(node: RootContent | Content, document: MarkdownDocument): Bl
     children: childrenOf(node).map((child) => toBlockAst(child, document)),
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
-    ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-    ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+    ...blockSource(node, document)
   };
 }
 
@@ -317,8 +316,7 @@ function paragraphBlock(node: Paragraph, document: MarkdownDocument): ParagraphB
     children: [],
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
-    ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-    ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+    ...blockSource(node, document)
   };
 }
 
@@ -369,8 +367,7 @@ function listBlock(node: List, document: MarkdownDocument): ListBlockAst {
     children: node.children.map((child) => listItemBlock(child, document)),
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
-    ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-    ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+    ...blockSource(node, document)
   };
 }
 
@@ -382,8 +379,7 @@ function listItemBlock(node: ListItem, document: MarkdownDocument): ListItemBloc
     children,
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
-    ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-    ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+    ...blockSource(node, document)
   };
 }
 
@@ -393,8 +389,7 @@ function blockquoteBlock(node: Blockquote, document: MarkdownDocument): Blockquo
     children: node.children.map((child) => toBlockAst(child as BlockContent, document)),
     sourceNodeType: node.type,
     sourceNodeId: sourceNodeId(node),
-    ...(sourceLinesIfPresent(node, document) ? { sourceLines: sourceLinesIfPresent(node, document) } : {}),
-    ...(sourceRangeIfPresent(node) ? { range: sourceRangeIfPresent(node) } : {})
+    ...blockSource(node, document)
   };
 }
 

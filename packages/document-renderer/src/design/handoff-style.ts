@@ -1,6 +1,8 @@
+import { fieldValidationTraceCss, fieldValidationTracePrintCss } from "../field-validation-trace.js";
 import { tableHoverCss } from "./table-hover.js";
 
 export const handoffStyle = `
+${fieldValidationTraceCss}
 *{box-sizing:border-box}
 html{background:#e8eff1;color:#183347;font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;overflow-wrap:anywhere}
 body{margin:0}
@@ -65,10 +67,10 @@ figcaption{color:#365c6f;font-size:.88em;padding:.4em .7em;background:#f2f7f8}
 .mm-element-select .field-value{padding-right:1.6em;position:relative}
 .mm-element-select .field-value:after{content:"▾";position:absolute;right:.45em;top:4px}
 .mm-element-textarea .field-value{min-height:4.2em}
-:is(.mm-element-checkbox,.mm-element-switch,.mm-element-radiogroup,.mm-element-checkboxgroup) .field-value{border:0;padding:0;min-height:0}
+:is(.mm-element-checkbox,.mm-element-switch,.mm-element-radiogroup,.mm-element-checkboxgroup,.mm-element-choicegroup) .field-value{border:0;padding:0;min-height:0}
 .field-option{display:block;break-inside:avoid}
 .field-check{display:inline-block;vertical-align:middle;text-align:center;border:1px solid #436477;width:1.25em;line-height:1.15em;height:1.25em;margin-right:.4em}
-.mm-element-radiogroup .field-check{border-radius:50%}
+.mm-element-radiogroup .field-check,.field-option-radio .field-check{border-radius:50%}
 .mm-element-switch .field-check{border-radius:1em;width:2em}
 .mm-element-switch .field-check.on{text-align:right}
 .mm-element-switch .field-check.off{text-align:left}
@@ -111,6 +113,7 @@ h1{font-size:1.6em}
 .drawing>.mm-wireframe,.drawing>div>.mm-wireframe{min-width:0;padding:5px}
 }
 @media print{
+${fieldValidationTracePrintCss}
 .field-panel,.field-panel:popover-open{display:none!important}
 .drawing .field-open{min-height:0;min-width:0;text-decoration:none}
 html,body{background:white}

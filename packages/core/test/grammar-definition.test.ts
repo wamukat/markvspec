@@ -37,15 +37,18 @@ test("grammar query API exposes allowed keys and canonical checks by context", (
   assert.equal(isGrammarStructuredItemCanonical("action.process-detail", "Effects"), false);
   assert.ok(grammarAllowedStructuredItemKeys("action.process-syntax").includes("params"));
   assert.ok(grammarStructuredItemContexts().includes("element.common-property"));
+  assert.equal(isGrammarStructuredItemCanonical("action.display-property", "match by"), true);
 });
 
 test("grammar definition covers structured section property contexts", () => {
   assert.deepEqual(grammarAllowedStructuredItemKeys("form-group.property"), ["marker", "description", "purpose", "fields", "submit"]);
-  assert.deepEqual(grammarAllowedStructuredItemKeys("view-context.property"), ["type", "values"]);
+  assert.deepEqual(grammarAllowedStructuredItemKeys("view-context.property"), ["type", "scope", "values"]);
   assert.deepEqual(grammarAllowedStructuredItemKeys("view-context-sample.property"), ["view context key"]);
-  assert.ok(grammarAllowedStructuredItemKeys("preview-scenario.property").includes("samples"));
+  for (const key of ["samples", "template", "partials"]) {
+    assert.ok(grammarAllowedStructuredItemKeys("preview-scenario.property").includes(key));
+  }
   assert.deepEqual(grammarAllowedStructuredItemKeys("preview-scenario.route-property"), ["route parameter key"]);
-  assert.deepEqual(grammarAllowedStructuredItemKeys("preview-scenario.sample-property"), ["element id", "source row key"]);
+  assert.deepEqual(grammarAllowedStructuredItemKeys("preview-scenario.sample-property"), ["element id", "layout id", "validation id", "rows", "row", "source row key"]);
   assert.ok(grammarAllowedStructuredItemKeys("validation.property").includes("error code"));
   assert.ok(grammarAllowedStructuredItemKeys("business-rule.property").includes("messages"));
   assert.ok(grammarAllowedStructuredItemKeys("error-code.property").includes("business rule"));
@@ -55,6 +58,15 @@ test("grammar definition covers structured section property contexts", () => {
   assert.equal(historyEntry.classification, "represented-extension");
   assert.equal(historyEntry.represented, true);
   assert.equal(historyEntry.diagnosticSeverity, "info");
+});
+
+test("grammar distinguishes rule check descriptions from Process guards", () => {
+  assert.ok(isGrammarStructuredItemCanonical("business-rule.property", "first violation"));
+  assert.ok(isGrammarStructuredItemCanonical("action.process-detail", "check"));
+  assert.ok(isGrammarStructuredItemCanonical("action.process-detail", "includes violation"));
+  assert.deepEqual(grammarAllowedStructuredItemKeys("action.check-property"), ["when", "passed", "violation"]);
+  assert.ok(!isGrammarStructuredItemCanonical("action.process-detail", "passed"));
+  assert.ok(isGrammarStructuredItemCanonical("validation.property", "check"));
 });
 
 test("grammar hard-code inventory maps parser-local structured items to follow-up tickets", () => {

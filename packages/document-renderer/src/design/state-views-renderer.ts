@@ -1,4 +1,4 @@
-import { renderScenarioCases } from "../state-view-details.js";
+import { renderScenarioCases, renderRepeatScenarioRows } from "../state-view-details.js";
 import {
   preferredLayoutGroupForViewport,
   propertyString as corePropertyString,
@@ -189,8 +189,9 @@ function renderScenarioSamplesBox(
     .map((sample) => renderScenarioSampleRowsBlock(context, model, sample, elementById.get(sample.elementId)))
     .filter(Boolean)
     .join("");
+  const targetHeader = model.scenarioExplicitSamples.some((sample) => sample.elementId.startsWith("L-")) ? "target" : "elements";
   const samplesTable = rows
-    ? `<div class="spec-table-wrap"><table class="spec-table scenario-samples-table"><thead><tr><th>${format.label("elements")}</th><th>${format.label("sample")}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    ? `<div class="spec-table-wrap"><table class="spec-table scenario-samples-table"><thead><tr><th>${format.label(targetHeader)}</th><th>${format.label("sample")}</th></tr></thead><tbody>${rows}</tbody></table></div>`
     : "";
   return `<aside class="scenario-samples-box">
     <h6 class="state-screen-detail-heading">${format.label("scenarioSamples")}</h6>
@@ -256,7 +257,8 @@ function renderScenarioSampleRowsBlock(
   if (!sample.rows) {
     return "";
   }
-  const rowsTable = renderScenarioSampleRowsTable(context, sample.rows.rows, element);
+  const rowsTable = sample.elementId.startsWith("L-") ? renderRepeatScenarioRows(sample.rows, format.escapeHtml)
+    : renderScenarioSampleRowsTable(context, sample.rows.rows, element);
   if (!rowsTable) {
     return "";
   }

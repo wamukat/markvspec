@@ -6,6 +6,8 @@ A layout sets the position and order of elements on a screen. To move a button a
 
 For each [viewport](#viewport), define [groups](#groups) and specify their [layout modes](#modes) and [items](#items). To practice reordering, [move a button in Hello Screen](../guide/layout.md#move-a-button-above-a-paragraph).
 
+To display the same layout for each item in a list, [repeat the layout for each data row](#repeat-layout).
+
 If an element you placed does not appear, [check what might be hiding it](#when-an-element-is-missing).
 
 ## Viewport
@@ -91,6 +93,46 @@ Write `- wrap: false` below `- row`, before `#### Items`. Text within a child an
 
 See [Grammar](grammar.md#layout-metadata-properties) for all keys. Unknown keys are preserved with an informational diagnostic.
 
+<div id="repeat-layout"></div>
+
+<div id="repeat-a-layout-for-each-data-row"></div>
+
+## Repeated layouts
+
+When the number of questions or interests varies, define the layout for one item and add `repeat:`. Point `src` at the row list and use `description` to record where the data comes from and any preprocessing.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### L-Question One question
+
+- stack
+- repeat:
+  - src: ${data.questions}
+- description: Questions after retrieval and normalization.
+
+#### Items
+
+- E-QuestionText
+- E-Answer
+```
+
+A layout can repeat at one level. A missing source or a nested layout repetition triggers a diagnostic.
+
+### Row values and references
+
+Inside the repeated layout, `text`, `label`, `checked` and `visible when` can refer to the current row with `${row.fieldName}`. Write `text: ${row.questionContent}` to show the current question and `visible when: ${row.requiredCode} = "1"` to show a required badge when that code is the string `"1"`. Numbers and booleans are distinct values. Each repeated layout has its own rows. The specification keeps the same element and layout IDs for every instance.
+
+Use [dynamic ChoiceGroup options](elements.md#choice-group) for the options inside a question. Provide [scenario rows](sections.md#repeat-scenario-rows) to see the layout with example data. If a button is enabled only when there are rows, declare the relevant states and visibility or availability conditions in the specification.
+
+<div id="row-placement"></div>
+
+<div id="find-the-repeated-layout-that-owns-a-control"></div>
+
+### Control placement in repeated layouts
+
+Trace the element ID through the composed `Items` and their child layouts. A definition under `Elements` alone gives it no placement. Text in a Table cell also gives it no placement. Check each viewport separately. In [Messages](../../../examples/showcase/message-row-navigation.html), the repeated links are placed in the mobile layout, while the desktop Table describes the link column as text.
+
+For [`row from`](actions.md#row-from), two different repeated placements of the triggering element in one viewport make its origin ambiguous. When the element is absent from a viewport, the action details report the unverified placement for that view. To [match a field error to a repeated row](actions.md#match-by), the input needs one placement inside a repeated Layout in each viewport. Multiple placements, an absent input or an input outside a repeat lead to a diagnostic for the affected viewport.
+
 ## Conditions
 
 For a normal wireframe, the preview checks each group on the path to the element. Here the screen declares `editing`, `saving` and `closed`.
@@ -141,7 +183,9 @@ Replace the line on the form with the two visibility conditions below. Keep the 
 
 Check that the warning clears and the form disappears in `accepted`. A missing warning alone does not prove that the preview evaluated the condition.
 
-## When an element is missing
+<div id="when-an-element-is-missing"></div>
+
+## Missing elements
 
 If a control is missing, check the [viewport](#viewport), its [placement](#items) and its [parents’ conditions](#conditions).
 

@@ -6,7 +6,6 @@ import {
   parseElementSectionSemantics,
   parseLayoutSectionSemantics,
   parseSmallSectionSemantics,
-  sectionSemanticPayloadValues,
   type SectionSemanticMetadata,
   type SectionSemanticResult,
   type SemanticDependency
@@ -66,7 +65,7 @@ export function computeMarkVSpecRenderInvalidation(previousSource: string, curre
       }
     }
   }
-  const safePartial = safePartialRenderInvalidation(previous, current, changedSectionIds, impactedRenderKeys);
+  const safePartial = safePartialRenderInvalidation(previous, current, changedSectionIds);
   const diagnosticsMayChange = safePartial.diagnosticsMayChange
     || previous.layoutWrapDiagnosticFingerprint !== current.layoutWrapDiagnosticFingerprint;
 
@@ -85,11 +84,21 @@ export function computeMarkVSpecRenderInvalidation(previousSource: string, curre
   };
 }
 
+function fullRender(fullRenderReasons: string[], diagnosticsMayChange = true): SafePartialDecision {
+  return {
+    requiresFullRender: true,
+    impactedRenderKeys: [],
+    wireframeRenderKeys: [],
+    previewDocumentRenderKeys: [],
+    diagnosticsMayChange,
+    fullRenderReasons
+  };
+}
+
 function safePartialRenderInvalidation(
   previous: ReturnType<typeof renderSemanticsForSource>,
   current: ReturnType<typeof renderSemanticsForSource>,
-  changedSectionIds: string[],
-  impactedRenderKeys: Set<string>
+  changedSectionIds: string[]
 ): SafePartialDecision {
   if (changedSectionIds.length === 0) {
     return {
@@ -102,22 +111,18 @@ function safePartialRenderInvalidation(
     };
   }
 
-  if (changedSectionIds.length === 1 && changedSectionIds[0] === "section:Elements") {
-    return safePartialElementInvalidation(previous, current, impactedRenderKeys);
+  const hasRepeat = previous.hasRepeat || current.hasRepeat;
+  if (!hasRepeat) {
+    if (changedSectionIds.length === 1 && changedSectionIds[0] === "section:Elements") {
+      return safePartialElementInvalidation(previous, current);
+    }
+
+    if (changedSectionIds.length === 1 && changedSectionIds[0]?.startsWith("section:Layout")) {
+      return safePartialLayoutInvalidation(previous, current);
+    }
   }
 
-  if (changedSectionIds.length === 1 && changedSectionIds[0]?.startsWith("section:Layout")) {
-    return safePartialLayoutInvalidation(previous, current, impactedRenderKeys);
-  }
-
-  return {
-    requiresFullRender: true,
-    impactedRenderKeys: [...impactedRenderKeys].sort(),
-    wireframeRenderKeys: [],
-    previewDocumentRenderKeys: [],
-    diagnosticsMayChange: true,
-    fullRenderReasons: ["Changed sections are not limited to Elements or a safe Layout."]
-  };
+  return fullRender([hasRepeat ? "Repeated layouts require rendering their placements together." : "Changed sections are not limited to Elements or a safe Layout."]);
 }
 
 function renderSemanticsForSource(source: string): {
@@ -126,8 +131,10 @@ function renderSemanticsForSource(source: string): {
   sections: SectionRenderSemantics[];
   dependencies: SemanticDependency[];
   elements: MarkVSpecElement[];
+  fieldValidationFields: Set<string>;
   formGroups: MarkVSpecFormGroup[];
   layoutGroups: MarkVSpecLayoutGroup[];
+  hasRepeat: boolean;
   layoutWrapDiagnosticFingerprint: string;
   states: string[];
 } {
@@ -140,10 +147,31 @@ function renderSemanticsForSource(source: string): {
   ]);
   const layoutSemantics = parseLayoutSectionSemantics(document);
   const smallSemantics = parseSmallSectionSemantics(document);
-  const smallPayloads = smallSemantics.sectionResults.map((result) => result.payload);
+  const actionSemantics = parseActionSectionSemantics(document);
+  // Trace links embed both the owner and reference lines. Markdown block text
+  // alone misses shifts caused by blank lines or edits in earlier sections.
+  const rules = smallSemantics.rules;
+  const actions = actionSemantics.actions;
+  const hasRuleTrace = rules.some(rule => rule.firstViolation) || actions.some(action =>
+    action.processSteps.some(step => step.checks || step.outcomes.some(outcome => outcome.checks || outcome.includesViolations)));
+  const fieldValidationFields = new Set(actions.flatMap(action => action.processSteps.flatMap(step =>
+    (step.validationsForFields ?? []).map(sequence => sequence.fieldId))));
+  const lineAwareSections = new Set<string>();
+  if (hasRuleTrace) {
+    lineAwareSections.add("Actions");
+    lineAwareSections.add("BusinessRules");
+  }
+  if (fieldValidationFields.size) {
+    for (const kind of ["Actions", "Validations", "FieldValidations", "CrossFieldValidations"]) lineAwareSections.add(kind);
+  }
+  for (const section of sections) {
+    if (lineAwareSections.has(section.kind)) {
+      fingerprints.set(section.id, sectionFingerprint(section, true));
+    }
+  }
   const sectionResults = [
     ...layoutSemantics.sectionResults,
-    ...parseActionSectionSemantics(document).sectionResults,
+    ...actionSemantics.sectionResults,
     ...smallSemantics.sectionResults
   ];
   const elementSemantics = parseElementSectionSemantics(document);
@@ -158,13 +186,16 @@ function renderSemanticsForSource(source: string): {
     sections: sectionRenderSemantics,
     dependencies: sectionRenderSemantics.flatMap((result) => result.dependencies),
     elements: elementSemantics.elements,
-    formGroups: sectionSemanticPayloadValues(smallPayloads, "formGroups"),
+    fieldValidationFields,
+    formGroups: smallSemantics.formGroups,
     layoutGroups: layoutSemantics.layoutGroups,
+    hasRepeat: layoutSemantics.layoutGroups.some((layout) => layout.repeat !== undefined)
+      || layoutSemantics.slotContents.some((slot) => slot.layoutGroups.some((layout) => layout.repeat !== undefined)),
     layoutWrapDiagnosticFingerprint: JSON.stringify([
       ...layoutSemantics.layoutGroups.flatMap(layoutWrapDiagnostics),
       ...layoutSemantics.slotContents.flatMap((slot) => slot.layoutGroups.flatMap(layoutWrapDiagnostics))
     ]),
-    states: sectionSemanticPayloadValues(smallPayloads, "states").map((state) => state.name)
+    states: smallSemantics.states.map((state) => state.name)
   };
 }
 
@@ -181,77 +212,42 @@ function sectionRenderSemanticsForResult(
   };
 }
 
+function singleChange<T>(
+  previous: T[], current: T[], key: (item: T) => string, fingerprint: (item: T) => string, kind: "Layout" | "Element"
+): { before: T; after: T } | SafePartialDecision {
+  const index = (items: T[]) => new Map(items.map(item => [key(item), item]));
+  const oldItems = index(previous);
+  const newItems = index(current);
+  if (oldItems.size !== newItems.size || [...oldItems.keys()].some(id => !newItems.has(id))) {
+    return fullRender([kind === "Layout" ? "Layout IDs or viewports changed." : "Element IDs changed."]);
+  }
+  const changes = [];
+  for (const [id, before] of oldItems) {
+    const after = newItems.get(id)!;
+    if (fingerprint(before) !== fingerprint(after)) changes.push({ before, after });
+  }
+  return changes.length === 1 ? changes[0]
+    : fullRender([`${kind} changes do not target exactly one existing ${kind.toLowerCase()}.`]);
+}
+
 function safePartialElementInvalidation(
   previous: ReturnType<typeof renderSemanticsForSource>,
-  current: ReturnType<typeof renderSemanticsForSource>,
-  impactedRenderKeys: Set<string>
+  current: ReturnType<typeof renderSemanticsForSource>
 ): SafePartialDecision {
-  const previousById = new Map(previous.elements.map((element) => [element.id, element]));
-  const currentById = new Map(current.elements.map((element) => [element.id, element]));
-  const previousIds = [...previousById.keys()].sort();
-  const currentIds = [...currentById.keys()].sort();
-  if (JSON.stringify(previousIds) !== JSON.stringify(currentIds)) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: ["Element IDs changed."]
-    };
-  }
-
-  const changedElementIds = previousIds.filter((id) => {
-    const previousElement = previousById.get(id);
-    const currentElement = currentById.get(id);
-    return previousElement && currentElement && elementPartialFingerprint(previousElement) !== elementPartialFingerprint(currentElement);
-  });
-  if (changedElementIds.length !== 1) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: ["Element changes do not target exactly one existing element."]
-    };
-  }
-
-  const elementId = changedElementIds[0];
-  const previousElement = previousById.get(elementId);
-  const currentElement = currentById.get(elementId);
-  if (!previousElement || !currentElement) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: ["Element target is missing before or after the change."]
-    };
-  }
-
+  const change = singleChange(previous.elements, current.elements, element => element.id, elementPartialFingerprint, "Element");
+  if ("requiresFullRender" in change) return change;
+  const { before: previousElement, after: currentElement } = change;
+  const elementId = currentElement.id;
   const unsafeReasons = unsafeElementPartialReasons(previousElement, currentElement);
+  if (current.fieldValidationFields.has(elementId) && previousElement.properties.label !== currentElement.properties.label) {
+    unsafeReasons.push(`A field label used in a validation sequence changed: ${elementId}.`);
+  }
   if (unsafeReasons.length > 0) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: unsafeReasons
-    };
+    return fullRender(unsafeReasons);
   }
   const layoutContextReasons = unsafeLayoutContextReasons(current.layoutGroups, elementId);
   if (layoutContextReasons.length > 0) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: false,
-      fullRenderReasons: layoutContextReasons
-    };
+    return fullRender(layoutContextReasons, false);
   }
 
   const wireframeRenderKeys = [`element:${elementId}`];
@@ -268,64 +264,14 @@ function safePartialElementInvalidation(
 
 function safePartialLayoutInvalidation(
   previous: ReturnType<typeof renderSemanticsForSource>,
-  current: ReturnType<typeof renderSemanticsForSource>,
-  impactedRenderKeys: Set<string>
+  current: ReturnType<typeof renderSemanticsForSource>
 ): SafePartialDecision {
-  const previousByKey = new Map(previous.layoutGroups.map((layout) => [layoutIdentity(layout), layout]));
-  const currentByKey = new Map(current.layoutGroups.map((layout) => [layoutIdentity(layout), layout]));
-  const previousKeys = [...previousByKey.keys()].sort();
-  const currentKeys = [...currentByKey.keys()].sort();
-  if (JSON.stringify(previousKeys) !== JSON.stringify(currentKeys)) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: ["Layout IDs or viewports changed."]
-    };
-  }
-
-  const changedLayoutKeys = previousKeys.filter((key) => {
-    const previousLayout = previousByKey.get(key);
-    const currentLayout = currentByKey.get(key);
-    return previousLayout && currentLayout && layoutPartialFingerprint(previousLayout) !== layoutPartialFingerprint(currentLayout);
-  });
-  if (changedLayoutKeys.length !== 1) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: ["Layout changes do not target exactly one existing layout."]
-    };
-  }
-
-  const layoutKey = changedLayoutKeys[0];
-  const previousLayout = previousByKey.get(layoutKey);
-  const currentLayout = currentByKey.get(layoutKey);
-  if (!previousLayout || !currentLayout) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: true,
-      fullRenderReasons: ["Layout target is missing before or after the change."]
-    };
-  }
-
+  const change = singleChange(previous.layoutGroups, current.layoutGroups, layoutIdentity, layoutPartialFingerprint, "Layout");
+  if ("requiresFullRender" in change) return change;
+  const { before: previousLayout, after: currentLayout } = change;
   const unsafeReasons = unsafeLayoutPartialReasons(previous, current, previousLayout, currentLayout);
   if (unsafeReasons.length > 0) {
-    return {
-      requiresFullRender: true,
-      impactedRenderKeys: [...impactedRenderKeys].sort(),
-      wireframeRenderKeys: [],
-      previewDocumentRenderKeys: [],
-      diagnosticsMayChange: unsafeReasons.some((reason) => reason.includes("diagnostic")),
-      fullRenderReasons: unsafeReasons
-    };
+    return fullRender(unsafeReasons, unsafeReasons.some((reason) => reason.includes("diagnostic")));
   }
 
   const renderKey = layoutRenderKey(currentLayout);
@@ -346,28 +292,26 @@ function formGroupRenderKeysForElement(formGroups: MarkVSpecFormGroup[], element
     : [];
 }
 
-const safeElementDisplayPropertiesByType = new Map<string, Set<string>>([
-  ["*", new Set([
-    "alt",
-    "content",
-    "error text",
-    "format",
-    "help",
-    "help src",
-    "initial value",
-    "label",
-    "label src",
-    "message",
-    "message src",
-    "name",
-    "placeholder",
-    "placeholder src",
-    "sample",
-    "src",
-    "text",
-    "title",
-    "value"
-  ])]
+const safeElementDisplayProperties = new Set([
+  "alt",
+  "content",
+  "error text",
+  "format",
+  "help",
+  "help src",
+  "initial value",
+  "label",
+  "label src",
+  "message",
+  "message src",
+  "name",
+  "placeholder",
+  "placeholder src",
+  "sample",
+  "src",
+  "text",
+  "title",
+  "value"
 ]);
 
 const safeLayoutPartialProperties = new Set([
@@ -482,39 +426,21 @@ function unsafeElementPartialReasons(previous: MarkVSpecElement, current: MarkVS
   if (previous.type !== current.type) {
     reasons.push("Element type changed.");
   }
-  if (JSON.stringify(previous.routeParams) !== JSON.stringify(current.routeParams)) {
-    reasons.push("Element route params changed.");
+  const changed = (key: keyof MarkVSpecElement) => JSON.stringify(previous[key]) !== JSON.stringify(current[key]);
+  for (const [key, label] of [
+    ["routeParams", "route params"], ["selectOptions", "select options"], ["tabs", "tabs"],
+    ["accordionItems", "accordion items"], ["actionMenuItems", "action menu items"]
+  ] as const) {
+    if (changed(key)) reasons.push(`Element ${label} changed.`);
   }
-  if (JSON.stringify(previous.selectOptions) !== JSON.stringify(current.selectOptions)) {
-    reasons.push("Element select options changed.");
-  }
-  if (JSON.stringify(previous.tabs) !== JSON.stringify(current.tabs)) {
-    reasons.push("Element tabs changed.");
-  }
-  if (JSON.stringify(previous.accordionItems) !== JSON.stringify(current.accordionItems)) {
-    reasons.push("Element accordion items changed.");
-  }
-  if (JSON.stringify(previous.actionMenuItems) !== JSON.stringify(current.actionMenuItems)) {
-    reasons.push("Element action menu items changed.");
-  }
-  if (JSON.stringify(previous.tableColumns) !== JSON.stringify(current.tableColumns) || JSON.stringify(previous.tableRows) !== JSON.stringify(current.tableRows)) {
-    reasons.push("Element table structure changed.");
-  }
-  if (
-    JSON.stringify(previous.visibleWhen) !== JSON.stringify(current.visibleWhen) ||
-    JSON.stringify(previous.hiddenWhen) !== JSON.stringify(current.hiddenWhen) ||
-    JSON.stringify(previous.disabledWhen) !== JSON.stringify(current.disabledWhen) ||
-    JSON.stringify(previous.openWhen) !== JSON.stringify(current.openWhen)
-  ) {
+  if (changed("tableColumns") || changed("tableRows")) reasons.push("Element table structure changed.");
+  if (changed("visibleWhen") || changed("hiddenWhen") || changed("disabledWhen") || changed("openWhen")) {
     reasons.push("Element conditional visibility or disabled state changed.");
   }
-  if (JSON.stringify(previous.validations) !== JSON.stringify(current.validations)) {
-    reasons.push("Element validation references changed.");
-  }
+  if (changed("validations")) reasons.push("Element validation references changed.");
 
   const changedPropertyKeys = changedKeys(previous.properties, current.properties)
     .filter((key) => !elementPropertyHasDedicatedFullRenderReason(key));
-  const safeElementDisplayProperties = safeElementDisplayPropertiesByType.get(current.type) ?? safeElementDisplayPropertiesByType.get("*") ?? new Set<string>();
   const unsafePropertyKeys = changedPropertyKeys.filter((key) => !safeElementDisplayProperties.has(key));
   if (unsafePropertyKeys.length > 0) {
     reasons.push(`Element properties require full render: ${unsafePropertyKeys.join(", ")}.`);
@@ -617,19 +543,20 @@ function changedSections(previous: Map<string, string>, current: Map<string, str
   return [...sectionIds].filter((sectionId) => previous.get(sectionId) !== current.get(sectionId)).sort();
 }
 
-function sectionFingerprint(section: SectionAst): string {
+function sectionFingerprint(section: SectionAst, includeLines = false): string {
   return [
     section.kind,
     section.title,
-    JSON.stringify(section.blocks.map((block) => blockFingerprint(block)))
+    JSON.stringify(section.blocks.map((block) => blockFingerprint(block, includeLines)))
   ].join("\n---\n");
 }
 
-function blockFingerprint(block: BlockAst): unknown {
+function blockFingerprint(block: BlockAst, includeLines: boolean): unknown {
   return {
     type: block.type,
     text: block.text,
-    children: block.children.map((child) => blockFingerprint(child)),
+    ...(includeLines ? { line: block.range?.start.line } : {}),
+    children: block.children.map((child) => blockFingerprint(child, includeLines)),
     ...("depth" in block ? { depth: block.depth } : {}),
     ...("ordered" in block ? { ordered: block.ordered } : {}),
     ...("rows" in block ? { rows: block.rows } : {}),

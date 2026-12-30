@@ -1,3 +1,5 @@
+import { reportError, reportWarning } from "./report.js";
+import { referenceDependency, renderDependency } from "./semantic-dependency.js";
 import { parseInputs, parseResults } from "./rule-results.js";
 import type {
   MarkVSpecDiagnostic,
@@ -21,10 +23,12 @@ import type {
 } from "./types.js";
 import {
   parseActionSectionSemantics as parseActionSectionSemanticsWithSupport,
+  supersedeRequestsKey,
   type ActionSectionSemanticResult,
   type ActionSemanticResult
 } from "./action-section-semantic.js";
 export type { ActionSectionSemanticResult, ActionSemanticResult } from "./action-section-semantic.js";
+import { validationsForFieldKey } from "./action-field-validation-parser.js";
 import {
   parseLayoutSectionSemantics as parseLayoutSectionSemanticsWithSupport,
   type LayoutSectionSemanticResult,
@@ -39,7 +43,7 @@ import {
   parseValidationsSection,
   type ValidationSectionSemanticSupport
 } from "./validation-section-semantic.js";
-import { actionIdPattern, elementIdPattern, formGroupIdPattern } from "./ids.js";
+import { actionIdPattern, elementIdPattern, formGroupIdPattern, ruleIdRegex, validationIdRegex } from "./ids.js";
 import type { MarkdownDocument } from "./markdown-document.js";
 import {
   collectSectionAst,
@@ -52,8 +56,8 @@ import { filterLinesWithoutStandaloneHtmlComments, isStandaloneHtmlCommentBlock 
 import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 import { createUnsupportedStructuredItemDiagnostic } from "./source-text-diagnostics.js";
 import { isMarkVSpecSourceType } from "./source-types.js";
-import { addAccumulatedSectionProperty, addPropertyLocation } from "./section-property-accumulator.js";
-import { grammarAllowedStructuredItemKeys, grammarSectionOrderRank, grammarSectionOrderText, grammarStructuredItemForContext } from "./grammar-definition.js";
+import { addAccumulatedSectionProperty, addPropertyLocation, splitKeyValue, splitReferenceList } from "./section-property-accumulator.js";
+import { grammarAllowedStructuredItemKeys, grammarSectionOrderRank, grammarSectionOrderText, grammarItemForContext, normalizeGrammarKey } from "./grammar-runtime.js";
 
 export interface SemanticDependency {
   source: { type: "entity" | "section" | "render"; id: string };
@@ -122,22 +126,6 @@ export type SectionSemanticCompatibilityValues = Pick<
 
 export type SectionSemanticValueKey = keyof SectionSemanticCompatibilityValues;
 
-const sectionPayloadValueKeys = {
-  states: ["states"],
-  viewContexts: ["viewContexts"],
-  viewContextSamples: ["viewContextSamples"],
-  previewScenarios: ["previewScenarios"],
-  formGroups: ["formGroups"],
-  events: ["events"],
-  validations: ["validations"],
-  rules: ["rules"],
-  errorCodes: ["errorCodes"],
-  historyFields: ["historyFields"],
-  historyEntries: ["historyEntries"],
-  notes: ["notes"],
-  empty: []
-} as const satisfies Record<SectionSemanticPayload["type"], readonly SectionSemanticValueKey[]>;
-
 export interface SmallSectionSemanticResult {
   states: MarkVSpecState[];
   viewContexts: MarkVSpecViewContextDefinition[];
@@ -181,16 +169,7 @@ const viewContextPropertyKeys = grammarAllowedStructuredItemKeys("view-context.p
 const formGroupPropertyKeys = grammarAllowedStructuredItemKeys("form-group.property");
 const errorCodePropertyKeys = grammarAllowedStructuredItemKeys("error-code.property");
 const businessRulePropertyKeys = grammarAllowedStructuredItemKeys("business-rule.property");
-const previewScenarioSectionSemanticSupport: PreviewScenarioSectionSemanticSupport = {
-  appendEntityProseLines,
-  isEntityNoteBlock,
-  isSectionNotesHeading,
-  listItems,
-  parsedBulletFromListItem,
-  proseForSection,
-  splitKeyValue
-};
-const validationSectionSemanticSupport: ValidationSectionSemanticSupport = {
+const sectionSupport: PreviewScenarioSectionSemanticSupport & ValidationSectionSemanticSupport = {
   appendEntityProseLines,
   isEntityNoteBlock,
   isSectionNotesHeading,
@@ -204,24 +183,19 @@ export function parseSmallSectionSemantics(document: MarkdownDocument, preserveP
   const sections = collectSectionAst(document);
   const orderDiagnostics = semanticSectionOrderDiagnostics(sections);
   const sectionResults = sections
-    .filter((section) => isSmallSemanticSection(section.kind))
-    .map((section) => parseSmallSection(document, sections, section, preservePropertyLines));
-  const payloads = sectionResults.map((result) => result.payload);
+    .map((section) => parseSmallSection(document, sections, section, preservePropertyLines))
+    .filter(result => result !== undefined);
+  const values = emptySectionSemanticCompatibilityValues();
+  for (const { payload } of sectionResults) {
+    if (payload.type === "empty") continue;
+    const key = payload.type;
+    const target: unknown[] = values[key];
+    for (const item of (payload as Partial<SectionSemanticCompatibilityValues>)[key] ?? []) target.push(item);
+  }
 
   return {
-    states: payloadValues(payloads, "states"),
-    viewContexts: payloadValues(payloads, "viewContexts"),
-    viewContextSamples: payloadValues(payloads, "viewContextSamples"),
-    previewScenarios: payloadValues(payloads, "previewScenarios"),
-    formGroups: payloadValues(payloads, "formGroups"),
-    events: payloadValues(payloads, "events"),
-    validations: payloadValues(payloads, "validations"),
-    rules: payloadValues(payloads, "rules"),
-    errorCodes: payloadValues(payloads, "errorCodes"),
-    historyFields: payloadValues(payloads, "historyFields"),
-    historyEntries: payloadValues(payloads, "historyEntries"),
+    ...values,
     sectionProse: sectionResults.flatMap((result) => result.metadata.sectionProse),
-    notes: payloadValues(payloads, "notes"),
     diagnostics: [...orderDiagnostics, ...sectionResults.flatMap((result) => result.metadata.diagnostics)],
     sectionResults
   };
@@ -260,6 +234,7 @@ function sectionOrderRank(kind: SectionKind): number {
 export function parseLayoutSectionSemantics(document: MarkdownDocument): LayoutSemanticResult {
   return parseLayoutSectionSemanticsWithSupport(document, {
     isSectionNotesHeading,
+    isRequestSupersessionBullet,
     isEntityNoteBlock,
     appendEntityProseLines,
     listItems,
@@ -304,24 +279,39 @@ export function parseActionSectionSemantics(document: MarkdownDocument, preserve
   });
 }
 
-function isSmallSemanticSection(kind: SectionKind): boolean {
-  return kind === "States" ||
-    kind === "FormGroups" ||
-    kind === "Events" ||
-    kind === "ViewContext" ||
-    kind === "ViewContextSamples" ||
-    kind === "PreviewScenarios" ||
-    kind === "Validations" ||
-    kind === "FieldValidations" ||
-    kind === "CrossFieldValidations" ||
-    kind === "BusinessRules" ||
-    kind === "ErrorCodes" ||
-    kind === "HistoryFields" ||
-    kind === "History" ||
-    kind === "Unknown";
+export function actionDeclarationPlacementDiagnostics(document: MarkdownDocument): MarkVSpecDiagnostic[] {
+  const diagnostics: MarkVSpecDiagnostic[] = [];
+  for (const section of collectSectionAst(document)) {
+    // Actions and Business Rules check placement in their structured list parsers.
+    // History and View Context Samples admit custom keys. Unknown sections are prose.
+    if (["Actions", "BusinessRules", "History", "ViewContextSamples", "Unknown"].includes(section.kind)) continue;
+    for (const block of section.blocks) {
+      if (isSectionNotesHeading(block)) break;
+      // A section's outer list introduces declarations. Child lists also store
+      // literal values and labels, whose text can resemble a DSL property.
+      for (const item of listItems([block])) {
+        if (item.depth !== 0) continue;
+        const key = authoredListPropertyKey(item);
+        const code = key === supersedeRequestsKey ? "action.request.supersedePlacement"
+          : key === validationsForFieldKey ? "fieldValidation.placement" : undefined;
+        if (code) diagnostics.push(createMarkVSpecDiagnostic("error", code, {}, locationFromBlock(item).line));
+      }
+    }
+  }
+  return diagnostics;
 }
 
-function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], section: SectionAst, preservePropertyLines: boolean): SectionSemanticResult {
+function isRequestSupersessionBullet(item: Pick<ListItemView, "sourceLines">): boolean {
+  return authoredListPropertyKey(item) === supersedeRequestsKey;
+}
+
+function authoredListPropertyKey(item: Pick<ListItemView, "sourceLines">): string | undefined {
+  const authored = item.sourceLines?.[0]?.replace(/^\s*(?:[-+*]|[0-9]+[.)])\s+/u, "") ?? "";
+  const colon = authored.indexOf(":");
+  return colon >= 0 ? normalizeGrammarKey(authored.slice(0, colon)) : undefined;
+}
+
+function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], section: SectionAst, preservePropertyLines: boolean): SectionSemanticResult | undefined {
   switch (section.kind) {
     case "States":
       return resultFor(section, "states", parseStatesSection(section), ["states:list"]);
@@ -337,15 +327,13 @@ function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], s
       return resultFor(
         section,
         "previewScenarios",
-        parsePreviewScenariosSection(section, previewScenarioSectionSemanticSupport),
+        parsePreviewScenariosSection(section, sectionSupport),
         ["preview-scenarios"]
       );
     case "Validations":
-      return resultFor(section, "validations", parseValidationsSection(section, validationSectionSemanticSupport), ["validations:list"]);
     case "FieldValidations":
-      return resultFor(section, "validations", parseValidationsSection(section, validationSectionSemanticSupport), ["validations:list"]);
     case "CrossFieldValidations":
-      return resultFor(section, "validations", parseValidationsSection(section, validationSectionSemanticSupport), ["validations:list"]);
+      return resultFor(section, "validations", parseValidationsSection(section, sectionSupport), ["validations:list"]);
     case "BusinessRules":
       return resultFor(section, "rules", parseRulesSection(section), ["rules:list"]);
     case "ErrorCodes":
@@ -357,19 +345,14 @@ function parseSmallSection(document: MarkdownDocument, sections: SectionAst[], s
     case "Unknown":
       return resultFor(section, "notes", { notes: [parseNoteSection(document, sections, section)] }, [`notes:${section.id}`]);
     default:
-      return resultFor(section, "empty", {}, []);
+      return undefined;
   }
 }
 
 function parseElementsSection(section: SectionAst): ElementSectionSemanticResult {
   const elements: MarkVSpecElement[] = [];
   const diagnostics: MarkVSpecDiagnostic[] = [];
-  const dependencies: SemanticDependency[] = [{
-    source: { type: "section", id: section.id },
-    target: { type: "render", id: "elements:list" },
-    direction: "source-invalidates-target",
-    kind: "renders"
-  }];
+  const dependencies: SemanticDependency[] = [renderDependency(section.id, "elements:list")];
   const elementHeadingRegex = new RegExp(String.raw`^(?:(\S+?):)?(${elementIdPattern})\s+(.+?)\s*$`, "u");
   let currentElement: MarkVSpecElement | undefined;
   let currentElementNestedProperty: string | undefined;
@@ -377,8 +360,7 @@ function parseElementsSection(section: SectionAst): ElementSectionSemanticResult
   let currentTableRow: MarkVSpecElement["tableRows"][number] | undefined;
   let currentSampleRow: MarkVSpecSampleRow | undefined;
   let currentSelectOption: MarkVSpecElement["selectOptions"][number] | undefined;
-  let currentTabItem: MarkVSpecElement["tabs"][number] | undefined;
-  let currentAccordionItem: MarkVSpecElement["accordionItems"][number] | undefined;
+  let currentPanelItem: MarkVSpecElement["tabs"][number] | undefined;
   let currentActionMenuItem: MarkVSpecElement["actionMenuItems"][number] | undefined;
   let currentElementHasStructuredContent = false;
   let hasSeenEntity = false;
@@ -407,19 +389,18 @@ function parseElementsSection(section: SectionAst): ElementSectionSemanticResult
       hasSeenEntity = true;
       const heading = elementHeadingRegex.exec(block.text);
       if (!heading) {
-        diagnostics.push({
-          severity: "warning",
-          message: "Malformed Element heading. Expected ### [<marker>:]E-* <type>.",
-          line: locationFromBlock(block).line
-        });
+        reportWarning(
+          diagnostics,
+          "Malformed Element heading. Expected ### [<marker>:]E-* <type>.",
+          locationFromBlock(block).line
+        );
         currentElement = undefined;
         currentElementNestedProperty = undefined;
         currentTableColumn = undefined;
         currentTableRow = undefined;
         currentSampleRow = undefined;
         currentSelectOption = undefined;
-        currentTabItem = undefined;
-        currentAccordionItem = undefined;
+        currentPanelItem = undefined;
         currentActionMenuItem = undefined;
         currentElementHasStructuredContent = false;
         continue;
@@ -461,8 +442,7 @@ function parseElementsSection(section: SectionAst): ElementSectionSemanticResult
       currentTableColumn = undefined;
       currentTableRow = undefined;
       currentSampleRow = undefined;
-      currentTabItem = undefined;
-      currentAccordionItem = undefined;
+      currentPanelItem = undefined;
       currentActionMenuItem = undefined;
       currentElementHasStructuredContent = false;
       continue;
@@ -491,11 +471,10 @@ function parseElementsSection(section: SectionAst): ElementSectionSemanticResult
         currentTableColumn = undefined;
         currentTableRow = undefined;
         currentSampleRow = undefined;
-        currentTabItem = undefined;
-        currentAccordionItem = undefined;
+        currentPanelItem = undefined;
         currentActionMenuItem = undefined;
       }
-      const bulletResult = applyElementSemanticBullet(currentElement, bullet, currentElementNestedProperty, currentTableColumn, currentTableRow, currentSampleRow, currentTabItem, currentAccordionItem, currentActionMenuItem, diagnostics, dependencies);
+      const bulletResult = applyElementSemanticBullet(currentElement, bullet, currentElementNestedProperty, currentTableColumn, currentTableRow, currentSampleRow, currentPanelItem, currentActionMenuItem, diagnostics, dependencies);
       currentElementNestedProperty = bulletResult.nestedProperty;
       if (currentElementNestedProperty === "Columns" && bullet.indent > 0 && !isTableColumnMetadataBullet(bullet)) {
         currentTableColumn = currentElement.tableColumns[currentElement.tableColumns.length - 1];
@@ -514,20 +493,12 @@ function parseElementsSection(section: SectionAst): ElementSectionSemanticResult
       if (currentElementNestedProperty === "options" && currentSelectOption && bullet.indent > 1) {
         applyDisplayValueMetadata(currentSelectOption, "option", bullet, diagnostics, currentElement.id);
       }
-      if (bulletResult.tabItem) {
-        currentTabItem = bulletResult.tabItem;
-      } else if (currentElementNestedProperty !== "items" || bullet.indent <= 1) {
-        currentTabItem = currentElementNestedProperty === "items" ? currentTabItem : undefined;
-      }
-      if (bulletResult.accordionItem) {
-        currentAccordionItem = bulletResult.accordionItem;
-      } else if (currentElementNestedProperty !== "items" || bullet.indent <= 1) {
-        currentAccordionItem = currentElementNestedProperty === "items" ? currentAccordionItem : undefined;
-      }
-      if (bulletResult.actionMenuItem) {
-        currentActionMenuItem = bulletResult.actionMenuItem;
-      } else if (currentElementNestedProperty !== "items" || bullet.indent <= 1) {
-        currentActionMenuItem = currentElementNestedProperty === "items" ? currentActionMenuItem : undefined;
+      if (currentElementNestedProperty !== "items") {
+        currentPanelItem = undefined;
+        currentActionMenuItem = undefined;
+      } else {
+        currentPanelItem = bulletResult.panelItem ?? currentPanelItem;
+        currentActionMenuItem = bulletResult.actionMenuItem ?? currentActionMenuItem;
       }
     }
   }
@@ -551,34 +522,21 @@ function applyElementSemanticBullet(
   tableColumn: MarkVSpecElement["tableColumns"][number] | undefined,
   tableRow: MarkVSpecElement["tableRows"][number] | undefined,
   sampleRow: MarkVSpecSampleRow | undefined,
-  tabItem: MarkVSpecElement["tabs"][number] | undefined,
-  accordionItem: MarkVSpecElement["accordionItems"][number] | undefined,
+  panelItem: MarkVSpecElement["tabs"][number] | undefined,
   actionMenuItem: MarkVSpecElement["actionMenuItems"][number] | undefined,
   diagnostics: MarkVSpecDiagnostic[],
   dependencies: SemanticDependency[]
-): { nestedProperty: string | undefined; sampleRow?: MarkVSpecSampleRow; selectOption?: MarkVSpecElement["selectOptions"][number]; tabItem?: MarkVSpecElement["tabs"][number]; accordionItem?: MarkVSpecElement["accordionItems"][number]; actionMenuItem?: MarkVSpecElement["actionMenuItems"][number] } {
+): { nestedProperty: string | undefined; sampleRow?: MarkVSpecSampleRow; selectOption?: MarkVSpecElement["selectOptions"][number]; panelItem?: MarkVSpecElement["tabs"][number]; actionMenuItem?: MarkVSpecElement["actionMenuItems"][number] } {
   if (bullet.indent > 0) {
-    if (element.type === "Tabs" && nestedProperty === "items") {
+    if ((element.type === "Tabs" || element.type === "Accordion") && nestedProperty === "items") {
+      const tabs = element.type === "Tabs";
       if (bullet.indent === 1) {
         const item = parsePanelItem(bullet);
-        element.tabs.push(item);
-        return { nestedProperty, tabItem: item };
+        (tabs ? element.tabs : element.accordionItems).push(item);
+        return { nestedProperty, panelItem: item };
       }
-      if (bullet.indent === 2 && tabItem) {
-        applyPanelItemProperty(tabItem, bullet, diagnostics, element.id, "tab item");
-        addPanelItemDependency(element, bullet, dependencies);
-      }
-      return { nestedProperty };
-    }
-
-    if (element.type === "Accordion" && nestedProperty === "items") {
-      if (bullet.indent === 1) {
-        const item = parsePanelItem(bullet);
-        element.accordionItems.push(item);
-        return { nestedProperty, accordionItem: item };
-      }
-      if (bullet.indent === 2 && accordionItem) {
-        applyPanelItemProperty(accordionItem, bullet, diagnostics, element.id, "accordion item");
+      if (bullet.indent === 2 && panelItem) {
+        applyPanelItemProperty(panelItem, bullet, diagnostics, element.id, tabs ? "tab item" : "accordion item");
         addPanelItemDependency(element, bullet, dependencies);
       }
       return { nestedProperty };
@@ -597,6 +555,11 @@ function applyElementSemanticBullet(
       return { nestedProperty };
     }
 
+    if (nestedProperty === "choice options") {
+      applyChoiceOptionMappingBullet(element, bullet, diagnostics);
+      return { nestedProperty };
+    }
+
     if (optionElementTypes.has(element.type) && nestedProperty === "options") {
       if (bullet.indent > 1) {
         return { nestedProperty };
@@ -612,11 +575,11 @@ function applyElementSemanticBullet(
     }
 
     if (isDisplayValueMetadataKey(bullet.text)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Element ${element.id} metadata ${splitKeyValue(bullet.text)[0].trim()} must be nested under a display value property such as value, label, placeholder, text, message, hint, href, src, or alt.`,
-        line: bullet.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Element ${element.id} metadata ${splitKeyValue(bullet.text)[0].trim()} must be nested under a display value property such as value, label, placeholder, text, message, hint, href, src, or alt.`,
+        bullet.location.line
+      );
       return { nestedProperty };
     }
 
@@ -662,11 +625,11 @@ function applyElementSemanticBullet(
       return { nestedProperty };
     }
 
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} has indented property entry: ${bullet.text}. Use an unindented list item.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} has indented property entry: ${bullet.text}. Use an unindented list item.`,
+      bullet.location.line
+    );
     return { nestedProperty };
   }
 
@@ -695,20 +658,21 @@ function applyElementSemanticBullet(
   if (element.type === "Table" && isEmptyNestedValue && isTableNestedProperty(nextNestedProperty)) {
     return { nestedProperty: nextNestedProperty };
   }
+  if (element.type === "ChoiceGroup" && nextNestedProperty === "options") {
+    if (!isEmptyNestedValue || element.choiceOptions) {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "choiceGroup.invalidOptions", { elementId: element.id, property: bullet.text }, bullet.location.line));
+      return { nestedProperty: undefined };
+    }
+    element.choiceOptions = { location: bullet.location, propertyLocations: {} };
+    element.properties.options = true;
+    addPropertyLocation(element.propertyLocations, "options", bullet.location);
+    return { nestedProperty: "choice options" };
+  }
+
   if (optionElementTypes.has(element.type) && isEmptyNestedValue && nextNestedProperty === "options") {
     return { nestedProperty: nextNestedProperty };
   }
-  if (element.type === "Tabs" && isEmptyNestedValue && nextNestedProperty === "items") {
-    element.properties["items"] = true;
-    addPropertyLocation(element.propertyLocations, "items", bullet.location);
-    return { nestedProperty: nextNestedProperty };
-  }
-  if (element.type === "Accordion" && isEmptyNestedValue && nextNestedProperty === "items") {
-    element.properties["items"] = true;
-    addPropertyLocation(element.propertyLocations, "items", bullet.location);
-    return { nestedProperty: nextNestedProperty };
-  }
-  if (element.type === "ActionMenu" && isEmptyNestedValue && nextNestedProperty === "items") {
+  if (isEmptyNestedValue && nextNestedProperty === "items" && ["Tabs", "Accordion", "ActionMenu"].includes(element.type)) {
     element.properties["items"] = true;
     addPropertyLocation(element.propertyLocations, "items", bullet.location);
     return { nestedProperty: nextNestedProperty };
@@ -717,6 +681,19 @@ function applyElementSemanticBullet(
   applyElementBullet(element, bullet, diagnostics);
   addElementBulletDependencies(element, bullet, dependencies);
   return isDisplayValueProperty(nextNestedProperty) ? { nestedProperty: nextNestedProperty } : { nestedProperty: undefined };
+}
+
+function applyChoiceOptionMappingBullet(element: MarkVSpecElement, bullet: ParsedBullet, diagnostics: MarkVSpecDiagnostic[]): void {
+  const options = element.choiceOptions;
+  const [rawKey, rawValue] = splitKeyValue(bullet.text);
+  const key = rawKey.trim();
+  const value = rawValue?.trim();
+  if (!options || bullet.indent !== 1 || (key !== "src" && key !== "label" && key !== "value" && key !== "selected") || !value || options.propertyLocations[key]) {
+    diagnostics.push(createMarkVSpecDiagnostic("error", "choiceGroup.invalidOptions", { elementId: element.id, property: bullet.text }, bullet.location.line));
+    return;
+  }
+  options[key] = value;
+  addPropertyLocation(options.propertyLocations, key, bullet.location);
 }
 
 function resultFor(
@@ -729,60 +706,27 @@ function resultFor(
     ...(values.diagnostics ?? []),
     ...structuredSectionOwnershipDiagnostics(section)
   ];
-  const payload = sectionPayload(payloadType, values);
-  const compatibility = compatibilityValuesForPayload(payload);
+  // The payload and its legacy projection share the section's one owned array.
+  const compatibility = emptySectionSemanticCompatibilityValues();
+  if (payloadType !== "empty" && values[payloadType]) {
+    Object.assign(compatibility, { [payloadType]: values[payloadType] });
+  }
+  const payload: SectionSemanticPayload = payloadType === "empty" ? { type: "empty" }
+    : { type: payloadType, [payloadType]: compatibility[payloadType] } as SectionSemanticPayload;
   const metadata: SectionSemanticMetadata = {
     sectionId: section.id,
     kind: section.kind,
     sectionProse: values.sectionProse ?? [],
     diagnostics,
-    dependencies: renderKeys.map((key): SemanticDependency => ({
-      source: { type: "section", id: section.id },
-      target: { type: "render", id: key },
-      direction: "source-invalidates-target",
-      kind: "renders"
-    })).concat(values.dependencies ?? []),
+    dependencies: renderKeys.map(key => renderDependency(section.id, key)).concat(values.dependencies ?? []),
     renderKeys
   };
   return {
     ...metadata,
     metadata,
     payload,
-    states: compatibility.states,
-    viewContexts: compatibility.viewContexts,
-    viewContextSamples: compatibility.viewContextSamples,
-    previewScenarios: compatibility.previewScenarios,
-    formGroups: compatibility.formGroups,
-    events: compatibility.events,
-    validations: compatibility.validations,
-    rules: compatibility.rules,
-    errorCodes: compatibility.errorCodes,
-    historyFields: compatibility.historyFields,
-    historyEntries: compatibility.historyEntries,
-    notes: compatibility.notes
+    ...compatibility
   };
-}
-
-function sectionPayload(
-  type: SectionSemanticPayload["type"],
-  values: Partial<SectionSemanticCompatibilityValues>
-): SectionSemanticPayload {
-  const payload = { type } as { type: SectionSemanticPayload["type"] } & Partial<SectionSemanticCompatibilityValues>;
-  const mutablePayload = payload as Record<SectionSemanticValueKey, unknown>;
-  for (const key of sectionPayloadValueKeys[type]) {
-    mutablePayload[key] = values[key] ?? [];
-  }
-  return payload as SectionSemanticPayload;
-}
-
-function compatibilityValuesForPayload(payload: SectionSemanticPayload): SectionSemanticCompatibilityValues {
-  const values = emptySectionSemanticCompatibilityValues();
-  const mutableValues = values as Record<SectionSemanticValueKey, unknown>;
-  const payloadValues = payload as Partial<Record<SectionSemanticValueKey, unknown>>;
-  for (const key of sectionPayloadValueKeys[payload.type]) {
-    mutableValues[key] = payloadValues[key] ?? [];
-  }
-  return values;
 }
 
 function emptySectionSemanticCompatibilityValues(): SectionSemanticCompatibilityValues {
@@ -806,53 +750,87 @@ export function sectionSemanticPayloadValues<TKey extends SectionSemanticValueKe
   payloads: SectionSemanticPayload[],
   key: TKey
 ): SectionSemanticCompatibilityValues[TKey] {
-  return payloads.flatMap((payload) => payloadValue(payload, key) as unknown[]) as SectionSemanticCompatibilityValues[TKey];
-}
-
-function payloadValues<TKey extends SectionSemanticValueKey>(
-  payloads: SectionSemanticPayload[],
-  key: TKey
-): SectionSemanticCompatibilityValues[TKey] {
-  return sectionSemanticPayloadValues(payloads, key);
-}
-
-function payloadValue<TKey extends SectionSemanticValueKey>(
-  payload: SectionSemanticPayload,
-  key: TKey
-): SectionSemanticCompatibilityValues[TKey] {
-  if (!(sectionPayloadValueKeys[payload.type] as readonly SectionSemanticValueKey[]).includes(key)) {
-    return [] as SectionSemanticCompatibilityValues[TKey];
-  }
-  return ((payload as Partial<Record<SectionSemanticValueKey, unknown>>)[key] ?? []) as SectionSemanticCompatibilityValues[TKey];
+  return payloads.flatMap((payload): unknown[] => payload.type === key
+    ? (payload as Partial<SectionSemanticCompatibilityValues>)[key] ?? [] : []) as SectionSemanticCompatibilityValues[TKey];
 }
 
 function parseStatesSection(section: SectionAst): Pick<SectionSemanticResult, "states" | "sectionProse" | "diagnostics"> {
   const states: MarkVSpecState[] = [];
   const diagnostics: MarkVSpecDiagnostic[] = [];
   let currentState: MarkVSpecState | undefined;
-  for (const item of listItems(section.blocks)) {
+  let inRequires = false;
+  let inMisplacedDeclaration = false;
+  const items = listItems(section.blocks);
+  for (const [index, item] of items.entries()) {
     const location = locationFromBlock(item);
-    if (item.depth > 0) {
-      if (currentState) {
-        currentState.message = currentState.message ? `${currentState.message} ${item.text}` : item.text;
-      } else {
-        diagnostics.push({
-          severity: "error",
-          message: `State description has no parent state: ${item.text}.`,
-          line: location.line
-        });
-      }
+    if (item.depth === 0) {
+      inMisplacedDeclaration = isRequestSupersessionBullet(item);
+      if (inMisplacedDeclaration) continue;
+      currentState = parseStateText(item.text, location, diagnostics);
+      states.push(currentState);
+      inRequires = false;
       continue;
     }
-
-    currentState = parseStateText(item.text, location, diagnostics);
-    states.push(currentState);
+    if (inMisplacedDeclaration) continue;
+    if (!currentState) {
+      reportError(diagnostics, `State description has no parent state: ${item.text}.`, location.line);
+      continue;
+    }
+    if (item.depth === 1) {
+      const [key, value] = splitKeyValue(item.text);
+      inRequires = key.trim() === "requires" && value !== undefined;
+      if (inRequires) {
+        if (value?.trim() || currentState.requires || (items[index + 1]?.depth ?? 0) <= 1) {
+          reportError(
+            diagnostics,
+            `State ${currentState.name} requires must be a single nonempty nested block.`,
+            location.line
+          );
+        }
+        currentState.requires ??= {};
+        currentState.requireLocations ??= {};
+        continue;
+      }
+    }
+    if (inRequires) {
+      applyStateRequirement(currentState, item, location, diagnostics);
+    } else {
+      currentState.message = currentState.message ? `${currentState.message} ${item.text}` : item.text;
+    }
   }
   return {
     states,
     sectionProse: listSectionProse(section, ["states:list"]),
     diagnostics
   };
+}
+
+function applyStateRequirement(
+  state: MarkVSpecState,
+  item: ListItemView,
+  location: SourceLocation,
+  diagnostics: MarkVSpecDiagnostic[]
+): void {
+  const [key, valuePart] = splitKeyValue(item.text);
+  const name = /^\$\{view\.([^}]+)\}$/u.exec(key.trim())?.[1]?.trim();
+  const value = valuePart?.trim();
+  if (item.depth !== 2 || !name || !value) {
+    reportError(
+      diagnostics,
+      `State ${state.name} has malformed requires entry: ${item.text}. Use an explicit view context reference and value.`,
+      location.line
+    );
+    return;
+  }
+  const requires = state.requires ?? {};
+  const locations = state.requireLocations ?? {};
+  if (Object.hasOwn(requires, name)) {
+    reportError(diagnostics, `State ${state.name} repeats requires for view context ${name}.`, location.line);
+  } else {
+    state.requires = { ...requires, [name]: value };
+  }
+  const previous = Object.hasOwn(locations, name) ? locations[name] : [];
+  state.requireLocations = { ...locations, [name]: [...previous, location] };
 }
 
 function parseEventsSection(section: SectionAst): Pick<SectionSemanticResult, "events" | "sectionProse" | "diagnostics"> {
@@ -862,21 +840,17 @@ function parseEventsSection(section: SectionAst): Pick<SectionSemanticResult, "e
   for (const item of listItems(section.blocks)) {
     const location = locationFromBlock(item);
     if (item.depth > 0) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Event entry has nested content that is ignored: ${item.text}.`,
-        line: location.line
-      });
+      reportWarning(diagnostics, `Event entry has nested content that is ignored: ${item.text}.`, location.line);
       continue;
     }
 
     const [eventName, actionId] = splitKeyValue(item.text);
     if (actionId === undefined || actionId.trim().length === 0) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Malformed event entry: ${item.text}. Expected - page.load: A-ActionId or - partial.render: A-ActionId.`,
-        line: location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Malformed event entry: ${item.text}. Expected - page.load: A-ActionId or - partial.render: A-ActionId.`,
+        location.line
+      );
       continue;
     }
 
@@ -903,32 +877,16 @@ function parseStateText(text: string, location: SourceLocation, diagnostics: Mar
   const preInitial = suffix.includes("+");
   const name = suffix ? stateText.slice(0, -suffix.length).trim() : stateText;
   if (suffix.includes("*") && suffix.includes("+")) {
-    diagnostics.push({
-      severity: "error",
-      message: `State ${stateText} cannot be marked both pre-initial and initial.`,
-      line: location.line
-    });
+    reportError(diagnostics, `State ${stateText} cannot be marked both pre-initial and initial.`, location.line);
   }
   if ((suffix.match(/\*/gu)?.length ?? 0) > 1 || (suffix.match(/\+/gu)?.length ?? 0) > 1) {
-    diagnostics.push({
-      severity: "error",
-      message: `State ${stateText} has multiple state suffix markers.`,
-      line: location.line
-    });
+    reportError(diagnostics, `State ${stateText} has multiple state suffix markers.`, location.line);
   }
   if (!initial && stateText.includes("*")) {
-    diagnostics.push({
-      severity: "error",
-      message: `State ${stateText} uses * outside the end of the state name.`,
-      line: location.line
-    });
+    reportError(diagnostics, `State ${stateText} uses * outside the end of the state name.`, location.line);
   }
   if (!preInitial && stateText.includes("+")) {
-    diagnostics.push({
-      severity: "error",
-      message: `State ${stateText} uses + outside the end of the state name.`,
-      line: location.line
-    });
+    reportError(diagnostics, `State ${stateText} uses + outside the end of the state name.`, location.line);
   }
   return {
     name,
@@ -1003,11 +961,11 @@ function parseViewContextSection(section: SectionAst): Pick<SectionSemanticResul
         applyViewContextValueBullet(current, bullet);
         continue;
       }
-      diagnostics.push({
-        severity: "warning",
-        message: `View Context ${current.name} has indented property entry: ${bullet.text}. Use it under values or make it an unindented property.`,
-        line: bullet.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `View Context ${current.name} has indented property entry: ${bullet.text}. Use it under values or make it an unindented property.`,
+        bullet.location.line
+      );
     }
   }
 
@@ -1030,8 +988,8 @@ function applyViewContextBullet(
   const [keyPart, valuePart] = splitKeyValue(bullet.text);
   const key = keyPart.trim();
   const value = valuePart?.trim();
-  const definition = grammarStructuredItemForContext("view-context.property", key);
-  if (!definition.represented) {
+  const definition = grammarItemForContext("view-context.property", key);
+  if (!definition?.represented) {
     diagnostics.push(createUnsupportedStructuredItemDiagnostic({
       context: `View Context ${context.name}`,
       text: bullet.text,
@@ -1043,15 +1001,25 @@ function applyViewContextBullet(
   if (key === "values" && value !== undefined && value.length === 0) {
     return "values";
   }
+  if (key === "scope") {
+    if (value !== "shared" || context.scope !== undefined) {
+      reportError(
+        diagnostics,
+        `View Context ${context.name} scope must be declared once as scope: shared.`,
+        bullet.location.line
+      );
+    } else {
+      context.scope = value;
+    }
+    context.properties[key] = value ?? "";
+    addPropertyLocation(context.propertyLocations, key, bullet.location);
+    return undefined;
+  }
   if (key === "type" && value !== undefined) {
     if (value === "boolean" || value === "enum") {
       context.type = value;
     } else {
-      diagnostics.push({
-        severity: "error",
-        message: `View Context ${context.name} type must be boolean or enum.`,
-        line: bullet.location.line
-      });
+      reportError(diagnostics, `View Context ${context.name} type must be boolean or enum.`, bullet.location.line);
     }
     context.properties[key] = value;
     addPropertyLocation(context.propertyLocations, key, bullet.location);
@@ -1080,40 +1048,36 @@ function applyViewContextValueBullet(context: MarkVSpecViewContextDefinition, bu
 
 function finalizeViewContextDefinition(context: MarkVSpecViewContextDefinition, diagnostics: MarkVSpecDiagnostic[]): void {
   if (!context.type) {
-    diagnostics.push({
-      severity: "error",
-      message: `View Context ${context.name} must define type: boolean or type: enum.`,
-      line: context.location.line
-    });
+    reportError(
+      diagnostics,
+      `View Context ${context.name} must define type: boolean or type: enum.`,
+      context.location.line
+    );
   }
 
   if (context.values.length === 0) {
-    diagnostics.push({
-      severity: "error",
-      message: `View Context ${context.name} must define values.`,
-      line: context.location.line
-    });
+    reportError(diagnostics, `View Context ${context.name} must define values.`, context.location.line);
     return;
   }
 
   const defaultValues = context.values.filter((value) => value.isDefault);
   if (defaultValues.length > 1) {
-    diagnostics.push({
-      severity: "error",
-      message: `View Context ${context.name} has multiple default values marked with *.`,
-      line: defaultValues[1]?.location.line ?? context.location.line
-    });
+    reportError(
+      diagnostics,
+      `View Context ${context.name} has multiple default values marked with *.`,
+      defaultValues[1]?.location.line ?? context.location.line
+    );
   }
   context.defaultValue = defaultValues[0]?.value ?? context.values[0]?.value;
 
   if (context.type === "boolean") {
     for (const value of context.values) {
       if (value.value !== "true" && value.value !== "false") {
-        diagnostics.push({
-          severity: "error",
-          message: `View Context ${context.name} boolean value must be true or false, not ${value.value}.`,
-          line: value.location.line
-        });
+        reportError(
+          diagnostics,
+          `View Context ${context.name} boolean value must be true or false, not ${value.value}.`,
+          value.location.line
+        );
       }
     }
   }
@@ -1121,11 +1085,11 @@ function finalizeViewContextDefinition(context: MarkVSpecViewContextDefinition, 
   if (context.type === "enum") {
     const uniqueValues = new Set(context.values.map((value) => value.value));
     if (uniqueValues.size === 2 && uniqueValues.has("true") && uniqueValues.has("false")) {
-      diagnostics.push({
-        severity: "warning",
-        message: `View Context ${context.name} enum only defines true and false. Use type: boolean for binary flags.`,
-        line: context.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `View Context ${context.name} enum only defines true and false. Use type: boolean for binary flags.`,
+        context.location.line
+      );
     }
   }
 }
@@ -1184,15 +1148,15 @@ function parseViewContextSamplesSection(section: SectionAst): Pick<SectionSemant
       const bullet = parsedBulletFromListItem(item);
       const [keyPart, valuePart] = splitKeyValue(bullet.text);
       if (valuePart === undefined) {
-        diagnostics.push({
-          severity: "warning",
-          message: `View Context Sample ${current.name} has malformed value entry: ${bullet.text}. Use ${"${view.name}"}: value.`,
-          line: bullet.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `View Context Sample ${current.name} has malformed value entry: ${bullet.text}. Use ${"${view.name}"}: value.`,
+          bullet.location.line
+        );
         continue;
       }
       const key = viewContextSampleKey(keyPart.trim());
-      if (!grammarStructuredItemForContext("view-context-sample.property", "view context key").represented) {
+      if (!grammarItemForContext("view-context-sample.property", "view context key")?.represented) {
         continue;
       }
       current.values[key] = valuePart.trim();
@@ -1376,20 +1340,10 @@ function parseErrorCodesSection(section: SectionAst): Pick<SectionSemanticResult
         applyErrorCodeBullet(current, bullet.text, locationFromBlock(bullet), diagnostics);
       }
       for (const target of propertyValues(current.properties["target"])) {
-        dependencies.push({
-          source: { type: "entity", id: current.id },
-          target: { type: "entity", id: target },
-          direction: "source-invalidates-target",
-          kind: "references"
-        });
+        dependencies.push(referenceDependency(current.id, target));
       }
       for (const rule of propertyValues(current.properties["business rule"])) {
-        dependencies.push({
-          source: { type: "entity", id: current.id },
-          target: { type: "entity", id: rule },
-          direction: "source-invalidates-target",
-          kind: "references"
-        });
+        dependencies.push(referenceDependency(current.id, rule));
       }
     }
   }
@@ -1464,7 +1418,7 @@ function parseHistoryFieldsSection(document: MarkdownDocument, sections: Section
     }
     const key = propertyMatch[1].trim().toLowerCase();
     const value = stripInlineCode(propertyMatch[2].trim());
-    if (!grammarStructuredItemForContext("history-field.property", key).represented) {
+    if (!grammarItemForContext("history-field.property", key)?.represented) {
       continue;
     }
     if (preservePropertyLines) (current.propertyLines ??= []).push(line.line);
@@ -1539,7 +1493,7 @@ function parseHistorySection(document: MarkdownDocument, sections: SectionAst[],
     const metadataMatch = /^\s*-\s+([^:]+):\s*(.*?)\s*$/.exec(line.text);
     if (metadataOpen && metadataMatch) {
       const key = stripInlineCode(metadataMatch[1].trim());
-      if (!grammarStructuredItemForContext("history-entry.property", "field key").represented) {
+      if (!grammarItemForContext("history-entry.property", "field key")?.represented) {
         continue;
       }
       current.fields[key] = metadataMatch[2].trim();
@@ -1629,11 +1583,11 @@ function structuredSectionOwnershipDiagnostics(section: SectionAst, options: { e
 
   for (const block of section.blocks) {
     if (isUnsupportedProseBlock(block)) {
-      diagnostics.push({
-        severity: "warning",
-        message: `Section ${section.title} contains unsupported Markdown block ${block.sourceNodeType}. Use paragraph, list, table, or fenced code prose.`,
-        line: locationFromBlock(block).line
-      });
+      reportWarning(
+        diagnostics,
+        `Section ${section.title} contains unsupported Markdown block ${block.sourceNodeType}. Use paragraph, list, table, or fenced code prose.`,
+        locationFromBlock(block).line
+      );
       continue;
     }
 
@@ -1661,11 +1615,11 @@ function structuredSectionOwnershipDiagnostics(section: SectionAst, options: { e
         malformedHeading = block;
         warnedForMalformedHeadingProse = false;
         if (options.emitMalformedHeading !== false) {
-          diagnostics.push({
-            severity: "warning",
-            message: `Section ${section.title} has malformed heading: ${block.text}. Prose below it cannot be attached to a valid entity.`,
-            line: locationFromBlock(block).line
-          });
+          reportWarning(
+            diagnostics,
+            `Section ${section.title} has malformed heading: ${block.text}. Prose below it cannot be attached to a valid entity.`,
+            locationFromBlock(block).line
+          );
         }
       }
       continue;
@@ -1673,21 +1627,21 @@ function structuredSectionOwnershipDiagnostics(section: SectionAst, options: { e
 
     if (malformedHeading && !warnedForMalformedHeadingProse && isEntityNoteBlock(block)) {
       warnedForMalformedHeadingProse = true;
-      diagnostics.push({
-        severity: "warning",
-        message: `Section ${section.title} has prose after malformed heading ${malformedHeading.text}. Move it under a valid entity heading or Section Notes.`,
-        line: locationFromBlock(block).line
-      });
+      reportWarning(
+        diagnostics,
+        `Section ${section.title} has prose after malformed heading ${malformedHeading.text}. Move it under a valid entity heading or Section Notes.`,
+        locationFromBlock(block).line
+      );
       continue;
     }
 
     if (!inSectionNotes && !hasValidEntityHeading && isEntityHeadingSection(section.kind) && block.type === "list") {
       for (const item of listItems([block]).filter((candidate) => candidate.depth === 0 && looksLikeStructuredProperty(candidate.text))) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Section ${section.title} has structured-looking list item before a valid entity heading: ${item.text}.`,
-          line: locationFromBlock(item).line
-        });
+        reportWarning(
+          diagnostics,
+          `Section ${section.title} has structured-looking list item before a valid entity heading: ${item.text}.`,
+          locationFromBlock(item).line
+        );
       }
     }
   }
@@ -1901,22 +1855,22 @@ function applyPanelItemProperty(
   const normalizedKey = key.trim();
   const context = itemKind === "tab item" ? "element.tab-item.property" : "element.accordion-item.property";
   const allowedKeys = itemKind === "tab item" ? tabItemPropertyKeys : accordionItemPropertyKeys;
-  if (!grammarStructuredItemForContext(context, normalizedKey).represented) {
+  if (!grammarItemForContext(context, normalizedKey)?.represented) {
     const allowedText = [...allowedKeys].join(", ");
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} ${itemKind} ${item.label} has unsupported property ${normalizedKey}. Use ${allowedText}.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} ${itemKind} ${item.label} has unsupported property ${normalizedKey}. Use ${allowedText}.`,
+      bullet.location.line
+    );
     return;
   }
   const normalizedValue = value?.trim() ?? "";
   if (!normalizedValue) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} ${itemKind} ${item.label} property ${normalizedKey} must have a value.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} ${itemKind} ${item.label} property ${normalizedKey} must have a value.`,
+      bullet.location.line
+    );
     return;
   }
   if (normalizedKey === "active when") {
@@ -1937,21 +1891,21 @@ function applyActionMenuItemProperty(
 ): void {
   const [key, value] = splitKeyValue(bullet.text);
   const normalizedKey = key.trim();
-  if (!grammarStructuredItemForContext("element.action-menu-item.property", normalizedKey).represented) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} action menu item ${item.label} has unsupported property ${normalizedKey}. Use action, tone, or disabled when.`,
-      line: bullet.location.line
-    });
+  if (!grammarItemForContext("element.action-menu-item.property", normalizedKey)?.represented) {
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} action menu item ${item.label} has unsupported property ${normalizedKey}. Use action, tone, or disabled when.`,
+      bullet.location.line
+    );
     return;
   }
   const normalizedValue = value?.trim() ?? "";
   if (!normalizedValue) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} action menu item ${item.label} property ${normalizedKey} must have a value.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} action menu item ${item.label} property ${normalizedKey} must have a value.`,
+      bullet.location.line
+    );
     return;
   }
   if (normalizedKey === "disabled when") {
@@ -1970,7 +1924,7 @@ function isDisplayValueProperty(property: string | undefined): property is strin
 
 function isDisplayValueMetadataKey(text: string): boolean {
   const [key] = splitKeyValue(text);
-  return grammarStructuredItemForContext("element.display-value-metadata", key.trim()).represented;
+  return grammarItemForContext("element.display-value-metadata", key.trim())?.represented ?? false;
 }
 
 function applyDisplayValueMetadata(
@@ -1983,29 +1937,29 @@ function applyDisplayValueMetadata(
   const [key, value] = splitKeyValue(bullet.text);
   const normalizedKey = key.trim();
   const allowedMetadataKeys = grammarAllowedStructuredItemKeys("element.display-value-metadata");
-  if (!grammarStructuredItemForContext("element.display-value-metadata", normalizedKey).represented) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} display value property ${property} has unsupported metadata ${normalizedKey}. Use ${allowedMetadataKeys.slice(0, -1).join(", ")}, or ${allowedMetadataKeys.at(-1)}.`,
-      line: bullet.location.line
-    });
+  if (!grammarItemForContext("element.display-value-metadata", normalizedKey)?.represented) {
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} display value property ${property} has unsupported metadata ${normalizedKey}. Use ${allowedMetadataKeys.slice(0, -1).join(", ")}, or ${allowedMetadataKeys.at(-1)}.`,
+      bullet.location.line
+    );
     return;
   }
 
   const normalizedValue = value?.trim() ?? "";
   if (normalizedKey === "kind" && !isMarkVSpecSourceType(normalizedValue)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} display value property ${property} has unknown kind ${normalizedValue}. Use fixed, i18n, data, route, element, asset, external, or computed.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} display value property ${property} has unknown kind ${normalizedValue}. Use fixed, i18n, data, route, element, asset, external, or computed.`,
+      bullet.location.line
+    );
   }
   if (normalizedKey === "source" && normalizedValue.length === 0) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${elementId} display value property ${property} has empty source metadata.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${elementId} display value property ${property} has empty source metadata.`,
+      bullet.location.line
+    );
   }
 
   const metadata = "propertyMetadata" in target
@@ -2056,11 +2010,11 @@ function applySampleRowsBullet(
     return currentRow;
   }
 
-  diagnostics.push({
-    severity: "warning",
-    message: `Element ${element.id} sample rows entry must use row: with indented field entries.`,
-    line: bullet.location.line
-  });
+  reportWarning(
+    diagnostics,
+    `Element ${element.id} sample rows entry must use row: with indented field entries.`,
+    bullet.location.line
+  );
   return currentRow;
 }
 
@@ -2143,12 +2097,7 @@ function isTableNestedProperty(key: string): boolean {
 }
 
 function elementRenderDependencies(section: SectionAst, element: MarkVSpecElement): SemanticDependency[] {
-  return [{
-    source: { type: "section", id: section.id },
-    target: { type: "render", id: elementRenderKey(element.id) },
-    direction: "source-invalidates-target",
-    kind: "renders"
-  }];
+  return [renderDependency(section.id, elementRenderKey(element.id))];
 }
 
 function elementRenderKey(elementId: string): string {
@@ -2164,28 +2113,13 @@ function addElementBulletDependencies(element: MarkVSpecElement, bullet: ParsedB
   const normalizedKey = key.trim();
   const normalizedValue = value.trim();
   if (normalizedKey === "validation") {
-    dependencies.push({
-      source: { type: "entity", id: element.id },
-      target: { type: "entity", id: normalizedValue },
-      direction: "source-invalidates-target",
-      kind: "validates"
-    });
+    dependencies.push(referenceDependency(element.id, normalizedValue, "validates"));
   }
   if ((element.type === "Popover" || element.type === "Tooltip") && normalizedKey === "anchor") {
-    dependencies.push({
-      source: { type: "entity", id: element.id },
-      target: { type: "entity", id: normalizedValue },
-      direction: "source-invalidates-target",
-      kind: "references"
-    });
+    dependencies.push(referenceDependency(element.id, normalizedValue));
   }
   if (normalizedKey === "visible when" || normalizedKey === "hidden when" || normalizedKey === "disabled when" || normalizedKey === "open when") {
-    dependencies.push({
-      source: { type: "entity", id: element.id },
-      target: { type: "entity", id: normalizedValue },
-      direction: "source-invalidates-target",
-      kind: "references"
-    });
+    dependencies.push(referenceDependency(element.id, normalizedValue));
   }
 }
 
@@ -2195,12 +2129,7 @@ function addElementRouteParamDependency(element: MarkVSpecElement, bullet: Parse
   if (!source) {
     return;
   }
-  dependencies.push({
-    source: { type: "entity", id: element.id },
-    target: { type: "entity", id: source },
-    direction: "source-invalidates-target",
-    kind: "references"
-  });
+  dependencies.push(referenceDependency(element.id, source));
 }
 
 function addPanelItemDependency(element: MarkVSpecElement, bullet: ParsedBullet, dependencies: SemanticDependency[]): void {
@@ -2209,12 +2138,7 @@ function addPanelItemDependency(element: MarkVSpecElement, bullet: ParsedBullet,
   if (!target || !panelItemPropertyKeys.has(key.trim())) {
     return;
   }
-  dependencies.push({
-    source: { type: "entity", id: element.id },
-    target: { type: "entity", id: target },
-    direction: "source-invalidates-target",
-    kind: "references"
-  });
+  dependencies.push(referenceDependency(element.id, target));
 }
 
 function addActionMenuItemDependency(element: MarkVSpecElement, bullet: ParsedBullet, dependencies: SemanticDependency[]): void {
@@ -2223,12 +2147,7 @@ function addActionMenuItemDependency(element: MarkVSpecElement, bullet: ParsedBu
   if (!target || key.trim() !== "action") {
     return;
   }
-  dependencies.push({
-    source: { type: "entity", id: element.id },
-    target: { type: "entity", id: target },
-    direction: "source-invalidates-target",
-    kind: "references"
-  });
+  dependencies.push(referenceDependency(element.id, target));
 }
 
 function formGroupRenderKey(formGroupId: string): string {
@@ -2241,15 +2160,6 @@ function ruleRenderKey(ruleId: string): string {
 
 function errorCodeRenderKey(errorCodeId: string): string {
   return `error-code:${errorCodeId}`;
-}
-
-function referenceDependency(sourceId: string, targetId: string): SemanticDependency {
-  return {
-    source: { type: "entity", id: sourceId },
-    target: { type: "entity", id: targetId },
-    direction: "source-invalidates-target",
-    kind: "references"
-  };
 }
 
 function applyFormGroupBullet(formGroup: MarkVSpecFormGroup, text: string, location: SourceLocation, diagnostics: MarkVSpecDiagnostic[]): string | undefined {
@@ -2266,7 +2176,7 @@ function applyFormGroupBullet(formGroup: MarkVSpecFormGroup, text: string, locat
 
   const normalizedKey = key.trim();
   const normalizedValue = value.trim();
-  if (!grammarStructuredItemForContext("form-group.property", normalizedKey).represented) {
+  if (!grammarItemForContext("form-group.property", normalizedKey)?.represented) {
     diagnostics.push(createUnsupportedStructuredItemDiagnostic({
       context: `FormGroup ${formGroup.id}`,
       text,
@@ -2307,13 +2217,6 @@ function addFormGroupField(formGroup: MarkVSpecFormGroup, text: string, location
   });
 }
 
-function splitReferenceList(value: string): string[] {
-  return value
-    .split(/[,、]/u)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
 function applyErrorCodeBullet(errorCode: MarkVSpecErrorCode, text: string, location: SourceLocation, diagnostics: MarkVSpecDiagnostic[]): void {
   const [key, value] = splitKeyValue(text);
   if (value === undefined) {
@@ -2328,7 +2231,7 @@ function applyErrorCodeBullet(errorCode: MarkVSpecErrorCode, text: string, locat
 
   const normalizedKey = key.trim();
   const normalizedValue = value.trim();
-  if (!grammarStructuredItemForContext("error-code.property", normalizedKey).represented) {
+  if (!grammarItemForContext("error-code.property", normalizedKey)?.represented) {
     diagnostics.push(createUnsupportedStructuredItemDiagnostic({
       context: `Error Code ${errorCode.id}`,
       text,
@@ -2353,6 +2256,7 @@ function parseRulesSection(section: SectionAst): Pick<SectionSemanticResult, "ru
   const diagnostics: MarkVSpecDiagnostic[] = [];
   let inResults = false;
   let inInputs = false;
+  let inSubheading = false;
   let current: MarkVSpecRule | undefined;
   let freeformRule: MarkVSpecRule | undefined;
   let currentHasStructuredContent = false;
@@ -2377,9 +2281,13 @@ function parseRulesSection(section: SectionAst): Pick<SectionSemanticResult, "ru
     if (block.type === "heading") {
       inResults = block.depth === 4 && block.text === "Results";
       inInputs = block.depth === 4 && block.text === "Inputs";
+      inSubheading = block.depth > 3;
       if ((inResults || inInputs) && !current) {
         diagnostics.push({ severity: "error", code: "ruleResult.invalid", message: "Results requires a rule.", line: block.range?.start.line });
       }
+    }
+    if (block.type === "list" && (!current || inSubheading)) {
+      reportMisplacedFirstViolations(listItems([block]), diagnostics);
     }
     if ((inInputs || inResults) && block.type === "list") {
       if (current) (inInputs ? parseInputs : parseResults)(current, block, diagnostics);
@@ -2445,7 +2353,7 @@ function parseRulesSection(section: SectionAst): Pick<SectionSemanticResult, "ru
     if (current) {
       if (block.type === "list") {
         currentHasStructuredContent = true;
-        applyRuleListBlock(current, block, diagnostics);
+        applyRuleListBlock(current, block, diagnostics, !inSubheading);
       }
     }
   }
@@ -2456,20 +2364,95 @@ function parseRulesSection(section: SectionAst): Pick<SectionSemanticResult, "ru
   };
 }
 
-function applyRuleListBlock(rule: MarkVSpecRule, block: BlockAst, diagnostics: MarkVSpecDiagnostic[]): void {
+function applyRuleListBlock(rule: MarkVSpecRule, block: BlockAst, diagnostics: MarkVSpecDiagnostic[], allowFirstViolation: boolean): void {
   if (block.type !== "list") {
     return;
   }
   appendRuleBodyLinesForSupportedItems(rule, block);
 
-  for (const item of block.children.filter((child): child is Extract<BlockAst, { type: "listItem" }> => child.type === "listItem")) {
-    applyRuleBullet(rule, item.text, locationFromBlock(item), diagnostics);
-    const [key, value] = splitKeyValue(item.text);
-    if (value === undefined || key.trim() !== "messages" || value.trim() !== "") {
+  for (const item of block.children) {
+    if (isRequestSupersessionBullet(item)) {
+      diagnostics.push(createMarkVSpecDiagnostic(
+        "error", "action.request.supersedePlacement", {}, locationFromBlock(item).line
+      ));
       continue;
     }
-    for (const child of listItems(item.children)) {
-      addAccumulatedSectionProperty(rule, "messages", child.text, locationFromBlock(child));
+    const [key, value] = splitKeyValue(item.text);
+    if (isFirstViolationField(item.text)) {
+      if (allowFirstViolation) applyFirstViolationList(rule, item, diagnostics);
+      continue;
+    }
+    const messageList = key.trim() === "messages" && value?.trim() === "";
+    applyRuleBullet(rule, item.text, locationFromBlock(item), diagnostics);
+    const children = listItems(item.children);
+    if (messageList) {
+      for (const child of children) {
+        addAccumulatedSectionProperty(rule, "messages", child.text, locationFromBlock(child));
+      }
+    } else if (allowFirstViolation) {
+      reportMisplacedFirstViolations(children, diagnostics);
+    }
+  }
+}
+
+function isFirstViolationField(text: string): boolean {
+  return /^first violation\s*:/iu.test(text.trim());
+}
+
+function reportMisplacedFirstViolations(items: ListItemView[], diagnostics: MarkVSpecDiagnostic[]): void {
+  for (const item of items) {
+    if (isFirstViolationField(item.text)) {
+      diagnostics.push({
+        severity: "error",
+        code: "firstViolation.syntax",
+        message: "Place first violation: directly under a Business Rule.",
+        line: locationFromBlock(item).line
+      });
+    }
+  }
+}
+
+function applyFirstViolationList(
+  rule: MarkVSpecRule,
+  item: Extract<BlockAst, { type: "listItem" }>,
+  diagnostics: MarkVSpecDiagnostic[]
+): void {
+  const location = locationFromBlock(item);
+  if (rule.firstViolation) {
+    diagnostics.push({
+      severity: "error", code: "firstViolation.syntax",
+      message: "Only one first violation: list is allowed per Business Rule.", line: location.line
+    });
+    return;
+  }
+
+  rule.firstViolation = [];
+  rule.bullets.push({ text: item.text, location });
+  addPropertyLocation(rule.propertyLocations, "first violation", location);
+  const [, value] = splitKeyValue(item.text);
+  if (value?.trim() !== "" || item.children.filter((child) => child.type === "paragraph").length > 1) {
+    diagnostics.push({
+      severity: "error", code: "firstViolation.syntax",
+      message: "Write one Business Rule ID per nested bullet under first violation:.", line: location.line
+    });
+  }
+
+  for (const list of item.children) {
+    if (list.type !== "list") continue;
+    for (const child of list.children) {
+      const id = child.text.trim();
+      const line = locationFromBlock(child).line;
+      if (ruleIdRegex.test(id)) rule.firstViolation.push({ id, line });
+      else diagnostics.push({
+        severity: "error", code: "firstViolation.syntax",
+        message: "Expected a Business Rule ID (R-*) in first violation:.", line
+      });
+      for (const nested of listItems(child.children)) {
+        diagnostics.push({
+          severity: "error", code: "firstViolation.syntax",
+          message: "Place each Business Rule ID directly under first violation:.", line: locationFromBlock(nested).line
+        });
+      }
     }
   }
 }
@@ -2482,7 +2465,7 @@ function applyRuleBullet(rule: MarkVSpecRule, text: string, location: SourceLoca
   }
   const normalizedKey = key.trim();
   const normalizedValue = value.trim();
-  if (!grammarStructuredItemForContext("business-rule.property", normalizedKey).represented) {
+  if (!grammarItemForContext("business-rule.property", normalizedKey)?.represented) {
     diagnostics.push(createUnsupportedStructuredItemDiagnostic({
       context: `Business Rule ${rule.id}`,
       text,
@@ -2501,7 +2484,7 @@ function applyRuleBullet(rule: MarkVSpecRule, text: string, location: SourceLoca
 function appendRuleBodyLinesForSupportedItems(rule: MarkVSpecRule, block: Extract<BlockAst, { type: "list" }>): void {
   const lines = block.children.flatMap((item) => {
     const [key, value] = splitKeyValue(item.text);
-    if (value !== undefined && !grammarStructuredItemForContext("business-rule.property", key.trim()).represented) {
+    if (value !== undefined && !grammarItemForContext("business-rule.property", key.trim())?.represented) {
       return [];
     }
     return item.sourceLines && item.sourceLines.length > 0 ? item.sourceLines : [`- ${item.text}`];
@@ -2701,6 +2684,8 @@ function appendEntityBlockLines(lines: string[], block: BlockAst): void {
 interface ListItemView {
   text: string;
   sourceLines?: string[];
+  hasNestedRuleId: boolean;
+  hasNestedValidationId: boolean;
   depth: number;
   range?: { start: { line: number } };
 }
@@ -2720,23 +2705,26 @@ function listItems(blocks: BlockAst[], depth = 0): ListItemView[] {
     }
     if (block.type === "listItem") {
       const effectiveDepth = depth === 0 && (block.range?.start.column ?? 1) > 1 ? block.range?.start.column ?? depth : depth;
-      items.push({ text: block.text, depth: effectiveDepth, range: block.range, sourceLines: block.sourceLines });
+      items.push({
+        text: block.text,
+        depth: effectiveDepth,
+        range: block.range,
+        sourceLines: block.sourceLines,
+        hasNestedRuleId: hasNestedListId(block, ruleIdRegex),
+        hasNestedValidationId: hasNestedListId(block, validationIdRegex)
+      });
       items.push(...listItems(block.children, depth + 1));
     }
   }
   return items;
 }
 
-function locationFromBlock(block: Pick<BlockAst, "range"> | ListItemView): SourceLocation {
-  return { line: block.range?.start.line ?? 1 };
+function hasNestedListId(block: BlockAst, id: RegExp): boolean {
+  return block.children.some(child => child.type === "list" && child.children.some(item => id.test(item.text.trim())));
 }
 
-function splitKeyValue(text: string): [string, string | undefined] {
-  const match = /^([^:]+):\s*(.*)$/.exec(text);
-  if (!match) {
-    return [text, undefined];
-  }
-  return [match[1], match[2]];
+function locationFromBlock(block: Pick<BlockAst, "range"> | ListItemView): SourceLocation {
+  return { line: block.range?.start.line ?? 1 };
 }
 
 function parsedBulletFromListItem(item: ListItemView): ParsedBullet {

@@ -6,6 +6,8 @@
 
 [ビューポート](#viewport)ごとに[グループ](#groups)を作り、[配置方法](#modes)と[並べる項目](#items)を指定します。並べ替えは[幅ごとに並べ方を変える実習](../manual/layout.md)で試せます。
 
+データ件数に合わせて同じ配置を増やすには、[行ごとの反復](#repeat-layout)を指定します。
+
 配置した要素が見えない場合は、[表示されない原因を調べる手順](#要素が表示されないとき)に進んでください。
 
 <div id="viewport"></div>
@@ -121,6 +123,38 @@
 `- wrap: false` は `- row` の下、`#### Items` の前に書きます。子の中の文章や内側の `row` は引き続き折り返せます。プレビューの表示幅が狭いと、内容が収まりきらない場合があります。`row` 以外のモードで `wrap` を使った場合や、`true` と `false` 以外の値を指定した場合は診断が出ます。
 
 [属性の一覧](grammar.md#layout-metadata-properties)にないキーは情報レベルの診断が出て、値は保持されます。
+
+<div id="repeat-layout"></div>
+
+## データの行ごとに配置を繰り返す
+
+質問や興味項目の件数が変わる画面では、1件分のレイアウトに `repeat:` を指定します。`src` には行の一覧を参照する式を、`description` には取得元や前処理を記します。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### L-Question 質問1件
+
+- stack
+- repeat:
+  - src: ${data.questions}
+- description: 取得・整形済みの質問一覧。
+
+#### Items
+
+- E-QuestionText
+- E-Answer
+```
+
+配下の要素の `text`、`label`、`checked` や `visible when` は、その表示箇所の `${row.項目名}` で1件分の値を参照します。例えば `text: ${row.questionContent}` は表示中の質問文、`visible when: ${row.requiredCode} = "1"` は文字列 `"1"` の質問だけに必須印を表示する条件です。数値や真偽値とは区別します。別の反復には別の行を使います。同じ原稿の要素 ID とレイアウト ID を各行で使い、原稿に新しい ID は生じません。
+
+レイアウトの反復は1段までです。反復元の省略や多段のレイアウト反復は診断されます。[ChoiceGroup の動的な候補](elements.md#choice-group)は同じ質問の候補として扱い、レイアウトを重ねて反復する必要はありません。プレビュー用の値は [表示例の反復行](sections.md#repeat-scenario-rows)で指定します。表示件数でボタンの有効状態を変えるには、状態と表示条件も原稿に書きます。
+
+<div id="row-placement"></div>
+
+### 要素が所属する反復 Layout をたどる
+
+画面と共通枠を合成した後の `Items` を、子のレイアウトも含めてたどります。`Elements` に定義しただけの要素や、Table のセルに書いた文字には配置がありません。表示幅ごとに確かめます。[メッセージ一覧](../../../examples/showcase/message-row-navigation-ja.html)では、モバイルの反復 Layout にリンクを置いています。デスクトップの Table では列の内容を文章で示しています。
+
+[`row from`](actions.md#row-from) で指定した要素の配置が、同じ幅の別々の反復にあると起点を特定できません。その幅に要素がなければ、操作詳細で起点の配置が未照合と表示されます。[欄のエラーを反復行に照合する](actions.md#match-by)には、幅ごとに入力欄が反復 Layout 内に1箇所必要です。複数の配置、配置なし、反復外の配置は、その幅の診断で確認できます。
 
 <div id="conditions"></div>
 

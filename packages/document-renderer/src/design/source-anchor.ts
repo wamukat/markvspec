@@ -1,10 +1,10 @@
-import type { MarkVSpecParseResult, SourceLocation } from "@markvspec/core";
+import type { MarkVSpecParseResult, RequestSupersessionProcess, SourceLocation } from "@markvspec/core";
 import { escapeHtml } from "./design-document-renderer.js";
 
 export type SourceAnchorKind = "screen" | "section" | "layout" | "element" | "action" | "form-group";
 
 interface SourceAnchor {
-  readonly kind: SourceAnchorKind;
+  readonly kind: SourceAnchorKind | "process";
   readonly id: string;
   readonly location?: SourceLocation;
   readonly missingReason?: string;
@@ -44,6 +44,12 @@ export function sourceAnchorAttributesForSection(result: MarkVSpecParseResult, s
     location,
     missingReason: location ? undefined : "section-location-unavailable"
   });
+}
+
+export function sourceAnchorAttributesForProcess({ action, step, documentRole }: RequestSupersessionProcess): string {
+  if (documentRole || !isLocalSource(action)) return "";
+  const id = [action.id, step.marker ?? step.location.line].join(".");
+  return sourceAnchorAttributes({ kind: "process", id, location: step.location });
 }
 
 export function sourceAnchorTargetForLine(result: MarkVSpecParseResult, line: number): SourceAnchorTarget | undefined {

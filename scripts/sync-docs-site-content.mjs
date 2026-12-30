@@ -1,3 +1,4 @@
+import { loadExampleCatalog } from "./example-catalog.mjs";
 import { rewriteLinks } from "./rewrite-docs-links.mjs";
 import {
   existsSync,
@@ -15,6 +16,7 @@ const docsRoot = join(root, "docs");
 const docsSiteRoot = join(root, "docs-site", "src", "content", "docs");
 const languages = ["en", "ja"];
 const checkOnly = process.argv.includes("--check");
+const catalogPaths = new Set(loadExampleCatalog(root).examples.map((entry) => entry.path));
 
 function toPosixPath(filePath) {
   return filePath.split(/[\\/]/u).join("/");
@@ -97,7 +99,10 @@ function siteUrlForExamplesPath(targetPath) {
   if (relativeToExamples.startsWith("../")) {
     return null;
   }
-  return `/markvspec/examples/${relativeToExamples}`.replace(/\/{2,}/gu, "/");
+  const publishedPath = catalogPaths.has(`examples/${relativeToExamples}`)
+    ? `source/${relativeToExamples}`
+    : relativeToExamples;
+  return `/markvspec/examples/${publishedPath}`.replace(/\/{2,}/gu, "/");
 }
 
 function splitHref(rawHref) {

@@ -1,6 +1,6 @@
 {
   "name": "@markvspec/core",
-  "version": "0.9.6",
+  "version": "0.10.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -19,17 +19,23 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-front-matter.mjs",
+    "prepack": "npm run build",
     "test": "npm run build && rm -rf dist-test && tsc -p tsconfig.test.json && node --test dist-test/test/**/*.test.js",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "remark-frontmatter": "^5.0.0",
-    "remark-parse": "^11.0.0",
-    "unified": "^11.0.5",
-    "yaml": "^2.8.4"
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-from-markdown": "^2.0.3",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "micromark-util-character": "^2.1.1",
+    "yaml": "2.8.4"
   },
   "devDependencies": {
-    "@types/mdast": "^4.0.4"
+    "@types/mdast": "^4.0.4",
+    "esbuild": "^0.28.0"
+  },
+  "browser": {
+    "./dist/front-matter.js": "./dist/front-matter.browser.js"
   }
 }

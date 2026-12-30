@@ -35,12 +35,21 @@ export class MarkVSpecDiagnosticsController {
     const result = this.options.loadResult(document);
     const locale = diagnosticLocaleForResult(result);
     const diagnostics = result.diagnostics.map((diagnostic) => {
-      const line = Math.max((diagnostic.line ?? 1) - 1, 0);
-      const textLine = document.lineAt(Math.min(line, Math.max(document.lineCount - 1, 0)));
+      const source = diagnostic.sourcePath ? vscode.Uri.file(diagnostic.sourcePath) : document.uri;
+      const sourceLine = Math.max((diagnostic.line ?? 1) - 1, 0);
+      const isLocal = source.fsPath === document.uri.fsPath;
+      const line = isLocal ? Math.min(sourceLine, Math.max(document.lineCount - 1, 0)) : 0;
+      const textLine = document.lineAt(line);
       const range = new vscode.Range(line, 0, line, textLine.text.length);
       const severity = vscodeDiagnosticSeverityForMarkVSpec(diagnostic.severity);
       const vscodeDiagnostic = new vscode.Diagnostic(range, renderDiagnosticMessageForLocale(diagnostic, locale), severity);
       vscodeDiagnostic.source = "MarkVSpec";
+      if (!isLocal) {
+        vscodeDiagnostic.relatedInformation = [{
+          location: { uri: source, range: new vscode.Range(sourceLine, 0, sourceLine, 0) },
+          message: renderDiagnosticMessageForLocale(diagnostic, locale)
+        }];
+      }
       return vscodeDiagnostic;
     });
 

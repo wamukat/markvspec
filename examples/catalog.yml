@@ -235,6 +235,23 @@ examples:
       recipes:
         - loading-error
     next: []
+  - path: examples/03-actions/request-supersession.vspec.md
+    title: Competing List Requests
+    kind: screen
+    stage: loading-empty-error
+    summary: Competing list requests, a shared receiver, and an independent initial request.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Request supersession
+      - Response sources
+      - Loading UI
+    docs:
+      guide: []
+      reference:
+        - actions
+      recipes: []
+    next: []
   - path: examples/03-actions/toast-feedback.vspec.md
     title: Toast Feedback
     kind: screen
@@ -564,6 +581,42 @@ examples:
         - rules
       recipes: []
     next: []
+  - path: examples/06-structured-sections/ordered-business-rules.vspec.md
+    title: Reserve a telescope session
+    kind: screen
+    stage: content-display
+    summary: Apply the same ordered dome readiness checks when planning and reserving a telescope session, and trace which response branches can report violations.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Business Rules
+      - First violation
+      - Rule traceability
+    docs:
+      guide: []
+      reference:
+        - rules
+        - actions
+      recipes: []
+    next: []
+  - path: examples/06-structured-sections/ordered-business-rules-ja.vspec.md
+    title: 望遠鏡の観測枠を予約
+    kind: screen
+    stage: content-display
+    summary: 観測計画と予約でドームの判定順を共用し、違反を含み得る応答分岐をたどる。
+    showcase: true
+    learningPath: false
+    teaches:
+      - Business Rules
+      - First violation
+      - Rule traceability
+    docs:
+      guide: []
+      reference:
+        - rules
+        - actions
+      recipes: []
+    next: []
   - path: examples/06-structured-sections/screen-data.vspec.md
     title: Registration
     kind: screen
@@ -788,6 +841,226 @@ examples:
       recipes: []
     next: []
 
+  - path: examples/08-contracts/sign-in-checks.vspec.md
+    title: Sign-in checks
+    kind: screen
+    stage: content-display
+    summary: Trace the POST, independent server checks, redirect and per-field errors on the GET.
+    showcase: true
+    learningPath: false
+    teaches:
+      - "Field validation on the server"
+      - "First violation per field"
+      - "Redirect and per-field feedback"
+    docs:
+      guide: []
+      reference:
+        - actions
+        - validations
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/sign-in-checks-ja.vspec.md
+    title: ログイン時の入力検査
+    kind: screen
+    stage: content-display
+    summary: POST、サーバーでの欄別検査、リダイレクト、GET 後のエラー表示を追う。
+    showcase: true
+    learningPath: false
+    teaches:
+      - "サーバーでの単項目検査"
+      - "欄ごとの最初の違反"
+      - "リダイレクト後のエラー表示"
+    docs:
+      guide: []
+      reference:
+        - actions
+        - validations
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/password-change-checks.vspec.md
+    title: Password change checks
+    kind: screen
+    stage: content-display
+    summary: Compare single-field and cross-field checks and see when the action reaches the password change step.
+    showcase: true
+    learningPath: false
+    teaches:
+      - "Independent lists per field"
+      - "Cross-field validation"
+      - "Continue or stop after validation"
+    docs:
+      guide: []
+      reference:
+        - actions
+        - validations
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/password-change-checks-ja.vspec.md
+    title: パスワード変更時の入力検査
+    kind: screen
+    stage: content-display
+    summary: 単項目・複合項目の検査を順に追い、変更処理へ進む条件を確認する。
+    showcase: true
+    learningPath: false
+    teaches:
+      - "欄ごとの独立した検査列"
+      - "複合項目検査"
+      - "検査後の継続と終了"
+    docs:
+      guide: []
+      reference:
+        - actions
+        - validations
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/validation-locations.vspec.md
+    title: Where pickup code checks run
+    kind: screen
+    stage: content-display
+    summary: Compare three validation locations in each section and follow references from separate actions.
+    showcase: true
+    learningPath: false
+    teaches:
+      - "Client, server, and unspecified locations"
+      - "Check order across sections"
+      - "Multiple references to one check"
+    docs:
+      guide: []
+      reference:
+        - actions
+        - validations
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/validation-locations-ja.vspec.md
+    title: 受取コード検査の実行場所
+    kind: screen
+    stage: content-display
+    summary: 3つの検査章で実行場所を比較し、異なる操作から参照される検査を確認する。
+    showcase: true
+    learningPath: false
+    teaches:
+      - "クライアント・サーバー・未指定"
+      - "章をまたぐ検査順"
+      - "同じ検査への複数の参照"
+    docs:
+      guide: []
+      reference:
+        - actions
+        - validations
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/redemption-entry.vspec.md
+    title: Enter points for redemption
+    kind: screen
+    stage: content-display
+    summary: Save the latest entry before the review page is loaded.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Replace the latest entry
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next:
+      - examples/08-contracts/redemption-review.vspec.md
+
+  - path: examples/08-contracts/redemption-review.vspec.md
+    title: Review a points redemption
+    kind: screen
+    stage: content-display
+    summary: Follow two tabs to distinguish the reviewed value, the latest entry, and a saved result.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Confirmation and replay
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next:
+      - examples/08-contracts/redemption-receipt.vspec.md
+
+  - path: examples/08-contracts/redemption-receipt.vspec.md
+    title: Points redemption receipt
+    kind: screen
+    stage: content-display
+    summary: Show the original receipt number when the same result is read again.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Read a recorded result
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next: []
+
+  - path: examples/08-contracts/redemption-entry-ja.vspec.md
+    title: ポイント交換の入力
+    kind: screen
+    stage: content-display
+    summary: 確認画面の取得前に、入力POSTで最新申込を保存する。
+    showcase: true
+    learningPath: false
+    teaches:
+      - 最新申込の上書き
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next:
+      - examples/08-contracts/redemption-review-ja.vspec.md
+
+  - path: examples/08-contracts/redemption-review-ja.vspec.md
+    title: ポイント交換の確認
+    kind: screen
+    stage: content-display
+    summary: 別タブの操作順で、確認値・最新申込・再送結果を区別する。
+    showcase: true
+    learningPath: false
+    teaches:
+      - 確認値の照合と再送
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next:
+      - examples/08-contracts/redemption-receipt-ja.vspec.md
+
+  - path: examples/08-contracts/redemption-receipt-ja.vspec.md
+    title: ポイント交換の完了
+    kind: screen
+    stage: content-display
+    summary: 保存結果を再参照し、元の受付番号を表示する。
+    showcase: true
+    learningPath: false
+    teaches:
+      - 処理済み結果の再表示
+    docs:
+      guide:
+        - actions
+      reference:
+        - actions
+      recipes: []
+    next: []
+
   - path: examples/08-contracts/preferences.vspec.md
     title: Preferences
     kind: screen
@@ -820,6 +1093,148 @@ examples:
         - actions
       reference:
         - actions
+      recipes: []
+    next: []
+  - path: examples/08-contracts/message-row-navigation.vspec.md
+    title: Open a message from its row
+    kind: screen
+    stage: content-display
+    summary: Follow the message ID from the selected row to the detail request.
+    showcase: true
+    learningPath: false
+    teaches:
+      - The row that triggered the action
+      - Request parameters
+    docs:
+      guide: []
+      reference:
+        - layout
+        - actions
+      recipes: []
+    next: []
+  - path: examples/08-contracts/message-row-navigation-ja.vspec.md
+    title: 押した行からメッセージを開く
+    kind: screen
+    stage: content-display
+    summary: 押した行のメッセージ ID を詳細のリクエストまでたどる。
+    showcase: true
+    learningPath: false
+    teaches:
+      - 操作の起点になる行
+      - リクエストの引数
+    docs:
+      guide: []
+      reference:
+        - layout
+        - actions
+      recipes: []
+    next: []
+  - path: examples/08-contracts/notice-row-navigation.vspec.md
+    title: Open a notice from its row
+    kind: screen
+    stage: content-display
+    summary: Trace the selected notice from a repeated list to its detail request.
+    showcase: true
+    learningPath: false
+    teaches:
+      - The row that triggered the action
+      - Request parameters
+    docs:
+      guide: []
+      reference:
+        - layout
+        - actions
+      recipes: []
+    next: []
+  - path: examples/08-contracts/notice-row-navigation-ja.vspec.md
+    title: 押した行からお知らせを開く
+    kind: screen
+    stage: content-display
+    summary: 反復する一覧で選んだお知らせを詳細のリクエストまでたどる。
+    showcase: true
+    learningPath: false
+    teaches:
+      - 操作の起点になる行
+      - リクエストの引数
+    docs:
+      guide: []
+      reference:
+        - layout
+        - actions
+      recipes: []
+    next: []
+  - path: examples/08-contracts/repeated-question-errors.vspec.md
+    title: Restoring questionnaire answers
+    kind: screen
+    stage: content-display
+    summary: Restore answers and match each error to its question after reloading the questionnaire.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Matching by question ID
+      - Restoring answers
+    docs:
+      guide: []
+      reference:
+        - layout
+        - actions
+        - validations
+      recipes: []
+    next: []
+  - path: examples/08-contracts/repeated-question-errors-ja.vspec.md
+    title: 質問票の回答の復元
+    kind: screen
+    stage: content-display
+    summary: 質問票の再取得後に回答を復元し、質問ごとにエラーを表示する。
+    showcase: true
+    learningPath: false
+    teaches:
+      - 質問 ID による照合
+      - 回答の復元
+    docs:
+      guide: []
+      reference:
+        - layout
+        - actions
+        - validations
+      recipes: []
+    next: []
+  - path: examples/08-contracts/repeated-questions.vspec.md
+    title: Questions and interests
+    kind: screen
+    stage: content-display
+    summary: Compare repeated questions and interests with mixed selection modes and restored choices.
+    showcase: true
+    learningPath: false
+    teaches:
+      - Layout repetition
+      - Dynamic ChoiceGroup options
+      - Sample rows for separate lists
+    docs:
+      guide: []
+      reference:
+        - layout
+        - elements
+        - sections
+      recipes: []
+    next: []
+  - path: examples/08-contracts/repeated-questions-ja.vspec.md
+    title: 質問と興味・関心
+    kind: screen
+    stage: content-display
+    summary: 質問と興味・関心の反復、選択方式の混在、保持選択の復元を表示例で比べる。
+    showcase: true
+    learningPath: false
+    teaches:
+      - レイアウトの反復
+      - ChoiceGroup の動的な候補
+      - 一覧ごとのサンプル行
+    docs:
+      guide: []
+      reference:
+        - layout
+        - elements
+        - sections
       recipes: []
     next: []
   - path: examples/01-basics/book-start.vspec.md
@@ -858,3 +1273,42 @@ examples:
       recipes: []
     next:
       - examples/04-real-world-screens/login-basic.vspec.md
+  - path: examples/05-reuse/shared-board.vspec.md
+    title: Bulletin board
+    kind: screen
+    stage: reuse-template
+    summary: Choose a menu and a news panel scenario while sharing the membership flag.
+    showcase: false
+    learningPath: false
+    teaches:
+      - Preview Scenarios
+    docs:
+      reference:
+        - sections
+    next: []
+  - path: examples/05-reuse/shared-frame.vspec.md
+    title: Board navigation
+    kind: template
+    stage: reuse-template
+    summary: Declare a shared display value and use a local menu state.
+    showcase: false
+    learningPath: false
+    teaches:
+      - View Context
+    docs:
+      reference:
+        - sections
+    next: []
+  - path: examples/05-reuse/shared-news.partial.vspec.md
+    title: News panel
+    kind: partial
+    stage: reuse-template
+    summary: Define the refresh error and its case inside the news panel.
+    showcase: false
+    learningPath: false
+    teaches:
+      - Partial scenarios
+    docs:
+      reference:
+        - sections
+    next: []

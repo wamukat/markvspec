@@ -1,6 +1,8 @@
 import { decisions, sendControls, type Decision, type RequestEngine } from "./decisions.js";
-import type { MarkdownDocument } from "./markdown-document.js";
-import type { MarkVSpecProcessStep, MarkVSpecParseResult as Spec } from "./types.js";
+import { propertyString } from "./property-accessor.js";
+import { repeatRowKey } from "./repeat-domain.js";
+import { elementPlacements, placementViewports } from "./repeated-placement.js";
+import type { MarkVSpecDiagnostic, MarkVSpecProcessStep, MarkVSpecParseResult as Spec } from "./types.js";
 
 type Controls = Record<string, Record<string, unknown>>;
 export interface RowContext {
@@ -12,6 +14,9 @@ const control = /^(E-[\p{L}\p{N}_-]+)\.(checked|value)$/u;
 const repeated = /^([\p{L}\p{N}_-]+(?:\[\]\.[\p{L}\p{N}_-]+)*)\[\]\.[\p{L}\p{N}_-]+$/u;
 
 // External data fields may use labels outside the request key alphabet.
+const repeatControlCode = "request.repeatControl";
+const rowSourceCode = "request.rowSource";
+const repeatSource = /^\$\{data\.([\p{L}\p{N}_-]+)\}$/u;
 const rowSource = /^\$\{data\.([^.[\]]+(?:\[\]\.[^.[\]]+)*)\[\]\.[^.[\]]+\}$/u;
 
 function groups(spec: Spec) {
@@ -29,7 +34,21 @@ function groups(spec: Spec) {
   }))).filter(g => g.fields.length);
 }
 
-export function checkSending(_doc: MarkdownDocument, spec: Spec) {
+export function isSendingPlacementDiagnostic(diagnostic: MarkVSpecDiagnostic): boolean {
+  return diagnostic.code === rowSourceCode || diagnostic.code === repeatControlCode;
+}
+
+export function sendingDiagnostics(spec: Spec, placements: Spec | undefined, sourcePath?: string): MarkVSpecDiagnostic[] {
+  const diagnostics: MarkVSpecDiagnostic[] = [];
+  const viewports = placementViewports(placements);
+  const repeatsByControl = new Map<string, ReturnType<typeof elementPlacements>[]>();
+  function controlPlacements(id: string) {
+    const existing = repeatsByControl.get(id);
+    if (existing) return existing;
+    const occurrences = placements ? viewports.map(viewport => elementPlacements(placements, id, viewport)) : [];
+    repeatsByControl.set(id, occurrences);
+    return occurrences;
+  }
   for (const { fields } of groups(spec)) {
     const checkControls = fields.some(f => f.sendWhen || f.name.includes("[]"));
     const lists = new Set<string>();
@@ -40,13 +59,16 @@ export function checkSending(_doc: MarkdownDocument, spec: Spec) {
     }
     const seen = new Set<string>();
     for (const { name, list, expression, sendWhen, line, guardLine } of fields) {
-      const error = (message: string, at = line) => spec.diagnostics.push({ severity: "error", line: at, message: name + ": " + message });
+      const error = (message: string, at = line, code?: string) => diagnostics.push({
+        severity: "error", line: at, message: name + ": " + message,
+        ...(code ? { code } : {}), ...(sourcePath ? { sourcePath } : {})
+      });
       if (seen.has(name)) error("Duplicate request key");
       seen.add(name);
-      if (!checkControls) continue;
       const explicit = /\[\d+\]/u.exec(name);
-      if (explicit && lists.has(name.slice(0, explicit.index))) {
-        error("Mixed explicit and repeated indexes for " + name.slice(0, explicit.index));
+      const indexedList = explicit && name.slice(0, explicit.index);
+      if (indexedList !== null && lists.has(indexedList)) {
+        error("Mixed explicit and repeated indexes for " + indexedList);
       } else if (!list && name.includes("[]")) {
         error("Invalid repeated request key. Expected list[].field or list[].children[].field");
       }
@@ -55,13 +77,34 @@ export function checkSending(_doc: MarkdownDocument, spec: Spec) {
         const ref = control.exec(text);
         if (!ref) return;
         const matches = spec.elements.filter(e => e.id === ref[1]);
+        const placementGroups = matches.length === 1 ? controlPlacements(ref[1]) : [];
+        const hasRepeat = placementGroups.some(group => group.some(placement => placement.repeat));
+        if (!checkControls && !hasRepeat) return;
         if (!matches.length) return error("Undeclared control " + text, at);
         if (matches.length > 1) return error("Ambiguous control " + text, at);
-        if (ref[2] === "checked" && matches[0].type !== "Checkbox") return error("Expected Checkbox for " + text, at);
-        const source = String(matches[0].properties.src ?? "");
-        const owner = rowSource.exec(source)?.[1];
-        if (owner !== list || (!owner && source.includes("[]"))) {
-          error("Mismatched row source for " + text + (list ? ". Expected " + list + "[]" : ". Expected a standalone control"), at);
+        if (ref[2] === "checked" && matches[0].type !== "Checkbox") {
+          return error("Expected Checkbox for " + text, at, checkControls ? undefined : repeatControlCode);
+        }
+        if (!placements) return;
+        const source = propertyString(matches[0], "src");
+        const owner = source ? rowSource.exec(source)?.[1] : undefined;
+        const expected = list ? ". Expected " + list + "[]" : ". Expected a standalone control";
+        const mismatch = "Mismatched row source for " + text + expected;
+        const sourceError = (message: string) => error(message, at, rowSourceCode);
+        if (!hasRepeat) {
+          if (owner !== list || (!owner && source?.includes("[]"))) sourceError(mismatch);
+          return;
+        }
+        // Undefined is a standalone placement; null is a repeat with an unverifiable source.
+        const repeatOwners = placementGroups.flatMap(group => group.map(({ repeat }) =>
+          repeat ? repeatSource.exec(repeat.repeat?.src ?? "")?.[1] ?? null : undefined));
+        if (placementGroups.some(group => group.length > 1) || repeatOwners.includes(null)) {
+          sourceError("Cannot verify row source for " + text + ". Use a unique repeated placement with a data collection, or describe the mapping in params");
+          return;
+        }
+        if (repeatOwners.some(repeatOwner => !repeatOwner || repeatOwner !== list)
+          || (source && owner !== list && !repeatRowKey(source))) {
+          sourceError(mismatch + " with consistent repeat.src and element src");
         }
       }
       checkControl(expression);
@@ -71,6 +114,7 @@ export function checkSending(_doc: MarkdownDocument, spec: Spec) {
       }
     }
   }
+  return diagnostics;
 }
 
 function operand(text: string, controls: Controls | undefined, engine: RequestEngine, guard: boolean): Decision {

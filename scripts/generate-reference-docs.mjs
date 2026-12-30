@@ -73,7 +73,7 @@ ${ja ? "<div id=\"action-直下の-structured-item\"></div>\n\n### 操作の直�
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.top-level"], ja)}
 
-${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。" : "### Process Structured Items"}
+${ja ? "<div id=\"process-配下の-structured-item\"></div>\n\n### 工程に書く項目\n\n表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)、[欄ごとの検査順](#field-validation-order)、[文法](grammar.md#action-grammar)も参照してください。" : "### Process Structured Items"}
 
 ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], ja, ja ? {
     response: "`receive` の下で受信元を、`case` の下で応答条件を指定します。",
@@ -89,6 +89,24 @@ ${itemTable(grammarStructuredItemDefinitionsByContext["action.process-detail"], 
     continue: "End the case with this directive to advance to the next step.",
     "send when": "Use once under an individual `request` parameter in `params`.",
     "after initial display": "End the initial display case with this directive to start a follow-up action once."
+  })}
+
+${ja ? "#### 入力欄ごとの検査に書く項目" : "#### Field Validation Items"}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["action.field-validation-property"], ja)}
+
+${ja ? "#### 表示に書く項目" : "#### Display Items"}
+
+${itemTable(grammarStructuredItemDefinitionsByContext["action.display-property"], ja, {
+    target: ja ? "表示先の要素、項目エラー、または領域を指定します。" : "Element, field error or region receiving the content.",
+    element: ja ? "表示する要素の ID。" : "ID of the element to display.",
+    message: ja
+      ? "検証に定義した文言は `V-*.messages`、業務ルールに定義した文言は `R-*.messages` で参照します。文言を直接書くと警告が出て、`--fail-on-warnings` を指定した検証は失敗します。"
+      : "Reference wording defined in a validation with `V-*.messages` or in a business rule with `R-*.messages`. Literal text produces a warning and causes validation with `--fail-on-warnings` to fail.",
+    partial: ja ? "表示する部分仕様の ID。" : "ID of the partial to display.",
+    "match by": ja
+      ? "[反復行を照合する属性名](#match-by)。`message` には `V-*.messages` を指定します。"
+      : "[Row property used to match repeated fields](#match-by). Requires a `V-*.messages` reference in `message`."
   })}`;
 }
 

@@ -36,13 +36,18 @@ CLI HTML ends with a diagnostics table only when there are findings. Read the **
 
 In **State Views → mobile**, compare `idle` with `authenticating`. The form becomes disabled and the progress indicator appears. To trace the change, return to the transition diagram and table.
 
-- Find the arrow from `idle` to `authenticating` in the diagram. In VS Code preview, use **+** or **−** to zoom from 25% to 400%. Scroll horizontally to see the edges at higher zoom levels. **Fit width** returns the diagram to 100% of the pane width.
+- Find the arrow from `idle` to `authenticating` in the diagram.
 - In the preview and PDF matrix, the row is the source and the column is the destination. The cell identifies action `A1` and case `sent`.
 - In PDF and CLI static HTML, match the same source, destination, case and action in one transition detail row. Use this table even if the diagram fails to render.
 
 The [action example](../guide/actions.md) separates dispatch from response handling. The `sent` case records dispatch. For navigation to another screen on successful authentication, read the response action details.
 
-**VS Code preview** — In Login, find `A1` and `sent` where the `idle` row meets the `authenticating` column.
+<details>
+<summary>Zoom in on the transition diagram in VS Code</summary>
+
+Use **+** or **−** to zoom from 25% to 400%. Scroll horizontally to see the edges at higher zoom levels. **Fit width** returns the diagram to 100% of the pane width. In Login, find `A1` and `sent` where the `idle` row meets the `authenticating` column.
+
+</details>
 
 ![A1 Submit login and sent in the top right cell](../../assets/walkthrough/login-matrix.png)
 
@@ -66,7 +71,7 @@ In the file you received, find **mobile → idle → idle-validation-error**. Fo
 
 ![The invalid case targets L-MessageArea with E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
-In both `mobile` and `desktop`, the plain `idle` view has no error. Keep the state at `idle` and compare these scenarios above Email in the preview, static HTML and PDF.
+In both `mobile` and `desktop`, the plain `idle` view has no error. Keep the state at `idle` and compare these scenarios above Email in the HTML or PDF you received.
 
 | Scenario | Case in Action Details | Message in L3 |
 | --- | --- | --- |
@@ -77,11 +82,20 @@ In both `mobile` and `desktop`, the plain `idle` view has no error. Keep the sta
 
 ![Static HTML for idle-auth-error shows banner 9 in L3 above Email](../../assets/walkthrough/login-html-auth.png)
 
-For the 401 response, match marker `9` to `E-AuthErrorBanner` in **Display Content Spec**. In VS Code, use **Show repeated content** to reveal repeated markers. In older CLI 0.9.0 HTML, an error view may show only the “Message area” frame. Check the target in **Action Details** and the text in **Display Content Spec**, or regenerate the file with CLI 0.9.5.
+For the 401 response, match marker `9` to `E-AuthErrorBanner` in **Display Content Spec**. In older CLI 0.9.0 HTML, an error view may show only the “Message area” frame. Check the target in **Action Details** and the text in **Display Content Spec**.
 
-**For authors comparing the preview with the export** — Match the viewport, state, scenario and sample values across preview and export. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
+When conditions remain unevaluated, the wireframe alone cannot establish runtime visibility or availability.
 
-For unexpected results, check the visibility and disabled conditions on the [element](elements.md#display-references) and its parent layouts, then the values in [View Context Samples](sections.md#view-context-samples) and [Preview Scenarios](sections.md#preview-scenarios). When conditions remain unevaluated, the wireframe alone cannot establish runtime visibility or availability.
+<details>
+<summary>For authors comparing the VS Code preview with an export or regenerating HTML</summary>
+
+In VS Code, use **Show repeated content** to reveal repeated markers. To update a 0.9.0 HTML file, regenerate it with CLI 0.9.5.
+
+Match the viewport, state, scenario and sample values across preview and export. Keep the state at `idle` and compare the messages above Email for the scenarios in the table across the preview, static HTML and PDF. Start with `idle` in `mobile` and change only the [scenario](../guide/scenarios.md) to `idle-validation-error`. In VS Code preview and PDF, check the wireframe and display updates for `E-ValidationMessage` in `L-MessageArea`. To compare layouts, keep the state and scenario and switch to `desktop`.
+
+For unexpected results, check the visibility and disabled conditions on the [element](elements.md#display-references) and its parent layouts, then the values in [View Context Samples](sections.md#view-context-samples) and [Preview Scenarios](sections.md#preview-scenarios).
+
+</details>
 
 <div id="inputs"></div>
 
@@ -95,7 +109,9 @@ In [Form Groups](sections.md#form-groups), `F1` (`F-LoginForm`) lists email, pas
 
 ## Validations, business rules and error codes
 
-- For declared [validations](validations.md), compare the target, inputs, check, condition and message. In CLI static HTML, also inspect the Properties column.
+- For declared [validations](validations.md), compare the target, inputs, check, condition and message.
+  In CLI static HTML, open **Validation** and find the row by its **Marker/ID**. In **Rules**, find the matching constraint and read its message and any error code. Check **Properties** for the target, condition, check and references.
+  In a classic PDF, open **Validations → Field Validations**. The validation's own message appears on the validation row and each constraint's message appears on its constraint row. Follow the action details to find the display target.
 - Follow the rule ID to the decision in [Business Rules](rules.md). If a rule declares both `messages` and `message`, preview and PDF show the effective `messages` value in the Message column and the original singular `message` entry in the rule text.
 - For declared [Error Codes](sections.md#error-codes), check the matching code’s business rule, display target, message and display method. The [diagnostics table](#diagnostics) covers issues with the source itself.
 

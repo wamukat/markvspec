@@ -1,7 +1,7 @@
 {
   "name": "markvspec",
   "private": true,
-  "version": "0.9.6",
+  "version": "0.10.0",
   "description": "Markdown-first screen specification format with live preview tooling.",
   "license": "MIT",
   "type": "module",
@@ -21,7 +21,7 @@
     "check:reference-docs": "npm run build -w @markvspec/core && node scripts/generate-reference-docs.mjs --check",
     "check:generated-docs": "npm run check:grammar-docs && npm run check:reference-docs",
     "check:docs-site": "npm run build:pages && npm run check:pages-site",
-    "check:pages-site": "node scripts/check-pages-site.mjs && npm run check:docs-literals",
+    "check:pages-site": "node --test scripts/test-composed-preview.mjs && node scripts/check-pages-site.mjs && npm run check:docs-literals",
     "check:docs-literals": "node --test scripts/test-docs-literals.mjs && node scripts/check-docs-literals.mjs",
     "check:showcase-browser": "npm run check:docs-site && node scripts/check-showcase-browser-regression.mjs",
     "audit:authoring": "npm run bundle -w @markvspec/cli && node --test scripts/audit-authoring.mjs",

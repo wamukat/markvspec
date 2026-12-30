@@ -23,6 +23,7 @@ import {
   printScrollbarSuppressCss,
   documentSummaryTitle,
   renderStaticDesignDocumentHtml,
+  stateFlowLabelLayoutScript,
   standardPrintPolicyCss,
   wireframePrintSectionCss
 } from "@markvspec/document-renderer";
@@ -225,8 +226,8 @@ export function renderStandaloneHtmlForFile(sourcePath: string, options: MarkVSp
               messages: resolvedMessages.messages,
               documentResult: screen.sourceResult,
               projectScreenIndex: index,
-              partials: screen.resolvedPath && screen.sourceResult
-                ? loadPartials(screen.sourceResult, screen.resolvedPath)
+              partials: screen.resolvedPath
+                ? loadPartials(screen.result, screen.resolvedPath)
                 : undefined
             })}</section>`
           : "")
@@ -618,11 +619,13 @@ function loadPartials(screen: MarkVSpecParseResult, sourcePath: string) {
 
 function loadScreenResultForFile(source: string, sourcePath: string) {
   const screen = parseMarkVSpec(source);
-  const partials = loadPartials(screen, sourcePath);
+  const withPartials = (result: MarkVSpecParseResult) => ({
+    result, documentResult: screen, partials: loadPartials(result, sourcePath)
+  });
   const templateRef = screen.screen.template;
   const templateSrc = screen.screen.templateSrc;
   if (!templateRef && !templateSrc) {
-    return { result: screen, documentResult: screen, partials };
+    return withPartials(screen);
   }
 
   const templateReference = resolveTemplatePath(sourcePath, templateRef, templateSrc);
@@ -631,7 +634,7 @@ function loadScreenResultForFile(source: string, sourcePath: string) {
       severity: "error",
       message: `Template reference ${templateRef ?? templateSrc} could not be resolved for ${basename(sourcePath)}.`
     });
-    return { result: screen, documentResult: screen, partials };
+    return withPartials(screen);
   }
 
   const templateSource = readTextFile(templateReference.path);
@@ -640,7 +643,7 @@ function loadScreenResultForFile(source: string, sourcePath: string) {
       severity: "error",
       message: `Template file ${templateReference.path} could not be read.`
     });
-    return { result: screen, documentResult: screen, partials };
+    return withPartials(screen);
   }
 
   const template = parseMarkVSpec(templateSource);
@@ -654,7 +657,7 @@ function loadScreenResultForFile(source: string, sourcePath: string) {
       severity: "error",
       message: `Template reference ${templateReference.expectedId} points to file with template ID ${template.screen.id ?? "missing"}.`
     });
-    return { result: screen, documentResult: screen, partials };
+    return withPartials(screen);
   }
   if (template.screen.type !== "template") {
     screen.diagnostics.push(...template.diagnostics);
@@ -662,10 +665,10 @@ function loadScreenResultForFile(source: string, sourcePath: string) {
       severity: "error",
       message: `Template reference ${templateRef} points to a ${template.screen.type} document.`
     });
-    return { result: screen, documentResult: screen, partials };
+    return withPartials(screen);
   }
 
-  return { result: composeMarkVSpecTemplate(template, screen), documentResult: screen, partials };
+  return withPartials(composeMarkVSpecTemplate(template, screen, templateReference.path, sourcePath));
 }
 
 function resolveMarkVSpecFileInputs(patterns: readonly string[], includeBareIndex = false): { files: string[]; diagnostics: Array<{ sourcePath: string; diagnostic: MarkVSpecDiagnostic }> } {
@@ -1047,6 +1050,7 @@ function standaloneMermaidRuntime(labels: RendererMessages): string {
   }).replaceAll("<", "\\u003c");
   return `(() => {
       const messages = ${serialized};
+      ${stateFlowLabelLayoutScript()}
 
       function prepareBlock(block) {
         const wrapper = document.createElement("div");
@@ -1110,15 +1114,20 @@ function standaloneMermaidRuntime(labels: RendererMessages): string {
           return;
         }
 
+        await document.fonts.ready;
         for (let index = 0; index < items.length; index += 1) {
           const item = items[index];
           const output = document.createElement("div");
           output.className = "mermaid-render";
           try {
-            const rendered = await window.mermaid.render("markvspec-static-mermaid-" + index, item.source);
+            const source = stateFlowMermaidSource(item.source, item.wrapper);
+            const rendered = await window.mermaid.render("markvspec-static-mermaid-" + index, source);
             output.innerHTML = rendered.svg;
-            item.placeholder.replaceWith(output);
+            item.placeholder.before(output);
+            layoutStateFlowLabels(output);
+            item.placeholder.remove();
           } catch {
+            output.remove();
             item.placeholder.textContent = messages.renderFailed;
             showSource(item);
           }

@@ -1,5 +1,5 @@
 import type { List, RootContent } from "mdast";
-import { grammarSectionForTitle, type GrammarSectionKind } from "./grammar-definition.js";
+import { grammarSectionForTitle, type GrammarSectionKind } from "./grammar-runtime.js";
 import { parseMarkdownDocument } from "./markdown-document.js";
 import { isStandaloneHtmlCommentBlock } from "./markdown-html-comments.js";
 

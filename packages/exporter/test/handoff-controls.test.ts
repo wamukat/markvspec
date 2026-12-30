@@ -250,3 +250,36 @@ test("declared and scenario samples never replace an unresolved display referenc
   assert.doesNotMatch(secret("figure,.field-panel").text(),/Example only|From scenario/u);
   assert.doesNotMatch(details(secret,"Name"),/Example only/u);
 });
+
+test("handoff illustrates repeat choices and row selection with separate static details", async () => {
+  const $ = await render(example("08-contracts/repeated-questions"));
+  assert.equal($("figure form").length, 0);
+  const figure = (name: string) => $("figure.drawing").filter((_, node) =>
+    $(node).find("figcaption").text().includes("Example " + name)).first();
+  const groups = (name: string) => figure(name).find('[data-mm-id="E-Answer"]');
+  const mixed = groups("questions-mixed");
+  assert.equal(mixed.length, 2);
+  assert.equal(mixed.eq(0).find(".field-option-radio").length, 2);
+  assert.equal(mixed.eq(1).find(".field-option").length, 5);
+  assert.equal(mixed.eq(1).find(".field-check.on").length, 2);
+  assert.deepEqual(mixed.eq(1).find(".field-option").filter((_, node) => $(node).text().includes("Library"))
+    .toArray().map(node => $(node).find(".field-check").hasClass("on")), [false, true]);
+  const spec = (control: typeof mixed) => $(control.closest(".mm-element-wrap").find(".mm-annotation-row a").attr("href")!).closest("tr").text();
+  assert.match(spec(mixed.eq(0)), /Single selection.*multiple when.*multiSelect.*Option ID A/u);
+  assert.match(spec(mixed.eq(1)), /Multiple selection.*options\.src.*answerOptions.*Option ID C/u);
+  const unknown = groups("unknown-values");
+  assert.match(unknown.eq(0).text(), /Selection mode not evaluated.*Selection not evaluated Reading.*Not selected Walking/u);
+  assert.equal(unknown.eq(0).find(".field-check").length, 0);
+  assert.match(unknown.eq(1).text(), /Single selection.*No options/u);
+  const interests = figure("unknown-values").find('[data-mm-id="E-InterestCheckbox"]');
+  assert.match(interests.eq(0).text(), /Gardening.*Selection not evaluated/u);
+  assert.match(interests.eq(1).text(), /Photography.*Not selected/u);
+  assert.match(spec(interests.eq(0)), /checked.*row\.selected.*Selection not evaluated/u);
+  assert.match(figure("unspecified-lists").text(), /rows not supplied/u);
+  assert.equal(groups("none").length, 0);
+
+  const ja = await render(example("08-contracts/repeated-questions-ja"));
+  assert.equal(ja("figure form").length, 0);
+  assert.match(ja('figure [data-mm-id="E-Answer"]').text(), /複数選択.*選択方式は未評価/us);
+  assert.match(ja("figure").text(), /選択状態は未評価/u);
+});

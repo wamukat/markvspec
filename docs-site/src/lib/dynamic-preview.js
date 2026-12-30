@@ -1,6 +1,5 @@
+import { composePreview } from "./compose-preview.js";
 import {
-  composeMarkVSpecTemplate,
-  evaluateMarkVSpecDiagnostics,
   parseMarkVSpec,
   renderDiagnosticMessageForLocale
 } from '@markvspec/core/browser';
@@ -67,7 +66,8 @@ function setDiagnostics(diagnostics, locale) {
 
   for (const diagnostic of diagnostics) {
     const item = document.createElement('li');
-    const line = diagnostic.location?.line ? `line ${diagnostic.location.line}: ` : '';
+    const lineNumber = diagnostic.line ?? diagnostic.location?.line;
+    const line = lineNumber ? `line ${lineNumber}: ` : '';
     item.dataset.severity = diagnostic.severity;
     item.textContent = `${diagnostic.severity}: ${line}${renderDiagnosticMessageForLocale(diagnostic, locale)}`;
     diagnosticsElement.append(item);
@@ -150,16 +150,8 @@ async function renderDynamicPreview() {
   const fetchedAt = performance.now();
   const result = parseMarkVSpec(source);
   const dependencies = await loadDependencies(config.dependencies);
-  const renderResult = dependencies.template
-    ? composeMarkVSpecTemplate(dependencies.template.result, result)
-    : result;
-  const dependencyDiagnostics = [
-    ...dependencies.partials.flatMap((partial) => partial.result.diagnostics)
-  ];
-  const validation = evaluateMarkVSpecDiagnostics([...renderResult.diagnostics, ...dependencyDiagnostics]);
-  const html = renderBrowserDesignDocumentHtml(renderResult, {
-    partials: new Map(dependencies.partials.map(({ id, result }) => [id, result]))
-  });
+  const { renderResult, options, validation } = composePreview(result, dependencies);
+  const html = renderBrowserDesignDocumentHtml(renderResult, options);
 
   showDynamicPreview(html);
   await renderDynamicMermaidDiagrams();

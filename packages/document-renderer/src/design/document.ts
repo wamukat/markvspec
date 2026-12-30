@@ -1,11 +1,20 @@
+import {
+  renderFieldValidationSequences,
+  validationAnchorLink,
+  validationCandidateAnchor,
+  validationDefinitionAnchor,
+  type FieldValidationTrace
+} from "../field-validation-trace.js";
 import { renderExternalDefinition } from "../static-entity-reference-presenter.js";
-import { caseGroup, processParameters, renderProcessCases } from "../process-cases.js";
+import { caseGroup, processParameters, renderDirectProcessChecks, renderProcessCases } from "../process-cases.js";
+import { createRequestSupersessionPresenter, type RequestSupersessionPresenter } from "../request-supersession.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, isOutcomeForTransition, multipleResponseSources, responseSourceNote, stepForTransition, transitionOriginChain, transitionResponseContext } from "../action-origins.js";
 import { displayElementDefinition } from "../display-element-definition.js";
 import type { DocumentReferenceInfo } from "./references.js";
 import { pathToFileURL } from "node:url";
 import {
   actionTriggerLabels,
+  buildRequestSupersessionTrace,
   effectiveHistoryFields,
   latestHistoryBasicInfo,
   resolveDisplayMessageReference,
@@ -14,7 +23,6 @@ import {
   renderMarkVSpecHtml,
   resolveMarkVSpecEntityReference,
   isMarkVSpecSourceType,
-  isPreviewEvaluableCondition,
   layoutDisplaySettings,
   anchoredOverlayReference,
   controlledPanelReferences,
@@ -50,10 +58,11 @@ import {
 import type { TableCell } from "./design-document-renderer.js";
 import { scenarioRouteValues } from "@markvspec/core";
 import type { FocusScope, StateScreenReadModel } from "@markvspec/core";
+import { isStateViewConditionEvaluable } from "../state-view-details.js";
 import type { StateViewsRenderContext } from "./state-views-renderer.js";
 import { createStateViewSpecTableRenderer } from "./state-view-spec-tables.js";
 import type { DocumentScope } from "./document-scope.js";
-import { documentDisplayRenderer, embedPartialPreviews } from "./partial-preview.js";
+import { documentDisplayRenderer, embedPartialPreviews, partialPreviewsForResult } from "./partial-preview.js";
 import { renderPreviewIcon } from "./preview-icons.js";
 import {
   createElementSpecSummaryRenderer,
@@ -79,7 +88,8 @@ import {
   renderEntityRefChip,
   validationRulesAnchor
 } from "./entity-reference-presenter.js";
-import { sourceAnchorAttributesForId, sourceAnchorAttributesForScreen, sourceAnchorAttributesForSection } from "./source-anchor.js";
+import { createRowActionDetailsPresenter, renderRowStepDetails, type RowActionDetailsPresenter } from "../row-action-details.js";
+import { sourceAnchorAttributesForId, sourceAnchorAttributesForProcess, sourceAnchorAttributesForScreen, sourceAnchorAttributesForSection } from "./source-anchor.js";
 type ParsedElement = ReturnType<typeof parseMarkVSpec>["elements"][number];
 
 export const rendererMessagesByResult = new WeakMap<ReturnType<typeof parseMarkVSpec>, RendererMessages>();
@@ -278,7 +288,7 @@ function stateViewsRenderContext(
     renderFormControlValue: elementSpec.renderFormControlValue,
     renderFormControlSource: elementSpec.renderFormControlSource,
     renderInputSpec: elementSpec.renderInputSpec,
-    renderElementConditionSummary: (element, known) => renderElementConditionSummary(result, element, stateNames, known),
+    renderElementConditionSummary: (element, model) => renderElementConditionSummary(result, element, stateNames, model),
     renderContentElementState: (element) => renderContentElementState(result, element),
     renderDisplayContentValue: (element, value, sections, sampleRowsRef) => renderDisplayContentValue(result, element, value, sections, sampleRowsRef),
     renderSourceSummary,
@@ -329,11 +339,14 @@ export function renderWireframeFor(
   scenarioRoute?: StateScreenReadModel["scenarioRoute"],
   showPartialMarkers = false,
   traceEffects = false,
-  renderControl?: MarkVSpecRenderOptions["renderControl"]
+  renderControl?: MarkVSpecRenderOptions["renderControl"],
+  composition?: Pick<StateScreenReadModel, "scenarioComposition" | "templatePreview">
 ): string {
   const options: MarkVSpecRenderOptions = {
     renderControl,
+    templatePreview: composition?.templatePreview,
     showTemplateActionLabels: !renderControl,
+    showTemplateMarkers: !!renderControl,
     includeConditionalContent: false,
     viewport,
     state,
@@ -356,6 +369,8 @@ export function renderWireframeFor(
   });
   return embedPartialPreviews({
     showPartialMarkers,
+    scenarioComposition: composition?.scenarioComposition,
+    templatePreview: composition?.templatePreview,
     result,
     html,
     viewport,
@@ -893,9 +908,22 @@ function renderPartialUpdateContent(result: ReturnType<typeof parseMarkVSpec>, u
   return renderDetailList(result, items, update.sideEffects ?? []);
 }
 
-function renderActionDetailsSpec(result: ReturnType<typeof parseMarkVSpec>, markdownResult: ReturnType<typeof parseMarkVSpec> = result, pdf = false): string {
+function renderActionDetailsSpec(
+  result: ReturnType<typeof parseMarkVSpec>,
+  markdownResult: ReturnType<typeof parseMarkVSpec>,
+  composed: ReturnType<typeof parseMarkVSpec>,
+  { pdf = false, processSourceLinks = false }: DesignDocumentOptions,
+  fieldValidationTrace: FieldValidationTrace,
+  views: readonly StateScreenReadModel[]
+): string {
   const sectionProse = pdf ? sectionProseForKind(result, "Actions") : [];
-  const cards = result.actions.map((action) => renderActionDetail(result, action, markdownResult, pdf)).join("");
+  const trace = buildRequestSupersessionTrace(composed, {
+    partialPreviews: partialPreviewsForResult(composed)
+  });
+  const supersession = createRequestSupersessionPresenter(trace, result.actions, rendererMessagesForResult(result),
+    pdf ? undefined : sourceAnchorAttributesForProcess, processSourceLinks);
+  const rowDetails = createRowActionDetailsPresenter(composed, views, rendererMessagesForResult(result), escapeHtml);
+  const cards = result.actions.map((action) => renderActionDetail(result, action, markdownResult, pdf, supersession, fieldValidationTrace, rowDetails)).join("");
   return `<section class="doc-section"${sourceAnchorAttributesForSection(result, "Actions")}>
     <h2>${label(result, "actionDetails")}</h2>
     ${renderSectionOverview(markdownResult, sectionProse)}${cards ? `<div class="action-detail-list">${cards}</div>` : `<p class="spec-empty">${label(result, "none")}</p>`}${renderSectionNotes(markdownResult, sectionProse)}
@@ -1183,7 +1211,7 @@ function renderDiagnosticsSpec(result: ReturnType<typeof parseMarkVSpec>): strin
       [label(result, "severity"), label(result, "line"), label(result, "message")],
       result.diagnostics.map((diagnostic) => [
         renderDiagnosticSeverity(diagnostic.severity),
-        diagnostic.line ? String(diagnostic.line) : "",
+        text([diagnostic.sourcePath?.split(/[\\/]/u).at(-1), diagnostic.line].filter(Boolean).join(":")),
         text(renderDiagnosticMessageForLocale(diagnostic, result.screen.locale))
       ])
     )}
@@ -1355,8 +1383,11 @@ function renderResponses(responses: ReturnType<typeof parseMarkVSpec>["actions"]
 function renderActionDetail(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  markdownResult: ReturnType<typeof parseMarkVSpec> = result,
-  pdf = false
+  markdownResult: ReturnType<typeof parseMarkVSpec>,
+  pdf: boolean,
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter
 ): string {
   const rows = [
     [label(result, "overview"), renderActionOverview(markdownResult, action)],
@@ -1366,7 +1397,7 @@ function renderActionDetail(
         : key === "formSubmission" ? renderTriggerLabel(value) : escapeHtml(value)
     ]),
     [label(result, "actionStartState"), renderFromStates(action.fromStates)],
-    [label(result, "process"), renderProcessSteps(result, action, pdf)],
+    [label(result, "process"), renderProcessSteps(result, action, pdf, supersession, fieldValidationTrace, rowDetails)],
     [label(result, "responses"), renderResponses(action.responses)],
     ...renderActionCaseRows(result, action),
     [label(result, "partialUpdates"), renderActionPartialUpdates(result, action)],
@@ -1386,7 +1417,10 @@ function renderActionDetail(
 function renderProcessSteps(
   result: ReturnType<typeof parseMarkVSpec>,
   action: ReturnType<typeof parseMarkVSpec>["actions"][number],
-  pdf: boolean
+  pdf: boolean,
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter
 ): string {
   const steps = action.processSteps;
   if (steps.length === 0) {
@@ -1397,14 +1431,14 @@ function renderProcessSteps(
   const parent = pdf ? action.id : undefined;
   const items = steps.map((step) => {
     if (!step.parallelGroup) {
-      return renderProcessStepCard(result, step, true, "root", parent);
+      return renderProcessStepCard(result, action, step, supersession, fieldValidationTrace, rowDetails, "root", parent);
     }
     if (renderedParallelGroups.has(step.parallelGroup)) {
       return "";
     }
     renderedParallelGroups.add(step.parallelGroup);
     const groupSteps = steps.filter((candidate) => candidate.parallelGroup === step.parallelGroup);
-    return renderParallelProcessGroupCard(result, step.parallelGroup, groupSteps, true, parent);
+    return renderParallelProcessGroupCard(result, action, step.parallelGroup, groupSteps, supersession, fieldValidationTrace, rowDetails, parent);
   }).filter(Boolean);
 
   return `<div class="process-flow" role="list">${items.join("")}</div>`;
@@ -1412,27 +1446,33 @@ function renderProcessSteps(
 
 function renderParallelProcessGroupCard(
   result: ReturnType<typeof parseMarkVSpec>,
+  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
   groupName: string,
   steps: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"],
-  detailedReferences: boolean,
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter,
   parent?: string
 ): string {
   return `<div class="process-card process-parallel-group-card" role="listitem" data-process-group="${escapeHtml(groupName)}">
     <div class="process-card-header"><span class="process-card-title-group">${renderPreviewIcon("split")}<span class="process-card-title">${escapeHtml(label(result, "processParallelGroup"))}: ${text(groupName)}</span></span></div>
-    <div class="process-parallel-children">${steps.map((step) => renderProcessStepCard(result, step, detailedReferences, "child", parent)).join("")}</div>
+    <div class="process-parallel-children">${steps.map((step) => renderProcessStepCard(result, action, step, supersession, fieldValidationTrace, rowDetails, "child", parent)).join("")}</div>
   </div>`;
 }
 
 function renderProcessStepCard(
   result: ReturnType<typeof parseMarkVSpec>,
+  action: ReturnType<typeof parseMarkVSpec>["actions"][number],
   step: ReturnType<typeof parseMarkVSpec>["actions"][number]["processSteps"][number],
-  detailedReferences: boolean,
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter,
   variant: "root" | "child" = "root",
   parent?: string
 ): string {
   const group = caseGroup(result, step, rendererMessagesForResult(result), escapeHtml, parent ? "print" : "preview",
     id => sourceAnchorAttributesForId(result, id));
-  const detailList = renderProcessStepDetailList(result, group.detailStep, detailedReferences);
+  const detailList = renderProcessStepDetailList(result, group.detailStep, true);
   const classes = [
     "process-card",
     "process-step-card",
@@ -1443,9 +1483,15 @@ function renderProcessStepCard(
   const overview = renderEntityOverview(result, step.overview);
   const notes = renderEntityNotes(result, step.notes);
   return `<div class="${classes}" role="${variant === "root" ? "listitem" : "group"}"${step.resolveGroup ? ` data-resolve-group="${escapeHtml(step.resolveGroup)}"` : ""}>
-    <div class="process-card-header"${group.anchor}><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${parent ? code(parent) : ""}${resolveGroup}</div>
+    <div class="process-card-header"${group.anchor}${supersession.headingAttributes(action, step)}><span class="process-card-title-group">${renderProcessStepIcon(step)}<span class="process-card-title">${renderProcessStepLabel(step)}</span></span>${parent ? code(parent) : ""}${resolveGroup}</div>
     ${overview}
-    ${detailList}
+    ${renderRowStepDetails(rowDetails, step, rendererMessagesForResult(result), escapeHtml)}${detailList}
+    ${renderFieldValidationSequences(fieldValidationTrace.byStep.get(step), key => label(result, key), {
+      validationLink: (validation, name) => validationAnchorLink(validationDefinitionAnchor(result, validation), name),
+      candidateId: line => validationCandidateAnchor(result, action, step, line)
+    })}
+    ${supersession.render(step)}
+    ${renderDirectProcessChecks(result, group, rendererMessagesForResult(result), escapeHtml)}
     ${renderProcessCases(result, step, rendererMessagesForResult(result), {
       group,
       text: escapeHtml,
@@ -1454,6 +1500,7 @@ function renderProcessStepCard(
       displayTarget: target => referenceForDisplayTarget(result, target, true),
       message: value => renderDisplayMessageReference(result, value),
       param: value => renderDetailParamSource(result, value),
+      rowMatch: rowDetails.match,
       state: value => renderStateTransitionTarget(result, value),
       navigate: renderNavigationTarget,
       contentSource: detail => renderProcessStepDetail(result, detail, true),
@@ -2177,11 +2224,11 @@ function renderElementConditionSummary(
   result: ReturnType<typeof parseMarkVSpec>,
   element: ReturnType<typeof parseMarkVSpec>["elements"][number],
   stateNames: ReadonlySet<string>,
-  known?: ReadonlySet<string>
+  model?: StateScreenReadModel
 ): string {
   const renderVisibility = (condition: string) => {
     const rendered = renderCondition(result, condition);
-    return known?.has(condition) || isPreviewEvaluableCondition(condition, stateNames) ? rendered : `${rendered} ${text(label(result, "conditionNotEvaluated"))}`;
+    return isStateViewConditionEvaluable(condition, element, stateNames, model) ? rendered : `${rendered} ${text(label(result, "conditionNotEvaluated"))}`;
   };
   const visibleRows = [
     ...element.visibleWhen.map((condition) => `${escapeHtml(conditionLabel(result, "visible"))}: ${renderVisibility(condition)}`),

@@ -1,7 +1,8 @@
+import { reportWarning } from "./report.js";
 import { elementIdPattern, opaqueExpressionBody } from "./ids.js";
 import { createRepresentedExtensionItemDiagnostic } from "./source-text-diagnostics.js";
 import { sourceTypeForElement, isMarkVSpecSourceType } from "./source-types.js";
-import { propertyString } from "./property-accessor.js";
+import { stringProperty } from "./property-accessor.js";
 import {
   commonElementProperties,
   elementAcceptsOptions,
@@ -77,38 +78,38 @@ function elementPropertyDiagnosticText(key: string, value: MarkVSpecElement["pro
 function checkElementPresetProperties(element: MarkVSpecElement, diagnostics: MarkVSpecDiagnostic[]): void {
   const width = element.properties["width"];
   if (typeof width === "string" && elementWidthTypes.has(element.type) && !elementWidthPresets.has(width)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} width must be one of short, medium, long, full.`,
-      line: firstPropertyLine(element, "width") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} width must be one of short, medium, long, full.`,
+      firstPropertyLine(element, "width") ?? element.location.line
+    );
   }
 
   const size = element.properties["size"];
   if (typeof size === "string" && element.type === "Button" && !buttonSizePresets.has(size)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} size must be one of small, medium, large.`,
-      line: firstPropertyLine(element, "size") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} size must be one of small, medium, large.`,
+      firstPropertyLine(element, "size") ?? element.location.line
+    );
   }
 
   const placement = element.properties["placement"];
   if (typeof placement === "string" && element.type === "Toast" && !toastPlacementPresets.has(placement)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} placement must be one of top-right, top-left, bottom-right, bottom-left, top, bottom.`,
-      line: firstPropertyLine(element, "placement") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} placement must be one of top-right, top-left, bottom-right, bottom-left, top, bottom.`,
+      firstPropertyLine(element, "placement") ?? element.location.line
+    );
   }
 
   const duration = element.properties["duration"];
   if (typeof duration === "string" && element.type === "Toast" && !toastDurationPresets.has(duration)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} duration must be one of short, medium, long, manual.`,
-      line: firstPropertyLine(element, "duration") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} duration must be one of short, medium, long, manual.`,
+      firstPropertyLine(element, "duration") ?? element.location.line
+    );
   }
 }
 
@@ -120,18 +121,18 @@ function checkTableProperties(element: MarkVSpecElement, diagnostics: MarkVSpecD
   for (const column of element.tableColumns) {
     for (const metadata of column.metadata ?? []) {
       if (metadata.key === "sortable" && metadata.value !== "true" && metadata.value !== "false") {
-        diagnostics.push({
-          severity: "warning",
-          message: `Element ${element.id} table column ${column.label} sortable must be true or false.`,
-          line: metadata.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Element ${element.id} table column ${column.label} sortable must be true or false.`,
+          metadata.location.line
+        );
       }
       if (metadata.key === "sort" && metadata.value !== "asc" && metadata.value !== "desc") {
-        diagnostics.push({
-          severity: "warning",
-          message: `Element ${element.id} table column ${column.label} sort must be asc or desc.`,
-          line: metadata.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Element ${element.id} table column ${column.label} sort must be asc or desc.`,
+          metadata.location.line
+        );
       }
     }
   }
@@ -183,25 +184,25 @@ function checkSampleSource(element: MarkVSpecElement, diagnostics: MarkVSpecDiag
   const sample = stringProperty(element, "sample");
   const src = stringProperty(element, "src");
   if (sample && src.startsWith("${model.") && source !== "data") {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} uses a model src with sample. Add source: data for data-derived preview values.`,
-      line: firstPropertyLine(element, "src") ?? firstPropertyLine(element, "sample") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} uses a model src with sample. Add source: data for data-derived preview values.`,
+      firstPropertyLine(element, "src") ?? firstPropertyLine(element, "sample") ?? element.location.line
+    );
   } else if (sample && source !== "data") {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} sample is only for source data preview values. Use text, label, message, or hint for fixed content.`,
-      line: firstPropertyLine(element, "sample") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} sample is only for source data preview values. Use text, label, message, or hint for fixed content.`,
+      firstPropertyLine(element, "sample") ?? element.location.line
+    );
   }
 
   if (element.sampleRows && source !== "data") {
-    diagnostics.push({
-      severity: "warning",
-      message: `Element ${element.id} sample rows is only for source data preview rows. Add source: data or remove sample rows.`,
-      line: firstPropertyLine(element, "sample rows") ?? element.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Element ${element.id} sample rows is only for source data preview rows. Add source: data or remove sample rows.`,
+      firstPropertyLine(element, "sample rows") ?? element.location.line
+    );
   }
 }
 
@@ -263,10 +264,6 @@ function elementSourceCycleFor(
     currentId = match?.[1];
   }
   return undefined;
-}
-
-function stringProperty(element: MarkVSpecElement, key: string): string {
-  return propertyString(element, key) ?? "";
 }
 
 function firstPropertyLine(

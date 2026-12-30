@@ -310,6 +310,7 @@ A timeout means no response arrived. Ignore any late response to that attempt.
 
 - marker: V1
 - target: F-LoginForm
+- run: client
 - inputs:
   - E-EmailInput
   - E-PasswordInput

@@ -107,9 +107,14 @@ Under `messages:`, spell each key exactly. Edit button captions and input error 
 | State Views | `stateViews` |
 | Wireframe | `wireframe` |
 | Action Details | `actionDetails` |
-| Client Field Validations | `clientFieldValidations` |
+| Field Validations | `fieldValidations` |
+| Cross-field Validations | `crossFieldValidations` |
 | Business Rules | `businessRules` |
 | Diagnostics | `diagnostics` |
+
+Existing dictionaries can still contain `clientFieldValidations` and `clientCrossFieldValidations`. To override the current headings, rename those keys to `fieldValidations` and `crossFieldValidations`, respectively.
+
+Change the check location labels with `validationRunClient`, `validationRunServer` and `validationRunUnspecified`. A process uses `fieldValidationSequence` for the heading, `fieldValidationSequenceNote` for the explanation of where each field stops, and `fieldValidationCandidateCodes` for possible error codes. In validation details, `fieldValidationReferences` labels the references back to the process and `fieldValidationReferenceOrder` labels the position in the field. Keep the `{order}` placeholder when overriding the position label.
 
 ### Troubleshoot partial overrides
 
@@ -125,10 +130,10 @@ Under `messages:`, spell each key exactly. Edit button captions and input error 
 
 - **A**　`action`, `actionDetails`, `actionTransitions`, `actionable`, `actions`, `all`, `always`, `any`, `author`, `autoUpdate`, `autoUpdatePreview`, `availability`
 - **B**　`basicInfo`, `businessRule`, `businessRules`
-- **C**　`case`, `check`, `clientCrossFieldValidations`, `clientFieldValidations`, `columns`, `comparisonGuide`, `comparisonOpen`, `comparisonSelected`, `condition`, `conditionAnd`, `conditionDisabledShort`, `conditionEnabledShort`, `conditionHiddenShort`, `conditionNot`, `conditionNotEvaluated`, `conditionOr`, `conditionVisibleShort`, `conditionWhenShort`, `conditions`, `constraints`, `content`, `contents`, `contentsEmpty`, `contentsError`, `contentsLoading`, `controlledActiveInThisState`, `controlledBy`, `controlledContent`, `controlledInactiveInThisState`
+- **C**　`case`, `check`, `clientCrossFieldValidations`, `clientFieldValidations`, `columns`, `comparisonGuide`, `comparisonOpen`, `comparisonSelected`, `condition`, `conditionAnd`, `conditionDisabledShort`, `conditionEnabledShort`, `conditionHiddenShort`, `conditionNot`, `conditionNotEvaluated`, `conditionOr`, `conditionVisibleShort`, `conditionWhenShort`, `conditions`, `constraints`, `content`, `contents`, `contentsEmpty`, `contentsError`, `contentsLoading`, `controlledActiveInThisState`, `controlledBy`, `controlledContent`, `controlledInactiveInThisState`, `crossFieldValidations`
 - **D**　`date`, `default`, `defaultValue`, `definitionContent`, `definitionDefinitions`, `description`, `diagnostics`, `disabledWhen`, `display`, `displayCondition`, `displayContentSpec`, `displayLayoutOnlyChanged`, `displayLocation`, `displayReceives`, `displaySource`, `displayUpdates`, `displayValue`, `displayedAt`, `displayedMessages`
 - **E**　`element`, `elementSummary`, `elements`, `embeddedPreview`, `enabledWhen`, `error`, `errorCode`, `errorCodes`
-- **F**　`feedback`, `field`, `fields`, `formControls`, `formGroups`, `format`, `fragmentContent`, `freeFormSections`, `from`
+- **F**　`feedback`, `field`, `fields`, `fieldValidationCandidateCodes`, `fieldValidationReferenceOrder`, `fieldValidationReferences`, `fieldValidations`, `fieldValidationSequence`, `fieldValidationSequenceNote`, `formControls`, `formGroups`, `format`, `fragmentContent`, `freeFormSections`, `from`
 - **H**　`hideContents`, `history`
 - **I**　`id`, `initial`, `initialValueSource`, `input`, `inputFormSpec`, `inputRequired`, `inputSpec`, `inputs`, `items`
 - **K**　`kind`
@@ -141,7 +146,7 @@ Under `messages:`, spell each key exactly. Edit button captions and input error 
 - **S**　`sample`, `scenarioSampleRowsUnit`, `scenarioSamples`, `scope`, `screen`, `screenTransitions`, `screens`, `setting`, `settingItems`, `settings`, `severity`, `showContents`, `showRepeatedContent`, `sideEffects`, `slot`, `slots`, `sourceJumpHint`, `sourceJumpUnavailable`, `src`, `state`, `stateChanges`, `stateComparison`, `stateFlow`, `stateTransitionAxisDescription`, `stateTransitionNotes`, `stateTransitionTableReference`, `stateViews`, `states`, `status`, `statusIdMismatch`, `statusWrongType`, `submit`, `systemEvents`
 - **T**　`target`, `targetType`, `template`, `templateReference`, `templates`, `textValue`, `title`, `to`, `toggleContents`, `toggleMarker`, `tone`, `transitions`, `trigger`, `triggeredActions`, `triggeredBy`, `type`
 - **U**　`update`, `url`
-- **V**　`validation`, `validationRules`, `value`, `valueModel`, `version`, `view`, `viewContext`, `viewContextSamples`, `viewContexts`, `viewport`, `visibleWhen`
+- **V**　`validation`, `validationRules`, `validationRunClient`, `validationRunServer`, `validationRunUnspecified`, `value`, `valueModel`, `version`, `view`, `viewContext`, `viewContexts`, `viewContextSamples`, `viewport`, `visibleWhen`
 - **W**　`when`, `wireframe`
 
 </details>

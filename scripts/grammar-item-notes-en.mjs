@@ -40,6 +40,7 @@ export const grammarItemNotesEn = {
   },
   "view-context.property": {
     type: "Use `boolean` for true or false and `enum` for named choices.",
+    scope: "Use `scope: shared` in a template to expose the value to its screens.",
     values: "Available choices. Append `*` to the default."
   },
   "preview-scenario.property": {
@@ -49,14 +50,16 @@ export const grammarItemNotesEn = {
     route: "Example path parameters or fragment.",
     samples: "Values to display in elements and repeated rows.",
     before: "Place this scenario before the named state or scenario.",
-    cases: "References to outcomes such as `A-SubmitLogin.P1.invalid`."
+    cases: "References to outcomes such as `A-SubmitLogin.P1.invalid`.",
+    template: "Shared frame selection. Write the template’s additional scenario name under `scenario:`.",
+    partials: "Partial selections by host Layout ID. Under each ID, write the partial’s additional scenario name under `scenario:`."
   },
   "validation.property": {
     marker: "Validation marker, e.g. `V1`.",
     description: "What this validation checks.",
     target: "Field, form group or incoming value to check.",
     scope: "Derived from the section. Explicit use raises a warning.",
-    run: "Values other than `client` raise a warning.",
+    run: "Optional check location. Use `client` or `server` once under a validation. Omit the property if unspecified. Empty, unknown, multiple or repeated values are errors.",
     inputs: "Field IDs to compare in a cross-field validation.",
     rules: "Rules included in this validation.",
     constraints: "Requirements such as `required` or `email`.",

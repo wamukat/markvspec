@@ -8,7 +8,9 @@
 | --- | --- |
 | 目的に合う部品の見た目と記述例 | [部品ギャラリー（35種類）](../manual/gallery.md) |
 | ボタン名や入力欄の値 | [`label`、`text`、`value` の違い](#textlabelvalue) |
+| 質問ごとに単一選択と複数選択を切り替える方法 | [ChoiceGroup](#choice-group) |
 | 表示するデータの取得元 | [`source` の分類](#element-source-metadata)と[表示参照](#表示参照) |
+| VS Code のプレビューで入力欄の値や表示条件を調べる方法 | [入力値の優先順と表示条件の確認](#入力値の優先順と表示条件の確認) |
 | 項目の種類と指定できる属性 | [要素の種類](#common-types)と[共通プロパティ](#common-properties) |
 | メール欄の形式と検証 | [Input の二つの type](#input-type) |
 | 操作の優先度、通知の意味、ボタンの大きさ | [要素の強調と省略時の表示](#element-emphasis) |
@@ -129,6 +131,7 @@
 | --- | --- | --- |
 | [`Checkbox`](../manual/gallery.md#part-checkbox) | 単独の同意欄 | `checked` |
 | [`CheckboxGroup`](../manual/gallery.md#part-checkboxgroup) | 複数の候補を一覧で選択 | `name`、`options` |
+| [`ChoiceGroup`](../manual/gallery.md#part-choicegroup) | 行に応じて選択方式を変えるグループ | `name`、`multiple when`、`options` |
 | [`RadioGroup`](../manual/gallery.md#part-radiogroup) | 一覧から一つだけ選択 | `name`、`options` |
 | [`Switch`](../manual/gallery.md#part-switch) | 設定のオン・オフ | `checked` |
 | [`Textarea`](../manual/gallery.md#part-textarea) | 複数行の入力 | `placeholder`, `rows`, `width` |
@@ -145,6 +148,29 @@
 | [`Tooltip`](../manual/gallery.md#part-tooltip) | 起点の短い補足 | `anchor`, `placement` |
 | [`Icon`](../manual/gallery.md#part-icon) | 記号で意味を伝える | `name` |
 | [`Divider`](../manual/gallery.md#part-divider) | 内容の区切り | — |
+
+<div id="choice-group"></div>
+
+### 質問ごとに選択方式と候補を変える
+
+レイアウトの反復内で、行によって単一選択と複数選択を切り替える場合は `ChoiceGroup` を使います。方式を固定する場合は従来どおり `RadioGroup` または `CheckboxGroup` を使います。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Answer ChoiceGroup
+
+- multiple when: ${row.multiSelect}
+- options:
+  - src: ${row.answerOptions}
+  - label: answerContent
+  - value: answerId
+  - selected: defaultSelected
+```
+
+`multiple when` は必須です。真は複数、偽は単一です。値が不明なら方式は未評価です。`options.src` は現在の質問行から候補列を読みます。`label`、`value`、`selected` は候補1件の属性名で、`${row...}` は質問の値を指します。候補は ID で識別します。同じ名前の別 ID や別の質問に現れる同じ ID を使えます。同じ質問の ID の重複や、単一選択に複数の選択済み候補を与えると診断されます。
+
+同じ質問の単一選択だけが排他です。候補の `selected` に偽を渡すと未選択を示します。属性や値が未提示の場合は選択初期値が未評価です。候補が0件の場合は仮の候補を表示しません。[反復する配置](layout.md#repeat-layout)に置き、[シナリオの行](sections.md#repeat-scenario-rows)で方式と候補を試します。
+
+`E-Answer.value` は、その質問で選んだ候補の ID の一覧です。[質問票の回答の復元](../../../examples/08-contracts/repeated-question-errors-ja.vspec.md)では、同じ「体育館」と表示される2件を `C1` と `C2` の ID で区別します。選んだ ID や候補の詳細を送るには、[反復行の送信項目](actions.md#repeated-request-sources)を参照してください。
 
 <div id="width"></div>
 
@@ -169,7 +195,9 @@
 
 いずれの誤指定も値に対する警告は出ません。上限の数値も MarkVSpec では検査しません。送信前に許容範囲を判定する処理は[検証](validations.md)に書きます。
 
-**HTML で属性を確かめたいとき**　[完成した原文](../../../docs-site/public/manual-files/parts.vspec.md)を `parts.vspec.md` として保存します。[入力欄の見本](../manual/gallery.md#情報を入力する)で対象の部品を確認し、[VS Code で通常形式の HTML を出力](../manual/editor.md#読みやすく整えて渡す)します。CLI を使う場合は[検証](cli.md#検証)してから [HTML を出力](cli.md#html-出力)します。ブラウザーで状態別ビューの `ready` を開き、開発者ツールで `textarea` の `rows="3"` と `input type="number"` の `step="1"` を確認します。PDF の見た目から刻みは判別できません。
+**HTML で属性を確かめたいとき**　[完成した原文](../../../docs-site/public/manual-files/parts.vspec.md)を `parts.vspec.md` として保存します。[入力欄の見本](../manual/gallery.md#情報を入力する)で対象の部品を確認し、[VS Code で通常形式の HTML を出力](../manual/editor.md#読みやすく整えて渡す)します。ブラウザーで状態別ビューの `ready` を開き、開発者ツールで `textarea` の `rows="3"` と `input type="number"` の `step="1"` を確認します。PDF の見た目から刻みは判別できません。
+
+**CLI で HTML を用意する場合**　[検証](cli.md#検証)してから [HTML を出力](cli.md#html-出力)します。
 
 ### 組み込み以外の型と属性
 
@@ -271,7 +299,7 @@
 
 - **表示箇所・表示内容**　`label`、`text`、`value` などの属性名とその値を照合します。一つの要素でも表示箇所ごとに行が分かれます。
 - **書式・取得元**　`format` と、各値の `kind`・`source` を確認します。省略時の判定順は[表示参照](#表示参照)を参照してください。
-- **条件**　要素の `visible when` などと、親レイアウトの配置条件を確認します。
+- **条件**　要素の `visible when` や `hidden when` などと、親レイアウトの配置条件を確認します。
 
 要素の `description` は画面要素サマリーの説明欄に出ます。要素の拡張属性は [PDF の属性表](output.md#attribute-tables)の対象外です。[要素の編集例](../manual/elements.md)に戻る。
 
@@ -366,7 +394,9 @@
 
 ## 表示参照
 
-[作例](../../../examples/showcase/decisions.html) のように入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。
+VS Code のプレビューで値を調べるには、まず[入力値の優先順と表示条件](#入力値の優先順と表示条件の確認)を確認します。値を指定して試す方法は、この節の末尾にまとめています。
+
+入力・選択値は `value`、読み取り専用文は `text`、コントロール名は `label` で指定します。[Decisions の作例](../../../examples/showcase/decisions.html)では、氏名をモデルから、案内文を業務ルールの結果から参照します。
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ### E-Name Input
@@ -381,27 +411,46 @@
 - text: ${rule.notice}
 ```
 
-ラベルも `${model.profile.caption}` に変更できます。表示仕様の由来はプロパティの `kind`、`rule` 参照の `computed`、`model`・`view` 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順で判別します。固定文の既定は `fixed`。外部式の由来は明示してください。`src` 内の `view` や `data` は外部仕様の記述です。表示先の `${view.*}` は宣言した View Context です。`input` と `entry` は持ち出せません。
+ラベルにも `${model.profile.caption}` のような参照式を書けます。
 
-**表示に使う値を試すには**　[CLI の評価](./cli.md#評価)では、画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを `evaluate` に渡します。端末に出る結果を確認します。入力用の JSON を仕様書に貼り付ける必要はありません。
+### 入力値の優先順と表示条件の確認
 
-`model`、`rule`、`view` は `evaluate` の JSON に書きます。描画 API を直接使う場合の指定先が `snapshot` です。仕様書の属性や、VS Code のプレビューと CLI の HTML・PDF 出力で指定できるオプションには `snapshot` はありません。
+`Input` に参照式を書いたときは、次の順で表示する値が決まります。
 
-### 参照した氏名を空欄に編集した場合
+1. 編集値が渡されていれば、その値を表示します。空文字も編集値なので、参照元に氏名があっても欄は空になります。参照元と `label` はそのままです。
+2. 編集値がなければ、`value` の参照結果を表示します。
+3. 参照が未評価で `initial value` があれば、初期値を表示します。
 
-[Decisions の氏名欄](../../../examples/showcase/decisions.html)で、元の値が `Alice`、編集後が空欄の場合を考えます。`evaluate` に渡す JSON の `edits` には要素 ID をキーにして、編集後の文字列を直接書きます。
+表示できる値がなければ、図に `[not evaluated in preview]` が出ます。シナリオの見本や `sample` で参照式を置き換えることはできません。初期値が見えていても、VS Code のプレビューの **Display references** 表で `E-Name.value` のように要素 ID と属性を探すと、参照式と未評価の理由を確認できます。
+
+要素が図に出ないときは、要素と親レイアウトの両方で、表示条件の `visible when` と非表示条件の `hidden when` を確認します。通常のワイヤーフレームと状態別仕様では両方の `${rule.*}` 表示条件を判定し、値が足りないなどの理由で判定できない条件は未評価として残します。
+
+`${view.*}` は宣言した [View Context](./sections.md#view-context) の値を参照します。VS Code の **Display references** 表では、`default` という名前のサンプルにその項目があれば、その値と由来（`sample`）を表示します。なければ宣言の既定値（`default`）を使います。状態別の図で別のサンプルを使っている場合は、そのシナリオの `view` も確認してください。
+
+### 表示内容仕様で参照元を確認する
+
+「表示内容仕様」での取得元は、属性の `kind`、`rule` 参照の `computed`、`model`・`view` 参照の `data`、データ値に添えた固定ラベルの `fixed`、要素の `source` の順に判別します。固定文の既定は `fixed` です。外部式の由来は明示してください。`src` 内の `view` や `data` は外部仕様の記述です。`input` と `entry` の値は表示用の参照には持ち出せません。
+
+### CLI の `evaluate` で表示に使う値を試す
+
+値を指定して評価結果を確認するには、[CLI の `evaluate`](./cli.md#評価) に画面の Markdown 仕様書と別の JSON ファイルを渡します。JSON の `model`、`rule`、`view` に確認したい時点の値を指定し、端末で評価結果を読みます。
+
+宣言済みの項目に JSON の `view` で値を渡すと、サンプルや宣言の既定値よりも優先されます。出力の `display` で該当する参照の `origin` が `supplied` になっていることを確認します。
+
+#### 参照した氏名を空欄に編集した場合
+
+[Decisions の氏名欄](../../../examples/showcase/decisions.html)で、元の値が `Alice`、編集後が空欄の場合を考えます。JSON の `edits` には要素 ID をキーにして、編集後の文字列を直接書きます。
 
 ```json
 {"model":{"profile":{"name":"Alice","caption":"氏名"}},"edits":{"E-Name":""}}
 ```
 
-出力の `display` で `id` が `E-Name`、`property` が `value` の行を見ます。`result.value` は参照元の `"Alice"` のまま、同じ行の `edit` は `""` です。描画時は空文字も編集済みの値として優先します。モデルや `label` は変わりません。未編集の例に戻すには `edits` からその ID を外します。
+出力の `display` で `id` が `E-Name`、`property` が `value` の行を見ます。`result.value` は参照元の `"Alice"`、同じ行の `edit` は `""` です。未編集の例に戻すには `edits` から `E-Name` を外します。
 
-### 入力値の優先順と表示条件の確認
+### 描画 API 専用の `snapshot`
 
-`Input` に編集値がない場合は `value` の表示式を使い、未評価なら `initial value` を使います。どちらも得られないと図に `[not evaluated in preview]` が出ます。シナリオの見本や `sample` で参照式を置き換えることはできません。初期値が見えていても、参照先と未評価の理由は Display references 表で確認できます。親の表示条件は別に確認してください。
+描画 API を直接使う場合は、`snapshot` オプションで描画時の値を渡します。仕様書の属性、VS Code のプレビュー、CLI の HTML・PDF 出力では指定できません。
 
-通常のワイヤーフレームと状態別仕様では親レイアウトと要素の `${rule.*}` 表示条件を判定します。判定できない条件は未評価として残します。Display references での `${view.*}` は供給値（supplied）、既定のサンプル（sample）、宣言の既定表示（default）の順に使用し、由来を区別します。
 <div id="小さな例"></div>
 
 ## 段落とリンクの記述例

@@ -28,6 +28,8 @@ For a login screen, compare the form before submission and during authentication
 
 You do not need to clone this repository to try MarkVSpec.
 
+If you’re upgrading from 0.9.6 to 0.10.0, see [what changes when validation omits `run`](https://wamukat.github.io/markvspec/en/guide/migration/#validation-run-migration).
+
 1. Install the VS Code extension from the
    [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wamukat.markvspec).
 

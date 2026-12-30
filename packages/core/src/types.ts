@@ -70,6 +70,8 @@ export interface MarkVSpecState {
   name: string;
   initial: boolean;
   preInitial?: boolean;
+  requires?: Record<string, string>;
+  requireLocations?: Record<string, SourceLocation[]>;
   message?: string;
   location: SourceLocation;
   raw: string;
@@ -118,10 +120,17 @@ export interface MarkVSpecLayoutGroup {
   documentRole?: "template";
   kind?: string;
   partial?: MarkVSpecPartialReference;
+  repeat?: MarkVSpecRepeat;
   overview?: string[];
   notes?: string[];
   items: MarkVSpecLayoutItem[];
   properties: Record<string, string>;
+  propertyLocations: Record<string, SourceLocation[]>;
+  location: SourceLocation;
+}
+
+export interface MarkVSpecRepeat {
+  src?: string;
   propertyLocations: Record<string, SourceLocation[]>;
   location: SourceLocation;
 }
@@ -159,6 +168,7 @@ export interface MarkVSpecElement {
   propertyLocations: Record<string, SourceLocation[]>;
   routeParams: MarkVSpecRouteParam[];
   selectOptions: MarkVSpecSelectOption[];
+  choiceOptions?: MarkVSpecChoiceOptions;
   tabs: MarkVSpecTabItem[];
   accordionItems: MarkVSpecAccordionItem[];
   actionMenuItems: MarkVSpecActionMenuItem[];
@@ -173,6 +183,15 @@ export interface MarkVSpecElement {
   inputRules: MarkVSpecInputRule[];
   overview?: string[];
   notes?: string[];
+  location: SourceLocation;
+}
+
+export interface MarkVSpecChoiceOptions {
+  src?: string;
+  label?: string;
+  value?: string;
+  selected?: string;
+  propertyLocations: Record<string, SourceLocation[]>;
   location: SourceLocation;
 }
 
@@ -292,8 +311,11 @@ export interface MarkVSpecSampleRows {
   location: SourceLocation;
 }
 
+export type MarkVSpecRepeatSampleValue = string | number | boolean | MarkVSpecSampleRows;
+
 export interface MarkVSpecSampleRow {
   fields: Record<string, string>;
+  values?: Record<string, MarkVSpecRepeatSampleValue>;
   fieldLocations: Record<string, SourceLocation[]>;
   location: SourceLocation;
   raw: string;
@@ -311,6 +333,7 @@ export interface MarkVSpecViewContextValue {
 export interface MarkVSpecViewContextDefinition {
   name: string;
   type?: MarkVSpecViewContextType;
+  scope?: "shared";
   values: MarkVSpecViewContextValue[];
   defaultValue?: string;
   properties: Record<string, string | true>;
@@ -329,12 +352,19 @@ export interface MarkVSpecViewContextSample {
   location: SourceLocation;
 }
 
+export interface MarkVSpecPreviewScenarioSelection {
+  scenario: string;
+  location: SourceLocation;
+}
+
 export interface MarkVSpecPreviewScenario {
   name: string;
   state?: string;
   model?: string;
   view?: string;
   before?: string;
+  template?: MarkVSpecPreviewScenarioSelection;
+  partials?: Record<string, MarkVSpecPreviewScenarioSelection>;
   route: MarkVSpecPreviewScenarioRouteSample[];
   samples: MarkVSpecPreviewScenarioSample[];
   cases: MarkVSpecPreviewScenarioCase[];
@@ -352,6 +382,7 @@ export interface MarkVSpecPreviewScenarioRouteSample {
 }
 
 export interface MarkVSpecPreviewScenarioSample {
+  /** Element ID, repeated Layout ID, or Validation ID used by match by. */
   elementId: string;
   value?: string;
   rows?: MarkVSpecSampleRows;
@@ -374,7 +405,23 @@ export interface MarkVSpecTransition {
   raw: string;
 }
 
+export interface MarkVSpecRuleSourceReference {
+  id: string;
+  line: number;
+}
+
+export interface MarkVSpecRuleCheck extends MarkVSpecRuleSourceReference {
+  when?: string;
+  passed?: string;
+  violation?: string;
+  detailLocations?: Partial<Record<"when" | "passed" | "violation", SourceLocation>>;
+}
+
 export interface MarkVSpecActionOutcome {
+  /** Additional declarations merged into this outcome by the legacy parser. */
+  additionalCaseLocations?: SourceLocation[];
+  checks?: MarkVSpecRuleCheck[];
+  includesViolations?: MarkVSpecRuleSourceReference[];
   transfers?: MarkVSpecProcessStepDetail[];
   afterInitialDisplay?: string;
   result: string;
@@ -419,7 +466,16 @@ export interface MarkVSpecResponse {
   location: SourceLocation;
 }
 
+export interface MarkVSpecFieldValidationSequence {
+  fieldId: string;
+  location: SourceLocation;
+  firstViolationLocation?: SourceLocation;
+  firstViolation: { id: string; line: number }[];
+}
+
 export interface MarkVSpecProcessStep {
+  validationsForFields?: MarkVSpecFieldValidationSequence[];
+  checks?: MarkVSpecRuleCheck[];
   name: string;
   marker?: string;
   indent: number;
@@ -433,6 +489,8 @@ export interface MarkVSpecProcessStep {
   receives: MarkVSpecProcessStepDetail[];
   results: MarkVSpecProcessStepDetail[];
   details: MarkVSpecProcessStepDetail[];
+  supersedeRequestsIn?: { layoutId: string; location: SourceLocation };
+  rowFrom?: MarkVSpecRowFrom;
   outcomes: MarkVSpecActionOutcome[];
   to?: string;
   target?: string;
@@ -445,10 +503,16 @@ export interface MarkVSpecProcessStep {
   location: SourceLocation;
 }
 
+export interface MarkVSpecRowFrom {
+  elementId: string;
+  location: SourceLocation;
+}
+
 export interface MarkVSpecDisplayEffect {
   target?: string;
   element?: string;
   message?: string;
+  matchBy?: string;
   partial?: string;
   content?: string;
   contentSource: MarkVSpecProcessStepDetail[];
@@ -469,10 +533,12 @@ export type MarkVSpecProcessStepKind = "HttpRequest" | "ServerCall" | "Validate"
 
 export interface MarkVSpecProcessStepExecutionReadModel {
   kind: MarkVSpecProcessStepKind;
+  rowFrom?: MarkVSpecRowFrom;
   request?: MarkVSpecProcessStepDetail;
   call?: MarkVSpecProcessStepDetail;
   params: MarkVSpecProcessStepDetail[];
   validations: MarkVSpecProcessStepDetail[];
+  validationsForFields?: MarkVSpecFieldValidationSequence[];
   errorCodes: MarkVSpecProcessStepDetail[];
   resolveGroup?: string;
   customDetails: MarkVSpecProcessStepDetail[];
@@ -555,6 +621,8 @@ export interface MarkVSpecEventDispatch {
 }
 
 export interface MarkVSpecRule {
+  firstViolation?: MarkVSpecRuleSourceReference[];
+  documentRole?: "template";
   inputs?: { name: string; path: string; line: number }[];
   results?: import("./rule-results.js").RuleResult[];
   documentId?: string;
@@ -573,6 +641,7 @@ export interface MarkVSpecRule {
 }
 
 export interface MarkVSpecValidationRule {
+  documentRole?: "template";
   id: string;
   name?: string;
   overview?: string[];
@@ -757,11 +826,14 @@ export interface MarkVSpecRenderOptions {
   ruleVisibility?: (condition: string) => boolean | undefined;
   snapshot?: import("./display-references.js").DisplayContext;
   /** Scenario display effects used solely for field-targeted message references. */
-  fieldErrorDisplays?: readonly Pick<MarkVSpecDisplayEffect, "target" | "message">[];
+  fieldErrorDisplays?: readonly Pick<MarkVSpecDisplayEffect, "target" | "message" | "matchBy">[];
   /** Scenario replacements keyed by the target layout ID for this view only. */
   layoutDisplayElements?: ReadonlyMap<string, string>;
   /** Document-only replacements must be applied while the host context is available. */
-  renderDisplay?: (target: string, parentDisabled: boolean, fieldError?: boolean, slotName?: string) => string | undefined;
+  renderDisplay?: (
+    target: string, parentDisabled: boolean, fieldError?: boolean, slotName?: string,
+    repeatedField?: { layout: MarkVSpecLayoutGroup; row: MarkVSpecSampleRow }
+  ) => string | undefined;
   /** Optional static representation of a form control in a document drawing. */
   renderControl?: (control: {
     element: MarkVSpecElement;
@@ -775,18 +847,29 @@ export interface MarkVSpecRenderOptions {
     hint: string;
     selected: ReadonlySet<string>;
     checked?: boolean;
+    /** A row supplied the selection expression, even if its value is unknown. */
+    rowChecked?: boolean;
+    repeatChoice?: import("./repeat-domain.js").ResolvedRepeatChoice;
   }) => string;
   fragmentParentDisabled?: boolean;
-  renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string) => string | undefined;
+  renderPartial?: (reference: MarkVSpecPartialReference, state?: string, viewport?: string, layoutId?: string) => string | undefined;
+  /** Independently resolved conditions and data for the enclosing template. */
+  templatePreview?: Pick<MarkVSpecRenderOptions, "state" | "modelValues" | "viewValues" | "routeValues" | "sampleOverrides" | "ruleVisibility"> & {
+    stateNames: Set<string>;
+  };
   state?: string;
   viewport?: string;
   modelValues?: Record<string, boolean | number | string>;
   viewValues?: Record<string, boolean | number | string>;
   routeValues?: Record<string, string>;
   sampleOverrides?: Record<string, MarkVSpecPreviewScenarioSample>;
-  messages?: Partial<Pick<RendererMessages, "noVisibleElements">>;
+  messages?: Partial<Pick<RendererMessages, "noVisibleElements" | "conditionNotEvaluated" | "repeatRowsUnevaluated" |
+    "repeatValueUnevaluated" | "repeatChoiceModeUnevaluated" | "repeatOptionsUnevaluated" |
+    "repeatSelectionUnevaluated" | "repeatChoiceSelected" | "repeatChoiceUnselected">>;
   showIds?: boolean;
   includeConditionalContent?: boolean;
+  /** @internal Include template markers in the handoff drawing. */
+  showTemplateMarkers?: boolean;
   /** Non-interactive captions for controls whose actions belong to the template. */
   showTemplateActionLabels?: boolean;
   markerFilter?: (id: string, category: "layout" | "element" | "action" | "form-group") => boolean;

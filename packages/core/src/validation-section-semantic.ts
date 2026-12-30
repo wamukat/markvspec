@@ -1,7 +1,7 @@
 import type { BlockAst, SectionAst, SectionKind } from "./markdown-section-ast.js";
 import { addAccumulatedSectionProperty } from "./section-property-accumulator.js";
 import { createUnsupportedStructuredItemDiagnostic } from "./source-text-diagnostics.js";
-import { grammarAllowedStructuredItemKeys, grammarStructuredItemForContext } from "./grammar-definition.js";
+import { grammarAllowedStructuredItemKeys, grammarItemForContext, normalizeGrammarKey } from "./grammar-runtime.js";
 import type {
   MarkVSpecDiagnostic,
   MarkVSpecSectionProse,
@@ -93,12 +93,11 @@ export function parseValidationsSection(
         rules: [],
         properties: {
           ...(marker ? { marker } : {}),
-          ...(sectionScope ? { scope: sectionScope } : {}),
-          ...(sectionScope ? { run: "client" } : {})
+          ...(sectionScope ? { scope: sectionScope } : {})
         },
         propertyLocations: {
           ...(marker ? { marker: [location] } : {}),
-          ...(sectionScope ? { scope: [location], run: [location] } : {})
+          ...(sectionScope ? { scope: [location] } : {})
         },
         location
       };
@@ -235,11 +234,11 @@ function applyValidationBullet(
 
   const normalizedKey = key.trim();
   const normalizedValue = value.trim();
-  if (!grammarStructuredItemForContext("validation.property", normalizedKey).represented) {
+  if (!grammarItemForContext("validation.property", normalizedKey)?.represented) {
     return false;
   }
   validation.bullets.push({ text, location });
-  addAccumulatedSectionProperty(validation, normalizedKey, normalizedValue, location);
+  addAccumulatedSectionProperty(validation, normalizeGrammarKey(normalizedKey) === "run" ? "run" : normalizedKey, normalizedValue, location);
   return true;
 }
 

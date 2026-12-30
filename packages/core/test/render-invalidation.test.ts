@@ -551,3 +551,70 @@ title: Invalidation Layout Membership
   assert.equal(invalidation.requiresFullRender, true);
   assert.deepEqual(invalidation.fullRenderReasons, ["Layout membership changed."]);
 });
+
+test("invalidates validation sequence links and field labels when their source changes", () => {
+  const source = `---
+id: SCR-VALIDATION-FIELDS
+type: screen
+title: Validation fields
+---
+
+# SCR-VALIDATION-FIELDS Validation fields
+
+## States
+
+- idle*
+
+## Layout: desktop
+
+### L-Page Page
+
+- stack
+
+#### Items
+
+- E-Code
+- E-Other
+
+## Elements
+
+### E-Code Input
+
+- label: Code
+
+### E-Other Input
+
+- label: Other
+
+## Actions
+
+### A-Check Check code
+
+#### From
+
+- idle
+
+#### P1: Process Verify
+
+- validations for field: E-Code
+  - first violation:
+    - V-Code
+
+## Field Validations
+
+### V-Code Code format
+
+- target: E-Code
+- check: Check the code.
+`;
+  const renameField = source.replace("label: Code", "label: Pickup code");
+  assert.equal(computeMarkVSpecRenderInvalidation(source, renameField).requiresFullRender, true);
+
+  const renameOther = source.replace("label: Other", "label: Other field");
+  assert.equal(computeMarkVSpecRenderInvalidation(source, renameOther).requiresFullRender, false);
+
+  const shiftSourceLines = source.replace("## Actions", "\n## Actions");
+  const shifted = computeMarkVSpecRenderInvalidation(source, shiftSourceLines);
+  assert.equal(shifted.requiresFullRender, true);
+  assert.deepEqual(shifted.changedSectionIds, ["section:Actions", "section:FieldValidations"]);
+});

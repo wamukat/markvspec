@@ -10,7 +10,9 @@ HTML・PDF の形式は、[VS Code の設定](#vs-code-extension-settings)また
 - **1つのファイル**　[Front Matter](#front-matter) で言語や辞書を指定します。複数画面の組み合わせは[プロジェクトファイル](#project-files)に記述します。
 - **複数のファイル**　[既定の辞書を探す範囲](#既定の辞書を探す範囲)は、プレビューと HTML・PDF で異なります。
 
-## 入力の一覧
+## 外部入力の種類と指定先を調べる
+
+### 入力の一覧
 
 | 入力 | 書く場所 | 使う機能 |
 | --- | --- | --- |
@@ -22,7 +24,9 @@ HTML・PDF の形式は、[VS Code の設定](#vs-code-extension-settings)また
 
 **URL から画面に渡す値**　URL の `?page=3` を受け取り、次の操作でもページ番号を使う場合は、[商品一覧の原文を保存](../manual/load.md)してから、[評価用の入力を作り](../manual/load.md#許可拒否不正値を試す)、[ページ番号が次の取得に渡るまで](../manual/load.md#page-request)を追います。
 
-## Front Matter
+## 原稿とプロジェクトに設定を書く
+
+### Front Matter
 
 <!-- markvspec-coverage:external-input.front-matter-fields -->
 
@@ -32,7 +36,7 @@ HTML・PDF の形式は、[VS Code の設定](#vs-code-extension-settings)また
 
 <div id="プロジェクト定義"></div>
 
-## プロジェクト索引に含める画面とテンプレート
+### プロジェクト索引に含める画面とテンプレート
 
 <!-- markvspec-coverage:external-input.project-file-fields -->
 
@@ -42,7 +46,9 @@ HTML・PDF の形式は、[VS Code の設定](#vs-code-extension-settings)また
 
 <div id="renderer-message-files"></div>
 
-## 表示ラベルの辞書
+<div id="表示ラベルの辞書"></div>
+
+## プレビューや出力のラベルを辞書で変更する
 
 <!-- markvspec-coverage:external-input.renderer-message-resolution -->
 
@@ -75,9 +81,14 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 | State Views | 状態ビュー | `stateViews` |
 | Wireframe | ワイヤーフレーム | `wireframe` |
 | Action Details | アクション詳細 | `actionDetails` |
-| Client Field Validations | クライアント単項目検証 | `clientFieldValidations` |
+| Field Validations | 単項目検査 | `fieldValidations` |
+| Cross-field Validations | 複合項目検査 | `crossFieldValidations` |
 | Business Rules | 業務ルール | `businessRules` |
 | Diagnostics | 診断 | `diagnostics` |
+
+旧辞書の `clientFieldValidations` と `clientCrossFieldValidations` は読み込めます。単項目検査と複合項目検査の見出しを上書きするには、それぞれ `fieldValidations` と `crossFieldValidations` に書き替えてください。
+
+各検査の場所は `validationRunClient`、`validationRunServer`、`validationRunUnspecified` で変更できます。工程の入力検査は `fieldValidationSequence`（見出し）、`fieldValidationSequenceNote`（欄ごとの打ち切りの説明）、`fieldValidationCandidateCodes`（エラーコード候補）を使います。検査の詳細では `fieldValidationReferences` が参照元の見出し、`fieldValidationReferenceOrder` が欄内の順番を表示します。順番のラベルを変更するときも `{order}` を残してください。
 
 画面上のボタンや入力エラーの文言は原文で変更します。見出しごとの違いは[辞書を差し替える実習](../manual/labels.md)で確認できます。
 
@@ -109,10 +120,10 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 - **A**　`action`, `actionDetails`, `actionStartState`, `actionTransitions`, `actionable`, `actions`, `all`, `always`, `any`, `author`, `autoUpdate`, `autoUpdatePreview`, `availability`
 - **B**　`basicInfo`, `branchCases`, `branchDispatch`, `branchName`, `branchResponse`, `branchValidation`, `businessRule`, `businessRules`
-- **C**　`case`, `check`, `clientCrossFieldValidations`, `clientFieldValidations`, `columns`, `comparisonGuide`, `comparisonOpen`, `comparisonSelected`, `condition`, `conditionAnd`, `conditionDisabledShort`, `conditionEnabledShort`, `conditionHiddenShort`, `conditionNot`, `conditionNotEvaluated`, `conditionOr`, `conditionVisibleShort`, `conditionWhenShort`, `conditions`, `constraints`, `content`, `contents`, `contentsEmpty`, `contentsError`, `contentsLoading`, `controlledActiveInThisState`, `controlledBy`, `controlledContent`, `controlledInactiveInThisState`
+- **C**　`case`, `check`, `clientCrossFieldValidations`, `clientFieldValidations`, `columns`, `comparisonGuide`, `comparisonOpen`, `comparisonSelected`, `condition`, `conditionAnd`, `conditionDisabledShort`, `conditionEnabledShort`, `conditionHiddenShort`, `conditionNot`, `conditionNotEvaluated`, `conditionOr`, `conditionVisibleShort`, `conditionWhenShort`, `conditions`, `constraints`, `content`, `contents`, `contentsEmpty`, `contentsError`, `contentsLoading`, `controlledActiveInThisState`, `controlledBy`, `controlledContent`, `controlledInactiveInThisState`, `crossFieldValidations`
 - **D**　`date`, `default`, `defaultValue`, `definitionContent`, `definitionDefinitions`, `description`, `diagnostics`, `diagramFitWidth`, `diagramZoomIn`, `diagramZoomOut`, `disabledWhen`, `display`, `displayCondition`, `displayContentSpec`, `displayLayoutOnlyChanged`, `displayLocation`, `displayReceives`, `displaySource`, `displayUpdates`, `displayValue`, `displayedAt`, `displayedMessages`
 - **E**　`element`, `elementLabel`, `elementSummary`, `elements`, `embeddedPreview`, `enabledWhen`, `error`, `errorCode`, `errorCodes`
-- **F**　`feedback`, `field`, `fields`, `formControls`, `formGroups`, `formName`, `formSubmission`, `format`, `fragmentContent`, `freeFormSections`, `from`
+- **F**　`feedback`, `field`, `fields`, `fieldValidationCandidateCodes`, `fieldValidationReferenceOrder`, `fieldValidationReferences`, `fieldValidations`, `fieldValidationSequence`, `fieldValidationSequenceNote`, `formControls`, `formGroups`, `formName`, `formSubmission`, `format`, `fragmentContent`, `freeFormSections`, `from`
 - **H**　`hideContents`, `history`
 - **I**　`id`, `initial`, `initialValueSource`, `input`, `inputFormSpec`, `inputRequired`, `inputSpec`, `inputs`, `items`
 - **K**　`kind`
@@ -125,16 +136,20 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 - **S**　`sample`, `scenarioSampleRowsUnit`, `scenarioSamples`, `scope`, `screen`, `screenTransitions`, `screens`, `setting`, `settingItems`, `settings`, `severity`, `showContents`, `showRepeatedContent`, `sideEffects`, `slot`, `slots`, `sourceJumpHint`, `sourceJumpUnavailable`, `src`, `state`, `stateChanges`, `stateComparison`, `stateFlow`, `stateTransitionAxisDescription`, `stateTransitionNotes`, `stateTransitionTableReference`, `stateViews`, `states`, `status`, `statusIdMismatch`, `statusWrongType`, `submit`, `systemEvents`
 - **T**　`target`, `targetType`, `template`, `templateReference`, `templates`, `textValue`, `title`, `to`, `toggleContents`, `toggleMarker`, `tone`, `transitions`, `trigger`, `triggeredActions`, `triggeredBy`, `type`
 - **U**　`update`, `url`
-- **V**　`validation`, `validationRules`, `value`, `valueModel`, `version`, `view`, `viewContext`, `viewContextSamples`, `viewContexts`, `viewport`, `visibleWhen`
+- **V**　`validation`, `validationRules`, `validationRunClient`, `validationRunServer`, `validationRunUnspecified`, `value`, `valueModel`, `version`, `view`, `viewContext`, `viewContexts`, `viewContextSamples`, `viewport`, `visibleWhen`
 - **W**　`when`, `wireframe`
 
 </details>
 
 廃止済みの次のキーは警告なしで無視されます。`pdfExportNotes`, `printNoteBrowser`, `printNoteMermaid`, `printNoteTables`.
 
+## 検証と出力に使うツールを設定する
+
 <div id="cli-options"></div>
 
-## CLI のオプション
+<div id="cli-のオプション"></div>
+
+### CLI で出力形式・保存先・警告の扱いを指定する
 
 <!-- markvspec-coverage:external-input.cli-options -->
 
@@ -156,7 +171,7 @@ npx @markvspec/cli@latest export html form-submit-flow.vspec.md --out out --mess
 
 <div id="vs-code-拡張機能に専用設定はありません"></div>
 
-## VS Code から出力する HTML・PDF の形式
+### VS Code から出力する HTML・PDF の形式
 
 <!-- markvspec-coverage:external-input.vscode-settings -->
 
@@ -174,7 +189,7 @@ VS Code の設定で `markvspec.exportFormat` を検索します。拡張機能�
 
 <div id="pdf-の作成に必要なもの"></div>
 
-## PDF 出力に使うブラウザーの指定
+### PDF 出力に使うブラウザーの指定
 
 PDF 出力では Chrome などの対応ブラウザーを自動で探します。見つからない場合は、環境変数 `MARKVSPEC_PDF_BROWSER` に実行ファイルの絶対パスを指定します。[指定例と解除方法](../manual/share.md#pdf-を作れないとき)を確認してください。
 

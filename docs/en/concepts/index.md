@@ -10,11 +10,15 @@ An image shows where a button sits. Rename that button and you have to edit the 
 
 With MarkVSpec, you describe the layout and the outcome of each action in **one Markdown file per screen**. Because Markdown is plain text, you can compare the changed lines. Linking actions to conditions and display targets lets you tell whether an edit changed just the wording or also changed the behavior.
 
+If you are writing your first specification, [try the registration screen exercise in your browser](../guide/index.md#workshop). If your server checks several fields, [trace the order and placement of errors after submission](../guide/validation.md#submitted-field-checks) in the password change example.
+
+If a check’s location changed to **Unspecified** after an upgrade, [review validations that omit `run`](../guide/migration.md#validation-run-migration).
+
 ## How a screen specification describes behavior
 
 ### Preview the screen from the same specification
 
-If a subscription fails, will someone notice a message below the Submit button? Open the specification alongside its preview in VS Code so your team can check the placement together before building the screen.
+If a subscription fails, will someone notice a message below the Submit button? You can view the fixed output for `idle-submit-error` under **State Views** in the [Form Submit Flow browser example](../../../examples/showcase/form-submit-flow.html). To see your own edits in the preview, work from the source. Open the specification alongside its preview in VS Code so your team can check the placement together before building the screen.
 
 ![In VS Code, the message defined for E-SubmitError on the left appears in a red banner below Submit on the right](../../assets/vscode-previews/form-submit-flow-vscode-preview.png)
 
@@ -50,7 +54,7 @@ A person who skipped a field needs to correct it. Someone who filled in every fi
 
 In the [browser example](../../../examples/showcase/form-submit-flow.html), find `idle-submit-error` in **State Views**. The wireframe shows “Request could not be submitted.” below **Submit**. Match it to `E-SubmitError` in **Display Content Spec** below the wireframe.
 
-To compare scenarios in VS Code, save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) and open it in VS Code. Run `MarkVSpec: Open Preview`. Under **State Views**, choose **desktop** and compare two scenarios for the same `idle` state.
+To compare scenarios in VS Code, save the [Form Submit Flow specification](https://github.com/wamukat/markvspec/blob/main/examples/03-actions/form-submit-flow.vspec.md) and open it in VS Code with the [MarkVSpec extension](../start/index.md) installed. Run `MarkVSpec: Open Preview`. Under **State Views**, choose **desktop** and compare two scenarios for the same `idle` state.
 
 | What happened | Scenario | What to check |
 | --- | --- | --- |

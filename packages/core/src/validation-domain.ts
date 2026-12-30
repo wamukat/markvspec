@@ -1,7 +1,7 @@
 import { propertyFirstString, propertyList, propertyMarker } from "./property-accessor.js";
 import type { MarkVSpecParseResult, MarkVSpecRule, MarkVSpecValidationRule, MarkVSpecValidationRuleEntry } from "./types.js";
 
-export type ValidationRunKind = "client";
+export type ValidationRunKind = "client" | "server";
 export type ValidationScopeKind = "field" | "cross-field";
 
 export interface ValidationRuleProperty {
@@ -33,8 +33,9 @@ export function businessRuleDomainFor(rule: MarkVSpecRule): BusinessRuleDomain {
   return new BusinessRuleDomain(rule);
 }
 
-export function validationRun(validation: MarkVSpecValidationRule): ValidationRunKind {
-  return "client";
+export function validationRun(validation: MarkVSpecValidationRule): ValidationRunKind | undefined {
+  const run = validation.properties.run;
+  return run === "client" || run === "server" ? run : undefined;
 }
 
 export function validationScope(validation: MarkVSpecValidationRule): ValidationScopeKind {
@@ -169,7 +170,7 @@ function propertyValues(owner: { readonly properties: Record<string, string | st
 export class ValidationDomain {
   constructor(readonly validation: MarkVSpecValidationRule) {}
 
-  run(): ValidationRunKind {
+  run(): ValidationRunKind | undefined {
     return validationRun(this.validation);
   }
 

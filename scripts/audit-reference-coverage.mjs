@@ -290,7 +290,7 @@ function featureMappingInventory() {
         id: "feature-mapping.grammar-sections",
         family: "Grammar section coverage family",
         count: inventory.grammarSectionCoverage.entries.length,
-        failureMode: "Missing EN/JA section page marker, generated row, or grammar production is a failure.",
+        failureMode: "Missing EN/JA section page markers or generated rows, and missing or repeated grammar productions, are failures.",
         evidence: "markvspec-coverage:reference.page.sections, markvspec-coverage:reference.page.grammar, markvspec-generated:reference-sections, and grammar productions"
       },
       {
@@ -492,7 +492,8 @@ async function grammarSectionCoverageInventory() {
           hasGrammarPageMarker: grammarPage?.coverageMarkers.includes("reference.page.grammar") ?? false,
           hasGeneratedSectionsMarker: generatedMarkersByPath.get(target.sections.path)?.has("reference-sections") ?? false,
           hasGeneratedSectionRow: target.sections.source.includes(`| \`${sectionHeading}\``),
-          hasGrammarProduction: target.grammar.source.includes(`${productionName} = h2`)
+          hasGrammarProduction: target.grammar.source.includes(`${productionName} = h2`),
+          grammarProductionCount: target.grammar.source.match(new RegExp(`^${productionName}[ \t]*=`, "gm"))?.length ?? 0
         }];
       }))
     };
@@ -523,6 +524,9 @@ function auditGrammarSectionCoverageReadiness(coverage) {
       }
       if (!target.hasGrammarProduction) {
         failures.push(`${label}: missing grammar production ${entry.productionName} in ${target.grammarPath}.`);
+      }
+      if (target.grammarProductionCount > 1) {
+        failures.push(`${label}: repeated grammar production ${entry.productionName} in ${target.grammarPath}.`);
       }
     }
   }

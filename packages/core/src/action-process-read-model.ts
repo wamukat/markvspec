@@ -1,4 +1,6 @@
 import type {
+  MarkVSpecAction,
+  MarkVSpecActionOutcome,
   MarkVSpecProcessStep,
   MarkVSpecProcessStepDetail,
   MarkVSpecProcessStepKind,
@@ -12,7 +14,7 @@ export function classifyMarkVSpecProcessStep(step: MarkVSpecProcessStep): MarkVS
   if (processStepRootDetail(step, "server")) {
     return "ServerCall";
   }
-  if (processStepRootDetail(step, "validation") || processStepDetail(step, "validate")) {
+  if (processStepRootDetail(step, "validation") || processStepDetail(step, "validate") || step.validationsForFields?.length) {
     return "Validate";
   }
   if (step.resolveGroup) {
@@ -33,30 +35,26 @@ export function isMarkVSpecProcessStepKind(
 
 export function buildMarkVSpecProcessStepReadModel(step: MarkVSpecProcessStep): MarkVSpecProcessStepReadModel {
   const kind = classifyMarkVSpecProcessStep(step);
+  const params = processParamDetails(step, kind);
   return {
     step,
     kind,
     execution: {
       kind,
+      ...(step.rowFrom ? { rowFrom: step.rowFrom } : {}),
       request: processRequestDetail(step, kind),
       call: processCallDetail(step, kind),
-      params: processParamDetails(step, kind),
-      validations: step.details.filter((detail) => detail.key === "validation" || detail.key === "validate"),
-      errorCodes: step.details.filter((detail) => detail.key === "error code" || detail.key === "error codes"),
+      params,
+      validations: processValidationDetails(step),
+      ...(step.validationsForFields ? { validationsForFields: step.validationsForFields } : {}),
+      errorCodes: processErrorCodeDetails(step),
       resolveGroup: step.resolveGroup,
-      customDetails: processCustomDetails(step, kind)
+      customDetails: processCustomDetails(step, kind, params)
     },
     effects: {
       state: step.propertyLocations["state"]?.length ? step.to : undefined,
       navigate: step.propertyLocations["navigate"]?.length ? step.to : undefined,
-      update: step.target || step.mode || step.fragment || step.content
-        ? {
-            target: step.target,
-            mode: step.mode,
-            fragment: step.fragment,
-            content: step.content
-          }
-        : undefined,
+      update: processUpdate(step),
       display: step.display,
       responses: step.outcomes.flatMap((outcome) => outcome.response
         ? [{ result: outcome.result, definition: outcome.response.definition, location: outcome.response.location }]
@@ -65,14 +63,7 @@ export function buildMarkVSpecProcessStepReadModel(step: MarkVSpecProcessStep): 
         result: outcome.result,
         state: outcome.propertyLocations["state"]?.length ? outcome.to : undefined,
         navigate: outcome.propertyLocations["navigate"]?.length ? outcome.to : undefined,
-        update: outcome.target || outcome.mode || outcome.fragment || outcome.content
-          ? {
-              target: outcome.target,
-              mode: outcome.mode,
-              fragment: outcome.fragment,
-              content: outcome.content
-            }
-          : undefined,
+        update: processUpdate(outcome),
         display: outcome.display,
         response: outcome.response
           ? {
@@ -83,6 +74,10 @@ export function buildMarkVSpecProcessStepReadModel(step: MarkVSpecProcessStep): 
       }))
     }
   };
+}
+
+function processUpdate({ target, mode, fragment, content }: MarkVSpecProcessStep | MarkVSpecActionOutcome) {
+  return target || mode || fragment || content ? { target, mode, fragment, content } : undefined;
 }
 
 export function processStepDetail(step: MarkVSpecProcessStep, key: string): MarkVSpecProcessStepDetail | undefined {
@@ -99,22 +94,21 @@ export function processStepDataReferenceDetails(step: MarkVSpecProcessStep): Mar
 
 export function isCanonicalProcessParamDetail(step: MarkVSpecProcessStep, detail: MarkVSpecProcessStepDetail): boolean {
   const kind = classifyMarkVSpecProcessStep(step);
-  if (kind === "HttpRequest" && isRequestParamDetail(detail)) {
-    return true;
-  }
-  return detail.scope === "params" || detail.key.includes(".params.");
+  return kind === "HttpRequest" ? isRequestParamDetail(detail) : isExplicitParamDetail(detail);
 }
 
 export function processExecutionDetailRoots(step: MarkVSpecProcessStep): { name: string; location: MarkVSpecProcessStepDetail["location"] }[] {
   const details = new Map<string, MarkVSpecProcessStepDetail["location"]>();
-  const readModel = buildMarkVSpecProcessStepReadModel(step);
+  const kind = classifyMarkVSpecProcessStep(step);
+  const request = processRequestDetail(step, kind);
+  const call = processCallDetail(step, kind);
 
-  if (readModel.execution.request) {
-    details.set("request", readModel.execution.request.location);
+  if (request) {
+    details.set("request", request.location);
   }
 
-  if (readModel.execution.call || (readModel.kind === "ServerCall" && step.details.length > 0)) {
-    details.set("server", readModel.execution.call?.location ?? step.details[0]?.location ?? step.location);
+  if (call || (kind === "ServerCall" && step.details.length > 0)) {
+    details.set("server", call?.location ?? step.details[0]?.location ?? step.location);
   }
 
   for (const detail of step.details) {
@@ -141,7 +135,7 @@ export function processExecutionDetailRoots(step: MarkVSpecProcessStep): { name:
   return [...details.entries()].map(([name, location]) => ({ name, location }));
 }
 
-function processRequestDetail(step: MarkVSpecProcessStep, kind: MarkVSpecProcessStepKind): MarkVSpecProcessStepDetail | undefined {
+export function processRequestDetail(step: MarkVSpecProcessStep, kind: MarkVSpecProcessStepKind): MarkVSpecProcessStepDetail | undefined {
   if (kind !== "HttpRequest") {
     return undefined;
   }
@@ -157,68 +151,51 @@ function processCallDetail(step: MarkVSpecProcessStep, kind: MarkVSpecProcessSte
   return processStepDetail(step, "call") ?? processStepDetail(step, "server");
 }
 
-function processParamDetails(step: MarkVSpecProcessStep, kind: MarkVSpecProcessStepKind): MarkVSpecProcessStepDetail[] {
-  if (kind === "HttpRequest") {
-    return step.details.filter(isRequestParamDetail);
-  }
-
-  const params: MarkVSpecProcessStepDetail[] = [];
-  let inParamsBlock = false;
-  for (const detail of step.details) {
-    if (detail.key === "params" && detail.value === "") {
-      inParamsBlock = true;
-      continue;
-    }
-    if (detail.key.includes(".params.")) {
-      params.push(detail);
-      continue;
-    }
-    if (detail.scope === "params" || (inParamsBlock && detail.key.includes(".params.") && !isExecutionRootDetail(detail.key))) {
-      params.push(detail);
-    }
-  }
-  return params;
+export function processParamDetails(step: MarkVSpecProcessStep, kind = classifyMarkVSpecProcessStep(step)): MarkVSpecProcessStepDetail[] {
+  return kind === "HttpRequest" ? step.details.filter(isRequestParamDetail)
+    : step.details.filter((detail) => !isEmptyParamsBlock(detail) && isExplicitParamDetail(detail));
 }
 
-function processCustomDetails(step: MarkVSpecProcessStep, kind: MarkVSpecProcessStepKind): MarkVSpecProcessStepDetail[] {
-  const paramDetails = new Set(processParamDetails(step, kind));
-  return step.details.filter((detail) => {
-    if (kind === "HttpRequest") {
-      return false;
-    }
-    if (kind === "ServerCall" && detail.key === "call") {
-      return false;
-    }
-    if (kind === "ServerCall" && processExecutionDetailRoot(detail.key) === "server" && !paramDetails.has(detail)) {
-      return false;
-    }
-    if (detail.key === "validation" || detail.key === "validate") {
-      return false;
-    }
-    if (detail.key === "error code" || detail.key === "error codes") {
-      return false;
-    }
-    if (detail.key === "params" && detail.value === "") {
-      return false;
-    }
-    if (paramDetails.has(detail)) {
-      return false;
-    }
-    return true;
-  });
+function isEmptyParamsBlock(detail: MarkVSpecProcessStepDetail): boolean {
+  return detail.key === "params" && detail.value === "";
+}
+
+function isExplicitParamDetail(detail: MarkVSpecProcessStepDetail): boolean {
+  return detail.scope === "params" || detail.key.includes(".params.");
+}
+
+function isProcessValidationDetail(detail: MarkVSpecProcessStepDetail): boolean {
+  return detail.key === "validation" || detail.key === "validate";
+}
+
+function isProcessErrorCodeDetail(detail: MarkVSpecProcessStepDetail): boolean {
+  return detail.key === "error code" || detail.key === "error codes";
+}
+
+export function processValidationDetails(step: MarkVSpecProcessStep): MarkVSpecProcessStepDetail[] {
+  return step.details.filter(isProcessValidationDetail);
+}
+
+export function processErrorCodeDetails(step: MarkVSpecProcessStep): MarkVSpecProcessStepDetail[] {
+  return step.details.filter(isProcessErrorCodeDetail);
+}
+
+function processCustomDetails(
+  step: MarkVSpecProcessStep, kind: MarkVSpecProcessStepKind, params: MarkVSpecProcessStepDetail[]
+): MarkVSpecProcessStepDetail[] {
+  if (kind === "HttpRequest") return [];
+  const paramDetails = new Set(params);
+  return step.details.filter((detail) =>
+    !paramDetails.has(detail) && !isEmptyParamsBlock(detail) && !isProcessValidationDetail(detail)
+    && !isProcessErrorCodeDetail(detail) && !(kind === "ServerCall" && processExecutionDetailRoot(detail.key) === "server"));
 }
 
 function isRequestParamDetail(detail: MarkVSpecProcessStepDetail): boolean {
-  if (detail.scope === "params" || detail.key.includes(".params.")) {
+  if (isExplicitParamDetail(detail)) {
     return true;
   }
   const root = processExecutionDetailRoot(detail.key);
   return root !== "request" && root !== "server" && root !== "sync" && root !== "response";
-}
-
-function isExecutionRootDetail(key: string): boolean {
-  const root = key.split(".")[0]?.trim();
-  return root === "request" || root === "server" || root === "sync" || root === "call" || root === "response";
 }
 
 function processExecutionDetailRoot(key: string): string | undefined {
@@ -236,4 +213,9 @@ function processExecutionDetailRoot(key: string): string | undefined {
   }
 
   return undefined;
+}
+
+/** Authored effect order used for scenario references and row matching. */
+export function actionEffectOwners(action: MarkVSpecAction) {
+  return [...action.outcomes, ...action.processSteps.flatMap(step => [step, ...step.outcomes])];
 }

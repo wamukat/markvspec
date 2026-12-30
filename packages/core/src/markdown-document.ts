@@ -1,7 +1,5 @@
-import { unified } from "unified";
-import remarkParse from "remark-parse";
-import remarkFrontmatter from "remark-frontmatter";
-import { isMap, isScalar, LineCounter, parseDocument } from "yaml";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { isMap, isScalar, LineCounter, markdownOptions, parseDocument } from "./front-matter.js";
 import type { Root } from "mdast";
 import type { MarkVSpecDiagnostic, MarkVSpecDocumentReferences } from "./types.js";
 import { filterLinesWithoutStandaloneHtmlComments } from "./markdown-html-comments.js";
@@ -26,7 +24,7 @@ export interface MarkdownDocument {
 
 export function parseMarkdownDocument(source: string, diagnostics: MarkVSpecDiagnostic[]): MarkdownDocument {
   const lines = source.split(/\r?\n/);
-  const tree = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).parse(source) as Root;
+  const tree = fromMarkdown(source, markdownOptions);
   const { raw, bodyStartIndex } = extractYamlFrontMatter(lines, diagnostics);
   const frontMatterLines = new Map<string, number>();
   const frontMatterData = parseYamlFrontMatter(raw, diagnostics, frontMatterLines);

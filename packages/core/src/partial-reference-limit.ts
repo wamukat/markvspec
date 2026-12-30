@@ -1,0 +1,1 @@
+export const PARTIAL_REFERENCE_MAX_DEPTH = 10;

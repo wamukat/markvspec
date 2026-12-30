@@ -62,6 +62,7 @@ In handoff HTML and PDF, look up rule and code IDs in section 4 and compare the 
 | `messages` | `canonical` | represented | - | List of messages. Nonempty entries take precedence over `message`. |
 | `appliesTo` | `canonical` | represented | - | Document the subject, e.g. `appliesTo: E-Name`. |
 | `priority` | `canonical` | represented | - | Document priority, e.g. `priority: high`. |
+| `first violation` | `canonical` | represented | - | Ordered list of local Business Rules. The first violation ends the check. |
 
 #### Error Code Properties
 
@@ -95,6 +96,39 @@ Compare [the marker and code ID in the heading](sections.md#error-codes).
 Next, find `ER1` (`ERR-ACCOUNT-REQUIRED`) in **Error Codes**. Its `business rule` property refers to the ID `R-ACCOUNT-REQUIRED`.
 
 ![ER1 refers to R-ACCOUNT-REQUIRED and targets E-ValidationMessage](../../assets/walkthrough/ref-errors.png)
+
+<div id="first-violation"></div>
+
+## Stop checking at the first violation
+
+At the fictional Lantern Ridge Observatory, list the wind rule first under `first violation:` to report high wind before a bright sky or a locked cover. Several actions can share this order.
+
+```markdown markvspec-fragment section=business-rules
+### R4:R-DomeReadiness Dome readiness
+- first violation:
+  - R-Wind
+  - R-Twilight
+  - R-Cover
+- effect: Return the code of the first violation as the reason.
+
+### R5:R-Wind High wind
+- when: The highest gust recorded in the last minute is at least 12 metres per second.
+- message: GUST
+
+### R6:R-Twilight Sky too bright
+- when: The Sun is less than 8 degrees below the horizon at the start of the session.
+- message: GLOW
+
+### R7:R-Cover Protective cover locked
+- when: The sensor still reports the protective cover is locked.
+- message: COVER
+```
+
+List at least one individual rule ID from the same document. `R5` is a display marker. Undefined IDs, duplicates, self-references and nested lists of checks are errors. The check passes if no rule is violated. A violation skips the remaining checks. Use `stop` in a case to end the action.
+
+Read the decision table for order and conditions. Follow R7 through R4 to the [steps and receiving cases](actions.md#rule-check). Neither `priority` nor message availability changes the order. The table lists nonempty `messages` in source order, including duplicates. An empty list falls back to `message`. A rule without either can still end the check.
+
+`R-DomeReadiness.messages` refers only to the parent’s own messages. The example specifies the return policy in `effect`. The table does not select a return value or display a message automatically. Specify the text to show with `display.message`.
 
 ## Named decisions
 

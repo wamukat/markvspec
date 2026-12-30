@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { renderPdfSource, renderStandaloneHtmlForFile } from "../src/index.js";
+import { exportMarkVSpecPdfFiles, renderPdfSource, renderStandaloneHtmlForFile, resolvePdfBrowserCommands } from "../src/index.js";
 
 function example(name: string) {
   return resolve("../../examples", name + ".md");
@@ -13,6 +14,32 @@ test("PDF keeps the contents title and list together when they fit on one sheet"
   const { html } = renderPdfSource(example("04-real-world-screens/login-basic.vspec"));
   assert.match(html, /\.toc-inline\s*\{[^}]*break-inside:avoid/u);
   assert.doesNotMatch(html, /\.toc-inline\s*\{[^}]*break-inside:auto/u);
+});
+
+test("PDF keeps empty state Actions summaries with other content", async (t) => {
+  const browsers = resolvePdfBrowserCommands(process.platform);
+  if (!browsers.some(browser => spawnSync(browser.command, [...browser.args, "--version"], { timeout: 5000 }).status === 0) ||
+      spawnSync("pdftotext", ["-v"], { timeout: 5000 }).status !== 0) {
+    return t.skip("Requires a Chrome-compatible browser and pdftotext");
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-pdf-actions-"));
+  try {
+    for (const [file, emptyActions, details, actionId] of [
+      ["notice-row-navigation", /^\s*Actions\s+None\.[ \t]*$/mu, "Action Details", "A-ReadBulletin"],
+      ["message-row-navigation-ja", /^\s*アクション\s+なし。[ \t]*$/mu, "アクション詳細", "A-ReadThreadItem"]
+    ] as const) {
+      const [{ outputPath }] = await exportMarkVSpecPdfFiles([example(`08-contracts/${file}.vspec`)], dir, { browsers });
+      const text = execFileSync("pdftotext", ["-layout", outputPath, "-"], { encoding: "utf8", timeout: 5000 });
+      const pages = text.split("\f").map(page => page.replace(/^SCR-[A-Z0-9-]+[ \t]+\d+ \/ \d+[ \t]*$/gmu, "").trim());
+      const emptyActionPages = pages.filter(page => emptyActions.test(page));
+      assert.ok(emptyActionPages.length, `${file}: empty Actions summary is missing`);
+      assert.ok(emptyActionPages.every(page => page.replace(emptyActions, "").trim()), `${file}: page contains only an empty Actions summary`);
+      assert.ok(text.includes(details) && text.includes(actionId), `${file}: action details are missing`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("PDF preserves the matrix and individual transitions independently of entry point parity", () => {
@@ -32,7 +59,7 @@ test("PDF preserves the matrix and individual transitions independently of entry
 test("PDF keeps identifiers, request and response, dedicated columns and residual properties", () => {
   const { html } = renderPdfSource(example("04-real-world-screens/login-basic.vspec"));
   for (const value of ["401", "200", "A-ForgotPassword", "F-LoginForm", "V-LoginForm",
-    "scope: cross-field", "run: client", "email and password are both present", 'data-viewport="mobile"', 'data-viewport="desktop"']) {
+    "scope: cross-field", 'class="validation-run"', "email and password are both present", 'data-viewport="mobile"', 'data-viewport="desktop"']) {
     assert.ok(html.includes(value), value);
   }
   const history = renderPdfSource(example("06-structured-sections/history-and-errors.vspec")).html;
@@ -222,7 +249,7 @@ test("PDF field validation keeps contract messages separate from ordered constra
         "- constraints:\n  - required:\n    - when: idle\n" + child +
         "    - error code: ERR-FIRST\n  - length: element\n    - when: saving\n    - error code: ERR-SECOND\n\n");
       const html = renderPdfSource(file, { source }).html;
-      const table = html.split("Client Field Validations</h3>")[1].split("</tbody>")[0];
+      const table = html.split("Field Validations</h3>")[1].split("</tbody>")[0];
       const rows = table.split("<tr>").map(row => row.split("</tr>")[0].replace(/<[^>]+>/gu, " ").trim());
       const first = rows.findIndex(row => /required.*idle.*ERR-FIRST/u.test(row));
       assert.ok(first > 0);

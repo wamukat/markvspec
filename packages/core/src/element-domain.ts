@@ -1,5 +1,6 @@
 import { propertyBoolean, propertyFirstString, propertyString } from "./property-accessor.js";
-import { grammarAllowedStructuredItemKeys } from "./grammar-definition.js";
+import { grammarAllowedStructuredItemKeys } from "./grammar-runtime.js";
+import { repeatRowKey } from "./repeat-domain.js";
 import { sourceTypeForElement } from "./source-types.js";
 import type { MarkVSpecElement, SourceLocation } from "./types.js";
 
@@ -103,6 +104,7 @@ export const elementTypeRegistry = new Map<string, ElementTypeDefinition>([
   ["MultiSelect", elementDefinition("choice-control", ["width"], { width: true })],
   ["Checkbox", elementDefinition("choice-control", ["checked"])],
   ["CheckboxGroup", elementDefinition("choice-control", ["name"])],
+  ["ChoiceGroup", elementDefinition("choice-control", ["name", "multiple when"])],
   ["Switch", elementDefinition("choice-control", ["checked"])],
   ["RadioGroup", elementDefinition("choice-control", ["name"])],
   ["List", elementDefinition("content-display", ["items", "sample rows"])],
@@ -129,7 +131,7 @@ export const elementTypeRegistry = new Map<string, ElementTypeDefinition>([
   ["NumberInput", elementDefinition("form-control", ["min", "max", "step", "placeholder", "width"], { width: true })]
 ]);
 
-const optionElementTypes = new Set(["Select", "MultiSelect", "RadioGroup", "CheckboxGroup"]);
+const optionElementTypes = new Set(["Select", "MultiSelect", "RadioGroup", "CheckboxGroup", "ChoiceGroup"]);
 const widthPresets = new Set(["short", "medium", "long", "full"]);
 const sizePresets = new Set(["small", "medium", "large"]);
 const formControlInputPropertyKeys = ["type", "mode"] as const;
@@ -275,10 +277,12 @@ export function isElementDisplaySampleValue(element: MarkVSpecElement, value: st
 
 export function formControlSpecForElement(element: MarkVSpecElement): ElementFormControlSpec {
   const summary = displaySummaryForElement(element);
+  const sourceFromRow = [element.choiceOptions?.src, summary.label, propertyString(element, "checked")].some(repeatRowKey);
+  const sourceKind = sourceFromRow && element.properties.source === undefined ? "data" : sourceTypeForElement(element);
   return {
     value: summary.value,
     initialValue: summary.initialValue,
-    sourceKind: element.propertyMetadata["value"]?.kind ?? sourceTypeForElement(element),
+    sourceKind: element.propertyMetadata["value"]?.kind ?? sourceKind,
     sourceDetail: element.propertyMetadata["value"]?.source,
     required: propertyBoolean(element, "required") || element.inputRules.some(isRequiredBooleanInputRule),
     requiredWhen: element.inputRules.map(requiredWhenValue).filter((value): value is string => Boolean(value)),
@@ -342,7 +346,7 @@ export function controlledPanelReferences(element: MarkVSpecElement): Controlled
         actionId: item.action,
         activeWhen: item.activeWhen,
         openWhen: item.openWhen,
-        location: item.propertyLocations.panel[0] ?? item.location
+        location: item.propertyLocations.panel?.[0] ?? item.location
       }));
   }
 
@@ -355,7 +359,7 @@ export function controlledPanelReferences(element: MarkVSpecElement): Controlled
         actionId: item.action,
         activeWhen: item.activeWhen,
         openWhen: item.openWhen,
-        location: item.propertyLocations.panel[0] ?? item.location
+        location: item.propertyLocations.panel?.[0] ?? item.location
       }));
   }
 

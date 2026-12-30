@@ -58,9 +58,11 @@ Login（`SCR-LOGIN`）で、入力が足りないときにどこに何が出る�
 
 画面と Template を[合成した図](layout.md#composition)には、共通枠のメニューと画面固有の入力欄が一緒に並びます。基本情報と履歴は画面自身のものです。メニューを変更した日を調べるときは、共通枠を定義した Template の履歴を確認します。
 
+## 原文の問題と画面の振る舞いを確認する
+
 <div id="diagnostics"></div>
 
-## 診断表の読み方
+### 診断表の読み方
 
 通常形式の CLI の HTML では診断があるときだけ末尾に表が出ます。通常形式の PDF は診断がなくても診断欄があります（英語では **Diagnostics** に「None.」）。画面設計書形式では冒頭の診断件数から **5 診断** に進みます。0件でも、必要な処理や表示例が揃っているかは別に確認します。
 
@@ -78,7 +80,7 @@ Login（`SCR-LOGIN`）で、入力が足りないときにどこに何が出る�
 
 <div id="transitions"></div>
 
-## 状態遷移図と遷移表
+### 状態遷移図と遷移表
 
 通常形式の **State Views**（状態ビュー）で `mobile` の `idle` と `authenticating` の図を見比べます。`authenticating` ではフォームが無効になり、「Signing in...」と表示されます。変化のきっかけは次の順に追います。
 
@@ -102,7 +104,7 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 <div id="views"></div>
 
-## 状態別ビューとシナリオ
+### 状態別ビューとシナリオ
 
 通常形式の **State Views** で **mobile → idle → idle-validation-error** を開きます。入力漏れの表示先は `L-MessageArea`、表示する要素は `E-ValidationMessage` です。
 
@@ -110,19 +112,26 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 ![プレビューでの入力漏れメッセージ](../../assets/walkthrough/login-preview-error.png) ![PDF での入力漏れメッセージ](../../assets/walkthrough/login-pdf-error.png)
 
-**静的 HTML**　同じシナリオでメールアドレス欄の上の文言を確認します。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の **Location**（表示箇所）と **element**（要素）で、文言は **Display Content Spec** の `E-ValidationMessage` で照合できます。
+**静的 HTML**　同じシナリオでメールアドレス欄の上の文言を確認します。CLI 0.9.0 で「Message area」の枠しか見えない場合も、次の2つの表で照合できます。表示先は **Action Details → A-SubmitLogin → P1 → invalid** の **Location**（表示箇所）と **element**（要素）で、文言は **Display Content Spec** の `E-ValidationMessage` で照合できます。
 
 ![invalid の表示先 L-MessageArea と要素 E-ValidationMessage](../../assets/walkthrough/login-html-action.png)
 
-**通常形式の図を見比べる場合**　ビューポート、状態、シナリオ、サンプル値をそろえます。例えば `mobile` の `idle` を基準に、[シナリオ](../manual/views.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
+通常形式の HTML と PDF を見比べるときは、ビューポート、状態、シナリオ、サンプル値をそろえます。
+
+<details>
+<summary>作成者向け　VS Code プレビューでシナリオやサンプル値を変えて比べる</summary>
+
+例えば `mobile` の `idle` を基準に、[シナリオ](../manual/views.md)だけを `idle-validation-error` に変えます。VS Code プレビューと PDF では、ワイヤーフレームと表示更新で `L-MessageArea` に `E-ValidationMessage` が入ることを確認します。配置を比べるなら状態とシナリオを保ち、`desktop` に替えます。
 
 サンプル値による表示の違いは、[追加料金の表を差し替える例](../manual/views.md#見本の値をどこに書くか)で、同じシナリオの編集前後を比べます。
+
+</details>
 
 予想と違う場合は、[要素の表示・無効条件](elements.md#disabled-states)と[親レイアウトから引き継ぐ条件](layout.md#conditions)、[View Context Samples](sections.md#view-context-samples) と [Preview Scenarios](sections.md#preview-scenarios) の値を確認します。未評価の条件が残る場合、ワイヤーだけでは実行時の表示や操作可否を確定できません。
 
 <div id="inputs"></div>
 
-## フォームグループと入力仕様
+### フォームグループと入力仕様
 
 初期値を調べるときは、図に見える文字と入力値の出所を分けて確認します。Login の場合、保存済みのメールアドレスがなければ空欄で始めることは、画面の概要に書かれています。
 
@@ -135,15 +144,20 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 [検証表](validations.md)の `V1` はグループ全体を対象にしますが、検査に使う入力は `3` と `5` だけです。必須指定の列だけでは、複数項目を組み合わせた検証は分かりません。
 
+## 検査や業務判断の定義を照合する
+
 <div id="rules"></div>
 
-## 検証・業務規則・エラーコード
+<div id="検証業務規則エラーコード"></div>
+
+### 検証・業務規則・エラーコードの内容と表示先を照合する
 
 画面設計書形式の HTML・PDF では、**4 詳細仕様** の検証・業務規則・エラーコードの定義を ID と行番号で照合します。表示先は **3 処理と分岐** で該当する分岐を確認します。
 
-以下は通常形式の読み方です。PDF の **Client Field Validations** では、検証全体の `message` は検証名の行に一度だけ載ります。`constraints` の各条件に書いた文は、その条件の行に載ります。例えば `required` の下にだけ書いた文は、長さの制約の行には載りません。画面上の表示先は別に、アクション詳細で **Location**（原文の `display` の `target`）と **message** の `.messages` の参照を照合します。
+以下は通常形式の読み方です。PDF では **Validations** の下にある **単項目検査**（英語では **Field Validations**）を開きます。検証全体の `message` は検証名の行に一度だけ載ります。`constraints` の各条件に書いた文は、その条件の行に載ります。例えば `required` の下にだけ書いた文は、長さの制約の行には載りません。画面上の表示先は別に、アクション詳細で **Location**（原文の `display` の `target`）と **message** の `.messages` の参照を照合します。
 
-- [検証](validations.md)の宣言があるときは、対象、入力、チェック内容、条件、メッセージを照合します。CLI の静的 HTML ではプロパティ欄も確認します。
+- [検証](validations.md)の宣言があるときは、対象、入力、チェック内容、条件、メッセージを照合します。
+  CLI の静的 HTML では **検証** を開き、**番号/ID** で対象の行を探します。**ルール** で該当する制約を見つけ、メッセージと、指定されていればエラーコードを確認します。対象、条件、チェック内容、参照元は **属性** で確認します。
 - [業務規則](rules.md)では規則 ID から判断の根拠を確認します。プレビューと PDF で `messages` と `message` を併記した規則を読むときは、メッセージ欄に有効な `messages` の値、規則本文に単数の `message` の原文が出ます。
 - [Error Codes](sections.md#error-codes) を宣言した場合、対応するコードの業務規則、表示先、文言、表示方法を確認します。仕様書の問題を示す[診断表](#diagnostics)とは用途が異なります。
 
@@ -151,7 +165,9 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 <div id="pdf-の属性表で-id-とマーカーを照合する"></div>
 
-## PDF の属性表でフォームグループ・検証・業務ルール・エラーコードの ID とマーカーを照合する
+<div id="pdf-の属性表でフォームグループ検証業務ルールエラーコードの-id-とマーカーを照合する"></div>
+
+### 通常形式の PDF で属性を ID とマーカーから探す
 
 通常形式の PDF の **属性**（英語では **Properties**）には、フォームグループ、検証、業務ルール、エラーコードのうち、マーカーまたは専用列に収まらない属性がある項目が載ります。
 
@@ -161,7 +177,9 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 画面設計書形式では[詳細仕様](#handoff)で各 ID を探します。要素の拡張属性は通常形式の属性表に載りません。[組み込み以外の型と属性](elements.md#組み込み以外の型と属性)と[診断](#diagnostics)を照合してください。
 
-## HTML の画像や関連資料が開けないとき
+## 配布したファイルを開く・印刷する
+
+### HTML の画像や関連資料が開けないとき
 
 通常形式で、画面の説明に `![申込手順](steps.png)` と `[補足](docs/rules.pdf)` を書いた場合、出力方法によって読み方が変わります。
 
@@ -172,7 +190,7 @@ PDF でも `idle` から `authenticating` に進む行のケースが `sent`、�
 
 <div id="print"></div>
 
-## PDF のリンク・画像・改ページ
+### PDF のリンク・画像・改ページ
 
 - 通常形式では Markdown の相対リンクは文言と元のパスを印字します。一時ファイルや出力先から意図しないファイルを開かないようクリックできません。文書内リンクと HTTPS の URL はクリックできます。ワイヤーの相対パスや画面 ID もファイルとしては開かず、仕様表で参照先を確認します。
 - 画像を読み込めない場合は代替テキストとパスが出ます。画像が必要なら、そのパスを作成者に伝え、[画像を含めて再出力](../manual/share.md#pdf-で図がファイル名に変わったら)してもらいます。

@@ -113,19 +113,25 @@ route: /plans
 | 場所 | 標準の項目や見出し |
 | --- | --- |
 | 操作の下の見出し | `#### Data`、`#### From`、`#### Pn: Process`、`#### Otherwise` |
-| 工程での処理と分岐 | `request`、`receive`、`sync`、`server`、`response`、`validation`、`when`、`skip when`、`parallel`、`resolve`、`case`、`state`、`navigate`、`display`、`update`、`model`、`view`、`stop`、`save`、`restore`、`consume`、`discard`、`send when`、`after initial display`、`continue` |
+| 工程での処理と分岐 | `request`、[`supersede requests in`](../reference/actions.md#request-supersession)、`receive`、`sync`、`server`、`response`、`validation`、[`validations for field`](../reference/actions.md#field-validation-order)、`when`、`skip when`、[`row from`](../reference/actions.md#row-from)（工程見出しの直下）、`check`、`parallel`、`resolve`、`case`、`includes violation`、`state`、`navigate`、`display`、`update`、`model`、`view`、`stop`、`save`、`restore`、`consume`、`discard`、`send when`、`after initial display`、`continue` |
 | 工程内のブロック | `display`、`params`、`receive`、`result`、`update` |
+| [`display` の直下](../reference/actions.md#partial-update) | `target`、`element`、`message`、`partial`、[`match by`](../reference/actions.md#match-by) |
+| 工程直下または分岐内の判定（check）の説明 | `when`、`passed`、`violation` |
+| 工程で指定した入力欄の下 | [`first violation`](../reference/actions.md#field-validation-order) |
 | 要素の共通項目 | `marker`、`label`、`label src`、`placeholder src`、`description`、`help`、`help src`、`hint`、`message`、`message src`、`sample`、`source`、`purpose`、`text`、`value`、`src`、`format`、`initial value`、`required`、`readonly`、`optional`、`visible when`、`hidden when`、`disabled when`、`variant`、`tone`、`validation`、`input rule`、`error text`、`action`、`action event` |
-| 配置グループ | `active when`、`align`、`columns`、`description`、`disabled when`、`enabled when`、`gap`、`hidden when`、`justify`、`marker`、`overlay`、`partial`、`purpose`、`selected when`、`variant`、`visible when`、[`wrap`](../reference/layout.md#properties) |
+| 配置グループ | `active when`、`align`、`columns`、`description`、`disabled when`、`enabled when`、`gap`、`hidden when`、`justify`、`marker`、`overlay`、`partial`、`purpose`、[`repeat`](../reference/layout.md#repeat-layout)、`selected when`、`variant`、`visible when`、[`wrap`](../reference/layout.md#properties) |
+| レイアウトの反復元 | `src` |
+| 選択方式が行によって変わる要素 | [`multiple when`](../reference/elements.md#choice-group)、`options` |
+| ChoiceGroup の候補 | `src`、`label`、`value`、`selected` |
 | 差し込み先 | `required`、`default`、`purpose`、`description` |
 | フォームグループ | `marker`、`description`、`purpose`、`fields`、`submit` |
-| 表示用の値 | `type`、`values` |
+| 表示用の値 | `type`、`scope`、`values` |
 | 表示用の値の見本 | — |
-| シナリオ | `state`、`model`、`view`、`route`、`samples`、`before`、`cases` |
+| シナリオ | `state`、`model`、`view`、`route`、`samples`、`before`、`cases`、`template`、`partials` |
 | シナリオの URL | — |
-| シナリオで使うサンプル | — |
+| シナリオで使うサンプル | [`rows`](../reference/sections.md#repeat-scenario-rows)、`row` |
 | 入力検証 | `marker`、`description`、`target`、`scope`、`run`、`inputs`、`rules`、`constraints`、`check`、`when`、`message`、`messages`、`error code` |
-| 業務ルール | `marker`、`description`、`when`、`effect`、`message`、`messages`、`appliesTo`、`priority` |
+| 業務ルール | `marker`、`description`、`when`、`effect`、`message`、`messages`、`appliesTo`、`priority`、`first violation` |
 | エラーコード | `marker`、`business rule`、`target`、`message`、`display`、`tone`、`description` |
 | タブの項目 | `panel`、`action`、`active when` |
 | アコーディオンの項目 | `panel`、`action`、`open when` |
@@ -154,6 +160,7 @@ route: /plans
 | [Button](gallery.md#part-button) | `size` |
 | [Checkbox](gallery.md#part-checkbox) | `checked` |
 | [CheckboxGroup](gallery.md#part-checkboxgroup) | `name`、`options` |
+| [ChoiceGroup](gallery.md#part-choicegroup) | `name`、`multiple when`、`options` |
 | [DateInput](gallery.md#part-dateinput) | `min`、`max`、`placeholder`、`width` |
 | [DatePicker](gallery.md#part-datepicker) | `min`、`max`、`placeholder`、`width` |
 | [Dialog](gallery.md#part-dialog) | `title`、`content`、`actions` |

@@ -2,8 +2,9 @@ import { documentDisplayPlan } from "./display-effect.js";
 import { activeControlledPanelReferences, controlledPanelReferences } from "./element-domain.js";
 import { isActiveCondition, isElementVisible, previewElementStatus } from "./element-renderer.js";
 import { layoutConditionValues } from "./layout-domain.js";
-import { documentModelOptions } from "./model-paths.js";
+import { documentPreviewContext } from "./model-paths.js";
 import { isNamespacedCondition, ruleVisibility } from "./preview-condition.js";
+import { evaluateRepeatRowCondition, isRepeatRowCondition } from "./repeat-domain.js";
 import {
   controlledPanelLayoutIdsFor, mapSlotContentsByName, normallyContainedLayoutIdsFor, resolveSlotContent,
   rootLayoutGroups, slotContentLayoutPlan, slotDefaultId
@@ -12,7 +13,7 @@ import { isLayoutVisible, previewLayoutStatus, routeValuesFromScreenRoute } from
 import { buildViewportStateScreenReadModels, scenarioRouteValues, type StateScreenReadModel } from "./state-views-read-model.js";
 import type {
   MarkVSpecElement as Element, MarkVSpecLayoutGroup as Layout, MarkVSpecLayoutItem as Item,
-  MarkVSpecParseResult as Spec
+  MarkVSpecParseResult as Spec, MarkVSpecSampleRow
 } from "./types.js";
 
 export interface ReaderCondition {
@@ -39,6 +40,8 @@ export interface ReaderAncestor {
   /** The resolved partial takes precedence over fallback Items at this host. */
   rendersPartial: boolean;
   layout: Layout;
+  /** Sample for the current repeat placement, if one was provided. */
+  repeatRow?: MarkVSpecSampleRow;
   item?: Item;
   conditions: ReaderCondition[];
   disabledInPreview: boolean;
@@ -99,8 +102,12 @@ export interface ReaderSurface {
 /** Retain individual uses, even when several controls bind to the same action or share a label.
  * The original objects provide source locations and document roles for the composition layer.
  * No process eligibility is inferred from a visible or enabled preview control. */
-export function readerPlacements(result: Spec, hasPartial: (layout: Layout) => boolean = () => false): ReaderPlacementView[] {
-  return buildViewportStateScreenReadModels(result, result).flatMap(({ models }) =>
+export function readerPlacements(
+  result: Spec,
+  hasPartial: (layout: Layout) => boolean = () => false,
+  partialPreviews?: ReadonlyMap<string, Spec>
+): ReaderPlacementView[] {
+  return buildViewportStateScreenReadModels(result, result, undefined, { partialPreviews }).flatMap(({ models }) =>
     models.map(view => {
       const wireframe = forView(result, view, hasPartial);
       return { ...wireframe, documentPreview: wireframe };
@@ -121,31 +128,36 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
   const { replacements } = plan;
   const contained = new Map([[index, normallyContainedLayoutIdsFor(groups, index, result)]]);
   const options = {
-    modelValues: view.modelValues, viewValues: view.viewValues,
+    modelValues: view.modelValues, viewValues: view.viewValues, templatePreview: view.templatePreview,
     routeValues: { ...routeValuesFromScreenRoute(result.screen.route), ...scenarioRouteValues(view.scenarioRoute) },
+    sampleOverrides: Object.fromEntries(view.scenarioSamples.map((sample) => [sample.elementId, sample])),
     ruleVisibility: ruleVisibility(result, stateName)
   };
 
-  function condition(owner: Layout | Element, key: string, expression: string, line: number): ReaderCondition {
+  function condition(owner: Layout | Element, key: string, expression: string, line: number, repeatRow?: MarkVSpecSampleRow): ReaderCondition {
     const row: ReaderCondition = { key, expression, line };
     const text = expression.trim();
-    const context = documentModelOptions(owner, options);
+    if (key === "visible when" && isRepeatRowCondition(text)) {
+      const matched = evaluateRepeatRowCondition(repeatRow, text);
+      return matched === undefined ? { ...row, unevaluated: "missing-value" } : { ...row, matched };
+    }
+    const { activeState, stateNames: ownerStateNames, options: context } = documentPreviewContext(owner, stateName, stateNames, options);
     if (text.includes("${rule.")) {
       if (context.ruleVisibility?.(text) === undefined) row.unevaluated = "unknown-rule";
     } else if (isNamespacedCondition(text)) {
       const [, ref, ns, name] = /^(?:not\s+)?(\$\{(state|model|view|route)\.([^}]+)\})/u.exec(text)!;
       if (ns === "state") {
-        if (!stateNames.has(name) || !stateName) row.unevaluated = "unknown-state";
+        if (!ownerStateNames.has(name) || !activeState) row.unevaluated = "unknown-state";
       } else {
         const values = ns === "model" ? context.modelValues : ns === "view" ? context.viewValues : context.routeValues;
         const keys = [ref, ns + "." + name];
         if (ns !== "model") keys.push(name);
-        if (!keys.some(k => Object.hasOwn(values, k) && values[k] !== undefined)) row.unevaluated = "missing-value";
+        if (!keys.some(k => values && Object.hasOwn(values, k) && values[k] !== undefined)) row.unevaluated = "missing-value";
       }
-    } else if (!stateNames.has(text.replace(/^state is /u, ""))) {
+    } else if (!ownerStateNames.has(text.replace(/^state is /u, ""))) {
       row.unevaluated = text.startsWith("state is ") ? "unknown-state" : "unstructured";
     }
-    if (!row.unevaluated) row.matched = isActiveCondition(text, stateName, stateNames, context);
+    if (!row.unevaluated) row.matched = isActiveCondition(text, activeState, ownerStateNames, context);
     return row;
   }
 
@@ -164,8 +176,11 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
 
   function place(element: Element, path: ReaderAncestor[], item?: Item, display?: Display, replacedBy?: Display, dialog?: ReaderPlacement, output = placements) {
     const status = previewElementStatus(element, stateName, stateNames, options);
+    const owner = documentPreviewContext(element, stateName, stateNames, options);
+    const parent = path.at(-1);
+    const repeatRow = parent?.fragment === display ? parent?.repeatRow : undefined;
     let visibleInPreview = !replacedBy && (!dialog || dialog.visibleInPreview) && path.every(p => p.visibleInPreview && !p.rendersPartial)
-      && isElementVisible(element, stateName, stateNames, documentModelOptions(element, options));
+      && isElementVisible(element, owner.activeState, owner.stateNames, owner.options, repeatRow);
     const target = !display && visibleInPreview ? replacements.get(element.id) : undefined;
     if (target) { replacedBy = target; visibleInPreview = false; }
     const parentDisabled = path.some(p => p.disabledInPreview);
@@ -180,12 +195,12 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     const event = element.properties["action event"];
     const explicitEvent = typeof event === "string" && event.trim() ? event.trim() : undefined;
     function bind(actionId: string, line: number, label?: string, visible = true, disabled = false, conditions: ReaderCondition[] = []) {
-      const actions = result.actions.filter(action => action.id === actionId);
+      const actions = result.actions.filter(action => action.id === actionId && action.documentRole === element.documentRole);
       const from = actions.length === 1 ? actions[0].fromStates : undefined;
       triggers.push({
         actionId, line, label, explicitEvent,
         previewEvent: explicitEvent ?? (element.type === "custom:Form" ? "submit" : "click"),
-        fromStateMatches: from?.length && stateName ? from.includes(stateName) : undefined,
+        fromStateMatches: from?.length && owner.activeState ? from.includes(owner.activeState) : undefined,
         visibleInPreview: visibleInPreview && visible,
         disabledInPreview: disabledInPreview || disabled, conditions
       });
@@ -218,7 +233,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
       ["disabled when", element.disabledWhen], ["open when", element.openWhen]
     ];
     const conditions = entries.flatMap(([key, values]) => values.map((value, i) =>
-      condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line)));
+      condition(element, key, value, element.propertyLocations[key]?.[i]?.line ?? element.location.line, repeatRow)));
     const placed: ReaderPlacement = {
       element, controlStatus: status, menuConditions, disabledMenuIndexes, dialog: dialog?.element ?? dialogFragment?.owner,
       parentDisabled, path, item, conditions, visibleInPreview, disabledInPreview, triggers, display, replacedBy, panels
@@ -247,22 +262,33 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
 
   function visit(layout: Layout, local: Map<string, Layout>, parents: ReaderAncestor[], item?: Item,
     control?: { owner: ReaderPlacement; active: boolean; conditions: ReaderCondition[] },
-    display?: Display, replacedBy?: Display) {
+    display?: Display, replacedBy?: Display, clearRepeatScope = false) {
     // A display fragment has its own traversal, including cycle protection.
     const fragment = display;
     if (parents.some(p => p.layout === layout && p.fragment === fragment)) return;
+    const parent = parents.at(-1);
+    const inherited = !clearRepeatScope && parent?.fragment === fragment ? parent?.repeatRow : undefined;
+    const owner = documentPreviewContext(layout, stateName, stateNames, options);
+    const rows = layout.repeat && !inherited && owner.options.sampleOverrides?.[layout.id]?.rows?.rows;
+    // Preserve the source placement once when the repeat has no drawn rows.
+    const previewRows = layout.repeat ? (rows && rows.length ? rows : [undefined]) : [inherited];
+    for (const repeatRow of previewRows) visitLayoutPlacement(layout, local, parents, repeatRow, item, control, display, replacedBy);
+  }
+
+  function visitLayoutPlacement(layout: Layout, local: Map<string, Layout>, parents: ReaderAncestor[], repeatRow: MarkVSpecSampleRow | undefined, item?: Item,
+    control?: { owner: ReaderPlacement; active: boolean; conditions: ReaderCondition[] }, display?: Display, replacedBy?: Display) {
     const keys = ["visible when", "hidden when", "disabled when", "enabled when", "selected when", "active when"] as const;
     const conditions = keys.flatMap(key => layoutConditionValues(layout, key).map((value, i) =>
       condition(layout, key, value, layout.propertyLocations[key]?.[i]?.line ?? layout.location.line)));
     const visibleInPreview = !replacedBy && parents.every(p => p.visibleInPreview && !p.rendersPartial) && (!control || control.active && control.owner.visibleInPreview)
-      && isLayoutVisible(layout, stateName, stateNames, options);
+      && (!layout.repeat || repeatRow !== undefined) && isLayoutVisible(layout, stateName, stateNames, options);
     const replacement = visibleInPreview && !display ? replacements.get(layout.id) : undefined;
     const layoutDisabled = previewLayoutStatus(layout, stateName, stateNames, options).disabled;
     const path: ReaderAncestor[] = [...parents, {
       rendersPartial: visibleInPreview && !replacement && !!layout.partial?.id && hasPartial(layout),
       contentsReplacedBy: replacement ?? replacedBy, controllerConditions: control && [...control.conditions,...control.owner.conditions],
       controllerDisabled: control?.owner.controlStatus.disabled, layoutDisabled,
-      layout, fragment, item, conditions, visibleInPreview, controller: control?.owner.element,
+      layout, repeatRow, fragment: display, item, conditions, visibleInPreview, controller: control?.owner.element,
       disabledInPreview: !!control?.owner.disabledInPreview || layoutDisabled
     }];
     layoutPaths.push(path);
@@ -275,7 +301,7 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
         if (slot?.layoutGroups.length) {
           const plan = slotContentLayoutPlan(slot, result.elements);
           contained.set(plan.layoutById, plan.normallyContainedLayoutIds);
-          for (const root of plan.rootGroups) visit(root, plan.layoutById, path, child, undefined, display, replacement ?? replacedBy);
+          for (const root of plan.rootGroups) visit(root, plan.layoutById, path, child, undefined, display, replacement ?? replacedBy, true);
         } else {
           childAt(slotDefaultId(result, child.name), child, display, replacement ?? replacedBy);
         }
@@ -314,7 +340,10 @@ function forView(result: Spec, view: StateScreenReadModel, hasPartial: (layout: 
     }
     if (child?.type === "slot") canExpand = true;
     const selected = activeControlledPanelReferences(element, {
-      isConditionActive: value => isActiveCondition(value, stateName, stateNames, documentModelOptions(element, options))
+      isConditionActive: value => {
+        const owner = documentPreviewContext(element, stateName, stateNames, options);
+        return isActiveCondition(value, owner.activeState, owner.stateNames, owner.options);
+      }
     });
     for (const [i, ref] of controlledPanelReferences(element).entries()) {
       const matches = selected.some(choice => choice.location === ref.location);

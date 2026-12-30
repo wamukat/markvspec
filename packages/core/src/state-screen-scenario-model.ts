@@ -9,7 +9,8 @@ import type {
   RenderedIds,
   StateScreenDisplayExplanation
 } from "./state-views-read-model.js";
-import type { MarkVSpecParseResult } from "./types.js";
+import { displayEffectsForComposition, resolveScenarioComposition, templatePreviewForComposition } from "./scenario-composition.js";
+import type { MarkVSpecParseResult, MarkVSpecRenderOptions } from "./types.js";
 
 type ParsedElement = MarkVSpecParseResult["elements"][number];
 type ParsedLayout = MarkVSpecParseResult["layoutGroups"][number];
@@ -18,6 +19,8 @@ type ParsedPreviewScenario = MarkVSpecParseResult["previewScenarios"][number];
 
 export interface StateScreenScenarioRendering {
   ids: RenderedIds;
+  scenarioComposition: ReturnType<typeof resolveScenarioComposition>;
+  templatePreview: MarkVSpecRenderOptions["templatePreview"];
   actionIds: Set<string>;
   modelValues: Record<string, boolean>;
   viewValues: Record<string, boolean | number | string>;
@@ -32,28 +35,20 @@ export interface StateScreenScenarioRendering {
 export interface StateScreenScenarioContext {
   readonly baselineScenarioSamplesByState: Map<string, ParsedPreviewScenario["samples"]>;
   readonly baselineScenarioRouteByState: Map<string, ParsedPreviewScenario["route"]>;
-  renderState(stateName: string): StateScreenScenarioRendering;
-  renderScenario(
-    stateName: string,
-    modelName: string | undefined,
-    viewName: string | undefined,
-    route: ParsedPreviewScenario["route"],
-    samples: ParsedPreviewScenario["samples"],
-    cases: ParsedPreviewScenario["cases"]
-  ): StateScreenScenarioRendering;
+  render(stateName: string, scenario?: ParsedPreviewScenario): StateScreenScenarioRendering;
   proseForState(stateName: string): Pick<ParsedPreviewScenario, "notes" | "overview"> | undefined;
 }
 
 export interface StateScreenScenarioSupport {
   modelValuesForState(result: MarkVSpecParseResult, stateName: string | undefined): Record<string, boolean>;
-  viewValuesForScenario(result: MarkVSpecParseResult, viewName: string | undefined): Record<string, boolean | number | string>;
   stateScreenRenderedIdsFromReadModel(
     result: MarkVSpecParseResult,
     viewport: string | undefined,
     stateName: string,
     modelValues: Record<string, boolean>,
     viewValues: Record<string, boolean | number | string>,
-    routeValues: Record<string, string>
+    routeValues: Record<string, string>,
+    templatePreview?: MarkVSpecRenderOptions["templatePreview"]
   ): RenderedIds;
   relevantActionIdsForState(result: MarkVSpecParseResult, stateName: string, elementIds: Set<string>): Set<string>;
   scenarioRouteValues(routeSamples: readonly ParsedPreviewScenario["route"][number][] | undefined): Record<string, string> | undefined;
@@ -63,121 +58,48 @@ export function createStateScreenScenarioContext(options: {
   result: MarkVSpecParseResult;
   wireframeResult: MarkVSpecParseResult;
   viewport: string | undefined;
-  screenRouteSamples: ParsedPreviewScenario["route"];
-  displayStateName: string | undefined;
-  displayModelValues: Record<string, boolean>;
-  displayViewValues: Record<string, boolean | number | string>;
+  compositionResult: MarkVSpecParseResult;
+  partialPreviews?: ReadonlyMap<string, MarkVSpecParseResult>;
   support: StateScreenScenarioSupport;
 }): StateScreenScenarioContext {
-  const {
-    result,
-    wireframeResult,
-    viewport,
-    screenRouteSamples,
-    displayStateName,
-    displayModelValues,
-    displayViewValues,
-    support
-  } = options;
+  const { result, wireframeResult, viewport, compositionResult, partialPreviews, support } = options;
   const baselineScenarioSamplesByState = baselinePreviewScenarioSamplesByState(result);
   const baselineScenarioRouteByState = baselinePreviewScenarioRouteByState(result);
   const baselineScenarioProseByState = baselinePreviewScenarioProseByState(result);
-  const stateRenderings = new Map<string, StateScreenScenarioRendering>();
 
-  if (displayStateName) {
-    const displayScenarioSamples = baselineScenarioSamplesByState.get(displayStateName) ?? [];
-    const displayScenarioRoute = mergeScenarioRoute(screenRouteSamples, baselineScenarioRouteByState.get(displayStateName) ?? []);
-    const displayIds = support.stateScreenRenderedIdsFromReadModel(
-      wireframeResult,
-      viewport,
-      displayStateName,
-      displayModelValues,
-      displayViewValues,
-      support.scenarioRouteValues(displayScenarioRoute) ?? {}
-    );
-    stateRenderings.set(displayStateName, {
-      ids: displayIds,
-      actionIds: support.relevantActionIdsForState(wireframeResult, displayStateName, displayIds.elementIds),
-      modelValues: displayModelValues,
-      viewValues: displayViewValues,
-      scenarioRoute: displayScenarioRoute,
-      scenarioSamples: displayScenarioSamples,
-      scenarioExplicitRoute: baselineScenarioRouteByState.get(displayStateName) ?? [],
-      scenarioExplicitSamples: displayScenarioSamples,
-      displayEffects: [],
-      displayExplanations: []
-    });
-  }
-
-  const renderState = (stateName: string): StateScreenScenarioRendering => {
-    const existing = stateRenderings.get(stateName);
-    if (existing) {
-      return existing;
-    }
-    const stateModelValues = support.modelValuesForState(wireframeResult, stateName);
-    const stateViewValues = support.viewValuesForScenario(wireframeResult, undefined);
-    const scenarioSamples = baselineScenarioSamplesByState.get(stateName) ?? [];
-    const baselineRoute = baselineScenarioRouteByState.get(stateName) ?? [];
-    const scenarioRoute = mergeScenarioRoute(screenRouteSamples, baselineRoute);
-    const ids = support.stateScreenRenderedIdsFromReadModel(
-      wireframeResult,
-      viewport,
-      stateName,
-      stateModelValues,
-      stateViewValues,
-      support.scenarioRouteValues(scenarioRoute) ?? {}
-    );
-    const actionIds = support.relevantActionIdsForState(wireframeResult, stateName, ids.elementIds);
-    const rendered = {
-      ids,
-      actionIds,
-      modelValues: stateModelValues,
-      viewValues: stateViewValues,
-      scenarioRoute,
-      scenarioSamples,
-      scenarioExplicitRoute: baselineRoute,
-      scenarioExplicitSamples: scenarioSamples,
-      displayEffects: [],
-      displayExplanations: []
-    };
-    stateRenderings.set(stateName, rendered);
-    return rendered;
-  };
-
-  const renderScenario = (
-    stateName: string,
-    modelName: string | undefined,
-    viewName: string | undefined,
-    route: ParsedPreviewScenario["route"],
-    samples: ParsedPreviewScenario["samples"],
-    cases: ParsedPreviewScenario["cases"]
-  ): StateScreenScenarioRendering => {
-    const modelValues = support.modelValuesForState(wireframeResult, modelName ?? stateName);
-    const viewValues = support.viewValuesForScenario(wireframeResult, viewName);
-    const baselineRoute = mergeScenarioRoute(screenRouteSamples, baselineScenarioRouteByState.get(stateName) ?? []);
-    const baselineSamples = baselineScenarioSamplesByState.get(stateName) ?? [];
-    const scenarioRoute = mergeScenarioRoute(baselineRoute, route);
-    const scenarioSamples = mergeScenarioSamples(baselineSamples, samples);
+  const render = (stateName: string, scenario?: ParsedPreviewScenario): StateScreenScenarioRendering => {
+    const scenarioComposition = resolveScenarioComposition(compositionResult, stateName, scenario, partialPreviews, viewport);
+    const templatePreview = templatePreviewForComposition(scenarioComposition);
+    const { viewValues, samples, route } = scenarioComposition.screen;
+    const modelValues = support.modelValuesForState(templatePreview ? scenarioComposition.screen.result : wireframeResult, scenario?.model ?? stateName);
     const ids = support.stateScreenRenderedIdsFromReadModel(
       wireframeResult,
       viewport,
       stateName,
       modelValues,
       viewValues,
-      support.scenarioRouteValues(scenarioRoute) ?? {}
+      support.scenarioRouteValues(route) ?? {},
+      templatePreview
     );
-    const displayEffects = displayEffectsForScenarioCases(wireframeResult, cases);
-    const displayExplanations = displayExplanationsForScenarioCases(wireframeResult, cases);
+    const cases = scenario?.cases ?? [];
+    const displayEffects = displayEffectsForComposition(scenarioComposition);
+    const displayExplanations = displayExplanationsForScenarioCases(scenarioComposition.screen.result, cases);
+    const frame = scenarioComposition.template;
+    if (frame?.scenario) {
+      displayExplanations.push(...displayExplanationsForScenarioCases(frame.result, frame.scenario.cases));
+    }
     addDisplayEffectTargetsToRenderedIds(ids, displayEffects, wireframeResult, viewport);
     return {
       ids,
+      scenarioComposition,
+      templatePreview,
       actionIds: support.relevantActionIdsForState(wireframeResult, stateName, ids.elementIds),
       modelValues,
       viewValues,
-      scenarioRoute,
-      scenarioSamples,
-      scenarioExplicitRoute: route,
-      scenarioExplicitSamples: samples,
+      scenarioRoute: route,
+      scenarioSamples: samples,
+      scenarioExplicitRoute: scenario?.route ?? baselineScenarioRouteByState.get(stateName) ?? [],
+      scenarioExplicitSamples: scenario?.samples ?? baselineScenarioSamplesByState.get(stateName) ?? [],
       displayEffects,
       displayExplanations
     };
@@ -186,8 +108,7 @@ export function createStateScreenScenarioContext(options: {
   return {
     baselineScenarioSamplesByState,
     baselineScenarioRouteByState,
-    renderState,
-    renderScenario,
+    render,
     proseForState: (stateName) => baselineScenarioProseByState.get(stateName)
   };
 }
@@ -273,7 +194,7 @@ export function baselineSampleOverridesForState(result: MarkVSpecParseResult, st
   return samples?.length ? Object.fromEntries(samples.map((sample) => [sample.elementId, sample])) : undefined;
 }
 
-function baselinePreviewScenarioSamplesByState(result: MarkVSpecParseResult): Map<string, ParsedPreviewScenario["samples"]> {
+export function baselinePreviewScenarioSamplesByState(result: MarkVSpecParseResult): Map<string, ParsedPreviewScenario["samples"]> {
   const stateNames = new Set(result.states.map((state) => state.name));
   const samplesByState = new Map<string, ParsedPreviewScenario["samples"]>();
   for (const scenario of result.previewScenarios) {
@@ -310,7 +231,7 @@ function baselinePreviewScenarioProseByState(result: MarkVSpecParseResult): Map<
   return proseByState;
 }
 
-function mergeScenarioRoute(
+export function mergeScenarioRoute(
   baseline: ParsedPreviewScenario["route"],
   override: ParsedPreviewScenario["route"]
 ): ParsedPreviewScenario["route"] {
@@ -359,7 +280,7 @@ export function normalizeRouteHashValue(value: string): string | undefined {
   return normalized.length > 0 ? normalized : undefined;
 }
 
-function mergeScenarioSamples(
+export function mergeScenarioSamples(
   baseline: ParsedPreviewScenario["samples"],
   override: ParsedPreviewScenario["samples"]
 ): ParsedPreviewScenario["samples"] {
@@ -394,7 +315,7 @@ function resolveScenarioCase(result: MarkVSpecParseResult, ref: ParsedPreviewSce
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-function displayEffectsForScenarioCases(
+export function displayEffectsForScenarioCases(
   result: MarkVSpecParseResult,
   cases: ParsedPreviewScenario["cases"]
 ): ParsedDisplayEffect[] {

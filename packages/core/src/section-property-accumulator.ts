@@ -27,3 +27,16 @@ export function addPropertyLocation(locations: Record<string, SourceLocation[]>,
   existing.push(location);
   locations[key] = existing;
 }
+
+export function splitKeyValue(text: string): [string, string | undefined] {
+  const match = /^([^:]+):\s*(.*)$/.exec(text);
+  if (!match) {
+    return [text, undefined];
+  }
+
+  return [match[1], match[2]];
+}
+
+export function splitReferenceList(value: string): string[] {
+  return value.split(/[,、]/u).map((item) => item.trim()).filter(Boolean);
+}

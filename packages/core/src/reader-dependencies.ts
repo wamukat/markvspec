@@ -62,8 +62,15 @@ export function readerDependencies(
     }
   }
   function partialsFor(file: string) {
-    // Only exposed after validation, when every use of an ID resolves to one definition.
-    return new Map([...bindingsFor(file)].map(([id, edges]) => [id, documents.get(edges[0].to)!.composed]));
+    // Composition diagnostics also run when the dependency graph has errors.
+    const partials = new Map<string, ReaderDocument["composed"]>();
+    for (const [id, edges] of bindingsFor(file)) {
+      const paths = new Set(edges.map(edge => edge.to));
+      if (paths.size !== 1) continue;
+      const target = documents.get(edges[0].to)?.composed;
+      if (target?.screen.type === "partial" && target.screen.id === id) partials.set(id, target);
+    }
+    return partials;
   }
   return { diagnostics, partialsFor };
 }

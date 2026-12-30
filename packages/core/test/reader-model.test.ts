@@ -25,8 +25,9 @@ test("all examples preserve every source line and resolve repeated uses to defin
       for (const v of doc.views) {
         const { view } = v;
         const options = {
-          state: view.stateName, viewport: view.viewport, includeStyles: false,
+          state: view.stateName, viewport: view.viewport, includeStyles: false, templatePreview: view.templatePreview,
           modelValues: view.modelValues, viewValues: view.viewValues, routeValues: scenarioRouteValues(view.scenarioRoute),
+          sampleOverrides: Object.fromEntries(view.scenarioSamples.map((sample) => [sample.elementId, sample])),
           renderPartial: (ref: { id?: string }) => ref.id ? "<b>partial</b>" : undefined
         };
         const html = renderMarkVSpecHtml(doc.composed, {

@@ -181,6 +181,7 @@ while submitting. Clear the previous error before running validation again.
 ### V1:V-SubmitRequest Required subscription email
 
 - target: E-EmailInput
+- run: client
 - constraints:
   - required:
     - message: Email is required before submitting the subscription request.

@@ -3169,6 +3169,7 @@ test("parses every release example without diagnostics", () => {
     "03-actions/event-triggers.vspec.md",
     "03-actions/form-submit-flow.vspec.md",
     "03-actions/parallel-initial-load.vspec.md",
+    "03-actions/request-supersession.vspec.md",
     "03-actions/single-field-validation.vspec.md",
     "03-actions/toast-feedback.vspec.md",
     "04-real-world-screens/accordion-disclosure.vspec.md",
@@ -3185,8 +3186,13 @@ test("parses every release example without diagnostics", () => {
     "05-reuse/profile-summary.partial.vspec.md",
     "05-reuse/responsive-slot-page.vspec.md",
     "05-reuse/responsive-template-shell.vspec.md",
+    "05-reuse/shared-board.vspec.md",
+    "05-reuse/shared-frame.vspec.md",
+    "05-reuse/shared-news.partial.vspec.md",
     "05-reuse/template-shell.vspec.md",
     "06-structured-sections/history-and-errors.vspec.md",
+    "06-structured-sections/ordered-business-rules-ja.vspec.md",
+    "06-structured-sections/ordered-business-rules.vspec.md",
     "06-structured-sections/rule-results.vspec.md",
     "06-structured-sections/screen-data.vspec.md",
     "07-project-documents/partials/account-summary.partial.vspec.md",
@@ -3197,10 +3203,30 @@ test("parses every release example without diagnostics", () => {
     "08-contracts/decisions.vspec.md",
     "08-contracts/enroll.vspec.md",
     "08-contracts/listing.vspec.md",
+    "08-contracts/message-row-navigation-ja.vspec.md",
+    "08-contracts/message-row-navigation.vspec.md",
+    "08-contracts/notice-row-navigation-ja.vspec.md",
+    "08-contracts/notice-row-navigation.vspec.md",
+    "08-contracts/password-change-checks-ja.vspec.md",
+    "08-contracts/password-change-checks.vspec.md",
     "08-contracts/preferences.vspec.md",
     "08-contracts/question-options.vspec.md",
     "08-contracts/receipt.vspec.md",
-    "08-contracts/review.vspec.md"
+    "08-contracts/redemption-entry-ja.vspec.md",
+    "08-contracts/redemption-entry.vspec.md",
+    "08-contracts/redemption-receipt-ja.vspec.md",
+    "08-contracts/redemption-receipt.vspec.md",
+    "08-contracts/redemption-review-ja.vspec.md",
+    "08-contracts/redemption-review.vspec.md",
+    "08-contracts/repeated-question-errors-ja.vspec.md",
+    "08-contracts/repeated-question-errors.vspec.md",
+    "08-contracts/repeated-questions-ja.vspec.md",
+    "08-contracts/repeated-questions.vspec.md",
+    "08-contracts/review.vspec.md",
+    "08-contracts/sign-in-checks-ja.vspec.md",
+    "08-contracts/sign-in-checks.vspec.md",
+    "08-contracts/validation-locations-ja.vspec.md",
+    "08-contracts/validation-locations.vspec.md"
   ]);
 
   for (const file of exampleFiles) {
@@ -4158,7 +4184,7 @@ title: Validation Groups
 
   assert.deepEqual(
     result.diagnostics.map((diagnostic) => [diagnostic.severity, diagnostic.message, diagnostic.line]),
-    [["warning", "Validation V-PasswordConfirmation run edge is not recognized. Use client.", lineNumber(source, "- run: edge")]]
+    [["error", 'Validation V-PasswordConfirmation run "edge" is invalid. Use one value, client or server.', lineNumber(source, "- run: edge")]]
   );
 });
 
@@ -4254,7 +4280,7 @@ title: Canonical Validations
   assert.deepEqual(result.diagnostics, []);
   assert.equal(result.validations.length, 2);
   assert.equal(result.validations[0]?.properties["scope"], "field");
-  assert.equal(result.validations[0]?.properties["run"], "client");
+  assert.equal(result.validations[0]?.properties["run"], undefined);
   assert.deepEqual(result.validations[0]?.rules.map((rule) => [rule.name, rule.targets]), [
     ["required", []],
     ["length", ["element"]],
@@ -4689,10 +4715,10 @@ title: Unknown Structured
   assert(messages.includes("Unknown structured item in Slot main: unsupported: slot. This item is not represented in MarkVSpec output. Use required, default, purpose, description."));
   assert(messages.includes("Unknown structured item in FormGroup F-Login: unsupported: form. This item is not represented in MarkVSpec output. Use marker, description, purpose, fields, submit."));
   assert(messages.includes("Unknown structured item in Action A-Submit: Tliggered. This item is not represented in MarkVSpec output. Use #### From, #### P1: Process <name>, or #### Otherwise."));
-  assert(messages.includes("Unknown structured item in View Context isAdmin Admin: unsupported: view. This item is not represented in MarkVSpec output. Use type, values."));
-  assert(messages.includes("Unknown structured item in Preview Scenario Admin View: unsupported: scenario. This item is not represented in MarkVSpec output. Use state, model, view, route, samples, before, cases."));
+  assert(messages.includes("Unknown structured item in View Context isAdmin Admin: unsupported: view. This item is not represented in MarkVSpec output. Use type, scope, values."));
+  assert(messages.includes("Unknown structured item in Preview Scenario Admin View: unsupported: scenario. This item is not represented in MarkVSpec output. Use state, model, view, route, samples, before, cases, template, partials."));
   assert(messages.includes("Unknown structured item in Validation V-Name: unsupported: validation. This item is not represented in MarkVSpec output. Use marker, description, target, scope, run, inputs, rules, constraints, check, when, message, messages, error code."));
-  assert(messages.includes("Unknown structured item in Business Rule R-Policy: unsupported: rule. This item is not represented in MarkVSpec output. Use marker, description, when, effect, message, messages, appliesTo, priority."));
+  assert(messages.includes("Unknown structured item in Business Rule R-Policy: unsupported: rule. This item is not represented in MarkVSpec output. Use marker, description, when, effect, message, messages, appliesTo, priority, first violation."));
   assert(messages.includes("Unknown structured item in Error Code ERR-NAME: unsupported: error. This item is not represented in MarkVSpec output. Use marker, business rule, target, message, display, tone, description."));
 
   assert.equal(result.slotDefinitions[0]?.properties["unsupported"], undefined);
@@ -10233,39 +10259,39 @@ title: Cycle
 });
 
 test("diagnoses AI design input readiness and questions", () => {
-  const source = `# 会員ポータル要件
+  const source = `# 天文台の観測案内要件
 
 ## 目的
 
-会員がポイントとお知らせを確認できるようにする。
+来館者が観測枠と天候を確認できるようにする。
 
 ## スコープ
 
-- ログイン後ホーム
-- お知らせ一覧
+- 天候の見通し
+- 観測枠一覧
 
 ## ユーザー
 
-- 会員
+- 来館者
 - 管理者
 
 ## 機能要件
 
-- 会員はポイント残高を確認できる。
+- 来館者は今夜の空き枠を確認できる。
 
 ## API
 
-- GET /api/member
+- GET /demo/sky
 
 ## 未決事項
 
 - 権限は要確認。
 - エラー時は適宜表示する。
 `;
-  const report = diagnoseAiDesignInputDocument(source, { sourcePath: "member-portal.md" });
+  const report = diagnoseAiDesignInputDocument(source, { sourcePath: "observatory.md" });
 
   assert.equal(report.schemaVersion, "ai-input-diagnostics/v1");
-  assert.equal(report.sourcePath, "member-portal.md");
+  assert.equal(report.sourcePath, "observatory.md");
   assert.equal(report.documentKind, "requirements");
   assert(report.supportedDocumentKinds.some((kind) => kind.kind === "requirements"));
   assert(report.readinessScore < 100);
@@ -10743,7 +10769,7 @@ title: Bad Scenario Entry
 
   const messages = parseMarkVSpec(source).diagnostics.map((diagnostic) => diagnostic.message);
 
-  assert(messages.includes("Unknown structured item in Preview Scenario idle: unexpected. This item is not represented in MarkVSpec output. Use state, model, view, route, samples, before, cases."));
+  assert(messages.includes("Unknown structured item in Preview Scenario idle: unexpected. This item is not represented in MarkVSpec output. Use state, model, view, route, samples, before, cases, template, partials."));
   assert(messages.includes("Preview Scenario idle route must be a block with key: value entries."));
 });
 
@@ -11702,8 +11728,39 @@ assert.deepEqual(
     "action.process.mixesExecutionDetailAndImmediateEffects",
     "action.process.mixesResultClassificationAndImmediateEffects",
     "action.process.multipleExecutionDetails",
+    "action.request.supersedeDuplicate",
+    "action.request.supersedeLayoutId",
+    "action.request.supersedeMissingLayout",
+    "action.request.supersedeMultipleRequests",
+    "action.request.supersedePlacement",
+    "action.rowFrom.ambiguous",
+    "action.rowFrom.duplicate",
+    "action.rowFrom.elementId",
+    "action.rowFrom.outsideRepeat",
+    "action.rowFrom.placement",
+    "action.rowFrom.receive",
+    "action.rowFrom.scope",
+    "action.rowFrom.undefinedElement",
+    "action.rowFrom.wrongAction",
+    "choiceGroup.duplicateOptionId",
+    "choiceGroup.invalidOptions",
+    "choiceGroup.missingMode",
+    "choiceGroup.multipleSelected",
     "condition.commaSeparatedStates",
     "element.unknownType",
+    "fieldValidation.duplicateField",
+    "fieldValidation.duplicateFirstViolation",
+    "fieldValidation.duplicateValidation",
+    "fieldValidation.emptyFirstViolation",
+    "fieldValidation.fieldId",
+    "fieldValidation.firstViolationPlacement",
+    "fieldValidation.firstViolationValue",
+    "fieldValidation.missingFirstViolation",
+    "fieldValidation.nonInputField",
+    "fieldValidation.placement",
+    "fieldValidation.undefinedField",
+    "fieldValidation.undefinedValidation",
+    "fieldValidation.validationId",
     "frontMatter.missingRequired",
     "frontMatter.missingYaml",
     "layout.groupIgnoredWithoutViewport",
@@ -11713,10 +11770,28 @@ assert.deepEqual(
     "layout.wrapRequiresMetadata",
     "layout.wrapRequiresRow",
     "partial.referenceMissing",
+    "previewScenario.invalidRepeatRows",
     "previewScenario.missingState",
     "previewScenario.samplesMissingElement",
+    "previewScenario.samplesMissingLayout",
+    "previewScenario.samplesNonRepeatingLayout",
+    "repeat.invalidProperty",
+    "repeat.missingSource",
+    "repeat.nestedLayout",
+    "ruleCheck.ambiguousIncludedCheck",
+    "ruleCheck.duplicateFirstViolation",
+    "ruleCheck.emptyFirstViolation",
+    "ruleCheck.includesWithoutReceive",
+    "ruleCheck.missingCheckRule",
+    "ruleCheck.missingFirstViolation",
+    "ruleCheck.missingIncludedCheck",
+    "ruleCheck.missingIncludedRule",
+    "ruleCheck.nestedFirstViolation",
+    "ruleCheck.selfFirstViolation",
     "section.recommendedOrder",
     "unrepresented-source-text",
+    "validation.duplicateRun",
+    "validation.invalidRun",
     "validation.ruleMissingElement"
   ].sort()
 );

@@ -1,7 +1,29 @@
+export {
+  buildFieldValidationTrace,
+  type FieldValidationApplication,
+  type FieldValidationCandidate,
+  type FieldValidationSequenceTrace,
+  type FieldValidationTrace
+} from "./field-validation-trace.js";
 export { displayReferences, type DisplayContext } from "./display-references.js";
 export { requests } from "./sending.js";
 export { applyTransfers, transferDiagnostics, type Transfer } from "./handoffs.js";
 export { decisions, type DecisionContext, type Decision } from "./decisions.js";
+export {
+  buildBusinessRuleTrace,
+  businessRuleForCheck,
+  type BusinessRuleTrace,
+  type BusinessRuleTraceApplication,
+  type BusinessRuleTraceBranch,
+  type BusinessRuleTraceCandidate
+} from "./business-rule-trace.js";
+export {
+  buildRequestSupersessionTrace,
+  type RequestSupersessionProcess,
+  type RequestSupersessionScope,
+  type RequestSupersessionTrace,
+  type RequestSupersessionTraceOptions
+} from "./request-supersession-trace.js";
 export { initialRun, type InitialLink } from "./initial-display.js";
 export { evaluateScreen, type Snapshot } from "./evaluation.js";
 export { receiveEntry, type EntryPoint, type EntryParam } from "./entry-points.js";
@@ -36,6 +58,7 @@ export type {
   MarkVSpecDocumentReferences,
   MarkVSpecElement,
   MarkVSpecErrorCode,
+  MarkVSpecFieldValidationSequence,
   MarkVSpecFormGroup,
   MarkVSpecHistoryEntry,
   MarkVSpecHistoryFieldSchema,
@@ -48,6 +71,7 @@ export type {
   MarkVSpecParseResult,
   MarkVSpecProjectLoadResult,
   MarkVSpecProcessStep,
+  MarkVSpecRowFrom,
   MarkVSpecProcessStepEffectsReadModel,
   MarkVSpecProcessStepExecutionReadModel,
   MarkVSpecProcessStepKind,
@@ -62,6 +86,8 @@ export type {
   MarkVSpecResponse,
   MarkVSpecRouteParam,
   MarkVSpecRule,
+  MarkVSpecRuleCheck,
+  MarkVSpecRuleSourceReference,
   MarkVSpecSampleRow,
   MarkVSpecSampleRows,
   MarkVSpecScreenSummary,
@@ -76,6 +102,9 @@ export type {
   MarkVSpecValidationRule,
   MarkVSpecViewContextDefinition,
   MarkVSpecViewContextSample,
+  MarkVSpecChoiceOptions,
+  MarkVSpecRepeat,
+  MarkVSpecRepeatSampleValue,
   MarkVSpecPreviewScenario,
   MarkVSpecPreviewScenarioRouteSample,
   MarkVSpecPreviewScenarioSample,
@@ -86,6 +115,7 @@ export {
   classifyMarkVSpecProcessStep,
   isMarkVSpecProcessStepKind
 } from "./action-process-read-model.js";
+export { resolveMarkVSpecRowFrom, type MarkVSpecRowFromResolution, type MarkVSpecRowFromViewport } from "./row-from.js";
 export {
   actionOutcomeForTransition,
   actionOutcomeSummaries,
@@ -362,3 +392,9 @@ export type { ReaderInput, ReaderResult, ReaderCoverage, ReaderCaseReference, Re
 export type { ReaderSource, ReaderSourceLine, ReaderSourceKind } from "./reader-source.js";
 export type { ReaderAction, ReaderStep, ReaderBranch, ReaderActionContext } from "./reader-actions.js";
 export type { ReaderSurface, ReaderPlacementView, ReaderPlacement, ReaderTrigger, ReaderAncestor, ReaderCondition } from "./reader-placements.js";
+
+export { appendScenarioDiagnostics, markScenarioDocumentPath, resolveScenarioComposition, scenarioCompositionDiagnostics, scenarioDefinitionDocuments, scenarioDocumentPath, templatePreviewForComposition } from "./scenario-composition.js";
+export type { ResolvedPreviewDocument, ResolvedScenarioComposition } from "./scenario-composition.js";
+
+export { readRepeatRowValue, evaluateRepeatRowCondition, resolveRepeatChoice, repeatRowKey, isRepeatRowCondition } from "./repeat-domain.js";
+export type { ResolvedRepeatChoice, ResolvedRepeatChoiceOption } from "./repeat-domain.js";

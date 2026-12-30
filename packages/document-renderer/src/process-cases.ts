@@ -1,7 +1,9 @@
 import type { MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
+import { actionRuleReference, actionRuleSourceAnchor, renderCheckExplanation } from "./business-rule-trace.js";
 import { displayElementDefinition } from "./display-element-definition.js";
 
 type Step = MarkVSpecParseResult["actions"][number]["processSteps"][number];
+type Action = MarkVSpecParseResult["actions"][number];
 type Outcome = Step["outcomes"][number];
 
 // The two document presenters use different references. Keep the branch boundary,
@@ -13,6 +15,7 @@ interface CasePresenter {
   displayTarget: (target: string) => string;
   message: (message: string) => string;
   param: (value: string) => string;
+  rowMatch?: (effect: NonNullable<Outcome["display"]>) => string;
   state: (state: string) => string;
   navigate: (target: string) => string;
   sideEffects?: (effects: string[]) => string;
@@ -21,9 +24,9 @@ interface CasePresenter {
   group: CaseGroup;
 }
 
-type CaseGroup = { anchor: string; heading: string; owner: string; detailStep: Step };
+type CaseGroup = { action?: Action; anchor: string; heading: string; owner: string; detailStep: Step };
 
-function processAnchor(action: string, marker: string): string {
+export function processAnchor(action: string, marker: string): string {
   return "process-" + encodeURIComponent(action) + "-" + encodeURIComponent(marker);
 }
 
@@ -37,7 +40,7 @@ export function caseGroup(
   const action = doc.actions.find(a => a.processSteps.includes(step));
   const owner = [action?.properties.marker || action?.id, step.marker || step.name].filter(Boolean).join(".");
   const anchor = action && step.marker ? ` id="${text(processAnchor(action.id, step.marker))}"` : "";
-  const fallback = { anchor, heading: text(messages.branchCases).replace("{source}", () => text(step.name)), owner, detailStep: step };
+  const fallback = { action, anchor, heading: text(messages.branchCases).replace("{source}", () => text(step.name)), owner, detailStep: step };
   if (!step.outcomes.length) return fallback;
   const receive = step.receives[0];
   if (!receive) {
@@ -74,7 +77,7 @@ export function caseGroup(
     const ref = source ? `<a href="#action-detail-${text(encodeURIComponent(source.id))}">${text(value)}</a>` : text(value);
     heading += ` <code class="branch-source">${text(receive.key)}: ${ref}</code>`;
   }
-  return { anchor, heading, owner, detailStep: { ...step, receives: [] } };
+  return { action, anchor, heading, owner, detailStep: { ...step, receives: [] } };
 }
 
 export function renderProcessCases(
@@ -99,6 +102,8 @@ export function renderProcessCases(
     if (outcome.description) row(messages.processDescription, text(outcome.description));
     if (outcome.request) row(messages.processRequest, text(outcome.request.method + " " + outcome.request.path));
     for (const rule of outcome.businessRules) row(messages.businessRule, view.reference(rule));
+    for (const check of outcome.checks ?? []) row(messages.businessRuleDirectCheck, checkContent(doc, group, check, messages, text));
+    for (const reference of outcome.includesViolations ?? []) row(messages.businessRuleIncludesViolation, ruleReference(doc, group, reference, text));
     for (const code of outcome.errorCodes) row(messages.errorCodes, view.reference(code));
     for (const param of outcome.routeParams) row(messages.routeParameters, text(param.name) + ": " + view.param(param.source));
     if (outcome.to) {
@@ -115,6 +120,8 @@ export function renderProcessCases(
         row(messages.processElement, view.reference(display.element) + text(displayElementDefinition(doc, display.element)));
       }
       if (display.message) row(messages.processMessage, view.message(display.message));
+      const match = view.rowMatch?.(display);
+      if (match) row(messages.displayMatchBy, match);
       if (display.partial) row(messages.partial, view.reference(display.partial));
       if (display.content) row(messages.processContent, text(display.content));
       for (const detail of display.contentSource) {
@@ -135,6 +142,23 @@ export function renderProcessCases(
     return `<div class="case-branch"><table class="process-case"><colgroup><col><col></colgroup><thead><tr><th colspan="2"><div class="case-line">${predicate}<span><span class="case-label">${text(messages.case)}</span> <strong>${view.result(outcome.result)}</strong></span>${context}</div></th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
   }).join("");
   return `<div class="case-group"><div class="branch-title">${group.heading}</div>${cases}</div>`;
+}
+
+export function renderDirectProcessChecks(doc: MarkVSpecParseResult, group: CaseGroup, messages: RendererMessages, text: CasePresenter["text"]): string {
+  const checks = group.detailStep.checks ?? [];
+  if (!checks.length) return "";
+  return `<ul class="spec-list">${checks.map(check =>
+    `<li><strong>${text(messages.businessRuleDirectCheck)}</strong> ${checkContent(doc, group, check, messages, text)}</li>`).join("")}</ul>`;
+}
+
+function checkContent(doc: MarkVSpecParseResult, group: CaseGroup, check: NonNullable<Step["checks"]>[number], messages: RendererMessages, text: CasePresenter["text"]): string {
+  return ruleReference(doc, group, check, text) + renderCheckExplanation(check, key => messages[key]);
+}
+
+function ruleReference(doc: MarkVSpecParseResult, { action }: CaseGroup, reference: { id: string; line: number }, text: CasePresenter["text"]): string {
+  const anchor = action ? ` id="${text(actionRuleSourceAnchor(action, reference.line))}"` : "";
+  const rule = action ? actionRuleReference(doc, action, reference.id) : text(reference.id);
+  return `<span${anchor}>${rule} <span class="process-card-meta">L${reference.line}</span></span>`;
 }
 
 // Preserve the existing nested rendering for conditional, repeated or mixed

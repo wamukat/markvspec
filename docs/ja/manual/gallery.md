@@ -1,6 +1,8 @@
 # 部品ギャラリー
 
-画面に置ける35種類の部品を、用途と見た目で選べます。使いたい部品の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。組み込みの型を一つの[仕様ファイル](../../../docs-site/public/manual-files/parts.vspec.md)に集めました。
+候補を見比べて一つ選ぶなら **RadioGroup**、場所を節約するなら **Select** を使います。質問によって単一選択と複数選択が変わる場合は、[ChoiceGroup の作例](#part-choicegroup)を開いてください。
+
+以下の図で35種類の部品の見た目を確認できます。使いたい部品の「記述例」を開いてください。宣言は `## Elements` へ、先頭の `E-` から始まる ID は [配置先の Items](layout.md) へ書きます。図にある35種類の部品を一つの[仕様ファイル](../../../docs-site/public/manual-files/parts.vspec.md)に集めました。
 
 図はこのファイルの `desktop`、`ready` の表示例です。マーカーを隠し、プレビューの大きさに合わせています。幅に収まらない図は縮小されます。図を押すと画像が拡大します。図の中では選択を変更できません。RadioGroup の「月払い」と Select の「年払い」は、この作例の初期値です。図の下の「記述例」を開き、`initial value` と照合してください。
 
@@ -15,6 +17,10 @@
 ## 単一選択・複数選択とオン・オフ
 
 一つ選ぶ場合は、すべて見せるか、選んだ値だけを小さく置くかで決めます。複数回答に上限があれば、たとえば `### E-CheckboxGroup CheckboxGroup` の下に `- description: 通知先は二つまで選択できます。` と書き、項目表で確認します。この説明だけでは選択数は制限されません。
+
+<div id="part-choicegroup"></div>
+
+質問ごとに単一選択と複数選択が変わる場合は [ChoiceGroup](../reference/elements.md#choice-group) を使います。[質問と興味項目の作例](../../../examples/08-contracts/repeated-questions-ja.vspec.md)で、質問ごとの候補と選択方式を確認できます。
 
 <div id="part-radiogroup" class="gallery-item">
 

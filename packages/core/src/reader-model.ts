@@ -4,6 +4,7 @@ import { isNode, LineCounter, parseDocument } from "yaml";
 import { parseMarkVSpec, parseReaderDocument } from "./parser.js";
 import { parseMarkVSpecProject } from "./project-parser.js";
 import { composeMarkVSpecTemplate, loadReaderProject, PARTIAL_REFERENCE_MAX_DEPTH, resolveProjectPath } from "./project-loader.js";
+import { markScenarioDocumentPath, scenarioCompositionDiagnostics } from "./scenario-composition.js";
 import { partialStateDiagnostics } from "./partial-state-diagnostics.js";
 import { allResolvedLayoutGroups } from "./layout-resolution.js";
 import { resolveDisplayState } from "./display-state.js";
@@ -232,7 +233,8 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
     active.add(file);
     const source = readerSource(text);
     const fieldLine = metadata(file, source);
-    const definition = parseReaderDocument(text);
+    const definition = parseReaderDocument(text, { deferSharedViews: indexedTemplates.has(file) });
+    markScenarioDocumentPath(definition, file);
     const { screen } = definition;
     trace.add(file, source, definition);
     collect(file, definition.diagnostics);
@@ -291,10 +293,10 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
         if (display?.partial) usePartial(display.partial, display.propertyLocations.partial?.[0] ?? display.location, "display");
       }
     }
-    const composed = template ? composeMarkVSpecTemplate(template.definition, definition, template.file) : definition;
+    const composed = template ? composeMarkVSpecTemplate(template.definition, definition, template.file, file) : definition;
     if (template) {
       collect(file, composed.diagnostics.slice(template.definition.diagnostics.length + definition.diagnostics.length));
-      for (const item of [...composed.layoutGroups, ...composed.elements, ...composed.formGroups, ...composed.actions]) {
+      for (const item of [...composed.layoutGroups, ...composed.elements, ...composed.formGroups, ...composed.actions, ...composed.rules]) {
         if (item.documentRole === "template") trace.add(template.file, template.source, item);
       }
       trace.add(template.file, template.source, composed.slotDefinitions);
@@ -304,8 +306,9 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
     if (template && !diagnostics.some(d => d.severity === "error")) collect(file, readerDiagnostics(composed));
     const cases: ReaderCaseReference[] = [];
     for (const scenario of composed.previewScenarios) {
+      const owner = template?.definition.previewScenarios.includes(scenario) ? template.definition : definition;
       for (const reference of scenario.cases) {
-        const candidates = scenarioCaseCandidates(composed, reference).map(match => match.outcome);
+        const candidates = scenarioCaseCandidates(owner, reference).map(match => match.outcome);
         const status = candidates.length === 1 ? "resolved" : candidates.length ? "ambiguous" : "missing";
         cases.push({ scenario, reference, candidates, status });
         if (status === "ambiguous") {
@@ -405,6 +408,9 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
   }
   const resolved = readerDependencies(entry, documents, dependencies, uses);
   collect(entry, resolved.diagnostics);
+  for (const doc of documents.values()) {
+    collect(doc.file, scenarioCompositionDiagnostics(doc.composed, resolved.partialsFor(doc.file)));
+  }
   if (!evaluateMarkVSpecDiagnostics(diagnostics).passed) return { ok: false, diagnostics };
   for (const doc of documents.values()) {
     doc.actions = doc.actionsFor({});
@@ -412,7 +418,7 @@ export function buildReaderModel(input: Omit<ReaderInput, "sources"> & { sources
       const file = trace.origin(layout)?.file;
       const id = layout.partial?.id;
       return !!(file && id && documents.get(file)?.partials.has(id));
-    });
+    }, resolved.partialsFor(doc.file));
     doc.views = orderViews(doc.composed, projected);
     if (doc.views.length !== projected.length) {
       error(doc.file, 1, "order", "Could not place every preview scenario.");
@@ -453,9 +459,13 @@ export function readerPartialViews(model: ReaderModel, { view, hosts }: ReaderSu
     const to = file && model.documents.get(file)?.partials.get(ref.id);
     const child = to && model.documents.get(to);
     if (!child) return [];
-    const mapped = view.stateName && ref.states[view.stateName];
-    const state = resolveDisplayState(child.definition, mapped);
-    const matches = child.views.filter(v => !v.view.scenario && v.view.stateName === state?.name);
+    const ownerState = layout.documentRole === "template" ? view.templatePreview?.state ?? view.stateName : view.stateName;
+    const mapped = ownerState && ref.states[ownerState];
+    const resolved = view.scenarioComposition?.partialsByPlacement.get(ref);
+    const selected = resolved?.result === child.definition ? resolved : undefined;
+    const scenario = selected?.scenario;
+    const state = resolveDisplayState(child.definition, selected?.stateName ?? mapped);
+    const matches = child.views.filter(v => (scenario ? v.view.scenarioComposition?.screen.scenario === scenario : !v.view.scenario) && v.view.stateName === state?.name);
     const target = matches.find(v => v.view.viewport === view.viewport) ?? matches[0];
     return [{
       layout, path, ref, file: child.file, mapped, state, target,

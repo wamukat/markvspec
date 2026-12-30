@@ -16,7 +16,8 @@ For a continuous VS Code exercise, [build a library reservation screen](library.
 | Arrange a screen | [Layout](./layout.md) · [Element gallery](gallery.md) · [Elements](./elements.md) |
 | Change the arrangement for phones and computers | [Compare viewports](./layout.md#two-viewports) |
 | Share a menu across screens | [Templates](./templates.md) |
-| Check and submit input | [Validation](./validation.md) · [Actions](./actions.md) |
+| Check and submit input for the first time | [Validation](./validation.md) · [Actions](./actions.md) |
+| Add checks after submission to an existing screen | [Set the server location and choose the first error for each field](./validation.md#submitted-field-checks) |
 | Load a list when the screen opens | [Initial load, retry, empty results and failures](../recipes/loading-error.md) |
 | Change what appears | [States](./states.md) · [Partial updates](./partial-updates.md) |
 | Reuse the `page` parameter from a URL | [Screen Data](./screen-data.md) · Trace [`Entry Points`](../reference/actions.md#entry-points) → `target` → [`Screen Data`](../reference/actions.md#screen-data) in [Listing](../../../examples/showcase/listing.html) |
@@ -37,7 +38,7 @@ By the end, the registration button will sit just above a note about admission.
 
 ### 1. Change the heading, note and button
 
-Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). Check that the source starts with `id: SCR-HELLO`. If you were working on another example, download your changes before switching. On a narrow screen, scroll past the source to see **Live Preview**. Find `## Elements` in the source. This section controls what each item says.
+Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html). Check that the source starts with `id: SCR-HELLO`. If you were working on another example, download your changes before switching. On a narrow screen, scroll past the source to see **Live Preview**. Find `## Elements` in the source. This section controls what each item says. The `Items` list in `Layout: mobile` controls the order, so changing the wording leaves the note in place.
 
 This heading already has a `label`, so edit its value. For a new heading, use [`level` and `text`](./elements.md).
 
@@ -74,13 +75,19 @@ Check that “Admission is free.” appears below **Register**. The button doesn
 
 You changed the wording in `Elements` and the order in the layout’s `Items` list. Choose **Download** to save your source as `hello-screen.vspec.md` before closing the page. **Reset** discards your edits and restores the original example.
 
+### 3. Reopen the saved source in your browser
+
+1. Open the downloaded `hello-screen.vspec.md` as text in a separate tab, for example by dragging it from your downloads folder into a blank tab. Copy the entire Markdown source. If your browser downloads the file again, open the [browser file reader on the Japanese try-it page](../../ja/manual/try.md#原文を確認する). Choose the saved file in the file picker above the text area. The reader puts the file’s text in that area. Copy it all.
+2. Open [Hello Screen in the Online Live Editor](../../../examples/editor/hello-screen.html) and wait for it to load. Select all the text inside **Markdown source** and paste the saved source in its place.
+3. In **Live Preview**, check that **Register** still has the saved label and that any other saved edits reappear. In the source, check that `E-ContinueButton` still has `action: A-Continue`. The editor loads the original example again on reload, so download any new changes before leaving.
+
 <div id="trace-an-input-to-the-screen-in-080"></div>
 <div id="trace-an-input-to-the-screen"></div>
 <div id="examples"></div>
 
 ## Extend the registration screen
 
-To show what happens while a registration is in progress, keep working in the downloaded file. Open it in VS Code.
+To show what happens while a registration is in progress, keep working in the downloaded file. Open it in VS Code with the [MarkVSpec extension](../start/index.md) installed and run `MarkVSpec: Open Preview`.
 
 1. Add `- submitting` after `- idle*` in `## States`.
 2. Under `### 3:E-ContinueButton Button`, add `- disabled when: submitting`. Keep the existing action reference.

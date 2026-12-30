@@ -44,8 +44,8 @@ MarkVSpec recognizes these top-level sections.
 | Section | Heading Pattern | Order |
 | --- | --- | --- |
 | `## States` | `"States"` | 1 |
-| `## Layout` | `"Layout" \| "Layout:" viewport` | 2 |
-| `## Slot` | `"Slot:" slot_name [":" viewport]` | 2 |
+| `## Layout` | `"Layout" \| "Layout:" , viewport` | 2 |
+| `## Slot` | `"Slot:" , slot_name , [ ":" , viewport ]` | 2 |
 | `## Slots` | `"Slots"` | 3 |
 | `## Elements` | `"Elements"` | 4 |
 | `## Form Groups` | `"Form Groups"` | 5 |
@@ -84,6 +84,8 @@ List state names under `## States`. Append markers only in the declaration. Use 
 
 - **Initial state.** Mark one state with `*` for the first display. If you declare states but omit the marker, validation warns and the first state other than the pre-initial state becomes initial. Marking multiple states also triggers a warning.
 - **Pre-initial state.** For a [`page.load` event](#events), mark the starting point before display with `+`. Omitting it triggers a warning only if you use `page.load`. Marking multiple states with `+` triggers a warning and only the first counts for entry checks.
+
+Use [`requires:`](#composed-preview-scenarios) under a state to fix one or more display values in every view of that state.
 
 Here the action called by `page.load` should include `before-load` in `From` and transition from there to `loading`. Each omission triggers a warning. See [when to split states](../guide/states.md).
 
@@ -137,6 +139,8 @@ Declare a display choice as `### name` under `## View Context`. Use `${view.name
 - Both `type:` and a `values:` list with at least one option are required. Omitting either is an error.
 - `type: boolean` accepts only `true` and `false`. Use `type: enum` for choices such as tab names. An enum with just the two options `true` and `false` triggers a warning.
 - Append `*` to the default option. Without it the first option is the default. Marking multiple options in one declaration is an error.
+
+Use [`scope: shared`](#composed-preview-scenarios) on a template declaration when the screen and its frame need the same value.
 
 ## View Context Samples
 
@@ -202,7 +206,7 @@ title: Help
 - view: help-open
 ```
 
-If you omit `view:`, the preview uses the sample named `default` if present. Choices absent from the selected sample use their declared defaults.
+If you omit `view:`, the preview uses the sample named `default` if present. Local choices absent from the selected sample use their declared defaults. [Shared choices and state requirements](#composed-preview-scenarios) follow the resolution rules below.
 
 ## Preview Scenarios
 
@@ -214,10 +218,11 @@ When [comparing views of one state](../guide/scenarios.md), use the `###` name t
 Additional views also support these keys.
 
 - `before:` places this view before the named state or scenario. A self-reference or unknown target is an error.
-- `cases:` lists references of the form `ActionID.process-marker.case-name`. A missing target is an error. If a case transitions to another state on this screen, a mismatch between its destination and `state:` triggers a warning.
+- `cases:` lists references of the form `ActionID.process-marker.case-name`. A missing target is an error. A mismatch between the scenario’s `state:` and the `state:` explicitly set by the referenced case in the same document normally triggers a warning. The comparison skips navigation to another screen, such as `navigate: SCR-HOME` or `navigate: /signin`. Treat the mismatch as an error when the state has `requires:` or when the scenario selects another scenario through `template:` or `partials:`. The same check applies to the selected scenario. In these cases, referencing a branch name declared twice in the same step is also an error.
 - `view:` names a [View Context sample](#view-context-samples).
+- [`template:` and `partials:`](#composed-preview-scenarios) select additional scenarios from the screen’s template and hosted partials.
 
-In either form, a missing element ID referenced by `samples:` is an error. Use `rows:` for `Table` and `List` and a scalar value for other elements. Reversing these triggers a warning.
+In either form, use defined IDs in `samples:`. For element samples, give `Table` and `List` a `rows:` list and use a scalar value for other elements. Reversing these triggers a warning.
 
 For example, the baseline below supplies the email address. The additional view overrides it and selects an error case. The route sample assumes a screen route with a `:token` parameter.
 
@@ -247,10 +252,115 @@ preview/export rendering. It includes scalar Element display values, Element
 
 Use it when a reviewer must see error, empty, dialog, toast, or direct-link
 states. `samples:` is Scenario Preview Data for Element-specific values.
-`route:` supplies route parameters and fragments. In [Tabs Settings](../../../examples/showcase/tabs-settings.html), the screen declares `route: /settings/tabs`. The scenario supplies `- hash: billing` for `${route.hash}`. A hash needs no `:hash` placeholder, but omitting the screen route triggers `screen route is not defined`. A named path parameter such as `memberId` needs `:memberId` in the path. Removing it can raise warnings for both the sample and expression. These warnings fail `validate --fail-on-warnings`.
+`route:` supplies route parameters and fragments. In [Tabs Settings](../../../examples/showcase/tabs-settings.html), the screen declares `route: /settings/tabs`. The scenario supplies `- hash: billing` for `${route.hash}`. A hash needs no `:hash` placeholder, but omitting the screen route triggers `screen route is not defined`. A named path parameter such as `memberId` needs `:memberId` in the path. Removing it can raise warnings for both the sample and expression.
+
+<details>
+<summary>Make CLI validation fail on warnings</summary>
+
+These warnings fail `validate --fail-on-warnings`.
+
+</details>
 
 See [Scenario Preview Data](../../../examples/showcase/scenario-samples.html)
 and [Display Effects](../../../examples/showcase/display-effects.html).
+
+<div id="repeat-scenario-rows"></div>
+
+### Try different repeated rows and choices
+
+Under `samples:`, specify the ID of the [repeated layout](layout.md#repeat-layout) and list its rows under `rows:`. Nest the names and values below each `row:`. For a [ChoiceGroup](elements.md#choice-group), list the nested option rows below the question's options key.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Preview Scenarios
+
+### questions-example
+- state: ready
+- samples:
+  - L-Question:
+    - rows:
+      - row:
+        - questionContent: Choose a library
+        - requiredCode: "1"
+        - multiSelect: false
+        - answerOptions:
+          - row:
+            - answerId: library
+            - answerContent: Central Library
+            - defaultSelected: false
+```
+
+Open the [repeated questions and interests example](../../../examples/08-contracts/repeated-questions.vspec.md) to review choices for each question alongside a separate list of interests.
+
+Use `rows: []` for zero rows. If no rows are supplied after applying the state baseline, the repeated layout is unevaluated. Samples preserve row order, option order, empty strings and booleans. For example, `false` explicitly means single selection for a question or unselected for an option. If the screen restores an earlier selection, supply the restored values as a sample. Samples describe what to display and do not execute submission or restoration.
+
+<div id="matched-error-samples"></div>
+
+### Supply displayed rows and violation keys
+
+In a named scenario, select the relevant `state` and include the error case in `cases`. Under `samples:`, put displayed rows under the repeated layout ID and violation rows under the validation ID referenced by the case. Each violation row carries the property named in [`match by`](actions.md#match-by).
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- cases:
+  - A-Load.P2.questions-error
+- samples:
+  - L-Question:
+    - rows:
+      - row:
+        - questionId: Q2
+  - V-RequiredQuestion:
+    - rows:
+      - row:
+        - questionId: Q1
+      - row:
+        - questionId: Q2
+```
+
+This excerpt supplies only the keys. In the [full example](../../../examples/08-contracts/repeated-question-errors.vspec.md), display rows also supply the question text, selection mode and nested candidates. The scenario shows errors from the chosen case using the supplied keys.
+
+- **No rows supplied after inheriting the state samples.** The missing display or violation data leaves the match unevaluated. A supplied violation row without its scalar key triggers a diagnostic.
+- **Explicit `rows: []`.** Replaces the inherited rows for that ID and provides zero rows.
+- **Both lists supplied, key absent from the display rows.** There is no matching display row for that violation. In the excerpt, Q1 has no destination and Q2 displays the message. A display row whose key is missing can only be reported as unevaluated.
+
+Compare `violation-keys-unspecified` with `no-violation-keys` in the full example. The displayed question is the same, while the first scenario lacks violation keys and the second supplies zero. In `display-rows-unspecified`, the violation keys are available and the display destinations remain unevaluated.
+
+<div id="composed-preview-scenarios"></div>
+
+### Compose the screen, frame and partial views
+
+Use a shared display value for a choice such as member or guest. Each document still defines its own processing states. For example, the frame can open its menu while the screen remains ready and a list shows an error.
+
+1. **Declare once in the template.** Under `## View Context`, add `scope: shared` to the declaration that owns the type and list of choices. The template and the screen that references it can use the same `${view.name}` in conditions. Define other frame values locally by omitting `scope`. Each partial resolves display values and state requirements from its own declarations.
+2. **Supply values in the screen.** In `## View Context Samples`, set the shared key in `default` and any named samples you want to select with `view:`. Use the template’s declaration directly. Repeating it in the screen, using an undeclared key or selecting a value outside its choices is an error.
+3. **Fix values that must hold in a state.** Under a state in `## States`, indent `requires:` with entries such as `- ${view.member}: false`. Omit this entry for states that can be shown to both members and guests. The requirement applies to display examples. Action and branch conditions are declared in [Actions](actions.md#blocks).
+
+For each key, a state’s `requires:` fixes the value in both the baseline and additional views. For other keys, use the explicitly selected `view:` sample. Fill remaining shared keys from the screen’s `default` sample. An unresolved shared key is an error even when the declaration marks a default choice. Local keys retain their ordinary defaults. A value explicitly selected with `view:` that conflicts with a state requirement is an error. A value in a fallback `default` sample can differ from a fixed value.
+
+A standalone template can use its own `default` sample. In a composed screen, the template uses the screen’s resolved shared values. Shared entries in the template’s state requirements or explicitly selected sample must agree with those values. A conflict is an error. The template’s own default or a sample with the same name as the screen sample does not supply or replace a shared value.
+
+In an additional screen scenario, choose the template’s scenario by name and each partial’s scenario under its host Layout ID.
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Preview Scenarios
+
+### public-refresh-failed
+The visitor opens the menu. Only the news panel shows a refresh error.
+
+- state: ready
+- view: public
+- template:
+  - scenario: show-menu
+- partials:
+  - L-News:
+    - scenario: refresh-failed
+```
+
+Without a selection, the template uses its initial state and a partial uses its host’s [`partial.states` mapping](layout.md#partial-host) and fallback. Selecting a partial replaces the view at that host only, even if another host uses the same file. The selected scenario uses its own state’s baseline data with its scenario samples applied. In the example, the list uses the failure state’s data instead of the list host’s ordinary ready-state data.
+
+In **State Views**, look for the scenario description, the cases and then the wireframe. A case entry from a template or partial identifies its scenario and, for a partial, its host. Follow the source links in VS Code to the defining scenario and case. Keep `cases:` in the document that defines the actions. The entries document why the view is shown. Actions are not executed and the entries do not establish execution order.
+
+Selecting a missing template, host, scenario or case, or a host hidden in the selected view, produces a validation error. Check the locations in the diagnostic for the selection and its definition.
+
+Open [Bulletin board](../../../examples/showcase/shared-board.html) and compare the `ready`, `visitor` and `public-refresh-failed` views. The last one keeps the Sign in prompt and the News heading, opens the menu and shows the error in Latest news. To edit the example, keep `shared-board.vspec.md`, `shared-frame.vspec.md` and `shared-news.partial.vspec.md` together in the same directory.
 
 ## Field And Cross-Field Validations
 
@@ -356,23 +466,27 @@ Added a login screen.
 To add columns or rename Date, put [History Fields](history.md#history-fields) before History. Preserve `type: date` and `required: true` to keep both checks. See
 [History And Errors](../../../examples/showcase/history-and-errors.html).
 
+## Section references, examples and writing conventions
+
 <div id="reference-scope-in-080"></div>
 
-## Reference declarations and scope
+### Reference declarations and scope
 
-A screen and template can declare the same data name without sharing values. Check the declaration and supplied value in the document containing the condition. An unknown value and an explicit `false` may look alike in a diagram.
+For local data, check the declaration and supplied value in the document containing the condition. A screen and template can use the same local name independently. An unknown value and an explicit `false` may look alike in a diagram.
 
 | Reference | Declaration | Scope |
 | --- | --- | --- |
-| `${entry.restoreInput}` | Entry Points params | Entry and initialization. Use a target to retain a value after the initial response |
-| `${model.profile.name}` | Screen Data or Action Data | Any action in the same document. `scope` describes availability and `source` records the origin |
-| `${view.selectedTab}` | View Context | Display selection |
+| `${entry.restoreInput}` | [Entry Points](actions.md#entry-points) → `### GET /listing` → `params:` → `restoreInput:` → `type: boolean` | Read this value during entry and initialization. To retain a parameter after the initial response, use a `target:` in place of `type:` to store it in Screen Data. |
+| `${model.profile.name}` | [Screen Data or Action Data](actions.md#screen-data) | Any action in the same document can reference either kind of data. `scope` documents intended use and `source` records the origin |
+| `${view.selectedTab}` | View Context | Display selection. For a [shared value](#composed-preview-scenarios), check the declaration in the template and the value in the screen. Partials do not inherit it. |
 | `${input.hasErrors}` | Business Rule Inputs | Results of the same rule |
 | `${rule.field}` | Business Rule Results | Unique name within the document. Check for collisions after composition |
 
 External template expressions in `src` have separate semantics. See [Decisions](../../../examples/showcase/decisions.html) and [rule evaluation](./rules.md).
 
-## Small Example
+<div id="small-example"></div>
+
+### Elements and Open Questions example
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ## Elements
@@ -387,11 +501,15 @@ External template expressions in `src` have separate semantics. See [Decisions](
 - Should the resend action be visible before 30 seconds?
 ```
 
-**Find a layout in the output.** In [Hello Screen](../../../examples/showcase/hello-screen.html), look up `## Layout: mobile` in the **Layouts** table under **State Views**. Section order can differ. Match the three IDs in the `Items` list for `L1` to the Markdown.
+### Find a layout in the output
+
+In [Hello Screen](../../../examples/showcase/hello-screen.html), look up `## Layout: mobile` in the **Layouts** table under **State Views**. Section order can differ. Match the three IDs in the `Items` list for `L1` to the Markdown.
 
 ![Items for L1 lists E-Title, E-Lead and E-ContinueButton in order](../../assets/walkthrough/ref-placement.png)
 
-## Notes
+<div id="notes"></div>
+
+### Section names and heading syntax
 
 - Use the fixed English section names, even in Japanese documents.
 - Markdown headings declare objects. They are not visual heading decoration.

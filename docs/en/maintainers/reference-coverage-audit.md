@@ -315,6 +315,16 @@ go to understand and fix each diagnostic.
 | `layout.invalidWrap` | warning | Invalid `wrap` value. | [Layout](../reference/layout.md) | Covered |
 | `layout.wrapRequiresMetadata` | warning | `wrap` is inside Items. | [Layout](../reference/layout.md) | Covered |
 | `layout.wrapRequiresRow` | warning | `wrap` is on a non-row layout. | [Layout](../reference/layout.md) | Covered |
+| `repeat.missingSource` | error | Supply src directly under repeat. | [Layout](../reference/layout.md#repeat-layout) | Covered |
+| `repeat.nestedLayout` | error | Keep one level of layout repetition. | [Layout](../reference/layout.md#repeat-layout) | Covered |
+| `repeat.invalidProperty` | error | Use only the documented repeat property. | [Layout](../reference/layout.md#repeat-layout) | Covered |
+| `choiceGroup.missingMode` | error | Set the selection mode with multiple when. | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `choiceGroup.invalidOptions` | error | Check the options source and candidate property names. | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `choiceGroup.duplicateOptionId` | error | Use distinct option IDs within a question. | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `choiceGroup.multipleSelected` | error | In the sample for a single-select question, select at most one option. | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `previewScenario.samplesMissingLayout` | error | Use a layout ID defined in the document. | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Covered |
+| `previewScenario.samplesNonRepeatingLayout` | error | Use a layout with a repeat declaration. | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Covered |
+| `previewScenario.invalidRepeatRows` | error | Check rows and nested row entries for the layout sample. | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Covered |
 | `element.unknownType` | warning | Element heading uses an unsupported element type. | [Elements](../reference/elements.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.missingTrigger` | warning | Action has no element action, event, or response receive trigger. | [Actions](../reference/actions.md), [Elements](../reference/elements.md), [Sections](../reference/sections.md) | Covered |
 | `action.invalidTrigger` | warning | Action trigger uses an unsupported trigger shape. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
@@ -326,6 +336,45 @@ go to understand and fix each diagnostic.
 | `action.process.mixesResultClassificationAndImmediateEffects` | warning | One Process step mixes result classification with direct immediate effects. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.parallelProcess.caseShouldNotSetStateOrNavigate` | warning | Parallel Process case sets final state or navigation instead of deferring to Resolve. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
 | `action.process.caseResponseWithoutReceive` | warning | Process case uses `response` without a `receive: response` detail. | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Covered |
+| `action.request.supersedePlacement` | error | Declaration is outside the request or has nested bullets. | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.request.supersedeDuplicate` | error | One request has more than one declaration. | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.request.supersedeMultipleRequests` | error | A Process with a supersession declaration contains multiple `request:` blocks. | [Actions](../reference/actions.md#request-supersession) | Covered |
+| `action.request.supersedeLayoutId` | error | Declaration has no value or its value is not a single Layout ID. | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.request.supersedeMissingLayout` | error | The named Layout is undefined in the document. | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.placement` | error | In Actions lists, a `row from:` declaration outside a Process (for example, under `From`) or nested under a Process item such as `case:` is flagged on its own line. Each nested child of the declaration is also flagged on its own line. This check skips `#### Data` and section notes. Matching keys in parameter maps or Process `result:` content are not declarations. | [Action Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.duplicate` | error | A Process has more than one direct `row from:` declaration. The error points to the second and each later declaration line. | [Action Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.elementId` | error | The first direct declaration in the Process has no value or its value is not exactly one Element ID (`E-*`). The error points to the declaration line. | [Action Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.receive` | error | The same Process has a parsed `row from:` declaration and a receive detail. The error points to the `row from:` line. | [Use the row that started the action](../reference/actions.md#row-from) | Covered |
+| `action.rowFrom.undefinedElement` | error | A non-receiving Process refers to an Element ID absent from the validated document (the composed screen when a template is used). The error points to the declaration line. | [Use the row that started the action](../reference/actions.md#row-from) | Covered |
+| `action.rowFrom.wrongAction` | error | In a non-receiving Process, the named element exists but neither its `action` property nor any of its Tabs, Accordion, or ActionMenu items triggers the declaring Action. The error points to the declaration line. | [Use the row that started the action](../reference/actions.md#row-from) | Covered |
+| `action.rowFrom.outsideRepeat` | error | The trigger is placed only outside repeats in at least one viewport, or is unplaced in every viewport. The error points to the declaration line. A viewport with no placement alone does not trigger this error. | [Find the repeated Layout that owns a control](../reference/layout.md#row-placement) | Covered |
+| `action.rowFrom.ambiguous` | error | In one viewport, the trigger is placed in distinct repeat occurrences or both inside and outside a repeat. The error points to the declaration line. Multiple placements within one repeat occurrence share a single row origin. | [Find the repeated Layout that owns a control](../reference/layout.md#row-placement) | Covered |
+| `action.rowFrom.scope` | error | A row reference such as `${row.messageNo}` appears as the value of an Action or Action-level case route argument. In a Process with no parsed `row from:`, the check also covers case route arguments, Process parameters, and supported row conditions (`when`, `skip when`, and a request parameter's `send when`). The error points to the argument, parameter, or condition line. | [Use the row that started the action](../reference/actions.md#row-from) | Covered |
+| `validation.invalidRun` | error | Use one value, client or server. Omit the property when unspecified. | [Validations](../reference/validations.md#validation-run) | Covered |
+| `validation.duplicateRun` | error | Keep one run property per validation. | [Validations](../reference/validations.md#validation-run) | Covered |
+| `fieldValidation.placement` | error | Put validations for field directly under the Process heading. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.fieldId` | error | Write one input element ID after validations for field. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.firstViolationPlacement` | error | Put first violation directly inside the field check. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.duplicateFirstViolation` | error | Keep one first violation list per field declaration. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.firstViolationValue` | error | Leave the first violation line without a value. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.missingFirstViolation` | error | Add a first violation list under the field declaration. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.emptyFirstViolation` | error | Add at least one validation ID to the list. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.validationId` | error | Use one V-* validation ID per bullet. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.duplicateField` | error | Declare the input once per Process. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.undefinedField` | error | Use an input ID defined in this document. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.nonInputField` | error | Use an element that accepts input. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.duplicateValidation` | error | List the validation once in the field's list. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.undefinedValidation` | error | Use a validation ID defined in this document. | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `ruleCheck.emptyFirstViolation` | error | The ordered list is empty. | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.duplicateFirstViolation` | error | The same rule appears twice in the ordered list. | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.selfFirstViolation` | error | The ordered list includes its own rule. | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.missingFirstViolation` | error | The ordered list names an undefined rule. | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.nestedFirstViolation` | error | The ordered list names another rule with an ordered list. | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.missingCheckRule` | error | A check names an undefined rule. | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.missingIncludedRule` | error | A receiving case names an undefined rule. | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.includesWithoutReceive` | error | A case lists an included violation without receive.response. | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.ambiguousIncludedCheck` | warning | The receiving case cannot identify a unique matching check. | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.missingIncludedCheck` | warning | The referenced Process has no check with the exact rule ID. | [Actions](../reference/actions.md) | Covered |
 | `unrepresented-source-text` | warning | Source prose or list item is preserved but not represented in MarkVSpec output. | [Grammar](../reference/grammar.md), [Limitations](../reference/limitations.md) | Covered |
 | `partial.referenceMissing` | error | Partial reference is not declared in Front Matter `references.partials`. | [File Format](../reference/file-format.md), [Sections](../reference/sections.md) | Covered |
 | `validation.ruleMissingElement` | error | Validation rule targets a missing `E-*` element. | [Validations](../reference/validations.md), [Elements](../reference/elements.md), [IDs](../reference/ids.md) | Covered |
@@ -355,6 +404,12 @@ fix described by the Diagnostic Coverage Matrix row. If a new source file starts
 emitting the same code, the classification row must include that source or the
 audit fails.
 
+For `action.rowFrom.*`, the audit automatically detects the literal diagnostic
+codes in `action-section-semantic.ts` (three codes) and `row-from.ts` (two
+codes). The other four are emitted by `row-from.ts` using a lookup in
+`placementCodes`. Verify those four against the implementation, since the
+audit's push-site scan looks for literal diagnostic codes.
+
 | Diagnostic Code | Source Files | Classification | User-Facing Coverage | Notes |
 | --- | --- | --- | --- | --- |
 | `frontMatter.missingYaml` | `packages/core/src/markdown-document.ts` | Stable covered | [File Format](../reference/file-format.md), [Start](../start/index.md) | Same fix: add YAML Front Matter. |
@@ -367,6 +422,14 @@ audit fails.
 | `layout.invalidWrap` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | Use `true` or `false`. |
 | `layout.wrapRequiresMetadata` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | Move it before `#### Items`. |
 | `layout.wrapRequiresRow` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | Remove it or apply it to a row. |
+| `repeat.missingSource` | `packages/core/src/repeat-validator.ts` | Stable covered | [Layout](../reference/layout.md#repeat-layout) | Supply src directly under repeat. |
+| `repeat.nestedLayout` | `packages/core/src/repeat-validator.ts` | Stable covered | [Layout](../reference/layout.md#repeat-layout) | Keep one level of layout repetition. |
+| `repeat.invalidProperty` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Layout](../reference/layout.md#repeat-layout) | Use only the documented repeat property. |
+| `choiceGroup.missingMode` | `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | Set the selection mode with multiple when. |
+| `choiceGroup.invalidOptions` | `packages/core/src/markdown-section-semantic.ts`, `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | Check the options source and candidate property names. |
+| `choiceGroup.duplicateOptionId` | `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | Use distinct option IDs within a question. |
+| `choiceGroup.multipleSelected` | `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | In the sample for a single-select question, select at most one option. |
+| `previewScenario.invalidRepeatRows` | `packages/core/src/preview-scenario-section-semantic.ts` | Stable covered | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Check rows and nested row entries for the layout sample. |
 | `element.unknownType` | `packages/core/src/validator.ts` | Stable covered | [Elements](../reference/elements.md), [Grammar](../reference/grammar.md) | Same fix: use a supported element type. |
 | `action.missingTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Elements](../reference/elements.md), [Sections](../reference/sections.md) | Same fix: add one canonical trigger source. |
 | `action.invalidTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: use a supported trigger shape. |
@@ -378,6 +441,38 @@ audit fails.
 | `action.process.mixesResultClassificationAndImmediateEffects` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: put effects under the classified case. |
 | `action.parallelProcess.caseShouldNotSetStateOrNavigate` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: defer final transitions to Resolve. |
 | `action.process.caseResponseWithoutReceive` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md), [Grammar](../reference/grammar.md) | Same fix: receive a response before response-based cases. |
+| `action.request.supersedePlacement` | `packages/core/src/action-section-semantic.ts`, `packages/core/src/layout-section-semantic.ts`, `packages/core/src/markdown-section-semantic.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | Place the declaration directly under the request as one bullet. |
+| `action.request.supersedeDuplicate` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | Keep at most one declaration for the request. |
+| `action.request.supersedeMultipleRequests` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Actions](../reference/actions.md#request-supersession) | Put each request in a separate Process. |
+| `action.request.supersedeLayoutId` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | Supply one Layout ID, such as L-ListRegion. |
+| `action.request.supersedeMissingLayout` | `packages/core/src/validator.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | Use a Layout ID defined in the screen or partial. |
+| `action.rowFrom.placement` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Action Grammar](../reference/grammar.md#action-grammar) | Move `row from: E-DetailLink` out of the case to a single bullet directly under the Process heading. Remove its nested bullets. |
+| `action.rowFrom.duplicate` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Action Grammar](../reference/grammar.md#action-grammar) | Keep just `row from: E-DetailLink` in the Process when that link supplies the row. |
+| `action.rowFrom.elementId` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Action Grammar](../reference/grammar.md#action-grammar) | Replace an empty value or a list of IDs with one Element ID, for example `row from: E-DetailLink`. |
+| `action.rowFrom.receive` | `packages/core/src/row-from.ts` | Stable covered | [Use the row that started the action](../reference/actions.md#row-from) | Remove `row from:` from the receiving Process and use response data there. Read the clicked row in the Process started by the link. |
+| `action.rowFrom.undefinedElement` | `packages/core/src/row-from.ts` | Stable covered | [Use the row that started the action](../reference/actions.md#row-from) | Correct the ID in the declaration to the ID of the defined triggering element, such as `E-DetailLink`. |
+| `action.rowFrom.wrongAction` | `packages/core/src/row-from.ts` | Stable covered | [Use the row that started the action](../reference/actions.md#row-from) | Use the actual trigger's ID, or set `action: A-ReadThreadItem` on the intended trigger (or the relevant item) for the Process under `A-ReadThreadItem`. |
+| `action.rowFrom.outsideRepeat` | `packages/core/src/row-from.ts` | Stable covered | [Find the repeated Layout that owns a control](../reference/layout.md#row-placement) | Place `E-DetailLink` in the `Items` of the repeated `L-MobileMessage`, and move or remove any placement outside a repeat. |
+| `action.rowFrom.ambiguous` | `packages/core/src/row-from.ts` | Stable covered | [Find the repeated Layout that owns a control](../reference/layout.md#row-placement) | If `L-MobileMessage` is placed twice in one viewport and both occurrences contain `E-DetailLink`, keep just one placement of `L-MobileMessage`. |
+| `action.rowFrom.scope` | `packages/core/src/row-from.ts` | Stable covered | [Use the row that started the action](../reference/actions.md#row-from) | Move the case using `messageNo: ${row.messageNo}` into the Process with `row from: E-DetailLink`, or pass the value explicitly to a later Process. |
+| `validation.invalidRun` | `packages/core/src/validation-diagnostics-validator.ts` | Stable covered | [Validations](../reference/validations.md#validation-run) | Use one value, client or server. Omit the property when unspecified. |
+| `validation.duplicateRun` | `packages/core/src/validation-diagnostics-validator.ts` | Stable covered | [Validations](../reference/validations.md#validation-run) | Keep one run property per validation. |
+| `fieldValidation.fieldId` | `packages/core/src/action-field-validation-parser.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | Write one input element ID after validations for field. |
+| `fieldValidation.duplicateField` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | Declare the input once per Process. |
+| `fieldValidation.undefinedField` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | Use an input ID defined in this document. |
+| `fieldValidation.nonInputField` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | Use an element that accepts input. |
+| `fieldValidation.duplicateValidation` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | List the validation once in the field's list. |
+| `fieldValidation.undefinedValidation` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | Use a validation ID defined in this document. |
+| `ruleCheck.emptyFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | List at least one individual rule. |
+| `ruleCheck.duplicateFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | Keep one entry per rule. |
+| `ruleCheck.selfFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | List individual rules other than the parent. |
+| `ruleCheck.missingFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | Use a rule ID defined in the same document. |
+| `ruleCheck.nestedFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | List individual rules without an ordered list. |
+| `ruleCheck.missingCheckRule` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | Use a local Business Rule ID in the check. |
+| `ruleCheck.missingIncludedRule` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | Use a local Business Rule ID in includes violation. |
+| `ruleCheck.includesWithoutReceive` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | Place the entry in a case of a receiving Process. |
+| `ruleCheck.ambiguousIncludedCheck` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | Specify one source and one matching check there. |
+| `ruleCheck.missingIncludedCheck` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | Check the exact rule ID and the response source. |
 | `unrepresented-source-text` | `packages/core/src/source-text-diagnostics.ts` | Stable covered | [Grammar](../reference/grammar.md), [Limitations](../reference/limitations.md) | Same fix: move unsupported text to supported syntax or Notes. |
 | `partial.referenceMissing` | `packages/core/src/validator.ts` | Stable covered | [File Format](../reference/file-format.md), [Sections](../reference/sections.md) | Same fix: define the partial in Front Matter. |
 | `validation.ruleMissingElement` | `packages/core/src/validation-diagnostics-validator.ts` | Stable covered | [Validations](../reference/validations.md), [Elements](../reference/elements.md), [IDs](../reference/ids.md) | Same fix: point the validation rule at an existing element. |

@@ -1,3 +1,5 @@
+import { stateFlowLabelLayoutScript } from "@markvspec/document-renderer";
+
 export type PreviewHtmlTarget = "webview" | "standalone";
 
 export interface PreviewClientScriptOptions {
@@ -78,6 +80,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
       let navigationTargetId = "";
       const markvspecMermaidRenderIdPrefix = ${scriptJson(options.mermaidRenderIdPrefix)};
       const pendingRenderCommits = new Map();
+      ${stateFlowLabelLayoutScript()}
       runPreviewInitializer("renderMermaidDiagrams", () => renderMermaidDiagrams());
       runPreviewInitializer("initDefinitionLinks", () => initDefinitionLinks());
       runPreviewInitializer("initTableOfContents", () => initTableOfContents());
@@ -129,20 +132,25 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
           return;
         }
 
+        await document.fonts.ready;
         for (let index = 0; index < prepared.length; index += 1) {
           const item = prepared[index];
           const output = document.createElement("div");
           output.className = "mermaid-render";
           applyCachedMermaidSize(output, item.cacheKey);
           try {
-            const rendered = await window.mermaid.render(markvspecMermaidRenderIdPrefix + index, item.source);
+            const source = stateFlowMermaidSource(item.source, item.wrapper);
+            const rendered = await window.mermaid.render(markvspecMermaidRenderIdPrefix + index, source);
             output.innerHTML = rendered.svg;
-            item.placeholder.replaceWith(output);
+            item.placeholder.before(output);
+            layoutStateFlowLabels(output);
+            item.placeholder.remove();
             ${webviewMessaging ? `if (item.wrapper.closest(".state-flow-diagram") && output.querySelector("svg")) {
               enableStateFlowZoom(item.wrapper, output);
             }` : ""}
             rememberMermaidSize(item.cacheKey, item.wrapper);
           } catch (error) {
+            output.remove();
             diagramFailure(item, markvspecMessages.mermaidRenderFailed);
             reportPreviewClientError("renderMermaidDiagrams", error, { index });
           }
@@ -399,6 +407,7 @@ export function renderPreviewClientScript(options: PreviewClientScriptOptions): 
         vscode.postMessage({
           command: "jumpToSource",
           sourceAnchor: target.getAttribute("data-mm-source-anchor") || "",
+          sourceDocument: target.getAttribute("data-mm-source-document") || "",
           sourceKind: target.getAttribute("data-mm-source-kind") || "",
           sourceId: target.getAttribute("data-mm-source-id") || "",
           startLine: target.getAttribute("data-mm-source-start-line") || "",

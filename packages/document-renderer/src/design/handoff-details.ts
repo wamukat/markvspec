@@ -1,7 +1,9 @@
+import { renderFieldValidationReferences, validationRunBadge } from "../field-validation-trace.js";
 import { proseTables } from "./handoff-prose.js";
 import type { ReaderSourceLine } from "@markvspec/core";
-import { displayReferences } from "@markvspec/core/browser";
-import { type HandoffContext, esc, table } from "./handoff-common.js";
+import { buildBusinessRuleTrace, buildFieldValidationTrace, displayReferences, messagesForLocale } from "@markvspec/core/browser";
+import { renderBusinessRuleTrace, ruleTraceLabel } from "../business-rule-trace.js";
+import { type HandoffContext, esc, link, table } from "./handoff-common.js";
 
 const sectionNames: Record<string, string> = {
   States: "状態", Layout: "配置", Slot: "差し込み内容", Slots: "差し込み枠",
@@ -67,6 +69,13 @@ export function definitionDetails(c: HandoffContext): string {
   const { doc, t } = c;
   const spec = doc.definition;
   const { lines } = doc.source;
+  const traces = buildBusinessRuleTrace(spec);
+  const fieldValidationTrace = buildFieldValidationTrace(spec);
+  const validationByLine = new Map(spec.validations.map(validation => [validation.location.line, validation]));
+  const messages = messagesForLocale(t("ja", "en"));
+  const ruleByLine = new Map(spec.rules.map(rule => [rule.location.line, rule]));
+  const ruleOrderLines = new Set(spec.rules.flatMap(rule => rule.firstViolation
+    ? (rule.propertyLocations["first violation"] ?? []).map(location => location.line) : []));
   const layoutScopes = [spec.layoutGroups, ...spec.slotContents.map(slot => slot.layoutGroups)];
   const layouts = layoutScopes.flat();
   const declarations = new Map<number, object>();
@@ -113,6 +122,10 @@ export function definitionDetails(c: HandoffContext): string {
   function sectionLabel(value: string) {
     const base = value.split(":")[0];
     return translated(c, sectionNames, base) + value.slice(base.length);
+  }
+  function attributeLabel(key: string, line: number) {
+    return key === "first violation" && ruleOrderLines.has(line)
+      ? t(messages.businessRuleOrder, key) : translated(c, attributes, key);
   }
   function valueOf(row: ReaderSourceLine) {
     const text = row.value ?? row.raw;
@@ -185,6 +198,23 @@ export function definitionDetails(c: HandoffContext): string {
         "　" + [...path].join("<br>") + "</p>");
       const links = uses(definition);
       if (links) html.push(links);
+      const validation = validationByLine.get(at);
+      if (validation) {
+        html.push('<p>' + validationRunBadge(validation, key => messages[key]) + '</p>');
+        html.push(renderFieldValidationReferences(fieldValidationTrace.byValidation.get(validation), key => messages[key],
+          ({ reference }, name) => link(c.line(reference.line), name)));
+      }
+      const rule = ruleByLine.get(at);
+      if (rule) html.push(renderBusinessRuleTrace(rule, traces.get(rule), {
+        label: key => messages[key],
+        insideRule: true,
+        rule: target => c.ref(target, ruleTraceLabel(target)),
+        ruleSource: (_, line) => link(c.line(line), "L" + line),
+        action: (action, name) => c.ref(action, name),
+        step: (_, step, name) => c.ref(step, name),
+        actionSource: (_, line) => link(c.line(line), "L" + line),
+        table
+      }));
       continue;
     }
     if (row.kind === "frontMatter") {
@@ -236,11 +266,11 @@ export function definitionDetails(c: HandoffContext): string {
       const literal = row.sectionKind === "Unknown" || row.sectionKind === "ViewContextSamples" ||
         row.sectionKind === "History" || row.sectionKind === "States" || row.sectionKind === "Events" ||
         parent?.key === "route" || parent?.key === "states" || parent?.key === "samples" || parent?.key === "rows";
-      field = literal ? c.refs(key) : esc(translated(c, attributes, key));
+      field = literal ? c.refs(key) : esc(attributeLabel(key, at));
       value = valueOf(row);
       if (!field && !parent?.key) field = "•";
       if (parent?.key) {
-        const name = row.sectionKind === "Unknown" ? parent.key : translated(c, attributes, parent.key);
+        const name = row.sectionKind === "Unknown" ? parent.key : attributeLabel(parent.key, parent.line);
         field = [esc(name), field].filter(Boolean).join(" › ");
       }
       if (!value && row.endLine === at) value = t("空値", "Empty value");

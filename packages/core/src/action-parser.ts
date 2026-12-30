@@ -1,3 +1,5 @@
+import { reportError, reportWarning } from "./report.js";
+import { addPropertyLocation, splitKeyValue, splitReferenceList } from "./section-property-accumulator.js";
 import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 import {
   createRepresentedExtensionItemDiagnostic,
@@ -5,17 +7,20 @@ import {
   createUnsupportedStructuredItemDiagnostic
 } from "./source-text-diagnostics.js";
 import {
-  grammarStructuredItemForContext,
+  grammarItemForContext,
   isGrammarStructuredItemCanonical,
   nonCanonicalProcessBlockKeys,
   normalizeGrammarKey,
   processDetailBlockKeys
-} from "./grammar-definition.js";
-import type { MarkVSpecAction, MarkVSpecActionOutcome, MarkVSpecDiagnostic, MarkVSpecProcessStep, MarkVSpecRouteParam, SourceLocation } from "./types.js";
+} from "./grammar-runtime.js";
+import { ruleIdRegex } from "./ids.js";
+import type { MarkVSpecAction, MarkVSpecActionOutcome, MarkVSpecDiagnostic, MarkVSpecProcessStep, MarkVSpecRouteParam, MarkVSpecRuleCheck, SourceLocation } from "./types.js";
 
 export interface ActionBulletInput {
   text: string;
   sourceLines?: string[];
+  hasNestedRuleId?: boolean;
+  hasNestedValidationId?: boolean;
   indent: number;
   location: SourceLocation;
 }
@@ -41,6 +46,11 @@ export interface ActionParseContext {
   processOutcomeIndent?: number;
   processEffectsIndent?: number;
   rejectedDisplayIndent?: number;
+  ruleReferenceBlock?: {
+    indent: number;
+    check?: MarkVSpecRuleCheck;
+    includesViolation?: true;
+  };
 }
 
 export function createActionParseContext(): ActionParseContext {
@@ -58,6 +68,10 @@ export function applyActionBulletToContext(
   if (context.ignoredBlockIndent !== undefined && bullet.indent > context.ignoredBlockIndent) {
     return { ignoredBlockIndent: context.ignoredBlockIndent };
   }
+
+  const ruleReferenceContext = applyRuleReferenceBullet(bullet, context, diagnostics);
+  if (ruleReferenceContext) return ruleReferenceContext;
+  if (context.ruleReferenceBlock) context = { ...context, ruleReferenceBlock: undefined };
 
   if (bullet.indent === 0) {
     const canonicalProcess = parseCanonicalProcessHeading(bullet.text);
@@ -110,11 +124,11 @@ export function applyActionBulletToContext(
 
     if (context.processStep) {
       if (bullet.indent <= context.processStep.indent) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} has malformed Process entry: ${bullet.text}. Nest process details under ${context.processStep.name}.`,
-          line: bullet.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} has malformed Process entry: ${bullet.text}. Nest process details under ${context.processStep.name}.`,
+          bullet.location.line
+        );
         return { block: context.block, processStep: context.processStep, ...nextNestedContext(bullet, context) };
       }
 
@@ -134,7 +148,14 @@ export function applyActionBulletToContext(
 
       const directCaseName = parseDirectCaseName(bullet.text);
       if (directCaseName) {
-        getProcessStepOutcome(context.processStep, directCaseName, bullet.location, preserveCases);
+        if (preserveCases) {
+          getOutcome(context.processStep, directCaseName, bullet.location, true);
+        } else {
+          const outcome = getOutcome(context.processStep, directCaseName, bullet.location);
+          if (outcome.location !== bullet.location) {
+            (outcome.additionalCaseLocations ??= []).push(bullet.location);
+          }
+        }
         return {
           block: context.block,
           processStep: context.processStep,
@@ -143,7 +164,7 @@ export function applyActionBulletToContext(
         };
       }
 
-      if (normalizeBlockLabel(bullet.text) === "effects") {
+      if (normalizeGrammarKey(bullet.text) === "effects") {
         diagnostics.push(createDeprecatedEffectsWrapperDiagnostic(action.id, bullet.location.line));
         return { block: context.block, processStep: context.processStep, processEffectsIndent: bullet.indent };
       }
@@ -151,20 +172,110 @@ export function applyActionBulletToContext(
       applyProcessStepBullet(action, context.processStep, bullet, activeNestedBlock(context, bullet), diagnostics);
       return { block: context.block, processStep: context.processStep, ...nextNestedContext(bullet, context) };
     }
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} has malformed Process entry: ${bullet.text}. Use a process subsection such as #### P1: Process Submit request.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} has malformed Process entry: ${bullet.text}. Use a process subsection such as #### P1: Process Submit request.`,
+      bullet.location.line
+    );
     return { block: context.block };
   }
 
   return { block: context.block, outcome: context.outcome };
 }
 
+function applyRuleReferenceBullet(
+  bullet: ActionBulletInput,
+  context: ActionParseContext,
+  diagnostics: MarkVSpecDiagnostic[]
+): ActionParseContext | undefined {
+  const [rawKey, value] = splitRuleReferenceField(bullet.text);
+  const key = normalizeGrammarKey(rawKey);
+  const activeReference = context.ruleReferenceBlock;
+  if (activeReference && bullet.indent > activeReference.indent) {
+    const check = activeReference.check;
+    if (check && bullet.indent === activeReference.indent + 1 && value &&
+        (key === "when" || key === "passed" || key === "violation")) {
+      if (check[key] === undefined) {
+        check[key] = value;
+        (check.detailLocations ??= {})[key] = bullet.location;
+      } else {
+        diagnostics.push(ruleReferenceSyntaxDiagnostic(bullet, `Only one ${key}: is allowed under a check.`));
+      }
+    } else if (check) {
+      diagnostics.push(ruleReferenceSyntaxDiagnostic(bullet, "Use when:, passed:, or violation: directly under check:."));
+    } else if (activeReference.includesViolation) {
+      diagnostics.push(ruleReferenceSyntaxDiagnostic(bullet, "includes violation: does not accept nested bullets."));
+    }
+    return context;
+  }
+
+  if (value === undefined || (key !== "check" && key !== "includes violation" && key !== "first violation")) return;
+
+  // Request and other detail parameter blocks admit names chosen by the caller.
+  const nestedBlock = activeNestedBlock(context, bullet);
+  if (nestedBlock === "params" || nestedBlock?.endsWith(".params")) return;
+
+  const step = context.block === "process" ? context.processStep : undefined;
+  const isRuleId = ruleIdRegex.test(value);
+  const isFirstViolationList = key === "first violation" && value === "" && bullet.hasNestedRuleId;
+  const isFreeFormDetail = step && context.processOutcomeIndent === undefined &&
+    (nestedBlock === "result" || ((value !== "" || isFirstViolationList || (key === "first violation" && bullet.hasNestedValidationId)) &&
+      (nestedBlock === "receive" || isProcessDetailNestedBlock(nestedBlock))));
+  // Free-form text can start with an ID. A stand-alone rule ID identifies a declaration.
+  if (isFreeFormDetail && !isRuleId && !isFirstViolationList) return;
+
+  if (step && key === "check" && bullet.indent === 1 && !nestedBlock &&
+      !/^R-/iu.test(value) && isImplicitProcessParameter(rawKey.trim(), value)) return;
+
+  const caseName = bullet.indent === 2 && context.processOutcomeIndent === 1 ? context.processOutcome : undefined;
+  const outcome = step && caseName ? getOutcome(step, caseName, bullet.location) : undefined;
+  const owner = key === "check" ? outcome ?? (bullet.indent === 1 ? step : undefined) :
+    key === "includes violation" ? outcome : undefined;
+  const next: ActionParseContext = {
+    ...context,
+    nestedBlock: isFreeFormDetail ? nestedBlock : undefined,
+    nestedBlockIndent: isFreeFormDetail ? context.nestedBlockIndent : undefined,
+    ruleReferenceBlock: { indent: bullet.indent }
+  };
+
+  if (!owner) {
+    const position = key === "check" ? "directly under a Process or case:" :
+      key === "includes violation" ? "directly under a receiving case:" : "directly under a Business Rule";
+    diagnostics.push(ruleReferenceSyntaxDiagnostic(bullet, `Place ${key}: ${position}.`));
+  } else if (!isRuleId) {
+    diagnostics.push(ruleReferenceSyntaxDiagnostic(bullet, `Expected one Business Rule ID (R-*) after ${key}:.`));
+  } else {
+    const reference = { id: value, line: bullet.location.line };
+    if (key === "check") {
+      (owner.checks ??= []).push(reference);
+      next.ruleReferenceBlock = { indent: bullet.indent, check: reference };
+    } else if (outcome) {
+      (outcome.includesViolations ??= []).push(reference);
+      next.ruleReferenceBlock = { indent: bullet.indent, includesViolation: true };
+    }
+    addPropertyLocation(owner.propertyLocations, key, bullet.location);
+  }
+
+  if (bullet.indent === 1) {
+    next.processOutcome = undefined;
+    next.processOutcomeIndent = undefined;
+    next.processEffectsIndent = undefined;
+  }
+  return next;
+}
+
+function splitRuleReferenceField(text: string): [string, string | undefined] {
+  const colon = text.indexOf(":");
+  return colon < 0 ? [text, undefined] : [text.slice(0, colon), text.slice(colon + 1).trim()];
+}
+
+function ruleReferenceSyntaxDiagnostic(bullet: ActionBulletInput, message: string): MarkVSpecDiagnostic {
+  return { severity: "error", code: "ruleCheck.syntax", message, line: bullet.location.line };
+}
+
 function parseActionBlock(text: string): ActionBlock | undefined {
-  const normalized = normalizeBlockLabel(text);
-  const definition = grammarStructuredItemForContext("action.top-level", normalized);
+  const normalized = normalizeGrammarKey(text);
+  const definition = grammarItemForContext("action.top-level", normalized);
   if (definition?.classification !== "canonical") {
     return undefined;
   }
@@ -177,9 +288,9 @@ function parseActionBlock(text: string): ActionBlock | undefined {
   return undefined;
 }
 
-function parseDirectCaseName(text: string): string | undefined {
+export function parseDirectCaseName(text: string): string | undefined {
   const [key, value] = splitKeyValue(text);
-  return normalizeBlockLabel(key) === "case" && value !== undefined && /^[A-Za-z][A-Za-z0-9_-]*$/.test(value.trim())
+  return normalizeGrammarKey(key) === "case" && value !== undefined && /^[A-Za-z][A-Za-z0-9_-]*$/.test(value.trim())
     ? value.trim()
     : undefined;
 }
@@ -204,10 +315,6 @@ function parseCanonicalProcessHeading(text: string): { marker: string; name: str
     marker: match[1],
     name: match[2].trim()
   };
-}
-
-function normalizeBlockLabel(text: string): string {
-  return text.trim().replace(/:$/, "").trim().toLowerCase();
 }
 
 function isProcessCaseFlowDirective(text: string): boolean {
@@ -255,33 +362,33 @@ function applyProcessStepBullet(
         last.sendWhen = value;
         last.sendWhenLocation = bullet.location;
       } else {
-        diagnostics.push({ severity: "error", message: "Only one send when condition may be nested under a request parameter.", line: bullet.location.line });
+        reportError(
+          diagnostics,
+          "Only one send when condition may be nested under a request parameter.",
+          bullet.location.line
+        );
       }
       return;
     }
     paramIndent.set(step, bullet.indent);
   }
-  const normalizedStep = normalizeBlockLabel(step.name);
+  const normalizedStep = normalizeGrammarKey(step.name);
   const normalizedEntryLabel = value === undefined
-    ? normalizeBlockLabel(bullet.text)
-    : normalizeBlockLabel(key);
+    ? normalizeGrammarKey(bullet.text)
+    : normalizeGrammarKey(key);
 
   if (currentNestedBlock === undefined && isNonCanonicalProcessBlockLabel(normalizedEntryLabel)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} process step ${step.name} uses non-canonical process entry: ${bullet.text}. Use request: with params: for request input, case: for result branches, when: or skip when: for guards, or receive: for external results.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} process step ${step.name} uses non-canonical process entry: ${bullet.text}. Use request: with params: for request input, case: for result branches, when: or skip when: for guards, or receive: for external results.`,
+      bullet.location.line
+    );
   }
 
   if (currentNestedBlock === undefined && (value === undefined || value === "")) {
     const unsupportedProcessItem = unsupportedProcessSectionItemMessage(action.id, step.name, bullet.text, normalizedEntryLabel);
     if (unsupportedProcessItem) {
-      diagnostics.push({
-        severity: "warning",
-        message: unsupportedProcessItem,
-        line: bullet.location.line
-      });
+      reportWarning(diagnostics, unsupportedProcessItem, bullet.location.line);
       return;
     }
   }
@@ -305,13 +412,13 @@ function applyProcessStepBullet(
 
   if (isProcessDetailNestedBlock(currentNestedBlock)) {
     if (value === undefined || value === "") {
-      const normalized = normalizeBlockLabel(bullet.text);
+      const normalized = normalizeGrammarKey(bullet.text);
       if (currentNestedBlock === "server" && isHttpRequestMethodPath(bullet.text)) {
-        diagnostics.push({
-          severity: "warning",
-          message: `Action ${action.id} process step ${step.name} has HTTP request entry under server: ${bullet.text}. Put HTTP method and path under a request block.`,
-          line: bullet.location.line
-        });
+        reportWarning(
+          diagnostics,
+          `Action ${action.id} process step ${step.name} has HTTP request entry under server: ${bullet.text}. Put HTTP method and path under a request block.`,
+          bullet.location.line
+        );
       }
       if (!isProcessDetailBlockLabel(normalized) && normalized !== "params") {
         step.details.push({ key: currentNestedBlock, value: bullet.text, location: bullet.location });
@@ -349,9 +456,9 @@ function applyProcessStepBullet(
     return;
   }
 
-  if ((value === undefined || value === "") && (isProcessDetailBlockLabel(normalizeBlockLabel(bullet.text)) || isCustomProcessDetailBlockStart(bullet.text) || isProcessSyntaxOnlyBlockLabel(normalizeBlockLabel(bullet.text)))) {
+  if ((value === undefined || value === "") && (isProcessDetailBlockLabel(normalizeGrammarKey(bullet.text)) || isCustomProcessDetailBlockStart(bullet.text) || isProcessSyntaxOnlyBlockLabel(normalizeGrammarKey(bullet.text)))) {
     if (isCustomProcessDetailBlockStart(bullet.text)) {
-      addPropertyLocation(step.propertyLocations, `detail ${normalizeBlockLabel(bullet.text)}`, bullet.location);
+      addPropertyLocation(step.propertyLocations, `detail ${normalizeGrammarKey(bullet.text)}`, bullet.location);
     }
     return;
   }
@@ -372,11 +479,11 @@ function applyProcessStepBullet(
   }
 
   if (key === "request" && value.trim()) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} process step ${step.name} has unsupported entry: ${bullet.text}. Put request method and path under a request block.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} process step ${step.name} has unsupported entry: ${bullet.text}. Put request method and path under a request block.`,
+      bullet.location.line
+    );
     return;
   }
 
@@ -386,7 +493,7 @@ function applyProcessStepBullet(
     return;
   }
 
-  if (normalizeBlockLabel(step.name) === "validate" && (key === "Validate" || key === "validate")) {
+  if (normalizeGrammarKey(step.name) === "validate" && (key === "Validate" || key === "validate")) {
     step.details.push({
       key: "validation",
       value,
@@ -428,7 +535,7 @@ function applyProcessStepBullet(
     return;
   }
 
-  if (key === "target" && normalizeBlockLabel(step.name) === "validate") {
+  if (key === "target" && normalizeGrammarKey(step.name) === "validate") {
     step.target = value;
     addPropertyLocation(step.propertyLocations, "target", bullet.location);
     return;
@@ -440,11 +547,11 @@ function applyProcessStepBullet(
 
   if (isUpdateEffectKey(key)) {
     if (currentNestedBlock !== "update") {
-      diagnostics.push({
-        severity: "warning",
-        message: `Action ${action.id} process step ${step.name} has unsupported entry: ${bullet.text}. Put update details under an update block.`,
-        line: bullet.location.line
-      });
+      reportWarning(
+        diagnostics,
+        `Action ${action.id} process step ${step.name} has unsupported entry: ${bullet.text}. Put update details under an update block.`,
+        bullet.location.line
+      );
       return;
     }
 
@@ -556,7 +663,7 @@ function applyProcessStepDirectCaseBullet(
     return { block: "process", processStep: step };
   }
 
-  const normalized = normalizeBlockLabel(bullet.text);
+  const normalized = normalizeGrammarKey(bullet.text);
   if (normalized === "effects") {
     diagnostics.push(createDeprecatedEffectsWrapperDiagnostic(action.id, bullet.location.line));
     return {
@@ -581,7 +688,7 @@ function applyProcessStepDirectCaseBullet(
     return { ...context, rejectedDisplayIndent: bullet.indent, nestedBlock: undefined, nestedBlockIndent: undefined };
   }
 
-  const outcome = getProcessStepOutcome(step, outcomeName, bullet.location);
+  const outcome = getOutcome(step, outcomeName, bullet.location);
   const effect = checkCaseEffectBullet(bullet, nestedBlock, params, diagnostics, outcome, deferredDisplayChecks);
   if (effect) {
     const flowUnderEffects = context.processEffectsIndent !== undefined && bullet.indent > context.processEffectsIndent;
@@ -670,7 +777,7 @@ function applyProcessStepEffect(
   const value = valuePart?.trim();
 
   if (key === "display") {
-    ensureStepDisplayEffect(step, bullet.location);
+    ensureDisplayEffect(step, bullet.location);
     return;
   }
 
@@ -699,15 +806,8 @@ function applyProcessStepEffect(
     return;
   }
 
-  if (currentNestedBlock === "display" && value !== undefined) {
-    applyDisplayEffectToStep(step, key, value, bullet.location);
-    return;
-  }
-
-  if (currentNestedBlock === "display-content" && value !== undefined) {
-    const display = ensureStepDisplayEffect(step, bullet.location);
-    display.contentSource.push({ key, value, location: bullet.location });
-    addPropertyLocation(display.propertyLocations, `content.${key}`, bullet.location);
+  if (value !== undefined && (currentNestedBlock === "display" || currentNestedBlock === "display-content")) {
+    applyDisplayEffect(step, key, value, bullet.location, currentNestedBlock === "display-content");
     return;
   }
 
@@ -721,19 +821,19 @@ function applyProcessStepEffect(
       return;
     }
 
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} process step ${step.name} has unsupported effect entry: ${bullet.text}. Put update details under an update block.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} process step ${step.name} has unsupported effect entry: ${bullet.text}. Put update details under an update block.`,
+      bullet.location.line
+    );
     return;
   }
 
-  diagnostics.push({
-    severity: "warning",
-    message: `Action ${action.id} process step ${step.name} has unsupported effect entry: ${bullet.text}. Use model, view, state, navigate, or update.`,
-    line: bullet.location.line
-  });
+  reportWarning(
+    diagnostics,
+    `Action ${action.id} process step ${step.name} has unsupported effect entry: ${bullet.text}. Use model, view, state, navigate, or update.`,
+    bullet.location.line
+  );
 }
 
 function isProcessStepDirectEffect(key: string, value: string | undefined, currentNestedBlock: ProcessNestedBlock | undefined): boolean {
@@ -748,33 +848,6 @@ function isProcessStepDirectEffect(key: string, value: string | undefined, curre
   return key === "state" || key === "navigate" || key === "display" || key === "update" || structuredSideEffect(key, value) !== undefined;
 }
 
-function ensureStepDisplayEffect(step: MarkVSpecProcessStep, location: SourceLocation): NonNullable<MarkVSpecProcessStep["display"]> {
-  step.display ??= {
-    contentSource: [],
-    location,
-    propertyLocations: {}
-  };
-  return step.display;
-}
-
-function applyDisplayEffectToStep(step: MarkVSpecProcessStep, key: string, value: string, location: SourceLocation): void {
-  const display = ensureStepDisplayEffect(step, location);
-  if (key === "target") {
-    display.target = value;
-  } else if (key === "element") {
-    display.element = value;
-  } else if (key === "message") {
-    display.message = value;
-  } else if (key === "partial") {
-    display.partial = value;
-  } else if (key === "content") {
-    display.content = value;
-  } else {
-    display.contentSource.push({ key, value, location });
-  }
-  addPropertyLocation(display.propertyLocations, key, location);
-}
-
 function applyActionStructuredEffect(
   action: MarkVSpecAction,
   result: string | undefined,
@@ -787,11 +860,11 @@ function applyActionStructuredEffect(
   const value = valuePart?.trim();
 
   if (value === undefined && result && isProcessCaseFlowDirective(key)) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} case ${result} has unsupported flow directive ${key}. Use stop or continue only under a process case block.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} case ${result} has unsupported flow directive ${key}. Use stop or continue only under a process case block.`,
+      bullet.location.line
+    );
     return;
   }
 
@@ -800,7 +873,7 @@ function applyActionStructuredEffect(
   }
 
   if (result) {
-    const outcome = getActionOutcome(action, result, bullet.location);
+    const outcome = getOutcome(action, result, bullet.location);
     applyStructuredEffectToOutcome(action, outcome, result, bullet, currentNestedBlock, diagnostics, `case ${result}`);
     return;
   }
@@ -834,24 +907,24 @@ function applyActionStructuredEffect(
 
   if (isUpdateEffectKey(key)) {
     if (result && currentNestedBlock === "update") {
-      const outcome = getActionOutcome(action, result, bullet.location);
+      const outcome = getOutcome(action, result, bullet.location);
       applyActionEffect(outcome, key, value, bullet.location);
       return;
     }
 
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} has unsupported ${result ? `case ${result}` : "effect"} entry: ${bullet.text}. Put update details under an update block.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} has unsupported ${result ? `case ${result}` : "effect"} entry: ${bullet.text}. Put update details under an update block.`,
+      bullet.location.line
+    );
     return;
   }
 
-  diagnostics.push({
-    severity: "warning",
-    message: `Action ${action.id} has unsupported effect entry: ${bullet.text}. Use description, state, navigate, response, from, params, or update.`,
-    line: bullet.location.line
-  });
+  reportWarning(
+    diagnostics,
+    `Action ${action.id} has unsupported effect entry: ${bullet.text}. Use description, state, navigate, response, from, params, or update.`,
+    bullet.location.line
+  );
 }
 
 function applyStructuredEffectToOutcome(
@@ -885,15 +958,8 @@ function applyStructuredEffectToOutcome(
     return;
   }
 
-  if (currentNestedBlock === "display" && value !== undefined) {
-    applyDisplayEffect(outcome, key, value, bullet.location);
-    return;
-  }
-
-  if (currentNestedBlock === "display-content" && value !== undefined) {
-    const display = ensureDisplayEffect(outcome, bullet.location);
-    display.contentSource.push({ key, value, location: bullet.location });
-    addPropertyLocation(display.propertyLocations, `content.${key}`, bullet.location);
+  if (value !== undefined && (currentNestedBlock === "display" || currentNestedBlock === "display-content")) {
+    applyDisplayEffect(outcome, key, value, bullet.location, currentNestedBlock === "display-content");
     return;
   }
 
@@ -930,11 +996,11 @@ function applyStructuredEffectToOutcome(
 
   if (key === "result") {
     addPropertyLocation(outcome.propertyLocations, "result", bullet.location);
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} has unsupported ${contextLabel} entry: ${bullet.text}. Use description for case-level explanatory text; keep result at the Process level.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} has unsupported ${contextLabel} entry: ${bullet.text}. Use description for case-level explanatory text; keep result at the Process level.`,
+      bullet.location.line
+    );
     return;
   }
 
@@ -997,42 +1063,41 @@ function applyStructuredEffectToOutcome(
       return;
     }
 
-    diagnostics.push({
-      severity: "warning",
-      message: `Action ${action.id} has unsupported ${contextLabel} entry: ${bullet.text}. Put update details under an update block.`,
-      line: bullet.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Action ${action.id} has unsupported ${contextLabel} entry: ${bullet.text}. Put update details under an update block.`,
+      bullet.location.line
+    );
     return;
   }
 
-  diagnostics.push({
-    severity: "warning",
-    message: `Action ${action.id} has unsupported ${contextLabel} entry: ${bullet.text}. Use description, state, navigate, response, from, params, update, stop, or continue.`,
-    line: bullet.location.line
-  });
+  reportWarning(
+    diagnostics,
+    `Action ${action.id} has unsupported ${contextLabel} entry: ${bullet.text}. Use description, state, navigate, response, from, params, update, stop, or continue.`,
+    bullet.location.line
+  );
 }
 
-function ensureDisplayEffect(outcome: MarkVSpecActionOutcome, location: SourceLocation) {
-  outcome.display ??= {
+function ensureDisplayEffect(owner: MarkVSpecProcessStep | MarkVSpecActionOutcome, location: SourceLocation) {
+  owner.display ??= {
     contentSource: [],
     location,
     propertyLocations: {}
   };
-  return outcome.display;
+  return owner.display;
 }
 
-function applyDisplayEffect(outcome: MarkVSpecActionOutcome, key: string, value: string, location: SourceLocation): void {
-  const display = ensureDisplayEffect(outcome, location);
-  if (key === "target") {
-    display.target = value;
-  } else if (key === "element") {
-    display.element = value;
-  } else if (key === "message") {
-    display.message = value;
-  } else if (key === "partial") {
-    display.partial = value;
-  } else if (key === "content") {
-    display.content = value;
+function applyDisplayEffect(owner: MarkVSpecProcessStep | MarkVSpecActionOutcome, key: string, value: string, location: SourceLocation, nestedContent = false): void {
+  const display = ensureDisplayEffect(owner, location);
+  if (nestedContent) {
+    display.contentSource.push({ key, value, location });
+    addPropertyLocation(display.propertyLocations, `content.${key}`, location);
+    return;
+  }
+  if (key === "target" || key === "element" || key === "message" || key === "partial" || key === "content") {
+    display[key] = value;
+  } else if (key === "match by") {
+    display.matchBy = value;
   } else {
     display.contentSource.push({ key, value, location });
   }
@@ -1083,14 +1148,8 @@ function applyActionEffect(
         path: request[2]
       };
     }
-  } else if (key === "target") {
-    target.target = value;
-  } else if (key === "mode") {
-    target.mode = value;
-  } else if (key === "fragment") {
-    target.fragment = value;
-  } else if (key === "content") {
-    target.content = value;
+  } else if (key === "target" || key === "mode" || key === "fragment" || key === "content") {
+    target[key] = value;
   } else if (key === "side effect") {
     target.sideEffects.push(value);
   }
@@ -1105,7 +1164,7 @@ function activeNestedBlock(context: ActionParseContext, bullet: ActionBulletInpu
 }
 
 function nextNestedContext(bullet: ActionBulletInput, context: ActionParseContext): Pick<ActionParseContext, "nestedBlock" | "nestedBlockIndent"> {
-  const normalized = normalizeBlockLabel(bullet.text);
+  const normalized = normalizeGrammarKey(bullet.text);
   if (isProcessDetailNestedBlock(context.nestedBlock) && normalized === "params") {
     return {
       nestedBlock: `${context.nestedBlock}.params`,
@@ -1144,7 +1203,7 @@ function nextNestedContext(bullet: ActionBulletInput, context: ActionParseContex
   return {};
 }
 
-function isKnownProcessDetailBlock(normalized: string): boolean {
+export function isKnownProcessDetailBlock(normalized: string): boolean {
   return processDetailBlockKeys.has(normalized) && isGrammarStructuredItemCanonical("action.process-detail", normalized);
 }
 
@@ -1152,12 +1211,12 @@ function isProcessDetailBlockLabel(normalized: string): boolean {
   return isKnownProcessDetailBlock(normalized);
 }
 
-function isCustomProcessDetailBlockStart(text: string): boolean {
+export function isCustomProcessDetailBlockStart(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed.endsWith(":")) {
     return false;
   }
-  const normalized = normalizeBlockLabel(trimmed);
+  const normalized = normalizeGrammarKey(trimmed);
   return /^[a-z][a-z0-9_-]*$/u.test(normalized)
     && !["triggered", "from", "process", "otherwise", "case", "effects", "receive", "result", "params"].includes(normalized)
     && !isProcessSyntaxOnlyBlockLabel(normalized)
@@ -1165,7 +1224,7 @@ function isCustomProcessDetailBlockStart(text: string): boolean {
 }
 
 function isProcessSyntaxOnlyBlockLabel(normalized: string): boolean {
-  return grammarStructuredItemForContext("action.process-syntax", normalized).represented;
+  return grammarItemForContext("action.process-syntax", normalized)?.represented ?? false;
 }
 
 function isNonCanonicalProcessBlockLabel(normalized: string): boolean {
@@ -1199,33 +1258,14 @@ function isProcessDetailNestedBlock(block: ProcessNestedBlock | undefined): bloc
   return isKnownProcessDetailBlock(block) || block.includes(".") || /^[a-z][a-z0-9_-]*$/u.test(block);
 }
 
-function getActionOutcome(action: MarkVSpecAction, result: string, location?: SourceLocation): MarkVSpecActionOutcome {
-  const existing = action.outcomes.find((outcome) => outcome.result === result);
-  if (existing) {
-    existing.location ??= location;
-    return existing;
-  }
-
-  const outcome: MarkVSpecActionOutcome = {
-    result,
-    location,
-    flowDirectives: [],
-    sideEffects: [],
-    errorCodes: [],
-    businessRules: [],
-    routeParams: [],
-    propertyLocations: {}
-  };
-  action.outcomes.push(outcome);
-  return outcome;
-}
-
-function getProcessStepOutcome(step: MarkVSpecProcessStep, result: string, location?: SourceLocation, startOccurrence = false): MarkVSpecActionOutcome {
+function getOutcome(
+  owner: MarkVSpecAction | MarkVSpecProcessStep, result: string, location: SourceLocation, startOccurrence = false
+): MarkVSpecActionOutcome {
   // Child bullets belong to the most recent occurrence. The legacy projection
   // still creates exactly one outcome per name, even for interleaved cases.
-  const last = step.outcomes.at(-1);
+  const last = "processSteps" in owner ? undefined : owner.outcomes.at(-1);
   const existing = startOccurrence ? undefined :
-    last?.result === result ? last : step.outcomes.find((outcome) => outcome.result === result);
+    last?.result === result ? last : owner.outcomes.find((outcome) => outcome.result === result);
   if (existing) {
     existing.location ??= location;
     return existing;
@@ -1241,29 +1281,6 @@ function getProcessStepOutcome(step: MarkVSpecProcessStep, result: string, locat
     routeParams: [],
     propertyLocations: {}
   };
-  step.outcomes.push(outcome);
+  owner.outcomes.push(outcome);
   return outcome;
-}
-
-function splitKeyValue(text: string): [string, string | undefined] {
-  const match = /^([^:]+):\s*(.*)$/.exec(text);
-  if (!match) {
-    return [text, undefined];
-  }
-
-  return [match[1], match[2]];
-}
-
-function splitReferenceList(value: string): string[] {
-  return value.split(/[,、]/u).map((item) => item.trim()).filter(Boolean);
-}
-
-function addPropertyLocation(
-  locations: Record<string, SourceLocation[]>,
-  key: string,
-  location: SourceLocation
-): void {
-  const existing = locations[key] ?? [];
-  existing.push(location);
-  locations[key] = existing;
 }

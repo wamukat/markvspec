@@ -226,8 +226,9 @@ function placements(c: HandoffContext, surface: ReaderSurface, rootKeys: FigureK
 
 export function renderFigures(c: HandoffContext, comparison: string, actions: string) {
   const { doc, t } = c;
+  const keepTemplateScope = doc.views.some(({ documentPreview }) => !!documentPreview.view.templatePreview);
   const copy = <T extends Marked>(item: T): T => item.documentRole !== "template" ? item : {
-    ...item, documentRole: undefined, properties: { ...item.properties, marker: badge(c, item) }
+    ...item, documentRole: keepTemplateScope ? item.documentRole : undefined, properties: { ...item.properties, marker: badge(c, item) }
   };
   const result = { ...doc.composed,
     elements: doc.composed.elements.map(copy), layoutGroups: doc.composed.layoutGroups.map(copy),
@@ -245,7 +246,7 @@ export function renderFigures(c: HandoffContext, comparison: string, actions: st
     const name = [figureName(c,i),result.screen.id,v.viewport,v.stateName,
       v.scenario ? t("表示例 ","Example ") + v.title : t("標準図","Standard view")].filter(Boolean).join(" · ");
     const wire = drawing(renderWireframeFor(result,v.viewport,v.stateName,false,undefined,
-      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true,controls.render),keys,controls);
+      v.modelValues,v.viewValues,v.displayEffects,v.scenarioSamples,v.scenarioRoute,true,true,controls.render,v),keys,controls);
     const placement = placements(c,s,keys,wire,fig,cache,base.get(v.viewport));
     if (!base.has(v.viewport) && !v.scenario) base.set(v.viewport,{ rows: placement.rows, label: link(fig,figureName(c,i)) });
 

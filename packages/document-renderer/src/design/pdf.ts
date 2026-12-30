@@ -1,5 +1,6 @@
 import type { RendererMessages } from "@markvspec/core";
 import { documentDesignCss, escapeHtml, wireframePrintScript } from "../index.js";
+import { stateFlowLabelLayoutScript } from "../state-flow-label-layout.js";
 import { renderScreenPreviewStyles } from "./preview-document-styles.js";
 import { renderPreviewPrintWireframeOverrideStyle } from "./preview-styles.js";
 
@@ -25,6 +26,12 @@ export function renderPdfHtml(body: string, id: string, locale: string, messages
       .document img { max-width:100%; max-height:135mm; object-fit:contain }
       .mermaid-render svg { max-width:100%; max-height:145mm }
       .document .spec-table td { overflow-wrap:anywhere }
+      /* Keep an empty state Actions summary compact enough to follow its tables. */
+      .action-spec-fragment:has(> h5:first-child + .spec-empty:last-child) {
+        display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.6em;
+        margin-top:4pt; break-inside:avoid;
+      }
+      .action-spec-fragment:has(> h5:first-child + .spec-empty:last-child) > :is(h5,.spec-empty) { margin:0 }
     }
     </style></head><body>
     <main class="content"><section class="preview">${body}</section></main>
@@ -61,6 +68,7 @@ export function renderPdfHtml(body: string, id: string, locale: string, messages
       row.append(cell);
     }
 
+    ${stateFlowLabelLayoutScript()}
     async function preparePrint() {
       const blocks = Array.from(document.querySelectorAll("[data-mermaid-source]"));
       const diagrams = blocks.map(block => {
@@ -69,15 +77,19 @@ export function renderPdfHtml(body: string, id: string, locale: string, messages
         node.textContent = block.dataset.failure;
         if (block.nextElementSibling?.matches("[data-mermaid-placeholder]")) block.nextElementSibling.remove();
         block.replaceWith(node);
-        return { node, source: block.textContent };
+        return { node, source: block.textContent, failure: block.dataset.failure };
       });
       await Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode().catch(() => image.replaceWith(image.alt + " (" + image.dataset.path + ")")))]);
       if (!window.mermaid) return;
       window.mermaid.initialize({ startOnLoad:false, securityLevel:"strict", theme:"default", deterministicIds:true, handDrawnSeed:42, suppressErrorRendering:true });
       for (const [index, diagram] of diagrams.entries()) {
         try {
-          diagram.node.innerHTML = (await window.mermaid.render("pdfDiagram" + index, diagram.source)).svg;
-        } catch { /* Keep the localized reason and the adjacent tables. */ }
+          const source = stateFlowMermaidSource(diagram.source, diagram.node);
+          diagram.node.innerHTML = (await window.mermaid.render("pdfDiagram" + index, source)).svg;
+          layoutStateFlowLabels(diagram.node);
+        } catch {
+          diagram.node.textContent = diagram.failure;
+        }
       }
       await document.fonts.ready;
     }

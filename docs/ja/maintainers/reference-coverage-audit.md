@@ -300,6 +300,16 @@ diagnostic coverage は `supportedDiagnosticMessageCodes()` を起点にしま�
 | `layout.invalidWrap` | warning | `wrap` の値が不正。 | [Layout](../reference/layout.md) | Covered |
 | `layout.wrapRequiresMetadata` | warning | `wrap` が Items 内にある。 | [Layout](../reference/layout.md) | Covered |
 | `layout.wrapRequiresRow` | warning | `row` 以外に `wrap` がある。 | [Layout](../reference/layout.md) | Covered |
+| `repeat.missingSource` | error | repeat の直下に src を指定する。 | [Layout](../reference/layout.md#repeat-layout) | Covered |
+| `repeat.nestedLayout` | error | レイアウトの反復を1段にする。 | [Layout](../reference/layout.md#repeat-layout) | Covered |
+| `repeat.invalidProperty` | error | repeat の子には仕様にある属性を書く。 | [Layout](../reference/layout.md#repeat-layout) | Covered |
+| `choiceGroup.missingMode` | error | multiple when で選択方式を指定する。 | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `choiceGroup.invalidOptions` | error | 候補一覧の参照と候補の属性名を確認する。 | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `choiceGroup.duplicateOptionId` | error | 同じ質問では候補 ID を重複させない。 | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `choiceGroup.multipleSelected` | error | 単一選択の質問のサンプルで、選択済みを1件以下にする。 | [ChoiceGroup](../reference/elements.md#choice-group) | Covered |
+| `previewScenario.samplesMissingLayout` | error | この文書に定義したレイアウト ID を使う。 | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Covered |
+| `previewScenario.samplesNonRepeatingLayout` | error | 反復を指定したレイアウトを使う。 | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Covered |
+| `previewScenario.invalidRepeatRows` | error | レイアウトのサンプルの rows と子の row を確認する。 | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | Covered |
 | `element.unknownType` | warning | Element heading が unsupported element type を使っている。 | [Elements](../reference/elements.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.missingTrigger` | warning | Action に element action、event、response receive trigger がない。 | [Actions](../reference/actions.md)、[Elements](../reference/elements.md)、[Sections](../reference/sections.md) | Covered |
 | `action.invalidTrigger` | warning | Action trigger が unsupported trigger shape。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
@@ -311,6 +321,45 @@ diagnostic coverage は `supportedDiagnosticMessageCodes()` を起点にしま�
 | `action.process.mixesResultClassificationAndImmediateEffects` | warning | 1つの Process step で result classification と direct immediate effect が混在。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.parallelProcess.caseShouldNotSetStateOrNavigate` | warning | parallel Process case が Resolve ではなく final state / navigation を設定している。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
 | `action.process.caseResponseWithoutReceive` | warning | `receive: response` なしで Process case が `response` を使っている。 | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | Covered |
+| `action.request.supersedePlacement` | error | 指定が request の直下にないか、子の箇条書きがある。 | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.request.supersedeDuplicate` | error | 同じ request に複数の指定がある。 | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.request.supersedeMultipleRequests` | error | 競合指定のある Process に複数の `request:` ブロックがある。 | [Actions](../reference/actions.md#request-supersession) | Covered |
+| `action.request.supersedeLayoutId` | error | 値が空欄か、単一の Layout ID ではない。 | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.request.supersedeMissingLayout` | error | 指定した Layout が文書内に定義されていない。 | [Grammar](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.placement` | error | Actions 節の箇条書きで、`row from:` が工程外（`From` など）や工程内の `case:` などの配下にあると、宣言行でエラーになる。宣言の子項目も各行でエラーになる。`#### Data` と節末の注記はこの検査の対象外。パラメーターのマップや工程の `result:` 内の同名キーは宣言として扱わない。 | [アクションの文法](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.duplicate` | error | 同じ工程の直下に `row from:` が複数あると、2件目以降の宣言行それぞれでエラーになる。 | [アクションの文法](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.elementId` | error | 工程直下の最初の宣言に値がないか、値が要素 ID（`E-*`）1件の形式に合わないと、その宣言行でエラーになる。 | [アクションの文法](../reference/grammar.md#action-grammar) | Covered |
+| `action.rowFrom.receive` | error | 同じ工程に解析済みの `row from:` 宣言と受信の詳細があると、`row from:` の行でエラーになる。 | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | Covered |
+| `action.rowFrom.undefinedElement` | error | 受信しない工程が、検証対象の文書（共通枠を使う場合は合成後の画面）に存在しない要素 ID を参照すると、宣言行でエラーになる。 | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | Covered |
+| `action.rowFrom.wrongAction` | error | 受信しない工程で、指定した要素は存在するが、要素の `action` 属性にも Tabs、Accordion、ActionMenu の項目にも宣言元の Action の指定がないと、宣言行でエラーになる。 | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | Covered |
+| `action.rowFrom.outsideRepeat` | error | 発火元が、ある表示幅では反復外にしか配置されていないか、どの表示幅にも配置されていないと、宣言行でエラーになる。一部の表示幅で未配置というだけでは、このエラーは出ない。 | [要素が所属する反復 Layout をたどる](../reference/layout.md#row-placement) | Covered |
+| `action.rowFrom.ambiguous` | error | 同じ表示幅で、発火元が別々に現れる反復 Layout にあるか、反復内と反復外の両方にあると、宣言行でエラーになる。同じ箇所に現れる反復 Layout 内で発火元を複数回配置しても、行の起点は1つになる。 | [要素が所属する反復 Layout をたどる](../reference/layout.md#row-placement) | Covered |
+| `action.rowFrom.scope` | error | Action 直下や工程外のケースの遷移引数の値に `${row.messageNo}` のような行参照を書くとエラーになる。解析済みの `row from:` がない工程では、ケースの遷移引数、工程のパラメーター、行を参照する条件（`when`、`skip when`、要求パラメーターの `send when`）も検査する。エラーは引数、パラメーター、条件の該当行に出る。 | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | Covered |
+| `validation.invalidRun` | error | 値には client または server を1つ書く。場所が未指定なら行を省く。 | [Validations](../reference/validations.md#validation-run) | Covered |
+| `validation.duplicateRun` | error | 検証定義ごとに run は1行にする。 | [Validations](../reference/validations.md#validation-run) | Covered |
+| `fieldValidation.placement` | error | validations for field を工程の直下に置く。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.fieldId` | error | validations for field に入力要素 ID を1件書く。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.firstViolationPlacement` | error | first violation を欄の検査指定の直下に置く。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.duplicateFirstViolation` | error | 欄の検査指定に first violation を1つだけ書く。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.firstViolationValue` | error | first violation の行に値を書かない。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.missingFirstViolation` | error | 欄の検査指定の下に first violation を追加する。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.emptyFirstViolation` | error | 列に検証 ID を1件以上書く。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.validationId` | error | 1行につき V-* の検証 ID を1件書く。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.duplicateField` | error | 入力欄を同じ工程で1回だけ指定する。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.undefinedField` | error | このファイルで定義した入力要素 ID を使う。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.nonInputField` | error | 入力できる要素を指定する。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.duplicateValidation` | error | 欄の検査列で同じ検証は1回だけ参照する。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `fieldValidation.undefinedValidation` | error | このファイルで定義した検証 ID を使う。 | [Actions](../reference/actions.md#field-validation-order) | Covered |
+| `ruleCheck.emptyFirstViolation` | error | 個別ルールが1件もない。 | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.duplicateFirstViolation` | error | 同じルールを判定列に複数回指定した。 | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.selfFirstViolation` | error | 判定列にルール自身を指定した。 | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.missingFirstViolation` | error | 判定列が未定義のルールを参照した。 | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.nestedFirstViolation` | error | 判定列を持つルールを別の判定列に指定した。 | [Business Rules](../reference/rules.md) | Covered |
+| `ruleCheck.missingCheckRule` | error | 判定が未定義のルールを参照した。 | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.missingIncludedRule` | error | 受信側の分岐が未定義のルールを参照した。 | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.includesWithoutReceive` | error | receive.response のない工程の分岐に違反を指定した。 | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.ambiguousIncludedCheck` | warning | 受信側の分岐に対応する判定を一意に特定できない。 | [Actions](../reference/actions.md) | Covered |
+| `ruleCheck.missingIncludedCheck` | warning | 参照先の工程に同じルール ID の判定がない。 | [Actions](../reference/actions.md) | Covered |
 | `unrepresented-source-text` | warning | source prose / list item が保持されるが MarkVSpec output に表現されない。 | [Grammar](../reference/grammar.md)、[制限事項](../reference/limitations.md) | Covered |
 | `partial.referenceMissing` | error | partial reference が Front Matter `references.partials` に宣言されていない。 | [ファイル形式](../reference/file-format.md)、[Sections](../reference/sections.md) | Covered |
 | `validation.ruleMissingElement` | error | validation rule が存在しない `E-*` element を target にしている。 | [Validations](../reference/validations.md)、[Elements](../reference/elements.md)、[ID](../reference/ids.md) | Covered |
@@ -339,6 +388,11 @@ diagnostic code inventory と照合します。row 欠落、user-facing coverage
 同じ user-facing fix を出すことを意味します。同じ code を出す source file が増えた場合、
 classification row にその source を追加しないと audit は fail します。
 
+`action.rowFrom.*` のうち、audit が発行箇所を自動検出するのは、診断コードを
+直接記述した `action-section-semantic.ts` の3件と `row-from.ts` の2件です。
+残りの4件は `row-from.ts` が `placementCodes` からコードを引いて発行します。
+発行箇所の自動検出はコードの直接記述を探すため、この4件は実装と照合します。
+
 | Diagnostic Code | Source Files | Classification | User-Facing Coverage | Notes |
 | --- | --- | --- | --- | --- |
 | `frontMatter.missingYaml` | `packages/core/src/markdown-document.ts` | Stable covered | [ファイル形式](../reference/file-format.md)、[はじめる](../start/index.md) | 同じ fix: YAML Front Matter を追加する。 |
@@ -351,6 +405,14 @@ classification row にその source を追加しないと audit は fail しま�
 | `layout.invalidWrap` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | `true` か `false` を指定する。 |
 | `layout.wrapRequiresMetadata` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | `#### Items` の前に移す。 |
 | `layout.wrapRequiresRow` | `packages/core/src/layout-domain.ts` | Stable covered | [Layout](../reference/layout.md) | 削除するか、対象の `row` に移す。 |
+| `repeat.missingSource` | `packages/core/src/repeat-validator.ts` | Stable covered | [Layout](../reference/layout.md#repeat-layout) | repeat の直下に src を指定する。 |
+| `repeat.nestedLayout` | `packages/core/src/repeat-validator.ts` | Stable covered | [Layout](../reference/layout.md#repeat-layout) | レイアウトの反復を1段にする。 |
+| `repeat.invalidProperty` | `packages/core/src/layout-section-semantic.ts` | Stable covered | [Layout](../reference/layout.md#repeat-layout) | repeat の子には仕様にある属性を書く。 |
+| `choiceGroup.missingMode` | `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | multiple when で選択方式を指定する。 |
+| `choiceGroup.invalidOptions` | `packages/core/src/markdown-section-semantic.ts`, `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | 候補一覧の参照と候補の属性名を確認する。 |
+| `choiceGroup.duplicateOptionId` | `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | 同じ質問では候補 ID を重複させない。 |
+| `choiceGroup.multipleSelected` | `packages/core/src/repeat-validator.ts` | Stable covered | [ChoiceGroup](../reference/elements.md#choice-group) | 単一選択の質問のサンプルで、選択済みを1件以下にする。 |
+| `previewScenario.invalidRepeatRows` | `packages/core/src/preview-scenario-section-semantic.ts` | Stable covered | [Preview Scenarios](../reference/sections.md#repeat-scenario-rows) | レイアウトのサンプルの rows と子の row を確認する。 |
 | `element.unknownType` | `packages/core/src/validator.ts` | Stable covered | [Elements](../reference/elements.md)、[Grammar](../reference/grammar.md) | 同じ fix: supported element type を使う。 |
 | `action.missingTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Elements](../reference/elements.md)、[Sections](../reference/sections.md) | 同じ fix: canonical trigger source を追加する。 |
 | `action.invalidTrigger` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: supported trigger shape を使う。 |
@@ -362,6 +424,38 @@ classification row にその source を追加しないと audit は fail しま�
 | `action.process.mixesResultClassificationAndImmediateEffects` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: effect を分類された case 配下へ置く。 |
 | `action.parallelProcess.caseShouldNotSetStateOrNavigate` | `packages/core/src/validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: final transition を Resolve に任せる。 |
 | `action.process.caseResponseWithoutReceive` | `packages/core/src/action-process-validator.ts` | Stable covered | [Actions](../reference/actions.md)、[Grammar](../reference/grammar.md) | 同じ fix: response-based case の前に response を receive する。 |
+| `action.request.supersedePlacement` | `packages/core/src/action-section-semantic.ts`, `packages/core/src/layout-section-semantic.ts`, `packages/core/src/markdown-section-semantic.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | request の直下に1行で書く。 |
+| `action.request.supersedeDuplicate` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | 同じ request 内の指定を1件までにする。 |
+| `action.request.supersedeMultipleRequests` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Actions](../reference/actions.md#request-supersession) | 要求ごとに Process を分ける。 |
+| `action.request.supersedeLayoutId` | `packages/core/src/action-section-semantic.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | L-ListRegion などの Layout ID を1件書く。 |
+| `action.request.supersedeMissingLayout` | `packages/core/src/validator.ts` | Stable covered | [Grammar](../reference/grammar.md#action-grammar) | 画面または部分画面で定義した Layout ID を使う。 |
+| `action.rowFrom.placement` | `packages/core/src/action-section-semantic.ts` | Stable covered | [アクションの文法](../reference/grammar.md#action-grammar) | `row from: E-DetailLink` をケースの外、工程見出しの直下に1行で置き、宣言の子項目を除く。 |
+| `action.rowFrom.duplicate` | `packages/core/src/action-section-semantic.ts` | Stable covered | [アクションの文法](../reference/grammar.md#action-grammar) | 行を選ぶ要素が `E-DetailLink` なら、その工程には `row from: E-DetailLink` の1行だけを残す。 |
+| `action.rowFrom.elementId` | `packages/core/src/action-section-semantic.ts` | Stable covered | [アクションの文法](../reference/grammar.md#action-grammar) | 空欄や複数 ID の指定を、`row from: E-DetailLink` のように要素 ID 1件の指定に直す。 |
+| `action.rowFrom.receive` | `packages/core/src/row-from.ts` | Stable covered | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | 受信工程から `row from:` を外し、応答で受け取ったデータを使う。押した行の値はリンクから始まる工程で読む。 |
+| `action.rowFrom.undefinedElement` | `packages/core/src/row-from.ts` | Stable covered | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | 宣言の ID を、`E-DetailLink` など、定義済みの発火元の要素 ID に直す。 |
+| `action.rowFrom.wrongAction` | `packages/core/src/row-from.ts` | Stable covered | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | 実際の発火元の ID を使うか、工程が `A-ReadThreadItem` に属するなら、発火元の要素か該当項目に `action: A-ReadThreadItem` を設定する。 |
+| `action.rowFrom.outsideRepeat` | `packages/core/src/row-from.ts` | Stable covered | [要素が所属する反復 Layout をたどる](../reference/layout.md#row-placement) | `E-DetailLink` を反復する `L-MobileMessage` の `Items` に置き、反復外にあった配置は移すか削除する。 |
+| `action.rowFrom.ambiguous` | `packages/core/src/row-from.ts` | Stable covered | [要素が所属する反復 Layout をたどる](../reference/layout.md#row-placement) | `E-DetailLink` を含む `L-MobileMessage` を同じ表示幅に2回置いた場合は、`L-MobileMessage` の配置を1箇所にする。 |
+| `action.rowFrom.scope` | `packages/core/src/row-from.ts` | Stable covered | [押した行から遷移の引数を取る](../reference/actions.md#row-from) | `messageNo: ${row.messageNo}` を使うケースを `row from: E-DetailLink` のある工程へ移す。後工程で使う場合は、値の受け渡しを明記する。 |
+| `validation.invalidRun` | `packages/core/src/validation-diagnostics-validator.ts` | Stable covered | [Validations](../reference/validations.md#validation-run) | 値には client または server を1つ書く。場所が未指定なら行を省く。 |
+| `validation.duplicateRun` | `packages/core/src/validation-diagnostics-validator.ts` | Stable covered | [Validations](../reference/validations.md#validation-run) | 検証定義ごとに run は1行にする。 |
+| `fieldValidation.fieldId` | `packages/core/src/action-field-validation-parser.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | validations for field に入力要素 ID を1件書く。 |
+| `fieldValidation.duplicateField` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | 入力欄を同じ工程で1回だけ指定する。 |
+| `fieldValidation.undefinedField` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | このファイルで定義した入力要素 ID を使う。 |
+| `fieldValidation.nonInputField` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | 入力できる要素を指定する。 |
+| `fieldValidation.duplicateValidation` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | 欄の検査列で同じ検証は1回だけ参照する。 |
+| `fieldValidation.undefinedValidation` | `packages/core/src/field-validation-trace.ts` | Stable covered | [Actions](../reference/actions.md#field-validation-order) | このファイルで定義した検証 ID を使う。 |
+| `ruleCheck.emptyFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | 個別ルールを1件以上並べる。 |
+| `ruleCheck.duplicateFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | 同じルールの記載を1件にする。 |
+| `ruleCheck.selfFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | 親とは別の個別ルールを指定する。 |
+| `ruleCheck.missingFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | 同じ文書に定義したルールの ID を使う。 |
+| `ruleCheck.nestedFirstViolation` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Business Rules](../reference/rules.md) | 判定列を持たない個別ルールを指定する。 |
+| `ruleCheck.missingCheckRule` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | 同じ文書の業務ルールの ID を判定に指定する。 |
+| `ruleCheck.missingIncludedRule` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | 同じ文書の業務ルールの ID を includes violation に指定する。 |
+| `ruleCheck.includesWithoutReceive` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | 応答を受信する工程の分岐に指定する。 |
+| `ruleCheck.ambiguousIncludedCheck` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | 参照先の工程と、その中の判定を一意にする。 |
+| `ruleCheck.missingIncludedCheck` | `packages/core/src/business-rule-trace.ts` | Stable covered | [Actions](../reference/actions.md) | ルール ID と応答の参照先を確認する。 |
 | `unrepresented-source-text` | `packages/core/src/source-text-diagnostics.ts` | Stable covered | [Grammar](../reference/grammar.md)、[制限事項](../reference/limitations.md) | 同じ fix: unsupported text を supported syntax または Notes に移す。 |
 | `partial.referenceMissing` | `packages/core/src/validator.ts` | Stable covered | [ファイル形式](../reference/file-format.md)、[Sections](../reference/sections.md) | 同じ fix: partial を Front Matter に定義する。 |
 | `validation.ruleMissingElement` | `packages/core/src/validation-diagnostics-validator.ts` | Stable covered | [Validations](../reference/validations.md)、[Elements](../reference/elements.md)、[ID](../reference/ids.md) | 同じ fix: validation rule を既存 element に向ける。 |

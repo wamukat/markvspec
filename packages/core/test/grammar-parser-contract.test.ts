@@ -18,7 +18,12 @@ test("grammar structured item contexts expose parser contract keys", () => {
     "action.top-level",
     "action.process-detail",
     "action.process-syntax",
+    "action.display-property",
+    "action.check-property",
+    "action.field-validation-property",
     "element.common-property",
+    "element.choice-group-property",
+    "element.choice-group-option-property",
     "element.tab-item.property",
     "element.accordion-item.property",
     "element.action-menu-item.property",
@@ -36,6 +41,7 @@ test("grammar structured item contexts expose parser contract keys", () => {
     "history-field.property",
     "history-entry.property",
     "layout.metadata",
+    "layout.repeat-property",
     "slot.definition"
   ] as const;
 

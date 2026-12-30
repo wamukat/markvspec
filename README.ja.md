@@ -4,6 +4,8 @@
 
 ## まず一画面で試す
 
+0.9.6 から 0.10.0 に更新する場合は、[入力検査で `run` を省略したときの変更点](https://wamukat.github.io/markvspec/ja/manual/upgrade/#validation-run-migration)を確認してください。
+
 1. [申込フォームを開く](https://wamukat.github.io/markvspec/examples/editor/form-submit-flow.html)。インストールは不要です。
 2. `E-SubmitButton` の下の `- label: Submit` を `- label: 申し込む` に変え、プレビューのボタンを確認します。処理は `A-SubmitRequest` のままです。
 3. **Download** で保存し、[VS Code で続きを書く](https://wamukat.github.io/markvspec/ja/manual/editor/)手順で開きます。[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wamukat.markvspec) から拡張機能 `wamukat.markvspec` をインストールし、F1 で **MarkVSpec: Open Preview** を選ぶと原文と図を並べられます。

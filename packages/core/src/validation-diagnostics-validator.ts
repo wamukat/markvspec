@@ -1,3 +1,4 @@
+import { reportError, reportWarning } from "./report.js";
 import {
   elementIdPattern,
   formGroupIdPattern,
@@ -42,11 +43,7 @@ export function validateValidationTargets(
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
   if (validationPropertyValues(validation, "target").length === 0) {
-    diagnostics.push({
-      severity: "error",
-      message: `Validation ${validation.id} must specify target.`,
-      line: validation.location.line
-    });
+    reportError(diagnostics, `Validation ${validation.id} must specify target.`, validation.location.line);
   }
 
   validationPropertyValues(validation, "target").forEach((target, index) => {
@@ -84,11 +81,11 @@ export function validateValidationRules(
   diagnostics: MarkVSpecDiagnostic[]
 ): void {
   if (validation.rules.length === 0 && validationPropertyValues(validation, "check").length === 0) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Validation ${validation.id} has no rules. Define rules or check entries.`,
-      line: validation.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Validation ${validation.id} has no rules. Define rules or check entries.`,
+      validation.location.line
+    );
     return;
   }
 
@@ -102,11 +99,11 @@ export function validateValidationRules(
           rule.location.line
         ));
       } else if (formGroupIdRegex.test(target) && !context.formGroupIds.has(target)) {
-        diagnostics.push({
-          severity: "error",
-          message: `Validation ${validation.id} rule ${rule.name} references missing form group ${target}.`,
-          line: rule.location.line
-        });
+        reportError(
+          diagnostics,
+          `Validation ${validation.id} rule ${rule.name} references missing form group ${target}.`,
+          rule.location.line
+        );
       }
     }
     validateElementBackedConstraint(validation, rule, context, diagnostics);
@@ -122,11 +119,11 @@ export function validateValidationErrorCodes(
     validationPropertyValues(validation, key).forEach((value, index) => {
       for (const errorCode of splitReferenceList(value)) {
         if (!errorCodeIds.has(errorCode)) {
-          diagnostics.push({
-            severity: "error",
-            message: `Validation ${validation.id} references missing error code ${errorCode}.`,
-            line: validation.propertyLocations[key]?.[index]?.line ?? validation.location.line
-          });
+          reportError(
+            diagnostics,
+            `Validation ${validation.id} references missing error code ${errorCode}.`,
+            validation.propertyLocations[key]?.[index]?.line ?? validation.location.line
+          );
         }
       }
     });
@@ -156,13 +153,15 @@ export function validateValidationScopeAndRun(
     }
   });
 
-  validationPropertyValues(validation, "run").forEach((run, index) => {
-    if (run !== "client") {
-      diagnostics.push({
-        severity: "warning",
-        message: `Validation ${validation.id} run ${run} is not recognized. Use client.`,
-        line: validation.propertyLocations["run"]?.[index]?.line ?? validation.location.line
-      });
+  const declaredRun = validation.properties.run;
+  const runs = Array.isArray(declaredRun) ? declaredRun : declaredRun === undefined ? [] : [declaredRun];
+  runs.forEach((run, index) => {
+    const line = validation.propertyLocations.run?.[index]?.line ?? validation.location.line;
+    if (index > 0) {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "validation.duplicateRun", { validationId: validation.id }, line));
+    }
+    if (run !== "client" && run !== "server") {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "validation.invalidRun", { validationId: validation.id, value: run }, line));
     }
   });
 }
@@ -179,11 +178,11 @@ export function validateBusinessRuleOutcomeCaseName(
   }
 
   const context = step ? `process step ${support.processStepLabel(step)} case ${outcome.result}` : `case ${outcome.result}`;
-  diagnostics.push({
-    severity: "warning",
-    message: `Action ${actionId} ${context} declares business rule ${outcome.businessRules.join(", ")}. Use case: ${businessRuleViolationCaseName} for business rule violations.`,
-    line: support.firstPropertyLine(outcome, "business rule") ?? support.firstPropertyLine(outcome, "business rules") ?? outcome.location?.line ?? step?.location.line
-  });
+  reportWarning(
+    diagnostics,
+    `Action ${actionId} ${context} declares business rule ${outcome.businessRules.join(", ")}. Use case: ${businessRuleViolationCaseName} for business rule violations.`,
+    support.firstPropertyLine(outcome, "business rule") ?? support.firstPropertyLine(outcome, "business rules") ?? outcome.location?.line ?? step?.location.line
+  );
 }
 
 export function validationPropertyValues(owner: { properties: Record<string, string | string[]> }, key: string): string[] {
@@ -234,11 +233,11 @@ function validateElementBackedConstraint(
     ? elementHasAnyInputMetadata(element, ["min length", "max length", "min-length", "max-length", "minlength", "maxlength"])
     : elementHasAnyInputMetadata(element, ["min", "max"]);
   if (!hasNeededMetadata) {
-    diagnostics.push({
-      severity: "warning",
-      message: `Validation ${validation.id} uses ${rule.name}: element, but target ${element.id} does not define matching ${rule.name} input metadata.`,
-      line: rule.location.line
-    });
+    reportWarning(
+      diagnostics,
+      `Validation ${validation.id} uses ${rule.name}: element, but target ${element.id} does not define matching ${rule.name} input metadata.`,
+      rule.location.line
+    );
   }
 }
 

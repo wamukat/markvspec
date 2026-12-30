@@ -95,7 +95,7 @@ export function renderPdfSource(sourcePath: string, options: PdfInput = {}) {
       if (!composed) {
         if (definition) definition.diagnostics = definition.diagnostics.map(d => ({ ...d, sourcePath: target }));
         if (definition && status === "loaded") {
-          result = composeMarkVSpecTemplate(definition, original);
+          result = composeMarkVSpecTemplate(definition, original, target || undefined, path);
         } else {
           original.diagnostics.push(...(definition?.diagnostics ?? []), {
             severity: "error", line: 1, message: `Template ${template ?? ""} (${templateSrc ?? ""}): ${status}.`

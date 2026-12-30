@@ -2,13 +2,23 @@
 
 <!-- markvspec-coverage:reference.page.validations -->
 
-入力検証（バリデーション）では、入力値を受け付ける条件と、失敗したときの表示先を分けて指定します。`V-*` は検証の ID です。
+入力検証（バリデーション）では、検査対象と入力欄の数に応じて節を選びます。検証に `V-*` の ID を付け、対象、入力値を受け付ける条件、失敗時の[エラーメッセージ](#error-messages)を定義します。操作で検証を使う場合は、`## Actions` に呼び出す工程と失敗時の表示先を書きます。
 
-- **入力欄が一つ**　[制約一覧](#common-constraints)で条件を選び、[エラー文](#error-messages)を設定します。条件を定義しただけでは送信は止まりません。[送信前に検査する実習](../manual/checks.md#送信前に形式を確かめる)で、検証結果を受け取り、失敗時に処理を止める指定を確認できます。
-- **複数の入力欄**　[Login](../../../examples/showcase/login-basic.html) の `V-LoginForm` はメールとパスワードの両方を検査します。`A-SubmitLogin.P1.invalid` は `L-MessageArea` に要素 `E-ValidationMessage` を表示します。
-- **条件によって検査を省く**　[検証対象と実行条件](#検証対象と実行条件)を指定します。権限や契約などの判断は[業務ルール](rules.md)で定義します。
+- **入力欄が一つ**なら `## Field Validations` に書き、[制約一覧](#common-constraints)から条件を選びます。
+- **複数の入力欄を比較する**なら `## Cross-field Validations` に書きます。
+- **URL の受信値**や[送信した回答の一覧](#validate-repeated-answers)を検査する場合は、`## Validations` に `target` で対象を、`check` で検査内容を指定します。
 
-`display.message` で検証結果の文言を使う場合は `V-*.messages` を参照します。`display.element` を使う場合は、指定した要素の文言が表示されます。
+画面状態などによって検査を行うかどうかが変わるときは、どの節でも [`when` で実行条件を記述](#検証対象と実行条件)できます。ただし、[URL の受信時](#entry-checks)には `when` を評価しません。サーバーかクライアントかは[検査場所](#validation-run)で指定します。権限や契約などの判断は[業務ルール](rules.md)で定義します。
+
+[受取コードの作例](../../../examples/08-contracts/validation-locations-ja.vspec.md)では、定義から失敗時の表示まで同じ ID をたどれます。
+
+1. **検査を定義する。** `## Field Validations` の `V-CodeRequired` は、`target: E-Code` で受取コード欄を指定します。`check` で入力を必須とし、`message` に「受取コードを入力してください。」と書きます。`when` は検査する場面、`run: client` は検査場所です。
+2. **呼び出す工程を確認する。** `## Actions` の `A-QuickCheck` を開き、工程 `P1` の `validations for field: E-Code` を見ます。`first violation:` の下に検証 ID `V-CodeRequired` があります。
+3. **失敗時の表示先と文言を照合する。** `A-QuickCheck.P1.invalid` の `display` で、`target: E-Code.error` が受取コード欄のエラー表示先を、`message: V-CodeRequired.messages` が検証の文言を指します。設計書の操作詳細で表示先を確かめ、表示文を入力検証表の `V-CodeRequired` と見比べます。
+
+検証を定義しただけでは送信は止まりません。[送信前に検査する実習](../manual/checks.md#送信前に形式を確かめる)で、検証結果を受け取り、失敗時に処理を止める指定を確認できます。
+
+`display.message` で検証の文言を使う場合は `V-*.messages` を参照します。`display.element` を使う場合は、指定した要素の文言が表示されます。[Login](../../../examples/showcase/login-basic.html) では `V-LoginForm` がメールとパスワードを検査し、`A-SubmitLogin.P1.invalid` が `L-MessageArea` に `E-ValidationMessage` を表示します。
 
 [検証対象の指定ミス](#targets) · [URL の受信値の検査と補完](#entry-checks)
 
@@ -22,7 +32,8 @@
 | 入力欄の形式、長さ、範囲、パターン | `Input` の `input rule`、または `NumberInput` の `min` / `max` / `step` |
 | 単項目の制約とエラー文 | `## Field Validations` |
 | 複数項目の比較 | `## Cross-field Validations`。条件付きの場合は `when` で検査する場面、`check` で判定内容を指定します。[ログイン情報の例](../manual/checks.md) |
-| 入口のパラメーターや、状態に応じた検査 | `## Validations` の `target` と `check`。実行条件は `when` |
+| 入口のパラメーターや、送信した回答の一覧の検査 | `## Validations` の `target` と `check` |
+| サーバーで行う入力検査 | 検証定義に [`run: server`](#validation-run) |
 | サーバーの応答で決まる入力欄ごとのエラー | `## Actions` の `case:` と入力欄のエラーを表示する `display` |
 | 権限、在庫、契約状態などの業務判断 | `## Business Rules` とサーバーの応答を受け取る `case:` |
 
@@ -37,6 +48,35 @@
 - **一般**　[条件付き検査](#検証対象と実行条件)と[入口検証](#entry-checks)では、入力欄や `${entry.page}` などの受信値を指定します。エラーを出す場所は操作の `display.target` で別に指定します。
 
 `target` の省略と、未定義の `E-*`、`F-*`、`L-*` の指定はエラーです。検査内容（制約・ルール・`check`）がないと警告が出ます。
+
+<div id="validation-run"></div>
+
+## 検査場所を指定する
+
+`## Field Validations`、`## Cross-field Validations`、`## Validations` のいずれでも、検証定義の直下に `run: client` または `run: server` を1回だけ書けます。省略した検査の場所は未指定です。検証の節は対象範囲を示し、`when` は時点や適用条件、`check` は判定内容を示します。節や条件、HTTP 要求の有無から場所を補うことはありません。
+
+```markdown markvspec-skip reason=requires-validation-context
+## Field Validations
+
+### V-SubmittedPasswordLength パスワードの上限
+
+- target: E-PasswordInput
+- run: server
+- when: ログイン要求を受信したとき
+- check: 32文字以内
+```
+
+同じ欄でブラウザーとサーバーの両方に検査があれば、別の `V-*` として定義します。ブラウザーの入力上限は要素の `input rule` に書きます。要素の制約から検証定義が追加されることはありません。
+
+[検査場所の作例](../../../examples/08-contracts/validation-locations-ja.vspec.md)を開くと、検査ごとに「クライアント」「サーバー」「未指定」を確認できます。空欄、未知の値、複数の値、重複した `run` はエラーになります。送信を止める条件や、[欄ごとの検査順](actions.md#field-validation-order)は Actions で指定します。以前の版との差は[移行案内](../manual/upgrade.md#validation-run-migration)を参照してください。
+
+<div id="validate-repeated-answers"></div>
+
+## 送信された回答を保持した定義と照合する
+
+サーバーに保持した定義と送信された回答の集合を照合する場合は `## Validations` に書けます。[質問票の回答の復元](../../../examples/08-contracts/repeated-question-errors-ja.vspec.md)では、まず V3 で定義の版を確認します。版が一致し、保持定義が空でない場合に V2 で必須質問をすべて検査します。送られなかった必須質問も未回答です。選んだ ID が同じ質問の送信候補にある場合だけ回答として数えます。必須区分は保持定義から取ります。
+
+`target: E-Answer` は回答欄の定義を指します。検査する質問の範囲と違反時に記録する内容は `check` や `rules` に書きます。共通文言は検証の `messages` に一度定義し、違反した質問 ID をそれぞれ記録します。次の GET 後の分岐で `V-RequiredQuestion.messages` を参照し、[`match by: questionId`](actions.md#match-by) により表示行を選びます。`run: server` は検査場所の指定です。送信内容と入力画面へ戻る条件は `request` と `case` で確かめます。
 
 ## 書ける構文
 
@@ -69,7 +109,7 @@
 
 `target` は必須です。`when` と `message` は省略できます。ただし、文言のない検証を操作の `display.message` から参照すると警告が出ます。
 
-表の `canonical` は内部で扱うキーの分類です。単項目・複合の節ではそれぞれ `scope` が `field`・`cross-field`、`run` が `client` に設定されます。一般の節ではこの補完はありません。診断列の `-` は、キー自体を認識した時点で診断がないことを示します。`scope` の明記や `run` の値に対する警告は説明欄で確認してください。
+表の `canonical` は標準の項目を示します。単項目・複合の節はそれぞれ `scope` を `field`・`cross-field` に設定し、一般の節では補いません。診断列の `-` はキー自体を認識したときの表示です。値や配置の診断は説明欄で確認してください。
 
 <!-- markvspec-generated:reference-validations:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
@@ -80,7 +120,7 @@
 | `description` | `canonical` | 出力対象 | - | 検査する内容の説明。 |
 | `target` | `canonical` | 出力対象 | - | [検証対象](#targets)を省略するとエラー。例 `target: E-EmailInput` |
 | `scope` | `canonical` | 出力対象 | - | 検証の範囲は節から決まります。明記すると警告が出ます。 |
-| `run` | `canonical` | 出力対象 | - | 検証の実行場所。`client` 以外は警告が出ます。 |
+| `run` | `canonical` | 出力対象 | - | 検査場所。検証定義の直下に `client` または `server` を1回指定できます。省略は未指定です。空値、不明な値、複数値、重複はエラーです。 |
 | `inputs` | `canonical` | 出力対象 | - | 複合検証で比較する入力欄の ID の一覧。 |
 | `rules` | `canonical` | 出力対象 | - | この検証に含めるルールの一覧。 |
 | `constraints` | `canonical` | 出力対象 | - | 入力値が満たす制約。例 `required`、`email` |
@@ -144,11 +184,12 @@
 
 ### エラーメッセージ
 
+- **検証全体で使う共通文**は `V-*` の見出し直下に `message` で書きます。共通文を複数定義する場合は `messages:` の子に並べます。`V-CodeRequired` の共通文は、印刷用 HTML の入力検証表で検証全体の行に一度だけ出ます。
+- **制約ごとの個別文**は `## Field Validations` の `constraints` の中で、`required` や `length` など各制約の子に `message` として書きます。印刷用 HTML では各制約の行に出ます。
+
+操作から `V-*.messages` を表示した図と、入力検証表の共通文・個別文を見比べてください。
+
 一つの `message` にあるカンマは文の一部です。`message: Use letters, numbers, and hyphens.` は一つの文言として読み取られます。
-
-印刷用 HTML の入力検証表では、共通の文言は検証全体の行に一度だけ、個別の文言は各制約の行に出ます。操作から `V-*.messages` を表示した図と、各制約にどの文言を対応させたかを示す表の両方を見てください。
-
-制約ごとに文言を変える場合は、`## Field Validations` の各制約に `message` として書きます。
 
 ```markdown markvspec-skip reason=requires-validation-context
 - constraints:

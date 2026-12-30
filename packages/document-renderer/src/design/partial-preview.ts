@@ -1,9 +1,10 @@
 import { appendDisplayOverlays } from "../display-overlays.js";
+import { partialScenarioPreview } from "../partial-scenario-preview.js";
+import { documentDisplayRenderer, type StateScreenReadModel } from "@markvspec/core/browser";
 import { isPartialId } from "./references.js";
 import { partialStateForTarget, PARTIAL_PREVIEW_MAX_DEPTH } from "../index.js";
 import { pathToFileURL } from "node:url";
 import {
-  baselineRenderOptions,
   resolveViewport,
   parseFieldErrorTarget,
   renderMarkVSpecHtml
@@ -22,6 +23,8 @@ type MarkVSpecDisplayEffect = NonNullable<MarkVSpecParseResult["actions"][number
 
 interface EmbedPartialPreviewOptions {
   showPartialMarkers?: boolean;
+  scenarioComposition?: StateScreenReadModel["scenarioComposition"];
+  templatePreview?: StateScreenReadModel["templatePreview"];
   result: MarkVSpecParseResult;
   html: string;
   viewport: string | undefined;
@@ -36,6 +39,8 @@ interface PartialTarget {
   targetId: string;
   matchesLayout?: (tag: string) => boolean;
   partialId: string;
+  reference?: MarkVSpecParseResult["layoutGroups"][number]["partial"];
+  documentRole?: "template";
   stateByScreenState: Map<string, string>;
   defaultState?: string;
   content?: string;
@@ -92,7 +97,9 @@ export function embedPartialPreviews(options: EmbedPartialPreviewOptions): strin
     [],
     0,
     options.fragmentValues,
-    options.showPartialMarkers
+    options.showPartialMarkers,
+    options.scenarioComposition,
+    options.templatePreview
   );
 }
 
@@ -109,7 +116,9 @@ function embedPartialPreviewsForResult(
   stack: string[],
   depth: number,
   fragmentValues?: EmbedPartialPreviewOptions["fragmentValues"],
-  showPartialMarkers = false
+  showPartialMarkers = false,
+  scenarioComposition?: StateScreenReadModel["scenarioComposition"],
+  templatePreview?: StateScreenReadModel["templatePreview"]
 ): string {
   let output = html;
   const hosts = partialTargets(result, viewport);
@@ -139,23 +148,33 @@ function embedPartialPreviewsForResult(
       output = replaceTargetContents(output, targetId, renderPartialPreviewPlaceholder(`Missing partial: ${partialId}`), partialId, paths?.get(partialId), target.matchesLayout);
       continue;
     }
-    const partialState = partialStateForTarget(target, partial, screenState);
+    const hostState = target.documentRole === "template" && templatePreview ? templatePreview.state : screenState;
+    const partialState = partialStateForTarget(target, partial, hostState);
+    const selection = target.reference && scenarioComposition?.partialsByPlacement.get(target.reference);
+    const child = partialScenarioPreview(partial, partialState, selection, partials, viewport);
+    if (!child.valid) continue;
     const childViewport = resolveViewport(partial, viewport);
-    const partialHtml = embedPartialPreviewsForResult(partial, renderMarkVSpecHtml(partial, {
-      includeConditionalContent: false,
+    const childOptions: MarkVSpecRenderOptions = {
+      ...child.options,
       viewport: childViewport,
       renderControl: fragmentValues?.renderControl,
-      ...baselineRenderOptions(partial, partialState),
       messages: messagesForResult(partial),
       markerVisibility: { layout: showPartialMarkers, element: showPartialMarkers, action: showPartialMarkers },
       markerLink,
       includeStyles: false
-    }), childViewport, partialState, partials, paths, messagesForResult, markerLink, [], [...stack, partialId], depth + 1,
-      { renderControl: fragmentValues?.renderControl }, showPartialMarkers);
+    };
+    const childHtml = renderMarkVSpecHtml(partial, {
+      ...childOptions,
+      renderDisplay: documentDisplayRenderer(partial, child.effects, childOptions)
+    });
+    const partialHtml = embedPartialPreviewsForResult(partial, childHtml, childViewport, child.options.state, partials, paths,
+      messagesForResult, markerLink, child.effects, [...stack, partialId], depth + 1, childOptions, showPartialMarkers,
+      child.composition);
     output = replaceTargetContents(output, targetId, namespacePartialPreviewRenderKeys(partialHtml, targetId, partialId), partialId, paths?.get(partialId), target.matchesLayout);
   }
   return appendDisplayOverlays(output, result, displayEffects, {
     ...fragmentValues,
+    templatePreview,
     viewport,
     state: screenState,
     messages: messagesForResult(result),
@@ -249,14 +268,16 @@ function partialTargetsFromDisplayEffects(displayEffects: MarkVSpecDisplayEffect
     });
 }
 
-export { documentDisplayRenderer } from "@markvspec/core/browser";
+export { documentDisplayRenderer };
 
 function partialTargetFromLayout(group: MarkVSpecParseResult["layoutGroups"][number]): PartialTarget {
   const stateByScreenState = new Map(Object.entries(group.partial?.states ?? {}));
 
   return {
     targetId: group.id,
+    documentRole: group.documentRole,
     partialId: group.partial?.id ?? "",
+    reference: group.partial,
     stateByScreenState,
     line: firstPropertyLine(group, "partial states") ?? firstPropertyLine(group, "partial") ?? group.location.line
   };

@@ -8,6 +8,14 @@ const examples = new Map(readdirSync("../../examples", { recursive: true, encodi
   .filter(f => /vspec(?:\.project)?\.md$/u.test(f))
   .map(f => [f.replaceAll("\\","/"),readFileSync("../../examples/"+f,"utf8")]));
 
+function sourceLine(source: string, declaration: string): number {
+  const lines = source.split("\n");
+  const index = lines.indexOf(declaration);
+  assert.notEqual(index, -1, declaration);
+  assert.equal(lines.lastIndexOf(declaration), index, declaration + " must identify a unique source line");
+  return index + 1;
+}
+
 async function render(entry: string, sources = examples) {
   const result = await exportHandoff({entry,sources},"html");
   assert.ok(result.ok,entry + " " + JSON.stringify(result.diagnostics));
@@ -148,7 +156,8 @@ test("history field continuation rows identify the declaring key across page bre
   for (const text of [original, original.replaceAll(/^  (label|required|type):/gmu,"  - $1:")]) {
     const $ = await render(entry,new Map([[entry,text]]));
     const lines = text.split("\n");
-    for (const [n, key] of [[191,"date"],[196,"author"],[201,"ticket"],[206,"approvedBy"]] as const) {
+    for (const key of ["date", "author", "ticket", "approvedBy"]) {
+      const n = sourceLine(text, "- " + key);
       for (const child of [n+1,n+2,n+3]) {
         const cells = $("#d1-l" + child).closest("tr").children();
         assert.equal(cells.first().find("a").attr("href"),"#d1-l" + n);
@@ -167,12 +176,13 @@ test("only the parser assigns history property owners, including compact, unknow
     const text = original.replace("  label: Date\n  required: true\n  type: date",
       "  - label:Date\n" + separator + "  - required: true\n  - type: date");
     const $ = await render(entry,new Map([[entry,text]]));
-    const owner = (line: number) => $("#d1-l"+line).closest("tr").find('a[href="#d1-l191"]').text();
-    assert.equal(owner(192),"date");
-    const offset = separator ? 1 : 0;
-    for (const line of [193,194]) {
-      assert.equal($("#d1-l"+(line+offset)).length,1);
-      assert.equal(owner(line+offset),attached ? "date" : "");
+    const date = sourceLine(text, "- date");
+    const owner = (line: number) => $("#d1-l" + line).closest("tr").find('a[href="#d1-l' + date + '"]').text();
+    assert.equal(owner(sourceLine(text, "  - label:Date")), "date");
+    const firstProperty = date + (separator ? 3 : 2);
+    for (const line of [firstProperty, firstProperty + 1]) {
+      assert.equal($("#d1-l" + line).length, 1);
+      assert.equal(owner(line), attached ? "date" : "");
     }
   }
 });
@@ -196,14 +206,19 @@ test("outcome index separates inherited conditions, trigger events, checks and i
 test("outcome index links to long text in full and separately to both required inputs", async () => {
   const name = "06-structured-sections/history-and-errors.vspec.md";
   const text = "begin " + "an <example> & a word ".repeat(260) + "end";
-  const $ = await render(name, new Map([[name, examples.get(name)!.replace(
-    "text: Display name and notification email are required.", "text: " + text)]]));
+  const source = examples.get(name)!.replace("text: Display name and notification email are required.", "text: " + text);
+  const $ = await render(name, new Map([[name, source]]));
   const index = $("table").first();
   const row = index.find('a[href="#d1-l103"]').closest("tr");
-  for (const n of [108,109,74]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length,1);
-  for (const n of [153,154,155]) assert.equal($("#d1-l102").closest("tr").find('a[href="#d1-l' + n + '"]').length,1);
+  const messageLine = sourceLine(source, "- text: " + text);
+  for (const n of [108, 109, messageLine]) assert.equal(row.find('a[href="#d1-l' + n + '"]').length, 1);
+  const firstInput = sourceLine(source, "- inputs:") + 1;
+  assert.deepEqual(source.split("\n").slice(firstInput - 1, firstInput + 1), ["  - E-DisplayNameInput", "  - E-EmailInput"]);
+  for (const n of [firstInput, firstInput + 1, sourceLine(source, "- check: display name and notification email are both present")]) {
+    assert.equal($("#d1-l102").closest("tr").find('a[href="#d1-l' + n + '"]').length, 1);
+  }
   assert.match(row.text(), /See definition for full text/u);
-  assert.ok($("#d1-l74").closest("tr").text().includes(text));
+  assert.ok($("#d1-l" + messageLine).closest("tr").text().includes(text));
   assert.ok(!row.text().includes("begin "));
   assert.equal(row.find("example").length,0);
   assert.doesNotMatch(row.text(), /could not be saved/u);
@@ -235,11 +250,15 @@ test("business rule messages cite each plural message line, separately from a fi
   const text = examples.get(entry)!.replace("This email address is already registered.", "$&\n  - Try a different address.");
   const $ = await render(entry, new Map([[entry, text]]));
   const index = $("table").first();
-  const duplicate = index.find('a[href="#d1-l230"]').closest("tr");
-  assert.match(duplicate.text(), /duplicate.*registered\. \[L230\].*Try a different address\. \[L231\]/u);
-  assert.equal(duplicate.find('a[href="#d1-l231"]').length,1);
-  assert.equal(duplicate.find('a[href="#d1-l221"]').length,0);
-  assert.equal(index.find('a[href="#d1-l221"]').length,1);
+  const first = sourceLine(text, "  - This email address is already registered.");
+  const second = sourceLine(text, "  - Try a different address.");
+  const fieldMessage = sourceLine(text, "    - message: Email is required.");
+  const duplicate = index.find('a[href="#d1-l' + first + '"]').closest("tr");
+  assert.match(duplicate.text(), /duplicate.*registered\..*Try a different address\./u);
+  assert.equal(duplicate.find('a[href="#d1-l' + first + '"]').text(), "[L" + first + "]");
+  assert.equal(duplicate.find('a[href="#d1-l' + second + '"]').text(), "[L" + second + "]");
+  assert.equal(duplicate.find('a[href="#d1-l' + fieldMessage + '"]').length, 0);
+  assert.equal(index.find('a[href="#d1-l' + fieldMessage + '"]').length, 1);
 });
 
 test("template actions and displays have separate indexes per composition and cite the declaring file", async () => {
@@ -301,7 +320,11 @@ test("a guard following constraints does not replace the constraint's own when",
   const text = examples.get(entry)!.trimEnd() + "\n- when: idle\n";
   const $ = await render(entry, new Map([[entry, text]]));
   const index = $("#d1-l118").closest("table");
-  assert.match(index.text(), /Validate when idle \[L169\].*Apply constraint when E-AgeInput.value is present \[L167\]/u);
+  const validationGuard = sourceLine(text, "- when: idle");
+  const constraintGuard = sourceLine(text, "    - when: E-AgeInput.value is present");
+  assert.match(index.text(), /Validate when idle.*Apply constraint when E-AgeInput.value is present/u);
+  assert.equal(index.find('a[href="#d1-l' + validationGuard + '"]').text(), "[L" + validationGuard + "]");
+  assert.equal(index.find('a[href="#d1-l' + constraintGuard + '"]').text(), "[L" + constraintGuard + "]");
   assert.doesNotMatch(index.text(), /Apply constraint when idle/u);
 });
 

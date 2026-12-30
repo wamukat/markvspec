@@ -120,7 +120,7 @@ function renderProjectDiagnosticsSpec(project: MarkVSpecProjectLoadResult, messa
       [pLabel(messages, "severity"), pLabel(messages, "line"), pLabel(messages, "message")],
       project.diagnostics.map((diagnostic) => [
         renderDiagnosticSeverity(diagnostic.severity),
-        diagnostic.line ? String(diagnostic.line) : "",
+        text([diagnostic.sourcePath?.split(/[\\/]/u).at(-1), diagnostic.line].filter(Boolean).join(":")),
         text(renderDiagnosticMessageForLocale(diagnostic, project.project.project.frontMatter["locale"]))
       ])
     )}

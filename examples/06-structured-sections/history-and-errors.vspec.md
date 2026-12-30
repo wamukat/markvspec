@@ -149,6 +149,7 @@ referenced from the same flow.
 
 - marker: V1
 - target: F-AccountSettings
+- run: client
 - inputs:
   - E-DisplayNameInput
   - E-EmailInput

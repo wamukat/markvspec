@@ -7,7 +7,10 @@ Define each screen item under `## Elements`. Its heading gives the ID and type. 
 | Question | Look up |
 | --- | --- |
 | What names the control or supplies its value? | [`label`, `text` and `value`](#text-label-and-value) |
+| How can a group switch between single and multiple selection for each question? | [ChoiceGroup](#choice-group) |
 | Where does displayed data come from? | [Source metadata](#element-source-metadata) and [display references](#display-references) |
+| What determines the value and visibility of an input in VS Code preview? | [Input value order and visibility](#input-value-order-and-visibility) |
+| Why does a type such as `Widget` raise a warning? | [Unknown element types](#unknown-element-types) |
 | Which properties apply? | [Element types](#common-types) and [common properties](#common-properties) |
 | When is an item visible or enabled? | [States](../guide/states.md) and [layout conditions](../guide/layout.md) |
 
@@ -56,6 +59,8 @@ To show a marker in the preview, prefix the ID with a number and a colon.
 
 Both declarations use the type `Paragraph`. Refer to the element as `E-HelpText` in the layout, leaving out the marker.
 
+## Element types
+
 ### Common Types
 
 Each type links to a diagram and source in the [element gallery](../guide/gallery.md). Indent choices under `- options:`.
@@ -82,20 +87,6 @@ These keys supplement the [common properties](#common-properties). A dash means 
 | [`Tabs`](../guide/gallery.md#part-tabs) | Mutually exclusive panels inside one screen. | `active`, `items` |
 | [`ActionMenu`](../guide/gallery.md#part-actionmenu) | Contextual actions for a row or item. | `open`, `open when`, `placement`, `items` |
 
-### Input type and validation
-
-Directly under Input, `type` sets the HTML input type and defaults to `text`. Verify `type="email"` in the exported HTML. Unknown strings pass through without a reliable warning. Under `input rule` the same key describes a constraint for the specification table. Changing only that key leaves the control unchanged. To stop submission, add [validation and an action branch](../guide/validation.md).
-
-### Priority, meaning and defaults
-
-For a main destructive action, write `variant: primary` and `tone: danger` on separate lines. Both are optional and independent. Primary buttons have a dark background. Compare secondary with tertiary and neutral with an omitted tone in the source, since the preview can look identical. Unlisted variants and tones do not trigger warnings.
-
-Buttons default to their standard appearance without a size attribute. Toast defaults to `top-right` and `medium` duration. Unlisted values for these three properties trigger warnings.
-
-- `Button` · `size` — `small`, `medium`, `large`
-- `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
-- `Toast` · `duration` — `short`, `medium`, `long`, `manual`
-
 ### Other Showcase Types
 
 Use a specialized type to express a distinction. For example, date entry and date selection share the same keys. Both render as an HTML date input in the preview.
@@ -104,6 +95,7 @@ Use a specialized type to express a distinction. For example, date entry and dat
 | --- | --- | --- |
 | [`Checkbox`](../guide/gallery.md#part-checkbox) | Single consent box | `checked` |
 | [`CheckboxGroup`](../guide/gallery.md#part-checkboxgroup) | Several visible choices | `name`, `options` |
+| [`ChoiceGroup`](../guide/gallery.md#part-choicegroup) | Row-dependent single or multiple selection | `name`, `multiple when`, `options` |
 | [`RadioGroup`](../guide/gallery.md#part-radiogroup) | One of several visible choices | `name`, `options` |
 | [`Switch`](../guide/gallery.md#part-switch) | On/off setting | `checked` |
 | [`Textarea`](../guide/gallery.md#part-textarea) | Multiline text | `placeholder`, `rows`, `width` |
@@ -121,18 +113,46 @@ Use a specialized type to express a distinction. For example, date entry and dat
 | [`Icon`](../guide/gallery.md#part-icon) | Symbol with a specific meaning | `name` |
 | [`Divider`](../guide/gallery.md#part-divider) | Separator between groups | — |
 
-### Width
+<div id="choice-group"></div>
 
-The ten types listing `width` accept `short`, `medium`, `long` and `full` as relative sizes. The [search field](../../../examples/showcase/event-triggers.html) uses `width: medium`.
+<div id="use-a-different-selection-mode-and-options-per-question"></div>
 
-- On `Input`, `width: 240px` raises a warning. On `Button`, `width: medium` raises an informational diagnostic for an extension property. Both values are preserved but neither changes the width. See [dimension limits](limitations.md#read-input-widths-in-existing-files).
-- An unknown type such as `Widget` raises a warning. A placed `### E-Help Widget` with only `label: Help` can show the word Help without supplying a dedicated control. [Grammar diagnostics and output](grammar.md#structured-item-classification) distinguish preserved extension properties from text retained only in the source.
+### ChoiceGroup selection modes and options
 
-### Rows and numeric steps
+Use `ChoiceGroup` inside a repeated layout when the row determines whether the group is single-select or multiple-select. For a fixed selection mode, use `RadioGroup` or `CheckboxGroup`.
 
-For Textarea, `rows: 4` sets visible rows, without limiting input length. Minimum height can mask small differences. Omitted, nonpositive or nonnumeric values fall back to 3. `2.6` and `6abc` yield 2 and 6 respectively.
+```markdown markvspec-skip reason=requires-cross-section-context
+### E-Answer ChoiceGroup
 
-On NumberInput use a positive `step` such as `0.5`, or `any` for arbitrary decimals. The HTML default is 1. Values such as `0`, `-1` or `abc` pass through to HTML but give no valid increment. These mistakes in `rows` and `step` do not raise value warnings. Inspect the attributes in classic HTML with browser developer tools. Use [validations](validations.md#common-constraints) for bounds.
+- multiple when: ${row.multiSelect}
+- options:
+  - src: ${row.answerOptions}
+  - label: answerContent
+  - value: answerId
+  - selected: defaultSelected
+```
+
+`multiple when` is required. A true value enables multiple selection, a false value enables single selection, and a missing value leaves the mode unevaluated. `options.src` reads the options for the current question. The `label`, `value` and `selected` keys name properties of one option, while `${row...}` refers to the question. Option identity comes from the ID. Different IDs may share a label, and different questions may share an ID. A duplicate ID within one question or multiple selected options in a single-select question triggers a diagnostic.
+
+Single-selection exclusivity applies within one question. A false `selected` value represents an unselected option. An omitted property or value leaves the option's initial selection unevaluated. An empty options list displays zero options. Place the group in a [repeated layout](layout.md#repeat-layout) and use [scenario rows](sections.md#repeat-scenario-rows) to try different modes and options.
+
+`E-Answer.value` represents the list of selected option IDs for the current question. In [Restoring questionnaire answers](../../../examples/08-contracts/repeated-question-errors.vspec.md), the two choices labelled “Gym” count as distinct options because their IDs are `C1` and `C2`. See [request parameters for repeated rows](actions.md#repeated-request-sources) for how to send selected IDs and option details.
+
+### Message Type
+
+Do not use `Message` for new source. It is too broad to tell the preview what
+kind of UI is intended.
+
+- Use `Banner` for page or form-level feedback.
+- Use `Text` for compact inline messages.
+- Use `Paragraph` for longer explanatory copy.
+- Use `Toast` for temporary action feedback.
+
+### Unknown element types
+
+An unknown type such as `Widget` raises a warning. A placed `### E-Help Widget` with only `label: Help` can show the word Help without supplying a dedicated control. [Grammar diagnostics and output](grammar.md#structured-item-classification) distinguish preserved extension properties from text retained only in the source.
+
+## Element properties
 
 ### Common Properties
 
@@ -190,13 +210,55 @@ Element type-specific item properties are defined by these contexts.
 
 Write validation rules and error messages in `## Field Validations`. Element-level `constraints` and `error:` are not current MarkVSpec syntax.
 
+### Text, Label, And Value
+
+Use these three properties consistently:
+
+- `text`: visible copy on read-only display elements. Use this for new
+  `Heading`, `Paragraph`, `Text`, `Banner`, and `Toast` entries.
+- `label`: visible name of a control or link. Use it for `Button`, `Input`,
+  `Select`, `Checkbox`, `RadioGroup`, `Switch`, and `Link`.
+- `value`: current value, binding name, or sample value for input-like elements. See [when initial value applies](#display-references).
+
+For a new `Heading`, set `level` and `text`. If a heading already has a `label`, as in [Hello Screen](../start/index.md#hello-source), edit its value. To switch to `text`, replace `label`. If you keep both, `label` takes precedence.
+
+### Input type and validation
+
+Directly under Input, `type` sets the HTML input type and defaults to `text`. Verify `type="email"` in the exported HTML. Unknown strings pass through without a reliable warning. Under `input rule` the same key describes a constraint for the specification table. Changing only that key leaves the control unchanged. To stop submission, add [validation and an action branch](../guide/validation.md).
+
+<div id="priority-meaning-and-defaults"></div>
+
+### Visual emphasis, button size and toast defaults
+
+For a main destructive action, write `variant: primary` and `tone: danger` on separate lines. Both are optional and independent. Primary buttons have a dark background. Compare secondary with tertiary and neutral with an omitted tone in the source, since the preview can look identical. Unlisted variants and tones do not trigger warnings.
+
+Buttons default to their standard appearance without a size attribute. Toast defaults to `top-right` and `medium` duration. Unlisted values for these three properties trigger warnings.
+
+- `Button` · `size` — `small`, `medium`, `large`
+- `Toast` · `placement` — `top-right`, `top-left`, `bottom-right`, `bottom-left`, `top`, `bottom`
+- `Toast` · `duration` — `short`, `medium`, `long`, `manual`
+
+### Width
+
+The ten types listing `width` accept `short`, `medium`, `long` and `full` as relative sizes. The [search field](../../../examples/showcase/event-triggers.html) uses `width: medium`.
+
+On `Input`, `width: 240px` raises a warning. On `Button`, `width: medium` raises an informational diagnostic for an extension property. Both values are preserved but neither changes the width. See [dimension limits](limitations.md#read-input-widths-in-existing-files).
+
+### Rows and numeric steps
+
+For Textarea, `rows: 4` sets visible rows, without limiting input length. Minimum height can mask small differences. Omitted, nonpositive or nonnumeric values fall back to 3. `2.6` and `6abc` yield 2 and 6 respectively.
+
+On NumberInput use a positive `step` such as `0.5`, or `any` for arbitrary decimals. The HTML default is 1. Values such as `0`, `-1` or `abc` pass through to HTML but give no valid increment. These mistakes in `rows` and `step` do not raise value warnings. Inspect the attributes in classic HTML with browser developer tools. Use [validations](validations.md#common-constraints) for bounds.
+
+## Display content and sources
+
 ### Display Content Spec
 
 Use the marker and ID to find the element heading in the source.
 
 - **Location and Content** — Match a property such as `label`, `text` or `value` with its value. One element can have separate rows for different locations.
 - **Format and Source** — Check `format` and the property’s `kind` and `source`. See [display references](#display-references) for fallback order.
-- **Condition** — Check the element’s `visible when` and other conditions along with placement conditions on parent layouts.
+- **Condition** — Check the element’s `visible when`, `hidden when` and other conditions along with placement conditions on parent layouts.
 
 Element `description` appears in the screen element summary’s Description column. The [classic PDF Properties table](output.md#rules) lists properties without dedicated columns for form groups, validations, business rules and error codes. It excludes element extensions. Return to [editing elements](../guide/elements.md).
 
@@ -263,31 +325,11 @@ metadata still wins for each property in Display Content Spec rows, so a single
 element can mix `label` from `i18n`, `value` from `data`, and `src` from
 `asset`.
 
-### Text, Label, And Value
-
-Use these three properties consistently:
-
-- `text`: visible copy on read-only display elements. Use this for new
-  `Heading`, `Paragraph`, `Text`, `Banner`, and `Toast` entries.
-- `label`: visible name of a control or link. Use it for `Button`, `Input`,
-  `Select`, `Checkbox`, `RadioGroup`, `Switch`, and `Link`.
-- `value`: current value, binding name, or sample value for input-like elements. See [when initial value applies](#display-references).
-
-For a new `Heading`, set `level` and `text`. If a heading already has a `label`, as in [Hello Screen](../start/index.md#hello-source), edit its value. To switch to `text`, replace `label`. If you keep both, `label` takes precedence.
-
-### Message Type
-
-Do not use `Message` for new source. It is too broad to tell the preview what
-kind of UI is intended.
-
-- Use `Banner` for page or form-level feedback.
-- Use `Text` for compact inline messages.
-- Use `Paragraph` for longer explanatory copy.
-- Use `Toast` for temporary action feedback.
-
 ## Display references
 
-Use `value` for input and selection, `text` for read-only copy and `label` for the control name. See [Decisions](../../../examples/showcase/decisions.html).
+To check a value in VS Code preview, start with [input value order and visibility](#input-value-order-and-visibility). The last two subsections cover testing with your own data.
+
+Use `value` for input and selection, `text` for read-only copy and `label` for the control name. In [Decisions](../../../examples/showcase/decisions.html), the name comes from the model and the notice comes from a business rule result.
 
 ```markdown markvspec-skip reason=requires-cross-section-context
 ### E-Name Input
@@ -302,16 +344,41 @@ Use `value` for input and selection, `text` for read-only copy and `label` for t
 - text: ${rule.notice}
 ```
 
-A label can also use `${model.profile.caption}`. Origin precedence in the display specification is property `kind`, `computed` for rule results, `data` for model and view references, `fixed` for a literal label alongside a data value, then element `source`. Literal copy defaults to `fixed`. Declare ambiguous origins explicitly. Expressions in `src` describe external sources, including view and data. Direct `${view.*}` refers to declared View Context. Local input and expired entry values are unavailable.
+A label can also use a reference such as `${model.profile.caption}`.
 
-**To check which value appears**, pass the screen specification and a separate JSON file containing the values at that moment to [the CLI’s `evaluate` command](./cli.md#evaluation). Read the result in the terminal. Keep the JSON input separate from the Markdown specification.
+### Input value order and visibility
 
-Supply `model`, `rule` and `view` in the `evaluate` JSON. A `snapshot` is available only through the rendering API. Neither the source document, VS Code preview nor CLI HTML/PDF accepts this option. Element ID entries in `edits`, including empty strings, override a referenced `value` without writing back. An explicit `initial value` can initialize a control while the table still reports an unknown reference. Scenarios and samples cannot replace it. Inspect Display references for reasons and check parent visibility separately.
+When an `Input` uses a reference, the renderer picks its value in this order.
 
-The wireframe and state specifications evaluate `${rule.*}` visibility on both parent layouts and elements. Unresolved conditions stay marked as unevaluated. Display references distinguish `${view.*}` values in precedence order: supplied, default sample (sample), then declaration fallback (default).
+1. Use the edit if one was supplied. An empty string counts as an edit and leaves the field blank even when the reference contains a name. The source value and `label` stay the same.
+2. Use the result of the `value` reference when there is no edit.
+3. Use `initial value` when the reference is unevaluated and an initial value is set.
+
+If no value is available, the wireframe shows `[not evaluated in preview]`. Preview scenarios and `sample` cannot replace the reference. Even when the control shows its initial value, look up the element ID and property (for example, `E-Name.value`) in the **Display references** table in VS Code preview to see the expression and the reason it is unevaluated.
+
+If the element is missing from the wireframe, check `visible when` and `hidden when` on both the element and its parent layouts. The wireframe and state specifications evaluate `${rule.*}` visibility on both. If a condition cannot be evaluated, it is marked as unevaluated.
+
+`${view.*}` refers to a declared [View Context](./sections.md#view-context) value. In VS Code, the **Display references** table uses the value from the sample named `default` if it contains that key. The table marks this origin as `sample`. Otherwise it uses the declaration’s fallback value, marked `default`. If a state view uses a different sample, check the scenario’s `view` setting as well.
+
+### Find the source in Display Content Spec
+
+Display Content Spec classifies the source in this order. It uses the property's `kind`, `computed` for rule references, `data` for model and view references, `fixed` for a literal label alongside a data value, then the element's `source`. Literal copy defaults to `fixed`. Declare the source of external expressions explicitly. Expressions in `src` describe external sources, including view and data. Local `input` and expired `entry` values are unavailable to display references.
+
 In [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html), find marker `4` (`E-DisplayName`) in **Display Content Spec**. On the `value` row, `Content` shows the example value `Morgan Lee` and its source `${data.member.displayName}`. The separate `Source` column gives the category from `kind: data`.
 
 ![For marker 4, the label is classified as i18n and the value Morgan Lee as data](../../assets/walkthrough/ref-origin.png)
+
+### Check display values with CLI `evaluate`
+
+To check specific values, pass the Markdown screen specification and a separate JSON file to [the CLI's `evaluate` command](./cli.md#evaluation). Supply the values you want to test in `model`, `rule` and `view`, then read the result in the terminal.
+
+A value supplied in the JSON `view` for a declared key takes precedence over the sample and the declaration’s default. In the `display` results, look for `supplied` in the corresponding reference’s `origin` field.
+
+To try an edit, put the edited string in `edits` under the element ID. For example, `"edits": {"E-Name": ""}` leaves a blank field at render time. In the evaluation output, the `display` entry for `E-Name` and `value` still reports the referenced value in `result.value` and reports the empty string in `edit`. Remove `E-Name` from `edits` to check the unedited case.
+
+### Rendering API `snapshot` option
+
+When calling the rendering API directly, use its `snapshot` option to pass values for rendering. The source document, VS Code preview and CLI HTML/PDF export do not accept it.
 
 ## Small Example
 

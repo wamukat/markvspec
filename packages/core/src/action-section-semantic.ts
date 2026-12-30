@@ -1,3 +1,4 @@
+import { referenceDependency, renderDependency } from "./semantic-dependency.js";
 import type {
   MarkVSpecAction,
   MarkVSpecDiagnostic,
@@ -5,21 +6,39 @@ import type {
   MarkVSpecSectionProse,
   SourceLocation
 } from "./types.js";
-import { applyActionBulletToContext, createActionParseContext, createProcessStep, type ActionBulletInput } from "./action-parser.js";
-import { actionIdPattern } from "./ids.js";
+import {
+  applyActionBulletToContext,
+  createActionParseContext,
+  createProcessStep,
+  isCustomProcessDetailBlockStart,
+  isKnownProcessDetailBlock,
+  parseDirectCaseName,
+  type ActionBulletInput
+} from "./action-parser.js";
+import { collectFieldValidationDeclarations } from "./action-field-validation-parser.js";
+import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
+import { normalizeGrammarKey } from "./grammar-runtime.js";
+import { actionIdPattern, elementIdPattern, layoutIdPattern } from "./ids.js";
 import type { MarkdownDocument } from "./markdown-document.js";
 import {
   collectSectionAst,
   type BlockAst,
   type SectionAst
 } from "./markdown-section-ast.js";
-import { buildMarkVSpecProcessStepReadModel } from "./action-process-read-model.js";
+import { processParamDetails } from "./action-process-read-model.js";
 import type { SemanticDependency } from "./markdown-section-semantic.js";
 import { createUnsupportedStructuredItemDiagnostic } from "./source-text-diagnostics.js";
+
+export const supersedeRequestsKey = "supersede requests in";
+const rowFromKey = "row from";
+const elementIdRegex = new RegExp(`^${elementIdPattern}$`, "u");
+const layoutIdRegex = new RegExp(`^${layoutIdPattern}$`, "u");
 
 interface ListItemView {
   text: string;
   sourceLines?: string[];
+  hasNestedRuleId: boolean;
+  hasNestedValidationId: boolean;
   depth: number;
   range?: { start: { line: number } };
 }
@@ -28,6 +47,11 @@ interface ParsedBullet {
   text: string;
   indent: number;
   location: SourceLocation;
+}
+
+interface RequestBlock {
+  location: SourceLocation;
+  declarations: number;
 }
 
 export interface ActionSectionSemanticResult {
@@ -82,12 +106,8 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
   const actions: MarkVSpecAction[] = [];
   const diagnostics: MarkVSpecDiagnostic[] = [];
   const deferredDisplayChecks: Array<() => void> = [];
-  const dependencies: SemanticDependency[] = [{
-    source: { type: "section", id: section.id },
-    target: { type: "render", id: "actions:list" },
-    direction: "source-invalidates-target",
-    kind: "renders"
-  }];
+  const requestsByStep = new Map<MarkVSpecProcessStep, RequestBlock[]>();
+  const dependencies: SemanticDependency[] = [renderDependency(section.id, "actions:list")];
   const actionHeadingRegex = new RegExp(String.raw`^(?:(\S+?):)?(${actionIdPattern})\s+(.+?)\s*$`, "u");
   let currentAction: MarkVSpecAction | undefined;
   let currentActionContext = createActionParseContext();
@@ -106,7 +126,12 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
       inData = !inSectionNotes && block.depth === 4 && block.text === "Data";
       if (inData) currentProcessStep = undefined;
     }
-    if (inData) continue;
+    if (inData) {
+      if (block.type === "list") {
+        collectProcessDeclarations(supersedeRequestsKey, support.listItems([block]), undefined, undefined, false, diagnostics, support);
+      }
+      continue;
+    }
     if (support.isSectionNotesHeading(block)) {
       currentAction = undefined;
       currentActionContext = createActionParseContext();
@@ -151,6 +176,7 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
       if (processSection) {
         currentProcessStep = createProcessStep(`${processSection.marker}: ${processSection.name}`, -1, support.locationFromBlock(block));
         currentAction.processSteps.push(currentProcessStep);
+        requestsByStep.set(currentProcessStep, []);
         currentActionContext = { block: "process", processStep: currentProcessStep };
         currentActionHasStructuredContent = true;
         currentProcessHasStructuredContent = false;
@@ -220,32 +246,58 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
       continue;
     }
 
-    if (currentAction && block.type === "list") {
-      if (currentProcessStep && currentActionContext.block === "process") {
+    if (block.type === "list") {
+      const process = currentActionContext.block === "process" ? currentProcessStep : undefined;
+      const inOtherwise = currentActionContext.block === "otherwise";
+      const list = support.listItems([block]);
+      const rowItems = collectProcessDeclarations(rowFromKey, list, process, undefined, inOtherwise, diagnostics, support);
+      if (process && list.length !== rowItems.length) currentProcessHasStructuredContent = true;
+      if (rowItems.length === 0) continue;
+      if (currentAction && currentProcessStep && !process) {
+        support.appendEntityProseLines(currentProcessStep, block, currentProcessHasStructuredContent);
+        continue;
+      }
+      const fields = collectFieldValidationDeclarations(
+        rowItems, process, (parents, depth) => isProcessParameterMap(parents, depth, process !== undefined, inOtherwise),
+        support.locationFromBlock, diagnostics
+      );
+      const items = collectProcessDeclarations(
+        supersedeRequestsKey, fields, process, process && requestsByStep.get(process), inOtherwise, diagnostics, support
+      );
+      if (process && rowItems.length !== fields.length) currentProcessHasStructuredContent = true;
+      if (items.length === 0) {
+        continue;
+      }
+      if (!currentAction) {
+        if (!hasSeenEntity && support.isEntityNoteBlock(block)) {
+          sectionOverviewBlocks.push(block);
+        }
+        continue;
+      }
+      if (process) {
         currentProcessHasStructuredContent = true;
-        for (const item of support.listItems([block])) {
+        for (const item of items) {
           const bullet = support.parsedBulletFromListItem(item);
           currentActionContext = applyActionBulletToContext(
-            currentAction, { ...sectionNestedBullet(bullet), sourceLines: item.sourceLines },
+            currentAction, {
+              ...sectionNestedBullet(bullet), sourceLines: item.sourceLines,
+              hasNestedRuleId: item.hasNestedRuleId, hasNestedValidationId: item.hasNestedValidationId
+            },
             currentActionContext, diagnostics, support.preserveCases, deferredDisplayChecks
           );
         }
         continue;
       }
-      if (currentProcessStep) {
-        support.appendEntityProseLines(currentProcessStep, block, currentProcessHasStructuredContent);
-        continue;
-      }
       if (currentActionContext.block === "from" || currentActionContext.block === "otherwise") {
         currentActionHasStructuredContent = true;
-        for (const item of support.listItems([block])) {
+        for (const item of items) {
           const bullet = support.parsedBulletFromListItem(item);
           currentActionContext = applyActionBulletToContext(currentAction, sectionNestedBullet(bullet), currentActionContext, diagnostics);
         }
         continue;
       }
       let emittedUnsupportedStructuredItem = false;
-      for (const item of support.listItems([block])) {
+      for (const item of items) {
         if (item.depth !== 0 || !isActionStructuredListItemText(item.text, support)) {
           continue;
         }
@@ -260,22 +312,27 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
       continue;
     }
 
-    if (!currentAction || block.type !== "list") {
-      if (currentProcessStep && support.isEntityNoteBlock(block)) {
-        support.appendEntityProseLines(currentProcessStep, block, currentProcessHasStructuredContent);
-        if (currentProcessHasStructuredContent) {
-          currentActionContext = createActionParseContext();
-        }
-      } else if (currentAction && support.isEntityNoteBlock(block)) {
-        support.appendEntityProseLines(currentAction, block, currentActionHasStructuredContent);
+    if (currentProcessStep && support.isEntityNoteBlock(block)) {
+      support.appendEntityProseLines(currentProcessStep, block, currentProcessHasStructuredContent);
+      if (currentProcessHasStructuredContent) {
         currentActionContext = createActionParseContext();
-      } else if (!currentAction && !hasSeenEntity && support.isEntityNoteBlock(block)) {
-        sectionOverviewBlocks.push(block);
       }
-      continue;
+    } else if (currentAction && support.isEntityNoteBlock(block)) {
+      support.appendEntityProseLines(currentAction, block, currentActionHasStructuredContent);
+      currentActionContext = createActionParseContext();
+    } else if (!currentAction && !hasSeenEntity && support.isEntityNoteBlock(block)) {
+      sectionOverviewBlocks.push(block);
     }
   }
 
+  for (const [step, requests] of requestsByStep) {
+    if (requests.length < 2 || !step.propertyLocations[supersedeRequestsKey]?.length) continue;
+    // A response reference identifies the Process, so it cannot select one of these requests.
+    delete step.supersedeRequestsIn;
+    for (const request of requests.slice(1)) {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "action.request.supersedeMultipleRequests", {}, request.location.line));
+    }
+  }
   for (const check of deferredDisplayChecks) check();
   for (const action of actions) {
     dependencies.push(...actionSemanticDependencies(action));
@@ -291,6 +348,98 @@ function parseActionsSection(section: SectionAst, support: ActionSectionSemantic
     dependencies: support.dedupeDependencies(dependencies),
     renderKeys
   };
+}
+
+// Keep the two passes on either side of field validations. A declaration
+// owns its subtree, and nested diagnostics must stay in their original order.
+function collectProcessDeclarations(
+  property: typeof rowFromKey | typeof supersedeRequestsKey,
+  items: ListItemView[],
+  step: MarkVSpecProcessStep | undefined,
+  requests: RequestBlock[] | undefined,
+  inOtherwise: boolean,
+  diagnostics: MarkVSpecDiagnostic[],
+  support: ActionSectionSemanticSupport
+): ListItemView[] {
+  const misplaced = (line: number) => diagnostics.push(property === rowFromKey
+    ? createMarkVSpecDiagnostic("error", "action.rowFrom.placement", {}, line)
+    : createMarkVSpecDiagnostic("error", "action.request.supersedePlacement", {}, line));
+  const parents: ListItemView[] = [];
+  let declarationDepth: number | undefined;
+  let request: RequestBlock | undefined;
+  return items.filter(item => {
+    const { depth, text } = item;
+    if (requests && depth === 0) {
+      request = undefined;
+      if (normalizeGrammarKey(text) === "request") {
+        request = { location: support.locationFromBlock(item), declarations: 0 };
+        requests.push(request);
+      }
+    }
+    parents.length = depth;
+    const inParameterMap = isProcessParameterMap(parents, depth, step !== undefined, inOtherwise);
+    parents.push(item);
+    if (declarationDepth !== undefined && depth > declarationDepth) {
+      misplaced(support.locationFromBlock(item).line);
+      return false;
+    }
+    declarationDepth = undefined;
+    const colon = text.indexOf(":");
+    const key = normalizeGrammarKey(colon < 0 ? text : text.slice(0, colon));
+    const inResult = step !== undefined && depth > 0 && normalizeGrammarKey(parents[0]?.text ?? "") === "result";
+    if (key !== property || inParameterMap || inResult) return true;
+
+    declarationDepth = depth;
+    const location = support.locationFromBlock(item);
+    const value = colon < 0 ? "" : text.slice(colon + 1).trim();
+    if (property === rowFromKey) {
+      if (!step || depth !== 0) {
+        misplaced(location.line);
+      } else if ((step.propertyLocations[property] ??= []).push(location) > 1) {
+        delete step.rowFrom;
+        diagnostics.push(createMarkVSpecDiagnostic("error", "action.rowFrom.duplicate", {}, location.line));
+      } else if (!elementIdRegex.test(value)) {
+        diagnostics.push(createMarkVSpecDiagnostic("error", "action.rowFrom.elementId", {}, location.line));
+      } else {
+        step.rowFrom = { elementId: value, location };
+      }
+      return false;
+    }
+    if (!step || !request || depth !== 1) {
+      misplaced(location.line);
+      return false;
+    }
+
+    const occurrences = (step.propertyLocations[supersedeRequestsKey] ??= []);
+    occurrences.push(location);
+    request.declarations += 1;
+    if (request.declarations > 1) {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "action.request.supersedeDuplicate", {}, location.line));
+    }
+    if (!layoutIdRegex.test(value)) {
+      diagnostics.push(createMarkVSpecDiagnostic("error", "action.request.supersedeLayoutId", {}, location.line));
+    } else if (occurrences.length === 1) {
+      step.supersedeRequestsIn = { layoutId: value, location };
+    }
+    return false;
+  });
+}
+
+function isProcessParameterMap(
+  parents: readonly ListItemView[], depth: number, inProcess: boolean, inOtherwise: boolean
+): boolean {
+  const parent = parents[depth - 1];
+  const parameterOwner = parents[depth - 2];
+  return normalizeGrammarKey(parent?.text ?? "") === "params" && (
+    (inOtherwise && depth === 1) ||
+    (inProcess && depth === 2 && parameterOwner !== undefined && ownsProcessParameters(parameterOwner.text))
+  );
+}
+
+function ownsProcessParameters(text: string): boolean {
+  return isKnownProcessDetailBlock(normalizeGrammarKey(text))
+    || Boolean(parseDirectCaseName(text))
+    || isCustomProcessDetailBlockStart(text);
 }
 
 function parseActionProcessSectionHeading(text: string): { marker: string; name: string } | undefined {
@@ -346,12 +495,7 @@ function sectionNestedBullet(bullet: ActionBulletInput): ActionBulletInput {
 }
 
 function actionRenderDependencies(section: SectionAst, action: MarkVSpecAction): SemanticDependency[] {
-  return [{
-    source: { type: "section", id: section.id },
-    target: { type: "render", id: actionRenderKey(action.id) },
-    direction: "source-invalidates-target",
-    kind: "renders"
-  }];
+  return [renderDependency(section.id, actionRenderKey(action.id))];
 }
 
 function actionRenderKey(actionId: string): string {
@@ -370,12 +514,7 @@ function actionSemanticDependencies(action: MarkVSpecAction): SemanticDependency
     dependencies.push(referenceDependency(action.id, `state:${state}`));
   }
   for (const transition of action.transitions) {
-    dependencies.push({
-      source: { type: "entity", id: action.id },
-      target: { type: "entity", id: `state:${transition.to}` },
-      direction: "source-invalidates-target",
-      kind: "derives"
-    });
+    dependencies.push(referenceDependency(action.id, `state:${transition.to}`, "derives"));
     dependencies.push(referenceDependency(action.id, `state:${transition.from}`));
   }
   for (const target of actionUpdateTargets(action)) {
@@ -385,8 +524,16 @@ function actionSemanticDependencies(action: MarkVSpecAction): SemanticDependency
     dependencies.push(referenceDependency(action.id, param.source));
   }
   for (const step of action.processSteps) {
-    const processReadModel = buildMarkVSpecProcessStepReadModel(step);
-    for (const detail of processReadModel.execution.params) {
+    if (step.supersedeRequestsIn) {
+      dependencies.push(referenceDependency(action.id, step.supersedeRequestsIn.layoutId));
+    }
+    for (const sequence of step.validationsForFields ?? []) {
+      dependencies.push(referenceDependency(action.id, sequence.fieldId));
+      for (const reference of sequence.firstViolation) {
+        dependencies.push(referenceDependency(action.id, reference.id));
+      }
+    }
+    for (const detail of processParamDetails(step)) {
       dependencies.push(referenceDependency(action.id, detail.value));
     }
     for (const outcome of step.outcomes) {
@@ -416,15 +563,6 @@ function actionUpdateTargets(action: MarkVSpecAction): string[] {
     ...action.processSteps.flatMap((step) => step.outcomes.flatMap((outcome) => [outcome.target, outcome.content])),
     ...action.outcomes.flatMap((outcome) => [outcome.target, outcome.content])
   ].filter((value): value is string => Boolean(value));
-}
-
-function referenceDependency(sourceId: string, targetId: string): SemanticDependency {
-  return {
-    source: { type: "entity", id: sourceId },
-    target: { type: "entity", id: targetId },
-    direction: "source-invalidates-target",
-    kind: "references"
-  };
 }
 
 function firstActionStructuredListItemLine(block: BlockAst, support: ActionSectionSemanticSupport): number | undefined {

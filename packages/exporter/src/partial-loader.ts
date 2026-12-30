@@ -3,6 +3,11 @@ export { PARTIAL_PREVIEW_MAX_DEPTH, partialStateForTarget } from "@markvspec/doc
 import { existsSync, readdirSync } from "node:fs";
 import {
   allResolvedLayoutGroups,
+  appendScenarioDiagnostics,
+  markScenarioDocumentPath,
+  scenarioCompositionDiagnostics,
+  scenarioDefinitionDocuments,
+  scenarioDocumentPath,
   partialStateDiagnostics,
   isProjectReferenceAllowed,
   resolveProjectPath,
@@ -38,28 +43,35 @@ export function loadPartialPreviewsForScreen(
 ): { partials: Map<string, MarkVSpecParseResult>; paths: Map<string, string> } {
   const partials = new Map<string, MarkVSpecParseResult>();
   const paths = new Map<string, string>();
-  loadPartialPreviewDependencies(
-    options.sourcePath,
-    options.result,
-    options.result,
-    options.referenceInfo,
-    partials,
-    paths,
-    options.workspaceRoot,
-    options.parseFile,
-    options.resolveRealPath,
-    [],
-    0
-  );
-  options.result.diagnostics.push(...partialStateDiagnostics(options.result, partials));
+  markScenarioDocumentPath(options.result, options.sourcePath);
+  const definitions = scenarioDefinitionDocuments(options.result);
+  for (const definition of definitions) {
+    loadPartialPreviewDependencies(
+      scenarioDocumentPath(definition) ?? options.sourcePath,
+      definition,
+      options.result,
+      options.referenceInfo,
+      partials,
+      paths,
+      options.workspaceRoot,
+      options.parseFile,
+      options.resolveRealPath,
+      [],
+      0
+    );
+    const fieldDiagnostics = partialStateDiagnostics(definition, partials);
+    appendScenarioDiagnostics(options.result.diagnostics, fieldDiagnostics, options.sourcePath);
+  }
   for (const [partialId, partial] of partials) {
     for (const diagnostic of partial.diagnostics) {
-      if (diagnostic.code === "screenData.invalid" || diagnostic.code === "ruleResult.invalid") {
-        options.result.diagnostics.push({ ...diagnostic, sourcePath: paths.get(partialId) });
+      if (diagnostic.code === "screenData.invalid" || diagnostic.code === "ruleResult.invalid" || diagnostic.severity === "error") {
+        appendScenarioDiagnostics(options.result.diagnostics, [{ ...diagnostic, sourcePath: paths.get(partialId) }], options.sourcePath);
       }
     }
     options.result.diagnostics.push(...partialStateDiagnostics(partial, partials, partialId));
+    appendScenarioDiagnostics(options.result.diagnostics, scenarioCompositionDiagnostics(partial, partials), options.sourcePath);
   }
+  appendScenarioDiagnostics(options.result.diagnostics, scenarioCompositionDiagnostics(options.result, partials), options.sourcePath);
   return { partials, paths };
 }
 
@@ -113,6 +125,7 @@ function loadPartialPreviewDependencies(
     if (partial) {
       partials.set(partialId, partial.result);
       paths.set(partialId, partial.path);
+      markScenarioDocumentPath(partial.result, partial.path);
       loadPartialPreviewDependencies(partial.path, partial.result, diagnosticsTarget, referenceInfo, partials, paths, workspaceRoot, parseFile, resolveRealPath, [...stack, partialId], depth + 1);
     }
   }

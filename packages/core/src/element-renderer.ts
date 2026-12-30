@@ -1,19 +1,22 @@
 import { actionAppliesToState } from "./action-applicability.js";
 import { displayStrings } from "./display-references.js";
-import { documentModelOptions } from "./model-paths.js";
+import { actionMarkerOwnerKey, documentPreviewContext } from "./model-paths.js";
 import { parseFieldErrorTarget, resolveDisplayMessageReference } from "./display-effect.js";
-import { isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
-import { opaqueExpressionBody } from "./ids.js";
 import { tableColumnSampleKeys } from "./table-columns.js";
 import { sourceTypeForElement } from "./source-types.js";
-import { propertyBoolean, propertyString } from "./property-accessor.js";
+import { propertyBoolean, propertyString, stringProperty } from "./property-accessor.js";
+import { evaluateRepeatRowCondition, formatRepeatScalar, isRepeatRowCondition, readRepeatRowValue, repeatRowKey, resolveRepeatChoice } from "./repeat-domain.js";
+import { messagesForLocale, type RendererMessages } from "./renderer-messages.js";
+import { cssClass, escapeHtml, isActiveCondition, isMarkerVisible, isShownForCondition, renderMarker, sanitizeClassToken } from "./renderer-shared.js";
 import {
   anchoredOverlayReference,
   displayLabelForElement,
   elementSizePreset,
   elementWidthPreset
 } from "./element-domain.js";
-import type { MarkVSpecElement, MarkVSpecLayoutGroup, MarkVSpecParseResult, MarkVSpecRenderOptions } from "./types.js";
+import type { MarkVSpecElement, MarkVSpecLayoutGroup, MarkVSpecParseResult, MarkVSpecRenderOptions, MarkVSpecSampleRow } from "./types.js";
+
+export { isActiveCondition } from "./renderer-shared.js";
 
 export interface ElementActionMarkerReference {
   id: string;
@@ -34,6 +37,11 @@ export interface ElementRenderBaseContext {
   slotName?: string;
   slotRenderViewport?: string;
   slotViewport?: string;
+  visitedLayouts?: ReadonlySet<MarkVSpecLayoutGroup>;
+  repeatRow?: MarkVSpecSampleRow;
+  repeatLayout?: MarkVSpecLayoutGroup;
+  repeatedPlacement?: () => number;
+  nextPlacementId?: () => number;
 }
 
 export interface ElementControlledPanelRenderContext extends ElementRenderBaseContext {
@@ -72,23 +80,38 @@ export function renderElement(
   forceDisabled = false,
   context: ElementRenderContext = emptyRenderContext()
 ): string {
-  options = documentModelOptions(element, options);
-  if (!options.includeConditionalContent && !isElementVisible(element, activeState, stateNames, options)) {
-    return "";
+  const original = { activeState, stateNames, options };
+  ({ activeState, stateNames, options } = documentPreviewContext(element, activeState, stateNames, options));
+  if (element.documentRole === "template" && options.templatePreview) {
+    const renderPanel = context.renderControlledPanelLayout;
+    context = {
+      ...context,
+      routeValues: options.routeValues ?? {},
+      sampleOverrides: options.sampleOverrides ?? {},
+      renderControlledPanelLayout: renderPanel &&
+        ((id, _state, _states, _options, disabled, panel, kind) =>
+          renderPanel(
+            id, original.activeState, original.stateNames, original.options, disabled, panel, kind))
+    };
+  }
+  const messages = { ...messagesForLocale(context.result?.screen.locale), ...options.messages };
+  if (!options.includeConditionalContent) {
+    const visible = elementVisibility(element, activeState, stateNames, options, context.repeatRow);
+    if (visible === false) return "";
+    if (visible === undefined) {
+      const conditions = element.visibleWhen.filter(isRepeatRowCondition).join(", ");
+      return `<span class="mm-repeat-status" role="note" data-mm-unevaluated-id="${escapeHtml(element.id)}">${escapeHtml(conditions)} ${escapeHtml(messages.conditionNotEvaluated)}</span>`;
+    }
   }
 
   const replacement = options.renderDisplay?.(element.id, forceDisabled, false, context.slotName);
   if (replacement !== undefined) return replacement;
-  const errors = options.renderDisplay?.(element.id, forceDisabled, true, context.slotName)
+  const repeatedField = context.repeatLayout && context.repeatRow
+    ? { layout: context.repeatLayout, row: context.repeatRow } : undefined;
+  const errors = options.renderDisplay?.(element.id, forceDisabled, true, context.slotName, repeatedField)
     ?? renderFieldMessages(element.id, options.fieldErrorDisplays, context.result);
   const templateLabel = options.showTemplateActionLabels && !context.suppressMarkers
     ? templateControlCaption(element, context.result, activeState, options) : "";
-  const renderAnnotatedElement = (markers: string, elementType: string, html: string, style?: string) =>
-    wrapElement(markers, elementType,
-      label && (refs.label !== undefined || refs.value !== undefined) &&
-      ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput", "Select", "MultiSelect"].includes(elementType)
-        ? `<label>${escapeHtml(label)}${html}</label>` : html, style, errors, templateLabel);
-
   const classes = [
     "mm-element",
     cssClass("mm-element", element.type.toLowerCase()),
@@ -106,11 +129,13 @@ export function renderElement(
   const refs = context.result ? displayStrings(context.result, element, snapshot) : {};
   const sample = refs.value !== undefined || refs.text !== undefined ? "" : sampleOverride?.value ?? (formattedSourceValue || sourceDataSample);
   const value = refs.value ?? routeResolvedStringProperty(element, "value", context);
-  const label = refs.label ?? routeResolvedStringProperty(element, "label", context);
-  const textValue = refs.text ?? routeResolvedStringProperty(element, "text", context);
+  const rowLabel = rowDisplayProperty(element, "label", context, messages);
+  const rowText = rowDisplayProperty(element, "text", context, messages);
+  const label = rowLabel ?? refs.label ?? routeResolvedStringProperty(element, "label", context);
+  const textValue = rowText ?? refs.text ?? routeResolvedStringProperty(element, "text", context);
   const staticLabel = label || textValue || sample || value;
-  const displayValue = refs.text ?? refs.value ?? (sample || textValue || value || label);
-  const displayLabel = refs.label ?? (displayLabelForElement(
+  const displayValue = rowText ?? refs.text ?? refs.value ?? rowLabel ?? (sample || textValue || value || label);
+  const displayLabel = rowLabel ?? refs.label ?? (displayLabelForElement(
     element,
     undefined,
     (candidate, property) => property === "title" ? undefined : routeResolvedStringProperty(candidate, property, context)
@@ -118,25 +143,32 @@ export function renderElement(
   const disabled = forceDisabled || isElementDisabled(element, activeState, stateNames, options);
   const disabledAttribute = disabled ? " disabled" : "";
   const ariaDisabled = disabled ? ` aria-disabled="true"` : "";
-  const marker = context.suppressMarkers || element.documentRole === "template" ? "" : renderMarker(element.id, stringProperty(element, "marker"), "element", options);
+  const marker = context.suppressMarkers || (element.documentRole === "template" && !options.showTemplateMarkers) ? "" : renderMarker(element.id, stringProperty(element, "marker"), "element", options);
   const actionMarkers = context.suppressMarkers
     ? ""
-    : (actionMarkersByElementId.get(element.id) ?? [])
+    : (actionMarkersByElementId.get(actionMarkerOwnerKey(element.id, element.documentRole)) ?? [])
       .map((actionMarker) => renderMarker(actionMarker.id, actionMarker.marker, "action", options))
       .join("");
   const markers = `${marker}${actionMarkers}`;
 
+  const attributes = `class="${classes}" data-mm-id="${escapeHtml(element.id)}"`;
+  const renderAnnotatedElement = (html: string, style?: string) =>
+    wrapElement(markers, element.type,
+      label && (refs.label !== undefined || refs.value !== undefined) &&
+      ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput", "Select", "MultiSelect"].includes(element.type)
+        ? `<label>${escapeHtml(label)}${html}</label>` : html, style, errors, templateLabel, context.repeatedPlacement);
+
   if (element.type === "Heading") {
     const level = normalizeHeadingLevel(stringProperty(element, "level"));
-    return renderAnnotatedElement(markers, element.type, `<h${level} class="${classes}" data-mm-id="${escapeHtml(element.id)}">${escapeHtml(staticLabel)}</h${level}>`);
+    return renderAnnotatedElement(`<h${level} ${attributes}>${escapeHtml(staticLabel)}</h${level}>`);
   }
 
   if (element.type === "Paragraph") {
-    return renderAnnotatedElement(markers, element.type, `<p class="${classes}" data-mm-id="${escapeHtml(element.id)}">${escapeHtml(displayValue)}</p>`);
+    return renderAnnotatedElement(`<p ${attributes}>${escapeHtml(displayValue)}</p>`);
   }
 
-  if (element.type === "Text") {
-    return renderAnnotatedElement(markers, element.type, `<span class="${classes}" data-mm-id="${escapeHtml(element.id)}">${escapeHtml(displayValue)}</span>`);
+  if (element.type === "Text" || element.type === "Badge") {
+    return renderAnnotatedElement(`<span ${attributes}>${escapeHtml(displayValue)}</span>`);
   }
 
   const initial = stringProperty(element, "initial value");
@@ -144,10 +176,13 @@ export function renderElement(
   const selectedValue = refs.value ?? (initial || inputLiteralValue(value));
   // A declared checked flag takes precedence over the initial fallback.
   // Neither the submitted value nor a sample is a declaration of selection.
-  const isChecked = propertyBoolean(element, "checked", isTruthyInitialValue(initial));
+  const checkedExpression = propertyString(element, "checked");
+  const rowChecked = repeatRowKey(checkedExpression) !== undefined;
+  const isChecked = rowChecked ? evaluateRepeatRowCondition(context.repeatRow, checkedExpression)
+    : propertyBoolean(element, "checked", isTruthyInitialValue(initial));
 
   if (options.renderControl && ["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput",
-    "Select", "MultiSelect", "CheckboxGroup", "RadioGroup", "Checkbox", "Switch", "FileUpload", "FileInput"].includes(element.type)) {
+    "Select", "MultiSelect", "CheckboxGroup", "RadioGroup", "ChoiceGroup", "Checkbox", "Switch", "FileUpload", "FileInput"].includes(element.type)) {
     const choice = ["Select", "MultiSelect", "CheckboxGroup", "RadioGroup"].includes(element.type);
     const multiple = element.type === "MultiSelect" || element.type === "CheckboxGroup";
     const toggle = element.type === "Checkbox" || element.type === "Switch";
@@ -156,40 +191,35 @@ export function renderElement(
     const origin = refs.valueOrigin ?? (initial ? "initial" :
       !choice && sample ? sampleOrigin : content ? "value" : "none");
     const control = options.renderControl({
-      element, classes, disabled, caption: label || textValue,
+      element, classes, disabled, caption: rowLabel ?? (label || textValue),
       value: content, origin,
       unusedSample: toggle || origin !== "override" ? sampleOverride?.value : undefined,
       selected: multiple ? selectedValueSet(content) : new Set(content ? [content] : []),
       checked: toggle ? isChecked : undefined,
+      rowChecked: toggle && rowChecked,
+      repeatChoice: element.type === "ChoiceGroup" ? resolveRepeatChoice(element, context.repeatRow) : undefined,
       placeholder: routeResolvedStringProperty(element, "placeholder", context),
       hint: routeResolvedStringProperty(element, "hint", context)
     });
-    return renderAnnotatedElement(markers, element.type, control, elementWidthWrapperStyle(element));
+    return renderAnnotatedElement(control, elementWidthWrapperStyle(element));
   }
 
-  if (element.type === "Input") {
-    const type = stringProperty(element, "type") || "text";
-    const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const control = `<input class="${classes}" data-mm-id="${escapeHtml(element.id)}" type="${escapeHtml(type)}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(inputValue)}"${disabledAttribute}>`;
-    return renderAnnotatedElement(markers, element.type, control, elementWidthWrapperStyle(element));
-  }
-
-  if (element.type === "Textarea") {
-    const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const rows = normalizePositiveInteger(stringProperty(element, "rows"), 3);
-    return renderAnnotatedElement(markers, element.type, `<textarea class="${classes}" data-mm-id="${escapeHtml(element.id)}" rows="${rows}" placeholder="${escapeHtml(placeholder)}"${disabledAttribute}>${escapeHtml(inputValue)}</textarea>`, elementWidthWrapperStyle(element));
-  }
-
-  if (element.type === "DatePicker" || element.type === "DateInput" || element.type === "TimeInput" || element.type === "NumberInput") {
-    const placeholder = routeResolvedStringProperty(element, "placeholder", context);
-    const min = stringProperty(element, "min");
-    const max = stringProperty(element, "max");
-    const step = stringProperty(element, "step");
-    const type = element.type === "TimeInput" ? "time" : element.type === "NumberInput" ? "number" : "date";
-    const minAttribute = min ? ` min="${escapeHtml(min)}"` : "";
-    const maxAttribute = max ? ` max="${escapeHtml(max)}"` : "";
-    const stepAttribute = step ? ` step="${escapeHtml(step)}"` : "";
-    return renderAnnotatedElement(markers, element.type, `<input class="${classes}" data-mm-id="${escapeHtml(element.id)}" type="${type}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(inputValue)}"${minAttribute}${maxAttribute}${stepAttribute}${disabledAttribute}>`, elementWidthWrapperStyle(element));
+  if (["Input", "Textarea", "DatePicker", "DateInput", "TimeInput", "NumberInput"].includes(element.type)) {
+    const placeholder = escapeHtml(routeResolvedStringProperty(element, "placeholder", context));
+    const content = escapeHtml(inputValue);
+    const style = elementWidthWrapperStyle(element);
+    if (element.type === "Textarea") {
+      const rows = normalizePositiveInteger(stringProperty(element, "rows"), 3);
+      return renderAnnotatedElement(`<textarea ${attributes} rows="${rows}" placeholder="${placeholder}"${disabledAttribute}>${content}</textarea>`, style);
+    }
+    const generic = element.type === "Input";
+    const type = generic ? stringProperty(element, "type") || "text"
+      : element.type === "TimeInput" ? "time" : element.type === "NumberInput" ? "number" : "date";
+    const range = generic ? "" : ["min", "max", "step"].map(key => {
+      const limit = stringProperty(element, key);
+      return limit ? ` ${key}="${escapeHtml(limit)}"` : "";
+    }).join("");
+    return renderAnnotatedElement(`<input ${attributes} type="${escapeHtml(type)}" placeholder="${placeholder}" value="${content}"${range}${disabledAttribute}>`, style);
   }
 
   if (element.type === "FileUpload" || element.type === "FileInput") {
@@ -198,38 +228,39 @@ export function renderElement(
     const multipleAttribute = element.properties["multiple"] === true ? " multiple" : "";
     const helperText = routeResolvedStringProperty(element, "hint", context) || sample;
     const helper = helperText ? `<span class="mm-file-upload-helper">${escapeHtml(helperText)}</span>` : "";
-    return renderAnnotatedElement(markers, element.type, `<label class="${classes}" data-mm-id="${escapeHtml(element.id)}"${ariaDisabled}><input type="file"${acceptAttribute}${multipleAttribute}${disabledAttribute}>${escapeHtml(displayLabel || "Select file")}${helper}</label>`, elementWidthWrapperStyle(element));
+    return renderAnnotatedElement(`<label ${attributes}${ariaDisabled}><input type="file"${acceptAttribute}${multipleAttribute}${disabledAttribute}>${escapeHtml(displayLabel || "Select file")}${helper}</label>`, elementWidthWrapperStyle(element));
   }
 
-  if (element.type === "Select") {
-    const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
-    if (refs.value !== undefined && !options.some(o => o.value === selectedValue)) {
-      options.unshift({ value: selectedValue, label: selectedValue });
-    }
-    const optionHtml = options.length > 0
-      ? options.map((option) => renderSelectOption(option, selectedValue)).join("")
-      : renderSelectOption({ value: selectedValue, label: selectedValue || "Select" }, selectedValue);
-    return renderAnnotatedElement(markers, element.type, `<select class="${classes}" data-mm-id="${escapeHtml(element.id)}"${disabledAttribute}>${optionHtml}</select>`, elementWidthWrapperStyle(element));
-  }
-
-  if (element.type === "MultiSelect") {
-    const selectedValues = selectedValueSet(selectedValue);
-    const options = element.selectOptions.map((option) => ({ value: option.label, label: option.label }));
-    const optionHtml = options.length > 0
-      ? options.map((option) => renderMultiSelectOption(option, selectedValues)).join("")
-      : renderMultiSelectOption({ value: displayLabel || "Option", label: displayLabel || "Option" }, selectedValues);
-    return renderAnnotatedElement(markers, element.type, `<select class="${classes}" data-mm-id="${escapeHtml(element.id)}" multiple size="${Math.min(Math.max(options.length, 2), 5)}"${disabledAttribute}>${optionHtml}</select>`, elementWidthWrapperStyle(element));
+  if (element.type === "Select" || element.type === "MultiSelect") {
+    const multiple = element.type === "MultiSelect";
+    const selected = multiple ? selectedValueSet(selectedValue) : new Set([selectedValue]);
+    const labels = element.selectOptions.map(option => option.label);
+    if (!multiple && refs.value !== undefined && !labels.includes(selectedValue)) labels.unshift(selectedValue);
+    const size = multiple ? ` multiple size="${Math.min(Math.max(labels.length, 2), 5)}"` : "";
+    const fallback = multiple ? displayLabel || "Option" : selectedValue;
+    const optionHtml = labels.length
+      ? labels.map(label => renderSelectOption(label, label, selected)).join("")
+      : renderSelectOption(fallback, fallback || "Select", selected);
+    return renderAnnotatedElement(`<select ${attributes}${size}${disabledAttribute}>${optionHtml}</select>`, elementWidthWrapperStyle(element));
   }
 
   if (element.type === "Checkbox") {
     const checked = isChecked ? " checked" : "";
     const inputValue = value ? ` value="${escapeHtml(value)}"` : "";
-    return renderAnnotatedElement(markers, element.type, `<label class="${classes}" data-mm-id="${escapeHtml(element.id)}"${ariaDisabled}><input type="checkbox"${inputValue}${checked}${disabledAttribute}>${escapeHtml(displayLabel || element.id)}</label>`);
+    const caption = rowLabel ?? (displayLabel || element.id);
+    const input = isChecked === undefined
+      ? `<span class="mm-repeat-status">${escapeHtml(messages.repeatSelectionUnevaluated)}</span>`
+      : `<input type="checkbox"${inputValue}${checked}${disabledAttribute}>`;
+    return renderAnnotatedElement(`<label ${attributes}${ariaDisabled}>${input}${escapeHtml(caption)}</label>`);
   }
 
   if (element.type === "Switch") {
     const checked = isChecked ? " checked" : "";
-    return renderAnnotatedElement(markers, element.type, `<label class="${classes}" data-mm-id="${escapeHtml(element.id)}"${ariaDisabled}><input type="checkbox" role="switch"${checked}${disabledAttribute}><span class="mm-switch-track"><span class="mm-switch-thumb"></span></span>${escapeHtml(displayLabel || element.id)}</label>`);
+    return renderAnnotatedElement(`<label ${attributes}${ariaDisabled}><input type="checkbox" role="switch"${checked}${disabledAttribute}><span class="mm-switch-track"><span class="mm-switch-thumb"></span></span>${escapeHtml(displayLabel || element.id)}</label>`);
+  }
+
+  if (element.type === "ChoiceGroup") {
+    return renderAnnotatedElement(renderRepeatChoice(element, context, classes, displayLabel, disabled, messages));
   }
 
   if (element.type === "RadioGroup" || element.type === "CheckboxGroup") {
@@ -246,7 +277,16 @@ export function renderElement(
       })
       .join("");
     const legend = displayLabel ? `<legend>${escapeHtml(displayLabel)}</legend>` : "";
-    return renderAnnotatedElement(markers, element.type, `<fieldset class="${classes}" data-mm-id="${escapeHtml(element.id)}"${ariaDisabled}>${legend}${optionHtml}</fieldset>`);
+    const group = `<fieldset ${attributes}${ariaDisabled}>${legend}${optionHtml}</fieldset>`;
+    return renderAnnotatedElement(context.repeatedPlacement ? isolatedChoiceGroup(group) : group);
+  }
+
+  function renderPanel(panel: string | undefined, kind: "tabs" | "accordion" | "disclosure"): string {
+    if (!panel) return "";
+    const body = context.controlledPanelContext &&
+      context.renderControlledPanelLayout?.(panel, activeState, stateNames, options, disabled, context.controlledPanelContext, kind);
+    const style = kind === "tabs" ? "tabs" : "accordion";
+    return body || `<div class="mm-${style}-panel-note">panel: ${escapeHtml(panel)}</div>`;
   }
 
   if (element.type === "Tabs") {
@@ -264,11 +304,7 @@ export function renderElement(
       })
       .join("");
     const panel = activeItem?.panel;
-    const panelBody = panel && context.controlledPanelContext
-      ? context.renderControlledPanelLayout?.(panel, activeState, stateNames, options, disabled, context.controlledPanelContext, "tabs") ?? ""
-      : "";
-    const panelNote = panel && !panelBody ? `<div class="mm-tabs-panel-note">panel: ${escapeHtml(panel)}</div>` : "";
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}"><div class="mm-tab-strip">${tabs}</div>${panelBody || panelNote}</div>`);
+    return renderAnnotatedElement(`<div ${attributes}><div class="mm-tab-strip">${tabs}</div>${renderPanel(panel, "tabs")}</div>`);
   }
 
   if (element.type === "Accordion") {
@@ -280,24 +316,16 @@ export function renderElement(
       const expanded = item.label === openLabel;
       const panel = item.panel ? ` data-mm-accordion-panel="${escapeHtml(item.panel)}"` : "";
       const action = item.action ? ` data-mm-accordion-action="${escapeHtml(item.action)}"` : "";
-      const panelBody = expanded && item.panel && context.controlledPanelContext
-        ? context.renderControlledPanelLayout?.(item.panel, activeState, stateNames, options, disabled, context.controlledPanelContext, "accordion") ?? ""
-        : "";
-      const panelNote = expanded && item.panel && !panelBody ? `<div class="mm-accordion-panel-note">panel: ${escapeHtml(item.panel)}</div>` : "";
-      return `<div class="mm-accordion-item${expanded ? " mm-accordion-item-open" : ""}"${panel}${action}><div class="mm-accordion-header">${expanded ? "v" : ">"} ${escapeHtml(item.label)}</div>${panelBody || panelNote}</div>`;
+      return `<div class="mm-accordion-item${expanded ? " mm-accordion-item-open" : ""}"${panel}${action}><div class="mm-accordion-header">${expanded ? "v" : ">"} ${escapeHtml(item.label)}</div>${renderPanel(expanded ? item.panel : undefined, "accordion")}</div>`;
     }).join("");
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}">${itemHtml}</div>`);
+    return renderAnnotatedElement(`<div ${attributes}>${itemHtml}</div>`);
   }
 
   if (element.type === "Disclosure") {
     const open = isDisclosureOpen(element, activeState, stateNames, options);
     const panel = stringProperty(element, "panel");
     const panelAttr = panel ? ` data-mm-disclosure-panel="${escapeHtml(panel)}"` : "";
-    const panelBody = open && panel && context.controlledPanelContext
-      ? context.renderControlledPanelLayout?.(panel, activeState, stateNames, options, disabled, context.controlledPanelContext, "disclosure") ?? ""
-      : "";
-    const panelNote = open && panel && !panelBody ? `<div class="mm-accordion-panel-note">panel: ${escapeHtml(panel)}</div>` : "";
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes} ${open ? "mm-disclosure-open" : "mm-disclosure-closed"}" data-mm-id="${escapeHtml(element.id)}"${panelAttr}><div class="mm-accordion-header">${open ? "v" : ">"} ${escapeHtml(displayLabel || element.id)}</div>${panelBody || panelNote}</div>`);
+    return renderAnnotatedElement(`<div class="${classes} ${open ? "mm-disclosure-open" : "mm-disclosure-closed"}" data-mm-id="${escapeHtml(element.id)}"${panelAttr}><div class="mm-accordion-header">${open ? "v" : ">"} ${escapeHtml(displayLabel || element.id)}</div>${renderPanel(open ? panel : undefined, "disclosure")}</div>`);
   }
 
   if (element.type === "ActionMenu") {
@@ -316,20 +344,20 @@ export function renderElement(
         return `<div class="mm-action-menu-item${disabled}${tone}"${action}><span>${escapeHtml(item.label)}</span>${meta ? `<span class="mm-action-menu-meta">${meta}</span>` : ""}</div>`;
       }).join("")}</div>`
       : "";
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes} ${open ? "mm-action-menu-open" : "mm-action-menu-closed"}" data-mm-id="${escapeHtml(element.id)}"${placementAttr}><button class="mm-action-menu-trigger" type="button">${escapeHtml(displayLabel || element.id)} ...</button>${items}</div>`);
+    return renderAnnotatedElement(`<div class="${classes} ${open ? "mm-action-menu-open" : "mm-action-menu-closed"}" data-mm-id="${escapeHtml(element.id)}"${placementAttr}><button class="mm-action-menu-trigger" type="button">${escapeHtml(displayLabel || element.id)} ...</button>${items}</div>`);
   }
 
   if (element.type === "Button") {
-    return renderAnnotatedElement(markers, element.type, `<button class="${classes}" data-mm-id="${escapeHtml(element.id)}"${disabledAttribute}>${escapeHtml(displayLabel || element.id)}</button>`);
+    return renderAnnotatedElement(`<button ${attributes}${disabledAttribute}>${escapeHtml(displayLabel || element.id)}</button>`);
   }
 
   if (element.type === "Link") {
     const href = safePreviewHref(routeResolvedStringProperty(element, "href", context));
-    return renderAnnotatedElement(markers, element.type, `<a class="${classes}" data-mm-id="${escapeHtml(element.id)}" href="${escapeHtml(href)}"${ariaDisabled}>${escapeHtml(displayLabel || href)}</a>`);
+    return renderAnnotatedElement(`<a ${attributes} href="${escapeHtml(href)}"${ariaDisabled}>${escapeHtml(displayLabel || href)}</a>`);
   }
 
   if (element.type === "Banner") {
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}" role="status">${escapeHtml(displayValue)}</div>`);
+    return renderAnnotatedElement(`<div ${attributes} role="status">${escapeHtml(displayValue)}</div>`);
   }
 
   if (element.type === "Toast") {
@@ -337,7 +365,7 @@ export function renderElement(
     const placement = stringProperty(element, "placement") || "top-right";
     const duration = stringProperty(element, "duration") || "medium";
     const actionLabel = stringProperty(element, "action") ? `<span class="mm-toast-action">${escapeHtml(label || "Action")}</span>` : "";
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}" role="status" data-mm-toast-placement="${escapeHtml(placement)}" data-mm-toast-duration="${escapeHtml(duration)}"><span class="mm-toast-message">${escapeHtml(message)}</span>${actionLabel}</div>`);
+    return renderAnnotatedElement(`<div ${attributes} role="status" data-mm-toast-placement="${escapeHtml(placement)}" data-mm-toast-duration="${escapeHtml(duration)}"><span class="mm-toast-message">${escapeHtml(message)}</span>${actionLabel}</div>`);
   }
 
   if (element.type === "Popover" || element.type === "Tooltip") {
@@ -347,19 +375,15 @@ export function renderElement(
     const placement = overlay?.placement || "auto";
     const meta = [anchor ? `anchor: ${anchor}` : "", placement ? `placement: ${placement}` : ""].filter(Boolean).join(" / ");
     const body = element.type === "Tooltip"
-      ? `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}" data-mm-anchor="${escapeHtml(anchor)}" data-mm-placement="${escapeHtml(placement)}"><span class="mm-overlay-meta">${escapeHtml(meta)}</span><span class="mm-tooltip-bubble">${escapeHtml(overlayText)}</span></div>`
-      : `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}" data-mm-anchor="${escapeHtml(anchor)}" data-mm-placement="${escapeHtml(placement)}"><div class="mm-overlay-meta">${escapeHtml(meta)}</div><div class="mm-popover-panel">${escapeHtml(overlayText)}</div></div>`;
-    return renderAnnotatedElement(markers, element.type, body);
-  }
-
-  if (element.type === "Badge") {
-    return renderAnnotatedElement(markers, element.type, `<span class="${classes}" data-mm-id="${escapeHtml(element.id)}">${escapeHtml(displayValue)}</span>`);
+      ? `<div ${attributes} data-mm-anchor="${escapeHtml(anchor)}" data-mm-placement="${escapeHtml(placement)}"><span class="mm-overlay-meta">${escapeHtml(meta)}</span><span class="mm-tooltip-bubble">${escapeHtml(overlayText)}</span></div>`
+      : `<div ${attributes} data-mm-anchor="${escapeHtml(anchor)}" data-mm-placement="${escapeHtml(placement)}"><div class="mm-overlay-meta">${escapeHtml(meta)}</div><div class="mm-popover-panel">${escapeHtml(overlayText)}</div></div>`;
+    return renderAnnotatedElement(body);
   }
 
   if (element.type === "List") {
     const items = listItemsForElement(element, context);
     const itemHtml = items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-    return renderAnnotatedElement(markers, element.type, `<ul class="${classes}" data-mm-id="${escapeHtml(element.id)}">${itemHtml}</ul>`);
+    return renderAnnotatedElement(`<ul ${attributes}>${itemHtml}</ul>`);
   }
 
   if (element.type === "Table") {
@@ -379,9 +403,7 @@ export function renderElement(
         ? `<tr><td class="mm-table-empty" colspan="${Math.max(columns.length, 1)}">(no data)</td></tr>`
         : "";
     return renderAnnotatedElement(
-      markers,
-      element.type,
-      `<table class="${classes}" data-mm-id="${escapeHtml(element.id)}"><caption>${escapeHtml(displayLabel || element.id)}</caption>${colgroupHtml}${headerHtml}<tbody>${bodyHtml}</tbody></table>`,
+      `<table ${attributes}><caption>${escapeHtml(displayLabel || element.id)}</caption>${colgroupHtml}${headerHtml}<tbody>${bodyHtml}</tbody></table>`,
       "display:block;max-width:100%;min-width:0;width:100%"
     );
   }
@@ -391,32 +413,32 @@ export function renderElement(
     const content = routeResolvedStringProperty(element, "message", context) || routeResolvedStringProperty(element, "content", context) || displayValue;
     const actions = renderDialogActionButtons(element, actionMarkersByElementId, activeState, stateNames, options, context);
     const actionHtml = actions ? `<div class="mm-dialog-actions">${actions}</div>` : "";
-    return renderAnnotatedElement(markers, element.type, `<section class="${classes}" data-mm-id="${escapeHtml(element.id)}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}"><div class="mm-dialog-title">${escapeHtml(title)}</div><div class="mm-dialog-body">${escapeHtml(content)}</div>${actionHtml}</section>`);
+    return renderAnnotatedElement(`<section ${attributes} role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}"><div class="mm-dialog-title">${escapeHtml(title)}</div><div class="mm-dialog-body">${escapeHtml(content)}</div>${actionHtml}</section>`);
   }
 
   if (element.type === "Image") {
     const src = routeResolvedStringProperty(element, "src", context);
     const alt = routeResolvedStringProperty(element, "alt", context) || displayLabel || element.id;
-    return renderAnnotatedElement(markers, element.type, `<figure class="${classes}" data-mm-id="${escapeHtml(element.id)}"><div class="mm-image-placeholder">${escapeHtml(alt)}</div>${src ? `<figcaption>${escapeHtml(src)}</figcaption>` : ""}</figure>`);
+    return renderAnnotatedElement(`<figure ${attributes}><div class="mm-image-placeholder">${escapeHtml(alt)}</div>${src ? `<figcaption>${escapeHtml(src)}</figcaption>` : ""}</figure>`);
   }
 
   if (element.type === "Icon") {
     const name = routeResolvedStringProperty(element, "name", context) || displayValue || element.id;
-    return renderAnnotatedElement(markers, element.type, `<span class="${classes}" data-mm-id="${escapeHtml(element.id)}" aria-label="${escapeHtml(displayLabel || name)}"><span class="mm-icon-symbol">${escapeHtml(name)}</span></span>`);
+    return renderAnnotatedElement(`<span ${attributes} aria-label="${escapeHtml(displayLabel || name)}"><span class="mm-icon-symbol">${escapeHtml(name)}</span></span>`);
   }
 
   if (element.type === "Spinner") {
     const spinnerLabel = displayLabel || "Loading";
-    return renderAnnotatedElement(markers, element.type, `<span class="${classes}" data-mm-id="${escapeHtml(element.id)}" role="status" aria-label="${escapeHtml(spinnerLabel)}"><span class="mm-spinner-symbol" aria-hidden="true"></span><span class="mm-spinner-label">${escapeHtml(spinnerLabel)}</span></span>`);
+    return renderAnnotatedElement(`<span ${attributes} role="status" aria-label="${escapeHtml(spinnerLabel)}"><span class="mm-spinner-symbol" aria-hidden="true"></span><span class="mm-spinner-label">${escapeHtml(spinnerLabel)}</span></span>`);
   }
 
   if (element.type === "Divider") {
     const dividerLabel = displayLabel || sample;
     const labelHtml = dividerLabel ? `<span class="mm-divider-label">${escapeHtml(dividerLabel)}</span>` : "";
-    return renderAnnotatedElement(markers, element.type, `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}" role="separator">${labelHtml}</div>`);
+    return renderAnnotatedElement(`<div ${attributes} role="separator">${labelHtml}</div>`);
   }
 
-  return renderAnnotatedElement(markers, element.type, `<div class="${classes}" data-mm-id="${escapeHtml(element.id)}">${escapeHtml(displayLabel || element.type)}</div>`);
+  return renderAnnotatedElement(`<div ${attributes}>${escapeHtml(displayLabel || element.type)}</div>`);
 }
 
 function elementWidthWrapperStyle(element: MarkVSpecElement): string | undefined {
@@ -460,16 +482,19 @@ function renderDialogActionButtons(
     .join("");
 }
 
-export function isElementVisible(element: MarkVSpecElement, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  if (element.visibleWhen.length > 0 && !element.visibleWhen.some((condition) => isShownForCondition(condition, activeState, stateNames, options))) {
-    return false;
-  }
+function elementVisibility(element: MarkVSpecElement, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions, row: MarkVSpecSampleRow | undefined): boolean | undefined {
+  if (element.hiddenWhen.some((condition) => isActiveCondition(condition, activeState, stateNames, options))) return false;
+  if (element.visibleWhen.length === 0) return true;
 
-  if (element.hiddenWhen.some((condition) => isActiveCondition(condition, activeState, stateNames, options))) {
-    return false;
-  }
+  const conditions = element.visibleWhen.map((condition) => isRepeatRowCondition(condition)
+    ? evaluateRepeatRowCondition(row, condition)
+    : isShownForCondition(condition, activeState, stateNames, options));
+  if (conditions.includes(true)) return true;
+  return conditions.includes(undefined) ? undefined : false;
+}
 
-  return true;
+export function isElementVisible(element: MarkVSpecElement, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions, row?: MarkVSpecSampleRow): boolean {
+  return elementVisibility(element, activeState, stateNames, options, row) === true;
 }
 
 function isElementDisabled(element: MarkVSpecElement, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
@@ -509,85 +534,47 @@ function isActionMenuOpen(element: MarkVSpecElement, activeState: string | undef
     || isTruthyInitialValue(stringProperty(element, "open"));
 }
 
-
-
-function isShownForCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  if (!condition) {
-    return true;
-  }
-
-  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? true;
-  if (isNamespacedCondition(condition)) {
-    return isActiveNamespacedCondition(condition, activeState, options);
-  }
-
-  if (!isStateScopedCondition(condition, stateNames)) {
-    return true;
-  }
-
-  return isActiveStateCondition(condition, activeState, stateNames);
-}
-
-export function isActiveCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  if (!condition) {
-    return false;
-  }
-
-  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? false;
-  if (isNamespacedCondition(condition)) {
-    return isActiveNamespacedCondition(condition, activeState, options);
-  }
-
-  return isActiveStateCondition(condition, activeState, stateNames);
-}
-
-function isActiveStateCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>): boolean {
-  if (!condition) {
-    return false;
-  }
-
-  const normalized = condition.trim();
-  if (!activeState) {
-    return false;
-  }
-
-  return normalized === activeState || normalized === `state is ${activeState}`;
-}
-
-function isActiveNamespacedCondition(condition: string, activeState: string | undefined, options: MarkVSpecRenderOptions): boolean {
-  const normalized = condition.trim();
-  const negated = normalized.startsWith("not ");
-  const expression = negated ? normalized.slice(4).trim() : normalized;
-  const equality = /^(\$\{(?:model|view|state|route)\.[^}]+\})\s*=\s*(.+)$/u.exec(expression);
-  const key = equality?.[1] ?? expression;
-  const expected = equality?.[2]?.trim();
-  const body = opaqueExpressionBody(key) ?? key;
-  let value: boolean | number | string | undefined;
-  if (body.startsWith("model.")) {
-    value = options.modelValues?.[key] ?? options.modelValues?.[body];
-  } else if (body.startsWith("view.")) {
-    const viewKey = body.slice("view.".length);
-    value = options.viewValues?.[key] ?? options.viewValues?.[body] ?? options.viewValues?.[viewKey];
-  } else if (body.startsWith("state.")) {
-    const stateName = body.slice("state.".length);
-    value = activeState === stateName;
-  } else if (body.startsWith("route.")) {
-    const routeKey = body.slice("route.".length);
-    value = options.routeValues?.[key] ?? options.routeValues?.[body] ?? options.routeValues?.[routeKey];
-  }
-  const active = expected === undefined
-    ? (value === undefined ? false : Boolean(value))
-    : String(value) === expected;
-  return negated ? !active : active;
-}
-
-
-function stringProperty(element: MarkVSpecElement, key: string): string {
-  return propertyString(element, key) ?? "";
-}
-
 function routeResolvedStringProperty(element: MarkVSpecElement, key: string, context: ElementRenderContext): string {
   return resolveRouteExpressionValue(stringProperty(element, key), context.routeValues);
+}
+
+function rowDisplayProperty(element: MarkVSpecElement, key: string, context: ElementRenderContext, messages: RendererMessages): string | undefined {
+  const expression = propertyString(element, key);
+  const rowKey = repeatRowKey(expression);
+  if (!rowKey) return undefined;
+  const value = readRepeatRowValue(context.repeatRow, expression);
+  if (typeof value === "number") return formatRepeatScalar(value, context.repeatRow?.fields[rowKey]);
+  return value !== undefined && typeof value !== "object" ? String(value) : messages.repeatValueUnevaluated;
+}
+
+function renderRepeatChoice(
+  element: MarkVSpecElement, context: ElementRenderContext, classes: string, label: string, disabled: boolean, messages: RendererMessages
+): string {
+  const choice = resolveRepeatChoice(element, context.repeatRow);
+  const legend = label ? `<legend>${escapeHtml(label)}</legend>` : "";
+  const note = (message: string) => `<span class="mm-repeat-status" role="note">${escapeHtml(message)}</span>`;
+  const modeNote = choice.multiple === undefined ? note(messages.repeatChoiceModeUnevaluated) : "";
+  const optionHtml = choice.options?.map((option) => {
+    const label = escapeHtml(option.label ?? messages.repeatValueUnevaluated);
+    if (choice.multiple === undefined || option.id === undefined || option.selected === undefined) {
+      const selection = option.selected === undefined ? messages.repeatSelectionUnevaluated
+        : option.selected ? messages.repeatChoiceSelected : messages.repeatChoiceUnselected;
+      return `<span class="mm-choice-group-option">${label} ${note(selection)}</span>`;
+    }
+    const type = choice.multiple ? "checkbox" : "radio";
+    const name = escapeHtml(element.id);
+    // The authored ID remains the value even when two labels are identical.
+    const value = escapeHtml(String(option.id));
+    return `<label class="mm-choice-group-option"><input type="${type}" name="${name}" value="${value}"${option.selected ? " checked" : ""}${disabled ? " disabled" : ""}>${label}</label>`;
+  }).join("") ?? note(messages.repeatOptionsUnevaluated);
+  const disabledAttribute = disabled ? " disabled" : "";
+  const groupMode = choice.multiple === undefined ? "unknown" : choice.multiple ? "multiple" : "single";
+  return isolatedChoiceGroup(`<fieldset class="${classes}" data-mm-id="${escapeHtml(element.id)}" data-mm-choice-mode="${groupMode}"${disabledAttribute}>${legend}${modeNote}${optionHtml}</fieldset>`);
+}
+
+function isolatedChoiceGroup(group: string): string {
+  // Native radio groups have a form owner. Each wireframe placement owns only its options.
+  return `<form class="mm-choice-group-form">${group}</form>`;
 }
 
 function resolveRouteExpressionValue(value: string, routeValues: Record<string, string>): string {
@@ -676,14 +663,9 @@ function parseDelimitedList(value: string, delimiter: string): string[] {
     .filter(Boolean);
 }
 
-function renderSelectOption(option: { value: string; label: string }, selectedValue: string): string {
-  const selected = option.value === selectedValue ? " selected" : "";
-  return `<option value="${escapeHtml(option.value)}"${selected}>${escapeHtml(option.label)}</option>`;
-}
-
-function renderMultiSelectOption(option: { value: string; label: string }, selectedValues: Set<string>): string {
-  const selected = selectedValues.has(option.value) ? " selected" : "";
-  return `<option value="${escapeHtml(option.value)}"${selected}>${escapeHtml(option.label)}</option>`;
+function renderSelectOption(value: string, label: string, selectedValues: Set<string>): string {
+  const selected = selectedValues.has(value) ? " selected" : "";
+  return `<option value="${escapeHtml(value)}"${selected}>${escapeHtml(label)}</option>`;
 }
 
 function selectedValueSet(value: string): Set<string> {
@@ -793,25 +775,6 @@ function normalizeHeadingLevel(value: string): 1 | 2 | 3 | 4 | 5 | 6 {
   return 2;
 }
 
-function renderMarker(
-  id: string,
-  marker: string | undefined,
-  category: "layout" | "element" | "action" | "form-group",
-  options: MarkVSpecRenderOptions
-): string {
-  if (!isMarkerVisible(category, options)) {
-    return "";
-  }
-  if (options.markerFilter && !options.markerFilter(id, category)) {
-    return "";
-  }
-
-  const value = marker?.trim() || id;
-  const badge = `<code class="mm-id mm-marker mm-marker-${category}" data-mm-marker-category="${category}">${escapeHtml(value)}</code>`;
-  const href = options.markerLink?.(id, category);
-  return href ? `<a class="mm-marker-link" href="${escapeHtml(href)}">${badge}</a>` : badge;
-}
-
 function renderFieldMessages(
   elementId: string,
   displays: MarkVSpecRenderOptions["fieldErrorDisplays"],
@@ -819,8 +782,8 @@ function renderFieldMessages(
 ): string {
   if (!result || !displays?.length) return "";
   let html = "";
-  for (const { target, message } of displays) {
-    if (!target || !message || parseFieldErrorTarget(target) !== elementId) continue;
+  for (const { target, message, matchBy } of displays) {
+    if (matchBy !== undefined || !target || !message || parseFieldErrorTarget(target) !== elementId) continue;
     const resolved = resolveDisplayMessageReference(message, result);
     if (!resolved?.textSummary.length) continue;
     const source = `data-mm-display-source="${escapeHtml(resolved.sourceId)}"`;
@@ -855,7 +818,7 @@ function templateControlCaption(
   return `<small class="mm-template-caption" style="display:block;overflow-wrap:anywhere;line-height:1.3">${escapeHtml(result.screen.template)}${owner}${actions}</small>`;
 }
 
-function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string, templateLabel: string): string {
+function wrapElement(markers: string, elementType: string, elementHtml: string, wrapperStyle: string | undefined, errors: string, templateLabel: string, repeatedPlacement?: () => number): string {
   const classes = [
     "mm-element-wrap",
     cssClass("mm-element-wrap", elementType),
@@ -865,28 +828,8 @@ function wrapElement(markers: string, elementType: string, elementHtml: string, 
   const elementId = /\sdata-mm-id="([^"]+)"/u.exec(elementHtml)?.[1];
   const renderKey = elementId ? `<!--mm-render-key:element:${elementId}-->` : "";
   const renderKeyAttribute = elementId ? ` data-mm-render-key="${escapeHtml(`element:${elementId}`)}"` : "";
-  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${templateLabel}${errors}</div>`;
-}
-
-function isMarkerVisible(category: "layout" | "element" | "action" | "form-group", options: MarkVSpecRenderOptions): boolean {
-  if (category === "form-group") {
-    return options.markerVisibility?.formGroup ?? options.markerVisibility?.layout ?? options.showIds ?? false;
-  }
-  return options.markerVisibility?.[category] ?? options.showIds ?? false;
-}
-
-
-function cssClass(prefix: string, value: string): string {
-  const token = value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-  return `${prefix}-${token || "unknown"}`;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll("\"", "&quot;");
+  const placement = repeatedPlacement ? ` data-mm-placement="${repeatedPlacement()}"` : "";
+  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}${placement}>${elementHtml}<span class="mm-annotation-row">${markers}</span>${templateLabel}${errors}</div>`;
 }
 
 function safePreviewHref(value: string | undefined): string {
@@ -909,13 +852,9 @@ function decodedHtmlUrl(value: string): string {
     .toLowerCase();
 }
 
-function sanitizeClassToken(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "custom";
-}
-
 // Keep the comparison index aligned with the wireframe, including item-level conditions.
 export function previewElementStatus(element: MarkVSpecElement, state: string | undefined, states: Set<string>, options: MarkVSpecRenderOptions) {
-  options = documentModelOptions(element, options);
+  ({ activeState: state, stateNames: states, options } = documentPreviewContext(element, state, states, options));
   const open = element.type === "Disclosure" ? isDisclosureOpen(element, state, states, options)
     : element.type === "ActionMenu" && isActionMenuOpen(element, state, states, options);
   return {

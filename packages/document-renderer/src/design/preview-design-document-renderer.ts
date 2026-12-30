@@ -1,4 +1,5 @@
 import {
+  buildFieldValidationTrace,
   buildStateScreenReadModels,
   buildViewportStateScreenReadModels
 } from "@markvspec/core";
@@ -21,6 +22,7 @@ import {
   renderReferences,
   renderScreenDataSection
 } from "../index.js";
+import type { FieldValidationTrace } from "../field-validation-trace.js";
 import { createDocumentScope } from "./document-scope.js";
 import type { DocumentScope } from "./document-scope.js";
 import {
@@ -45,6 +47,7 @@ type ParsedMarkVSpec = MarkVSpecParseResult;
 
 export interface DesignDocumentOptions {
   pdf?: boolean;
+  processSourceLinks?: boolean;
   focus?: FocusScope;
   messages?: RendererMessages;
   documentResult?: ParsedMarkVSpec;
@@ -62,9 +65,9 @@ export interface PreviewDesignDocumentRenderingSupport {
   renderStateFlowSpec(result: ParsedMarkVSpec): string;
   renderViewContextsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderViewContextSamplesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
-  renderActionDetailsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
+  renderActionDetailsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, composed: ParsedMarkVSpec, options: DesignDocumentOptions, fieldValidationTrace: FieldValidationTrace, views: readonly StateScreenReadModel[]): string;
   renderFormGroupsSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
-  renderValidationRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
+  renderValidationRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, trace: FieldValidationTrace, pdf?: boolean): string;
   renderRulesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec, pdf?: boolean): string;
   renderErrorCodesSpec(result: ParsedMarkVSpec, markdownResult: ParsedMarkVSpec): string;
   renderNotesSpec(result: ParsedMarkVSpec): string;
@@ -82,7 +85,11 @@ export interface PreviewDesignDocumentRenderingSupport {
     viewValues?: Record<string, boolean | number | string>,
     displayEffects?: StateScreenReadModel["displayEffects"],
     scenarioSamples?: StateScreenReadModel["scenarioSamples"],
-    scenarioRoute?: StateScreenReadModel["scenarioRoute"]
+    scenarioRoute?: StateScreenReadModel["scenarioRoute"],
+    showPartialMarkers?: boolean,
+    traceEffects?: boolean,
+    renderControl?: import("@markvspec/core").MarkVSpecRenderOptions["renderControl"],
+    composition?: Pick<StateScreenReadModel, "scenarioComposition" | "templatePreview">
   ): string;
 }
 
@@ -109,6 +116,7 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
       // but no visible items. Composed placements still drive the wireframes.
       const scope = options.pdf ? { ...previewScope, specResult: previewScope.sourceResult } : previewScope;
       const detailsResult = scope.specResult;
+      const fieldValidationTrace = buildFieldValidationTrace({ ...detailsResult, elements: scope.sourceResult.elements });
       const messages = options.messages ?? support.rendererMessagesForResult(result);
       support.setRendererMessages(result, messages);
       support.setRendererMessages(scope.sourceResult, messages);
@@ -150,9 +158,9 @@ export function createPreviewDesignDocumentRenderer(support: PreviewDesignDocume
         numberedSection((number) => withSectionNumber(support.renderViewContextsSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(support.renderViewContextSamplesSpec(detailsResult, scope.sourceResult), number, support)),
         numberedSection((number) => withSectionNumber(renderViewportStateScreensSpec(scope, support, number, views, options.pdf), number, support)),
-        numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
+        numberedSection((number) => withSectionNumber(support.renderActionDetailsSpec(detailsResult, scope.sourceResult, result, options, fieldValidationTrace, views.models.flatMap(view => view.models)), number, support)),
         numberedSection((number) => withSectionNumber(support.renderFormGroupsSpec(detailsResult, scope.sourceResult), number, support)),
-        numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
+        numberedSection((number) => withSectionNumber(support.renderValidationRulesSpec(detailsResult, scope.sourceResult, fieldValidationTrace, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderRulesSpec(detailsResult, scope.sourceResult, options.pdf), number, support)),
         numberedSection((number) => withSectionNumber(support.renderErrorCodesSpec(detailsResult, scope.sourceResult), number, support)),
         options.pdf ? numberedSection(number => withSectionNumber(renderAdditionalProperties(detailsResult, messages), number, support)) : "",
@@ -206,7 +214,7 @@ function documentViews(scope: DocumentScope, support: PreviewDesignDocumentRende
   if (detailsResult !== specResult) {
     support.setRendererMessages(detailsResult, support.rendererMessagesForResult(wireframeResult));
   }
-  const models = buildViewportStateScreenReadModels(detailsResult, wireframeResult, focus, stateScreenReadModelOptions(detailsResult, support));
+  const models = buildViewportStateScreenReadModels(detailsResult, wireframeResult, focus, { ...stateScreenReadModelOptions(detailsResult, wireframeResult, support), compositionResult: scope.composition.sourceResult });
   return { detailsResult, models };
 }
 
@@ -250,7 +258,7 @@ function renderStateScreensSpec(
   viewportNumber?: string
 ): string {
   const renderContext = support.stateViewsRenderContext(result);
-  return buildStateScreenReadModels(result, wireframeResult, viewport, focus, stateScreenReadModelOptions(result, support))
+  return buildStateScreenReadModels(result, wireframeResult, viewport, focus, stateScreenReadModelOptions(result, wireframeResult, support))
     .map((model, index) => renderStateScreenReadModel(
       result,
       renderContext,
@@ -261,8 +269,9 @@ function renderStateScreensSpec(
     .join("");
 }
 
-function stateScreenReadModelOptions(result: ParsedMarkVSpec, support: PreviewDesignDocumentRenderingSupport) {
+function stateScreenReadModelOptions(result: ParsedMarkVSpec, wireframeResult: ParsedMarkVSpec, support: PreviewDesignDocumentRenderingSupport) {
   return {
+    partialPreviews: partialPreviewsForResult(wireframeResult) ?? new Map(),
     label: (key: "default" | "viewport") => support.rendererMessagesForResult(result)[key]
   };
 }
@@ -273,5 +282,5 @@ function renderStateScreenWireframe(
   index: number,
   support: PreviewDesignDocumentRenderingSupport
 ): string {
-  return support.renderWireframeFor(wireframeResult, model.viewport, model.stateName, index === 0, model.focus, model.modelValues, model.viewValues, model.displayEffects, model.scenarioSamples, model.scenarioRoute);
+  return support.renderWireframeFor(wireframeResult, model.viewport, model.stateName, index === 0, model.focus, model.modelValues, model.viewValues, model.displayEffects, model.scenarioSamples, model.scenarioRoute, false, false, undefined, model);
 }

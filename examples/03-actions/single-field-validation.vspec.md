@@ -140,6 +140,7 @@ so field-level contracts remain the main topic.
 
 - marker: V1
 - target: E-UsernameInput
+- run: client
 - constraints:
   - required:
     - message: Username is required.
@@ -152,6 +153,7 @@ so field-level contracts remain the main topic.
 
 - marker: V2
 - target: E-EmailInput
+- run: client
 - constraints:
   - required:
     - message: Email is required.
@@ -162,6 +164,7 @@ so field-level contracts remain the main topic.
 
 - marker: V3
 - target: E-AgeInput
+- run: client
 - constraints:
   - range: element
     - when: E-AgeInput.value is present

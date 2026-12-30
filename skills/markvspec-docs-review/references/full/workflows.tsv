@@ -8,10 +8,16 @@ FormGroups	複数の入力欄を一緒に検査する	guide/validation	reference
 EntryPoints	URLで受け取った値を使う	guide/screen-data	reference/actions		manual/load	URLからページ番号を受け取る	ページ番号
 Events	初回表示時に一覧を取得する	recipes/loading-error	reference/sections		manual/load	画面を開いたときの処理と表示後の取得を分ける	page.load: A-Prepare
 Actions	送信後に成功と失敗で別の処理をする	guide/actions	reference/actions		manual/response	申込送信と受信を分けて成功・失敗を扱う	A-Apply.P1.response
+RequestSupersession	Identify which result applies when filtering and reloading the same list while an initial load runs independently	reference/actions	reference/grammar		reference/actions	絞り込みと再読み込みが競合する一覧で採用する応答と待機を解除する時点をたどり、別に進む初回取得を見分ける	supersede requests in: L-ListRegion
 ScreenData	検索値を次の操作まで残す	guide/screen-data	reference/actions		manual/handoff	申込の下書きを確認画面から戻るときに復元する	save: draft
+HandoffAcrossTabs	Trace which amount is used when another tab changes an application, and what a repeat confirmation returns	guide/actions	reference/actions		manual/handoff	別タブで申込を入力し直したときの初回確定と再送を区別し、交換に使う値と返す結果をたどる	別タブからの入力と確定を照合する
 ViewContext	表示の判定用に値を用意する	guide/scenarios	reference/sections		manual/views	補足を出すかどうかの判定値を定義する	showHelp
 ViewContextSamples	判定値の違う表示例を切り替える	guide/scenarios	reference/sections		manual/views	補足の表示を切り替えるために見本の値を指定する	View Context Samples
 PreviewScenarios	同じ状態の二つのエラーを比べる	guide/scenarios	reference/sections		manual/views	同じ状態で入力エラーと送信エラーの図を比べる	idle-submit-error
+SharedViewContext	Declare a member flag once in a template and set it from each screen to keep the navigation consistent	reference/sections	reference/grammar		reference/sections	テンプレートに会員区分を一度宣言し、各画面から渡した値で共通ナビと本文の表示をそろえる	scope: shared
+StateViewRequirements	Fix a screen state’s display value and check a conflicting explicit sample against a compatible fallback	reference/sections	reference/grammar		reference/sections	状態の表示用の値を固定し、明示サンプルとの矛盾と既定サンプルによる補完を確認する	requires:
+ComposedPreviewSelection	Select the menu and one news placement independently and check the sibling placement stays unchanged	reference/sections	reference/grammar		reference/sections	枠のメニューと一覧の配置を個別に選び、同じ部分画面を使う別の配置には影響しないことを確かめる	scenario: refresh-failed
+ComposedPreviewCaseSources	Follow a displayed case to the owning scenario and branch, then diagnose an invalid placement or case reference	reference/sections	reference/grammar		reference/sections	ケース欄から定義元のシナリオと分岐をたどり、存在しない参照や非表示の配置先の診断を原稿上で確認する	リンクから定義元のシナリオと分岐に移動
 FieldValidations	入力漏れの文言を指定する	guide/validation	reference/validations		manual/checks	申込のメール欄に必須検査と形式検査を付ける	V-SubmitRequest
 CrossFieldValidations	パスワードの不一致を伝える	guide/validation	reference/validations		manual/checks	メールとパスワードの両方が入力済みか一緒に確かめる	メールとパスワードの両方が入力済み
 Validations	検査を行う条件を決める	guide/validation	reference/validations		manual/checks	氏名を検査する条件と判定結果を区別する	validations.V-Name.value
@@ -39,3 +45,4 @@ cli:export document-list	レビュー対象を一覧にする	guide/project-docu
 cli:export project-summary	重複した画面IDを探す	guide/project-documents	reference/cli		manual/project	共通の外枠の診断を定義元までたどる	export project-summary
 cli:export html	静的な設計書を生成する	recipes/pdf-export	reference/cli		manual/share	申込フォームの静的な設計書を生成する	export html form-submit-flow.vspec.md
 cli:export pdf	複数画面を印刷用に出力する	recipes/pdf-export	reference/cli		manual/share	申込フォームの配布用PDFを出力する	export pdf form-submit-flow.vspec.md
+OrderedBusinessRules	Trace the first violation to a receiving case	reference/actions	reference/rules		reference/actions	最初の違反が届き得る受信分岐を調べる	includes violation: R-DomeReadiness

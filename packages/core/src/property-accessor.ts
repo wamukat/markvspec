@@ -12,6 +12,10 @@ export function propertyString(owner: MarkVSpecPropertyOwner | undefined, key: s
   return typeof value === "string" ? value : undefined;
 }
 
+export function stringProperty(owner: MarkVSpecPropertyOwner, key: string): string {
+  return propertyString(owner, key) ?? "";
+}
+
 export function propertyFirstString(owner: MarkVSpecPropertyOwner | undefined, key: string): string | undefined {
   const value = owner?.properties[key];
   if (typeof value === "string") {

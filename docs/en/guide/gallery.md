@@ -1,6 +1,8 @@
 # Element gallery
 
-Choose from 35 built-in types. Open **Show source** under a picture to see the declaration. All pictures come from the [same screen](../../../docs-site/public/manual-files/parts-en.vspec.md) in the desktop viewport and the ready state, with markers hidden. Select a picture to enlarge it. The controls in the pictures are static.
+To let people compare all options before picking one, use **RadioGroup**. To save space, use **Select**. If some questions allow one answer and others allow several, see the [ChoiceGroup example](#part-choicegroup).
+
+The pictures below show 35 built-in types. Open **Show source** under a picture to see the declaration. All pictures come from the [same screen](../../../docs-site/public/manual-files/parts-en.vspec.md) in the desktop viewport and the ready state, with markers hidden. Select a picture to enlarge it. The controls in the pictures are static.
 
 ## Add a choice to a screen
 
@@ -13,6 +15,10 @@ Keep each ID unique. Check the [layout](layout.md) and [type-specific properties
 ## Choose one or more options
 
 Use radio buttons to expose all options or a select box to save space. A description such as “Choose at most two” explains a limit but does not enforce it.
+
+<div id="part-choicegroup"></div>
+
+Use [ChoiceGroup](../reference/elements.md#choice-group) when each question determines whether one or several options can be selected. The [repeated questions and interests example](../../../examples/08-contracts/repeated-questions.vspec.md) shows how different rows can use different selection modes.
 
 <div id="part-radiogroup" class="gallery-item">
 

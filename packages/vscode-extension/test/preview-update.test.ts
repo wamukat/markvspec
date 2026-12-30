@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { parseMarkVSpec } from "@markvspec/core";
+import { computeMarkVSpecRenderInvalidation, parseMarkVSpec } from "@markvspec/core";
 import {
   buildPreviewUpdatePlan,
   formatPreviewUpdateTelemetry,
@@ -415,4 +416,25 @@ route: /single
   assert.doesNotMatch(toolbar, />All<\/button>/);
   assert.doesNotMatch(toolbar, />mobile<\/button>/);
   assert.match(toolbar, /data-marker-toggle="layout"/);
+});
+
+test("replaces the repeat view after a scenario edit", () => {
+  const source = readFileSync("../../examples/08-contracts/repeated-questions.vspec.md", "utf8");
+  const changed = source.replaceAll("Usual transport", "Preferred transport");
+  const webview = { cspSource: "vscode-resource:", asWebviewUri: (uri: unknown) => uri } as never;
+  const render = (text: string) => renderPreviewHtml(parseMarkVSpec(text), webview, {
+    layout: true, element: true, action: true
+  }, undefined);
+  const initial = render(source);
+  const updated = render(changed);
+  const countRows = (html: string) => (html.match(/data-mm-id="L-Question"/gu) ?? []).length;
+
+  assert.deepEqual(buildPreviewUpdatePlan({ hasPreviousSource: true, invalidation: computeMarkVSpecRenderInvalidation(source, changed) }), {
+    kind: "full", reason: "requires-full-render"
+  });
+  assert.match(initial, />Usual transport<\/span>/);
+  assert.match(updated, />Preferred transport<\/span>/);
+  assert.doesNotMatch(updated, />Usual transport<\/span>/);
+  assert.ok(countRows(initial) > 0);
+  assert.equal(countRows(initial), countRows(updated));
 });

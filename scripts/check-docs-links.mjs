@@ -21,6 +21,8 @@ const showcaseSlugs = new Set(exampleFiles.map((filePath) => basenameWithoutVspe
 const projectPreviewSlugs = new Set(["account-project"]);
 
 const catalog = loadExampleCatalog(root);
+const catalogPaths = new Set(catalog.examples.map((entry) => entry.path));
+const exampleSourcePaths = new Set(exampleFiles.map(repoPath).filter((path) => catalogPaths.has(path)));
 const { errors: catalogErrors, warnings: catalogWarnings } = validateExampleCatalog(catalog, { root, exampleFiles });
 for (const error of catalogErrors) {
   failures.push(`examples/catalog.yml: ${error}`);
@@ -129,6 +131,11 @@ function resolveSiteTarget(rawHref) {
 
   if (sitePath.startsWith("/examples/generated/") || sitePath.startsWith("/examples/dynamic/")) {
     return { exists: false };
+  }
+
+  if (sitePath.startsWith("/examples/source/")) {
+    const sourcePath = sitePath.slice("/examples/source/".length);
+    return { exists: exampleSourcePaths.has(`examples/${sourcePath}`) };
   }
 
   if (sitePath.startsWith("/examples/")) {

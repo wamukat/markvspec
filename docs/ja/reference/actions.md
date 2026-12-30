@@ -6,7 +6,9 @@
 
 - **何をきっかけに動くか**　要素の [`action event` の値と省略時の動作](elements.md#common-properties)、[宣言](#action-heading)と[開始状態・処理](#blocks)を確認します。初回表示は[Entry Points](#entry-points)と[追加取得](#初回応答の境界)を分けます。
 - **どの階層に書くか**　[操作の直下](#操作の直下に書く項目)と[工程内](#工程に書く項目)の項目を照合します。工程直下の `result` と、分岐の下に置く `business rule`、`error code` は、[応答の受信と処理結果](#receive-and-result)で階層を確認できます。
-- **要求を送るか、何を含めるか**　要求全体は[工程の条件](#process-conditions)で制御します。[HTTP 要求](#http-request)に含める項目は[送信するキーの条件](#送信するキーを条件で選ぶ)と[多段の繰り返しキー](#多段の繰り返しキー)を参照します。
+- **要求を送るか、何を含めるか**　要求全体は[工程の条件](#process-conditions)で制御します。[HTTP 要求](#http-request)は[競合する要求](#request-supersession)、[送信するキーの条件](#送信するキーを条件で選ぶ)、[多段の繰り返しキー](#多段の繰り返しキー)を参照してください。
+- **欄ごとに検査順を決める**　[最初の違反まで検査する指定](#field-validation-order)を確認します。
+- **失敗の原因をたどる**　[判定する工程と受信分岐](#rule-check)で、同じ失敗表示に複数の原因があるときの書き方を確認します。
 - **結果をどこに反映するか**　[受信と結果](#receive-and-result)を確認し、[遷移](#navigation)、[display による部分更新](#partial-update)、[更新と代入](#update-model-and-view)、[Screen Data](#screen-data)、[画面間の受け渡し](#ケースごとの画面間データ)を選びます。
 
 ## 書ける構文
@@ -102,9 +104,14 @@
 
 #### 工程の条件
 
-**工程を実行するかどうかを試すには**　[CLI の評価](./cli.md#評価)では、画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを `evaluate` に渡します。端末に出る結果を確認します。入力用の JSON を仕様書に貼り付ける必要はありません。
+要求全体に条件を付けるには、工程の直下に `when` または `skip when` を書きます。`when: idle` が偽のとき、または `skip when: idle` が真のときは、要求全体を省きます。[`send when`](#送信するキーを条件で選ぶ) が偽のときに省くのは、そのキーだけです。
 
-工程直下の `when: idle` が偽なら、`evaluate` は要求全体をスキップします。`skip when: idle` は真のときにスキップします。条件が不明なら要求は保留です。[`send when`](#送信するキーを条件で選ぶ) は偽でもそのキーだけを省きます。
+<details>
+<summary>工程の条件で要求を送るか CLI で確かめる</summary>
+
+[`evaluate`](./cli.md#評価) に画面の仕様書と、確認したい時点の値をまとめた別の JSON ファイルを渡します。入力用の JSON は仕様書に貼り付けません。端末に出る結果で、工程の条件が不明な場合は要求が保留になることを確認できます。
+
+</details>
 
 <div id="parallel-and-resolve"></div>
 
@@ -155,21 +162,26 @@
 
 ### 工程に書く項目
 
-表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)と[文法](grammar.md#action-grammar)も参照してください。
+表には工程直下と、その下に字下げする項目を含みます。工程直下の `result:` には、要求などの結果を一段下げて列挙します。[Login の受信元と応答条件](#receive-and-result)、[欄ごとの検査順](#field-validation-order)、[文法](grammar.md#action-grammar)も参照してください。
 
 | 項目 | 分類 | 出力 | 診断 | 説明 |
 | --- | --- | --- | --- | --- |
 | `request` | `canonical` | 出力対象 | - | HTTP リクエストの内容。 |
+| `supersede requests in` | `canonical` | 出力対象 | - | 先行要求を中止する範囲の Layout ID。指定する場合は `request` の直下に1回だけ書きます。 |
 | `receive` | `canonical` | 出力対象 | - | 外部から受け取る結果。 |
 | `sync` | `canonical` | 出力対象 | - | 同期処理で行うサービス呼び出しや計算。 |
 | `server` | `canonical` | 出力対象 | - | サーバー側のサービス呼び出し。HTTP メソッドとパスは `request` に書きます。 |
 | `response` | `canonical` | 出力対象 | - | `receive` の下で受信元を、`case` の下で応答条件を指定します。 |
 | `validation` | `canonical` | 出力対象 | - | `receive` の下に `V-LoginForm.result` などの検証結果を書きます。 |
+| `validations for field` | `canonical` | 出力対象 | - | 工程直下で独立した検査リストを持つ入力要素 ID（E-*）。同じ工程で各欄を1回指定できます。 |
 | `when` | `canonical` | 出力対象 | - | 工程を実行する条件。 |
 | `skip when` | `canonical` | 出力対象 | - | 工程を飛ばす条件。 |
+| `row from` | `canonical` | 出力対象 | - | 反復 Layout に配置した発火元の要素 ID（E-*）を1件指定します。押した行を使う工程の直下に書きます。 |
+| `check` | `canonical` | 出力対象 | - | 工程直下または case 内で同一文書の Business Rule を参照します。 |
 | `parallel` | `canonical` | 出力対象 | - | 並列に実行する工程のグループ。 |
 | `resolve` | `canonical` | 出力対象 | - | 並列処理の結果を集約するグループ。 |
 | `case` | `canonical` | 出力対象 | - | 工程の結果による分岐。 |
+| `includes violation` | `canonical` | 出力対象 | - | 受信側の case に至り得る原因の一つとして Business Rule の違反を参照します。 |
 | `state` | `canonical` | 出力対象 | - | 直ちに切り替える状態。 |
 | `navigate` | `canonical` | 出力対象 | - | 直ちに移動する画面。 |
 | `display` | `canonical` | 出力対象 | - | 表示先と表示する内容。 |
@@ -190,6 +202,22 @@
 | `condition` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
 | `conditions` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
 | `cases` | `non-canonical` | 出力対象外 | `warning` | 工程の項目をまとめる旧記法。 |
+
+#### 入力欄ごとの検査に書く項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
+| --- | --- | --- | --- | --- |
+| `first violation` | `canonical` | 出力対象 | - | 同一文書の検査 ID（V-*）を順に並べる、値なしの項目。最初の違反でその欄の検査を打ち切ります。 |
+
+#### 表示に書く項目
+
+| 項目 | 分類 | 出力 | 診断 | 説明 |
+| --- | --- | --- | --- | --- |
+| `target` | `canonical` | 出力対象 | - | 表示先の要素、項目エラー、または領域を指定します。 |
+| `element` | `canonical` | 出力対象 | - | 表示する要素の ID。 |
+| `message` | `canonical` | 出力対象 | - | 検証に定義した文言は `V-*.messages`、業務ルールに定義した文言は `R-*.messages` で参照します。文言を直接書くと警告が出て、`--fail-on-warnings` を指定した検証は失敗します。 |
+| `partial` | `canonical` | 出力対象 | - | 表示する部分仕様の ID。 |
+| `match by` | `canonical` | 出力対象 | - | [反復行を照合する属性名](#match-by)。`message` には `V-*.messages` を指定します。 |
 <!-- markvspec-generated:reference-actions:end -->
 
 同じ工程の直下に `case` と `state` などの効果を並べると警告が出ます。[結果ごとに分岐する工程](#blocks)では、効果を該当する `case` の下に書きます。
@@ -211,9 +239,59 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
     - userId: ${route.userId}
 ```
 
+<div id="request-supersession"></div>
+
+**競合する要求と応答の扱い**
+
+同じ一覧への新しい要求で先行通信を中止するには、`supersede requests in: L-ListRegion` を使います。`request` の直下に置き、`method`、`path`、`params` と字下げをそろえます。下の抜粋では、絞り込みと再読み込みが競合します。初回取得は同じ URL を使いますが、この項目を省略しているため独立します。
+
+競合範囲を指定する工程には、`request:` ブロックを1つだけ置けます。1件の要求のメソッド、パス、引数は同じブロックにまとめます。別々の要求は `Process` を分け、受信側の `receive.response` を対応する送信工程に合わせます。
+
+<details>
+<summary>CLI で画面設計書を出力するときの要求ブロックの制限</summary>
+
+`--format handoff` では、競合範囲を省略した場合も送信工程ごとに `request:` ブロックを1つにします。
+
+</details>
+
+```markdown markvspec-skip reason=requires-cross-section-context
+### A-Filter 絞り込む
+#### P1: Process 絞り込んだ一覧を要求
+- request:
+  - method: GET
+  - path: /items
+  - supersede requests in: L-ListRegion
+  - params:
+    - category: "books"
+
+### A-Reload 再読み込み
+#### P1: Process 最新の一覧を要求
+- request:
+  - method: GET
+  - path: /items
+  - supersede requests in: L-ListRegion
+
+### A-HandleListResponse 一覧の応答を反映
+#### P1: Process 応答を読む
+- receive:
+  - response: A-Filter.P1.response
+  - response: A-Reload.P1.response
+  - response: A-InitialLoad.P1.response
+```
+
+受信工程では、各 `receive.response` から送信元の操作と工程をたどり、同じ Layout を指定した要求だけを同じ範囲にまとめます。別の操作に加え、同じ工程からの繰り返し送信も対象です。画面が異なる場合や、同じ部分画面の別の配置では、同じ ID でも独立します。共通枠で定義した要求は共通枠内の Layout を参照し、画面側で同じ Layout ID を使う要求とは独立します。Layout の外側のボタンからでも参加でき、内側からの要求でも指定を省略すれば独立します。要求先 URL、操作元の位置、待機表示の範囲、受信工程、`display.target` や `update.target` の一致から競合は決まりません。
+
+アプリが同じ範囲で新しい要求を送り始めた時点で、先行通信を中止します。先行要求の成功・失敗・中止通知がそれ以降に届いたら、HTTP 応答を分類する前に除外します。入力検証などで送信前に止まった場合は、先行要求が有効です。たとえば絞り込みの後に再読み込みを送った場合、反映するのは再読み込みの結果だけです。再読み込みが失敗しても、先に送った絞り込みの成功は採用しません。古い通知は、後続の待機中でも反映後でも、表示、状態、待機表示、URL、履歴、スクロール位置を変えません。最後の要求の結果を反映した時点で待機を解除します。反映済みの表示やサーバー処理は巻き戻しません。
+
+再操作の可否は [From と操作要素](#blocks)、待機中に残す表示は States と Layout、反映先と反映後の処理は受信分岐に書きます。MarkVSpec は指定を検証し、競合範囲と送受信工程の対応を表示します。通信、取り消し、応答の順序制御はアプリが実装します。
+
+指定は任意で、1件の要求につき定義済みの Layout ID を1件書けます。書き方の誤りと診断は[アクションの文法](./grammar.md#action-grammar)を参照してください。`request.params` 内の同名キーは HTTP パラメーターとして扱い、競合範囲を指定しません。
+
 <div id="条件付き送信"></div>
 
 #### 送信するキーを条件で選ぶ
+
+**画面仕様書の記法**
 
 `request.params` の項目直下に `send when` を一つ置き、そのキーを含める条件を指定します。要求全体を送るかどうかは[工程の条件](#process-conditions)で指定します。
 
@@ -226,9 +304,16 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
   - send when: E-InterestCheckbox.checked
 ```
 
-[原文の保存と実行手順](../manual/response.md#全行の-id-と名前に選択行だけフラグを加える)に沿って `preferences.vspec.md` を用意します。次の JSON を `rows.json` として保存し、`markvspec evaluate preferences.vspec.md rows.json` を実行します。
+条件が偽なら、値を読まずにそのキーだけを省きます。[Catalog](../../../examples/showcase/catalog.html) の `A-Content.P1` では `usageStatus` に `send when: ${model.検索条件.利用状態} != null` を付け、値が `null` の場合に送信対象から外します。
 
-`requests` の `A-Save.P1` では `attrId` は `0`、`attrName` は空文字で `send` になり、`interestFlg` だけが `omitted` になります。`checked` を `true` にするとフラグも値 `"1"` で送信候補に入ります。
+条件が参照する繰り返し行は、部品の `src` に書いた `${data.interestList[].項目}` の形で特定します。`send when: E-InterestCheckbox.checked AND true` のような複合条件でも、すべての参照先の宣言と行の対応を検査します。
+
+サービス呼び出しで引数に `null` を渡せるか、サービスから先の通信で値を省くかは、それぞれの呼び出し先の仕様で確認してください。
+
+<details>
+<summary>条件によって送るキーを CLI で試算する</summary>
+
+[原文の保存と実行手順](../manual/response.md#全行の-id-と名前に選択行だけフラグを加える)に沿って `preferences.vspec.md` を用意します。次の JSON を `rows.json` として保存し、`markvspec evaluate preferences.vspec.md rows.json` を実行します。
 
 ```json
 {
@@ -240,14 +325,13 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 }
 ```
 
-`src` の `${data.interestList[].項目}` で行の対応を決めます。式の実行はしません。単独の部品の値は `elements` に渡します。
+`requests` の `A-Save.P1` では `attrId` は `0`、`attrName` は空文字で `send` になり、`interestFlg` だけが `omitted` になります。`checked` を `true` にするとフラグも値 `"1"` で送信候補に入ります。
 
-- 条件が偽なら値を読まずにそのキーだけを省きます。[Catalog](../../../examples/showcase/catalog.html) の `A-Content.P1` では `usageStatus` に `send when: ${model.検索条件.利用状態} != null` を付け、値が `null` の場合に送信対象から外します。
-- 条件がないか真なら、文字列、整数、真偽値をそのまま使います。未供給、未確定、条件の型違い、通信時の表現が決まらない `null` は要求を保留します。`requests` は各工程の試算で、実行経路や通信を表しません。
+単独の部品の値は `elements` に渡します。行の対応付けでは外部の式を実行せず、複合条件の評価では同じ行の必要な値だけを読みます。
 
-`send when: E-InterestCheckbox.checked AND true` のような複合条件でも全参照の宣言と行の対応を検査し、評価時は同じ行の必要な値だけを読みます。
+条件がないか真なら、文字列、整数、真偽値をそのまま使います。未供給、未確定、条件の型違い、通信時の表現が決まらない `null` は要求を保留します。`requests` は各工程の試算で、実行経路や通信を表しません。
 
-サービス呼び出しで引数に `null` を渡せるか、サービスから先の通信で値を省くかは、それぞれの呼び出し先の仕様で確認してください。
+</details>
 
 #### 多段の繰り返しキー
 
@@ -255,7 +339,30 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 
 `validate` は値と `send when` が参照する部品の `src` を親から順に照合します。`questions[].options[].selected` の条件に使う Checkbox は、例えば `${data.questions[].options[].selected}` を参照します。`questions[].choices[]` の部品は別の行に属します。
 
+<details>
+<summary>多段の繰り返しキーを CLI で試算する</summary>
+
 `evaluate` の `rows` で添字を展開できるのは一段までです。実行対象の多段キーは定数でも元の形で残り、理由付きの `blocked` となります。要求の `ready` は `false` です。外側の行だけを渡しても部分的には展開しません。工程自体をスキップした場合は `skipped` です。
+
+</details>
+
+<div id="repeated-request-sources"></div>
+
+#### 送信する欄を所属する配列に結び付ける
+
+`L-Question` の反復元が `${data.questionList}` なら、回答欄をその Items 内に配置し、`request.params` に `questionList[].chosenOptionIds: E-Answer.value` と書きます。
+
+MarkVSpec は合成後の配置から欄の反復元を照合します。配列名や明示した `src` が矛盾する場合、同じ表示幅で配置が複数ある場合、反復元を特定できない場合は診断を確認します。対応する `${data.配列名}` を使うか、参照で照合できない対応は送信項目の値に文章で書きます。
+
+[質問票の回答の復元](../../../examples/08-contracts/repeated-question-errors-ja.vspec.md)では、次の項目を送信します。
+
+- **選んだ候補の ID**　同じ「体育館」と表示される2件を選ぶと、同じ質問の `chosenOptionIds` に `C1` と `C2` の2件を送ります。選択をすべて解除すると、その項目を省きます。空文字の ID の候補を選ぶと、空文字を1件送ります。
+- **全候補の ID と表示名**　`questionList[].answerOptions[].answerId` と `questionList[].answerOptions[].answerContent` を使い、その質問の全候補を未選択のものも含めて送ります。
+- **興味項目**　別の `interestList[]` では、チェックしなかった行も `attrId` と `attrName` を送ります。`send when: E-InterestCheckbox.checked` を指定するのは `interestList[].interestFlg` だけです。チェックした行だけで、このフラグの値 `"1"` を送ります。
+
+`chosenOptionIds` に複数の値を送る場合も、各送信キーは1回だけ宣言します。同じ配列では固定添字と `[]` を混ぜません。送信キーの添字は送信時の順番を表します。
+
+[再取得後のエラーの照合](#match-by)には `match by: questionId` で質問 ID を使います。
 
 <div id="receive-and-result"></div>
 
@@ -281,6 +388,108 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 ```
 
 登録時の `409` では `case: business-rule-violation` の下に [`business rule`](./rules.md#action-result-cases) と [`error code`](./rules.md#error-codes) を書きます。`business rule` を `receive` や `result` に入れると警告が出ます。
+
+<div id="row-from"></div>
+
+### 押した行から遷移の引数を取る
+
+選んだ行を使う工程の直下に `row from: E-DetailLink` と書きます。その要素がこの操作を開始し、[反復 Layout 内に実際に配置](layout.md#row-placement)されている必要があります。`From` には、操作を開始できる画面の状態を書きます。
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P1: Process メッセージの詳細を開く
+- row from: E-DetailLink
+- case: selected
+  - navigate: /messages/{messageNo}
+  - params:
+    - messageNo: ${row.messageNo}
+  - stop
+```
+
+クリックや Enter で操作を開始した時点の行を使います。その後の応答で一覧が入れ替わっても、この工程では押した行のままです。分岐の引数では `${row.messageNo}` のように行の属性を参照できます。参照できるのはこの工程内です。後工程、応答を受ける操作、遷移先の画面では、それぞれの受け渡しを指定します。`navigate` の波括弧は設計上の URL に値を置く位置を示します。プレビューと出力では、遷移先と引数を照合できます。外部 URL を別タブで開く場合などの判断は分岐の説明に書きます。
+
+[メッセージ一覧](../../../examples/showcase/message-row-navigation-ja.html)のモバイル表示で、同名の「お問い合わせ」の2件目を `/messages/MSG02` まで追えます。デスクトップの Table ではリンクの列を文章で説明しています。[お知らせ一覧](../../../examples/showcase/notice-row-navigation-ja.html)では、表示名が同じでも、ID 7 の行は `/demo/bulletins/view?7` を同じタブで開き、ID 8 の行は正規化した外部 URL を別タブで開いて一覧の状態を保ちます。`A3.P1` の詳細で発火元、反復 Layout、分岐を照合してください。
+
+<div id="field-validation-order"></div>
+
+### 入力欄ごとに最初の違反まで検査する
+
+現在のパスワードと新しいパスワードを検査し、両欄の違反をそれぞれ報告する場合は、工程の直下に `validations for field:` を欄ごとに書きます。値は入力できる要素の ID（例 `E-CurrentPassword`）です。その下に値を付けずに `first violation:` を1つ書き、同じファイルに定義した検証 ID を1行1件で並べます。異なる検証節の ID を同じ列に含められます。
+
+```markdown markvspec-skip reason=requires-actions-context
+#### P2: Process 受信した入力を検査する
+- validations for field: E-CurrentPassword
+  - first violation:
+    - V-CurrentRequired
+- validations for field: E-NewPassword
+  - first violation:
+    - V-NewRequired
+    - V-PasswordsDiffer
+    - V-NewFormat
+- case: invalid
+  - description: 違反した各欄に対応するエラーを表示する。
+  - stop
+- case: valid
+  - continue
+```
+
+新しいパスワードが空なら、その欄では `V-NewRequired` の後の比較や形式検査を省きます。現在のパスワードが空かどうかも独立して確かめます。両欄で違反した場合は同じエラーコードでも欄ごとに保持します。欄の記載順は、欄どうしの実行順や並列処理を指定しません。各欄の優先順は参照を並べた順です。検証定義の章順、表示番号、文言の有無では変わりません。
+
+`validations for field` は違反が属する欄です。比較する値は検証の `inputs`、検査対象は検証の `target`、エラーを出す場所は分岐の `display.target` で指定します。検査場所は各検証の [`run`](validations.md#validation-run) で指定します。どの分岐に入り、何を表示し、続けるかは `case:` に書きます。検査の列から分岐・表示・処理停止を推定したり、文言を自動で引き継いだりすることはありません。
+
+同じ工程で欄を重複させたり、同じ列で検証 ID を繰り返したりするとエラーです。送信名、表示専用要素、`F-*`、`L-*` は欄に使えません。列には `V5` などの表示番号や `R-*` を使わず、定義済みの `V-*` を1件以上指定します。業務判断を共有する順序は [Business Rules の `first violation`](rules.md#first-violation) で定義します。
+
+[ログインの作例](../../../examples/08-contracts/sign-in-checks-ja.vspec.md)と[架空のパスワード変更の作例](../../../examples/08-contracts/password-change-checks-ja.vspec.md)では、VS Code の工程詳細から各検証に、その詳細から参照元の操作・工程・欄・順番に戻れます。HTML と印刷用の設計書でも、分岐と候補コードを照合できます。コードは検査で生じ得る候補です。
+
+<div id="rule-check"></div>
+
+### 判定する工程と違反が届き得る分岐を結ぶ
+
+[判定順を定義した R-DomeReadiness](rules.md#first-violation) を観測休止中でない場合に適用する例です。工程全体に適用する場合は、`check` とその説明を一段戻して `request` と同じ深さに置きます。
+
+```text
+### A-Reserve 観測枠を予約する
+
+#### P1: Process 予約を要求
+- request:
+  - method: POST
+  - path: /observatory/sessions/reserve
+- case: live
+  - check: R-DomeReadiness
+    - when: 新しいセンサーの測定値を受け取った後、予約を記録する前。
+    - passed: ドーム制御装置が観測を許可している間に予約を記録する。
+    - violation: 最初の観測条件違反を返し、日程表を引き続き使えるようにする。
+  - continue
+- case: paused
+  - description: スタッフが当夜の観測を休止している場合は、センサーを読み取る前に PAUSE を返す。
+  - continue
+
+#### P2: Process 予約結果を受信
+- receive:
+  - response: A-Reserve.P1.response
+- case: failure
+  - includes violation: R-DomeReadiness
+  - description: センサーの測定値を取得できない場合（SIGNAL）や観測休止中の場合（PAUSE）もここで扱う。
+  - stop
+```
+
+判定時点の `when`、通過時の `passed`、違反時の `violation` は任意の説明です。工程の実行条件や要求引数には入りません。
+
+<details>
+<summary>CLI での判定手順の説明の扱い</summary>
+
+CLI はこの説明を実行しません。
+
+</details>
+
+判定順は親ルールの `first violation` にだけ書き、`passed` にはすべての判定を通過した後の処理を書きます。
+
+受信側の `case` に書く `includes violation` は原因の候補です。違反専用の `business rule` と区別します。失敗しても判定を実施したか、違反したかは確定できません。
+
+受信側の `includes violation` には、この文書で定義したルールの ID を指定します。未定義の ID はエラーになります。
+
+別の操作から応答を受け取る場合も、`receive.response` が指す送信工程だけで、同じ ID の `check` を探します。親と子は別の ID です。一致する判定が1件なら、ルールの参照元から受信分岐をたどれます。0件または複数件なら警告が出て、その判定と受信分岐は結び付きません。
+
+照合するときは、`receive.response` の操作 ID と工程番号が送信側と一致するか確認します。この例では `A-Reserve` の `P1` です。送信側の工程番号を変えたら受信側の参照も見直します。受信後に画面の状態を変える場合は、その受信 `case` の `state` も確認します。
 
 <div id="navigation"></div>
 
@@ -337,6 +546,28 @@ HTTP 要求は `#### Pn: Process ...` の `request:` にまとめ、メソッド
 - `mode` は `display` の子には指定できません。[部分更新の例](../manual/response.md#画面の一部を更新する)では、`target` と `partial` を指定しています。
 
 `display` に HTML、CSS セレクター、フレームワーク固有の属性は書きません。MarkVSpec の ID とメッセージへの参照で、利用者に見える内容を指定します。
+
+<div id="match-by"></div>
+
+### 再取得した一覧の該当行にエラーを表示する
+
+GET の後で項目エラーを復元する分岐に、回答欄のエラー表示先、検証の共通文言、違反行と表示行に共通するキーを書きます。
+
+```markdown markvspec-skip reason=requires-actions-context
+- case: questions-error
+  - state: questions-error
+  - display:
+    - target: E-Answer.error
+    - message: V-RequiredQuestion.messages
+    - match by: questionId
+  - stop
+```
+
+`match by` には属性名を一つ指定します（ここでは `questionId`）。選んだ分岐で使う[シナリオの違反行と表示行](sections.md#matched-error-samples)を見比べます。分岐の属性名だけを変え、違反行にその属性がないと、静的検証でエラーになります。表示行にその属性がない場合は、その行を照合できません。
+
+違反行の値だけを変えると、値と型が一致する表示行すべてに文言が出ます。値や型の不一致は検証エラーにならず、一致する行が残っていなければ表示先はありません。質問文で照合すると、同じ文の別の質問にも文言が出ることがあります。
+
+[質問票の回答の復元](../../../examples/showcase/repeated-question-errors-ja.html)の `reordered-after-error` では Q1・Q2 が違反し、再取得後に残る Q2 の回答欄だけに文言が出ます。表示先のない Q1 は操作の詳細で確認できます。`duplicate-question-after-error` では Q2 が2行に現れ、どちらにも同じ文言が出ます。[検査の書き方](validations.md#validate-repeated-answers)も参照してください。
 
 <div id="update-model-and-view"></div>
 
@@ -460,15 +691,22 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 ## 初回の受信値を使える期間
 
-初回入力の期限は、入力から計算した業務判断にも及びます。`evaluate` に `"phase":"initial"` を渡し、判断そのものが真になっても、初回表示後の要求パラメーターでその判断を参照すると `Expired entry` になります。後から使う値は入口の `target` で画面データに保存します。
+初回入力の期限は、入力から計算した業務判断にも及びます。後から使う値は入口の `target` で画面データに保存します。
 
 [Catalog](../../../examples/showcase/catalog.html) では主 GET の受理後、[page.load](./sections.md#events) がサーバー側の処理を始めます。初期画面の枠を返す `case` の最後に `after initial display: A-Content` を書きます。起点で [`before-load+`](./sections.md#states) から `loading*` に移り、後続の操作の `From` に `loading` を含めます。主応答確定後は入口値が失効します。`stop`、`continue`、`navigate` とは併記できません。`display` は不要です。
 
 サーバー側の処理だけ、または表示後の要求だけなら境界を省略します。静的画面に操作の宣言は不要です。
 
-`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。
+[工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。
 
-[工程の条件](#process-conditions)により、後続を起動しても要求を送らないことがあります。`when` が偽、または `skip when` が真なら要求をスキップし、条件が不明なら保留します。`evaluate` の `initialization.requests` には送信可能な要求だけを数えます。`phase` が `initial` でも、送信条件と送信値は表示後の時点で再評価し、元の入口の値や初期処理で保存した判定結果を引き継ぎません。
+<details>
+<summary>初回表示後に送る要求を CLI で試算する</summary>
+
+`evaluate` の `{"query":"","branch":"P1.allowed"}` は初回に `/content` への要求を1回と数えます。`P1.denied` または `discarded` が `true` なら0回です。未指定の分岐は未評価です。`initialization.requests` には送信可能な要求だけを数えます。
+
+`phase` が `initial` でも、送信条件と送信値は表示後の時点で再評価し、元の入口の値や初期処理で保存した判定結果を引き継ぎません。`evaluate` に `"phase":"initial"` を渡し、判断そのものが真になっても、初回表示後の要求パラメーターでその判断を参照すると `Expired entry` になります。
+
+</details>
 
 ## ケースごとの画面間データ
 
@@ -482,7 +720,16 @@ Screen Data 表の行番号は定義行から使用行を指します。値の�
 
 受け渡す値の型、明示的な null、条件付きの供給は [Screen Data](#screen-data) に宣言します。
 
-`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次のスナップショットの `handoffs` として渡します。永続化、期限、排他、外部仕様の保証は対象外です。
+永続化、期限、排他、外部仕様の保証は対象外です。
+
+<details>
+<summary>画面間データの受け渡しを CLI で検証・試算する</summary>
+
+`validate` には関係する全画面を渡します。`evaluate` の `transferCase` は `A-Go.P1.first` の形式です。前段の `transfer.handoffs` を次のスナップショットの `handoffs` として渡します。
+
+</details>
+
+同じ公開パスに再保存する場合や、識別子ごとに処理済み結果を残す場合は、[別タブからの入力と確定の例](../manual/handoff.md#別タブからの入力と確定を照合する)を参照してください。
 
 <div id="注意点"></div>
 

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { main } from "../src/index.js";
 
 test("prints package version", async () => {
@@ -502,5 +504,81 @@ test("validate accepts nested keys and evaluate blocks unresolved nested rows", 
   } finally {
     console.log = originalLog;
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("validate and evaluate distinguish process detail prose from a misplaced rule declaration", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "markvspec-cli-result-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL("../../dist/index.js", import.meta.url));
+  const snapshot = join(dir, "snapshot.json");
+  writeFileSync(snapshot, JSON.stringify({ state: "idle" }));
+
+  const result = "- result:\n  - ";
+  const receive = "- receive:\n  - response: A-Send.P1.response\n  - ";
+  const server = "- server:\n  - ItemQuery.read()\n  - ";
+  for (const [name, detail, invalid] of [
+    ["English result prose", result + "first violation: R-Parent was recorded in the audit log.", false],
+    ["Japanese result prose", result + "check: R-Parent（判定済み）の結果を記録した。", false],
+    ["prose with an ID later in the value", result + "first violation: Recorded rule R-Parent in the audit log.", false],
+    ["standalone empty result field", result + "first violation:", false],
+    ["nested result prose", result + "first violation:\n    - R-Parent was recorded in the audit log.", false],
+    ["misplaced ordered list in result", result + "first violation:\n    - R-Parent", true],
+    ["receive prose", receive + "check: R-Parent was recorded in the audit log.", false],
+    ["server prose", server + "includes violation: R-Parent was recorded in the audit log.", false],
+    ["misplaced declaration followed by prose", result + "check: R-Parent\n  - first violation: R-Parent was recorded in the audit log.", true]
+  ] as const) {
+    await t.test(name, () => {
+      const screen = join(dir, "result.vspec.md");
+      writeFileSync(screen, `${validScreen("SCR-RESULT", "Result")}
+### E-Send Button
+
+- label: Send
+- action: A-Send
+
+## Actions
+
+### A-Send Send
+
+#### From
+
+- idle
+
+#### P1: Process Send
+
+- request:
+  - method: GET
+  - path: /items
+- case: sent
+  - continue
+
+#### P2: Process Handle dispatch
+
+${detail}
+- case: handled
+  - stop
+
+## Business Rules
+
+### R-Parent Parent
+
+- message: Parent only
+`);
+
+      const validate = spawnSync(process.execPath, [cli, "validate", screen, "--fail-on-warnings"], { encoding: "utf8" });
+      const evaluate = spawnSync(process.execPath, [cli, "evaluate", screen, snapshot], { encoding: "utf8" });
+      assert.ifError(validate.error);
+      assert.ifError(evaluate.error);
+      const report = JSON.parse(evaluate.stdout);
+      assert.deepEqual(
+        [validate.status, evaluate.status, report.status],
+        invalid ? [1, 1, "invalid"] : [0, 0, "ready"],
+        validate.stdout + evaluate.stdout
+      );
+      assert.match(validate.stdout, invalid ? /1 error\(s\), 0 warning\(s\)/u : /0 error\(s\), 0 warning\(s\)/u);
+      if (invalid) {
+        assert.deepEqual(report.diagnostics.map((diagnostic: { code: string }) => diagnostic.code), ["ruleCheck.syntax"]);
+      }
+    });
   }
 });

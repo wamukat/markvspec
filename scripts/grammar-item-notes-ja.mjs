@@ -40,6 +40,7 @@ export const grammarItemNotesJa = {
   },
   "view-context.property": {
     type: "表示用の値の型。真偽値なら `boolean`、選択肢なら `enum`。",
+    scope: "テンプレートで `scope: shared` を書くと、そのテンプレートを使う画面から値を参照できます。",
     values: "候補の一覧。既定値の末尾に `*` を付けます。"
   },
   "preview-scenario.property": {
@@ -49,14 +50,16 @@ export const grammarItemNotesJa = {
     route: "パスの引数やフラグメントの例。",
     samples: "要素や繰り返し行に表示するサンプル値。",
     before: "このシナリオを指定した状態やシナリオの前に表示します。",
-    cases: "表示する結果の参照。例 `A-SubmitLogin.P1.invalid`"
+    cases: "表示する結果の参照。例 `A-SubmitLogin.P1.invalid`",
+    template: "共通枠の選択。下の `scenario:` にテンプレートの追加シナリオ名を書きます。",
+    partials: "配置先の Layout ID ごとに部分画面を選択します。ID の下の `scenario:` に部分画面の追加シナリオ名を書きます。"
   },
   "validation.property": {
     marker: "検証の目印。例 `marker: V1`",
     description: "検査する内容の説明。",
     target: "検証対象の入力欄、フォームグループ、受信値。例 `target: E-EmailInput`",
     scope: "検証の範囲は節から決まります。明記すると警告が出ます。",
-    run: "検証の実行場所。`client` 以外は警告が出ます。",
+    run: "検査場所。検証定義の直下に `client` または `server` を1回指定できます。省略は未指定です。空値、不明な値、複数値、重複はエラーです。",
     inputs: "複合検証で比較する入力欄の ID の一覧。",
     rules: "この検証に含めるルールの一覧。",
     constraints: "入力値が満たす制約。例 `required`、`email`",

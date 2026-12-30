@@ -1,3 +1,5 @@
+import { fieldValidationTraceCss, fieldValidationTracePrintCss } from "./field-validation-trace.js";
+
 // Document typography stays outside the authored wireframe. Media-specific shells
 // own positioning, source controls and the existing viewport print scale.
 export function documentDesignCss(live = false, documentId = ""): string {
@@ -9,6 +11,7 @@ export function documentDesignCss(live = false, documentId = ""): string {
 :root{--doc-ink:#183450;--doc-muted:#425970;--doc-link:#205880;--doc-selection:#e3f3f1;--doc-line:#c4d2df;--doc-band:#eaf1f6;--doc-accent:#125953;--doc-page:#fff}
 body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif}
 .document{min-width:0;overflow-wrap:anywhere}
+${fieldValidationTraceCss}
 .document .screen-overview,.document .toc-inline,.toc,.document .action-detail{border-radius:0;box-shadow:none;border-color:var(--doc-line)}
 .document .screen-overview{border:0;border-top:3px solid var(--doc-ink);padding-inline:0}
 .document .screen-summary{border:0;padding:0;margin:0}
@@ -36,6 +39,7 @@ body{color:var(--doc-ink);background:var(--doc-page);font-family:system-ui,"Hira
 .document .process-params col:first-child{width:30%}
 .document :is(.process-case,.process-params,.process-summary){table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;margin:10px 0 0;font:inherit;text-align:left;color:var(--doc-ink);--case-fill:white}
 .document .process-case col:first-child{width:165px}
+.document .request-supersession .process-card-meta{display:inline-block;white-space:nowrap}
 .document :is(.process-case,.process-params,.process-summary) :is(th,td){text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font:inherit;padding:6px 10px;border:0;border-bottom:1px solid var(--doc-line);background:var(--case-fill)}
 .document :is(.process-case,.process-params,.process-summary) th{font-weight:600;color:var(--doc-muted)}
 .document :is(.process-case,.process-params,.process-summary) th[scope=row]{border-right:1px solid var(--doc-line)}
@@ -175,23 +179,30 @@ main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ".
   .document .state-transition-axis-labels .from{align-self:end}
   .document .state-transition-axis-labels .to{align-self:start}
   .document :is(a,[role=link],.mm-ref-chip.mm-source-jump-target):hover{text-decoration:underline;text-underline-offset:3px}
+  .document .request-supersession [role=link]{color:var(--doc-link);cursor:pointer}
   .document .mm-marker[role=link]{pointer-events:auto;cursor:pointer}
   :focus-visible,.document tr:focus,.document tr:target{outline:2px solid var(--doc-link);outline-offset:-2px}
   .document tr:focus{background:var(--doc-selection)!important}
   /* Keep the row key and its heading together as the other columns scroll. */
   .document .spec-table>:is(thead,tbody)>tr>:first-child{position:sticky;left:0;z-index:1}
   .document .spec-table>.spec-item>tr+tr>:first-child{position:static}
+  .document .business-rule-references :is(th,td):nth-child(4){min-width:6em}
+  .document .business-rule-references :is(th,td):nth-child(5){white-space:nowrap}
+  /* A multi-line relationship label can obscure the explanation in a split editor. */
+  .document .business-rule-trace .spec-table>:is(thead,tbody)>tr>:first-child{position:static}
   .document .spec-table>tbody>tr:where(:focus-visible,:has(:focus-visible))>:is(th,td),
   .document .spec-table>.spec-item:where(:has(:focus-visible))>tr>td{background:var(--doc-selection)}
   .document .spec-table>.spec-item>tr:has(:focus-visible)>td:not([rowspan]){box-shadow:inset 0 -2px #438b86}
   .state-transition-matrix .state-transition-axis-cell{width:112px}
   :is(.spec-table-wrap,.scenario-sample-rows-wrap){scroll-padding-left:128px}
   .document .mermaid-render svg{display:block;margin-inline:auto}
-  .document .state-flow-section .mermaid-render:has(.edgeLabel){padding-top:42px}
-  .document .state-flow-section :not(.has-flow-zoom)>.mermaid-render svg:has(.edgeLabel:nth-child(n+6)){min-width:780px}
+  @media screen {
+    .document .state-flow-section :where(.mermaid-block)>.mermaid-render:has(.edgeLabel){padding-top:42px}
+    .document .state-flow-section :not(.has-flow-zoom)>.mermaid-render svg:has(.edgeLabel:nth-child(n+6 of .edgeLabel)){min-width:780px}
+    .document .state-flow-section .has-flow-zoom .mermaid-render>svg{min-width:0;max-width:none!important;width:var(--flow-width,100%);height:auto}
+  }
   .document .mermaid-render{overflow:auto}
   .document .state-flow-section .has-flow-zoom .mermaid-render{padding:12px;min-height:0}
-  .document .state-flow-section .has-flow-zoom .mermaid-render>svg{min-width:0;max-width:none!important;width:var(--flow-width,100%);height:auto}
   .document .state-flow-diagram:has(.has-flow-zoom),.document .state-flow-diagram .has-flow-zoom{min-height:0}
   .flow-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;padding:8px 4px 8px 42px}
   .flow-controls button{position:static;background:white;border:1px solid var(--doc-line);border-radius:4px;color:var(--doc-ink);cursor:pointer;font-family:inherit;font-weight:600;font-size:12px;min-width:28px;height:28px;padding:0 3px}
@@ -230,10 +241,13 @@ main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ".
   .document .spec-table>thead>tr>th:first-child{width:112px;min-width:112px}
   .document .spec-table:not(.state-transition-matrix)>thead>tr:has(>th:nth-child(5))>th+th{min-width:5rem}
   .document .state-transition-matrix:has(>thead>tr>th:nth-child(3)){min-width:36rem}
+  .document .validation-section .spec-table>thead>tr>th+th{min-width:13rem}
+  .document .spec-table td:has(.validation-run,.field-validation-references){min-width:11rem}
   .document .spec-table-wrap{overflow-x:auto}
   .document .screen-title,main>h1{font-size:24px}
 }
 @media print{
+${fieldValidationTracePrintCss}
   @page{size:A4 landscape;margin:14mm;@bottom-left{content:"${runningId}";font:9pt monospace;color:#506278}@bottom-right{content:counter(page) " / " counter(pages);font:9pt system-ui;color:#506278}}
   main.content{padding:0;max-width:none}
   .document .screen-title,main>h1{font-size:18pt}
@@ -241,9 +255,21 @@ main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ".
   .document .state-screen-heading,.document .wireframe-print-section h5{margin:0 0 4pt;padding-bottom:2pt}
   .document .wireframe-section{break-inside:avoid;zoom:var(--sheet-scale,1)}
   .document .wireframe-section .mm-wireframe{margin-inline:auto}
+  /* Let heading badges take up space and wrap with the heading on narrow sheets. */
+  .document .wireframe-section .mm-element-wrap-heading:has(>.mm-annotation-row){display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;break-inside:avoid}
+  .document .wireframe-section .mm-element-wrap-heading>.mm-annotation-row{position:static;order:-1;transform:none;width:max-content;min-width:0;max-width:100%}
+  .document .wireframe-section .mm-element-wrap-heading>.mm-element-heading{min-width:0;overflow-wrap:anywhere}
+  .document .wireframe-section .mm-element-wrap-heading .mm-annotation-row :is(.mm-id,.mm-marker-link){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
   .document .mm-modal-overlay{break-inside:avoid}
   .document .wireframe-print-section{margin-bottom:6pt}
   .document .spec-table{font-size:9.5pt}
+  .document .business-rule-trace .spec-table :is(th,td){padding:3pt;line-height:1.4}
+  .document .business-rule-references .spec-table{table-layout:fixed}
+  .document .business-rule-references th:first-child{width:16%}
+  .document .business-rule-references th:nth-child(4){width:12%}
+  .document .business-rule-references th:nth-child(5){width:8%}
+  .document .business-rule-references th:last-child{width:36%}
+  .document .business-rule-references td:nth-child(5) a{white-space:nowrap}
   .document .action-detail-list,.document .action-detail dl{display:block}
   .document .action-detail+.action-detail{margin-top:10pt}
   .document .action-detail dt{break-after:avoid;color:var(--doc-link);margin-top:3pt}
@@ -270,6 +296,7 @@ main:not(.content) .document>.doc-section>h2::before{content:counter(chapter) ".
   .document .spec-table :is(th,td){overflow-wrap:anywhere}
   .document .mermaid-render svg{max-width:100%;max-height:150mm;width:auto!important;height:auto!important;display:block;margin:auto}
   .document .mermaid-render{break-inside:avoid;overflow:visible}
+  .document .state-flow-section .mermaid-render svg{max-width:100%!important;print-color-adjust:exact}
   .document .state-flow-section :is(.mermaid-block,.mermaid-render,.state-flow-diagram){min-height:0!important}
   .document .flow-controls,.document .mermaid-source-toggle,.document .state-flow-table-link,.doc-position,.repeated-guide{display:none!important}
   .document .mm-marker{box-shadow:none!important}

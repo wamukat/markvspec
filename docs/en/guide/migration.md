@@ -4,32 +4,150 @@ Before upgrading, save the source and its dependencies, current diagnostics and
 a reference HTML export. Compare the same files across versions to separate a
 syntax change from a tool mismatch.
 
-## Start with your version or symptom
+## Plan an upgrade
+
+<div id="start-with-your-version-or-symptom"></div>
+
+<div id="choose-an-upgrade-path-by-version-or-symptom"></div>
+
+### Find instructions for your version or symptom
+
+[Record the CLI and VS Code extension versions in use](#record-the-versions-in-use) before choosing a version-specific path. If you are investigating a symptom, use the matching link below.
 
 - **On 0.8.0?** [Check rendering and repeated keys in 0.9.0](#upgrade-from-080-to-090).
 - **On 0.7.1?** Start with [the upgrade to 0.8.0](#upgrade-from-071-to-080) and check each subsequent upgrade.
 - **Seeing a `legacy list-based` warning?** [Convert the action to headings](#migrate-a-legacy-action).
 - **CLI and VS Code disagree?** [Record the versions](#record-the-versions-in-use), then [resolve mixed versions](#recover-from-mixed-versions).
+- **Upgrading from 0.9.6 to 0.10.0, or seeing an unspecified validation location?** [Review omitted locations](#validation-run-migration).
 - **Values or request counts changed?** [Review data, decisions and initial requests](#migrate-screen-data-and-decisions).
 
-For each path, [assess the impact](#assess-the-impact), run `validate --fail-on-warnings` on the same source and compare the outputs before and after the upgrade.
+For each path, [assess the impact](#assess-the-impact). Run `validate --fail-on-warnings` on the same source and compare the outputs before and after the upgrade.
 
-## Upgrade from 0.8.0 to 0.9.0
+## Check how changes affect existing files
 
-Before upgrading, save a copy of the source and its dependencies. In a separate folder with Node.js 22 and npm, save the [Login source](../../../examples/editor/login-basic.html) as `login.vspec.md`. For a historical comparison use the same file in both runs.
+<div id="validation-run-migration"></div>
 
-```bash
-npx @markvspec/cli@0.8.0 validate login.vspec.md --fail-on-warnings
-npx @markvspec/cli@0.9.0 validate login.vspec.md --fail-on-warnings
+### Review validations with no stated location
+
+The published 0.9.6 release defaults field and cross-field checks to `client` when the source omits `run`. In 0.10.0, those same definitions have an unspecified location, shown as **Unspecified** in the **Rules** column of HTML exports. To preserve the intended client-side location, set `run: client` explicitly.
+
+**Compare your installations.** Keep the unedited source and its dependencies together with the old HTML exported from that source.
+
+1. Check `markvspec --version` with the CLI you actually used and with the one you plan to use. Different builds can report the same version. Record each source commit or the package and its integrity hash.
+2. Use both CLIs to run `validate` with `--fail-on-warnings` on the same file. Run `export html` with each CLI in turn, writing to separate empty output folders. If a command fails, stop and check the source and CLI before comparing outputs.
+3. Under **Validation**, compare the same check. Current exports show **Unspecified** in **Rules** when `run` is omitted. In older exports without a location label, check **Properties**. Record the `run` value or its absence, and use the recorded build identifiers to identify the exports. To determine when the design sends a request, follow the branches in **Action Details** that reach `request` or stop earlier. The `sent` case describes the outcome of dispatch.
+
+**If the old CLI is unavailable**, validate and export the same source with the target CLI. Compare only what you can verify in both the saved HTML and the new export. Record that you did not repeat strict validation with the old CLI. If you cannot match an old export to that source, leave the cause of the difference open.
+
+Review each validation and its action steps. Add `run: client` for a check intended to run in the browser or `run: server` for a server check. Leave the property out when the location is undecided.
+
+<details>
+<summary>Optional comparison with releases v0.9.6 and v0.10.0</summary>
+
+Use Node.js 22 or later and npm. The commands below pin the published npm packages by version. Check that the first two commands report 0.9.6 and 0.10.0 in that order.
+
+**Compare the same file.** Save the example below as `location-check.vspec.md` in a new, empty folder and run the commands there. The example uses a fictional request. Validation and HTML export work locally without sending it.
+
+```markdown markvspec
+---
+id: SCR-LOCATION-CHECK
+type: screen
+title: Location check
+locale: en
+---
+
+# SCR-LOCATION-CHECK Location check
+
+## States
+
+- idle*
+- submitting
+
+## Layout: desktop
+
+### L-Main Main
+
+- stack
+
+#### Items
+
+- E-Name
+- E-Send
+
+## Elements
+
+### E-Name Input
+
+- label: Name
+
+### E-Send Button
+
+- label: Send
+- action: A-Send
+
+## Actions
+
+### A-Send Send
+
+#### From
+- idle
+
+#### P1: Process Check name
+- receive:
+  - validation: V-Name.result
+- case: invalid
+  - stop
+- case: valid
+  - continue
+
+#### P2: Process Send example
+- request:
+  - method: POST
+  - path: /example
+  - params:
+    - name: E-Name.value
+- case: sent
+  - state: submitting
+
+## Field Validations
+
+### V-Name Require name
+
+- target: E-Name
+- constraints:
+  - required:
+    - message: Enter a name.
 ```
 
-Record differences before editing. For each version, replace `validate login.vspec.md --fail-on-warnings` with `export html login.vspec.md --out old` or `export html login.vspec.md --out new` respectively. Repeat with `pdf` in place of `html` if you have a [supported browser](../reference/configuration.md#pdf-export-environment). Resolve unexpected diagnostics or [restore your working versions](#recover-from-mixed-versions) before distributing anything.
+```bash
+npx @markvspec/cli@0.9.6 --version &&
+  npx @markvspec/cli@0.10.0 --version &&
+  npx @markvspec/cli@0.9.6 validate location-check.vspec.md --fail-on-warnings &&
+  npx @markvspec/cli@0.10.0 validate location-check.vspec.md --fail-on-warnings &&
+  npx @markvspec/cli@0.9.6 export html location-check.vspec.md --out old &&
+  npx @markvspec/cli@0.10.0 export html location-check.vspec.md --out new
+```
 
-Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks in 0.9.0. In 0.9.3, compare `idle` and `authenticating` under [State Views](../reference/output.md#transitions) in the same viewport.
+If validation fails, check the diagnostics, source and CLI version before comparing output. Once both exports succeed, open `old/location-check.html` and `new/location-check.html`. Find **Require name** (`V-Name`) under **Validation**. Look for `run: client` in **Properties** in 0.9.6 and **Unspecified** in **Rules** in 0.10.0.
 
-Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. During [CLI evaluation](../reference/cli.md#evaluation), `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
+In **Action Details**, follow `A-Send`. An empty name takes P1’s `invalid` branch and stops. When the name passes the check, P1 continues to P2, which defines `POST /example`. Compare the stopping branch and the branch that reaches the request in both exports. The `run` property describes where to perform the check. Read `request` and the preceding branches to determine when the design calls for sending, and read `sent` as the outcome of dispatch. The comparison shows the design without running the check or contacting an endpoint.
 
-## Assess the impact
+</details>
+
+<details>
+<summary>For consumers of the public API and JSON</summary>
+
+The public API type `ValidationRunKind` is `"client" | "server"`. When the source omits the location, `validationRun()` and `ValidationDomain.run()` return `undefined` and the validation properties in JSON omit the `run` key. Update consumer code that assumed a client-only value to handle the server and omitted cases.
+
+</details>
+
+See the [validation reference](../reference/validations.md#validation-run) for placement and supported values. To add a check order to the updated file, return to [showing the first error for each field after submission](validation.md#submitted-field-checks).
+
+<div id="assess-the-impact"></div>
+
+<div id="compare-compatibility-warnings-and-breaking-changes"></div>
+
+### Classify changes in syntax, diagnostics and output
 
 | Change | What to check on existing screens |
 | --- | --- |
@@ -51,7 +169,11 @@ uses remain. Retire the old form in your project once the affected files pass
 strict validation and output comparison and you have recorded a working
 rollback version.
 
-## Record the versions in use
+## Identify the versions in use
+
+<div id="record-the-versions-in-use"></div>
+
+### Check the CLI and VS Code versions
 
 These commands assume `markvspec` runs your project's chosen [CLI](../reference/cli.md).
 
@@ -68,14 +190,16 @@ code --list-extensions --show-versions
 
 If the release does not specify a compatible combination, check it with the example below and your own screens.
 
-### If you use the AI authoring skill
+#### If you use the AI authoring skill
 
 If only AI edits use legacy syntax, check which skill and bundled examples were loaded.
 If `markvspec-authoring` has no independent version, record the source and commit SHA at installation. Run `git rev-parse HEAD` in the source checkout. Compare the installed `SKILL.md` and `references/` with `skills/markvspec-authoring/` at that commit. Treat an untraceable copy as unverified. Restore the previous skill version if you roll back.
 
-## Migrate a legacy action
+## Fix syntax and tool version problems
 
-### 1. Create a comparison screen
+### Migrate a legacy action
+
+#### 1. Create a comparison screen
 
 Save this complete migrated example as `review.vspec.md` in an empty working folder.
 
@@ -130,7 +254,7 @@ locale: en
   - state: ready
 ```
 
-### 2. Reproduce the original diagnostics
+#### 2. Reproduce the original diagnostics
 
 Replace everything from `#### From` through the end of the file with these legacy lines.
 
@@ -152,7 +276,7 @@ Expect `legacy list-based From syntax` on line 43 and
 warnings, ordinary validation exits with 0 and strict validation exits with 1.
 A visible button alone cannot confirm that the starting state and process were read.
 
-### 3. Restore the headings and compare output
+#### 3. Restore the headings and compare output
 
 Change `- From` back to `#### From` and `- Process P1: Prepare review` to
 `#### P1: Process Prepare review`. Move `- idle` and `- case: success` to the
@@ -173,7 +297,7 @@ Compare `MarkVSpec: Open Preview` in VS Code with `review-html/review.html`.
 - **Action Details** shows `E-Prepare.click`, the starting state `idle`,
   process `P1` and case `success`. **State Transitions** shows `idle` to `ready`.
 
-## Recover from mixed versions
+### Recover from mixed versions
 
 1. Use the same saved file and dependencies. Record the first difference
    between CLI and preview. If only your real screen fails, compare its
@@ -187,31 +311,25 @@ Compare `MarkVSpec: Open Preview` in VS Code with `review-html/review.html`.
    Include an anonymous reproducer, versions, available SHAs, diagnostic lines and
    expected versus actual output when reporting the problem.
 
-## Upgrade from 0.7.1 to 0.8.0
+## Update screen data and request definitions
 
-Save the original documents and exports. Run `markvspec validate "**/*.vspec.md" --fail-on-warnings` over the same files before and after updating. Review new diagnostics in this order.
-
-- When a primary GET and server processing appear together, check whether a second request is needed. Use `after initial display` only for work after the first response.
-- Nest at most one `send when` under each request parameter. Move incoming checks to Entry Points and Validations.
-- Match partial state names to their parent mappings. Revalidate shared files and compare rendered states and request counts.
-
-## Migrate screen data and decisions
+### Migrate screen data and decisions
 
 Use the same version of the CLI and the VS Code extension. There is no legacy mode. Record the original inputs, rendered states and request counts for comparison.
 
-### 1. Trace displayed values
+#### 1. Trace displayed values
 
 Keep `src: ${view.response.name}` if it describes an external expression. For screen data, declare `profile: object` under [Action Data](../reference/actions.md#action-data) in `#### Data`, with source, scope and a `name: string` field. For shared declarations move the list to `## Screen Data` and remove the original.
 
 [Decisions](../../../examples/showcase/decisions.html) reads `value: ${model.profile.name}` and `label: ${model.profile.caption}` independently. Keep `kind: i18n` for translated labels. Omit `source` when the origin is clear. Specify masking, concatenation and code conversions at the supplier. Save edits through an Action. Declare display choices like `${view.selectedTab}` in View Context.
 
-### 2. Extract shared decisions from prose
+#### 2. Extract shared decisions from prose
 
 Keep the explanation “show login instructions for a number without email.” In [Receipt](../../../examples/showcase/receipt.html), Inputs gives `number: ${model.receipt.number}` a local name. [Named results](../reference/rules.md#named-decisions) use `from: ${input.number} != null AND NOT (${model.receipt.mail} OR ${model.receipt.social})` and map true and false to login and email. Read `text: ${rule.notice}`. Prose and unavailable inputs remain unevaluated. Samples provide no evidence. An explicit null number requires no email fields.
 
 Keep the [enrollment](../../../examples/showcase/enroll.html) draft separate from a rejected [review](../../../examples/showcase/review.html) attempt. Save completion only on success. Consume it once, then redisplay without resubmission.
 
-### 3. Separate the initial GET from later requests
+#### 3. Separate the initial GET from later requests
 
 In [Catalog](../../../examples/showcase/catalog.html), remove the redundant request to the current URL together with its sent case and stale receive.
 
@@ -225,11 +343,7 @@ Validate digits and range, convert to integer, use `0: 1` in `replace` for an ex
 
 Use `send when` to omit only null status and preserve strings 0 and 1. Check the [Catalog input and request](./screen-data.md#follow-a-value-into-a-request) with both allowed and denied branches. Inspect `A-Receive` for success and failure, then verify that filtering resets the page and paging keeps the accepted filter.
 
-Switch to a separate example. In [Preferences](../../../examples/showcase/preferences.html), unchecked rows retain IDs and indexes.
-
-Compare the submission parameters for a checked and an unchecked row in that example. Verify row IDs and indexes before continuing.
-
-### 4. Compare outputs
+#### 4. Compare outputs
 
 This last check covers Receipt only. Save the four files from the [receipt example](../reference/cli.md#evaluate-the-instructions-on-a-receipt) in a `receipt` folder. Keep these separate from the earlier screen with the same name. From your working folder, run the commands with the CLI version used in the example. PDF export requires a [supported browser](../reference/configuration.md#pdf-export-environment).
 
@@ -250,3 +364,40 @@ The input file `receipt-email.json` contains the following data.
 Check Diagnostics. Expect email in display, true for showError and empty handoffs after consumption. In the extension preview, HTML and PDF without a snapshot, check consume in Transfers, unknown reasons in Display references and the `ready` state in State Views. Only trace ancestor conditions if the containing layouts actually declare them. A missing condition and an unevaluated expression mean different things. Verify external contracts and live traffic separately.
 
 If identical inputs give different results, check the fields and exit status against the [CLI evaluation example](../reference/cli.md#evaluation).
+
+#### Verify conditional parameters on repeated rows
+
+Use [Preferences](../../../examples/showcase/preferences.html) for this check. Compare the submission parameters for a checked and an unchecked row. Verify that both retain their IDs and indexes.
+
+## Reproduce changes between specific releases
+
+Use the examples here when the version you are upgrading from matches one of these release steps. For a difference in your own files, use the matching task in the [version and symptom list](#find-instructions-for-your-version-or-symptom).
+
+### Upgrade from 0.7.1 to 0.8.0
+
+Save the original documents and exports. Run `markvspec validate "**/*.vspec.md" --fail-on-warnings` over the same files before and after updating. Review new diagnostics in this order.
+
+- If a primary GET appears alongside server processing, [trace the initial GET and later requests](#3-separate-the-initial-get-from-later-requests) before keeping a second request.
+- Nest at most one `send when` under each request parameter. Move incoming checks to Entry Points and Validations.
+- Match partial state names to their parent mappings. Revalidate shared files and compare rendered states and request counts.
+
+<div id="upgrade-from-080-to-090"></div>
+
+### Compare one screen when upgrading from 0.8.0 to 0.9.0
+
+Before upgrading, [record the installed CLI and extension versions](#record-the-versions-in-use) and the working versions you would restore. Save a copy of the source and its dependencies. In a separate folder with Node.js 22 and npm, save the [Login source](../../../examples/editor/login-basic.html) as `login.vspec.md`. For a historical comparison use the same file in both runs.
+
+```bash
+npx @markvspec/cli@0.8.0 validate login.vspec.md --fail-on-warnings
+npx @markvspec/cli@0.9.0 validate login.vspec.md --fail-on-warnings
+```
+
+Record differences before editing. For each version, replace `validate login.vspec.md --fail-on-warnings` with `export html login.vspec.md --out old` or `export html login.vspec.md --out new` respectively. Repeat with `pdf` in place of `html` if you have a [supported browser](../reference/configuration.md#pdf-export-environment). Resolve unexpected diagnostics or [restore your working versions](#recover-from-mixed-versions) before distributing anything.
+
+Update the CLI and VS Code extension together. Export a screen such as Login again and review the state comparison, transition diagram and PDF page breaks in 0.9.0.
+
+Revalidate [nested request keys](../reference/actions.md#nested-request-keys) such as `questions[].options[].id` in `request.params`. Validation distinguishes parent and child rows and checks the full source path. During [CLI evaluation](../reference/cli.md#evaluation), `evaluate` expands only one level. Active nested parameters report `blocked` and the request has `ready: false`.
+
+### Check Login state views when upgrading to 0.9.3
+
+In 0.9.3, compare `idle` and `authenticating` under [State Views](../reference/output.md#transitions) in the same viewport.

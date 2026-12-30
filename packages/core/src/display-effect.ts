@@ -112,7 +112,7 @@ export function displayMessageExplanationKind(
   rule: MarkVSpecParseResult["rules"][number] | undefined
 ): string {
   if (reference?.sourceKind === "validation" && validation) {
-    return `${validationRun(validation)} ${validationScope(validation)} validation error`;
+    return [validationRun(validation), validationScope(validation), "validation error"].filter(Boolean).join(" ");
   }
   if (reference?.sourceKind === "business-rule" && rule) {
     return "business rule message";

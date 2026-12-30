@@ -16,7 +16,7 @@ export const STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS = [
   "wrap"
 ] as const;
 
-const stateViewAffectingLayoutPropertyKeys = new Set<string>(STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS);
+const stateViewAffectingLayoutPropertyKeys = /* @__PURE__ */ new Set<string>(STATE_VIEW_AFFECTING_LAYOUT_PROPERTY_KEYS);
 
 export function stateViewLayoutSignature(
   result: Pick<MarkVSpecParseResult, "layoutGroups" | "slotContents">,

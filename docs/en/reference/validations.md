@@ -2,15 +2,25 @@
 
 <!-- markvspec-coverage:reference.page.validations -->
 
-Specify the input check separately from where its feedback appears. A `V-*` ID names the check.
+Define the input to check, the requirement it must meet, and the [message to show on failure](#error-messages) in a validation with a `V-*` ID. When an action uses the check, specify the step that calls it and the destination for error messages in `## Actions`.
 
-- **One field.** Choose a [constraint](#common-constraints) and define its [error message](#error-messages).
-- **Several fields.** In [Login](../../../examples/showcase/login-basic.html), `V-LoginForm` checks both email and password. The `A-SubmitLogin.P1.invalid` case shows `E-ValidationMessage` in `L-MessageArea`.
-- **Conditional checks.** Set the [target and condition](#validation-targets-and-conditions). Define permissions or contract restrictions in [Business Rules](rules.md).
+- **One field.** Use `## Field Validations` and choose a [constraint](#common-constraints).
+- **Two or more fields checked together.** Use `## Cross-field Validations`.
+- **An incoming URL parameter** or [a collection of submitted answers](#validate-repeated-answers). Use `## Validations` and specify the `target` and `check`.
+
+In any of these sections, use [`when` to specify the condition](#validation-targets-and-conditions) if the check applies only in certain states. [URL parameter checks](actions.md#receiving-parameters) do not evaluate `when` on receipt. [Set the location of the check](#validation-run) to indicate the browser or server. Define permissions or contract restrictions in [Business Rules](rules.md).
+
+Follow the same ID from definition to failure display in the [pickup code example](../../../examples/08-contracts/validation-locations.vspec.md).
+
+1. **Define the check.** In `## Field Validations`, `V-CodeRequired` identifies the field with `target: E-Code`. Its `check` requires a pickup code and its `message` is “Enter the pickup code.” Use `when` to specify when the check applies and `run: client` to place it in the browser.
+2. **Find the step that calls it.** In `## Actions`, open `A-QuickCheck` and find `validations for field: E-Code` in step `P1`. The list under `first violation:` names `V-CodeRequired`. Defining a check alone does not stop submission. The action specifies how to handle the result.
+3. **Verify the destination and wording.** In the `display` block of `A-QuickCheck.P1.invalid`, `target: E-Code.error` selects the pickup code field’s error area and `message: V-CodeRequired.messages` supplies the validation’s wording. Check the destination in the action details and compare the displayed text with the entry for `V-CodeRequired` in the validation table.
 
 In [classic output](output.md#rules), compare **Rules** and **Properties** for a validation. In the handoff format, match IDs and source lines in section 4 to the display branch in section 3.
 
-For [feedback beside the email field](../guide/validation.md), set `target: E-EmailInput.error` inside `display`. Use `display.message` with `V-*.messages` for the validation’s wording. With `display.element`, the referenced element supplies the wording.
+For [feedback beside the email field](../guide/validation.md), set `target: E-EmailInput.error` inside `display` and use `V-*.messages` in `display.message` to supply the failure text. With `display.element`, the referenced element supplies the wording.
+
+In [Login](../../../examples/showcase/login-basic.html), `V-LoginForm` checks email and password. In `A-SubmitLogin.P1`, `validation: V-LoginForm.result` under [`receive`](actions.md#receive-and-result) reads whether that check passed. The `invalid` case displays `E-ValidationMessage` in `L-MessageArea` and uses `stop`. The `valid` case uses `continue` to proceed to `P2`.
 
 For the order of checks on URL parameters and when values are stored, see [receiving parameters](actions.md#receiving-parameters).
 
@@ -24,7 +34,8 @@ For the order of checks on URL parameters and when values are stored, see [recei
 | Format, length, range, or pattern metadata | The `Input` element `input rule`, or `NumberInput` `min` / `max` / `step` |
 | Single-field constraints and messages | `## Field Validations` |
 | Compare two input values | `## Cross-field Validations`. Use `when` for the condition that activates the check and `check` for the requirement. See [start and end dates](../guide/validation.md#conditional-pair). |
-| Incoming parameters or a state-dependent check | `target` and `check` in `## Validations`, with `when` for the guard |
+| Incoming parameters or a collection of submitted answers | `target` and `check` in `## Validations` |
+| Input checks on the server | [`run: server`](#validation-run) in the validation definition |
 | A server response for one field | `## Actions` `case:` with `display` targeting the field error |
 | A product decision such as permission, stock, or contract state | `## Business Rules`, then the server response `case:` |
 
@@ -39,6 +50,37 @@ For the order of checks on URL parameters and when values are stored, see [recei
 - **General** — For [conditional checks and entry validation](#validation-targets-and-conditions), target a field or an incoming value such as `${entry.page}`. Set the feedback location separately in the action’s `display.target`.
 
 Omitting `target` or targeting an undefined `E-*`, `F-*` or `L-*` is an error. A validation with no constraints, rules or `check` raises a warning.
+
+<div id="validate-repeated-answers"></div>
+
+<div id="check-submitted-answers-against-a-retained-definition"></div>
+
+### Example: Check submitted answers against a retained definition
+
+Use `## Validations` when a check compares the submitted collection with a definition retained on the server. In [Restoring questionnaire answers](../../../examples/08-contracts/repeated-question-errors.vspec.md), V3 checks the submitted version first. After it passes and the retained definition is nonempty, V2 checks every required question. An omitted required question still counts. A submitted selection counts only if its ID appears among that question’s submitted candidates. The retained definition determines which questions are required.
+
+The `target: E-Answer` identifies the answer control definition. Write the scope of the check and what to record in `check` and `rules`. Use `messages` to define the shared wording once. Record each violating question ID separately. After the next GET, the case references `V-RequiredQuestion.messages` and uses [`match by: questionId`](actions.md#match-by) to find each display row. `run: server` records the location of the check. Read `request` and `case` to find what is sent and when control returns to the form.
+
+<div id="validation-run"></div>
+
+## Specify where a check runs
+
+In `## Field Validations`, `## Cross-field Validations` and `## Validations`, you can write `run: client` or `run: server` once directly under a validation heading. Leave it out when the location is unspecified. The section describes what the check applies to, `when` describes its timing or condition, and `check` describes what must be true. The section, condition and presence of a request do not supply a location.
+
+```markdown markvspec-skip reason=requires-validation-context
+## Field Validations
+
+### V-SubmittedPasswordLength Submitted password limit
+
+- target: E-PasswordInput
+- run: server
+- when: After receiving the sign-in request
+- check: At most 32 characters
+```
+
+If both the browser and server check the same field, define a separate `V-*` for each check. Use the element's `input rule` for the browser input limit. An element constraint does not create a validation definition.
+
+Open the [validation locations example](../../../examples/08-contracts/validation-locations.vspec.md) to see Client, Server and Unspecified in the validation details. An empty or unknown value, multiple values, or a repeated `run` triggers an error. Describe what stops submission and the [check order for each field](actions.md#field-validation-order) in Actions. See [migration](../guide/migration.md#validation-run-migration) for behavior in older versions.
 
 ## Syntax You Can Write
 
@@ -67,9 +109,7 @@ Omitting `target` or targeting an undefined `E-*`, `F-*` or `L-*` is an error. A
 
 ### Structured Properties
 
-`target` is required. `when` and `message` are optional, but referencing a validation without wording from `display.message` raises a warning. A dash in Diagnostic applies to the key alone. Field and cross-field sections supply `scope` and `run: client`, whereas the general section does not.
-
-The table classifies recognized keys as `canonical`. Field and cross-field sections supply `scope` as `field` and `cross-field` respectively and set `run` to `client`. The general section supplies neither. Diagnostic covers the key itself. Description covers checks on its use.
+`target` is required. `when` and `message` are optional, but referencing a validation without wording from `display.message` raises a warning. The field and cross-field sections set `scope` to `field` and `cross-field`, respectively. The general section leaves it unset. In the table, `canonical` marks a standard key. Diagnostic covers the key itself, and Description covers checks on its use.
 
 <!-- markvspec-generated:reference-validations:start -->
 <!-- Generated from packages/core/src/grammar-definition.ts. Edit the definition and run npm run docs:reference. -->
@@ -80,7 +120,7 @@ The table classifies recognized keys as `canonical`. Field and cross-field secti
 | `description` | `canonical` | represented | - | What this validation checks. |
 | `target` | `canonical` | represented | - | A missing [target](#targets) is an error. |
 | `scope` | `canonical` | represented | - | Derived from the section. Explicit use raises a warning. |
-| `run` | `canonical` | represented | - | Values other than `client` raise a warning. |
+| `run` | `canonical` | represented | - | Optional check location. Use `client` or `server` once under a validation. Omit the property if unspecified. Empty, unknown, multiple or repeated values are errors. |
 | `inputs` | `canonical` | represented | - | Field IDs to compare in a cross-field validation. |
 | `rules` | `canonical` | represented | - | Rules included in this validation. |
 | `constraints` | `canonical` | represented | - | Requirements such as `required` or `email`. |
@@ -129,7 +169,10 @@ Removing the input pattern while leaving the validation produces no warning. Com
 
 ### Error Messages
 
-Write error messages as `message` rows under each `## Field Validations` constraint.
+- **A shared message for the validation** goes in `message` directly under the `V-*` heading. List multiple shared messages under `messages:`. In the printable HTML validation table, a shared message such as the one in `V-CodeRequired` appears once on the row for the validation.
+- **A message for an individual constraint** goes in `message` under that constraint in `## Field Validations`. In printable HTML it appears on that constraint’s row.
+
+Compare the diagram that shows the action’s `V-*.messages` display with the shared and individual wording in the validation table.
 
 ```markdown markvspec-skip reason=requires-validation-context
 - constraints:

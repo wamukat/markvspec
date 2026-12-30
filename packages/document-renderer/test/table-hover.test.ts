@@ -88,3 +88,16 @@ test("dark Webviews keep scenario case IDs on the light document background", ()
   assert.ok(documentDesignCss(true).includes(contrast));
   assert.ok(!documentDesignCss(false).includes(contrast));
 });
+
+test("validation tables give checks and backlinks space in a narrow screen and keep print labels intact", () => {
+  for (const css of [documentDesignCss(true), documentDesignCss(false)]) {
+    const narrow = css.split("@media screen and (max-width:759px){")[1].split("@media print{")[0];
+    const print = css.split("@media print{")[1];
+    assert.match(css, /\.validation-codes code\{background:#edf3f6;color:inherit/u);
+    assert.match(narrow, /\.validation-section \.spec-table>thead>tr>th\+th\{min-width:13rem\}/u);
+    assert.match(narrow, /td:has\(\.validation-run,\.field-validation-references\)\{min-width:11rem\}/u);
+    assert.match(narrow, /\.spec-table-wrap\{overflow-x:auto\}/u);
+    assert.match(print, /\.validation-run\{overflow-wrap:normal;word-break:keep-all\}/u);
+    assert.doesNotMatch(print, /min-width:(?:13|11)rem/u);
+  }
+});

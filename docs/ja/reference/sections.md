@@ -46,8 +46,8 @@
 | 節 | 見出しの書き方 | 順序 |
 | --- | --- | --- |
 | `## States` | `"States"` | 1 |
-| `## Layout` | `"Layout" \| "Layout:" viewport` | 2 |
-| `## Slot` | `"Slot:" slot_name [":" viewport]` | 2 |
+| `## Layout` | `"Layout" \| "Layout:" , viewport` | 2 |
+| `## Slot` | `"Slot:" , slot_name , [ ":" , viewport ]` | 2 |
 | `## Slots` | `"Slots"` | 3 |
 | `## Elements` | `"Elements"` | 4 |
 | `## Form Groups` | `"Form Groups"` | 5 |
@@ -86,6 +86,8 @@
 
 - **初期状態**　初めに表示する状態1つに `*` を付けます。状態を宣言して印がないと警告が出て、初期表示前を除く先頭の状態を使います。複数の状態に付けても警告が出ます。
 - **初期表示前**　[イベント](#events)に `page.load` がある場合は、表示前の起点1つに `+` を付けます。省略すると警告が出ます。`page.load` がなければ省略できます。複数の `+` は警告になり、起点の検査には最初の1つだけを使います。
+
+状態の表示例すべてで同じ表示用の値を使うには、その状態の下に [`requires:`](#composed-preview-scenarios) を書きます。
 
 通常の仕様書の状態図は初期状態から始まります。残りは `+` を除いて宣言順です。例えば `initializing*`、`loading`、`loaded` と書き、先頭のメタデータに `default-state: loaded` を指定しても、最初の図は `initializing` です。`default-state` は[部分画面で表示する状態](layout.md#partial-host)を選ぶときに使われます。
 
@@ -159,6 +161,8 @@
 - `type: boolean` は `true` と `false` だけを許します。タブ名などは `type: enum` にします。候補が `true` と `false` の2種類だけの `enum` は警告になります。
 - 候補の末尾に `*` を付けると既定値になります。省略すると先頭を使います。同じ宣言で複数に付けるとエラーです。
 
+共通枠と画面の両方で使う値は、テンプレートの宣言に [`scope: shared`](#composed-preview-scenarios) を指定します。
+
 ## View Context Samples
 
 `### サンプル名` の下に `- ${view.名前}: 値` を書き、追加シナリオの `view:` にサンプル名を指定します。未宣言の名前、候補にない値、存在しないサンプルへの参照はいずれもエラーです。
@@ -223,7 +227,7 @@ title: Help
 - view: help-open
 ```
 
-`view:` を省略した場合、プレビューは `default` という名前のサンプルがあれば使います。選んだサンプルにない値は宣言の既定値を使います。
+`view:` を省略した場合、プレビューは `default` という名前のサンプルがあれば使います。選んだサンプルにないローカルの値は宣言の既定値を使います。[共有する値と状態で固定する値](#composed-preview-scenarios)は下記の手順で決まります。
 
 ## Preview Scenarios
 
@@ -236,10 +240,11 @@ title: Help
 
 - 順番を指定しない追加シナリオは、通常は同じ状態の最後の図の後に並びます。
 - `before:` は指定した状態またはシナリオの前に表示します。自分自身や未定義の名前はエラーです。
-- `cases:` には `操作ID.処理マーカー.case名` を並べます。参照先がなければエラーです。分岐が同じ画面内の状態へ遷移するとき、その遷移先と `state:` が違うと警告が出ます。
+- `cases:` には `操作ID.処理マーカー.case名` を並べます。参照先がなければエラーです。シナリオの `state:` と、同じ文書内の参照先の分岐が `state:` で明示した状態が異なると、通常は警告が出ます。`navigate: SCR-HOME` や `navigate: /signin` のように別画面へ移る場合、その遷移先は比較しません。表示する状態に `requires:` がある場合や、`template:` または `partials:` で別のシナリオを選ぶ場合はエラーです。選ばれた側のシナリオにも同じ判定を適用します。これらの場合、同じ工程に同名の分岐が複数あると参照先を決められないため、エラーになります。
 - `view:` は [View Context Samples](#view-context-samples) の名前です。
+- [`template:` と `partials:`](#composed-preview-scenarios) は、共通枠と部分画面の追加シナリオを選びます。
 
-基準と追加のどちらでも、`samples:` に存在しない要素 ID を書くとエラーです。`Table` と `List` には `rows:`、それ以外には単一の値を使います。逆にすると警告が出ます。
+基準と追加のどちらでも、`samples:` の対象には定義済みの ID を使います。要素サンプルでは `Table` と `List` に `rows:`、それ以外に単一の値を使います。逆にすると警告が出ます。
 
 次の例では基準のメールアドレスを追加の表示で上書きし、エラーの分岐を選びます。`route:` の例は画面のルートに `:token` がある場合です。
 
@@ -274,7 +279,7 @@ title: Help
 
 ### パス引数とハッシュを試す
 
-シナリオの `- route:` の下に、次の表の例を一段下げて書きます。画面のパスはファイル冒頭の `route` に書きます。URL のクエリ文字列を試す場合は、[入口で受け取る値を定義](../manual/load.md#開いた-url-から何を受け取るか)し、[`evaluate` の入力 JSON](cli.md#画面の条件と表示する値の評価)に `query` を指定します。
+シナリオの `- route:` の下に、次の表の例を一段下げて書きます。画面のパスはファイル冒頭の `route` に書きます。
 
 各作例を開き、`Dynamic Preview` の `State Views` で対象の状態を探します。
 
@@ -283,10 +288,122 @@ title: Help
 | `route: /settings/tabs` | `- hash: billing` | [Tabs Settings](../../../examples/showcase/tabs-settings.html) の `billing-tab / billing-direct-link` にある `Route Parameters`（ルートパラメータ）表で `hash` の値 `billing` を確認します。タブの `active when` が `${route.hash}` を参照します。 |
 | `route: /members/:memberId/source-kind` | `- memberId: M-200` | [Source Kind Metadata](../../../examples/showcase/source-kind-metadata.html) の `loaded` にある同じ表で `memberId` の値 `M-200` を確認します。表示内容仕様で `E-MemberId` の値 `M-200` と取得元 `${route.memberId}` を照合します。 |
 
-`hash` に `:hash` は不要です。ただし画面のパス自体を省くと、`hash` だけでも `screen route is not defined` の警告が出ます。2行目のパスから `:memberId` を外すと、サンプルと参照式の両方に警告が出ます。いずれも `validate --fail-on-warnings` は失敗します。
+`hash` に `:hash` は不要です。ただし画面のパス自体を省くと、`hash` だけでも `screen route is not defined` の警告が出ます。2行目のパスから `:memberId` を外すと、サンプルと参照式の両方に警告が出ます。
+
+<details>
+<summary>CLI の検査を警告で失敗させる</summary>
+
+いずれも `validate --fail-on-warnings` は失敗します。
+
+</details>
+
+<details>
+<summary>CLI で URL のクエリ文字列を試す</summary>
+
+URL のクエリ文字列を試す場合は、[入口で受け取る値を定義](../manual/load.md#開いた-url-から何を受け取るか)し、[`evaluate` の入力 JSON](cli.md#画面の条件と表示する値の評価)に `query` を指定します。
+
+</details>
 
 [Scenario Preview Data](../../../examples/showcase/scenario-samples.html) と
 [Display Effects](../../../examples/showcase/display-effects.html) を参照してください。
+
+<div id="repeat-scenario-rows"></div>
+
+### レイアウトの反復行と選択候補を試す
+
+反復する [レイアウト](layout.md#repeat-layout) の ID を `samples:` に書き、`rows:` に行を並べます。各 `row:` の下に名前と値を指定します。[ChoiceGroup](elements.md#choice-group) の候補は、各質問の候補キーの直下に子の `row:` を並べます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Preview Scenarios
+
+### questions-example
+- state: ready
+- samples:
+  - L-Question:
+    - rows:
+      - row:
+        - questionContent: 利用する図書館
+        - requiredCode: "1"
+        - multiSelect: false
+        - answerOptions:
+          - row:
+            - answerId: library
+            - answerContent: 中央図書館
+            - defaultSelected: false
+```
+
+[質問と興味項目の作例](../../../examples/08-contracts/repeated-questions-ja.vspec.md)で、質問ごとの候補と興味項目の行を同じ画面で確認できます。
+
+反復を0件にするには `rows: []` と書きます。状態の基準データを引き継いだ後にも行が提示されていなければ未評価です。空文字、真偽値、候補や行の順番をサンプルに書いたとおり保持します。例えば `false` は未選択や単一選択を明示する値です。既存データから選択を復元する画面では、復元後の値をサンプルにします。送信や復元処理をサンプルから実行する機能ではありません。
+
+<div id="matched-error-samples"></div>
+
+### 表示行と違反キーの見本を指定する
+
+名前付きシナリオの `state` に表示する状態を、`cases` にエラーを表示する分岐を書きます。`samples:` の中で、反復 Layout の ID には表示行を、分岐が参照する検証の ID には違反行を指定します。違反行には [`match by`](actions.md#match-by) で指定した属性名と値を書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+- cases:
+  - A-Load.P2.questions-error
+- samples:
+  - L-Question:
+    - rows:
+      - row:
+        - questionId: Q2
+  - V-RequiredQuestion:
+    - rows:
+      - row:
+        - questionId: Q1
+      - row:
+        - questionId: Q2
+```
+
+ここでは照合に使うキーだけを抜き出しています。[原文の作例](../../../examples/08-contracts/repeated-question-errors-ja.vspec.md)では、質問文、選択方式、候補の子行も表示行に含めています。選んだ分岐と提示したキーに従って、図にエラーを表示します。
+
+- **状態の基準データを引き継いでも行が未提示の場合**　表示行または違反行が得られず照合は未評価です。違反行を指定してキーの値が欠けている場合は診断されます。
+- **`rows: []` を明示した場合**　その ID の基準データの行を置き換え、0件とします。
+- **両方の行を提示し、同じキーを持つ表示行がない場合**　その違反には表示先がありません。上の例では Q1 は表示先なし、Q2 は文言を表示します。キーのない表示行との照合は未評価です。
+
+作例の `violation-keys-unspecified` と `no-violation-keys` では、同じ質問を表示し、違反キーの未提示と0件を比べられます。`display-rows-unspecified` では違反キーだけが分かり、表示先は未評価です。
+
+<div id="composed-preview-scenarios"></div>
+
+### 画面・共通枠・部分画面の表示例を組み合わせる
+
+会員か未認証かのように、画面と共通枠の両方で使う条件は、表示用の値として共有します。処理状態は文書ごとに定義できます。例えば画面は表示済みのまま、共通枠でメニューを開き、一覧にだけエラーを表示できます。
+
+1. **テンプレートで宣言する。** `## View Context` の宣言に型と候補を並べ、`scope: shared` を指定します。テンプレートとそれを参照する画面は、表示条件から同じ `${view.名前}` を使えます。共通枠だけで使う値は `scope` を省略します。部分画面は自身の宣言に基づいて表示用の値と状態で固定する値を決めます。
+2. **画面で値を指定する。** `## View Context Samples` の `default` や、`view:` で選ぶサンプルに共有する値を書きます。宣言はテンプレートのものを使います。画面での再宣言、未宣言のキー、候補にない値はエラーになります。
+3. **状態で必ず成り立つ値を固定する。** `## States` の状態名の下に `requires:` を書き、さらに字下げして `- ${view.member}: false` のように指定します。会員と未認証の両方で表示する状態では、この指定を省きます。固定値は表示例に適用します。操作の開始条件や分岐条件は [Actions](actions.md#blocks) に書きます。
+
+値はキーごとに決めます。基準の図と追加の図の両方で、まず状態の `requires:` の値を使います。残りは `view:` で選んだサンプルを参照し、まだ値のない共有キーは画面の `default` で補います。それでも未確定ならエラーになります。共有キーには宣言の既定候補を補いません。ローカルの値は従来どおり宣言の既定値を使います。`view:` で明示的に選んだ値が状態の固定値と異なるとエラーになります。補完に使う `default` の値は固定値と異なっていても構いません。
+
+テンプレート単体の表示ではテンプレート自身の `default` を使えます。画面と組み合わせる場合は、画面で確定した共有値を使います。枠の状態が固定した共有値や、枠のシナリオが明示的に選んだサンプルの共有値がこれと異なる場合はエラーになります。枠の単体用の `default` や画面と同名のサンプルから共有値を補完したり、上書きしたりすることはありません。
+
+画面の追加シナリオに、枠のシナリオ名と、部分画面を選ぶ配置先の Layout ID とシナリオ名を書きます。
+
+```markdown markvspec-skip reason=requires-cross-section-context
+## Preview Scenarios
+
+### public-refresh-failed
+未認証でメニューを開き、一覧にだけ再取得エラーを表示します。
+
+- state: ready
+- view: public
+- template:
+  - scenario: show-menu
+- partials:
+  - L-News:
+    - scenario: refresh-failed
+```
+
+指定を省くと、枠は枠の初期状態、部分画面は配置先の [`partial.states` の対応と既定の選択順](layout.md#partial-host)に従います。部分画面のシナリオは、同じファイルを複数の配置先で使う場合も、指定した配置先だけを置き換えます。表示データは、選んだシナリオの状態の基準データに、そのシナリオのサンプルを反映して決まります。この例の一覧には、通常時の一覧データに代わって再取得失敗時のデータが入ります。
+
+状態別の表示（**State Views**）では、概要、ケース欄、図の順に確認できます。枠や子のケース欄には選択したシナリオが示され、子の場合は配置先も表示されます。VS Code ではリンクから定義元のシナリオと分岐に移動できます。`cases:` は操作を定義する文書に書きます。ケース欄は図の根拠を示し、操作の実行や処理順の指定には使いません。
+
+存在しない枠・配置先・シナリオ・分岐や、その表示例では隠れている配置先を指定すると、検証時にエラーが出ます。診断で記述箇所と定義元を確認してください。
+
+[掲示板の作例](../../../examples/showcase/shared-board.html)で、`ready`、`visitor`、`public-refresh-failed` の図を比較できます。最後の図では案内「Sign in」と見出し「News」が残り、メニューが開き、一覧「Latest news」にエラーが表示されます。編集するには、`shared-board.vspec.md`、`shared-frame.vspec.md`、`shared-news.partial.vspec.md` を同じディレクトリに置きます。
 
 ## Field And Cross-Field Validations
 
@@ -402,7 +519,7 @@ title: Help
 | --- | --- | --- |
 | `${entry.restoreInput}` | [Entry Points](#entry-points) の params | 受信と初回処理。初回応答後に必要なら `target` を使う |
 | `${model.profile.name}` | [Screen Data](#screen-data) または [Actions の Data](actions.md#action-data) | 同じ文書内。別の操作からも参照できる。`scope` は利用範囲の説明、`source` は取得元 |
-| `${view.selectedTab}` | View Context | 表示用の選択状態 |
+| `${view.selectedTab}` | View Context | 表示用の選択状態。[共有値](#composed-preview-scenarios)は共通枠で宣言し、画面で値を決める。部分画面には引き継がない |
 | `${input.hasErrors}` | [Business Rules の Inputs](rules.md#rule-inputs) | 同じルールの Results 内 |
 | `${rule.field}` | [Business Rules の Results](rules.md#名前付き判定結果) | 文書内で一意の名前。合成時も重複を確認 |
 

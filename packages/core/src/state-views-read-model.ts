@@ -1,5 +1,5 @@
 import { primaryDisplayState } from "./display-state.js";
-import { documentModelOptions } from "./model-paths.js";
+import { documentPreviewContext } from "./model-paths.js";
 import { ruleVisibility, isNamespacedCondition, isStateScopedCondition } from "./preview-condition.js";
 import { actionAppliesToState } from "./action-applicability.js";
 import {
@@ -26,7 +26,8 @@ import {
   screenRouteSamplesFor
 } from "./state-screen-scenario-model.js";
 import { stateViewLayoutSignature } from "./state-view-signatures.js";
-import type { MarkVSpecParseResult } from "./types.js";
+import { resolveScenarioComposition, templatePreviewForComposition } from "./scenario-composition.js";
+import type { MarkVSpecParseResult, MarkVSpecRenderOptions } from "./types.js";
 
 export interface FocusScope {
   layoutIds: Set<string>;
@@ -96,6 +97,8 @@ export interface StateScreenReadModel {
   readonly scenarioExplicitRoute: ParsedPreviewScenario["route"];
   readonly scenarioExplicitSamples: ParsedPreviewScenario["samples"];
   readonly scenarioCases?: ParsedPreviewScenario["cases"];
+  readonly scenarioComposition?: ReturnType<typeof resolveScenarioComposition>;
+  readonly templatePreview?: MarkVSpecRenderOptions["templatePreview"];
   readonly scenarioOverview: string[];
   readonly scenarioNotes: string[];
   readonly renderedIds: RenderedIds;
@@ -132,6 +135,8 @@ export interface StateViewportReadModel {
 
 export interface StateScreenReadModelOptions {
   label?: (key: "default" | "viewport") => string;
+  compositionResult?: MarkVSpecParseResult;
+  partialPreviews?: ReadonlyMap<string, MarkVSpecParseResult>;
 }
 
 interface StateScreenSeenRegistry {
@@ -190,12 +195,18 @@ export function buildStateScreenReadModels(
   options: StateScreenReadModelOptions = {}
 ): StateScreenReadModel[] {
   const label = options.label ?? defaultLabel;
+  const compositionResult = options.compositionResult ?? wireframeResult;
   const screenRouteSamples = screenRouteSamplesFor(wireframeResult);
   const displayStateName = primaryDisplayState(result)?.name;
   const displayModelValues = modelValuesForState(wireframeResult, displayStateName);
-  const displayViewValues = viewValuesForScenario(wireframeResult, undefined);
   if (result.states.length === 0) {
-    const ids = stateScreenRenderedIdsFromReadModel(wireframeResult, viewport, "", displayModelValues, displayViewValues, scenarioRouteValues(screenRouteSamples) ?? {});
+    const scenarioComposition = resolveScenarioComposition(compositionResult, undefined, undefined, options.partialPreviews, viewport);
+    if (scenarioComposition.diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
+      return [];
+    }
+    const templatePreview = templatePreviewForComposition(scenarioComposition);
+    const displayViewValues = scenarioComposition.screen.viewValues;
+    const ids = stateScreenRenderedIdsFromReadModel(wireframeResult, viewport, "", displayModelValues, displayViewValues, scenarioRouteValues(screenRouteSamples) ?? {}, templatePreview);
     const actionIds = relevantActionIdsForState(wireframeResult, "", ids.elementIds);
     return [{
       stateName: undefined,
@@ -212,6 +223,8 @@ export function buildStateScreenReadModels(
       focus,
       modelValues: displayModelValues,
       viewValues: displayViewValues,
+      scenarioComposition,
+      templatePreview,
       scenarioRoute: screenRouteSamples,
       scenarioSamples: [],
       scenarioExplicitRoute: [],
@@ -259,26 +272,24 @@ export function buildStateScreenReadModels(
     result,
     wireframeResult,
     viewport,
-    screenRouteSamples,
-    displayStateName,
-    displayModelValues,
-    displayViewValues,
+    compositionResult,
+    partialPreviews: options.partialPreviews,
     support: {
       modelValuesForState,
       relevantActionIdsForState,
       scenarioRouteValues,
-      stateScreenRenderedIdsFromReadModel,
-      viewValuesForScenario
+      stateScreenRenderedIdsFromReadModel
     }
   });
 
   const displays = orderedStatePreviewDisplays(result, orderedDisplayStates(result));
 
   return displays
-    .map((display, index) => {
-      const current = display.scenario
-        ? scenarioContext.renderScenario(display.state.name, display.scenario.model, display.scenario.view, display.scenario.route, display.scenario.samples, display.scenario.cases)
-        : scenarioContext.renderState(display.state.name);
+    .flatMap((display, index) => {
+      const current = scenarioContext.render(display.state.name, display.scenario);
+      if (current.scenarioComposition.diagnostics.some((diagnostic) => diagnostic.severity === "error")) {
+        return [];
+      }
       const title = display.scenario
         ? display.scenario.name
         : index === 0 && viewport ? `${label("default")} ${label("viewport")} ${viewport}` : display.state.name;
@@ -290,7 +301,7 @@ export function buildStateScreenReadModels(
         ? "scenario"
         : scenarioContext.baselineScenarioSamplesByState.has(display.state.name) || scenarioContext.baselineScenarioRouteByState.has(display.state.name) ? "baseline" : "state";
       const sourceStateId = display.scenario
-        ? scenarioSourceStateId(wireframeResult, display.scenario, display.state.name)
+        ? scenarioSourceStateId(current.scenarioComposition.screen.result, display.scenario, display.state.name)
         : display.state.name;
       const displayStateId = display.state.name;
       const scenarioMode: StateScreenScenarioMode | undefined = display.scenario && sourceStateId !== undefined
@@ -316,6 +327,8 @@ export function buildStateScreenReadModels(
         scenarioExplicitRoute: current.scenarioExplicitRoute,
         scenarioExplicitSamples: current.scenarioExplicitSamples,
         scenarioCases: display.scenario?.cases,
+        scenarioComposition: current.scenarioComposition,
+        templatePreview: current.templatePreview,
         scenarioOverview: display.scenario
           ? display.scenario.overview ?? []
           : scenarioContext.proseForState(display.state.name)?.overview ?? [],
@@ -590,7 +603,10 @@ export function stateScreenControlledPanelPlacementsForModel(result: MarkVSpecPa
     }
 
     const activePanelIds = new Set(activeControlledPanelReferences(element, {
-      isConditionActive: (condition) => isStateScreenActiveCondition(condition, model.stateName, stateNames, documentModelOptions(element, options))
+      isConditionActive: (condition) => {
+        const owner = documentPreviewContext(element, model.stateName, stateNames, { ...options, templatePreview: model.templatePreview });
+        return isStateScreenActiveCondition(condition, owner.activeState, owner.stateNames, owner.options);
+      }
     }).flatMap((reference) => reference.panelId ? [reference.panelId] : []));
     for (const reference of controlledPanelReferences(element)) {
       addPlacement(reference.panelId, element.id, Boolean(reference.panelId && activePanelIds.has(reference.panelId)));
@@ -612,12 +628,12 @@ function stateScreenPlacedLayoutIdsForModel(result: MarkVSpecParseResult, model:
   const slotContentsByName = stateScreenSlotContentsByName(result.slotContents);
   const placedLayoutIds = new Set<string>(model.renderedIds.layoutIds);
 
-  const visitLayout = (group: ParsedLayout, currentLayoutById: Map<string, ParsedLayout>, currentViewport: string, visited: Set<string>) => {
-    if (visited.has(group.id)) {
+  const visitLayout = (group: ParsedLayout, currentLayoutById: Map<string, ParsedLayout>, currentViewport: string, visited: ReadonlySet<ParsedLayout>) => {
+    if (visited.has(group)) {
       return;
     }
     const nextVisited = new Set(visited);
-    nextVisited.add(group.id);
+    nextVisited.add(group);
     if (group.id.startsWith("L-")) {
       placedLayoutIds.add(group.id);
     }
@@ -634,7 +650,7 @@ function stateScreenPlacedLayoutIdsForModel(result: MarkVSpecParseResult, model:
         }
         const slotLayoutById = new Map(slotContent.layoutGroups.map((slotGroup) => [slotGroup.id, slotGroup]));
         for (const rootGroup of stateScreenRootLayouts(slotContent.layoutGroups, slotLayoutById)) {
-          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, new Set());
+          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, nextVisited);
         }
       }
     }
@@ -927,8 +943,7 @@ export function modelValuesForState(result: MarkVSpecParseResult, state: string 
   const actionsById = new Map(result.actions.map((action) => [action.id, action]));
   for (const action of result.actions) {
     const values = action.documentRole === "template" ? templateValues : screenValues;
-    const reachingTransitions = action.transitions.filter((transition) => transition.to === state);
-    if (reachingTransitions.length === 0) {
+    if (!action.transitions.some((transition) => transition.to === state)) {
       continue;
     }
 
@@ -941,14 +956,6 @@ export function modelValuesForState(result: MarkVSpecParseResult, state: string 
     const sourceProcess = sourceProcessMarker ? sourceAction?.processSteps.find((step) => step.marker === sourceProcessMarker) : undefined;
     if (sourceProcess && sourceAction?.documentRole === action.documentRole) {
       Object.assign(values, literalTrueModelValuesFromStep(sourceProcess));
-    }
-
-    if (
-      result.screen.type === "partial" &&
-      action.triggeredBy === "partial.render" &&
-      reachingTransitions.some((transition) => !transition.result || transition.result === "success")
-    ) {
-      Object.assign(values, literalTrueModelValues(action));
     }
   }
 
@@ -1009,13 +1016,15 @@ function positiveModelCondition(condition: string): string | undefined {
   return /^model\.[\p{L}\p{N}_.-]+$/u.test(key) ? key : undefined;
 }
 
-function stateScreenRenderedIdsFromReadModel(
+export function stateScreenRenderedIdsFromReadModel(
   result: MarkVSpecParseResult,
   viewport: string | undefined,
   stateName: string | undefined,
   modelValues: Record<string, boolean>,
   viewValues: Record<string, boolean | number | string> = defaultViewValues(result),
-  routeValues: Record<string, string> = {}
+  routeValues: Record<string, string> = {},
+  templatePreview?: MarkVSpecRenderOptions["templatePreview"],
+  includeSlotDefaults = false
 ): RenderedIds {
   const elementIds = new Set<string>();
   const visibilityPaths = new Map<string, VisibilityPath[]>();
@@ -1023,17 +1032,21 @@ function stateScreenRenderedIdsFromReadModel(
   const layoutIds = new Set<string>();
   const stateNames = new Set(result.states.map((state) => state.name));
   const knownConditions = new Set<string>();
-  const options = { modelValues, viewValues, routeValues, ruleVisibility: ruleVisibility(result, stateName, undefined, knownConditions) };
+  const options: MarkVSpecRenderOptions = { modelValues, viewValues, routeValues, templatePreview, ruleVisibility: ruleVisibility(result, stateName, undefined, knownConditions) };
   const activeViewport = stateScreenActiveViewport(result, viewport);
   const defaultLayoutIds = slotDefaultLayoutIds(result);
-  const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport && !defaultLayoutIds.has(group.id)) : [];
-  const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
+  const activeLayoutGroups = activeViewport ? result.layoutGroups.filter(group => group.viewport === activeViewport) : [];
+  const layoutGroups = activeLayoutGroups.filter(group => !defaultLayoutIds.has(group.id));
+  const layoutById = new Map(layoutGroups.map(group => [group.id, group]));
+  const activeLayoutById = new Map(activeLayoutGroups.map(group => [group.id, group]));
   const elementById = new Map(result.elements.map((element) => [element.id, element]));
   const slotContentsByName = stateScreenSlotContentsByName(result.slotContents);
 
-  const visitElement = (elementId: string, path: VisibilityPath = [], parents: string[] = []) => {
+  const visitElement = (elementId: string, path: VisibilityPath = [], parents: string[] = [], visited: ReadonlySet<ParsedLayout> = new Set()) => {
     const element = elementById.get(elementId);
-    if (!element || !isStateScreenElementVisible(element, stateName, stateNames, documentModelOptions(element, options))) {
+    if (!element) return;
+    const owner = documentPreviewContext(element, stateName, stateNames, options);
+    if (!isStateScreenElementVisible(element, owner.activeState, owner.stateNames, owner.options)) {
       return;
     }
     if (element.id.startsWith("E-")) {
@@ -1044,10 +1057,10 @@ function stateScreenRenderedIdsFromReadModel(
         visibilityPaths.set(element.id, paths);
       }
     }
-    for (const panelId of stateScreenControlledPanelIdsForElement(element, stateName, stateNames, documentModelOptions(element, options))) {
+    for (const panelId of stateScreenControlledPanelIdsForElement(element, owner.activeState, owner.stateNames, owner.options)) {
       const panelLayout = layoutById.get(panelId);
       if (panelLayout) {
-        visitLayout(panelLayout, layoutById, activeViewport ?? "", new Set(), path, parents);
+        visitLayout(panelLayout, layoutById, activeViewport ?? "", visited, path, parents);
       }
     }
   };
@@ -1056,19 +1069,20 @@ function stateScreenRenderedIdsFromReadModel(
     group: ParsedLayout,
     currentLayoutById: Map<string, ParsedLayout>,
     currentViewport: string,
-    visited: Set<string>,
+    visited: ReadonlySet<ParsedLayout>,
     ancestors: VisibilityPath = [],
     parents: string[] = []
   ) => {
-    if (!isStateScreenLayoutVisible(group, stateName, stateNames, documentModelOptions(group, options))) {
+    const owner = documentPreviewContext(group, stateName, stateNames, options);
+    if (!isStateScreenLayoutVisible(group, owner.activeState, owner.stateNames, owner.options)) {
       return;
     }
-    if (visited.has(group.id)) {
+    if (visited.has(group)) {
       return;
     }
 
     const nextVisited = new Set(visited);
-    nextVisited.add(group.id);
+    nextVisited.add(group);
     if (group.id.startsWith("L-")) {
       layoutIds.add(group.id);
       const paths = layoutAncestors.get(group.id) ?? [];
@@ -1086,18 +1100,29 @@ function stateScreenRenderedIdsFromReadModel(
         if (childLayout) {
           visitLayout(childLayout, currentLayoutById, currentViewport, nextVisited, path, childParents);
         } else {
-          visitElement(item.targetId, path, childParents);
+          visitElement(item.targetId, path, childParents, nextVisited);
         }
       } else if (item.type === "field") {
-        visitElement(item.elementId, path, childParents);
+        visitElement(item.elementId, path, childParents, nextVisited);
       } else if (item.type === "slot") {
         const slotContent = resolveStateScreenSlotContent(slotContentsByName, item.name, group.viewport || currentViewport);
-        if (!slotContent) {
+        if (!slotContent?.layoutGroups.length) {
+          // Placement checks follow the drawing. Specification tables list screen content only.
+          if (!includeSlotDefaults) continue;
+          const defaultId = result.slotDefinitions.find(slot => slot.name === item.name)?.properties["default"];
+          if (typeof defaultId === "string") {
+            const defaultLayout = activeLayoutById.get(defaultId);
+            if (defaultLayout) {
+              visitLayout(defaultLayout, activeLayoutById, currentViewport, nextVisited, path, childParents);
+            } else {
+              visitElement(defaultId, path, childParents, nextVisited);
+            }
+          }
           continue;
         }
         const slotLayoutById = new Map(slotContent.layoutGroups.map((slotGroup) => [slotGroup.id, slotGroup]));
         for (const rootGroup of stateScreenRootLayouts(slotContent.layoutGroups, slotLayoutById)) {
-          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, new Set(), path, childParents);
+          visitLayout(rootGroup, slotLayoutById, slotContent.viewport || group.viewport || currentViewport, nextVisited, path, childParents);
         }
       }
     }
@@ -1311,12 +1336,7 @@ function isStateScreenActiveStateCondition(condition: string | undefined, active
   return normalized === activeState || normalized === `state is ${activeState}`;
 }
 
-interface StateScreenConditionOptions {
-  ruleVisibility?: (condition: string) => boolean | undefined;
-  modelValues: Record<string, boolean>;
-  viewValues: Record<string, boolean | number | string>;
-  routeValues: Record<string, string>;
-}
+type StateScreenConditionOptions = Pick<MarkVSpecRenderOptions, "ruleVisibility" | "modelValues" | "viewValues" | "routeValues">;
 
 function isStateScreenActiveNamespacedCondition(condition: string, activeState: string | undefined, options: StateScreenConditionOptions): boolean {
   const normalized = condition.trim();
@@ -1328,16 +1348,16 @@ function isStateScreenActiveNamespacedCondition(condition: string, activeState: 
   const body = key.startsWith("${") && key.endsWith("}") ? key.slice(2, -1).trim() : key;
   let value: boolean | number | string | undefined;
   if (body.startsWith("model.")) {
-    value = options.modelValues[key] ?? options.modelValues[body];
+    value = options.modelValues?.[key] ?? options.modelValues?.[body];
   } else if (body.startsWith("view.")) {
     const viewKey = body.slice("view.".length);
-    value = options.viewValues[key] ?? options.viewValues[body] ?? options.viewValues[viewKey];
+    value = options.viewValues?.[key] ?? options.viewValues?.[body] ?? options.viewValues?.[viewKey];
   } else if (body.startsWith("state.")) {
     const stateName = body.slice("state.".length);
     value = activeState === stateName;
   } else if (body.startsWith("route.")) {
     const routeKey = body.slice("route.".length);
-    value = options.routeValues[key] ?? options.routeValues[body] ?? options.routeValues[routeKey];
+    value = options.routeValues?.[key] ?? options.routeValues?.[body] ?? options.routeValues?.[routeKey];
   }
   const active = expected === undefined
     ? (value === undefined ? false : Boolean(value))

@@ -1,14 +1,27 @@
-import { caseGroup, processParameters, renderProcessCases } from "./process-cases.js";
+import {
+  renderFieldValidationReferences,
+  renderFieldValidationSequences,
+  validationAnchorLink,
+  validationCandidateAnchor,
+  validationDefinitionAnchor,
+  validationRunBadge,
+  type FieldValidationTrace
+} from "./field-validation-trace.js";
+import { partialScenarioPreview } from "./partial-scenario-preview.js";
+import { createRowActionDetailsPresenter, renderRowStepDetails, type RowActionDetailsPresenter } from "./row-action-details.js";
+import { renderDocumentBusinessRuleTraces, ruleTraceAnchor } from "./business-rule-trace.js";
+import { caseGroup, processParameters, renderDirectProcessChecks, renderProcessCases } from "./process-cases.js";
+import { createRequestSupersessionPresenter, type RequestSupersessionPresenter } from "./request-supersession.js";
 import { actionOriginRows, isDocumentLifecycleTrigger, multipleResponseSources, responseSourceNote, transitionOriginChain } from "./action-origins.js";
 import { collectStaticStateFlowNodes, isStaticTerminalTransitionTarget } from "./state-flow.js";
 import { displayElementDefinition } from "./display-element-definition.js";
-import { buildViewportStateScreenReadModels, resolveDisplayMessageReference } from "@markvspec/core/browser";
+import { buildFieldValidationTrace, buildRequestSupersessionTrace, buildViewportStateScreenReadModels, resolveDisplayMessageReference } from "@markvspec/core/browser";
 export { renderStateComparison, stateViewAnchor } from "./state-comparison.js";
 import { displayReferences } from "@markvspec/core/browser";
 import { requests } from "@markvspec/core/browser";
 import { decisions } from "@markvspec/core/browser";
-import { baselineRenderOptions, resolveDisplayState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
-import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages } from "@markvspec/core/browser";
+import { documentDisplayRenderer, resolveDisplayState, renderMarkVSpecHtml, effectiveHistoryFields, latestHistoryBasicInfo, messagesForLocale, propertyString as corePropertyString, resolveMarkVSpecEntityReference } from "@markvspec/core/browser";
+import type { MarkVSpecRenderOptions, MarkVSpecParseResult, RendererMessages, StateScreenReadModel } from "@markvspec/core/browser";
 import {
   renderStateViewsSection as renderStaticStateViewsSection,
   type StaticStateViewRenderingSupport
@@ -204,6 +217,7 @@ export function partialStateForTarget(
 function partialRenderer(
   partials: ReadonlyMap<string, MarkVSpecParseResult>,
   messages: RendererMessages,
+  composition?: StateScreenReadModel["scenarioComposition"],
   stack: string[] = []
 ): MarkVSpecRenderOptions["renderPartial"] {
   return (reference, parentState, viewport) => {
@@ -216,12 +230,18 @@ function partialRenderer(
       return undefined;
     }
     const state = partialStateForTarget({ stateByScreenState: new Map(Object.entries(reference.states)) }, partial, parentState);
-    const html = renderMarkVSpecHtml(partial, {
-      ...baselineRenderOptions(partial, state),
+    const child = partialScenarioPreview(partial, state, composition?.partialsByPlacement.get(reference), partials, viewport);
+    if (!child.valid) return undefined;
+    const options: MarkVSpecRenderOptions = {
+      ...child.options,
       viewport,
       messages,
       includeStyles: false,
-      renderPartial: partialRenderer(partials, messages, [...stack, id])
+      renderPartial: partialRenderer(partials, messages, child.composition, [...stack, id])
+    };
+    const html = renderMarkVSpecHtml(partial, {
+      ...options,
+      renderDisplay: documentDisplayRenderer(partial, child.effects, options)
     });
     return `<div class="mm-partial-preview" data-mm-partial-id="${escapeHtml(id)}">${html}</div>`;
   };
@@ -255,19 +275,24 @@ const staticEntityReferencePresenterSupport = { escapeHtml };
 export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, options: RenderStaticDesignDocumentOptions = {}): string {
   const documentResult = options.documentResult ?? result;
   const messages = options.messages ?? messagesForLocale(documentResult.screen.locale);
-  const renderPartial = options.partials?.size ? partialRenderer(options.partials, messages) : undefined;
+  const partials = options.partials;
+  const supersession = createRequestSupersessionPresenter(
+    buildRequestSupersessionTrace(result, { partialPreviews: partials }), documentResult.actions, messages);
+  const fieldValidationTrace = buildFieldValidationTrace(documentResult);
   const views = buildViewportStateScreenReadModels(result, result, undefined, {
-    label: key => key === "default" ? messages.default : messages.viewport
+    label: key => key === "default" ? messages.default : messages.viewport,
+    partialPreviews: partials ?? new Map()
   });
   // State views describe the composed screen, but only the owning document
   // supplies detail sections. A template reference can have no local target.
   const viewSupport: StaticStateViewRenderingSupport = {
     ...staticStateViewRenderingSupport,
-    renderPartial,
+    renderPartial: partials?.size ? (model) => partialRenderer(partials, messages, model.scenarioComposition) : undefined,
     renderStaticEntityNotes: (view, lines) => renderStaticEntityNotes(view, lines, documentResult),
     renderStaticEntityOverview: (view, lines) => renderStaticEntityOverview(view, lines, documentResult),
     renderMarkdownLines: (lines, view) => renderMarkdownLines(lines, view, documentResult)
   };
+  const rowDetails = createRowActionDetailsPresenter(result, views.flatMap(view => view.models), messages, escapeHtml);
   const sections: StaticDocumentSection[] = [
     { id: "screen", label: documentOverviewLabel(documentResult, messages), html: renderDocumentOverviewSection(documentResult, messages, options) },
     { id: "history", label: messages.history, html: renderHistorySection(documentResult, messages) },
@@ -283,9 +308,9 @@ export function renderStaticDesignDocumentHtml(result: MarkVSpecParseResult, opt
     { id: "view-contexts", label: messages.viewContexts, html: renderStaticViewContextsSection(documentResult, messages) },
     { id: "view-context-samples", label: messages.viewContextSamples, html: renderStaticViewContextSamplesSection(documentResult, messages) },
     { id: "state-views", label: messages.stateViews, html: renderStaticStateViewsSection(result, messages, viewSupport, views) },
-    { id: "action-details", label: messages.actionDetails, html: renderStaticActionDetailsSection(documentResult, messages) },
+    { id: "action-details", label: messages.actionDetails, html: renderStaticActionDetailsSection(documentResult, messages, supersession, fieldValidationTrace, rowDetails) },
     { id: "form-groups", label: messages.formGroups, html: renderStaticFormGroupsSection(documentResult, messages) },
-    { id: "validations", label: messages.validation, html: renderStaticValidationsSection(documentResult, messages) },
+    { id: "validations", label: messages.validation, html: renderStaticValidationsSection(documentResult, messages, fieldValidationTrace) },
     { id: "business-rules", label: messages.businessRules, html: renderStaticBusinessRulesSection(documentResult, messages) },
     { id: "error-codes", label: messages.errorCodes, html: renderStaticErrorCodesSection(documentResult, messages) },
     { id: "notes", label: messages.notes, html: renderStaticNotesSection(documentResult, messages) },
@@ -458,9 +483,12 @@ export function mixedValidationDetails(validation: Validation, includeRulesOnly 
   return { commonMessages, ruleMessages };
 }
 
-function renderStaticValidationsSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
-  const prose = renderSectionProse(result, "Validations");
-  if (result.validations.length === 0 && !prose.overview && !prose.notes) {
+function renderStaticValidationsSection(result: MarkVSpecParseResult, messages: RendererMessages, trace: FieldValidationTrace): string {
+  const prose = (["Validations", "FieldValidations", "CrossFieldValidations"] as const)
+    .map(kind => renderSectionProse(result, kind));
+  const overview = prose.map(section => section.overview).join("");
+  const notes = prose.map(section => section.notes).join("");
+  if (result.validations.length === 0 && !overview && !notes) {
     return "";
   }
   const showOverview = result.validations.some((validation) => (validation.overview?.length ?? 0) > 0);
@@ -475,15 +503,17 @@ function renderStaticValidationsSection(result: MarkVSpecParseResult, messages: 
         ...(showNotes ? [messages.notes] : [])
       ],
       result.validations.map((validation) => [
-        renderStaticEntityReferenceById(result, validation.id),
+        trace.byValidation.has(validation)
+          ? `<span class="validation-definition" id="${escapeHtml(validationDefinitionAnchor(result, validation))}">${renderStaticEntityReferenceById(result, validation.id)}</span>`
+          : renderStaticEntityReferenceById(result, validation.id),
         ...(showOverview ? [renderStaticEntityOverview(result, validation.overview ?? [])] : []),
-        ...renderStaticValidationCells(result, validation),
+        ...renderStaticValidationCells(result, validation, messages, trace),
         ...(showNotes ? [renderStaticEntityNotes(result, validation.notes ?? [])] : [])
       ]),
       messages.none
     )
     : `<p class="spec-empty">${escapeHtml(messages.none)}</p>`;
-  return `<section class="doc-section validation-section"><h2 id="validations">${escapeHtml(messages.validation)}</h2>${prose.overview}${table}${prose.notes}</section>`;
+  return `<section class="doc-section validation-section"><h2 id="validations">${escapeHtml(messages.validation)}</h2>${overview}${table}${notes}</section>`;
 }
 
 function renderStaticBusinessRulesSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
@@ -503,7 +533,7 @@ function renderStaticBusinessRulesSection(result: MarkVSpecParseResult, messages
         ...(showNotes ? [messages.notes] : [])
       ],
       result.rules.map((rule) => [
-        renderStaticEntityReferenceById(result, rule.id),
+        `<span id="${escapeHtml(ruleTraceAnchor(rule))}">${renderStaticEntityReferenceById(result, rule.id)}</span>`,
         ...(showOverview ? [renderStaticEntityOverview(result, rule.overview ?? [])] : []),
         renderStaticRuleBody(result, rule),
         renderStaticProperties(Object.fromEntries(Object.entries(rule.properties).filter(([key, value]) =>
@@ -514,7 +544,7 @@ function renderStaticBusinessRulesSection(result: MarkVSpecParseResult, messages
       messages.none
     )
     : `<p class="spec-empty">${escapeHtml(messages.none)}</p>`;
-  return `<section class="doc-section business-rules-section"><h2 id="business-rules">${escapeHtml(messages.businessRules)}</h2>${prose.overview}${table}${renderRuleResults(result, key => messages[key])}${prose.notes}</section>`;
+  return `<section class="doc-section business-rules-section"><h2 id="business-rules">${escapeHtml(messages.businessRules)}</h2>${prose.overview}${table}${renderRuleResults(result, key => messages[key])}${renderDocumentBusinessRuleTraces(result, key => messages[key])}${prose.notes}</section>`;
 }
 
 export function renderRuleResults(result: MarkVSpecParseResult, label: (key: keyof RendererMessages) => string): string {
@@ -614,9 +644,18 @@ function renderStaticPropertiesAndBullets(
   return items.length > 0 ? `<ul class="spec-list">${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "";
 }
 
-function renderStaticValidationCells(result: MarkVSpecParseResult, validation: Validation): string[] {
+function renderStaticValidationCells(
+  result: MarkVSpecParseResult,
+  validation: Validation,
+  messages: RendererMessages,
+  trace: FieldValidationTrace
+): string[] {
+  const label = (key: keyof RendererMessages) => messages[key];
+  const references = renderFieldValidationReferences(trace.byValidation.get(validation), label, ({ action, step, reference }, name) =>
+    validationAnchorLink(validationCandidateAnchor(result, action, step, reference.line), name));
   const mixed = mixedValidationDetails(validation);
   const properties = { ...validation.properties };
+  delete properties.run;
   if (mixed) {
     if (mixed.commonMessages.length) properties.message = mixed.commonMessages;
     else delete properties.message;
@@ -626,8 +665,8 @@ function renderStaticValidationCells(result: MarkVSpecParseResult, validation: V
   }
   // All recognized validation bullets are already represented in properties.
   return [
-    renderStaticValidationRules(result, validation.rules, mixed?.ruleMessages),
-    renderStaticPropertiesAndBullets(result, properties, [])
+    validationRunBadge(validation, label) + renderStaticValidationRules(result, validation.rules, mixed?.ruleMessages),
+    renderStaticPropertiesAndBullets(result, properties, []) + references
   ];
 }
 
@@ -811,25 +850,34 @@ function renderStaticStateMessagesBox(result: MarkVSpecParseResult, messages: Re
   return `<section class="state-messages-section"><h3>${escapeHtml(messages.state)} ${escapeHtml(messages.message)}</h3>${renderTable([messages.state, messages.message], rows)}</section>`;
 }
 
-function renderStaticActionDetailsSection(result: MarkVSpecParseResult, messages: RendererMessages): string {
+function renderStaticActionDetailsSection(
+  result: MarkVSpecParseResult,
+  messages: RendererMessages,
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter
+): string {
   const prose = renderSectionProse(result, "Actions");
   if (result.actions.length === 0 && !prose.overview && !prose.notes) {
     return "";
   }
-  const cards = result.actions.map((action) => renderStaticActionDetail(result, messages, action)).join("");
+  const cards = result.actions.map((action) => renderStaticActionDetail(result, messages, action, supersession, fieldValidationTrace, rowDetails)).join("");
   return `<section class="doc-section"><h2 id="action-details">${escapeHtml(messages.actionDetails)}</h2>${prose.overview}<div class="action-detail-list">${cards}</div>${prose.notes}</section>`;
 }
 
 function renderStaticActionDetail(
   result: MarkVSpecParseResult,
   messages: RendererMessages,
-  action: MarkVSpecParseResult["actions"][number]
+  action: MarkVSpecParseResult["actions"][number],
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter
 ): string {
   const rows = [
     [messages.overview, renderStaticEntityOverview(result, action.overview ?? [])],
     ...actionOriginRows(result, action).map(([key, value]) => [messages[key], escapeHtml(value)]),
     [messages.actionStartState, action.fromStates.map(renderStaticStateLabel).join(", ")],
-    [messages.process, renderStaticProcessSteps(result, messages, action)],
+    [messages.process, renderStaticProcessSteps(result, messages, action, supersession, fieldValidationTrace, rowDetails)],
     [messages.notes, renderStaticEntityNotes(result, action.notes ?? [])]
   ].filter(([, value]) => value);
   return `<article class="action-detail"><h3 id="action-detail-${escapeHtml(encodeURIComponent(action.id))}">${escapeHtml(action.id)} ${escapeHtml(action.name)}</h3><dl>${rows.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${value}</dd>`).join("")}</dl></article>`;
@@ -838,7 +886,10 @@ function renderStaticActionDetail(
 function renderStaticProcessSteps(
   result: MarkVSpecParseResult,
   messages: RendererMessages,
-  action: MarkVSpecParseResult["actions"][number]
+  action: MarkVSpecParseResult["actions"][number],
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter
 ): string {
   const steps = action.processSteps;
   if (steps.length === 0) {
@@ -848,7 +899,7 @@ function renderStaticProcessSteps(
   const renderedParallelGroups = new Set<string>();
   const items = steps.map((step) => {
     if (!step.parallelGroup) {
-      return renderStaticProcessStepCard(result, messages, step);
+      return renderStaticProcessStepCard(result, messages, action, step, supersession, fieldValidationTrace, rowDetails);
     }
     if (renderedParallelGroups.has(step.parallelGroup)) {
       return "";
@@ -857,7 +908,7 @@ function renderStaticProcessSteps(
     const groupSteps = steps.filter((candidate) => candidate.parallelGroup === step.parallelGroup);
     return `<div class="process-card process-parallel-group-card" role="listitem" data-process-group="${escapeHtml(step.parallelGroup)}">
       <div class="process-card-header"><span class="process-card-title-group">${renderStaticPreviewIcon("split")}<span class="process-card-title">${escapeHtml(messages.processParallelGroup)}: ${escapeHtml(step.parallelGroup)}</span></span></div>
-      <div class="process-parallel-children">${groupSteps.map((groupStep) => renderStaticProcessStepCard(result, messages, groupStep, "child")).join("")}</div>
+      <div class="process-parallel-children">${groupSteps.map((groupStep) => renderStaticProcessStepCard(result, messages, action, groupStep, supersession, fieldValidationTrace, rowDetails, "child")).join("")}</div>
     </div>`;
   }).filter(Boolean);
 
@@ -867,7 +918,11 @@ function renderStaticProcessSteps(
 function renderStaticProcessStepCard(
   result: MarkVSpecParseResult,
   messages: RendererMessages,
+  action: MarkVSpecParseResult["actions"][number],
   step: MarkVSpecParseResult["actions"][number]["processSteps"][number],
+  supersession: RequestSupersessionPresenter,
+  fieldValidationTrace: FieldValidationTrace,
+  rowDetails: RowActionDetailsPresenter,
   variant: "root" | "child" = "root"
 ): string {
   const classes = [
@@ -882,9 +937,15 @@ function renderStaticProcessStepCard(
   const overview = renderStaticEntityOverview(result, step.overview ?? []);
   const notes = renderStaticEntityNotes(result, step.notes ?? []);
   return `<div class="${classes}" role="${variant === "root" ? "listitem" : "group"}"${step.resolveGroup ? ` data-resolve-group="${escapeHtml(step.resolveGroup)}"` : ""}>
-    <div class="process-card-header"${group.anchor}><span class="process-card-title-group">${renderStaticProcessStepIcon(step)}<span class="process-card-title">${renderStaticProcessStepLabel(step)}</span></span>${resolveGroup}</div>
+    <div class="process-card-header"${group.anchor}${supersession.headingAttributes(action, step)}><span class="process-card-title-group">${renderStaticProcessStepIcon(step)}<span class="process-card-title">${renderStaticProcessStepLabel(step)}</span></span>${resolveGroup}</div>
     ${overview}
-    ${detailList}
+    ${renderRowStepDetails(rowDetails, step, messages, escapeHtml)}${detailList}
+    ${renderFieldValidationSequences(fieldValidationTrace.byStep.get(step), key => messages[key], {
+      validationLink: (validation, name) => validationAnchorLink(validationDefinitionAnchor(result, validation), name),
+      candidateId: line => validationCandidateAnchor(result, action, step, line)
+    })}
+    ${supersession.render(step)}
+    ${renderDirectProcessChecks(result, group, messages, escapeHtml)}
     ${renderProcessCases(result, step, messages, {
       group,
       text: escapeHtml,
@@ -893,6 +954,7 @@ function renderStaticProcessStepCard(
       displayTarget: escapeHtml,
       message: value => staticDisplayMessage(result, value),
       param: escapeHtml,
+      rowMatch: rowDetails.match,
       state: renderStaticStateLabel,
       navigate: escapeHtml
     })}
@@ -1045,6 +1107,8 @@ function staticProcessDetailRoot(key: string): string {
   const root = key.split(".")[0]?.trim() ?? "";
   return root === "call" ? "server" : root;
 }
+
+export { stateFlowLabelLayoutScript } from "./state-flow-label-layout.js";
 
 export function renderMermaidStateDiagram(result: MarkVSpecParseResult, messages = messagesForLocale(result.screen.locale)): string {
   const nodeNames = collectStaticStateFlowNodes(result);

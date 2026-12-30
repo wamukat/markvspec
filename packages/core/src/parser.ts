@@ -1,12 +1,14 @@
-import { checkSending } from "./sending.js";
+import { actionEffectOwners } from "./action-process-read-model.js";
+import { sendingDiagnostics } from "./sending.js";
+import { displayMatchPlacementDiagnostics, validateDisplayMatchSamples } from "./display-match.js";
 import { parseTransfers } from "./handoffs.js";
 import { connectInitialDisplay } from "./initial-display.js";
 import { parseEntries } from "./entry-points.js";
 import { resolveDocumentBindings } from "./screen-data.js";
 import { validateMarkVSpec } from "./validator.js";
-import { firstHeading, parseMarkdownDocument, topLevelProseLines } from "./markdown-document.js";
+import { type MarkdownDocument, firstHeading, parseMarkdownDocument, topLevelProseLines } from "./markdown-document.js";
 import { addUnknownFrontMatterDiagnostics } from "./front-matter-diagnostics.js";
-import { parseActionSectionSemantics, parseElementSectionSemantics, parseLayoutSectionSemantics, parseSmallSectionSemantics } from "./markdown-section-semantic.js";
+import { parseActionSectionSemantics, parseElementSectionSemantics, parseLayoutSectionSemantics, parseSmallSectionSemantics, actionDeclarationPlacementDiagnostics } from "./markdown-section-semantic.js";
 import { createMarkVSpecDiagnostic } from "./diagnostic-messages.js";
 import type {
   MarkVSpecDiagnostic,
@@ -16,16 +18,26 @@ import type {
   MarkVSpecScreenSummary
 } from "./types.js";
 
-export function parseMarkVSpec(source: string): MarkVSpecParseResult {
-  return parseDocument(source, false);
+interface MarkVSpecParseOptions {
+  /** The project index provides a template when the screen itself does not name it. */
+  deferSharedViews?: boolean;
+}
+
+export function parseMarkVSpec(source: string, options?: MarkVSpecParseOptions): MarkVSpecParseResult {
+  return parseDocument(source, options);
 }
 
 /** Internal to the reader model. Keep the legacy JSON projection unchanged. */
-export function parseReaderDocument(source: string): MarkVSpecParseResult {
-  return parseDocument(source, true);
+export function parseReaderDocument(source: string, options?: MarkVSpecParseOptions): MarkVSpecParseResult {
+  return parseDocument(source, options, { finalizeTransitions: finalizeReaderTransitions, checkDefaults: checkReaderDefaults });
 }
 
-function parseDocument(source: string, readerMode: boolean): MarkVSpecParseResult {
+interface ReaderHooks {
+  finalizeTransitions: typeof finalizeReaderTransitions;
+  checkDefaults: typeof checkReaderDefaults;
+}
+
+function parseDocument(source: string, options?: MarkVSpecParseOptions, reader?: ReaderHooks): MarkVSpecParseResult {
   const diagnostics: MarkVSpecDiagnostic[] = [];
   const document = parseMarkdownDocument(source, diagnostics);
   addUnknownFrontMatterDiagnostics(document, screenFrontMatterKeys, diagnostics);
@@ -35,61 +47,69 @@ function parseDocument(source: string, readerMode: boolean): MarkVSpecParseResul
     screen.description = topLevelDescription;
   }
 
+  diagnostics.push(...actionDeclarationPlacementDiagnostics(document));
+  const layout = parseLayoutSectionSemantics(document);
+  const elements = parseElementSectionSemantics(document);
+  const actions = parseActionSectionSemantics(document, Boolean(reader));
+  reader?.finalizeTransitions(actions);
+  const small = parseSmallSectionSemantics(document, Boolean(reader));
+  const sections = [layout, elements, actions, small];
+  for (const section of sections) mergeDiagnostics(diagnostics, section.diagnostics);
+
   const result: MarkVSpecParseResult = {
     screen,
-    states: [],
-    layoutGroups: [],
-    slotDefinitions: [],
-    slotContents: [],
-    elements: [],
-    formGroups: [],
-    events: [],
-    actions: [],
-    validations: [],
-    rules: [],
-    errorCodes: [],
-    historyFields: [],
-    historyEntries: [],
-    viewContexts: [],
-    viewContextSamples: [],
-    previewScenarios: [],
-    sectionProse: [],
-    notes: [],
+    states: small.states,
+    layoutGroups: layout.layoutGroups,
+    slotDefinitions: layout.slotDefinitions,
+    slotContents: layout.slotContents,
+    elements: elements.elements,
+    formGroups: small.formGroups,
+    events: small.events,
+    actions: actions.actions,
+    validations: small.validations,
+    rules: small.rules,
+    errorCodes: small.errorCodes,
+    historyFields: small.historyFields,
+    historyEntries: small.historyEntries,
+    viewContexts: small.viewContexts,
+    viewContextSamples: small.viewContextSamples,
+    previewScenarios: small.previewScenarios,
+    sectionProse: sections.flatMap(section => section.sectionProse),
+    notes: small.notes,
     diagnostics
   };
-
-  applyLayoutSectionSemantics(result, parseLayoutSectionSemantics(document));
-  applyElementSectionSemantics(result, parseElementSectionSemantics(document));
-  applyActionSectionSemantics(result, parseActionSectionSemantics(document, readerMode));
-  if (readerMode) finalizeReaderTransitions(result);
-  applySmallSectionSemantics(result, parseSmallSectionSemantics(document, readerMode));
   resolveDocumentBindings(document, result);
   applyCanonicalActionTriggers(result);
   parseEntries(document, result);
   connectInitialDisplay(document, result);
   parseTransfers(document, result);
-  checkSending(document, result);
-  if (readerMode) {
-    let previous: number | undefined;
-    for (const [key, line] of document.frontMatterLines) {
-      if (key !== "default-state" && key !== "default state") continue;
-      if (previous) diagnostics.push({ severity: "error", code: "reader.displayState", line,
-        message: `Multiple default state declarations at lines ${previous} and ${line}.` });
-      if (!document.frontMatter[key]?.trim()) diagnostics.push({ severity: "error", code: "reader.displayState", line,
-        message: "Expected a state name for " + key + "." });
-      previous = line;
-    }
-  }
+  const deferPlacement = Boolean(options?.deferSharedViews || screen.template || screen.templateSrc);
+  diagnostics.push(...sendingDiagnostics(result, deferPlacement ? undefined : result));
+  diagnostics.push(...validateDisplayMatchSamples(result));
+  if (!deferPlacement) diagnostics.push(...displayMatchPlacementDiagnostics(result, result));
+  reader?.checkDefaults(document, diagnostics);
   const key = document.frontMatter["default-state"] !== undefined ? "default-state" : "default state";
-  validateMarkVSpec(result, document.frontMatterLines.get(key));
+  validateMarkVSpec(result, document.frontMatterLines.get(key), options?.deferSharedViews);
   return result;
+}
+
+function checkReaderDefaults(document: MarkdownDocument, diagnostics: MarkVSpecDiagnostic[]): void {
+  let previous: number | undefined;
+  for (const [key, line] of document.frontMatterLines) {
+    if (key !== "default-state" && key !== "default state") continue;
+    if (previous) diagnostics.push({ severity: "error", code: "reader.displayState", line,
+      message: `Multiple default state declarations at lines ${previous} and ${line}.` });
+    if (!document.frontMatter[key]?.trim()) diagnostics.push({ severity: "error", code: "reader.displayState", line,
+      message: "Expected a state name for " + key + "." });
+    previous = line;
+  }
 }
 
 // A case can restrict its source after declaring its destination. Do not let
 // bullet order determine the transitions that validation or the reader sees.
-function finalizeReaderTransitions(result: MarkVSpecParseResult): void {
+function finalizeReaderTransitions(result: Pick<MarkVSpecParseResult, "actions">): void {
   for (const action of result.actions) {
-    const owners = [...action.outcomes, ...action.processSteps.flatMap(p => [p, ...p.outcomes])];
+    const owners = actionEffectOwners(action);
     action.transitions = owners.flatMap(owner => {
       const to = owner.to;
       if (!to) return [];
@@ -114,55 +134,6 @@ const screenFrontMatterKeys = new Set([
   "template",
   "references"
 ]);
-
-function applyActionSectionSemantics(
-  result: MarkVSpecParseResult,
-  semantics: ReturnType<typeof parseActionSectionSemantics>
-): void {
-  result.actions = semantics.actions;
-  result.sectionProse.push(...semantics.sectionProse);
-  mergeDiagnostics(result.diagnostics, semantics.diagnostics);
-}
-
-function applyElementSectionSemantics(
-  result: MarkVSpecParseResult,
-  semantics: ReturnType<typeof parseElementSectionSemantics>
-): void {
-  result.elements = semantics.elements;
-  result.sectionProse.push(...semantics.sectionProse);
-  mergeDiagnostics(result.diagnostics, semantics.diagnostics);
-}
-
-function applyLayoutSectionSemantics(
-  result: MarkVSpecParseResult,
-  semantics: ReturnType<typeof parseLayoutSectionSemantics>
-): void {
-  result.layoutGroups = semantics.layoutGroups;
-  result.slotContents = semantics.slotContents;
-  result.slotDefinitions = semantics.slotDefinitions;
-  result.sectionProse.push(...semantics.sectionProse);
-  mergeDiagnostics(result.diagnostics, semantics.diagnostics);
-}
-
-function applySmallSectionSemantics(
-  result: MarkVSpecParseResult,
-  semantics: ReturnType<typeof parseSmallSectionSemantics>
-): void {
-  result.states = semantics.states;
-  result.viewContexts = semantics.viewContexts;
-  result.viewContextSamples = semantics.viewContextSamples;
-  result.previewScenarios = semantics.previewScenarios;
-  result.formGroups = semantics.formGroups;
-  result.events = semantics.events;
-  result.validations = semantics.validations;
-  result.rules = semantics.rules;
-  result.errorCodes = semantics.errorCodes;
-  result.historyFields = semantics.historyFields;
-  result.historyEntries = semantics.historyEntries;
-  result.sectionProse.push(...semantics.sectionProse);
-  result.notes = semantics.notes;
-  mergeDiagnostics(result.diagnostics, semantics.diagnostics);
-}
 
 function applyCanonicalActionTriggers(result: MarkVSpecParseResult): void {
   const actionsById = new Map(result.actions.map((action) => [action.id, action]));

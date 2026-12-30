@@ -1,12 +1,16 @@
+import { layoutContext, placementViewports } from "./repeated-placement.js";
+import { resolveDisplayMatchForPreview } from "./display-match.js";
 import { documentDisplayPlan, resolveDisplayMessageReference } from "./display-effect.js";
 import { resolveDisplayState } from "./display-state.js";
+import { formGroupLayoutTargets } from "./form-group-scope.js";
 import { defaultViewValues } from "./display-references.js";
-import { documentModelOptions } from "./model-paths.js";
-import { ruleVisibility, isNamespacedCondition, isPreviewEvaluableCondition, isStateScopedCondition } from "./preview-condition.js";
-import { isLocalId, isPresentationPanelId, opaqueExpressionBody } from "./ids.js";
+import { actionMarkerOwnerKey, documentPreviewContext } from "./model-paths.js";
+import { ruleVisibility, isPreviewEvaluableCondition } from "./preview-condition.js";
+import { isLocalId, isPresentationPanelId } from "./ids.js";
 import { messagesForLocale } from "./renderer-messages.js";
+import { cssClass, escapeHtml, isActiveCondition, isShownForCondition, renderMarker } from "./renderer-shared.js";
 import { actionAppliesToState } from "./action-applicability.js";
-import { propertyFirstString, propertyString } from "./property-accessor.js";
+import { propertyFirstString, propertyString, stringProperty } from "./property-accessor.js";
 import { renderElement } from "./element-renderer.js";
 import type { ElementControlledPanelKind, ElementControlledPanelRenderContext, ElementRenderContext } from "./element-renderer.js";
 import {
@@ -15,10 +19,8 @@ import {
 } from "./layout-domain.js";
 import {
   containedLayoutIdsFor,
-  controlledPanelLayoutIdsFor,
   layoutRenderKey,
   mapSlotContentsByName,
-  normallyContainedLayoutIdsFor,
   resolveSlotContent,
   rootLayoutGroups,
   slotContentLayoutPlan,
@@ -33,54 +35,42 @@ import type {
   MarkVSpecLayoutGroup,
   MarkVSpecLayoutItem,
   MarkVSpecParseResult,
-  MarkVSpecRenderOptions
+  MarkVSpecRenderOptions,
+  MarkVSpecSampleRow
 } from "./types.js";
+
+function prepareRender(result: MarkVSpecParseResult, options: MarkVSpecRenderOptions) {
+  const activeState = options.state ?? options.snapshot?.state ?? resolveDisplayState(result)?.name;
+  const activeViewport = resolveViewport(result, options.viewport);
+  const stateNames = new Set(result.states.map(state => state.name));
+  const routeValues = { ...routeValuesFromScreenRoute(result.screen.route), ...options.routeValues };
+  const renderOptions = {
+    ...options, routeValues,
+    ruleVisibility: ruleVisibility(result, activeState, options.snapshot),
+    viewValues: options.viewValues ?? defaultViewValues(result)
+  };
+  const context = {
+    result, routeValues, sampleOverrides: options.sampleOverrides ?? {},
+    slotContentsByName: mapSlotContentsByName(result.slotContents),
+    elementById: new Map(result.elements.map(element => [element.id, element])),
+    actionMarkersByElementId: mapActionMarkersByElementId(result.actions, result.elements, activeState, renderOptions)
+  };
+  const layoutGroups = activeViewport ? result.layoutGroups.filter(group => group.viewport === activeViewport) : [];
+  return { activeState, activeViewport, stateNames, layoutGroups, context, renderOptions };
+}
 
 export function renderMarkVSpecHtml(result: MarkVSpecParseResult, options: MarkVSpecRenderOptions = {}): string {
   const includeStyles = options.includeStyles ?? true;
-  const activeState = options.state ?? options.snapshot?.state ?? resolveDisplayState(result)?.name;
-  options = { ...options, ruleVisibility: ruleVisibility(result, activeState, options.snapshot) };
-  const activeViewport = resolveViewport(result, options.viewport);
-  const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport) : [];
-  const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
-  const slotContentsByName = mapSlotContentsByName(result.slotContents);
-  const elementById = new Map(result.elements.map((element) => [element.id, element]));
-  const stateNames = new Set(result.states.map((state) => state.name));
-  const actionMarkersByElementId = mapActionMarkersByElementId(result.actions, result.elements, activeState);
-  const formGroupMarkersByLayoutId = mapFormGroupMarkersByLayoutId(result.formGroups, layoutGroups, layoutById);
-  const normallyContainedLayoutIds = normallyContainedLayoutIdsFor(layoutGroups, layoutById, result);
-  const containedLayoutIds = new Set(normallyContainedLayoutIds);
-  const controlledPanelLayoutIds = controlledPanelLayoutIdsFor(result.elements, layoutById);
-  const routeValues = {
-    ...routeValuesFromScreenRoute(result.screen.route),
-    ...options.routeValues
-  };
+  const { activeState, stateNames, layoutGroups, context: base, renderOptions } = prepareRender(result, options);
   const context = withElementRendererCallbacks({
-    ...renderContextForState(result, activeState),
-    routeValues,
-    sampleOverrides: options.sampleOverrides ?? {},
-    result,
-    layoutById,
-    slotContentsByName,
-    elementById,
-    actionMarkersByElementId,
-    formGroupMarkersByLayoutId,
-    normallyContainedLayoutIds,
-    controlledPanelLayoutIds
+    ...base, ...layoutContext(result, layoutGroups),
+    nextPlacementId: placementIdSequence(),
+    formGroupMarkers: mapFormGroupMarkers(result.formGroups, layoutGroups)
   });
-  const renderOptions = {
-    ...options,
-    routeValues,
-    viewValues: options.viewValues ?? defaultViewValues(result)
-  };
-
-  for (const layoutId of controlledPanelLayoutIds) {
-    if (!normallyContainedLayoutIds.has(layoutId)) {
-      containedLayoutIds.add(layoutId);
-    }
-  }
-
-  const rootGroups = rootLayoutGroups(layoutGroups, containedLayoutIds);
+  const { layoutById, slotContentsByName, elementById, actionMarkersByElementId } = context;
+  const rootGroups = rootLayoutGroups(layoutGroups, new Set([
+    ...context.normallyContainedLayoutIds, ...context.controlledPanelLayoutIds
+  ]));
   const renderedBody = rootGroups.length > 0
     ? rootGroups.map((group) => renderLayoutGroup(group, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, renderOptions, new Set(), context)).join("")
     : result.elements.map((element) => renderElement(element, actionMarkersByElementId, activeState, stateNames, renderOptions, false, context)).join("");
@@ -109,6 +99,17 @@ export function documentDisplayRenderer(
   // occurrence its own identity when tracing the final drawing.
   const commands = traceEffects ? effects.map(effect => ({ ...effect })) : effects;
   const { replacements, errors, layoutFragment } = documentDisplayPlan(result, commands);
+  const matches = new Map<MarkVSpecDisplayEffect, { layout: MarkVSpecLayoutGroup; rows: Set<MarkVSpecSampleRow> }>();
+  const viewport = resolveViewport(result, options.viewport);
+  if (viewport !== undefined) {
+    for (const effect of commands) {
+      if (effect.matchBy === undefined) continue;
+      const match = resolveDisplayMatchForPreview(result, effect, viewport, options);
+      if (match) matches.set(effect, {
+        layout: match.layout, rows: new Set(match.violations?.flatMap(violation => violation.matchedRows ?? []))
+      });
+    }
+  }
   // Tag the actual insertion, so a later composition pass that removes
   // this wrapper also removes the evidence of the command being rendered.
   function trace(effect: MarkVSpecDisplayEffect, content: string) {
@@ -125,9 +126,13 @@ export function documentDisplayRenderer(
       renderDisplay: undefined, layoutDisplayElements: undefined, fieldErrorDisplays: undefined
     })?.html ?? "";
   }
-  return (id, disabled, field, slotName) => {
+  return (id, disabled, field, slotName, repeatedField) => {
     if (field) {
       return errors.get(id)?.map(effect => {
+        if (effect.matchBy !== undefined) {
+          const match = matches.get(effect);
+          if (!match || !repeatedField || repeatedField.layout !== match.layout || !match.rows.has(repeatedField.row)) return "";
+        }
         const content = render(effect, disabled, true, slotName);
         return content ? `<div class="mm-field-error" data-mm-field-error-for="${escapeHtml(id)}"${trace(effect, content)}>${content}</div>` : "";
       }).join("");
@@ -159,21 +164,10 @@ export interface MarkVSpecHtmlFragment {
 
 export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, renderKey: string, options: MarkVSpecRenderOptions = {}): MarkVSpecHtmlFragment | undefined {
   const elementMatch = /^element:(.+)$/u.exec(renderKey);
-  const activeState = options.state ?? options.snapshot?.state ?? resolveDisplayState(result)?.name;
-  options = { ...options, ruleVisibility: ruleVisibility(result, activeState, options.snapshot) };
-  const stateNames = new Set(result.states.map((state) => state.name));
-  const actionMarkersByElementId = mapActionMarkersByElementId(result.actions, result.elements, activeState);
-  const elementById = new Map(result.elements.map((element) => [element.id, element]));
-  const activeViewport = resolveViewport(result, options.viewport);
-  const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport) : [];
-  const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
-  const slotContentsByName = mapSlotContentsByName(result.slotContents);
-  const normallyContainedLayoutIds = normallyContainedLayoutIdsFor(layoutGroups, layoutById, result);
-  const controlledPanelLayoutIds = controlledPanelLayoutIdsFor(result.elements, layoutById);
-  const routeValues = {
-    ...routeValuesFromScreenRoute(result.screen.route),
-    ...options.routeValues
-  };
+  const { activeState, activeViewport, stateNames, layoutGroups, context: base, renderOptions } = prepareRender(result, options);
+  const { slotContentsByName, elementById, actionMarkersByElementId } = base;
+  // Insertion checks use authored options, before default route and view values.
+  options = { ...options, ruleVisibility: renderOptions.ruleVisibility };
   if (elementMatch) {
     const elementId = elementMatch[1];
     const element = result.elements.find((candidate) => candidate.id === elementId);
@@ -183,18 +177,8 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
 
     return {
       renderKey,
-      html: renderElement(element, actionMarkersByElementId, activeState, stateNames, { ...options, routeValues, viewValues: options.viewValues ?? defaultViewValues(result) }, options.fragmentParentDisabled, withElementRendererCallbacks({
-        ...renderContextForState(result, activeState),
-        routeValues,
-        sampleOverrides: options.sampleOverrides ?? {},
-        result,
-        layoutById,
-        slotContentsByName,
-        elementById,
-        actionMarkersByElementId,
-        normallyContainedLayoutIds,
-        controlledPanelLayoutIds
-      }))
+      html: renderElement(element, actionMarkersByElementId, activeState, stateNames, renderOptions,
+        options.fragmentParentDisabled, withElementRendererCallbacks({ ...base, ...layoutContext(result, layoutGroups) }))
     };
   }
 
@@ -202,52 +186,16 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
   if (layoutMatch) {
     const [, viewport, layoutId] = layoutMatch;
     const layoutGroups = result.layoutGroups.filter((group) => group.viewport === viewport);
-    const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
     const layout = layoutGroups.find((candidate) => candidate.id === layoutId);
     if (!layout) {
       return undefined;
     }
-    const formGroupMarkersByLayoutId = mapFormGroupMarkersByLayoutId(result.formGroups, layoutGroups, layoutById);
-
-    return {
-      renderKey,
-      html: renderLayoutGroup(
-        layout,
-        result,
-        layoutById,
-        mapSlotContentsByName(result.slotContents),
-        elementById,
-        actionMarkersByElementId,
-        activeState,
-        stateNames,
-        { ...options, routeValues, viewValues: options.viewValues ?? defaultViewValues(result) },
-        new Set(),
-        withElementRendererCallbacks({
-          ...renderContextForState(result, activeState),
-          routeValues,
-          sampleOverrides: options.sampleOverrides ?? {},
-          result,
-          layoutById,
-          slotContentsByName: mapSlotContentsByName(result.slotContents),
-          elementById,
-          actionMarkersByElementId,
-          formGroupMarkersByLayoutId,
-          normallyContainedLayoutIds: normallyContainedLayoutIdsFor(layoutGroups, layoutById, result),
-          controlledPanelLayoutIds: controlledPanelLayoutIdsFor(result.elements, layoutById)
-        }),
-        options.fragmentParentDisabled,
-        undefined,
-        layoutDepthFor(layoutId, layoutGroups)
-      )
-    };
+    return renderFragment(layout, layoutGroups, layoutDepthFor(layoutId, layoutGroups), options.fragmentParentDisabled);
   }
 
   const slotContentMatch = /^slot-content:([^:]+):([^:]+):(.+)$/u.exec(renderKey);
   if (slotContentMatch) {
     const [, slotName, slotViewport, layoutId] = slotContentMatch;
-    const activeViewport = resolveViewport(result, options.viewport);
-    const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport) : [];
-    const slotContentsByName = mapSlotContentsByName(result.slotContents);
     const slotContent = resolveSlotContent(slotContentsByName, slotName, slotViewport === "default" ? "" : slotViewport);
     const layout = slotContent?.layoutGroups.find((candidate) => candidate.id === layoutId);
     if (!slotContent || !layout) {
@@ -264,71 +212,42 @@ export function renderMarkVSpecHtmlFragment(result: MarkVSpecParseResult, render
     }
     const [insertionContext] = insertionContexts;
     const depth = insertionContext.depth + layoutDepthFor(layoutId, slotContent.layoutGroups);
-    const layoutById = new Map(slotContent.layoutGroups.map((group) => [group.id, group]));
-    const formGroupMarkersByLayoutId = mapFormGroupMarkersByLayoutId(result.formGroups, slotContent.layoutGroups, layoutById);
-    const normallyContainedLayoutIds = normallyContainedLayoutIdsFor(slotContent.layoutGroups, layoutById, result);
-    const controlledPanelLayoutIds = controlledPanelLayoutIdsFor(result.elements, layoutById);
+    return renderFragment(layout, slotContent.layoutGroups, depth, insertionContext.parentDisabled, {
+      slotName,
+      slotRenderViewport: slotViewport,
+      slotViewport: slotViewport === "default" ? activeViewport : slotViewport
+    });
+  }
 
+  function renderFragment(
+    layout: MarkVSpecLayoutGroup, groups: MarkVSpecLayoutGroup[], depth: number, disabled?: boolean,
+    slot?: Pick<RenderContext, "slotName" | "slotRenderViewport" | "slotViewport">
+  ): MarkVSpecHtmlFragment {
+    const context = withElementRendererCallbacks({
+      ...base, ...layoutContext(result, groups), ...slot,
+      formGroupMarkers: mapFormGroupMarkers(result.formGroups, groups)
+    });
     return {
       renderKey,
-      html: renderLayoutGroup(
-        layout,
-        result,
-        layoutById,
-        slotContentsByName,
-        elementById,
-        actionMarkersByElementId,
-        activeState,
-        stateNames,
-        { ...options, routeValues, viewValues: options.viewValues ?? defaultViewValues(result) },
-        new Set(),
-        withElementRendererCallbacks({
-          ...renderContextForState(result, activeState),
-          routeValues,
-          sampleOverrides: options.sampleOverrides ?? {},
-          result,
-          layoutById,
-          slotContentsByName,
-          elementById,
-          actionMarkersByElementId,
-          formGroupMarkersByLayoutId,
-          normallyContainedLayoutIds,
-          controlledPanelLayoutIds,
-          slotName,
-          slotRenderViewport: slotViewport,
-          slotViewport: slotViewport === "default" ? activeViewport : slotViewport
-        }),
-        insertionContext.parentDisabled,
-        renderKey,
-        depth
-      )
+      html: renderLayoutGroup(layout, result, context.layoutById, slotContentsByName, elementById,
+        actionMarkersByElementId, activeState, stateNames, renderOptions, new Set(), context,
+        disabled, slot ? renderKey : undefined, depth)
     };
   }
 
   const slotDefaultMatch = /^slot-default:([^:]+):([^:]+):(.+)$/u.exec(renderKey);
   if (slotDefaultMatch) {
     const [, slotName, slotViewport, defaultId] = slotDefaultMatch;
-    const activeViewport = resolveViewport(result, options.viewport);
-    const layoutGroups = activeViewport ? result.layoutGroups.filter((group) => group.viewport === activeViewport) : [];
-    const layoutById = new Map(layoutGroups.map((group) => [group.id, group]));
-    const slotContentsByName = mapSlotContentsByName(result.slotContents);
+    const layoutById = new Map(layoutGroups.map(group => [group.id, group]));
     const insertionContexts = slotInsertionContextsFor(slotName, layoutGroups, activeState, stateNames, options);
     if (insertionContexts.length !== 1) {
       return undefined;
     }
 
     const [insertionContext] = insertionContexts;
-    const renderOptions = { ...options, routeValues, viewValues: options.viewValues ?? defaultViewValues(result) };
     const context = withElementRendererCallbacks({
-      ...renderContextForState(result, activeState),
-      routeValues,
-      sampleOverrides: options.sampleOverrides ?? {},
-      result,
-      layoutById,
-      slotContentsByName,
-      elementById,
-      actionMarkersByElementId,
-      formGroupMarkersByLayoutId: mapFormGroupMarkersByLayoutId(result.formGroups, layoutGroups, layoutById),
+      ...base, layoutById,
+      formGroupMarkers: mapFormGroupMarkers(result.formGroups, layoutGroups),
       slotViewport: slotViewport === "default" ? activeViewport : slotViewport
     });
     const defaultHtml = renderSlotDefault(slotName, slotViewport === "default" ? activeViewport ?? "" : slotViewport, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, renderOptions, insertionContext.parentDisabled, context, insertionContext.depth);
@@ -359,13 +278,18 @@ interface RenderContext extends ElementRenderContext {
   slotContentsByName?: SlotContentsByName;
   elementById?: Map<string, MarkVSpecElement>;
   actionMarkersByElementId?: Map<string, ActionMarkerReference[]>;
-  formGroupMarkersByLayoutId?: Map<string, FormGroupMarkerReference[]>;
+  formGroupMarkers?: Map<MarkVSpecLayoutGroup, FormGroupMarkerReference[]>;
   normallyContainedLayoutIds?: ReadonlySet<string>;
   controlledPanelLayoutIds?: ReadonlySet<string>;
   suppressMarkers?: boolean;
   slotName?: string;
   slotRenderViewport?: string;
   slotViewport?: string;
+}
+
+function placementIdSequence(): () => number {
+  let next = 0;
+  return () => next++;
 }
 
 interface FormGroupMarkerReference {
@@ -380,8 +304,7 @@ function withElementRendererCallbacks<T extends RenderContext>(context: T): T {
   return {
     ...context,
     controlledPanelContext,
-    renderControlledPanelLayout: (panelId, activeState, stateNames, options, parentDisabled, panelContext, kind) =>
-      renderControlledPanelLayout(panelId, activeState, stateNames, options, parentDisabled, panelContext, kind)
+    renderControlledPanelLayout
   };
 }
 
@@ -409,8 +332,8 @@ export function resolveViewport(result: MarkVSpecParseResult, requestedViewport:
   return viewports[0];
 }
 
-function layoutViewports(result: MarkVSpecParseResult): string[] {
-  return [...new Set(result.layoutGroups.map((group) => group.viewport))];
+export function layoutViewports(result: MarkVSpecParseResult): string[] {
+  return placementViewports(result);
 }
 
 function renderLayoutGroup(
@@ -423,7 +346,7 @@ function renderLayoutGroup(
   activeState: string | undefined,
   stateNames: Set<string>,
   options: MarkVSpecRenderOptions,
-  visited: Set<string>,
+  visited: ReadonlySet<MarkVSpecLayoutGroup>,
   context: RenderContext,
   parentDisabled = false,
   renderKeyOverride?: string,
@@ -431,6 +354,24 @@ function renderLayoutGroup(
 ): string {
   if (!options.includeConditionalContent && !isLayoutVisible(group, activeState, stateNames, options)) {
     return "";
+  }
+
+  if (group.repeat) {
+    const owner = documentPreviewContext(group, activeState, stateNames, options);
+    const rows = owner.options.sampleOverrides?.[group.id]?.rows;
+    if (rows === undefined) {
+      const message = options.messages?.repeatRowsUnevaluated ?? messagesForLocale(result.screen.locale).repeatRowsUnevaluated;
+      return `<div class="mm-repeat-status" role="note" data-mm-id="${escapeHtml(group.id)}">${escapeHtml(group.name || group.id)} ${escapeHtml(message)}</div>`;
+    }
+    // A second repeat at the same document placement is diagnosed by the validator.
+    if (context.repeatRow !== undefined) return "";
+    const nextPlacementId = context.nextPlacementId ?? placementIdSequence();
+    return rows.rows.map((row) => renderLayoutGroupOnce(
+      group, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId,
+      activeState, stateNames, options, visited,
+      withElementRendererCallbacks({ ...context, repeatRow: row, repeatLayout: group, repeatedPlacement: nextPlacementId, nextPlacementId }),
+      parentDisabled, renderKeyOverride, depth
+    )).join("");
   }
 
   return renderLayoutGroupOnce(group, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, visited, context, parentDisabled, renderKeyOverride, depth);
@@ -446,19 +387,19 @@ function renderLayoutGroupOnce(
   activeState: string | undefined,
   stateNames: Set<string>,
   options: MarkVSpecRenderOptions,
-  visited: Set<string>,
+  visited: ReadonlySet<MarkVSpecLayoutGroup>,
   context: RenderContext,
   parentDisabled = false,
   renderKeyOverride?: string,
   depth = 0
 ): string {
 
-  if (visited.has(group.id)) {
+  if (visited.has(group)) {
     return `<div class="mm-render-warning" data-mm-id="${escapeHtml(group.id)}">Layout cycle skipped: ${escapeHtml(group.id)}</div>`;
   }
 
   const nextVisited = new Set(visited);
-  nextVisited.add(group.id);
+  nextVisited.add(group);
   const kind = group.kind ?? "stack";
   const presentationPanel = isPresentationPanelId(group.id);
   const settings = layoutDisplaySettings(group);
@@ -489,7 +430,7 @@ function renderLayoutGroupOnce(
     ? { ...group, partial: undefined, items: [{ type: "contains", targetId: replacement, location: group.location, raw: replacement }] }
     : group;
   const injected = options.renderDisplay?.(group.id, childDisabled, false, context.slotName);
-  const partial = injected ?? (contentGroup.partial && options.renderPartial?.(contentGroup.partial, activeState, group.viewport || context.slotViewport || options.viewport));
+  const partial = injected ?? (contentGroup.partial && options.renderPartial?.(contentGroup.partial, documentPreviewContext(group, activeState, stateNames, options).activeState, group.viewport || context.slotViewport || options.viewport, group.id));
   const children = partial ?? renderLayoutGroupChildren(
     contentGroup,
     layoutById,
@@ -502,20 +443,25 @@ function renderLayoutGroupOnce(
     options,
     nextVisited,
     childDisabled,
-    context,
+    {
+      ...context,
+      visitedLayouts: nextVisited,
+      controlledPanelContext: context.controlledPanelContext && { ...context.controlledPanelContext, visitedLayouts: nextVisited }
+    },
     result,
     depth
   );
   const placeholder = children ? "" : `<div class="mm-layout-placeholder">${escapeHtml(group.name || group.id)}</div>`;
-  const marker = context.suppressMarkers || group.documentRole === "template" || presentationPanel ? "" : [
+  const marker = context.suppressMarkers || (group.documentRole === "template" && !options.showTemplateMarkers) || presentationPanel ? "" : [
     renderMarker(group.id, propertyString(group, "marker"), "layout", options),
-    ...(context.formGroupMarkersByLayoutId?.get(group.id) ?? []).map((formGroupMarker) => renderMarker(formGroupMarker.id, formGroupMarker.marker, "form-group", options))
+    ...(context.formGroupMarkers?.get(group) ?? []).map((formGroupMarker) => renderMarker(formGroupMarker.id, formGroupMarker.marker, "form-group", options))
   ].join("");
   const renderKey = renderKeyOverride ?? layoutRenderKey(group, context);
+  const placement = renderPlacementAttribute(context);
   // A display fragment can itself contain a fresh instance of this host.
   const replaced = injected === undefined ? "" : ' data-mm-display-replaced="true"';
 
-  return `<!--mm-render-key:${escapeHtml(renderKey)}--><section class="${classes}"${styleAttribute} data-mm-id="${escapeHtml(group.id)}" data-mm-render-key="${escapeHtml(renderKey)}"${replaced}>${marker}${children || placeholder}</section>`;
+  return `<!--mm-render-key:${escapeHtml(renderKey)}--><section class="${classes}"${styleAttribute} data-mm-id="${escapeHtml(group.id)}" data-mm-render-key="${escapeHtml(renderKey)}"${placement}${replaced}>${marker}${children || placeholder}</section>`;
 }
 
 function renderLayoutGroupChildren(
@@ -528,13 +474,13 @@ function renderLayoutGroupChildren(
   activeState: string | undefined,
   stateNames: Set<string>,
   options: MarkVSpecRenderOptions,
-  visited: Set<string>,
+  visited: ReadonlySet<MarkVSpecLayoutGroup>,
   childDisabled: boolean,
   context: RenderContext,
   result: MarkVSpecParseResult,
   depth: number
 ): string {
-  const renderOnce = () => group.items.map((item) => {
+  return group.items.map((item) => {
     if (item.type === "contains") {
       const childLayout = layoutById.get(item.targetId);
       if (childLayout) {
@@ -555,17 +501,12 @@ function renderLayoutGroupChildren(
     }
 
     if (item.type === "slot") {
-      return renderSlot(item.name, group.viewport || context.slotViewport || "", result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, childDisabled, context, depth + 1);
+      return renderSlot(item.name, group.viewport || context.slotViewport || "", result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, childDisabled, context, depth + 1, visited);
     }
 
     return "";
   }).join("");
 
-  return renderOnce();
-}
-
-function emptyRenderContext(): RenderContext {
-  return { sampleOverrides: {}, routeValues: {} };
 }
 
 function layoutDepthFor(layoutId: string, layoutGroups: MarkVSpecLayoutGroup[]): number {
@@ -681,10 +622,6 @@ function layoutDepthStyle(depth: number): string {
   ].join(";");
 }
 
-function renderContextForState(_result: MarkVSpecParseResult, _activeState: string | undefined): RenderContext {
-  return emptyRenderContext();
-}
-
 function renderField(
   item: Extract<MarkVSpecLayoutItem, { type: "field" }>,
   element: MarkVSpecElement,
@@ -713,26 +650,30 @@ function renderSlot(
   options: MarkVSpecRenderOptions,
   parentDisabled: boolean,
   context: RenderContext,
-  depth: number
+  depth: number,
+  visited: ReadonlySet<MarkVSpecLayoutGroup>
 ): string {
   const slotContent = resolveSlotContent(slotContentsByName, name, viewport);
   if (!slotContent || slotContent.layoutGroups.length === 0) {
-    const defaultHtml = renderSlotDefault(name, viewport, result, currentLayoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, parentDisabled, context, depth);
+    const defaultHtml = renderSlotDefault(name, viewport, result, currentLayoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, parentDisabled, context, depth, visited);
     if (defaultHtml) {
       return defaultHtml;
     }
     const renderKey = `slot:${name}`;
-    return `<!--mm-render-key:${escapeHtml(renderKey)}--><div class="mm-slot-placeholder" data-mm-slot="${escapeHtml(name)}" data-mm-render-key="${escapeHtml(renderKey)}">Slot: ${escapeHtml(name)}</div>`;
+    return `<!--mm-render-key:${escapeHtml(renderKey)}--><div class="mm-slot-placeholder" data-mm-slot="${escapeHtml(name)}" data-mm-render-key="${escapeHtml(renderKey)}"${renderPlacementAttribute(context)}>Slot: ${escapeHtml(name)}</div>`;
   }
 
   const slotPlan = slotContentLayoutPlan(slotContent, result.elements);
   const slotContext = withElementRendererCallbacks({
     ...context,
+    repeatRow: undefined,
+    repeatLayout: undefined,
     result,
     layoutById: slotPlan.layoutById,
     slotContentsByName,
     elementById,
     actionMarkersByElementId,
+    formGroupMarkers: mapFormGroupMarkers(result.formGroups, slotContent.layoutGroups),
     normallyContainedLayoutIds: slotPlan.normallyContainedLayoutIds,
     controlledPanelLayoutIds: slotPlan.controlledPanelLayoutIds,
     slotName: name,
@@ -750,7 +691,7 @@ function renderSlot(
       activeState,
       stateNames,
       options,
-      new Set(),
+      visited,
       slotContext,
       parentDisabled,
       layoutRenderKey(group, slotContext),
@@ -772,7 +713,8 @@ function renderSlotDefault(
   options: MarkVSpecRenderOptions,
   parentDisabled: boolean,
   context: RenderContext,
-  depth: number
+  depth: number,
+  visited: ReadonlySet<MarkVSpecLayoutGroup> = new Set()
 ): string {
   const defaultId = slotDefaultId(result, name);
   if (!defaultId) {
@@ -780,6 +722,7 @@ function renderSlotDefault(
   }
 
   const renderKey = `slot-default:${name}:${viewport || "default"}:${defaultId}`;
+  const placement = renderPlacementAttribute(context);
   const label = `<div class="mm-slot-default-label">Default: ${escapeHtml(defaultId)}</div>`;
   const defaultContext = withElementRendererCallbacks({
     ...context,
@@ -795,19 +738,23 @@ function renderSlotDefault(
 
   const layout = layoutById.get(defaultId);
   if (layout) {
-    return `<!--mm-render-key:${escapeHtml(renderKey)}--><div class="mm-slot-default" data-mm-slot="${escapeHtml(name)}" data-mm-slot-default="${escapeHtml(defaultId)}" data-mm-render-key="${escapeHtml(renderKey)}">${label}${renderLayoutGroup(layout, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, new Set(), defaultContext, parentDisabled, renderKey, depth)}</div>`;
+    return `<!--mm-render-key:${escapeHtml(renderKey)}--><div class="mm-slot-default" data-mm-slot="${escapeHtml(name)}" data-mm-slot-default="${escapeHtml(defaultId)}" data-mm-render-key="${escapeHtml(renderKey)}"${placement}>${label}${renderLayoutGroup(layout, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, visited, defaultContext, parentDisabled, renderKey, depth)}</div>`;
   }
 
   const element = elementById.get(defaultId);
   if (element) {
-    return `<!--mm-render-key:${escapeHtml(renderKey)}--><div class="mm-slot-default" data-mm-slot="${escapeHtml(name)}" data-mm-slot-default="${escapeHtml(defaultId)}" data-mm-render-key="${escapeHtml(renderKey)}">${label}${renderElement(element, actionMarkersByElementId, activeState, stateNames, options, parentDisabled, defaultContext)}</div>`;
+    return `<!--mm-render-key:${escapeHtml(renderKey)}--><div class="mm-slot-default" data-mm-slot="${escapeHtml(name)}" data-mm-slot-default="${escapeHtml(defaultId)}" data-mm-render-key="${escapeHtml(renderKey)}"${placement}>${label}${renderElement(element, actionMarkersByElementId, activeState, stateNames, options, parentDisabled, defaultContext)}</div>`;
   }
 
   return "";
 }
 
+function renderPlacementAttribute(context: RenderContext): string {
+  return context.repeatedPlacement ? ` data-mm-placement="${context.repeatedPlacement()}"` : "";
+}
+
 export function isLayoutVisible(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  options = documentModelOptions(group, options);
+  ({ activeState, stateNames, options } = documentPreviewContext(group, activeState, stateNames, options));
   const visibleWhen = layoutConditionValues(group, "visible when");
   if (visibleWhen.length > 0 && !visibleWhen.some((condition) => isShownForCondition(condition, activeState, stateNames, options))) {
     return false;
@@ -849,11 +796,11 @@ function renderControlledPanelLayout(
     ...context,
     suppressMarkers: context.suppressMarkers
   };
-  return `<div class="mm-controlled-panel mm-controlled-panel-${kind}" data-mm-controlled-panel="${escapeHtml(panelId)}">${renderLayoutGroup(layout, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, new Set(), panelContext, parentDisabled, undefined, 1)}</div>`;
+  return `<div class="mm-controlled-panel mm-controlled-panel-${kind}" data-mm-controlled-panel="${escapeHtml(panelId)}">${renderLayoutGroup(layout, result, layoutById, slotContentsByName, elementById, actionMarkersByElementId, activeState, stateNames, options, context.visitedLayouts ?? new Set(), panelContext, parentDisabled, undefined, 1)}</div>`;
 }
 
 function isLayoutDisabled(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  options = documentModelOptions(group, options);
+  ({ activeState, stateNames, options } = documentPreviewContext(group, activeState, stateNames, options));
   const disabledWhen = layoutConditionValues(group, "disabled when");
   if (disabledWhen.some((condition) => isActiveCondition(condition, activeState, stateNames, options))) {
     return true;
@@ -864,87 +811,13 @@ function isLayoutDisabled(group: MarkVSpecLayoutGroup, activeState: string | und
 }
 
 function isLayoutSelected(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  options = documentModelOptions(group, options);
+  ({ activeState, stateNames, options } = documentPreviewContext(group, activeState, stateNames, options));
   return layoutConditionValues(group, "selected when").some((condition) => isActiveCondition(condition, activeState, stateNames, options));
 }
 
 function isLayoutActive(group: MarkVSpecLayoutGroup, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  options = documentModelOptions(group, options);
+  ({ activeState, stateNames, options } = documentPreviewContext(group, activeState, stateNames, options));
   return layoutConditionValues(group, "active when").some((condition) => isActiveCondition(condition, activeState, stateNames, options));
-}
-
-function isShownForCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  if (!condition) {
-    return true;
-  }
-
-  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? true;
-  if (isNamespacedCondition(condition)) {
-    return isActiveNamespacedCondition(condition, activeState, options);
-  }
-
-  if (!isStateScopedCondition(condition, stateNames)) {
-    return true;
-  }
-
-  return isActiveStateCondition(condition, activeState, stateNames);
-}
-
-function isActiveCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>, options: MarkVSpecRenderOptions): boolean {
-  if (!condition) {
-    return false;
-  }
-
-  if (condition.includes("${rule.")) return options.ruleVisibility?.(condition) ?? false;
-  if (isNamespacedCondition(condition)) {
-    return isActiveNamespacedCondition(condition, activeState, options);
-  }
-
-  return isActiveStateCondition(condition, activeState, stateNames);
-}
-
-function isActiveStateCondition(condition: string | undefined, activeState: string | undefined, stateNames: Set<string>): boolean {
-  if (!condition) {
-    return false;
-  }
-
-  const normalized = condition.trim();
-  if (!activeState) {
-    return false;
-  }
-
-  return normalized === activeState || normalized === `state is ${activeState}`;
-}
-
-function isActiveNamespacedCondition(condition: string, activeState: string | undefined, options: MarkVSpecRenderOptions): boolean {
-  const normalized = condition.trim();
-  const negated = normalized.startsWith("not ");
-  const expression = negated ? normalized.slice(4).trim() : normalized;
-  const equality = /^(\$\{(?:model|view|state|route)\.[^}]+\})\s*=\s*(.+)$/u.exec(expression);
-  const key = equality?.[1] ?? expression;
-  const expected = equality?.[2]?.trim();
-  const body = opaqueExpressionBody(key) ?? key;
-  let value: boolean | number | string | undefined;
-  if (body.startsWith("model.")) {
-    value = options.modelValues?.[key] ?? options.modelValues?.[body];
-  } else if (body.startsWith("view.")) {
-    const viewKey = body.slice("view.".length);
-    value = options.viewValues?.[key] ?? options.viewValues?.[body] ?? options.viewValues?.[viewKey];
-  } else if (body.startsWith("state.")) {
-    const stateName = body.slice("state.".length);
-    value = activeState === stateName;
-  } else if (body.startsWith("route.")) {
-    const routeKey = body.slice("route.".length);
-    value = options.routeValues?.[key] ?? options.routeValues?.[body] ?? options.routeValues?.[routeKey];
-  }
-  const active = expected === undefined
-    ? (value === undefined ? false : Boolean(value))
-    : String(value) === expected;
-  return negated ? !active : active;
-}
-
-function stringProperty(element: MarkVSpecElement, key: string): string {
-  return propertyString(element, key) ?? "";
 }
 
 export function routeValuesFromScreenRoute(route: string | undefined): Record<string, string> {
@@ -959,47 +832,37 @@ export function routeValuesFromScreenRoute(route: string | undefined): Record<st
   return hash ? { hash } : {};
 }
 
-function mapActionMarkersByElementId(actions: MarkVSpecAction[], elements: MarkVSpecElement[], activeState: string | undefined): Map<string, ActionMarkerReference[]> {
+function mapActionMarkersByElementId(
+  actions: MarkVSpecAction[],
+  elements: MarkVSpecElement[],
+  activeState: string | undefined,
+  options: MarkVSpecRenderOptions
+): Map<string, ActionMarkerReference[]> {
   const markersByElementId = new Map<string, ActionMarkerReference[]>();
-  const actionById = new Map(actions.map((action) => [action.id, action]));
+  const availableActions = actions.filter((action) => {
+    const template = action.documentRole === "template";
+    return (!template || options.showTemplateMarkers)
+      && actionMarkerAppliesToState(action, template && options.templatePreview ? options.templatePreview.state : activeState);
+  });
+  const actionsByOwner = new Map(availableActions.map(action => [actionMarkerOwnerKey(action.id, action.documentRole), action]));
 
-  for (const action of actions) {
-    if (action.documentRole === "template" || !actionMarkerAppliesToState(action, activeState)) {
-      continue;
-    }
-    const marker = { id: action.id, marker: propertyString(action, "marker") || action.id };
-    const elementIds = new Set<string>();
-    if (action.trigger) {
-      elementIds.add(action.trigger.elementId);
-    }
-
+  const mark = (elementId: string, action: MarkVSpecAction) => {
+    const key = actionMarkerOwnerKey(elementId, action.documentRole);
+    const existing = markersByElementId.get(key) ?? [];
+    if (existing.some(marker => marker.id === action.id)) return;
+    existing.push({ id: action.id, marker: propertyString(action, "marker") || action.id });
+    markersByElementId.set(key, existing);
+  };
+  for (const action of availableActions) {
+    if (action.trigger) mark(action.trigger.elementId, action);
     const actionElement = action.properties["element"];
-    if (actionElement && isLocalId(actionElement)) {
-      elementIds.add(actionElement);
-    }
-
-    for (const elementId of elementIds) {
-      const existing = markersByElementId.get(elementId) ?? [];
-      existing.push(marker);
-      markersByElementId.set(elementId, existing);
-    }
+    if (actionElement && isLocalId(actionElement)) mark(actionElement, action);
   }
-
   for (const element of elements) {
     const actionId = stringProperty(element, "action");
-    const action = actionById.get(actionId);
-    if (!action || action.documentRole === "template" || !actionMarkerAppliesToState(action, activeState)) {
-      continue;
-    }
-
-    const marker = { id: action.id, marker: propertyString(action, "marker") || action.id };
-    const existing = markersByElementId.get(element.id) ?? [];
-    if (!existing.some((existingMarker) => existingMarker.id === marker.id)) {
-      existing.push(marker);
-    }
-    markersByElementId.set(element.id, existing);
+    const action = actionsByOwner.get(actionMarkerOwnerKey(actionId, element.documentRole));
+    if (action) mark(element.id, action);
   }
-
   return markersByElementId;
 }
 
@@ -1007,102 +870,17 @@ function actionMarkerAppliesToState(action: MarkVSpecAction, activeState: string
   return actionAppliesToState(action, activeState, { unscoped: "always" });
 }
 
-function mapFormGroupMarkersByLayoutId(
+function mapFormGroupMarkers(
   formGroups: MarkVSpecFormGroup[],
-  layoutGroups: MarkVSpecLayoutGroup[],
-  layoutById: Map<string, MarkVSpecLayoutGroup>
-): Map<string, FormGroupMarkerReference[]> {
-  const byLayoutId = new Map<string, FormGroupMarkerReference[]>();
-  for (const formGroup of formGroups) {
-    const fieldIds = new Set(formGroup.fields.map((field) => field.elementId));
-    if (fieldIds.size === 0) {
-      continue;
-    }
-    const candidates = layoutGroups
-      .map((layout) => ({ layout, elementIds: layoutElementIds(layout, layoutById, new Set()) }))
-      .filter(({ elementIds }) => [...fieldIds].every((fieldId) => elementIds.has(fieldId)))
-      .sort((a, b) => a.elementIds.size - b.elementIds.size);
-    const target = candidates[0]?.layout;
-    if (!target) {
-      continue;
-    }
-    const markers = byLayoutId.get(target.id) ?? [];
+  layoutGroups: MarkVSpecLayoutGroup[]
+): Map<MarkVSpecLayoutGroup, FormGroupMarkerReference[]> {
+  const markersByLayout = new Map<MarkVSpecLayoutGroup, FormGroupMarkerReference[]>();
+  for (const [formGroup, layout] of formGroupLayoutTargets(formGroups, layoutGroups)) {
+    const markers = markersByLayout.get(layout) ?? [];
     markers.push({ id: formGroup.id, marker: propertyFirstString(formGroup, "marker") });
-    byLayoutId.set(target.id, markers);
+    markersByLayout.set(layout, markers);
   }
-  return byLayoutId;
-}
-
-function layoutElementIds(
-  group: MarkVSpecLayoutGroup,
-  layoutById: Map<string, MarkVSpecLayoutGroup>,
-  visited: Set<string>
-): Set<string> {
-  if (visited.has(group.id)) {
-    return new Set();
-  }
-  visited.add(group.id);
-  const elementIds = new Set<string>();
-  for (const item of group.items) {
-    if (item.type === "contains") {
-      if (item.targetId.startsWith("E-")) {
-        elementIds.add(item.targetId);
-      }
-      const childLayout = layoutById.get(item.targetId);
-      if (childLayout) {
-        for (const elementId of layoutElementIds(childLayout, layoutById, new Set(visited))) {
-          elementIds.add(elementId);
-        }
-      }
-    } else if (item.type === "field") {
-      elementIds.add(item.elementId);
-    }
-  }
-  return elementIds;
-}
-
-function renderMarker(
-  id: string,
-  marker: string | undefined,
-  category: "layout" | "element" | "action" | "form-group",
-  options: MarkVSpecRenderOptions
-): string {
-  if (!isMarkerVisible(category, options)) {
-    return "";
-  }
-  if (options.markerFilter && !options.markerFilter(id, category)) {
-    return "";
-  }
-
-  const value = marker?.trim() || id;
-  const badge = `<code class="mm-id mm-marker mm-marker-${category}" data-mm-marker-category="${category}">${escapeHtml(value)}</code>`;
-  const href = options.markerLink?.(id, category);
-  return href ? `<a class="mm-marker-link" href="${escapeHtml(href)}">${badge}</a>` : badge;
-}
-
-function renderAnnotatedElement(markers: string, elementType: string, elementHtml: string, wrapperStyle?: string): string {
-  const classes = [
-    "mm-element-wrap",
-    cssClass("mm-element-wrap", elementType),
-    markers ? "mm-element-wrap-annotated" : ""
-  ].filter(Boolean).join(" ");
-  const styleAttribute = wrapperStyle ? ` style="${escapeHtml(wrapperStyle)}"` : "";
-  const elementId = /\sdata-mm-id="([^"]+)"/u.exec(elementHtml)?.[1];
-  const renderKey = elementId ? `<!--mm-render-key:element:${elementId}-->` : "";
-  const renderKeyAttribute = elementId ? ` data-mm-render-key="${escapeHtml(`element:${elementId}`)}"` : "";
-  return `${renderKey}<div class="${classes}"${styleAttribute}${renderKeyAttribute}>${elementHtml}<span class="mm-annotation-row">${markers}</span></div>`;
-}
-
-function isMarkerVisible(category: "layout" | "element" | "action" | "form-group", options: MarkVSpecRenderOptions): boolean {
-  if (category === "form-group") {
-    return options.markerVisibility?.formGroup ?? options.markerVisibility?.layout ?? options.showIds ?? false;
-  }
-  return options.markerVisibility?.[category] ?? options.showIds ?? false;
-}
-
-function cssClass(prefix: string, value: string): string {
-  const token = value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-  return `${prefix}-${token || "unknown"}`;
+  return markersByLayout;
 }
 
 export function renderDefaultStyles(): string {
@@ -1166,9 +944,13 @@ export function renderDefaultStyles(): string {
 .mm-element-fileupload input,.mm-element-fileinput input{max-width:180px}
 .mm-file-upload-helper{color:#6b7280;font-size:12px}
 .mm-element-checkbox,.mm-element-switch{align-items:center;display:inline-flex;gap:6px}
-.mm-element-radiogroup,.mm-element-checkboxgroup{background:#fff;display:inline-flex;flex-wrap:wrap;gap:8px}
-.mm-element-radiogroup legend,.mm-element-checkboxgroup legend{color:#374151;font-size:12px;font-weight:600;padding:0 4px}
+.mm-element-radiogroup,.mm-element-checkboxgroup,.mm-element-choicegroup{background:#fff;display:inline-flex;flex-wrap:wrap;gap:8px}
+.mm-element-radiogroup legend,.mm-element-checkboxgroup legend,.mm-element-choicegroup legend{color:#374151;font-size:12px;font-weight:600;padding:0 4px}
+.mm-choice-group-form{margin:0;min-width:0}
+.mm-element-choicegroup{min-inline-size:0;max-width:100%}
 .mm-choice-group-option{align-items:center;display:inline-flex;gap:6px}
+.mm-element-choicegroup .mm-choice-group-option{overflow-wrap:anywhere}
+.mm-repeat-status{color:#475569;font-size:12px;overflow-wrap:anywhere}
 .mm-element-tabs{background:#fff;display:block;min-width:220px;padding:0}
 .mm-tab-strip{border-bottom:1px solid #cbd5e1;display:flex;flex-wrap:wrap;gap:4px}
 .mm-tab-item{border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;color:#475569;display:inline-flex;font-size:12px;font-weight:600;margin-bottom:-1px;padding:7px 11px}
@@ -1205,6 +987,12 @@ export function renderDefaultStyles(): string {
 .mm-marker-link .mm-id{pointer-events:none}
 .mm-element-wrap-button .mm-annotation-row,.mm-element-wrap-link .mm-annotation-row,.mm-element-wrap-text .mm-annotation-row,.mm-element-wrap-badge .mm-annotation-row{left:auto;right:0;top:50%;transform:translate(calc(100% + 4px),-50%)}
 .mm-layout-row > .mm-element-wrap-annotated > .mm-annotation-row,.mm-layout-grid > .mm-element-wrap-annotated > .mm-annotation-row,.mm-layout-inline > .mm-element-wrap-annotated > .mm-annotation-row,.mm-field-row > .mm-element-wrap-annotated > .mm-annotation-row,.mm-dialog-actions > .mm-element-wrap-annotated > .mm-annotation-row{left:50%;right:auto;top:0;transform:translate(-50%,-55%)}
+/* Reserve space for identifiers in each repeated row. Size the annotation by
+   its widest chip so the action chip can wrap before the element has to. */
+.mm-layout-row[data-mm-placement] > .mm-element-wrap-annotated{align-content:start;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
+.mm-layout-row[data-mm-placement]:not(.mm-align-start,.mm-align-center,.mm-align-end,.mm-align-stretch) > .mm-element-wrap-annotated{align-self:stretch}
+.mm-layout-row[data-mm-placement] > .mm-element-wrap-annotated > .mm-annotation-row{max-width:100%;min-width:100%;overflow-wrap:anywhere;position:static;transform:none;width:min-content}
+.mm-layout-row[data-mm-placement] > .mm-element-wrap-annotated > .mm-annotation-row :is(.mm-id,.mm-marker-link){max-width:100%;min-width:0}
 .mm-element-list{padding-left:24px}
 .mm-element-table{border-collapse:collapse;width:100%}
 .mm-element-wrap-table .mm-element-table{table-layout:fixed;width:100%}
@@ -1268,18 +1056,6 @@ export function renderDefaultStyles(): string {
 .mm-marker-message{background:#fef2f2;border-color:#fca5a5;border-radius:4px;color:#991b1b;box-shadow:0 1px 2px rgba(15,23,42,.12);margin-right:4px}
 .mm-render-warning{background:#fef3c7;border:1px dashed #f59e0b;border-radius:4px;color:#92400e;padding:6px 8px}
 </style>`;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll("\"", "&quot;");
-}
-
-function sanitizeClassToken(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "custom";
 }
 
 export function previewLayoutStatus(layout: MarkVSpecLayoutGroup, state: string | undefined, states: Set<string>, options: MarkVSpecRenderOptions) {

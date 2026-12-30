@@ -216,6 +216,7 @@ behavior are intentionally excluded.
 
 - marker: V1
 - target: E-EmailInput
+- run: client
 - constraints:
   - required:
     - message: Email is required.
